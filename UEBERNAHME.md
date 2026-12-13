@@ -198,3 +198,4 @@ hängt.
 | 7. August 2026 | `icon-phone`, `icon-callback`, `icon-form` | neu in der Webseite gezeichnet |
 | 7. August 2026 | `HAUSREGELN.md`, die 29 Regeln | standen nur in der Webseite |
 | 13. Dezember 2026 | die Hausfigur: `FIGUR.md`, Abschnitt 07 Menschen, `ci/menschen.html`, 18 Vorlagen aus `scripts/build-figur.py`, Hausregeln 30 und 31 | Sessel und Szenen der Webseite (`sessel.py`, `szenen-bau.ts`) |
+| 13. Dezember 2026 | acht Blickrichtungen der Hausfigur, Gesicht auf der Kugel, sieben Gruppen, zehn weitere Vorlagen | Auftrag: Figuren sollen sich ansehen können |

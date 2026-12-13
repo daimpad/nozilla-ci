@@ -198,6 +198,8 @@ def build_index():
         ("Design Tokens", "farbe.html#tokens", "token css variablen nz"),
         ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
         ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),
+        ("Richtungen der Hausfigur", "menschen.html#richtung", "richtung blick profil rücken seite drehen ansehen figur"),
+        ("Gruppen der Hausfigur", "menschen.html#gruppen", "gruppe gespräch tisch kreis vortrag gegenüber nebeneinander"),
         ("Konstruktion der Hausfigur", "menschen.html#konstruktion", "konstruktion maße körper kopf arm bein figur"),
         ("Bühne einer Szene", "menschen.html#buehne", "bühne isometrie szene platte quader bewegung regel 30"),
         ("Menschen rund, Dinge eckig", "menschen.html", "regel 31 rund eckig ausnahme radius figur"),
@@ -709,14 +711,34 @@ def p_menschen():
           <div class="asset__meta"><div class="asset__name">Blickrichtung</div>
           <div class="asset__note">Der Blick verschiebt Augen und Mund um bis zu 0,32 Kopfradien.</div></div></div>
       </section>
+      <section class="sec" id="richtung"><h2>Acht Richtungen.</h2>
+        <p class="lede">Ohne Ziel schaut die Figur nach vorn. In einer Gruppe dreht sie sich zu dem, was sie ansieht.</p>
+        <div class="asset"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="{A}figur-richtungen.svg" alt="Die Hausfigur in acht Richtungen, stehend und mit erhobenen Armen" loading="lazy"/></div>
+          <div class="asset__meta"><div class="asset__name">Richtungen</div>
+          <div class="asset__note">Schritte von 45 Grad. Der Körper bleibt gleich, Arme, Beine und Gesicht drehen sich. Von hinten bleibt der Kopf leer. Einzeln als figur-richtung-000 bis -315.</div></div></div>
+        <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
+          <tr><td><b>θ</b></td><td>0 vorn · 90 Profil rechts · 180 Rücken · 270 Profil links</td></tr>
+          <tr><td><b>Zum Ziel</b></td><td>θ = atan2(Δr − Δl, Δr + Δl), auf 45 Grad gerundet</td></tr>
+          <tr><td><b>Gesicht</b></td><td>Augen bei θ ± asin 0,36 auf der Kugel · Mund bei 0,66 · hr · sin θ</td></tr>
+          <tr><td><b>Nicht</b></td><td>Draufsicht, Zwischenwinkel, Gesicht von hinten</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sec" id="gruppen"><h2>Gruppen.</h2>
+        <p class="lede">Wer miteinander spricht, sieht sich an. Nur wer kein Gegenüber hat, schaut nach vorn.</p>
+        <div class="asset"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="{A}figur-gruppen.svg" alt="Sieben Anordnungen von zwei bis vier Figuren" loading="lazy"/></div>
+          <div class="asset__meta"><div class="asset__name">Sieben Anordnungen</div>
+          <div class="asset__note">Gespräch im Profil · am Tisch über Eck · Vortrag vor zwei Rücken · Kreis um eine Mitte · vor einer Tafel · gegenüber · nebeneinander zum Betrachter.</div></div></div>
+      </section>
       <section class="sec" id="konstruktion"><h2>Konstruktion.</h2>
         <div class="asset"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen" loading="lazy"/></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
           <tr><td><b>Körper</b></td><td>36 × 44, Unterkante z 24 · Schultern rund 11 · unten halbe Ellipse 18 × 9</td></tr>
           <tr><td><b>Kopf</b></td><td>Kreis, Radius 15 · sitzt 3 in den Körper hinein</td></tr>
-          <tr><td><b>Beine</b></td><td>Röhren, Breite 12 · r ± 0,17 von z 26 bis z 2</td></tr>
-          <tr><td><b>Arme</b></td><td>Röhren, Breite 11 · Schulter r ± 0,42, z 58 · Hand r ± 0,55, l + 0,1, z 34 · hoch r ± 0,85, z 96</td></tr>
+          <tr><td><b>Beine</b></td><td>Röhren, Breite 12 · seitlich ± 4,1 von z 26 bis z 2</td></tr>
+          <tr><td><b>Arme</b></td><td>Röhren, Breite 11 · Schulter seitlich ± 13, z 58 · Hand seitlich ± 18, vorn 0,12, z 34 · hoch seitlich ± 21, vorn 0,3, z 94</td></tr>
           <tr><td><b>Strich</b></td><td>Umriss 2,5 in jeder Größe · Röhre außen Breite · k + 5, innen Breite · k</td></tr>
           <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
           <tr><td><b>Nicht</b></td><td>Hände, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
@@ -734,7 +756,7 @@ def p_menschen():
         </tbody></table>
       </section>"""
     write("menschen.html", "Menschen.", "Gestaltung",
-          "Die Hausfigur: Maße, Mimik, Größen, Gruppen und die Bühne, auf der sie steht.", body)
+          "Die Hausfigur: Maße, Mimik, Richtungen, Gruppen und die Bühne, auf der sie steht.", body)
 
 
 def p_komponenten():

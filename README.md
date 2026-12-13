@@ -58,7 +58,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Favicon | `project/assets/favicon.svg` (+ `-32.png` / `-180.png`) | Browser-Tab · Apple-Touch |
 | Social Preview | `project/assets/og-image.png` (1200×630) | OG / Twitter Card |
 | Icons (Kernset) | `project/assets/icon-*.svg` | 61 Stück, drei Dialekte — Quelle: `templates/google-slides/build/icons.py` |
-| Hausfigur | `project/assets/figur/figur-*.svg` | 18 Vorlagen: zwei Haltungen in vier Größen, sechs Mimiken, Konstruktion, Bühne. Quelle: `scripts/build-figur.py` |
+| Hausfigur | `project/assets/figur/figur-*.svg` | 28 Vorlagen: zwei Haltungen in vier Größen, sechs Mimiken, acht Richtungen, sieben Gruppen, Konstruktion, Bühne. Quelle: `scripts/build-figur.py` |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 
 ### Theming
