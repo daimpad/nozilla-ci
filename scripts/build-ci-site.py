@@ -33,6 +33,7 @@ NAV = [
         ("icons.html", "Icons", str(len(ICONS.ALL))),
         ("katalog.html", "Icon-Katalog", "462"),
         ("bilder.html", "Bilder", ""),
+        ("menschen.html", "Menschen", "6"),
     ]),
     ("Bausteine", [
         ("design-system.html", "Design System", ""),
@@ -195,6 +196,11 @@ def build_index():
         ("Buzzword-Verbot", "sprache.html", "buzzword seamless disruptive synergy verboten"),
         ("Web-Elemente", "web-elemente.html", "akkordeon modal toast dropdown komponenten"),
         ("Design Tokens", "farbe.html#tokens", "token css variablen nz"),
+        ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
+        ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),
+        ("Konstruktion der Hausfigur", "menschen.html#konstruktion", "konstruktion maße körper kopf arm bein figur"),
+        ("Bühne einer Szene", "menschen.html#buehne", "bühne isometrie szene platte quader bewegung regel 30"),
+        ("Menschen rund, Dinge eckig", "menschen.html", "regel 31 rund eckig ausnahme radius figur"),
     ]:
         idx.append({"t": t, "c": "Artefakt", "u": u, "k": k})
     for label, anchor in [
@@ -652,6 +658,85 @@ def p_bilder():
     write("bilder.html", "Bilder.", "Gestaltung", "Favicon, Social Preview und alle Marken-Grafiken.", body)
 
 
+def p_menschen():
+    """Die Hausfigur. Die Bilder kommen aus project/assets/figur/, erzeugt von
+    scripts/build-figur.py; die Maße stehen ausführlich in FIGUR.md."""
+    A = "../project/assets/figur/"
+    def karten(eintraege, bg="paper"):
+        return "\n".join(
+            f'<div class="asset"><div class="asset__art asset__art--{bg}">'
+            f'<img src="{A}{f}" alt="{n}" loading="lazy"/></div>'
+            f'<div class="asset__meta"><div class="asset__name">{n}</div>'
+            f'<div class="asset__note">{d}</div>'
+            f'<div class="asset__links"><a href="{A}{f}" download>Laden</a>'
+            f'<a href="{A}{f}" target="_blank" rel="noopener">Öffnen</a></div></div></div>'
+            for f, n, d in eintraege)
+    haltungen = karten([
+        ("figur-stehend-100.svg", "Stehend", "Arme hängend, lächeln. Grundhaltung."),
+        ("figur-freude-100.svg", "Freude", "Arme hoch, Augen zu Bögen. Nur am Schluss einer Szene."),
+        ("figur-stehend-gruen-100.svg", "Grüne Stelle", "Nur der Körper wird grün, eine Figur je Bild."),
+        ("figur-stehend-072.svg", "Szenenmaß 0,72", "Standard in jeder Szene. Auch 058 und 047 liegen bereit."),
+    ])
+    mimiken = karten([
+        ("figur-mimik-ruhig.svg", "ruhig", "Grundzustand, Zuhören."),
+        ("figur-mimik-laecheln.svg", "lächeln", "Standard in jeder Szene."),
+        ("figur-mimik-brauen.svg", "neugierig", "Etwas Neues sehen."),
+        ("figur-mimik-staunen.svg", "staunen", "Überraschung, Mund offen."),
+        ("figur-mimik-zu.svg", "Augen zu", "Blinzeln, Ruhe."),
+        ("figur-mimik-froh.svg", "froh", "Freude, mit erhobenen Armen."),
+    ])
+    body = f"""
+      <section class="sec" style="margin-top:0"><h2>Menschen rund, Dinge eckig.</h2>
+        <p class="lede">Wo ein Mensch gezeichnet wird, ist es diese Figur. Sie ist die einzige Form im Haus ohne Ecke.</p>
+        <div class="rules">
+          <div class="rule rule--do"><h4>Rund</h4>
+            <p>Körper, Kopf, Arme, Beine und Gesicht der Figur. Strich 2,5 mit runden Enden.</p></div>
+          <div class="rule rule--no"><h4>Eckig</h4>
+            <p>Alles andere, auch der Tisch, an dem sie steht. Radius 0, Kanten 3 auf Gehrung.</p></div>
+        </div>
+        <p class="nz-muted" style="margin-top:var(--nz-space-3);max-width:68ch">Eine eckige Figur las
+        sich als Gegenstand, als Roboter oder Pappaufsteller. Der Unterschied zeigt, wer handelt und was
+        behandelt wird. Hausregel 31; alle Maße in <a href="../FIGUR.md">FIGUR.md</a>.</p>
+      </section>
+      <section class="sec"><h2>Haltungen.</h2>
+        <div class="assets">{haltungen}</div>
+      </section>
+      <section class="sec" id="mimik"><h2>Mimik.</h2>
+        <p class="lede">Zwei Augen und ein Mund. Nicht vorgesehen: traurig, wütend, ängstlich.</p>
+        <div class="assets">{mimiken}</div>
+        <div class="asset" style="margin-top:var(--nz-space-4)"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="{A}figur-mimik-blick.svg" alt="Alle sechs Mimiken mit drei Blickrichtungen" loading="lazy"/></div>
+          <div class="asset__meta"><div class="asset__name">Blickrichtung</div>
+          <div class="asset__note">Der Blick verschiebt Augen und Mund um bis zu 0,32 Kopfradien.</div></div></div>
+      </section>
+      <section class="sec" id="konstruktion"><h2>Konstruktion.</h2>
+        <div class="asset"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="{A}figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen" loading="lazy"/></div></div>
+        <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
+          <tr><td><b>Körper</b></td><td>36 × 44, Unterkante z 24 · Schultern rund 11 · unten halbe Ellipse 18 × 9</td></tr>
+          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15 · sitzt 3 in den Körper hinein</td></tr>
+          <tr><td><b>Beine</b></td><td>Röhren, Breite 12 · r ± 0,17 von z 26 bis z 2</td></tr>
+          <tr><td><b>Arme</b></td><td>Röhren, Breite 11 · Schulter r ± 0,42, z 58 · Hand r ± 0,55, l + 0,1, z 34 · hoch r ± 0,85, z 96</td></tr>
+          <tr><td><b>Strich</b></td><td>Umriss 2,5 in jeder Größe · Röhre außen Breite · k + 5, innen Breite · k</td></tr>
+          <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
+          <tr><td><b>Nicht</b></td><td>Hände, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sec" id="buehne"><h2>Bühne.</h2>
+        <div class="asset"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="{A}figur-buehne.svg" alt="Isometrische Platte mit zwei Hausfiguren" loading="lazy"/></div></div>
+        <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
+          <tr><td><b>Isometrie</b></td><td>2 : 1 · r = (24, 12) · l = (−24, 12) · z nach oben</td></tr>
+          <tr><td><b>Flächen</b></td><td>links Tinte, rechts und oben Weiß</td></tr>
+          <tr><td><b>Grün</b></td><td>genau eine Stelle je Szene</td></tr>
+          <tr><td><b>Gruppen</b></td><td>höchstens drei Figuren · niemand vorn in der Mitte · Linien vom Scheitel nach oben</td></tr>
+          <tr><td><b>Bewegung</b></td><td>Auftritt: 12 px Fall in 180 ms · Schluss: Arme hoch als harter Wechsel, 520 ms, kein Sprung · Hausregel 30</td></tr>
+        </tbody></table>
+      </section>"""
+    write("menschen.html", "Menschen.", "Gestaltung",
+          "Die Hausfigur: Maße, Mimik, Größen, Gruppen und die Bühne, auf der sie steht.", body)
+
+
 def p_komponenten():
     body = """
       <section class="sec" style="margin-top:0"><h2>Zwei Bibliotheken.</h2>
@@ -1085,7 +1170,7 @@ def p_katalog():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     p_index(); p_grundlagen(); p_logo(); p_farbe(); p_typografie()
-    p_icons(); p_katalog(); p_bilder(); p_sprache()
+    p_icons(); p_katalog(); p_bilder(); p_menschen(); p_sprache()
     p_designsystem(); p_webelemente()
     p_print(); p_vorlagen(); p_downloads(); p_dokument()
     p_briefpapier(); p_visitenkarte()
