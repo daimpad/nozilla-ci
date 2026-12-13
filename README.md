@@ -13,6 +13,8 @@ Web-Elemente, Print und Vorlagen unter einer Navigation, mit globaler Suche.
 
 - **CI-Portal** (durchsuchbar: Logo, Farbe, Typo, Icons, Bilder, Vorlagen): [`ci/`](./ci/index.html)
 - **Visuelle Version** (mit Farbmustern, Typographie-Beispiele, Icons): [`index.html`](./index.html)
+- **Hausfigur** (Menschen in Szenen und Illustrationen, Maße, Mimik, Bühne): [`FIGUR.md`](./FIGUR.md) · Portal: [`ci/menschen.html`](./ci/menschen.html)
+- **Hausregeln** (31 Sätze aus der Webseite): [`HAUSREGELN.md`](./HAUSREGELN.md)
 - **Icon-Galerie** (462 Icons, durchsuchbar): [`icons.html`](./icons.html) · Katalog: [`ICONS.md`](./ICONS.md)
 - **Design System** (Komponenten + Dark Theme, live): [`design-system.html`](./design-system.html)
 - **WordPress** (Divi · Gravity Forms · Thrive Quiz): [`wordpress/`](./wordpress/)
@@ -56,6 +58,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Favicon | `project/assets/favicon.svg` (+ `-32.png` / `-180.png`) | Browser-Tab · Apple-Touch |
 | Social Preview | `project/assets/og-image.png` (1200×630) | OG / Twitter Card |
 | Icons (Kernset) | `project/assets/icon-*.svg` | 61 Stück, drei Dialekte — Quelle: `templates/google-slides/build/icons.py` |
+| Hausfigur | `project/assets/figur/figur-*.svg` | 18 Vorlagen: zwei Haltungen in vier Größen, sechs Mimiken, Konstruktion, Bühne. Quelle: `scripts/build-figur.py` |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 
 ### Theming

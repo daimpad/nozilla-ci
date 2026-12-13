@@ -122,7 +122,7 @@ Repository.
 ---
 
 Du arbeitest im Repository `daimpad/nozilla-ci`. Es enthält das
-Corporate-Identity-Dokument von nozilla: `index.html` mit acht Abschnitten,
+Corporate-Identity-Dokument von nozilla: `index.html` mit neun Abschnitten,
 `design-system.css` mit rund 97 Bausteinen, 92 Kern-Zeichen unter
 `project/assets/icon-*.svg` und einen Katalog von 462 Nachbauten unter
 `project/assets/icons/nz-*.svg`.
@@ -161,9 +161,10 @@ wie für Zeichen.
 Reihenfolge:
 
 ```
-xmllint --noout project/assets/*.svg project/assets/icons/*.svg
+xmllint --noout project/assets/*.svg project/assets/icons/*.svg project/assets/figur/*.svg
 node scripts/validate-assets.mjs
 python3 scripts/build-core-icons.py --check
+python3 scripts/build-figur.py --check
 node scripts/build-icons.mjs --check
 node scripts/build-icons.mjs && git diff --quiet -- project/assets/icons ICONS.md icons.html
 ```
@@ -196,3 +197,4 @@ hängt.
 | 7. August 2026 | elf Marken, siehe Tabelle oben | Entscheidung des Auftraggebers |
 | 7. August 2026 | `icon-phone`, `icon-callback`, `icon-form` | neu in der Webseite gezeichnet |
 | 7. August 2026 | `HAUSREGELN.md`, die 29 Regeln | standen nur in der Webseite |
+| 13. Dezember 2026 | die Hausfigur: `FIGUR.md`, Abschnitt 07 Menschen, `ci/menschen.html`, 18 Vorlagen aus `scripts/build-figur.py`, Hausregeln 30 und 31 | Sessel und Szenen der Webseite (`sessel.py`, `szenen-bau.ts`) |

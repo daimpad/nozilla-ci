@@ -227,6 +227,9 @@
 .asset__art--ink { background: var(--nz-c-ink-900); }
 .asset__art--green { background: var(--nz-signal); }
 .asset__art--paper { background: #FFFEE5; }
+/* Zeichnungen der Hausfigur (menschen.html): Ihre Beschriftung ist klein und
+   braucht die volle Breite; die Höhengrenze der Kacheln gilt für sie nicht. */
+.asset__art img.figur-gross { width: 100%; max-width: 900px; max-height: none; }
 .asset__meta { padding: 12px 14px; }
 .asset__name { font-family: var(--nz-font-mono); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .asset__note { font-size: 13px; color: var(--nz-text-muted); margin-top: 4px; }

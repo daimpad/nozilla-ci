@@ -183,9 +183,9 @@
     </div>
     <div class="two-col">
       <div>
-        <p class="lead">Unsere gesamte Formensprache ist rechtwinklig. <mark class="g">Radius ist 0.</mark> Ohne Ausnahme.</p>
+        <p class="lead">Unsere gesamte Formensprache ist rechtwinklig. <mark class="g">Radius ist 0.</mark> Ausgenommen sind allein Menschen, siehe <a href="#menschen">07</a>.</p>
         <p>Buttons, Karten, Badges, Inputs, Avatare — alle mit scharfen Kanten. Abgerundete Ecken brechen unseren neo-brutalistischen Vertrag.</p>
-        <p>Linien sind in vier Stärken zugelassen: <b>1.5&nbsp;px</b> (Haar), <b>2&nbsp;px</b> (Regel), <b>3&nbsp;px</b> (stark), <b>4&nbsp;px</b> (schwer — nur Icons &amp; Illustrationen).</p>
+        <p>Linien sind in vier Stärken zugelassen: <b>1.5&nbsp;px</b> (Haar), <b>2&nbsp;px</b> (Regel), <b>3&nbsp;px</b> (stark), <b>4&nbsp;px</b> (schwer — nur Icons &amp; Illustrationen). Die Hausfigur zeichnet mit <b>2,5&nbsp;px</b>, die Kanten einer Szene mit 3.</p>
       </div>
       <div>
         <h3 class="sec-sub" style="margin-top:0;">Schatten — harter Offset, nie Weichzeichner</h3>
@@ -333,10 +333,70 @@
       <div class="icon-tile" role="listitem"><img src="project/assets/icon-test-net.svg" alt="Testabdeckung"/></div>
     </div>
   </section>
-  <section class="sec" id="sprache" aria-labelledby="sec7-title">
+  <section class="sec" id="menschen" aria-labelledby="sec7-title">
     <div class="sec-head">
-      <div class="sec-num">07 —<br/>Sprache</div>
-      <h2 id="sec7-title">Direkt. Ehrlich. Deutsch.</h2>
+      <div class="sec-num">07 —<br/>Menschen</div>
+      <h2 id="sec7-title">Menschen rund, Dinge eckig.</h2>
+      <div class="sec-kicker">Die Hausfigur · Bühne · Bewegung</div>
+    </div>
+    <div class="two-col" style="margin-bottom:28px;">
+      <div>
+        <p class="lead">Wo ein Mensch gezeichnet wird, ist es diese Figur. Sie hat als Einzige im Haus <mark class="g">keine Ecke</mark>.</p>
+        <p>Eine eckige Figur las sich als Gegenstand, als Roboter oder Pappaufsteller. Rund ist, was lebt; eckig ist, was gebaut ist. So sieht man auf einen Blick, wer handelt und was behandelt wird.</p>
+        <p>Die Ausnahme ist eng. Rund sind Körper, Kopf, Arme, Beine und Gesicht. Der Tisch, an dem die Figur steht, bleibt eckig. Alle Maße stehen in <a href="FIGUR.md">FIGUR.md</a>, die Vorlagen sind erzeugt von <code>scripts/build-figur.py</code>.</p>
+      </div>
+      <div>
+        <ul class="clean">
+          <li><b>Körper</b><span>36 × 44 · Schultern rund 11 · unten eine halbe Ellipse.</span></li>
+          <li><b>Kopf</b><span>Kreis, Radius 15 · sitzt 3 in den Körper hinein.</span></li>
+          <li><b>Glieder</b><span>Röhren mit runden Enden · Arm 11 · Bein 12 · keine Hände.</span></li>
+          <li><b>Strich</b><span>2,5 in jeder Größe · Gesicht 1,8, froh 2.</span></li>
+          <li><b>Farbe</b><span>Weiß mit Tinte. Grün wird nur der Körper, und nur einer je Bild.</span></li>
+          <li><b>Größen</b><span>1,0 · 0,72 Standard in Szenen · 0,58 · 0,54 · 0,47 als kleinste.</span></li>
+          <li><b>Gruppen</b><span>Höchstens drei · niemand vorn in der Mitte · Linien vom Scheitel nach oben.</span></li>
+          <li><b>Bewegung</b><span>Fällt 12 px in 180 ms an den Platz · am Schluss Arme hoch, harter Wechsel, kein Sprung.</span></li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="sec-sub">Zwei Haltungen</h3>
+    <div class="figur-row" role="list" aria-label="Haltungen der Hausfigur">
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-stehend-100.svg" alt="Hausfigur stehend, lächelnd"/><figcaption>stehend</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-freude-100.svg" alt="Hausfigur mit erhobenen Armen, froh"/><figcaption>Freude</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-stehend-gruen-100.svg" alt="Hausfigur mit grünem Körper"/><figcaption>grüne Stelle</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-stehend-072.svg" alt="Hausfigur im Szenenmaß 0,72"/><figcaption>0,72</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-stehend-047.svg" alt="Hausfigur im kleinsten Maß 0,47"/><figcaption>0,47</figcaption></figure>
+    </div>
+    <h3 class="sec-sub">Sechs Mimiken</h3>
+    <div class="figur-row" role="list" aria-label="Mimiken der Hausfigur">
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-ruhig.svg" alt="ruhig"/><figcaption>ruhig</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-laecheln.svg" alt="lächeln"/><figcaption>lächeln</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-brauen.svg" alt="neugierig"/><figcaption>neugierig</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-staunen.svg" alt="staunen"/><figcaption>staunen</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-zu.svg" alt="Augen zu"/><figcaption>Augen zu</figcaption></figure>
+      <figure class="figur-tile" role="listitem"><img src="project/assets/figur/figur-mimik-froh.svg" alt="froh"/><figcaption>froh</figcaption></figure>
+    </div>
+    <p class="mono-note">Nicht vorgesehen: traurig, wütend, ängstlich. Ein Problem steht als Gegenstand in der Szene, nicht im Gesicht.</p>
+    <h3 class="sec-sub">Konstruktion</h3>
+    <figure class="figur-plan"><img src="project/assets/figur/figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen und Ankerpunkten"/></figure>
+    <h3 class="sec-sub">Bühne</h3>
+    <div class="two-col">
+      <figure class="figur-plan"><img src="project/assets/figur/figur-buehne.svg" alt="Isometrische Platte mit zwei Hausfiguren, eine davon grün"/></figure>
+      <div>
+        <ul class="clean">
+          <li><b>Isometrie</b><span>2 : 1 · eine Einheit r = (24, 12), l = (−24, 12).</span></li>
+          <li><b>Kanten</b><span>3 px · Gehrung · eckig. Die Figur mit 2,5 und rund.</span></li>
+          <li><b>Flächen</b><span>Links Tinte, rechts und oben Weiß.</span></li>
+          <li><b>Grün</b><span>Genau eine Stelle je Szene.</span></li>
+          <li><b>Text</b><span>Keiner.</span></li>
+          <li><b>Regel</b><span>Hausregel 30: einmal, ab der Hälfte im Bild, Schritte bis 180 ms, ein Schlussbild, das allein trägt.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="sprache" aria-labelledby="sec8-title">
+    <div class="sec-head">
+      <div class="sec-num">08 —<br/>Sprache</div>
+      <h2 id="sec8-title">Direkt. Ehrlich. Deutsch.</h2>
       <div class="sec-kicker">Tonalität &amp; Wortwahl</div>
     </div>
     <div class="two-col" style="margin-bottom:28px;">
@@ -360,10 +420,10 @@
     <div class="voice-card"><p class="q">Altsysteme ablösen, ohne das Tagesgeschäft zu stoppen. Inkrementell, mit Messpunkten.</p><div class="why">✓ Technisch, prüfbar, ehrlich über die Einschränkung.</div></div>
     <div class="voice-card bad"><p class="q">Let's take your digital journey to the next level!</p><div class="why">✕ Englisch, hohl. Außerdem wäre hier ein Emoji zu erwarten — das verbieten wir auch.</div></div>
   </section>
-  <section class="sec" id="kanon" aria-labelledby="sec8-title">
+  <section class="sec" id="kanon" aria-labelledby="sec9-title">
     <div class="sec-head">
-      <div class="sec-num">08 —<br/>Kanon</div>
-      <h2 id="sec8-title">Die 10 Regeln.</h2>
+      <div class="sec-num">09 —<br/>Kanon</div>
+      <h2 id="sec9-title">Die 10 Regeln.</h2>
       <div class="sec-kicker">Für den schnellen Blick</div>
     </div>
     <div class="two-col">
@@ -382,7 +442,7 @@
         <ul class="clean">
           <li><b>06</b><span>Keine Verläufe, keine Weichzeichner, kein Glas.</span></li>
           <li><b>07</b><span>Keine Emoji, keine Icon-Fonts, keine fremden Icon-Sets.</span></li>
-          <li><b>08</b><span>Keine runden Ecken — auch nicht „nur ein bisschen".</span></li>
+          <li><b>08</b><span>Keine runden Ecken — auch nicht „nur ein bisschen". Einzige Ausnahme: <a href="#menschen">die Hausfigur</a>. Menschen rund, Dinge eckig.</span></li>
           <li><b>09</b><span>Kein Stock-Foto. Wenn Fotografie, dann schwarzweiß mit Korn.</span></li>
           <li><b>10</b><span>Kein Buzzword. Nie „seamless", „disruptive", „synergy".</span></li>
         </ul>

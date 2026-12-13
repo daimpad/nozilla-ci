@@ -1,10 +1,10 @@
-# Die 29 Hausregeln
+# Die 31 Hausregeln
 
 **Gute digitale Dienste.**
 
 Dieses Dokument beschreibt in [`index.html`](index.html) die Haltung, die
 Wortmarke, die Farbzonen, die Schriften, die Formsprache, die Zeichen, die
-Sprache und die zehn Regeln. Was hier steht, ist die Ebene darunter: 29 Sätze,
+Sprache und die zehn Regeln. Was hier steht, ist die Ebene darunter: 31 Sätze,
 die beim Bauen von Seiten entschieden werden mussten, jeder aus einem Fall, in
 dem etwas schiefging.
 
@@ -13,7 +13,7 @@ damit sie auch jemand liest, der etwas anderes in diesem Erscheinungsbild
 gestaltet: eine Vorlage, eine Präsentation, ein Plakat.
 
 **Sie ersetzen die zehn Regeln des CI nicht.** Die zehn sagen, wie das
-Erscheinungsbild aussieht. Diese 29 sagen, was man mit ihm nicht tun darf,
+Erscheinungsbild aussieht. Diese 31 sagen, was man mit ihm nicht tun darf,
 und das ist die Angabe, die auf einer Musterseite fehlt.
 
 Jede Regel, die neu dazukommt, wird an beiden Stellen nachgetragen. Steht sie
@@ -53,3 +53,6 @@ Sie stehen im Kopf des Stylesheets der Webseite und hier. Wer eine ändert, änd
 28. **Ein Zeichen trägt, wer sammelt.** Übersichtsseiten haben eines rechts vom Titelblock, Einzelseiten nicht; dort steht, wenn überhaupt, ein Bild der Sache selbst. Das Zeichen ist damit eine Ortsangabe und keine Verzierung: Wo eines steht, geht es weiter nach unten. `check_icons.mjs` hält die Regel für die Seitenarten `hub`, `list`, `collection`, `partners` und `service` (Pflicht) sowie `format`, `kompass` und `tool` (verboten). Nur `deep` bleibt offen: Fünf der 29 Seiten dieser Art sind Sammlungen, die nur technisch als Detailseite geführt werden.
 
 29. **Beim Zeigen reagiert nur, was ein Ziel ist.** Ein Schatten, der unter dem Mauszeiger erscheint, sagt „hier kann man klicken". Ein Absatz Fließtext kann man nicht klicken, und wer ihn antworten sieht, sucht ein Ziel und findet keins. Verweise, Schaltflächen, Karten und Aufklapper dürfen sich melden; Textflächen, Kästen und Streifen nicht. `check_browser.mjs` misst es, indem es die Maus darüberfährt.
+
+30. **Eine Bewegung, die länger dauert als eine Fünftelsekunde, ist eine Szene.** Es gibt höchstens eine je Seite. Sie läuft einmal und nicht in Schleife, denn was sich länger als fünf Sekunden neben anderem Inhalt bewegt, braucht nach WCAG 2.2.2 einen Knopf zum Anhalten. Sie beginnt erst, wenn sie zur Hälfte zu sehen ist, und besteht aus Schritten von höchstens 180 Millisekunden, mit der Hauskurve oder als harter Schnitt; lang ist nur die Folge. Sie endet auf einem Standbild, das allein trägt: Dieses Bild sieht, wer weniger Bewegung eingestellt hat, und wer ohne Skript kommt. Sie reagiert nicht auf den Zeiger. Es läuft immer nur eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht. Gezeichnet wird in der Isometrie 2 : 1 mit Kanten von 3 Bildpunkten und genau einer grünen Stelle; Menschen sind die Hausfigur ([`FIGUR.md`](FIGUR.md)). Ausgenommen von „eine je Seite" sind die bewegten Zeichen im Kontaktbaustein und die Startseite, die neben der Szene im Kopf vier weitere trägt. Ausgenommen von den kurzen Schritten sind fünf Szenen, die aus Skripten erzeugt werden: der Sessel, „Leinen los", die Räume, der Kompass mit Labyrinth und die Werkzeugrolle. Sie bewegen sich träge, mit Schritten über 180 Millisekunden; der Sessel trägt mehrere grüne Stellen. Diese Ausnahmen gelten für diese Szenen und für keine neue.
+31. **Menschen rund, Dinge eckig.** Die Hausfigur hat keine Ecke: Körper, Kopf, Arme, Beine und Gesicht sind rund, Strich 2,5 mit runden Enden. Alles andere bleibt bei Radius 0, auch der Tisch, an dem sie steht. Eine eckige Figur las sich als Gegenstand, als Roboter oder Pappaufsteller; der Unterschied zeigt auf einen Blick, wer handelt und was behandelt wird. Das ist die einzige Ausnahme von Kanon-Regel 08, und sie gilt nur für Menschen. Maße, Mimik, Größen und Bewegung stehen in [`FIGUR.md`](FIGUR.md).

@@ -22,6 +22,14 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - **Shadows**: Hard offset only (6px 6px 0 0), never blur
 - **Stroke widths**: 1.5px (hair), 2px (rule), 3px (strong), 4px (heavy icons)
 
+**People (Hausfigur)**
+- People are always the house figure, see [`FIGUR.md`](./FIGUR.md) and `project/assets/figur/`
+- **Menschen rund, Dinge eckig**: the figure is the only round form (house rule 31); everything else keeps radius 0
+- Outline 2.5px at every size, scene edges 3px, isometric 2:1 (r = 24,12 · l = −24,12)
+- Green only on the body, one green spot per picture; at most three figures per scene
+- Six mimics: ruhig, laecheln, brauen, staunen, zu, froh. No sad or angry faces
+- Templates are generated: change `scripts/build-figur.py`, not the SVG files
+
 **Voice & Tone**
 - Direct, honest, German language
 - Short verbs over long noun chains
@@ -36,7 +44,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 **The 10 Rules**
 - ✓ Do: Paper background, ink lines, signal-green for action only
 - ✓ Do: Sharp corners, hard shadows, proper type hierarchy
-- ✗ Never: Rounded corners, gradients, filters, emoji, stock photos, buzzwords
+- ✗ Never: Rounded corners (except the house figure), gradients, filters, emoji, stock photos, buzzwords
 
 ---
 
