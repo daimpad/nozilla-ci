@@ -92,7 +92,7 @@ sie vierfach vergrößert:
 Der Körper ist ein aufrechtes Rechteck mit zwei runden Schultern. Unten
 schließt er mit einem halben Ellipsenbogen, damit er wie ein Rumpf sitzt und
 nicht wie eine Kiste steht. Er hat keine Tiefe: Er ist eine Fläche, die zum
-Betrachter schaut.
+Betrachter schaut, wohin die Figur auch blickt.
 
 ### Kopf
 
@@ -108,31 +108,107 @@ Figur gedrungen.
 
 ### Arme und Beine
 
-Arme und Beine sind **Röhren**: eine gerade Strecke mit runden Enden.
+Arme und Beine sind **Röhren**: eine gerade Strecke mit runden Enden. Ihre Lage
+wird nicht auf den Achsen `r` und `l` angegeben, sondern **seitlich** und
+**vorn**, bezogen auf die Blickrichtung der Figur (siehe unten). Seitlich zählt
+in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 
 | Glied | von | nach | Breite |
 | --- | --- | --- | --- |
-| Bein | r ± 0,17 · z 26 | r ± 0,17 · z 2 | 12 |
-| Arm, hängend | r ± 0,42 · z 58 | r ± 0,55 · l + 0,1 · z 34 | 11 |
-| Arm, hoch (Freude) | r ± 0,42 · z 58 | r ± 0,85 · z 96 | 11 |
+| Bein | seitlich ± 4,1 · z 26 | seitlich ± 4,1 · z 2 | 12 |
+| Arm, hängend | seitlich ± 13 · z 58 | seitlich ± 18 · vorn 0,12 · z 34 | 11 |
+| Arm, hoch (Freude) | seitlich ± 13 · z 58 | seitlich ± 21 · vorn 0,3 · z 94 | 11 |
 
-Der hängende Arm geht leicht nach außen und ein wenig nach vorn (`l + 0,1`),
-sonst läge er flach auf dem Körper. Der erhobene Arm geht schräg nach außen,
-nicht senkrecht: So liest sich die Geste als Freude und nicht als Meldung.
+Der hängende Arm geht leicht nach außen und ein wenig nach vorn, sonst läge er
+flach auf dem Körper. Der erhobene Arm geht schräg nach außen, nicht
+senkrecht: So liest sich die Geste als Freude und nicht als Meldung.
+
+Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit `L / (24 · √2)`.
+Bis zum 13. Dezember 2026 lagen Schultern und Beine auf der Achse `r`, die Hand
+um `l + 0,1` versetzt. Der Körper schaute damit nach links unten, das Gesicht
+nach vorn, und zwei Figuren konnten sich nicht ansehen.
 
 ### Reihenfolge beim Zeichnen
 
-Von hinten nach vorn:
+Von hinten nach vorn, und was hinten ist, hängt von der Richtung ab:
 
 1. beide Beine
-2. linker Arm (der hintere)
+2. jeder Arm, der hinter dem Körper liegt
 3. Körper
 4. Kopf
-5. Gesicht
-6. rechter Arm (der vordere)
+5. Gesicht, wenn die Figur nicht abgewandt steht
+6. jeder Arm, der vor dem Körper liegt
 
-Der vordere Arm liegt über dem Körper. Das gibt der Figur ohne Schatten eine
-Tiefe.
+Ein Arm liegt vorn, wenn seine Hand dem Betrachter näher ist als der Fußpunkt
+(`r + l > 0,01`). Steht sie genau auf seiner Höhe, liegt der rechte Arm vorn.
+In der Vorderansicht sind das beide, im Profil der eine, im Rücken keiner.
+In der Haltung Freude liegen beide Arme immer hinter Körper und Kopf; sonst
+kreuzt im Profil ein Arm das Gesicht.
+
+## Blickrichtung
+
+Die Figur steht in **acht Richtungen**, in Schritten von 45 Grad. Ohne Ziel
+schaut sie **nach vorn**, zum Betrachter. In einer Gruppe dreht sie sich zu
+dem, was sie ansieht: zu einer anderen Figur, zu einem Tisch, zu einer Tafel.
+
+| θ | Name | Gesicht |
+| --- | --- | --- |
+| 0 | vorn | beide Augen, Mund |
+| 45 | vorn rechts | beide Augen, das hintere schmal |
+| 90 | Profil rechts | ein Auge, Mund am Rand |
+| 135 | hinten rechts | kein Gesicht |
+| 180 | Rücken | kein Gesicht |
+| 225 | hinten links | kein Gesicht |
+| 270 | Profil links | ein Auge, Mund am Rand |
+| 315 | vorn links | beide Augen, das hintere schmal |
+
+`θ` zählt vom Betrachter aus, positiv nach rechts im Bild. Im Boden heißt das:
+
+```
+V = (1, 1) / √2          Richtung zum Betrachter, in (r, l)
+W = (1, −1) / √2         rechts im Bild
+vorn    = cos θ · V + sin θ · W
+seitlich = −sin θ · V + cos θ · W
+```
+
+**Zu einem Ziel drehen.** Aus dem Fußpunkt `(r₁, l₁)` zum Ziel `(r₂, l₂)`:
+
+```
+θ = atan2(Δr − Δl, Δr + Δl), auf 45 Grad gerundet
+```
+
+Im Bild, mit dx und dy vom Fußpunkt zum Ziel: `θ = atan2(dx / 24, dy / 12)`.
+Gerundet wird immer, auch wenn das Ziel schräg liegt. Eine Figur in 30 Grad
+gibt es nicht.
+
+**Der Körper dreht sich nicht.** Er ist ein Zylinder, unten ein Ellipsenbogen
+2 : 1, und sieht aus jeder Richtung gleich aus. Die Richtung tragen Schultern,
+Arme, Beine und das Gesicht.
+
+**Das Gesicht liegt auf einer Kugel.** Jedes Auge sitzt im Winkel θ ± α auf
+dem Kopf, mit α = asin 0,36:
+
+```
+x = Kopfmitte + hr · sin(θ ± α) · (1 − 0,25 · |sin θ|)
+Stauchung c = cos(θ ± α) / cos α, höchstens 1
+```
+
+Ein Auge mit `c ≤ 0,13` ist nicht zu sehen. Ein Punktauge wird zur Ellipse mit
+der Breite `max(c, 0,7)`, ein Bogenauge (froh, zu) mit `max(c, 0,35)`. Der
+Mund sitzt bei `0,66 · hr · sin θ` und ist zu sehen, solange `cos θ > −0,05`;
+seine Breite schrumpft mit `max(cos θ, 0,45)`. Mit
+schmaleren Werten verschwand das Gesicht im Szenenmaß 0,72 am Rand des Kopfes,
+und eine Figur im Profil sah aus wie von hinten. In der Vorderansicht ergibt das
+genau das Gesicht der Mimik-Vorlagen.
+
+**Von hinten hat der Kopf kein Gesicht.** Kein Haar, kein Ohr, nur der Kreis.
+
+**Eine Draufsicht gibt es nicht.** Die Figur steht in derselben Isometrie wie
+jede Szene. Von oben wäre sie ein Kreis mit zwei Röhren und kein Mensch mehr.
+
+Die acht Richtungen, stehend und in Freude:
+[`figur-richtungen.svg`](project/assets/figur/figur-richtungen.svg); einzeln als
+`figur-richtung-000.svg` bis `figur-richtung-315.svg`.
 
 ## Strich
 
@@ -250,8 +326,27 @@ haben, zeigt sie weniger Menschen.
 * **Linien zwischen Menschen** (wer mit wem spricht) beginnen knapp über dem
   Scheitel und laufen nach oben: im Szenenmaß 0,72 bei 72 über dem Fußpunkt.
   Eine Linie, die vor einem Gesicht vorbeigeht, durchstreicht es.
+* **Wer miteinander spricht, sieht sich an.** Zwei Figuren im Gespräch stehen
+  Profil gegen Profil, oder über Eck in 45 Grad. Am Tisch schaut jede zur
+  Tischmitte. Wer vorträgt, schaut zum Publikum; das Publikum steht vorn und
+  zeigt den Rücken.
+* **Nur wer kein Gegenüber hat, schaut nach vorn.** Eine einzelne Figur ohne
+  Ziel schaut zum Betrachter. Stehen zwei nebeneinander und schauen beide nach
+  vorn, sagt das Bild: Sie gehören zusammen und reden mit Ihnen.
+* **Offen stehen.** Liegt das Ziel hinter einer Figur, dreht sie sich in
+  einer kleinen Szene nur bis ins Profil, wie ein Schauspieler, der zum
+  Publikum offen bleibt. Den Rücken zeigt sie nur, wo die Szene ihn braucht:
+  im Vortrag, vor einer Tafel, vorn an einem Platz. Ohne diese Grenze zeigten
+  im Kreis der Webseite zwei von drei den Rücken. In der Webseite heißt das
+  `Bau.figur(B, b, { zu })`, die Ausnahme `ruecken: true`.
+* **Im Kreis schaut jede zur Mitte.** Wer vorn im Kreis steht, zeigt den
+  Rücken; dann ist die Mitte des Kreises die Sache, um die es geht.
 * **Linien zu einem Tisch** beginnen in Höhe der Hände, im Szenenmaß 0,72 bei
   26 über dem Fußpunkt, und laufen zur Tischplatte.
+
+Sieben Anordnungen als Vorlage:
+[`figur-gruppen.svg`](project/assets/figur/figur-gruppen.svg) (Gespräch, am
+Tisch, Vortrag, Kreis, vor einer Tafel, gegenüber, nebeneinander).
 
 ## Bewegung
 
@@ -310,6 +405,7 @@ const b = new Bau();
 b.figur(iso(T, 1.8, 0.9), ein(400, FALL));            // Standardgröße
 b.figur(iso(T, 5.6, 2.4), ein(520, FALL), { gruen: true });
 b.figur(iso(T, 3.0, 4.0), ein(640, FALL), { mass: 0.8 });
+b.figur(iso(T, 4.0, 1.0), ein(700, FALL), { zu: iso(T, 2.5, 2.5) }); // dreht sich zum Ziel
 return b.fertig();                               // setzt den Zeitpunkt der Freude
 ```
 
@@ -320,7 +416,8 @@ und das ist auf einer Folie richtig. In einer Szene neben anderen Figuren gilt
 dagegen: anderes Maß `k`, gleicher Strich.
 
 **In einem neuen Skript:** `scripts/build-figur.py` hat die Funktionen
-`figur(k, haltung, mimik, blick, gruen)`, `gesicht(...)` und `quader(...)`.
+`figur(k, haltung, mimik, blick, gruen, theta)`, `gesicht(..., theta)`,
+`blick_zu(von, nach)` und `quader(...)`.
 Sie geben SVG-Text zurück, mit dem Fußpunkt bei (0, 0).
 
 ## Was die Figur nicht hat
@@ -346,8 +443,11 @@ zeigen will, zeigt ein Foto.
 | `figur-stehend-gruen-100.svg` | als grüne Stelle eines Bildes |
 | `figur-mimik-{ruhig,laecheln,brauen,staunen,zu,froh}.svg` | der Kopf mit jeder Mimik |
 | `figur-mimik-blick.svg` | alle Mimiken mit drei Blickrichtungen |
+| `figur-richtung-{000,045,…,315}.svg` | stehend in jeder der acht Richtungen |
+| `figur-richtungen.svg` | alle acht Richtungen, stehend und in Freude |
+| `figur-gruppen.svg` | sieben Anordnungen von zwei bis vier Figuren |
 | `figur-konstruktion.svg` | alle Maße und Ankerpunkte, vierfach |
-| `figur-buehne.svg` | Platte 6 × 6 mit zwei Figuren |
+| `figur-buehne.svg` | Platte 6 × 6 mit zwei Figuren, die sich ansehen |
 
 Neu erzeugen und prüfen:
 

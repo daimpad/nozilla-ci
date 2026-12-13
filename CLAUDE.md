@@ -28,6 +28,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Outline 2.5px at every size, scene edges 3px, isometric 2:1 (r = 24,12 · l = −24,12)
 - Green only on the body, one green spot per picture; at most three figures per scene
 - Six mimics: ruhig, laecheln, brauen, staunen, zu, froh. No sad or angry faces
+- Eight directions in 45° steps; default is front (towards the viewer). In a group each figure turns to its target (`blick_zu`); back views have no face, there is no top view
 - Templates are generated: change `scripts/build-figur.py`, not the SVG files
 
 **Voice & Tone**
