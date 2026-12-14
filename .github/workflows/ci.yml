@@ -20,7 +20,7 @@ jobs:
         run: |
           set -e
           shopt -s nullglob
-          svgs=(project/assets/*.svg project/assets/icons/*.svg project/assets/figur/*.svg project/assets/tiere/*.svg)
+          svgs=(project/assets/*.svg project/assets/icons/*.svg project/assets/figur/*.svg project/assets/tiere/*.svg project/assets/dinge/*.svg)
           if [ ${#svgs[@]} -eq 0 ]; then echo "no SVGs found"; exit 1; fi
           for f in "${svgs[@]}"; do
             xmllint --noout "$f"
@@ -52,6 +52,9 @@ jobs:
 
       - name: Tiere — Vorlagen aktuell
         run: python3 scripts/build-tiere.py --check
+
+      - name: Dinge — Vorlagen aktuell
+        run: python3 scripts/build-dinge.py --check
 
       - name: Icon set — CI rules & Font-Awesome name check
         run: node scripts/build-icons.mjs --check

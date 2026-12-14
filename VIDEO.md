@@ -37,6 +37,9 @@ und [`FIGUR.md`](FIGUR.md).
 * Linien 4 px (Regel) und 6 px (Kante), gestrichelt nur für angedeutete
   Grenzen (HR 16).
 * Schatten nur hart versetzt, 12 px nach rechts unten, Tinte, ohne Unschärfe.
+* Keine schwarzen Massen: linke Seitenflächen über 12 px (Webmaß) tragen das
+  Punktraster, Dünnes wird Linie, Stapel zeigen höchstens drei Lagen, Tinte
+  als Fläche höchstens 8 % des Bildes ([`DINGE.md`](DINGE.md)).
 * Tiefe: Bewegt sich eine Figur oder Fläche vor einem Grund ähnlicher
   Helligkeit, trägt sie einen harten Schatten. Sonst trägt nur die Fläche einen
   Schatten, um die es gerade geht.
@@ -72,7 +75,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
-* Zeichen aus `project/assets/` (`icon-*.svg`), nicht neu gezeichnet.
+* Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
+  (`icon-*.svg`), nicht neu gezeichnet.
 
 ## 8 Sprechertext und Sprache
 
