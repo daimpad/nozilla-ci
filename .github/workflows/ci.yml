@@ -56,6 +56,9 @@ jobs:
       - name: Dinge — Vorlagen aktuell
         run: python3 scripts/build-dinge.py --check
 
+      - name: Prüfskript für Serien — Selbsttest
+        run: python3 scripts/pruefe-serie.py --selbsttest
+
       - name: Icon set — CI rules & Font-Awesome name check
         run: node scripts/build-icons.mjs --check
 
