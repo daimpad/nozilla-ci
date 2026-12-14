@@ -42,16 +42,17 @@ HB = 44          # Höhe des Körpers
 RUND = 11        # Radius der Schulterrundung
 HR = 15          # Radius des Kopfes
 UEBER = 3        # so weit sitzt der Kopf in den Körper hinein
-BEIN_B = 12      # Breite eines Beins, ohne Umriss
+BEIN_B = 10      # Breite eines Beins, ohne Umriss
 ARM_B = 11       # Breite eines Arms, ohne Umriss
 # Seitliche Lagen in Bildpunkten der Frontansicht, Vorlagen in Einheiten
 # (eine Einheit ist 24 · √2 Bildpunkte quer zum Blick). Seit der Blickrichtung
 # (Dezember 2026) liegen Schultern, Hände und Beine auf der Achse quer zum
 # Blick, nicht mehr auf der r-Achse.
-BEIN_S = 4.1                     # Beine bei ± 4,1 seitlich
+BEIN_S = 8.5                     # Beine bei ± 8,5 seitlich: dazwischen bleibt Luft
+SCHRITT = 0.07                   # im Profil steht ein Fuß 0,07 vor, einer 0,07 zurück
 HUEFTE = 24      # Unterkante des Körpers über dem Boden
-SCHULTER = (13, 58)              # ± 13 seitlich, Höhe 58
-HAND = (18, 0.12, 34)            # hängend: ± 18 seitlich, 0,12 nach vorn, Höhe 34
+SCHULTER = (15, 57)              # ± 15 seitlich, Höhe 57, in der Schulterrundung
+HAND = (24, 0.05, 32)            # hängend: ± 24 seitlich, neben dem Körper, Höhe 32
 HAND_HOCH = (21, 0.3, 94)        # Freude: ± 21 seitlich, 0,3 nach vorn, Höhe 94
 RICHTUNGEN = [(0, "vorn"), (45, "vorn rechts"), (90, "Profil rechts"), (135, "hinten rechts"),
               (180, "Rücken"), (225, "hinten links"), (270, "Profil links"), (315, "vorn links")]
@@ -193,12 +194,17 @@ def _punkte(k, theta, haltung):
         r = sv[0] * seite_px * q + d[0] * vor
         l = sv[1] * seite_px * q + d[1] * vor
         return iso(r, l, z, k), (r + l)
-    beine = [[P(sp, 0, 26)[0], P(sp, 0, 2)[0]] for sp in (-BEIN_S, BEIN_S)]
+    # Im Profil stünden beide Füße hintereinander und zeigten zwei Sohlen
+    # übereinander. Ein kleiner Schritt, der mit der Drehung wächst, trennt sie.
+    schritt = SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
+    beine = [(P(sp, 0, 26)[1], [P(sp, 0, 26)[0], P(sp, v, 2)[0]])
+             for sp, v in ((-BEIN_S, schritt), (BEIN_S, -schritt))]
+    beine = [b for _, b in sorted(beine, key=lambda x: x[0])]   # das hintere zuerst
     arme = []
     for seite in (-1, 1):
-        sh = P(seite * SCHULTER[0], 0, SCHULTER[1])[0]
+        sh, tiefe = P(seite * SCHULTER[0], 0, SCHULTER[1])
         h = HAND_HOCH if haltung == "freude" else HAND
-        ha, tiefe = P(seite * h[0], h[1], h[2])
+        ha = P(seite * h[0], h[1], h[2])[0]
         arme.append((seite, tiefe, [sh, ha]))
     return beine, arme
 
@@ -207,7 +213,9 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0)
     """Die ganze Figur, Fußpunkt bei (0, 0), Blick in Richtung theta (Grad,
     0 vorn, 90 Profil rechts, 180 Rücken). Zeichenreihenfolge nach Tiefe:
     Beine, die Arme hinter dem Körper, Körper, Kopf, Gesicht, die Arme davor.
-    Erhobene Arme liegen immer hinter dem Kopf."""
+    Vor dem Körper liegt nur ein Arm, dessen Schulter zum Betrachter gedreht
+    ist. Von vorn hängen beide Arme seitlich und beginnen hinter dem Körper,
+    damit sie nicht an der Brust kleben. Erhobene Arme liegen immer hinter dem Kopf."""
     if mimik is None:
         mimik = "froh" if haltung == "freude" else "laecheln"
     beine, arme = _punkte(k, theta, haltung)
@@ -216,7 +224,7 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0)
         g = glied(pts, ARM_B, k)
         if haltung == "freude":
             hinten += g
-        elif tiefe > 0.01 or (abs(tiefe) <= 0.01 and seite > 0):
+        elif tiefe > 0.02:
             vorn += g
         else:
             hinten += g
@@ -373,10 +381,10 @@ def vorlage_konstruktion():
     # Links: Ankerpunkte, je mit einer Führungslinie zur Beschriftung
     lx = ox - 190
     anker = [
-        (arme[0][2][0], -262, "Schulter · seitlich ± 13 · z 58"),
+        (arme[0][2][0], -262, "Schulter · seitlich ± 15 · z 57"),
         ((bx - RX, o + RUND), -222, "Schulterrundung · Radius 11"),
-        (arme[0][2][1], -160, "Hand · seitlich ± 18 · vorn 0,12 · z 34"),
-        (beine[0][0], -124, "Hüfte · seitlich ± 4,1 · z 26"),
+        (arme[0][2][1], -160, "Hand · seitlich ± 24 · vorn 0,05 · z 32"),
+        (min(beine, key=lambda b: b[0][0])[0], -124, "Hüfte · seitlich ± 8,5 · z 26"),
         ((bx - RX, by), -88, "Unterkante · halbe Ellipse 18 × 9"),
         ((0, 0), 0, "Fußpunkt · (0, 0, 0)"),
     ]
@@ -410,7 +418,7 @@ def vorlage_konstruktion():
     s += text(ox, yb + 18, "Körper 36 breit", 10, "middle")
     s += text(30, 34, "HAUSFIGUR · KONSTRUKTION", 12)
     s += text(30, 52, "Grundmaß 1,0 · vierfach vergrößert · Maße in Bildpunkten", 10, gewicht="400")
-    s += text(30, 574, "Umriss 2,5 · Arm 11 · Bein 12 · Röhren mit runden Enden", 10, gewicht="400")
+    s += text(30, 574, "Umriss 2,5 · Arm 11 · Bein 10 · Röhren mit runden Enden", 10, gewicht="400")
     s += text(30, 592, "Isometrie 2 : 1 · eine Einheit r = (24, 12) · l = (−24, 12) · z nach oben", 10, gewicht="400")
     return datei(s, 0, 0, 900, 610, "Hausfigur, Konstruktion mit allen Maßen", 0)
 
