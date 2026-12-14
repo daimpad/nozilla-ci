@@ -115,12 +115,22 @@ in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 
 | Glied | von | nach | Breite |
 | --- | --- | --- | --- |
-| Bein | seitlich ± 4,1 · z 26 | seitlich ± 4,1 · z 2 | 12 |
-| Arm, hängend | seitlich ± 13 · z 58 | seitlich ± 18 · vorn 0,12 · z 34 | 11 |
-| Arm, hoch (Freude) | seitlich ± 13 · z 58 | seitlich ± 21 · vorn 0,3 · z 94 | 11 |
+| Bein | seitlich ± 8,5 · z 26 | seitlich ± 8,5 · vorn ± 0,07 · sin θ · z 2 | 10 |
+| Arm, hängend | seitlich ± 15 · z 57 | seitlich ± 24 · vorn 0,05 · z 32 | 11 |
+| Arm, hoch (Freude) | seitlich ± 15 · z 57 | seitlich ± 21 · vorn 0,3 · z 94 | 11 |
 
-Der hängende Arm geht leicht nach außen und ein wenig nach vorn, sonst läge er
-flach auf dem Körper. Der erhobene Arm geht schräg nach außen, nicht
+Der hängende Arm beginnt in der Schulterrundung und hängt neben dem Körper,
+nicht vor ihm: Die Hand liegt außerhalb der Körperkante (± 18). Von vorn liegen
+beide Arme hinter dem Körper, sodass er sie an der Schulter verdeckt; so
+kleben sie nicht an der Brust. Zwischen den Beinen bleibt Luft (Abstand 17,
+Breite mit Umriss 15). Im Profil macht die Figur einen kleinen Schritt
+(± 0,07 Einheiten, wächst mit sin θ), damit die Füße nicht als zwei Sohlen
+übereinander stehen.
+
+Bis zum 14. Dezember 2026 lagen die Schultern bei ± 13, die Hände bei ± 18 und
+die Beine bei ± 4,1 mit Breite 12. Die Arme lagen dadurch auf der Brust und die
+Beine verschmolzen zu einer Fläche (Auftraggeber, 14. Dezember 2026). Die
+Webseite wird nachgezogen. Der erhobene Arm geht schräg nach außen, nicht
 senkrecht: So liest sich die Geste als Freude und nicht als Meldung.
 
 Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit `L / (24 · √2)`.
@@ -132,16 +142,16 @@ nach vorn, und zwei Figuren konnten sich nicht ansehen.
 
 Von hinten nach vorn, und was hinten ist, hängt von der Richtung ab:
 
-1. beide Beine
+1. beide Beine, das hintere zuerst
 2. jeder Arm, der hinter dem Körper liegt
 3. Körper
 4. Kopf
 5. Gesicht, wenn die Figur nicht abgewandt steht
 6. jeder Arm, der vor dem Körper liegt
 
-Ein Arm liegt vorn, wenn seine Hand dem Betrachter näher ist als der Fußpunkt
-(`r + l > 0,01`). Steht sie genau auf seiner Höhe, liegt der rechte Arm vorn.
-In der Vorderansicht sind das beide, im Profil der eine, im Rücken keiner.
+Ein Arm liegt vorn, wenn seine Schulter dem Betrachter näher ist als der
+Fußpunkt (`r + l > 0,02`). In der Vorderansicht und im Rücken ist das keiner,
+im Profil und schräg der zugewandte.
 In der Haltung Freude liegen beide Arme immer hinter Körper und Kopf; sonst
 kreuzt im Profil ein Arm das Gesicht.
 
