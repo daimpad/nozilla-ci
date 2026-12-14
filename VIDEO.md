@@ -94,6 +94,11 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 ## 9 Prüfung
 
-Das Prüfskript (folgt) misst je Serie: Farbwerte außerhalb von Abschnitt 3,
-Verläufe und Unschärfe, Radien, Schriften, Untertitel-Freizone,
-ausgeschlossene Wörter, Typografie und fehlende Kennzeichnungen.
+`scripts/pruefe-serie.py <serienordner>` misst je Serie: Farbwerte außerhalb
+von Abschnitt 3, Verläufe und Unschärfe, Radien, Schriften,
+Untertitel-Freizone, ausgeschlossene Wörter, Gendern mit Sonderzeichen,
+Typografie, fehlende Kennzeichnungen und in Standbildern Tinte über 8 % sowie
+schwarze Flächen dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,
+Hinweise sind zu prüfen und können mit einer Entscheidung der Serie bestehen.
+`--alle <wurzel> --berichte <ordner>` prüft alle Serien und schreibt je Serie
+einen Bericht.
