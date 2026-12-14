@@ -69,6 +69,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 * Menschen sind die Hausfigur, Umriss 2,5 px × Maßstab. Menschen rund, Dinge
   eckig (HR 31). Höchstens drei Figuren je Bild, eine grüne.
+* Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
+  `project/assets/tiere/`.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Zeichen aus `project/assets/` (`icon-*.svg`), nicht neu gezeichnet.
 
