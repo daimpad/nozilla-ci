@@ -1,0 +1,93 @@
+# Video
+
+**Gute digitale Dienste.**
+
+Diese Datei überträgt das Erscheinungsbild auf Erklärvideos. Ein Video-Chat
+lädt nur sie. Was hier nicht steht, gilt aus [`HAUSREGELN.md`](HAUSREGELN.md)
+und [`FIGUR.md`](FIGUR.md).
+
+## 1 Geltung
+
+* Gilt für alle Serien in `daimpad/erklaervideos` und für die Komposition
+  `Erklaerfilm` im VideoStudio.
+* Eine Serie weicht nur mit einer eingetragenen Entscheidung ab (E-Nummer,
+  Begründung, verworfene Alternative). Ohne Eintrag gilt diese Datei.
+
+## 2 Format
+
+* 1920 × 1080, 30 fps, MP4 (H.264, AAC), −14 LUFS, höchstens −1 dBTP.
+* Maßstab 2 gegenüber der Webseite: Alle Pixelwerte des CI werden verdoppelt.
+* Sicherheitsrand 96 px links, rechts und oben.
+* Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts außer
+  den Untertiteln.
+
+## 3 Farbe und Fläche
+
+* Grund Papier `#FFFEE5`, Flächen Weiß `#FFFFFF`, Tinte `#000000`, Grün
+  `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
+* Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
+* Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
+  kein Text auf Grün (HR 3, 18).
+* Schrittzahlen weiß auf Schwarz (HR 27).
+* Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
+  Gestaltungsmittel, Rundungen außer an der Hausfigur.
+
+## 4 Linie und Schatten
+
+* Linien 4 px (Regel) und 6 px (Kante), gestrichelt nur für angedeutete
+  Grenzen (HR 16).
+* Schatten nur hart versetzt, 12 px nach rechts unten, Tinte, ohne Unschärfe.
+* Tiefe: Bewegt sich eine Figur oder Fläche vor einem Grund ähnlicher
+  Helligkeit, trägt sie einen harten Schatten. Sonst trägt nur die Fläche einen
+  Schatten, um die es gerade geht.
+
+## 5 Schrift
+
+| Rolle | Schrift | Größe |
+| --- | --- | --- |
+| Titel | Zilla Slab Bold | 96–136 px |
+| Zwischentitel | Zilla Slab Bold | 64 px |
+| Text | Inter Regular, Zeilenabstand 1,4 | 32 px |
+| Bezeichnung | Space Mono Bold, Versalien, Sperrung 0,12 em | 24 px |
+| Untertitel | Inter Regular, schwarz auf Weiß | 40 px |
+
+* Titel als Satz mit Satzpunkt. Untertitel höchstens zwei Zeilen zu je
+  42 Zeichen.
+
+## 6 Bewegung
+
+Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
+
+* Hauskurve `cubic-bezier(.2, 0, 0, 1)`, eine Bewegung 400–600 ms, oder
+  harter Schnitt.
+* Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
+* Jede Szene endet auf einem Standbild, das allein trägt.
+* Kein Federn, Pulsieren, Wackeln, keine Überblendung.
+* Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitt Bewegung.
+
+## 7 Menschen und Szenen
+
+* Menschen sind die Hausfigur, Umriss 2,5 px × Maßstab. Menschen rund, Dinge
+  eckig (HR 31). Höchstens drei Figuren je Bild, eine grüne.
+* Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
+* Zeichen aus `project/assets/` (`icon-*.svg`), nicht neu gezeichnet.
+
+## 8 Sprechertext und Sprache
+
+* Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“.
+* Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern.
+* Geschlechtergerecht mit neutralen Formen und Paarformen, ohne Sonderzeichen.
+* „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
+  geschütztes Leerzeichen vor Einheiten. Keine Emoji.
+* „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
+* Ausgeschlossen: seamless, disruptiv, Synergie, innovativ, cutting-edge,
+  empowern, orchestrieren, next level, ganzheitlich, nahtlos, State of the Art.
+* Inhalt: Jede Aussage trägt eine Kennzeichnung `[Fakt Q-…]`, `[Vorschlag]`
+  oder `[Fiktiv]`. Fakten verweisen auf eine Quelle im Quellenverzeichnis der
+  Serie.
+
+## 9 Prüfung
+
+Das Prüfskript (folgt) misst je Serie: Farbwerte außerhalb von Abschnitt 3,
+Verläufe und Unschärfe, Radien, Schriften, Untertitel-Freizone,
+ausgeschlossene Wörter, Typografie und fehlende Kennzeichnungen.
