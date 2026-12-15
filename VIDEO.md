@@ -12,6 +12,9 @@ und [`FIGUR.md`](FIGUR.md).
   `Erklaerfilm` im VideoStudio.
 * Eine Serie weicht nur mit einer eingetragenen Entscheidung ab (E-Nummer,
   Begründung, verworfene Alternative). Ohne Eintrag gilt diese Datei.
+* Dieselben Werte stehen als Daten in [`VIDEO.json`](VIDEO.json), zum
+  Einlesen in Remotion statt eigener Kopien. Maßgeblich ist diese Datei;
+  `scripts/pruefe-video-werte.py` prüft, dass beide übereinstimmen.
 
 ## 2 Format
 

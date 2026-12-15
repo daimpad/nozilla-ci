@@ -56,6 +56,9 @@ jobs:
       - name: Dinge — Vorlagen aktuell
         run: python3 scripts/build-dinge.py --check
 
+      - name: VIDEO.json passt zu VIDEO.md
+        run: python3 scripts/pruefe-video-werte.py
+
       - name: Prüfskript für Serien — Selbsttest
         run: python3 scripts/pruefe-serie.py --selbsttest
 

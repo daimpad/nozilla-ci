@@ -1,0 +1,24 @@
+{
+  "quelle": "VIDEO.md",
+  "format": {"breite": 1920, "hoehe": 1080, "fps": 30, "massstab": 2, "lufs": -14, "spitzeDbtp": -1},
+  "raender": {"sicherheitsrand": 96, "untertitelFreizone": 216},
+  "farben": {
+    "papier": "#FFFEE5",
+    "weiss": "#FFFFFF",
+    "tinte": "#000000",
+    "gruen": "#00FF9C",
+    "gedaempft": "rgba(0, 0, 0, .66)",
+    "gedaempftHex": "#000000A8"
+  },
+  "linien": {"regel": 4, "kante": 6},
+  "schatten": {"versatz": 12, "farbe": "#000000", "unschaerfe": 0},
+  "schrift": {
+    "titel": {"familie": "Zilla Slab", "gewicht": 700, "minPx": 96, "maxPx": 136},
+    "zwischentitel": {"familie": "Zilla Slab", "gewicht": 700, "px": 64},
+    "text": {"familie": "Inter", "gewicht": 400, "px": 32, "zeilenabstand": 1.4},
+    "bezeichnung": {"familie": "Space Mono", "gewicht": 700, "px": 24, "sperrungEm": 0.12, "versalien": true},
+    "untertitel": {"familie": "Inter", "gewicht": 400, "px": 40, "zeilen": 2, "zeichenJeZeile": 42}
+  },
+  "bewegung": {"kurve": "cubic-bezier(.2, 0, 0, 1)", "kurvePunkte": [0.2, 0, 0, 1], "minMs": 400, "maxMs": 600, "gleichzeitig": 1},
+  "radius": 0
+}
