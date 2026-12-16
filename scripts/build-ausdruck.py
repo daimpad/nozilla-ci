@@ -1,0 +1,843 @@
+#!/usr/bin/env python3
+"""Ausdruck und Gestik der Hausfigur: Baukasten und Vorlagen.
+
+Die Figur kommt unverändert aus scripts/build-figur.py: Körper, Kopf, Röhren,
+Isometrie, Strich und Farben werden von dort geladen und nicht nachgebaut.
+Neu sind nur Teile, die sich kombinieren lassen:
+
+    Augen · Brauen · Mund · Blick (seitlich und senkrecht) · Kopfneigung
+    Arme (Haltung je Seite) · Beine · Neigung des Körpers · Zeichen
+
+Ein Ausdruck ist eine benannte Kombination dieser Teile (AUSDRUECKE, GESTEN).
+Die sechs Mimiken und zwei Haltungen der Originalfigur stehen als ORIGINAL
+darin. Regeln und Grenzen: FIGUR.md, Abschnitt „Ausdruck und Gestik“
+(entschieden am 16. Dezember 2026, G-07 bis G-11 im Gesamtinventar der
+Erklärvideos).
+
+Seiten heißen wie im Bild bei Blick nach vorn: „rechts“ ist rechts im Bild.
+Lagen (seitlich, vorn, z) wie in FIGUR.md: seitlich in Bildpunkten der
+Vorderansicht, vorn in Bodeneinheiten, z nach oben, alles im Grundmaß 1,0.
+
+Schreibt nach project/assets/ausdruck/:
+
+    ausdruck-<name>.svg                30 Ausdrücke, Maß 1,0, ganze Figur
+    geste-<name>.svg                   22 Gesten, Maß 1,0, ganze Figur
+    ausdruck-<name>-portraet.svg       Kopf und Schultern
+    ausdruck-<name>-avatar.svg         Avatar mit Rand, ab 32 px lesbar
+    ausdruck-uebersicht.svg            alle Ausdrücke und Gesten mit Namen
+
+Aufruf:
+
+    python3 scripts/build-ausdruck.py           schreibt die Vorlagen
+    python3 scripts/build-ausdruck.py --check   prüft, ob sie aktuell sind
+
+Andere Repositorien laden diese Datei als Bibliothek (importlib) und setzen
+eigene Kombinationen mit figur(**teile) zusammen.
+"""
+import importlib.util
+import math
+import os
+import sys
+
+CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(CI, "project", "assets", "ausdruck")
+
+
+def lade_figur(ci=CI):
+    spec = importlib.util.spec_from_file_location("build_figur", os.path.join(ci, "scripts", "build-figur.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+B = lade_figur()
+f, iso, glied, _bogen = B.f, B.iso, B.glied, B._bogen
+INK, FL, SIG, PAPIER, UMRISS = B.INK, B.FL, B.SIG, B.PAPIER, B.UMRISS
+RX, HB, HR, UEBER, HUEFTE = B.RX, B.HB, B.HR, B.UEBER, B.HUEFTE
+ARM_B, BEIN_B, BEIN_S = B.ARM_B, B.BEIN_B, B.BEIN_S
+S2 = math.sqrt(2)
+SCHULTER = (B.SCHULTER[0], 0.0, B.SCHULTER[1])
+
+
+# ── Gesicht ─────────────────────────────────────────────────────────────────
+# Alle Lagen relativ zum Kopfradius hr, Mitte ist die Kopfmitte, wie FIGUR.md.
+AUGEN = {
+    "punkt": "gefüllter Kreis 0,14 (Grundform)",
+    "gross": "gefüllter Kreis 0,19",
+    "klein": "gefüllter Kreis 0,09",
+    "halb": "halber Kreis unter einem Lid",
+    "froh": "Bogen nach oben",
+    "sanft": "Bogen nach unten",
+    "zu": "Strich",
+    "kneifen": "Winkel zur Mitte",
+}
+AUGEN_R = {"punkt": 0.14, "gross": 0.19, "klein": 0.09}
+BRAUEN = {
+    "keine": "ohne",
+    "hoch": "Bogen, gehoben (Grundform)",
+    "gerade": "Strich",
+    "tief": "Strich, gesenkt",
+    "sorge": "innen gehoben",
+    "aerger": "innen gesenkt",
+    "skeptisch": "eine gehoben, eine gesenkt",
+}
+MUENDER = {
+    "ruhig": "flacher Bogen", "laecheln": "breiter Bogen", "klein": "kleiner Bogen",
+    "froh": "weiter Bogen", "staunen": "Oval, hoch", "lachen": "offen, weit",
+    "sprechen": "offen, klein", "o": "kleines o", "warnen": "Oval, breit",
+    "gerade": "Strich", "schief": "schräger Strich", "schmunzeln": "Bogen, einseitig",
+    "welle": "Welle", "runter": "Bogen nach unten", "gepresst": "zusammengepresst",
+}
+
+
+def _linie(x0, y0, x1, y1, w, kappe="round"):
+    return (f'<path d="M{f(x0)},{f(y0)} L{f(x1)},{f(y1)}" stroke="{INK}" stroke-width="{f(w)}" '
+            f'stroke-linecap="{kappe}" fill="none"/>')
+
+
+def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
+            theta=0, gross=True, augen_r=None):
+    """Wie gesicht() in build-figur.py, aber aus Teilen. blick_y: −1 oben bis
+    1 unten, verschiebt das ganze Gesicht senkrecht um 0,22 · hr."""
+    w_mund = 1.8 if gross else 1.6
+    w_froh = 2.0 if gross else 1.6
+    dx, dy = blick * 0.32 * hr, blick_y * 0.22 * hr
+    t = math.radians(round(theta / 45) * 45)
+    al = math.asin(0.36)
+    zug = 1 - 0.25 * abs(math.sin(t))
+    cm = math.cos(t)
+    mx = cx + dx + 0.66 * hr * math.sin(t)
+    Y = lambda v: cy + dy + v * hr
+    pos = []
+    for e in (-al, al):
+        c = math.cos(t + e) / math.cos(al)
+        if c > 0.13:
+            pos.append((cx + dx + hr * math.sin(t + e) * zug, min(c, 1.0)))
+    s = ""
+    for i, (ex, c) in enumerate(pos):
+        innen = 1 if mx > ex + 0.01 else -1        # Richtung zur Gesichtsmitte
+        if len(pos) == 1:
+            innen = 1 if math.sin(t) < 0 else -1
+        b = 0.17 * hr * max(c, 0.35)
+        if augen in AUGEN_R:
+            a = max((augen_r or AUGEN_R[augen]) * hr, 1.3)
+            if c >= 0.999:
+                s += f'<circle cx="{f(ex)}" cy="{f(Y(-0.12))}" r="{f(a)}" fill="{INK}"/>'
+            else:
+                s += (f'<ellipse cx="{f(ex)}" cy="{f(Y(-0.12))}" rx="{f(a * max(c, 0.7))}" '
+                      f'ry="{f(a)}" fill="{INK}"/>')
+        elif augen == "froh":
+            s += _bogen(ex - b, Y(-0.06), ex, Y(-0.3), ex + b, Y(-0.06), w_froh)
+        elif augen == "sanft":
+            s += _bogen(ex - b, Y(-0.18), ex, Y(0.04), ex + b, Y(-0.18), w_froh)
+        elif augen == "zu":
+            s += _linie(ex - b, Y(-0.12), ex + b, Y(-0.12), w_froh)
+        elif augen == "halb":
+            a = 0.17 * hr
+            rx = a * max(c, 0.7)
+            s += (f'<path d="M{f(ex - rx)},{f(Y(-0.14))} A{f(rx)} {f(a)} 0 0 0 {f(ex + rx)},{f(Y(-0.14))} Z" '
+                  f'fill="{INK}"/>')
+            s += _linie(ex - rx * 1.3, Y(-0.14), ex + rx * 1.3, Y(-0.14), w_mund)
+        elif augen == "kneifen":
+            sp = ex + innen * b * 0.7
+            hi = ex - innen * b
+            s += (f'<path d="M{f(hi)},{f(Y(-0.25))} L{f(sp)},{f(Y(-0.12))} L{f(hi)},{f(Y(0.01))}" '
+                  f'fill="none" stroke="{INK}" stroke-width="{f(w_froh)}" stroke-linecap="round" '
+                  f'stroke-linejoin="round"/>')
+        # Brauen: Breite ± 0,16 · hr wie im Original
+        bb = 0.16 * hr * max(c, 0.35)
+        aussen, inn = ex - innen * bb, ex + innen * bb
+        art = brauen
+        if brauen == "skeptisch":
+            art = "hoch_weit" if (i == 0 or len(pos) == 1) else "tief"
+        if art == "hoch":
+            s += _bogen(ex - bb, Y(-0.48), ex, Y(-0.6), ex + bb, Y(-0.48), w_mund)
+        elif art == "hoch_weit":
+            s += _bogen(ex - bb, Y(-0.52), ex, Y(-0.7), ex + bb, Y(-0.52), w_mund)
+        elif art == "gerade":
+            s += _linie(ex - bb, Y(-0.5), ex + bb, Y(-0.5), w_mund)
+        elif art == "tief":
+            s += _linie(ex - bb, Y(-0.4), ex + bb, Y(-0.4), w_mund)
+        elif art == "sorge":
+            s += _linie(aussen, Y(-0.42), inn, Y(-0.6), w_mund)
+        elif art == "aerger":
+            s += _linie(aussen, Y(-0.6), inn, Y(-0.38), w_mund)
+    if cm <= -0.05:
+        return s
+    q = 1.0 if cm >= 0.999 else max(cm, 0.45)
+    B_ = lambda w: w * hr * q
+    if mund in ("ruhig", "laecheln", "klein", "froh"):
+        w, y0, y1 = {"ruhig": (0.38, 0.28, 0.58), "laecheln": (0.42, 0.24, 0.66),
+                     "klein": (0.2, 0.36, 0.44), "froh": (0.44, 0.22, 0.72)}[mund]
+        s += _bogen(mx - B_(w), Y(y0), mx, Y(y1), mx + B_(w), Y(y0), w_froh if mund == "froh" else w_mund)
+    elif mund == "runter":
+        s += _bogen(mx - B_(0.3), Y(0.58), mx, Y(0.28), mx + B_(0.3), Y(0.58), w_mund)
+    elif mund in ("staunen", "o", "warnen"):
+        rx, ry, y = {"staunen": (0.13, 0.17, 0.42), "o": (0.08, 0.1, 0.44), "warnen": (0.18, 0.13, 0.44)}[mund]
+        rx = rx * hr * (1 if cm >= 0.999 else max(cm, 0.7))
+        s += (f'<ellipse cx="{f(mx)}" cy="{f(Y(y))}" rx="{f(rx)}" ry="{f(ry * hr)}" fill="none" '
+              f'stroke="{INK}" stroke-width="{f(w_mund)}"/>')
+    elif mund in ("lachen", "sprechen"):
+        w, y0, y1 = {"lachen": (0.4, 0.24, 0.86), "sprechen": (0.26, 0.32, 0.7)}[mund]
+        s += (f'<path d="M{f(mx - B_(w))},{f(Y(y0))} L{f(mx + B_(w))},{f(Y(y0))} Q{f(mx)},{f(Y(y1))} '
+              f'{f(mx - B_(w))},{f(Y(y0))} Z" fill="{FL}" stroke="{INK}" stroke-width="{f(w_froh)}" '
+              f'stroke-linejoin="round"/>')
+    elif mund == "gerade":
+        s += _linie(mx - B_(0.24), Y(0.44), mx + B_(0.24), Y(0.44), w_mund)
+    elif mund == "schief":
+        s += _linie(mx - B_(0.24), Y(0.5), mx + B_(0.24), Y(0.36), w_mund)
+    elif mund == "schmunzeln":
+        s += _bogen(mx - B_(0.3), Y(0.4), mx - B_(0.02), Y(0.58), mx + B_(0.3), Y(0.3), w_mund)
+    elif mund == "welle":
+        x0, w = mx - B_(0.3), B_(0.15)
+        s += (f'<path d="M{f(x0)},{f(Y(0.44))} Q{f(x0 + w / 2)},{f(Y(0.36))} {f(x0 + w)},{f(Y(0.44))} '
+              f'T{f(x0 + 2 * w)},{f(Y(0.44))} T{f(x0 + 3 * w)},{f(Y(0.44))} T{f(x0 + 4 * w)},{f(Y(0.44))}" '
+              f'fill="none" stroke="{INK}" stroke-width="{f(w_mund)}" stroke-linecap="round"/>')
+    elif mund == "gepresst":
+        w = B_(0.28)
+        s += (f'<rect x="{f(mx - w)}" y="{f(Y(0.34))}" width="{f(2 * w)}" height="{f(0.2 * hr)}" '
+              f'rx="{f(0.06 * hr)}" fill="{FL}" stroke="{INK}" stroke-width="{f(w_mund)}"/>')
+        s += _linie(mx - w, Y(0.44), mx + w, Y(0.44), w_mund, "butt")
+    return s
+
+
+# ── Arme und Beine ──────────────────────────────────────────────────────────
+# Je Haltung die Punkte nach der Schulter (seitlich, vorn, z) für den Arm
+# rechts im Bild; links wird gespiegelt. Gestreckte Arme sind 27 bis 30 lang
+# (der hängende Arm des Originals 26,6, der erhobene 38,8), gebeugte Arme haben
+# einen Oberarm von 13 bis 19 und einen Unterarm von 14 bis 20.
+ARME = {
+    "haengend":      ("hängend (Original)",          [(24, 0.05, 32)]),
+    "hoch":          ("hoch, Freude (Original)",     [(21, 0.3, 94)]),
+    "locker":        ("hängend, etwas abgespreizt",  [(28, 0.05, 31)]),
+    "zeigen_seite":  ("gestreckt zur Seite",         [(44, 0.05, 63)]),
+    "zeigen_oben":   ("gestreckt schräg nach oben",  [(36, 0.05, 78)]),
+    "zeigen_unten":  ("gestreckt schräg nach unten", [(37, 0.15, 37)]),
+    "zeigen_vorn":   ("gestreckt nach vorn",         [(20, 0.85, 56)]),
+    "melden":        ("senkrecht hoch",              [(17, 0.05, 87)]),
+    "gruessen":      ("schräg hoch, weit",           [(31, 0.1, 82)]),
+    "winken":        ("Unterarm hoch",               [(29, 0, 60), (31, 0.05, 76)]),
+    "erklaeren":     ("Unterarm vor, Hand offen",    [(22, 0.05, 42), (31, 0.3, 56)]),
+    "erklaeren_tief": ("Unterarm vor, tiefer",       [(22, 0.05, 42), (30, 0.3, 50)]),
+    "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
+    "offen":         ("gestreckt, nach außen unten", [(36, 0.22, 39)]),
+    "faust":         ("Unterarm senkrecht vor der Brust", [(24, 0.1, 42), (25, 0.32, 59)]),
+    "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (35, 0.1, 55)]),
+    "kinn":          ("Hand am Kinn",                [(17, 0.38, 58), (3, 0.5, 70)]),
+    "verschraenkt":  ("vor der Brust verschränkt",   [(16, 0.2, 44), (-5, 0.36, 47)]),
+    "verschraenkt_u": ("verschränkt, unten",         [(16, 0.2, 43), (-5, 0.34, 44)]),
+    "hueften":       ("Hand an der Hüfte",           [(31, 0, 46), (19, 0.05, 35)]),
+    "kopf":          ("Hand am Kopf",                [(29, 0, 71), (16, 0.05, 84)]),
+    "hinterkopf":    ("Hand am Hinterkopf",          [(28, -0.05, 70), (15, -0.1, 83)]),
+    "haende_brust":  ("Hände vor dem Mund",          [(19, 0.32, 50), (5, 0.5, 64)]),
+    "haende_bauch":  ("Hände vor dem Bauch",         [(21, 0.12, 42), (6, 0.36, 35)]),
+    "ruecken":       ("Hände hinter dem Rücken",     [(13, -0.36, 33)]),
+    "willkommen":    ("weit offen, Schulterhöhe",    [(43, 0.15, 64)]),
+    "gestik":        ("Hand vor dem Körper, innen",  [(24, 0.1, 44), (11, 0.5, 55)]),
+    "gestik_tief":   ("Hand vor dem Körper, tiefer", [(24, 0.1, 42), (10, 0.45, 47)]),
+    "ohr":           ("Hand hinter dem Ohr",         [(28, 0, 64), (16, 0.05, 78)]),
+    "uhr":           ("Unterarm quer, Blick darauf", [(22, 0.15, 44), (8, 0.42, 50)]),
+    "steif":         ("gestreckt, steif nach unten", [(31, 0.03, 31)]),
+    "abwehr":        ("Unterarme vor, Hände hoch",   [(25, 0.25, 47), (24, 0.5, 64)]),
+    "stopp":         ("Unterarm hoch, nach vorn",    [(27, 0.3, 50), (29, 0.6, 66)]),
+    "unterarme_vor": ("Unterarm vor, waagerecht",    [(22, 0.15, 44), (17, 0.5, 46)]),
+    "knie":          ("Hand auf dem Knie",           [(17, 0.38, 27)]),
+    "schwingen_vor": ("beim Gehen vorn",             [(20, 0.4, 33)]),
+    "schwingen_zurueck": ("beim Gehen hinten",       [(20, -0.32, 33)]),
+}
+# Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
+# (nach dem Körper, vor dem Kopf) und vorn (nach dem Gesicht).
+ARM_LAGE = {"kopf": "zwischen", "hinterkopf": "zwischen", "ohr": "zwischen", "gestik": "vorn",
+            "gestik_tief": "vorn", "hoch": "hinten", "melden": "hinten",
+            "gruessen": "hinten", "kinn": "vorn", "verschraenkt": "vorn", "verschraenkt_u": "vorn",
+            "haende_brust": "vorn", "haende_bauch": "vorn", "uhr": "vorn", "unterarme_vor": "vorn",
+            "faust": "vorn", "abwehr": "vorn", "erklaeren": "auto"}
+
+BEINE = {
+    # Punkte ab der Hüfte (seitlich, vorn, z) für das Bein rechts im Bild
+    "stehen": ("stehend (Original)", None, 0),
+    "breit": ("fester Stand", [(8.5, 0, 26), (14, 0, 2)], 0),
+    "gehen": ("Schritt", [(8.5, 0, 26), (8.5, -0.2, 2)], 0),
+    "tippen": ("Fuß tippt", [(8.5, 0, 26), (9, 0.16, 8)], 0),
+    "sitzen": ("sitzend", [(8.5, 0, 14), (8.5, 0.72, 13), (8.5, 0.76, 2)], -12),
+    "huepfen": ("Sprung", [(8.5, 0, 38), (9.5, 0.08, 25), (9, -0.02, 15)], 12),
+}
+BEIN_HINTEN = {"gehen": [(-8.5, 0, 26), (-8.5, 0.22, 2)]}
+
+
+def arm_lage(h, tf):
+    """hinten, zwischen (vor dem Körper, hinter dem Kopf) oder vorn. Ohne
+    Eintrag in ARM_LAGE gilt die Regel aus FIGUR.md: vorn, wenn die Schulter
+    zum Betrachter gedreht ist; dazu vorn, wenn Ellbogen oder Hand deutlich vor
+    dem Körper liegen. Von hinten liegt alles hinter dem Körper."""
+    name = h if isinstance(h, str) else None
+    lage = ARM_LAGE.get(name, "auto")
+    if lage == "auto":
+        if tf[0] > 0.02 or (max(tf[1:]) > 0.12 and name not in ("haengend", "locker", "steif", "hoch")):
+            lage = "vorn"
+        else:
+            lage = "hinten"
+    if lage == "vorn" and (tf[0] < -0.3 or max(tf[1:]) < -0.05):
+        lage = "hinten"               # die Hand liegt hinter dem Körper
+    return lage
+
+
+def _abstand_strecke(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy or 1
+    u = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+    return math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1])
+
+
+def deckt_gesicht(pts, k, theta, hx, hy):
+    """Liegt ein Arm über einem Auge oder dem Mund? (Bildpunkte)"""
+    t = math.radians(round(theta / 45) * 45)
+    if math.cos(t) <= -0.05:
+        return False
+    hr = HR * k
+    rad = ARM_B * k / 2 + UMRISS
+    al = math.asin(0.36)
+    zug = 1 - 0.25 * abs(math.sin(t))
+    punkte = [(hx + hr * math.sin(t + e) * zug, hy - 0.12 * hr) for e in (-al, al)
+              if math.cos(t + e) / math.cos(al) > 0.13]
+    punkte.append((hx + 0.66 * hr * math.sin(t), hy + 0.44 * hr))
+    return any(_abstand_strecke(p, a, b) < rad + 0.1 * hr for p in punkte for a, b in zip(pts, pts[1:]))
+
+
+def _P(k, theta, hebung=0.0):
+    d, sv = B.richtung(theta)
+    q = 1 / (24 * S2)
+
+    def P(seite, vor, z):
+        r = sv[0] * seite * q + d[0] * vor
+        l = sv[1] * seite * q + d[1] * vor
+        return iso(r, l, z + hebung, k), (r + l)
+    return P
+
+
+def arm_punkte(k, theta, haltung, seite, hebung=0.0):
+    """haltung: Name aus ARME oder eine Liste von Punkten (für Übergänge)."""
+    P = _P(k, theta, hebung)
+    pts = [SCHULTER] + (ARME[haltung][1] if isinstance(haltung, str) else list(haltung))
+    pp = [P(seite * x, v, z) for x, v, z in pts]
+    return [p for p, _ in pp], [t for _, t in pp]
+
+
+def bein_punkte(k, theta, haltung, seite):
+    P = _P(k, theta)
+    if haltung == "stehen":
+        schritt = B.SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
+        v = schritt if seite < 0 else -schritt
+        pts = [(seite * BEIN_S, 0, 26), (seite * BEIN_S, v, 2)]
+    elif seite > 0:
+        pts = BEINE[haltung][1]
+    elif haltung in BEIN_HINTEN:
+        pts = BEIN_HINTEN[haltung]
+    elif haltung == "tippen":
+        pts = [(-BEIN_S, 0, 26), (-BEIN_S, 0, 2)]
+    else:
+        pts = [(-x, v, z) for x, v, z in BEINE[haltung][1]]
+    pp = [P(x, v, z) for x, v, z in pts]
+    return [p for p, _ in pp], [t for _, t in pp]
+
+
+# ── Zeichen ─────────────────────────────────────────────────────────────────
+# Eckig wie die Dinge, Strich 2,5 wie der Umriss der Figur, Tinte. Nur das
+# Häkchen darf die grüne Stelle eines Bildes sein.
+ZEICHEN = {
+    "frage": "Fragezeichen", "ausruf": "Ausrufezeichen", "punkte": "drei Punkte (denken, warten)",
+    "haken": "Häkchen (grün möglich)", "kreuz": "Kreuz", "zickzack": "Zickzack (Spannung)",
+    "stress": "Striche um den Kopf", "puste": "Ausatmen", "sprechen": "Sprechstriche",
+    "bewegung": "Bewegungsbögen an der Hand", "achtung": "zwei Striche über dem Kopf",
+    "tippen": "Striche am Fuß", "sprung": "Striche unter den Füßen",
+}
+
+
+def _poly(pts, w=UMRISS, farbe=INK, join="miter", cap="butt"):
+    d = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts)
+    return (f'<path d="{d}" fill="none" stroke="{farbe}" stroke-width="{f(w)}" '
+            f'stroke-linejoin="{join}" stroke-linecap="{cap}"/>')
+
+
+def _punkt(x, y, a):
+    return f'<rect x="{f(x - a / 2)}" y="{f(y - a / 2)}" width="{f(a)}" height="{f(a)}" fill="{INK}"/>'
+
+
+def zeichen(name, x, y, k, richtung=1, gruen=False):
+    """Ein Zeichen mit Mittelpunkt (x, y). richtung: 1 nach rechts, −1 links."""
+    s, a = k, 3.2 * k
+    if name == "frage":
+        return (_poly([(x - 4.5 * s, y - 5 * s), (x - 4.5 * s, y - 10 * s), (x + 4.5 * s, y - 10 * s),
+                       (x + 4.5 * s, y - 2 * s), (x, y), (x, y + 3.5 * s)])
+                + _punkt(x, y + 8.5 * s, a))
+    if name == "ausruf":
+        return _poly([(x, y - 10 * s), (x, y + 3.5 * s)]) + _punkt(x, y + 8.5 * s, a)
+    if name == "punkte":
+        return "".join(_punkt(x + i * 7 * s, y, a) for i in (-1, 0, 1))
+    if name == "haken":
+        h = ""
+        if gruen:
+            h = (f'<rect x="{f(x - 10 * s)}" y="{f(y - 10 * s)}" width="{f(20 * s)}" height="{f(20 * s)}" '
+                 f'fill="{SIG}" stroke="{INK}" stroke-width="{UMRISS}"/>')
+        return h + _poly([(x - 6 * s, y), (x - 1.5 * s, y + 4.5 * s), (x + 6.5 * s, y - 5 * s)])
+    if name == "kreuz":
+        return _poly([(x - 6 * s, y - 6 * s), (x + 6 * s, y + 6 * s)]) + _poly([(x - 6 * s, y + 6 * s), (x + 6 * s, y - 6 * s)])
+    if name == "zickzack":
+        return _poly([(x - 11 * s, y + 3 * s), (x - 5.5 * s, y - 3 * s), (x, y + 3 * s),
+                      (x + 5.5 * s, y - 3 * s), (x + 11 * s, y + 3 * s)])
+    raise KeyError(name)
+
+
+def _strahlen(cx, cy, r0, r1, winkel, w=UMRISS):
+    s = ""
+    for a in winkel:
+        t = math.radians(a)
+        s += _linie(cx + r0 * math.cos(t), cy + r0 * math.sin(t), cx + r1 * math.cos(t), cy + r1 * math.sin(t),
+                    w, "butt")
+    return s
+
+
+def _boegen(cx, cy, radien, von, bis, w=UMRISS):
+    s = ""
+    for r in radien:
+        a0, a1 = math.radians(von), math.radians(bis)
+        x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
+        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+        s += (f'<path d="M{f(x0)},{f(y0)} A{f(r)} {f(r)} 0 0 1 {f(x1)},{f(y1)}" fill="none" stroke="{INK}" '
+              f'stroke-width="{f(w)}" stroke-linecap="butt"/>')
+    return s
+
+
+# ── Die Figur aus Teilen ────────────────────────────────────────────────────
+def _hocker(k):
+    """Ein Hocker, eckig, Sitzhöhe 12. Die linke Fläche trägt das Punktraster
+    der Bühne (DINGE.md, Regel 1), Kanten 3."""
+    a, h = 0.42, 12
+    P = lambda r, l, z: iso(r - 0.05, l - 0.05, z, k)
+    oben = [P(-a, -a, h), P(a, -a, h), P(a, a, h), P(-a, a, h)]
+    links = [P(-a, a, h), P(a, a, h), P(a, a, 0), P(-a, a, 0)]
+    rechts = [P(a, -a, h), P(a, a, h), P(a, a, 0), P(a, -a, 0)]
+    poly = lambda pts: (f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in pts)}" fill="{FL}" '
+                        f'stroke="{INK}" stroke-width="3" stroke-linejoin="miter"/>')
+    s = poly(links)
+    for i in range(1, 6):
+        for j in range(1, 3):
+            x, y = P(-a + i * 2 * a / 6, a, h * j / 3)
+            s += f'<circle cx="{f(x)}" cy="{f(y)}" r="1.3" fill="{INK}"/>'
+    return s + poly(rechts) + poly(oben)
+
+
+def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
+          neigung=0.0, kopf_dz=0.0, arme=("haengend", "haengend"), beine="stehen", lehne=0.0,
+          zeichen_=(), merkmal=None, gruen=False, augen_r=None, gruen_haken=False):
+    """Die Figur aus Teilen, Fußpunkt (0, 0). arme = (links, rechts) im Bild.
+    neigung: Kopf in Grad (positiv im Uhrzeigersinn), lehne: Körper in Grad zur
+    Blickrichtung (sichtbar nur schräg und im Profil)."""
+    t = math.radians(round(theta / 45) * 45)
+    hebung = BEINE[beine][2]
+    dy = -hebung * k
+    # Beine
+    bein_h, bein_v = "", ""
+    beine_l = []
+    for seite in (-1, 1):
+        pts, tf = bein_punkte(k, theta, beine, seite)
+        beine_l.append((max(tf), pts))
+    for tiefe, pts in sorted(beine_l, key=lambda x: x[0]):
+        g = glied(pts, BEIN_B, k)
+        if beine == "sitzen" and tiefe > 0.25:
+            bein_v += g
+        else:
+            bein_h += g
+    # Arme
+    _, (hx0, hy0) = B.koerper(k, gruen)
+    hy0 += kopf_dz * k - hebung * k
+    lagen = {"hinten": [], "zwischen": [], "vorn": []}
+    hand = {}
+    for i, seite in enumerate((-1, 1)):
+        h = arme[i]
+        pts, tf = arm_punkte(k, theta, h, seite, hebung)
+        hand[seite] = pts[-1]
+        lage = arm_lage(h, tf)
+        verschoben = [(x, y - hebung * k) for x, y in pts]
+        if lage == "vorn" and deckt_gesicht(verschoben, k, theta, hx0, hy0):
+            lage = "zwischen"         # ein Arm verdeckt nie Augen oder Mund
+        g = glied(pts, ARM_B, k)
+        lagen[lage].append((max(tf), g))
+    # Hinter dem Körper in der Reihenfolge des Originals (links, dann rechts),
+    # sonst nach Tiefe: der nähere Arm zuletzt.
+    sortiert = {n: "".join(g for _, g in (v if n == "hinten" else sorted(v, key=lambda x: x[0])))
+                for n, v in lagen.items()}
+    if arme[0] == arme[1] and isinstance(arme[0], str) and arme[0] in ("verschraenkt", "verschraenkt_u"):
+        sortiert["vorn"] = "".join(g for _, g in lagen["vorn"])
+    m_h, m_k, m_kopf = B.merkmal(merkmal, k, theta) if merkmal else ("", "", "")
+    kb, (hx, hy) = B.koerper(k, gruen)
+    hy += kopf_dz * k
+    hr = HR * k
+    kopfteil = B.kopf(hx, hy, hr) + gesicht(hx, hy, hr, augen, brauen, mund, blick, blick_y, theta,
+                                            gross=k >= 0.9, augen_r=augen_r) + m_kopf
+    if neigung:
+        kopfteil = f'<g transform="rotate({f(neigung)} {f(hx)} {f(hy + hr * 0.95)})">{kopfteil}</g>'
+    oben = (sortiert["hinten"] + m_h + kb + bein_v + m_k + sortiert["zwischen"] + kopfteil
+            + sortiert["vorn"])
+    if dy:
+        oben = f'<g transform="translate(0 {f(dy)})">{oben}</g>'
+    s = (_hocker(k) if beine == "sitzen" else "") + bein_h + oben
+    # Zeichen
+    sx = 1 if math.sin(t) >= -0.01 else -1
+    # Ein erhobener Arm auf dieser Seite: das Zeichen wechselt die Seite
+    if hand[sx][1] + dy < hy + dy and abs(hand[sx][0] - hx) < 2.2 * hr:
+        sx = -sx
+    zx, zy = hx + sx * 1.35 * hr, hy + dy - 1.3 * hr
+    for z in zeichen_:
+        if z in ("frage", "ausruf", "punkte", "kreuz"):
+            s += zeichen(z, zx + (4 * k if z == "punkte" else 0), zy, k)
+        elif z == "haken":
+            s += zeichen(z, zx + 2 * k, zy, k, gruen=gruen_haken)
+        elif z == "zickzack":
+            s += zeichen(z, hx, hy + dy - 1.62 * hr, k)
+        elif z == "stress":
+            s += _strahlen(hx, hy + dy, 1.3 * hr, 1.68 * hr, (-160, -125, -55, -20))
+        elif z == "achtung":
+            s += _strahlen(hx, hy + dy, 1.3 * hr, 1.7 * hr, (-110, -70))
+        elif z == "puste":
+            mx = hx + 0.66 * hr * math.sin(t)
+            px = mx + sx * 1.05 * hr
+            s += _linie(px, hy + dy + 0.45 * hr, px + sx * 0.5 * hr, hy + dy + 0.45 * hr, UMRISS, "butt")
+            s += _linie(px + sx * 0.1 * hr, hy + dy + 0.18 * hr, px + sx * 0.45 * hr, hy + dy + 0.02 * hr,
+                        UMRISS, "butt")
+        elif z == "sprechen":
+            cx_ = hx + sx * 1.25 * hr
+            s += _strahlen(cx_ - sx * 0.9 * hr, hy + dy + 0.3 * hr, 1.15 * hr, 1.5 * hr,
+                           [a if sx > 0 else 180 - a for a in (-25, 5, 35)])
+        elif z == "bewegung":
+            for seite in (-1, 1):
+                if arme[(seite + 1) // 2] in ("winken",):
+                    x, y = hand[seite]
+                    a0 = -150 if seite < 0 else -70
+                    s += _boegen(x, y + dy, (10 * k, 15 * k), a0, a0 + 40)
+        elif z == "tippen":
+            x, y = bein_punkte(k, theta, beine, 1)[0][-1]
+            s += _linie(x + 9 * k, y + 3 * k, x + 15 * k, y + 3 * k, UMRISS, "butt")
+            s += _linie(x + 8 * k, y - 3 * k, x + 13 * k, y - 6 * k, UMRISS, "butt")
+        elif z == "sprung":
+            for xx in (-9, 0, 9):
+                s += _linie(xx * k, 4 * k, xx * k, 12 * k, UMRISS, "butt")
+    if lehne:
+        r = lehne * math.sin(t)
+        s = f'<g transform="rotate({f(r)} 0 0)">{s}</g>'
+    return s
+
+
+# ── Benannte Kombinationen ──────────────────────────────────────────────────
+def A(gruppe, name, **teile):
+    teile.setdefault("arme", ("haengend", "haengend"))
+    return dict(gruppe=gruppe, name=name, teile=teile)
+
+
+ORIGINAL = {
+    "ruhig": dict(mund="ruhig"),
+    "laecheln": dict(mund="laecheln", augen_r=0.15),
+    "brauen": dict(brauen="hoch", mund="klein", augen_r=0.15),
+    "staunen": dict(augen="gross", brauen="hoch", mund="staunen"),
+    "zu": dict(augen="zu", mund="ruhig"),
+    "froh": dict(augen="froh", mund="froh"),
+    "freude": dict(augen="froh", mund="froh", arme=("hoch", "hoch")),
+}
+
+POS, NACH, KRIT, KOMM = "Positiv", "Nachdenklich und neutral", "Kritisch und negativ", "Kommunikativ"
+# Negative Gefühle nur gemäßigt: Die Haltung trägt, das Gesicht bleibt mild,
+# kein Zeichen (FIGUR.md, G-07). Höchstens ein Zeichen je Figur (G-11).
+AUSDRUECKE = {
+    # Positiv
+    "freude": A(POS, "Freude", augen="froh", mund="froh", arme=("hoch", "hoch")),
+    "begeisterung": A(POS, "Begeisterung", augen="froh", mund="lachen", arme=("hoch", "hoch"),
+                      beine="huepfen", zeichen_=("sprung",)),
+    "zufriedenheit": A(POS, "Zufriedenheit", augen="sanft", mund="laecheln", neigung=7,
+                       arme=("haende_bauch", "haende_bauch")),
+    "stolz": A(POS, "Stolz", augen="zu", mund="schmunzeln", blick_y=-0.6, arme=("hueften", "hueften"),
+               beine="breit"),
+    "neugier": A(POS, "Neugier", theta=45, augen="gross", brauen="hoch", mund="klein", blick_y=0.2, lehne=9),
+    "ueberraschung": A(POS, "Überraschung", augen="gross", brauen="hoch", mund="staunen",
+                       arme=("abwehr", "abwehr"), zeichen_=("ausruf",)),
+    "erleichterung": A(POS, "Erleichterung", augen="zu", mund="o", blick_y=-0.4, kopf_dz=1.5,
+                       arme=("locker", "locker"), zeichen_=("puste",)),
+    "zuversicht": A(POS, "Zuversicht", brauen="gerade", mund="schmunzeln", blick_y=-0.4,
+                    arme=("haengend", "faust"), beine="breit"),
+    # Nachdenklich und neutral
+    "nachdenklichkeit": A(NACH, "Nachdenklichkeit", mund="klein", blick=-0.7, blick_y=-0.6,
+                          arme=("haengend", "kinn"), zeichen_=("punkte",)),
+    "konzentration": A(NACH, "Konzentration", theta=45, augen="halb", brauen="tief", mund="gerade",
+                       blick_y=0.6, arme=("unterarme_vor", "unterarme_vor"), lehne=6),
+    "aufmerksamkeit": A(NACH, "Aufmerksamkeit", augen="gross", brauen="hoch", mund="gerade", blick=0.6,
+                        arme=("locker", "locker"), zeichen_=("achtung",)),
+    "skepsis": A(NACH, "Skepsis", augen="halb", brauen="skeptisch", mund="schief", neigung=-8, blick=0.4,
+                 arme=("verschraenkt", "verschraenkt")),
+    "unsicherheit": A(NACH, "Unsicherheit", brauen="sorge", mund="welle", neigung=8, blick=-0.3,
+                      arme=("haengend", "hinterkopf")),
+    "verwunderung": A(NACH, "Verwunderung", brauen="hoch", mund="o", neigung=13, zeichen_=("frage",)),
+    "gleichgueltigkeit": A(NACH, "Gleichgültigkeit", augen="halb", mund="gerade", blick=-0.9, neigung=-4,
+                           arme=("ruecken", "ruecken")),
+    # Kritisch und negativ
+    "frustration": A(KRIT, "Frustration", augen="zu", brauen="aerger", mund="gepresst",
+                     arme=("steif", "steif"), beine="breit"),
+    "enttaeuschung": A(KRIT, "Enttäuschung", augen="halb", brauen="sorge", mund="runter", blick_y=0.9,
+                       kopf_dz=2.5, arme=("haengend", "haengend")),
+    "verwirrung": A(KRIT, "Verwirrung", brauen="skeptisch", mund="welle", neigung=-6,
+                    arme=("zucken", "zucken"), kopf_dz=2, zeichen_=("frage",)),
+    "besorgnis": A(KRIT, "Besorgnis", brauen="sorge", mund="welle", blick_y=-0.2, neigung=-5,
+                   arme=("haende_brust", "haende_brust")),
+    "aerger": A(KRIT, "Ärger", theta=45, brauen="aerger", mund="gepresst", lehne=8,
+                arme=("faust", "faust"), beine="breit"),
+    "ungeduld": A(KRIT, "Ungeduld", augen="halb", brauen="gerade", mund="gerade", blick=0.5, blick_y=0.6,
+                  arme=("haengend", "uhr"), beine="tippen", zeichen_=("tippen",)),
+    "ueberforderung": A(KRIT, "Überforderung", augen="klein", brauen="sorge", mund="welle",
+                        arme=("kopf", "kopf")),
+    # Kommunikativ: im Gespräch mit jemandem rechts im Bild (45 Grad)
+    "erklaeren": A(KOMM, "Erklären", theta=45, mund="sprechen", arme=("gestik_tief", "gestik"),
+                   zeichen_=("sprechen",)),
+    "zuhoeren": A(KOMM, "Zuhören", theta=45, mund="ruhig", brauen="hoch", neigung=9,
+                  arme=("haengend", "ohr")),
+    "zustimmen": A(KOMM, "Zustimmen", theta=45, augen="froh", mund="laecheln", blick_y=0.7,
+                   arme=("haengend", "faust"), zeichen_=("haken",)),
+    "widersprechen": A(KOMM, "Widersprechen", theta=45, brauen="aerger", mund="gerade", neigung=-6,
+                       arme=("haengend", "stopp"), zeichen_=("kreuz",)),
+    "fragen": A(KOMM, "Fragen", theta=45, brauen="hoch", mund="o", arme=("haengend", "melden"),
+                zeichen_=("frage",)),
+    "warnen": A(KOMM, "Warnen", theta=45, brauen="aerger", mund="warnen", arme=("haengend", "zeigen_oben"),
+                zeichen_=("ausruf",)),
+    "empfehlen": A(KOMM, "Empfehlen", theta=45, mund="laecheln", neigung=6, arme=("haengend", "praesentieren"),
+                   zeichen_=("haken",), gruen_haken=True),
+    "kommentieren": A(KOMM, "Kommentieren", mund="sprechen", brauen="hoch", blick=0.5, neigung=6,
+                      arme=("haengend", "praesentieren"), zeichen_=("sprechen",)),
+}
+
+G_ZEIGEN, G_GRUSS, G_HAENDE, G_STAND, G_REAKT = ("Zeigen", "Grüßen", "Hände und Arme",
+                                                 "Stehen, Gehen, Sitzen", "Reaktionen")
+GESTEN = {
+    "zeigen-rechts": A(G_ZEIGEN, "Zeigen rechts", mund="ruhig", arme=("haengend", "zeigen_seite"), blick=0.6),
+    "zeigen-links": A(G_ZEIGEN, "Zeigen links", mund="ruhig", arme=("zeigen_seite", "haengend"), blick=-0.6),
+    "zeigen-oben": A(G_ZEIGEN, "Zeigen oben", mund="ruhig", arme=("haengend", "zeigen_oben"), blick=0.4,
+                     blick_y=-0.7),
+    "zeigen-unten": A(G_ZEIGEN, "Zeigen unten", mund="ruhig", arme=("haengend", "zeigen_unten"), blick=0.4,
+                      blick_y=0.7),
+    "begruessen": A(G_GRUSS, "Begrüßen", mund="froh", augen="froh", arme=("willkommen", "willkommen")),
+    "winken": A(G_GRUSS, "Winken", mund="laecheln", arme=("haengend", "winken"), zeichen_=("bewegung",)),
+    "verabschieden": A(G_GRUSS, "Verabschieden", theta=45, mund="laecheln", augen="froh", beine="gehen",
+                       arme=("haengend", "winken"), zeichen_=("bewegung",)),
+    "daumen-hoch": A(G_GRUSS, "Daumen hoch", mund="laecheln", augen="froh",
+                     arme=("haengend", "faust"), zeichen_=("haken",), gruen_haken=True),
+    "schulterzucken": A(G_HAENDE, "Schulterzucken", brauen="hoch", mund="schief", kopf_dz=2.5,
+                        arme=("zucken", "zucken")),
+    "arme-verschraenkt": A(G_HAENDE, "Arme verschränkt", mund="ruhig", arme=("verschraenkt", "verschraenkt")),
+    "erklaeren": A(G_HAENDE, "Erklärende Hände", mund="sprechen", arme=("gestik_tief", "gestik")),
+    "offen-praesentieren": A(G_HAENDE, "Hände offen", mund="laecheln", brauen="hoch", arme=("offen", "offen")),
+    "hand-am-kinn": A(G_HAENDE, "Hand am Kinn", theta=315, mund="ruhig", arme=("kinn", "haengend")),
+    "aufmerksam-machen": A(G_HAENDE, "Aufmerksam machen", mund="sprechen", brauen="hoch",
+                           arme=("haengend", "melden"), zeichen_=("ausruf",)),
+    "praesentieren": A(G_HAENDE, "Präsentieren (neben sich)", theta=45, mund="laecheln",
+                       arme=("haengend", "praesentieren"), ding="tafel"),
+    "stehen": A(G_STAND, "Stehen (Original)", mund="laecheln", augen_r=0.15),
+    "gehen": A(G_STAND, "Gehen", theta=45, mund="laecheln", beine="gehen",
+               arme=("schwingen_zurueck", "schwingen_vor")),
+    "sitzen": A(G_STAND, "Sitzen", theta=90, mund="laecheln", beine="sitzen"),
+    "huepfen": A(G_REAKT, "Hüpfen", augen="froh", mund="lachen", beine="huepfen", arme=("locker", "locker"),
+                 zeichen_=("sprung",)),
+    "zurueckweichen": A(G_REAKT, "Zurückweichen", theta=90, augen="gross", brauen="hoch", mund="o", lehne=-10,
+                        arme=("abwehr", "abwehr")),
+    "vorbeugen": A(G_REAKT, "Vorbeugen", theta=90, brauen="hoch", mund="klein", lehne=10),
+    "kopf-einziehen": A(G_REAKT, "Kopf einziehen", augen="zu", mund="welle", kopf_dz=3,
+                        arme=("haende_brust", "haende_brust")),
+}
+
+
+def teile_von(eintrag):
+    """Nur die Teile, die figur() kennt (ding ist eine Angabe für Bögen)."""
+    t = dict(eintrag["teile"])
+    for x in ("ding",):
+        t.pop(x, None)
+    return t
+
+
+def ding_svg(name, x, y, skala):
+    """Ein Ding aus project/assets/dinge (Szenenmaß 0,72), Fußpunkt auf (x, y)."""
+    import re
+    q = open(os.path.join(CI, "project", "assets", "dinge", f"ding-{name}.svg"), encoding="utf-8").read()
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', q).group(1).split()]
+    innen = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", q.strip())
+    innen = re.sub(r"<title>.*?</title>", "", innen)
+    return (f'<svg x="{f(x + vb[0] * skala)}" y="{f(y + vb[1] * skala)}" width="{f(vb[2] * skala)}" '
+            f'height="{f(vb[3] * skala)}" viewBox="{" ".join(str(v) for v in vb)}" overflow="visible">{innen}</svg>')
+
+
+# ── Ausgabe ─────────────────────────────────────────────────────────────────
+MONO = "'Space Mono', ui-monospace, monospace"
+ZILLA = "'Zilla Slab', Georgia, serif"
+INTER = "Inter, system-ui, sans-serif"
+
+
+def text(x, y, s, groesse=11, anker="start", gewicht="700", schrift=MONO, farbe=INK, abstand=None):
+    sp = f' letter-spacing="{abstand}"' if abstand else ""
+    return (f'<text x="{f(x)}" y="{f(y)}" font-family="{schrift}" font-size="{f(groesse)}" '
+            f'font-weight="{gewicht}" fill="{farbe}" text-anchor="{anker}"{sp}>{s}</text>')
+
+
+def svg_datei(inhalt, w, h, titel, x0=0, y0=0):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f(x0)} {f(y0)} {f(w)} {f(h)}" '
+            f'width="{f(w)}" height="{f(h)}" role="img" aria-label="{titel}"><title>{titel}</title>'
+            f'{inhalt}</svg>\n')
+
+
+def befunde(k=1.0, theta=0, arme=("haengend", "haengend"), beine="stehen", kopf_dz=0.0, neigung=0.0, **_):
+    """Geometrische Prüfung einer Kombination: verdeckt ein Arm vor dem Kopf das
+    Gesicht, steckt eine Hand im Kopf, kippt der Kopf zu weit?"""
+    out = []
+    hebung = BEINE[beine][2]
+    bx, by = iso(0, 0, HUEFTE, k)
+    hr = HR * k
+    hx, hy = bx, by - HB * k - hr + UEBER * k + kopf_dz * k - hebung * k
+    t = math.radians(round(theta / 45) * 45)
+    for i, seite in enumerate((-1, 1)):
+        pts, tf = arm_punkte(k, theta, arme[i], seite, hebung)
+        pts = [(x, y - hebung * k) for x, y in pts]
+        lage = arm_lage(arme[i], tf)
+        if lage == "vorn" and deckt_gesicht(pts, k, theta, hx, hy):
+            lage = "zwischen"
+        if lage == "vorn" and deckt_gesicht(pts, k, theta, hx, hy):
+            out.append(f"Arm {'links' if seite < 0 else 'rechts'} vor dem Gesicht")
+        if lage == "zwischen" and math.cos(t) > 0.5 and arm_lage(arme[i], tf) == "vorn":
+            out.append(f"Arm {'links' if seite < 0 else 'rechts'} hinter den Kopf gelegt (von vorn)")
+    if abs(neigung) > 15:
+        out.append("Kopf mehr als 15 Grad geneigt")
+    return sorted(set(out))
+
+
+# ── Ausschnitte und Übergänge ───────────────────────────────────────────────
+# Rahmen im Maß 1,0 um den Fußpunkt (x0, y0, Breite, Höhe). Alle Ausdrücke
+# passen in „ganz“; „portraet“ und „avatar“ zeigen Kopf und Schultern.
+FORMATE = {
+    "ganz": (-64, -140, 128, 156),
+    "oberkoerper": (-64, -140, 128, 108),
+    "portraet": (-36, -122, 72, 72),
+    "avatar": (-30, -116, 60, 60),
+}
+
+
+def ausschnitt(teile, fmt, x, y, breite, k=1.0):
+    """Die Figur im Rahmen fmt, als eingebettetes SVG an (x, y) mit Breite breite.
+    Das Avatar hat einen hellen Grund und einen Rand in Tinte, Ecken eckig."""
+    x0, y0, w, h = (v * k for v in FORMATE[fmt])
+    hoehe = breite * h / w
+    innen = figur(k=k, **teile)
+    if fmt == "avatar":
+        innen = (f'<rect x="{f(x0)}" y="{f(y0)}" width="{f(w)}" height="{f(h)}" fill="{PAPIER}"/>' + innen
+                 + f'<rect x="{f(x0 + 1.5)}" y="{f(y0 + 1.5)}" width="{f(w - 3)}" height="{f(h - 3)}" '
+                   f'fill="none" stroke="{INK}" stroke-width="3"/>')
+    return (f'<svg x="{f(x)}" y="{f(y)}" width="{f(breite)}" height="{f(hoehe)}" '
+            f'viewBox="{f(x0)} {f(y0)} {f(w)} {f(h)}">{innen}</svg>')
+
+
+def _als_punkte(h):
+    return ARME[h][1] if isinstance(h, str) else h
+
+
+def zwischen(a, b, u):
+    """Ein Zwischenbild von Ausdruck a nach b (Teile-Dicts), u von 0 bis 1.
+    Arme, Kopf und Körper laufen mit der Hauskurve; Gesicht und Zeichen
+    wechseln, wenn die Bewegung halb vorbei ist (Augen) bzw. am Ende (Zeichen)."""
+    e = u * u * (3 - 2 * u)
+    t = dict(b if u >= 0.5 else a)
+    for n in ("neigung", "blick", "blick_y", "kopf_dz", "lehne"):
+        t[n] = (1 - e) * a.get(n, 0) + e * b.get(n, 0)
+    arme = []
+    for i in range(2):
+        pa, pb = _als_punkte(a.get("arme", ("haengend",) * 2)[i]), _als_punkte(b.get("arme", ("haengend",) * 2)[i])
+        mitte = lambda p: tuple((x + y) / 2 for x, y in zip(SCHULTER, p))
+        if len(pa) < len(pb):
+            pa = [mitte(pa[0])] + list(pa)      # gestreckter Arm: Ellbogen in der Mitte
+        if len(pb) < len(pa):
+            pb = [mitte(pb[0])] + list(pb)
+        arme.append([tuple((1 - e) * p + e * q for p, q in zip(P, Q)) for P, Q in zip(pa, pb)])
+    t["arme"] = tuple(arme)
+    t["zeichen_"] = b.get("zeichen_", ()) if u >= 0.85 else (a.get("zeichen_", ()) if u < 0.15 else ())
+    return t
+
+
+# ── Vorlagen ────────────────────────────────────────────────────────────────
+def _schluessel(key):
+    return key.replace("_", "-")
+
+
+def vorlage_uebersicht():
+    """Alle Ausdrücke und Gesten in Gruppen, je mit Namen."""
+    sp, ze, li, spalten = 112, 168, 180, 8
+    zeilen = []
+    for gruppen, quelle in ((("Positiv", "Nachdenklich und neutral", "Kritisch und negativ", "Kommunikativ"),
+                             AUSDRUECKE), (None, GESTEN)):
+        namen = gruppen or list(dict.fromkeys(e["gruppe"] for e in quelle.values()))
+        for g in namen:
+            e = [x for x in quelle.values() if x["gruppe"] == g]
+            for j in range(0, len(e), spalten):
+                zeilen.append((g if j == 0 else "", e[j:j + spalten]))
+    w, h = li + spalten * sp + 20, 56 + len(zeilen) * ze + 10
+    s = f'<rect x="0" y="0" width="{w}" height="{h}" fill="{PAPIER}"/>'
+    s += text(20, 26, f"HAUSFIGUR · AUSDRUCK UND GESTIK · {len(AUSDRUECKE)} AUSDRÜCKE · {len(GESTEN)} GESTEN", 11)
+    for i, (g, e) in enumerate(zeilen):
+        y = 56 + i * ze
+        if g:
+            s += text(20, y + 20, g.upper(), 9)
+        for j, x in enumerate(e):
+            cx = li + j * sp + sp / 2
+            s += f'<g transform="translate({f(cx)} {f(y + 128)})">{figur(0.9, **teile_von(x))}</g>'
+            s += text(cx, y + 156, x["name"].upper(), 7.5, "middle", "400")
+    return svg_datei(s, w, h, "Hausfigur, alle Ausdrücke und Gesten")
+
+
+def alle():
+    dateien = {}
+    x0, y0, w, h = FORMATE["ganz"]
+    for pre, gruppe in (("ausdruck", AUSDRUECKE), ("geste", GESTEN)):
+        for key, e in gruppe.items():
+            key = _schluessel(key)
+            dateien[f"{pre}-{key}.svg"] = svg_datei(figur(k=1.0, **teile_von(e)), w, h,
+                                                    f"Hausfigur, {e['name']}, Maß 1,0", x0, y0)
+            if pre == "ausdruck":
+                t = dict(teile_von(e), theta=0, zeichen_=())
+                for fmt in ("portraet", "avatar"):
+                    a, b, ww, hh = FORMATE[fmt]
+                    dateien[f"{pre}-{key}-{fmt}.svg"] = svg_datei(ausschnitt(t, fmt, a, b, ww), ww, hh,
+                                                                  f"Hausfigur, {e['name']}, {fmt}", a, b)
+    dateien["ausdruck-uebersicht.svg"] = vorlage_uebersicht()
+    return dateien
+
+
+def main():
+    pruefen = "--check" in sys.argv
+    dateien = alle()
+    if pruefen:
+        fehler = []
+        vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
+        for name, inhalt in dateien.items():
+            pfad = os.path.join(OUT, name)
+            if not os.path.exists(pfad):
+                fehler.append(f"fehlt: {name}")
+            elif open(pfad, encoding="utf-8").read() != inhalt:
+                fehler.append(f"nicht aktuell: {name}")
+        for name in sorted(vorhanden - set(dateien)):
+            fehler.append(f"gehört zu keiner Vorlage: {name}")
+        if fehler:
+            print("✗ Vorlagen Ausdruck und Gestik:")
+            for x in fehler:
+                print("  " + x)
+            print("  'python3 scripts/build-ausdruck.py' ausführen und committen.")
+            sys.exit(1)
+        print(f"✓ {len(dateien)} Vorlagen Ausdruck und Gestik aktuell")
+        return
+    os.makedirs(OUT, exist_ok=True)
+    for name, inhalt in dateien.items():
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
+            fh.write(inhalt)
+    print(f"{len(dateien)} Vorlagen geschrieben nach project/assets/ausdruck/")
+
+
+if __name__ == "__main__":
+    main()
