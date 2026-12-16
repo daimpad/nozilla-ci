@@ -43,4 +43,8 @@ Klemmbrett, Messkoffer, Pinnwand, Kühlschrank, Umzugskarton, Ordner,
 Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
 Kalender, Waage, Karteikasten. Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
-Im Video wird alles mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) gezeichnet.
+Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in
+ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`
+schreibt sie dorthin, in Python liefert `im_mass(name, 2)` ein einzelnes Ding.
+Kanten, Linien und Punktraster bleiben dabei wie im Szenenmaß. Als Bild
+vergrößert, würden sie doppelt so stark.

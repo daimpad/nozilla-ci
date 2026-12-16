@@ -10,7 +10,9 @@
     "gedaempft": "rgba(0, 0, 0, .66)",
     "gedaempftHex": "#000000A8"
   },
-  "linien": {"regel": 4, "kante": 6},
+  "linien": {"regel": 2, "kante": 3, "haar": 1.5, "umriss": 2.5, "verdoppelt": false},
+  "raster": {"abstand": 6, "punkt": 1.3, "tinteBisPx": 12},
+  "figur": {"mass": 1.44},
   "schatten": {"versatz": 12, "farbe": "#000000", "unschaerfe": 0},
   "schrift": {
     "titel": {"familie": "Zilla Slab", "gewicht": 700, "minPx": 96, "maxPx": 136},

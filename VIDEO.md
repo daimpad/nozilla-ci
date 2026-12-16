@@ -19,7 +19,9 @@ und [`FIGUR.md`](FIGUR.md).
 ## 2 Format
 
 * 1920 × 1080, 30 fps, MP4 (H.264, AAC), −14 LUFS, höchstens −1 dBTP.
-* Maßstab 2 gegenüber der Webseite: Alle Pixelwerte des CI werden verdoppelt.
+* Maßstab 2 gegenüber der Webseite: Größen, Abstände und der Schatten des CI
+  werden verdoppelt, Strichstärken nicht (Abschnitt 4). Schriftgrößen stehen
+  in Abschnitt 5.
 * Sicherheitsrand 96 px links, rechts und oben.
 * Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts außer
   den Untertiteln.
@@ -37,12 +39,19 @@ und [`FIGUR.md`](FIGUR.md).
 
 ## 4 Linie und Schatten
 
-* Linien 4 px (Regel) und 6 px (Kante), gestrichelt nur für angedeutete
-  Grenzen (HR 16).
+* Striche wie auf der Webseite, nicht verdoppelt: Linien 2 px (Regel) und
+  3 px (Kante), Haarlinie 1,5 px, Umriss der Figur 2,5 px. Gestrichelt nur für
+  angedeutete Grenzen (HR 16). Entschieden am 16. 12. 2026 nach dem Vergleich
+  im Videobild: doppelte Striche wirkten zu fett und zu klobig.
+* Figur und Dinge werden in ihrer Geometrie vergrößert, nicht als Bild: die
+  Figur im Maß 1,44 (`figur(k=1.44)` in `scripts/build-ausdruck.py`), die Dinge
+  mit `scripts/build-dinge.py --video <ordner>`. Ein Bild auf das Doppelte zu
+  skalieren verdoppelt alle Striche.
 * Schatten nur hart versetzt, 12 px nach rechts unten, Tinte, ohne Unschärfe.
-* Keine schwarzen Massen: linke Seitenflächen über 12 px (Webmaß) tragen das
-  Punktraster, Dünnes wird Linie, Stapel zeigen höchstens drei Lagen, Tinte
-  als Fläche höchstens 8 % des Bildes ([`DINGE.md`](DINGE.md)).
+* Keine schwarzen Massen: linke Seitenflächen über 12 px im Bild tragen das
+  Punktraster (Abstand 6 px, Punkt 1,3 px, nicht verdoppelt), Dünnes wird
+  Linie, Stapel zeigen höchstens drei Lagen, Tinte als Fläche höchstens 8 %
+  des Bildes ([`DINGE.md`](DINGE.md)).
 * Tiefe: Bewegt sich eine Figur oder Fläche vor einem Grund ähnlicher
   Helligkeit, trägt sie einen harten Schatten. Sonst trägt nur die Fläche einen
   Schatten, um die es gerade geht.
@@ -75,8 +84,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 ## 7 Menschen und Szenen
 
-* Menschen sind die Hausfigur, Umriss 2,5 px × Maßstab. Menschen rund, Dinge
-  eckig (HR 31). Höchstens drei Figuren je Bild, eine grüne.
+* Menschen sind die Hausfigur im Maß 1,44 (Szenenmaß 0,72 × 2), Umriss
+  2,5 px. Menschen rund, Dinge eckig (HR 31). Höchstens drei Figuren je Bild,
+  eine grüne.
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
