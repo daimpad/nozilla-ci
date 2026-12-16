@@ -7,11 +7,9 @@
   "entscheidungen": [
     "16.12.2026 entschieden: Bewegungen sind Daten, ein Skript zeichnet jedes Bild, Remotion spielt ab.",
     "16.12.2026 entschieden: Ausnahme vom strengen Bewegungsstil nur für die Figur; Flächen, Text und Kamera bleiben bei VIDEO.md Abschnitt 6.",
-    "16.12.2026 entschieden: nächster Baustein Kamera und Bildgrößen, Figur in größerem Maß neu gezeichnet statt skaliert."
-  ],
-  "offen": [
-    "Anschnitt der Figur. Annahme bis zur Antwort: nie; die Figur steht in einer ruhenden Einstellung ganz im Bild oder ganz außerhalb.",
-    "Striche in großen Bildgrößen. Annahme bis zur Antwort: fest wie VIDEO.md Abschnitt 4."
+    "16.12.2026 entschieden: nächster Baustein Kamera und Bildgrößen, Figur in größerem Maß neu gezeichnet statt skaliert.",
+    "16.12.2026 entschieden: Die Figur wird nie angeschnitten; Stufen Totale, Halbtotale, Halbnah, eine Nah nur für Dinge (Detail).",
+    "16.12.2026 entschieden: Striche bleiben in jeder Bildgröße fest wie VIDEO.md Abschnitt 4."
   ],
   "fps": 30,
   "format": [1920, 1080],
