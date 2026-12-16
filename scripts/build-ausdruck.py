@@ -367,6 +367,10 @@ def _poly(pts, w=UMRISS, farbe=INK, join="miter", cap="butt"):
 
 
 def _punkt(x, y, a):
+    """Punkt eines Zeichens. Er wächst mit dem Maß nur bis zur Breite, die zum
+    Strich passt (1,84 · Umriss, wie im Maß 1,44); in großen Bildgrößen bleibt
+    das Zeichen so eine Linie mit Punkt statt eines dünnen Strichs mit Klotz."""
+    a = min(a, 1.84 * UMRISS)
     return f'<rect x="{f(x - a / 2)}" y="{f(y - a / 2)}" width="{f(a)}" height="{f(a)}" fill="{INK}"/>'
 
 

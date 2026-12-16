@@ -319,7 +319,7 @@ jemand etwas tut, steht die Figur neben der Sache, und die Sache bewegt sich.
 
 | Maß k | Vorlage | Wo |
 | --- | --- | --- |
-| 1,44 | (keine, `figur(k=1.44)` in `build-ausdruck.py`) | Video: Szenenmaß 0,72 × Maßstab 2, Umriss bleibt 2,5 ([`VIDEO.md`](VIDEO.md)) |
+| 1,44 | (keine, `figur(k=1.44)` in `build-ausdruck.py`) | Video: Szenenmaß 0,72 × Maßstab 2, Umriss bleibt 2,5 ([`VIDEO.md`](VIDEO.md)); in Halbtotale und Halbnah 2,88 und 5,76 ([`project/kamera/`](project/kamera/)) |
 | 1,0 | `*-100.svg` | Sessel, Werkzeugrolle, Leinen los; Präsentation, Plakat |
 | 0,72 | `*-072.svg` | Szenen der Unter- und Hauptseiten, Standard |
 | 0,58 | `*-058.svg` | Kompass, vier Figuren im Kreis |

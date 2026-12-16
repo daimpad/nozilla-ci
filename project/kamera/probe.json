@@ -1,0 +1,27 @@
+{
+  "id": "kamera.szene.probe",
+  "name": "Kameraprobe",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Bühne, zwei Figuren, vier Dinge. Totale mit Auftritt, Schnitt in die Halbtotale, Fahrt in die Halbnah, Staunen, Schnitt auf ein Ding, Fahrt zurück in die Totale, Standbild.",
+  "bilder": 255,
+  "buehne": {"platte": [14, 9], "hoehe": 12},
+  "dinge": [
+    {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.6, 0]},
+    {"id": "pflanze", "ding": "pflanze", "ort": [0.6, 7.8, 0]},
+    {"id": "tisch", "ding": "tisch", "ort": [10.4, 6.2, 0]},
+    {"id": "karteikasten", "ding": "karteikasten", "ort": [11.0, 6.4, 24]}
+  ],
+  "figuren": [
+    {"id": "a", "ort": [4.0, 3.4], "theta": 0, "gruen": true, "sichtbar_ab": 6,
+     "spur": [{"bewegung": "auftritt", "ab": 6}, {"bewegung": "staunen", "ab": 105}]},
+    {"id": "b", "ort": [6.3, 1.1], "theta": 270, "spur": []}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
+    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "b", "tafel"]},
+    {"bild": 75, "stufe": "halbnah", "motive": ["a", "b"], "fahrt": 18},
+    {"bild": 160, "stufe": "detail", "motive": ["karteikasten"]},
+    {"bild": 205, "stufe": "totale", "motive": ["buehne"], "fahrt": 18}
+  ]
+}
