@@ -245,6 +245,197 @@ def tafel(regel=True):
     return s, (0.3, 1.8), 48
 
 
+# ── Dinge für Figuren der Erklärvideos (Dezember 2026). Jedes kann als
+#    Erkennungsding neben einer benannten Figur stehen; die Figur hält es nie.
+
+def mappe(regel=True):
+    """Berichtsmappe, aufrecht auf der Kante. Rücken zur hellen rechten Seite,
+    darauf ein Titelfeld und das Gummiband als zwei Linien."""
+    s = quader(0, 0, 0, 0.14, 0.85, 26, regel=regel, links=FL)
+    s += flaeche_r(0.14, 0.2, 13, 0.45, 8, w=FEIN)
+    s += strecke([(0.14, 0.3, 17), (0.14, 0.55, 17)], 1.5)
+    for l in (0.08, 0.77):
+        s += strecke([(0.14, l, 1), (0.14, l, 25)], 1.5)
+    return s, (0.14, 0.85), 26
+
+
+def klemmbrett(regel=True):
+    """Klemmbrett mit Messbogen, aufrecht. Die Klemme sitzt oben und steht
+    etwas vor; der Bogen zeigt einen Kopf und drei Zeilen."""
+    s = quader(0, 0, 0, 0.08, 0.75, 30, regel=regel, links=FL)
+    s += flaeche_r(0.08, 0.08, 2, 0.59, 23, w=FEIN)
+    s += strecke([(0.08, 0.16, 20), (0.08, 0.42, 20)], FEIN)
+    for z, b in ((14, 0.48), (10, 0.36), (6, 0.44)):
+        s += strecke([(0.08, 0.16, z), (0.08, 0.16 + b, z)], 1.5)
+    s += quader(0.0, 0.25, 26, 0.14, 0.25, 6, regel=regel, links=FL, kante=FEIN)
+    return s, (0.14, 0.75), 32
+
+
+def koffer(regel=True):
+    """Messkoffer: flacher Kasten mit Griff oben, Deckelfuge, zwei
+    Verschlüssen und einem Schild auf der langen hellen Seite."""
+    s = quader(0, 0, 0, 0.45, 1.0, 20, regel=regel)
+    s += strecke([(0.45, 0, 13), (0.45, 1.0, 13)], FEIN)
+    for l in (0.15, 0.79):
+        s += flaeche_r(0.45, l, 10, 0.06, 6, w=1.5)
+    s += flaeche_r(0.45, 0.36, 3, 0.28, 6, w=1.5)
+    s += stab((0.22, 0.35, 20), (0.22, 0.35, 26), 2) + stab((0.22, 0.65, 20), (0.22, 0.65, 26), 2)
+    s += stab((0.22, 0.35, 26), (0.22, 0.65, 26), 2)
+    return s, (0.45, 1.0), 26
+
+
+def pinnwand(regel=True):
+    """Pinnwand auf zwei Beinen. Die Zettel liegen mit Luft nebeneinander,
+    jeder mit einer Zeile; einer steht auf dem Kopf zur Seite versetzt."""
+    s = stab((0.2, 0.1, 0), (0.2, 0.1, 14)) + stab((0.2, 1.7, 0), (0.2, 1.7, 14))
+    s += quader(0.1, 0, 14, 0.1, 1.8, 36, regel=regel)
+    for l, z, b, h in ((0.15, 34, 0.45, 12), (0.7, 36, 0.4, 10), (1.2, 32, 0.45, 14),
+                       (0.25, 19, 0.5, 11), (0.9, 18, 0.55, 12)):
+        s += flaeche_r(0.2, l, z, b, h, w=1.5)
+        s += strecke([(0.2, l + 0.08, z + h - 4), (0.2, l + b - 0.1, z + h - 4)], 1.5)
+    return s, (0.3, 1.8), 50
+
+
+def kuehlschrank(regel=True):
+    """Kühlschrank mit Gefrierfach, Griffen und einem Zettel an der Tür
+    (gestrichelt wie in der Küche des Jugendtreffs)."""
+    s = quader(0, 0, 0, 0.8, 0.85, 64, regel=regel)
+    s += strecke([(0.8, 0, 46), (0.8, 0.85, 46)], FEIN)
+    s += strecke([(0.8, 0.12, 49), (0.8, 0.12, 60)], KANTE)
+    s += strecke([(0.8, 0.12, 28), (0.8, 0.12, 42)], KANTE)
+    s += flaeche_r(0.8, 0.32, 24, 0.38, 14, w=1.5)
+    s += strecke([(0.8, 0.38, 33), (0.8, 0.62, 33)], 1.5)
+    s += strecke([(0.8, 0.38, 29), (0.8, 0.55, 29)], 1.5)
+    s += flaeche_r(0.8, 0.47, 37, 0.08, 3, fill=INK, w=1)
+    return s, (0.8, 0.85), 64
+
+
+def karton(regel=True):
+    """Umzugskarton, zugeklebt: Klebeband über die Deckelfuge und die helle
+    Seite herab, dazu das Griffloch."""
+    s = quader(0, 0, 0, 0.9, 0.7, 26, regel=regel)
+    s += strecke([(0, 0.35, 26), (0.9, 0.35, 26), (0.9, 0.35, 17)], FEIN)
+    s += flaeche_r(0.9, 0.22, 7, 0.26, 4, w=FEIN)
+    return s, (0.9, 0.7), 26
+
+
+def ordner(regel=True):
+    """Ein Ordner, aufrecht, Rücken zur hellen Seite: Rückenschild und
+    Griffloch (eckig, Dinge sind eckig)."""
+    s = quader(0, 0, 0, 0.6, 0.24, 32, regel=regel, links=FL)
+    s += flaeche_r(0.6, 0.05, 15, 0.14, 13, w=1.5)
+    s += strecke([(0.6, 0.08, 23), (0.6, 0.16, 23)], 1.5)
+    s += flaeche_r(0.6, 0.08, 5, 0.08, 6, w=1.5)
+    return s, (0.6, 0.24), 32
+
+
+def tasche(regel=True):
+    """Aktentasche: Körper mit Klappe, Schloss und Griff."""
+    s = quader(0, 0, 0, 0.28, 0.95, 20, regel=regel, links=FL)
+    s += strecke([(0.28, 0, 13), (0.28, 0.95, 13)], FEIN)
+    s += flaeche_r(0.28, 0.4, 9, 0.15, 6, w=1.5)
+    s += stab((0.14, 0.3, 20), (0.14, 0.3, 25), 2) + stab((0.14, 0.65, 20), (0.14, 0.65, 25), 2)
+    s += stab((0.14, 0.3, 25), (0.14, 0.65, 25), 2)
+    return s, (0.28, 0.95), 25
+
+
+def werkzeugkiste(regel=True):
+    """Werkzeugkiste mit Bügel, Deckelfuge, Verschluss und einem
+    Schraubendreher, der oben aus dem Fach ragt."""
+    s = quader(0, 0, 0, 0.5, 1.0, 15, regel=regel)
+    s += strecke([(0.5, 0, 10), (0.5, 1.0, 10)], FEIN)
+    s += flaeche_r(0.5, 0.43, 5, 0.14, 3, w=1.5)
+    s += stab((0.25, 0.15, 15), (0.25, 0.15, 25), 2) + stab((0.25, 0.85, 15), (0.25, 0.85, 25), 2)
+    s += stab((0.25, 0.15, 25), (0.25, 0.85, 25), 2)
+    s += stab((0.12, 0.35, 15), (0.12, 0.6, 21), 2)
+    s += quader(0.08, 0.58, 20, 0.08, 0.12, 4, regel=regel, links=FL, kante=1.5)
+    return s, (0.5, 1.0), 25
+
+
+def fernglas(regel=True):
+    """Fernglas auf einem Dreibein, beide Rohre eckig, Blick nach rechts vorn."""
+    s = ""
+    for p in ((0.1, 0.5), (0.5, 0.1), (0.55, 0.6)):
+        s += stab((p[0], p[1], 0), (0.4, 0.4, 26), 2)
+    s += stab((0.4, 0.4, 26), (0.4, 0.4, 30), 3)
+    s += quader(0.1, 0.18, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.1, 0.44, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.25, 0.36, 33, 0.2, 0.08, 4, regel=regel, links=FL, kante=1.5)
+    return s, (0.7, 0.62), 39
+
+
+def pult(regel=True):
+    """Rednerpult: Korpus mit Schild vorn, überstehende Auflage, Mikrofon am
+    Schwanenhals zur Rednerseite."""
+    s = quader(0, 0.05, 0, 0.6, 0.7, 38, regel=regel)
+    s += quader(-0.08, 0, 38, 0.76, 0.8, 4, regel=regel)
+    s += flaeche_r(0.6, 0.22, 14, 0.36, 14, w=FEIN)
+    s += strecke([(0.6, 0.3, 23), (0.6, 0.5, 23)], 1.5)
+    s += stab((0.1, 0.4, 42), (0.1, 0.4, 48), 2) + stab((0.1, 0.4, 48), (0.3, 0.4, 56), 2)
+    s += quader(0.28, 0.35, 55, 0.1, 0.1, 5, regel=regel, links=FL, kante=1.5)
+    return s, (0.76, 0.85), 60
+
+
+def telefon(regel=True):
+    """Tischtelefon auf einem Beistelltisch: Hörer quer auf der Gabel,
+    Tastenfeld vorn, die Schnur als Linie über die Tischkante."""
+    s = ""
+    for r, l in ((0.08, 0.62), (0.08, 0.08), (0.62, 0.08)):
+        s += stab((r, l, 0), (r, l, 24))
+    s += quader(0, 0, 24, 0.7, 0.7, 3, regel=regel)
+    s += stab((0.62, 0.62, 0), (0.62, 0.62, 24))
+    s += quader(0.12, 0.12, 27, 0.48, 0.46, 6, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.14, 0.08, 33, 0.14, 0.54, 4, regel=regel, links=FL, kante=FEIN)
+    s += oben(0.36, 0.2, 33, 0.18, 0.3, w=1.5)
+    s += strecke([(0.6, 0.5, 29), (0.7, 0.55, 26), (0.72, 0.6, 18)], 1.5)
+    return s, (0.7, 0.7), 37
+
+
+def kalender(regel=True):
+    """Wandkalender auf dem Ständer: Ringe oben, Raster der Tage, ein Tag
+    angekreuzt (die grüne Stelle eines Bildes kann dort liegen)."""
+    s = stab((0.2, 0.2, 0), (0.2, 0.2, 14)) + stab((0.2, 1.2, 0), (0.2, 1.2, 14))
+    s += quader(0.1, 0, 14, 0.1, 1.4, 38, regel=regel)
+    s += flaeche_r(0.2, 0.1, 16, 1.2, 26, w=FEIN)
+    for l in (0.4, 0.7, 1.0):
+        s += strecke([(0.2, l, 16), (0.2, l, 37)], 1.5)
+    for z in (23, 30, 37):
+        s += strecke([(0.2, 0.1, z), (0.2, 1.3, z)], 1.5)
+    s += strecke([(0.2, 0.75, 31), (0.2, 0.95, 36)], 2) + strecke([(0.2, 0.75, 36), (0.2, 0.95, 31)], 2)
+    for l in (0.3, 0.7, 1.1):
+        s += stab((0.2, l, 50), (0.2, l, 55), 2)
+    return s, (0.3, 1.4), 55
+
+
+def waage(regel=True):
+    """Balkenwaage: Sockel, Säule, Balken quer zum Blick, zwei Schalen an
+    je zwei Linien. Sie steht im Gleichgewicht."""
+    s = quader(0.3, 0.3, 0, 0.5, 0.5, 5, regel=regel)
+    s += stab((0.55, 0.55, 5), (0.55, 0.55, 46), 3)
+    s += stab((0.55, -0.15, 46), (0.55, 1.25, 46), 3)
+    for l in (-0.15, 1.25):
+        s += stab((0.55, l, 46), (0.45, l + 0.1, 26), 1.5) + stab((0.55, l, 46), (0.65, l - 0.1, 26), 1.5)
+        s += quader(0.4, l - 0.15, 24, 0.3, 0.3, 2, regel=regel)
+    s += quader(0.5, 0.5, 46, 0.1, 0.1, 4, regel=regel, links=FL, kante=FEIN)
+    return s, (1.0, 1.4), 50
+
+
+def karteikasten(regel=True):
+    """Karteikasten, offen: Karten ragen oben heraus, je eine mit Reiter;
+    vorn ein Schildhalter und der Griff."""
+    s = quader(0, 0, 0, 0.7, 0.7, 18, regel=regel)
+    s += oben(0.06, 0.06, 18, 0.58, 0.58, w=1.5)
+    for i, r in enumerate((0.16, 0.3, 0.44)):
+        pts = [ip(r, 0.1, 18), ip(r, 0.6, 18), ip(r, 0.6, 26), ip(r, 0.1, 26)]
+        s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
+        tl = 0.14 + 0.15 * i
+        reiter = [ip(r, tl, 26), ip(r, tl + 0.14, 26), ip(r, tl + 0.14, 30), ip(r, tl, 30)]
+        s += f'<polygon points="{P(reiter)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
+    s += flaeche_r(0.7, 0.2, 8, 0.3, 6, w=1.5)
+    s += strecke([(0.7, 0.28, 4), (0.7, 0.42, 4)], KANTE)
+    return s, (0.7, 0.7), 30
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -258,6 +449,21 @@ DINGE = [
     ("baum", "Baum", baum),
     ("pflanze", "Pflanze", pflanze),
     ("tafel", "Tafel", tafel),
+    ("mappe", "Berichtsmappe", mappe),
+    ("klemmbrett", "Klemmbrett", klemmbrett),
+    ("koffer", "Messkoffer", koffer),
+    ("pinnwand", "Pinnwand", pinnwand),
+    ("kuehlschrank", "Kühlschrank", kuehlschrank),
+    ("karton", "Umzugskarton", karton),
+    ("ordner", "Ordner", ordner),
+    ("tasche", "Aktentasche", tasche),
+    ("werkzeugkiste", "Werkzeugkiste", werkzeugkiste),
+    ("fernglas", "Fernglas", fernglas),
+    ("pult", "Rednerpult", pult),
+    ("telefon", "Telefon", telefon),
+    ("kalender", "Kalender", kalender),
+    ("waage", "Waage", waage),
+    ("karteikasten", "Karteikasten", karteikasten),
 ]
 
 
@@ -277,7 +483,8 @@ def vorlage(key, titel, fn):
 def uebersicht():
     """Alle Dinge in zwei Reihen, jeweils mit der Hausfigur 0,72 daneben."""
     w, zeile = 1320, 190
-    s = f'<rect x="0" y="0" width="{w}" height="{2 * zeile + 60}" fill="{PAPIER}"/>'
+    reihen = (len(DINGE) + 5) // 6
+    s = f'<rect x="0" y="0" width="{w}" height="{reihen * zeile + 60}" fill="{PAPIER}"/>'
     s += figur.text(20, 26, "DINGE · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72", 11)
     for i, (key, titel, fn) in enumerate(DINGE):
         t, (a, b), h = fn()
@@ -285,7 +492,7 @@ def uebersicht():
         s += f'<g transform="translate({f(cx)} {f(cy - 12 * (a + b))})">{t}</g>'
         s += f'<g transform="translate({f(cx + 24 * a + 34)} {f(cy)})">{figur.figur(MASS, theta=315)}</g>'
         s += figur.text(cx + 20, cy + 40, titel.upper(), 9, "middle")
-    return figur.datei(DEFS + s, 0, 0, w, 2 * zeile + 60, "Alle Dinge mit der Hausfigur", 0)
+    return figur.datei(DEFS + s, 0, 0, w, reihen * zeile + 60, "Alle Dinge mit der Hausfigur", 0)
 
 
 def flaechen():

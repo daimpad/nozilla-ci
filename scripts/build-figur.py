@@ -209,7 +209,173 @@ def _punkte(k, theta, haltung):
     return beine, arme
 
 
-def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0):
+# ── Merkmale (Dezember 2026, für die Erklärvideos) ──────────────────────────
+# Ein benanntes Mitglied eines Ensembles trägt genau ein Merkmal, damit man es
+# über Clips wiedererkennt. Merkmale sind Dinge: eckig, Tinte und Weiß, keine
+# Haare, keine Kleidung im Ganzen, nichts, was Geschlecht oder Alter zeigt.
+# Bänder und Riemen sind Röhren wie die Glieder, nur schmaler.
+MERKMALE = ["brille", "kopfhoerer", "ausweis", "muetze", "stift", "schal", "tasche", "rucksack"]
+MERKMAL_NAMEN = {"brille": "Brille", "kopfhoerer": "Kopfhörer", "ausweis": "Ausweis am Band",
+                 "muetze": "Mütze", "stift": "Stift in der Brusttasche", "schal": "Schal",
+                 "tasche": "Umhängetasche", "rucksack": "Rucksack"}
+BAND_B = 3.5     # Breite eines Bandes oder Riemens ohne Umriss
+FEIN_M = 1.8     # Linien in einem Merkmal (Teilungen, Gläser)
+
+
+def _band(punkte, k):
+    return glied(punkte, BAND_B, k)
+
+
+def _eck(x, y, w, h, fill=FL, sw=UMRISS):
+    return (f'<rect x="{f(x)}" y="{f(y)}" width="{f(max(w, 0.5))}" height="{f(h)}" fill="{fill}" '
+            f'stroke="{INK}" stroke-width="{f(sw)}"/>')
+
+
+def merkmal(name, k, theta=0):
+    """Ein Merkmal zur Figur im Maß k und in Richtung theta. Gibt drei Teile
+    zurück: hinter dem Körper, auf dem Körper (vor dem Kopf), auf dem Kopf."""
+    t = math.radians(round(theta / 45) * 45)
+    st, ct = math.sin(t), math.cos(t)
+    bx, by = iso(0, 0, HUEFTE, k)
+    o = by - HB * k
+    hx, hy = bx, o - HR * k + UEBER * k
+    hr = HR * k
+    hinten, koerper, kopf = "", "", ""
+    vorn_x = bx + 0.62 * RX * k * st          # Mitte der Vorderseite des Körpers
+    breit = max(ct, 0.0) ** 0.5               # Verkürzung zur Seite
+    if name == "brille":
+        al = math.asin(0.36)
+        zug = 1 - 0.25 * abs(st)
+        glaeser = []
+        for e in (-al, al):
+            c = math.cos(t + e) / math.cos(al)
+            if c > 0.13:
+                glaeser.append(hx + hr * math.sin(t + e) * zug)
+        a = 0.27 * hr
+        ey = hy - 0.12 * hr
+        w = FEIN_M * max(k, 1) / 1.2
+        for gx in glaeser:
+            gw = a * (1 if abs(st) < 0.1 else 0.75)
+            kopf += _eck(gx - gw, ey - 0.8 * a, 2 * gw, 1.6 * a, "none", w)
+        if len(glaeser) == 2:
+            l, r = sorted(glaeser)
+            kopf += _bogen(l + a * 0.9, ey, (l + r) / 2, ey - 0.1 * a, r - a * 0.9, ey, w)
+        if abs(st) > 0.5 and glaeser:
+            # Bügel zum Ohr: vom äußeren Glas zur Kopfmitte hin
+            gx = glaeser[-1] if st < 0 else glaeser[0]
+            seite = -1 if st > 0 else 1
+            ziel = hx + seite * 0.25 * hr * abs(st)
+            kopf += (f'<path d="M{f(gx + seite * a * 0.75)},{f(ey - 0.3 * a)} L{f(ziel)},{f(ey - 0.1 * a)}" '
+                     f'stroke="{INK}" stroke-width="{f(w)}"/>')
+    elif name == "kopfhoerer":
+        ohren = []
+        for e in (-math.pi / 2, math.pi / 2):
+            ohren.append((hx + hr * math.sin(t + e), math.cos(t + e)))
+        bogen = [ohren[0][0], ohren[1][0]]
+        l, r = min(bogen), max(bogen)
+        oben = hy - 1.08 * hr
+        pts = [(l, hy - 0.2 * hr), (hx + (l - hx) * 0.7, oben), (hx + (r - hx) * 0.7, oben), (r, hy - 0.2 * hr)]
+        if r - l < 2:
+            pts = [(hx, hy - 0.2 * hr), (hx, oben)]
+        for ox, tiefe in ohren:
+            muschel = _eck(ox - 3.2 * k, hy - 0.45 * hr, 6.4 * k, 0.75 * hr)
+            if tiefe < -0.3:
+                hinten += muschel
+            else:
+                kopf += muschel
+        kopf = _band(pts, k) + kopf
+    elif name == "ausweis":
+        if ct > 0.2:
+            cy = o + 17 * k
+            w = FEIN_M * max(k, 1) / 1.2
+            koerper += (f'<path d="M{f(vorn_x - 6.5 * k * breit)},{f(o + 1 * k)} L{f(vorn_x)},{f(cy)} '
+                        f'L{f(vorn_x + 6.5 * k * breit)},{f(o + 1 * k)}" fill="none" stroke="{INK}" '
+                        f'stroke-width="{f(w)}"/>')
+            kw = 11 * k * breit
+            koerper += _eck(vorn_x - kw / 2, cy, kw, 8.5 * k)
+            koerper += (f'<path d="M{f(vorn_x - kw * 0.3)},{f(cy + 3.4 * k)} L{f(vorn_x + kw * 0.3)},{f(cy + 3.4 * k)} '
+                        f'M{f(vorn_x - kw * 0.3)},{f(cy + 5.8 * k)} L{f(vorn_x + kw * 0.1)},{f(cy + 5.8 * k)}" '
+                        f'stroke="{INK}" stroke-width="{f(w * 0.8)}"/>')
+        elif ct < -0.2:
+            koerper += _band([(bx - 6 * k, o + 0.5 * k), (bx + 6 * k, o + 0.5 * k)], k * 0.6)
+    elif name == "muetze":
+        # Schirmmütze: eckige Krone über dem Scheitel, davor der Schirm in
+        # Blickrichtung. Schirm und Krone lassen die Augen frei; die Brauen der
+        # Mimik „neugierig“ verdecken sie.
+        y0 = hy - 0.64 * hr
+        hb = math.sqrt(1 - 0.64 ** 2) * hr + 0.1 * hr
+        krone = [(hx - hb, y0), (hx - 0.6 * hr, hy - 1.32 * hr), (hx + 0.6 * hr, hy - 1.32 * hr), (hx + hb, y0)]
+        ecken = []
+        for u, d in ((-0.75, 0.0), (0.75, 0.0), (0.9, 1.25), (-0.9, 1.25)):
+            ecken.append((hx + (u * ct + d * st) * hr, y0 + (0.2 * d * ct - 0.25 * u * st) * hr))
+        schirm = (f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in ecken)}" fill="{FL}" '
+                  f'stroke="{INK}" stroke-width="{f(UMRISS)}" stroke-linejoin="miter"/>')
+        krone_svg = (f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in krone)}" fill="{FL}" '
+                     f'stroke="{INK}" stroke-width="{f(UMRISS)}" stroke-linejoin="miter"/>')
+        krone_svg += (f'<path d="M{f(hx - 0.68 * hr)},{f(hy - 1.04 * hr)} L{f(hx + 0.68 * hr)},{f(hy - 1.04 * hr)}" '
+                      f'stroke="{INK}" stroke-width="{f(FEIN_M)}"/>')
+        if ct < -0.3:
+            hinten += schirm
+            kopf += krone_svg
+        else:
+            kopf += schirm + krone_svg
+    elif name == "stift":
+        if ct > 0.2:
+            px = bx + (0.62 * st - 0.42 * ct) * RX * k
+            py = o + 16 * k
+            tw = 9 * k * breit
+            koerper += (f'<path d="M{f(px + tw * 0.2)},{f(py + 1)} L{f(px + tw * 0.2)},{f(py - 8 * k)}" '
+                        f'stroke="{INK}" stroke-width="{f(UMRISS + 2.2 * k)}" stroke-linecap="butt"/>'
+                        f'<path d="M{f(px + tw * 0.2)},{f(py + 1)} L{f(px + tw * 0.2)},{f(py - 8 * k + 1.2)}" '
+                        f'stroke="{FL}" stroke-width="{f(2.2 * k)}" stroke-linecap="butt"/>')
+            koerper += _eck(px - tw / 2, py, tw, 8 * k)
+    elif name == "schal":
+        y = o + 5.5 * k
+        koerper += _band([(bx - 13 * k, y), (bx + 13 * k, y)], k * 1.3)
+        if ct > -0.2:
+            ex = vorn_x + 4 * k * breit
+            ew = 5.6 * k * max(breit, 0.6)
+            koerper += _eck(ex - ew / 2, y + 1.5 * k, ew, 20 * k)
+            koerper += (f'<path d="M{f(ex - ew / 2)},{f(y + 17.5 * k)} L{f(ex + ew / 2)},{f(y + 17.5 * k)}" '
+                        f'stroke="{INK}" stroke-width="{f(FEIN_M)}"/>')
+    elif name in ("tasche", "rucksack"):
+        # Riemen von der Schulter zur Hüfte (Tasche) oder zwei Träger (Rucksack).
+        sx = bx + 0.62 * RX * k * st
+        if name == "tasche":
+            # Die Tasche hängt an der linken Hüfte der Figur (Winkel t + 90°),
+            # der Riemen kommt von der rechten Schulter (t − 90°).
+            a = t + math.pi / 2
+            tx = bx + RX * k * math.sin(a) * 0.95
+            schulter = bx + 0.7 * RX * k * math.sin(t - math.pi / 2)
+            # Langer Riemen: Die Tasche hängt über die Unterkante des Körpers,
+            # damit sie auch von der abgewandten Seite unter ihm hervorschaut.
+            koerper += _band([(schulter, o + 1.5 * k), (tx, by - 7 * k)], k)
+            beutel = _eck(tx - 7 * k, by - 8 * k, 14 * k, 13 * k)
+            beutel += (f'<path d="M{f(tx - 7 * k)},{f(by - 3.5 * k)} L{f(tx + 7 * k)},{f(by - 3.5 * k)}" '
+                       f'stroke="{INK}" stroke-width="{f(FEIN_M)}"/>')
+            if math.cos(a) < -0.3:
+                hinten += beutel
+            else:
+                koerper += beutel
+        else:
+            tiefe = -ct
+            if ct > -0.2:
+                for s_ in (-1, 1):
+                    x0 = sx + s_ * 9 * k * breit
+                    if abs(st) > 0.9 and s_ == (1 if st > 0 else -1):
+                        continue
+                    koerper += _band([(x0, o + 1 * k), (x0 + s_ * 1 * k, by - 10 * k)], k * 0.85)
+            rx = bx - RX * k * st * 0.9
+            sack = _eck(rx - 12 * k * max(abs(ct), 0.55), o + 6 * k, 24 * k * max(abs(ct), 0.55), 26 * k)
+            sack += _eck(rx - 8 * k * max(abs(ct), 0.55), o + 18 * k, 16 * k * max(abs(ct), 0.55), 9 * k)
+            if tiefe > 0.3:
+                koerper += sack
+            else:
+                hinten += sack
+    return hinten, koerper, kopf
+
+
+def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0, merkmal_name=None):
     """Die ganze Figur, Fußpunkt bei (0, 0), Blick in Richtung theta (Grad,
     0 vorn, 90 Profil rechts, 180 Rücken). Zeichenreihenfolge nach Tiefe:
     Beine, die Arme hinter dem Körper, Körper, Kopf, Gesicht, die Arme davor.
@@ -228,11 +394,12 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0)
             vorn += g
         else:
             hinten += g
-    s = "".join(glied(b, BEIN_B, k) for b in beine) + hinten
+    m_hinten, m_koerper, m_kopf = merkmal(merkmal_name, k, theta) if merkmal_name else ("", "", "")
+    s = "".join(glied(b, BEIN_B, k) for b in beine) + hinten + m_hinten
     kb, (hx, hy) = koerper(k, gruen)
-    s += kb + kopf(hx, hy, HR * k)
+    s += kb + m_koerper + kopf(hx, hy, HR * k)
     s += gesicht(hx, hy, HR * k, mimik, blick, gross=k >= 0.9, theta=theta)
-    return s + vorn
+    return s + m_kopf + vorn
 
 
 def ausmass(k, haltung="stehend", theta=0):
@@ -322,6 +489,28 @@ def vorlage_gruppen():
     for T, m, tisch, g, t in gruppen:
         s += buehne_gruppe(T, 5, m, tisch, g, t)
     return datei(s, 0, 0, 1200, 700, "Hausfigur in sieben Gruppen", 0)
+
+
+def vorlage_merkmal(m):
+    x0, y0, x1, y1 = ausmass(1.0)
+    return datei(figur(1.0, merkmal_name=m), x0 - 12, y0 - 6, x1 - x0 + 24, y1 - y0 + 8,
+                 f"Hausfigur mit Merkmal {MERKMAL_NAMEN[m]}, Maß 1")
+
+
+def vorlage_merkmale():
+    """Acht Merkmale in Zeilen, acht Richtungen in Spalten."""
+    sp, ze, li, ob = 96, 132, 190, 56
+    w, h = li + 8 * sp + 20, ob + len(MERKMALE) * ze + 20
+    s = f'<rect x="0" y="0" width="{w}" height="{h}" fill="{PAPIER}"/>'
+    s += text(20, 26, "HAUSFIGUR · MERKMALE · ACHT RICHTUNGEN", 11)
+    for j, (th, name) in enumerate(RICHTUNGEN):
+        s += text(li + j * sp + sp / 2, 46, f"{th}°", 9, "middle", "400")
+    for i, m in enumerate(MERKMALE):
+        y = ob + i * ze + 112
+        s += text(20, y - 40, MERKMAL_NAMEN[m].upper(), 9)
+        for j, (th, _) in enumerate(RICHTUNGEN):
+            s += f'<g transform="translate({li + j * sp + sp / 2} {y})">{figur(0.9, theta=th, merkmal_name=m)}</g>'
+    return datei(s, 0, 0, w, h, "Hausfigur mit acht Merkmalen in acht Richtungen", 0)
 
 
 NAMEN = {"ruhig": "ruhig", "laecheln": "lächeln", "brauen": "neugierig",
@@ -482,6 +671,9 @@ def alle():
     dateien["figur-gruppen.svg"] = vorlage_gruppen()
     dateien["figur-konstruktion.svg"] = vorlage_konstruktion()
     dateien["figur-buehne.svg"] = vorlage_buehne()
+    dateien["figur-merkmale.svg"] = vorlage_merkmale()
+    for m in MERKMALE:
+        dateien[f"figur-merkmal-{m}.svg"] = vorlage_merkmal(m)
     return dateien
 
 

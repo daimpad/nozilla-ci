@@ -37,6 +37,10 @@ Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig.
 ## Bestand
 
 Tisch, Stuhl, Laptop, Bildschirm, Aktenstapel, Regal mit Ordnern, Schrank,
-Server, Haus, Baum, Pflanze, Tafel (`ding-<name>.svg`), im Szenenmaß neben
+Server, Haus, Baum, Pflanze, Tafel. Seit 16. Dezember 2026 außerdem als feste
+Dinge benannter Figuren (siehe Merkmale in [`FIGUR.md`](FIGUR.md)): Mappe,
+Klemmbrett, Messkoffer, Pinnwand, Kühlschrank, Umzugskarton, Ordner,
+Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
+Kalender, Waage, Karteikasten. Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
 Im Video wird alles mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) gezeichnet.

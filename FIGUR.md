@@ -430,10 +430,35 @@ dagegen: anderes Maß `k`, gleicher Strich.
 `blick_zu(von, nach)` und `quader(...)`.
 Sie geben SVG-Text zurück, mit dem Fußpunkt bei (0, 0).
 
+## Merkmale
+
+Nur für benannte Figuren einer Erzählung, etwa einer Serie von
+Erklärvideos (Auftraggeber, 16. Dezember 2026). Wer über mehrere Clips
+dieselbe Person ist, trägt in jedem Bild dasselbe Merkmal am Körper. Steht
+die Figur an ihrem Platz, steht dazu ihr festes Ding aus
+[`DINGE.md`](DINGE.md) neben ihr; sie hält es nicht.
+
+* **Acht Merkmale:** Brille, Kopfhörer, Ausweis am Band, Mütze, Stift in der
+  Brusttasche, Schal, Umhängetasche, Rucksack.
+* **Ein Merkmal je Figur**, innerhalb eines Ensembles jedes nur einmal.
+  Figuren ohne Namen tragen keines.
+* **Merkmale sind Dinge:** eckig, Tinte und Weiß, nie grün. Bänder und Riemen
+  sind Röhren wie die Glieder, nur schmaler (3,5); Teilungen 1,8.
+* **Nichts, was Geschlecht oder Alter zeigt.** Keine Haare, keine Kleidung im
+  Ganzen, kein Schmuck.
+* **In acht Richtungen:** Was hinter dem Körper liegt, verdeckt er. Die
+  Umhängetasche hängt an der linken Hüfte der Figur und ist im Profil links
+  nicht zu sehen; dort trägt nur der Riemen. Die Mütze verdeckt die Brauen
+  der Mimik „neugierig“.
+
+Im Skript: `figur(..., merkmal_name="brille")`. Alle Merkmale in allen
+Richtungen: [`figur-merkmale.svg`](project/assets/figur/figur-merkmale.svg).
+
 ## Was die Figur nicht hat
 
 * keine Hände und keine Finger; die Röhre endet rund
-* keine Haare, keine Kleidung, kein Geschlecht, kein Alter
+* keine Haare, keine Kleidung, kein Geschlecht, kein Alter (ein Merkmal
+  einer benannten Figur ist ein Ding, siehe oben)
 * keine Nase und keine Ohren
 * keinen Schatten und keine Schattierung
 * keine Hautfarbe; sie ist weiß, weil die Fläche weiß ist, nicht weil die
@@ -458,6 +483,8 @@ zeigen will, zeigt ein Foto.
 | `figur-gruppen.svg` | sieben Anordnungen von zwei bis vier Figuren |
 | `figur-konstruktion.svg` | alle Maße und Ankerpunkte, vierfach |
 | `figur-buehne.svg` | Platte 6 × 6 mit zwei Figuren, die sich ansehen |
+| `figur-merkmal-{brille,kopfhoerer,ausweis,muetze,stift,schal,tasche,rucksack}.svg` | ein Merkmal, von vorn |
+| `figur-merkmale.svg` | alle acht Merkmale in acht Richtungen |
 
 Neu erzeugen und prüfen:
 
