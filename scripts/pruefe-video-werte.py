@@ -12,6 +12,12 @@ wurzel = Path(__file__).resolve().parent.parent
 md = (wurzel / "VIDEO.md").read_text(encoding="utf-8")
 w = json.loads((wurzel / "VIDEO.json").read_text(encoding="utf-8"))
 s = w["schrift"]
+
+
+def komma(x):
+    return str(x).replace(".", ",")
+
+
 erwartet = {
     "Format": f"{w['format']['breite']} × {w['format']['hoehe']}, {w['format']['fps']} fps",
     "Lautheit": f"−{abs(w['format']['lufs'])} LUFS, höchstens −{abs(w['format']['spitzeDbtp'])} dBTP",
@@ -23,7 +29,12 @@ erwartet = {
     "Tinte": f"`{w['farben']['tinte']}`",
     "Grün": f"`{w['farben']['gruen']}`",
     "Gedämpft": "66 % Deckkraft",
-    "Linien": f"Linien {w['linien']['regel']} px (Regel) und {w['linien']['kante']} px (Kante)",
+    "Linien": f"Linien {w['linien']['regel']} px (Regel) und\n  {w['linien']['kante']} px (Kante)",
+    "Haarlinie": f"Haarlinie {komma(w['linien']['haar'])} px",
+    "Umriss": f"Umriss der Figur {komma(w['linien']['umriss'])} px",
+    "Nicht verdoppelt": "Strichstärken nicht" if not w["linien"]["verdoppelt"] else "Strichstärken verdoppelt",
+    "Raster": f"über {w['raster']['tinteBisPx']} px im Bild tragen das\n  Punktraster (Abstand {w['raster']['abstand']} px, Punkt {komma(w['raster']['punkt'])} px",
+    "Figur": f"Hausfigur im Maß {komma(w['figur']['mass'])}",
     "Schatten": f"{w['schatten']['versatz']} px nach rechts unten",
     "Titel": f"| {s['titel']['minPx']}–{s['titel']['maxPx']} px |",
     "Zwischentitel": f"| {s['zwischentitel']['px']} px |",

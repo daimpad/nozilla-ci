@@ -16,6 +16,9 @@ Aufruf:
 
     python3 scripts/build-dinge.py           schreibt die Vorlagen
     python3 scripts/build-dinge.py --check   prüft, ob sie aktuell sind
+    python3 scripts/build-dinge.py --video <ordner>
+                                             alle Dinge im Videomaß (Maßstab 2,
+                                             Striche und Raster bleiben)
 """
 import importlib.util
 import os
@@ -36,6 +39,7 @@ DUNKEL_BIS = 12      # bis zu dieser Höhe ist die linke Seitenfläche Tinte
 RASTER = 6           # Abstand der Punkte im Raster, Radius 1,3 wie die Bodenpunkte
 PUNKT_R = 1.3
 MASS = 0.72          # Szenenmaß: Dinge stehen neben der Figur 0,72
+SK = 1.0             # Vergrößerung der Geometrie (im_mass); Striche und Raster bleiben
 
 DEFS = (f'<defs><pattern id="nz-raster" width="{RASTER}" height="{RASTER}" patternUnits="userSpaceOnUse">'
         f'<rect width="{RASTER}" height="{RASTER}" fill="{FL}"/>'
@@ -44,7 +48,7 @@ DEFS = (f'<defs><pattern id="nz-raster" width="{RASTER}" height="{RASTER}" patte
 
 def ip(r, l, z=0.0):
     """Isometrie 2 : 1, eine Einheit r = (24, 12), l = (−24, 12), z nach oben."""
-    return (24 * (r - l), 12 * (r + l) - z)
+    return (SK * 24 * (r - l), SK * (12 * (r + l) - z))
 
 
 def P(ps):
@@ -55,7 +59,7 @@ def links_fuellung(h, regel=True):
     """Die linke Seitenfläche: niedrig Tinte, hoch Punktraster."""
     if not regel:
         return INK
-    return INK if h <= DUNKEL_BIS else "url(#nz-raster)"
+    return INK if h * SK <= DUNKEL_BIS else "url(#nz-raster)"
 
 
 def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=KANTE):
@@ -219,8 +223,8 @@ def haus(regel=True):
 def baum(regel=True):
     s = stab((0.5, 0.5, 0), (0.5, 0.5, 26), 5)
     x, y = ip(0.5, 0.5, 40)
-    s += rund(x, y, 22, 20)
-    s += (f'<path d="M{f(x - 10)},{f(y + 6)} Q{f(x - 4)},{f(y - 6)} {f(x + 8)},{f(y - 10)}" '
+    s += rund(x, y, 22 * SK, 20 * SK)
+    s += (f'<path d="M{f(x - 10 * SK)},{f(y + 6 * SK)} Q{f(x - 4 * SK)},{f(y - 6 * SK)} {f(x + 8 * SK)},{f(y - 10 * SK)}" '
           f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
     return s, (1.0, 1.0), 62
 
@@ -229,8 +233,9 @@ def pflanze(regel=True):
     s = ""
     x, y = ip(0.3, 0.3, 22)
     for dx, dy, rx, ry in ((-7, -2, 6, 9), (7, -3, 6, 9), (0, -9, 6, 10)):
+        dx, dy, rx, ry = dx * SK, dy * SK, rx * SK, ry * SK
         s += rund(x + dx, y + dy, rx, ry)
-        s += (f'<path d="M{f(x + dx)},{f(y + dy + ry - 2)} L{f(x + dx)},{f(y + dy - ry + 3)}" '
+        s += (f'<path d="M{f(x + dx)},{f(y + dy + ry - 2 * SK)} L{f(x + dx)},{f(y + dy - ry + 3 * SK)}" '
               f'stroke="{INK}" stroke-width="1.5" stroke-linecap="round"/>')
     s += quader(0, 0, 0, 0.6, 0.6, 14, regel=regel)
     return s, (0.6, 0.6), 36
@@ -467,6 +472,22 @@ DINGE = [
 ]
 
 
+def im_mass(key, s=2.0):
+    """Ein Ding in der Geometrie um s vergrößert, für das Video s = 2 (VIDEO.md).
+    Kanten, Linien und Punktraster bleiben wie im Szenenmaß, Tinte füllt eine linke
+    Seitenfläche nur bis DUNKEL_BIS Bildpunkte im Bild. Ein Ding als Bild zu
+    vergrößern verdoppelt dagegen alle Striche. Gibt SVG samt Raster, Grundfläche
+    (a, b) und Höhe im Bild zurück; Ursprung wie bei den Vorlagen."""
+    global SK
+    fn = {k: fn for k, _, fn in DINGE}[key]
+    alt, SK = SK, s
+    try:
+        svg, ab, h = fn()
+    finally:
+        SK = alt
+    return DEFS + svg, ab, h * s
+
+
 def rahmen(a, b, h):
     pts = [ip(0, 0, h), ip(a, 0, 0), ip(0, b, 0), ip(a, b, 0), ip(0, 0, 0), ip(a, 0, h), ip(0, b, h)]
     pts += [ip(-0.2, -0.2, h + 26)]
@@ -525,7 +546,25 @@ def alle():
     return dateien
 
 
+def video(ordner, s=2.0):
+    """Alle Dinge im Videomaß als ding-<name>.svg nach ordner (nicht ins Repository)."""
+    global SK
+    os.makedirs(ordner, exist_ok=True)
+    alt, SK = SK, s
+    try:
+        for key, titel, fn in DINGE:
+            inhalt = vorlage(key, titel, fn).replace(f"{titel}, Szenenmaß", f"{titel}, Video, Maßstab {f(s)}")
+            with open(os.path.join(ordner, f"ding-{key}.svg"), "w", encoding="utf-8") as fh:
+                fh.write(inhalt)
+    finally:
+        SK = alt
+    print(f"{len(DINGE)} Dinge im Videomaß nach {ordner}")
+
+
 def main():
+    if "--video" in sys.argv:
+        video(sys.argv[sys.argv.index("--video") + 1])
+        return
     dateien = alle()
     if "--check" in sys.argv:
         fehler = []
