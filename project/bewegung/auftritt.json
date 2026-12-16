@@ -1,0 +1,58 @@
+{
+  "id": "bewegung.figur.auftritt",
+  "name": "Auftritt",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Die Figur fällt aus 24 Bildpunkten Höhe (Maßstab 2 der 12 aus FIGUR.md) an ihren Platz, staucht beim Aufsetzen und steht. Wie der Auftritt auf der Webseite, mit Stauchen nach der Ausnahme für die Figur.",
+  "bilder": 24,
+  "endpose": "stehen",
+  "grund": {
+    "theta": 0,
+    "mund": "ruhig",
+    "ort": [
+      0,
+      0,
+      24
+    ],
+    "stauchung": -0.03
+  },
+  "schluessel": [
+    {
+      "bild": 8,
+      "stauchung": -0.03
+    },
+    {
+      "bild": 9,
+      "ort": [
+        0,
+        0,
+        0
+      ],
+      "kurve": "fall"
+    },
+    {
+      "bild": 10,
+      "stauchung": 0.05,
+      "beine": "landen",
+      "kurve": "linear"
+    },
+    {
+      "bild": 18,
+      "pose": "stehen",
+      "stauchung": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": [
+    {
+      "bild": 10,
+      "name": "landung"
+    }
+  ],
+  "anschluss": [
+    "ruhe",
+    "drehen",
+    "staunen"
+  ]
+}

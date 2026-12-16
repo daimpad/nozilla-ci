@@ -1,0 +1,63 @@
+{
+  "id": "bewegung.figur.gehen",
+  "name": "Gehen",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Gehzyklus im Profil nach rechts, zwei Schritte in 24 Bildern (2,5 Schritte je Sekunde). Beine und Körper linear, damit der Fuß am Boden steht; Arme schwingen gegengleich auf der Zykluskurve; der Körper senkt sich beim Aufsetzen und hebt sich beim Durchschwingen. Die Figur kommt je Schleife 1,2 Bodeneinheiten voran (vortrieb), die Szene verschiebt sie.",
+  "bilder": 24,
+  "schleife": true,
+  "vortrieb": 1.2,
+  "grund": {
+    "theta": 90,
+    "mund": "laecheln",
+    "beine": "kontakt_l",
+    "arme": [
+      "schwingen_zurueck",
+      "schwingen_vor"
+    ]
+  },
+  "schluessel": [
+    {
+      "bild": 6,
+      "beine": "passieren_r",
+      "kurve": "linear"
+    },
+    {
+      "bild": 12,
+      "beine": "kontakt_r",
+      "arme": [
+        "schwingen_vor",
+        "schwingen_zurueck"
+      ],
+      "kurve": "linear",
+      "kurven": {
+        "arm_l": "zyklus",
+        "arm_r": "zyklus"
+      }
+    },
+    {
+      "bild": 18,
+      "beine": "passieren_l",
+      "kurve": "linear"
+    },
+    {
+      "bild": 24,
+      "beine": "kontakt_l",
+      "arme": [
+        "schwingen_zurueck",
+        "schwingen_vor"
+      ],
+      "kurve": "linear",
+      "kurven": {
+        "arm_l": "zyklus",
+        "arm_r": "zyklus"
+      }
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "gehen",
+    "anhalten"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "bewegung.figur.losgehen",
+  "name": "Losgehen",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Aus dem Stand im Profil in den ersten Schritt: das hintere Bein bleibt stehen, das vordere schwingt vor, die Arme beginnen zu schwingen. Endet im ersten Bild von Gehen.",
+  "bilder": 10,
+  "anschluss": [
+    "gehen"
+  ],
+  "grund": {
+    "pose": "stehen",
+    "theta": 90
+  },
+  "schluessel": [
+    {
+      "bild": 5,
+      "beine": "anlauf",
+      "ort": [
+        0.0813,
+        -0.0813,
+        0
+      ],
+      "kurve": "linear"
+    },
+    {
+      "bild": 10,
+      "beine": "kontakt_l",
+      "ort": [
+        0.1626,
+        -0.1626,
+        0
+      ],
+      "mund": "laecheln",
+      "augen_r": null,
+      "arme": [
+        "schwingen_zurueck",
+        "schwingen_vor"
+      ],
+      "kurve": "linear",
+      "kurven": {
+        "arm_l": "haus",
+        "arm_r": "haus",
+        "augen_r": "hart"
+      }
+    }
+  ],
+  "ereignisse": []
+}

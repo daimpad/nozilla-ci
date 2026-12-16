@@ -1,0 +1,42 @@
+{
+  "id": "bewegung.regeln",
+  "name": "Bewegungsregeln der Hausfigur im Film",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "geltung": "Hausfigur in Videos. Flächen, Text, Dinge und Kamera folgen VIDEO.md Abschnitt 6 ohne Ausnahme.",
+  "entscheidungen": [
+    "16.12.2026 Damian: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
+    "16.12.2026 Damian: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
+    "16.12.2026 Damian: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild."
+  ],
+  "fps": 30,
+  "mass_video": 1.44,
+  "kurven": {
+    "haus": {"bezier": [0.2, 0, 0, 1], "einsatz": "jede einzelne Bewegung (VIDEO.md)"},
+    "fall": {"bezier": [0.55, 0, 1, 0.45], "einsatz": "Fallen bis zum Aufsetzen, nur Figur"},
+    "nachschwingen": {"bezier": [0.2, 0, 0.1, 1.28], "einsatz": "Arme und Körper am Ende einer Geste, nur Figur"},
+    "zyklus": {"bezier": [0.37, 0, 0.63, 1], "einsatz": "Schwingen in Schleifen (Arme beim Gehen), nur Figur"},
+    "linear": {"bezier": [0, 0, 1, 1], "einsatz": "Beine und Ort beim Gehen, damit der Fuß am Boden nicht rutscht"},
+    "hart": {"bezier": null, "einsatz": "Richtung, Gesicht, Zeichen: Wechsel ohne Zwischenbild"}
+  },
+  "grenzen": {
+    "stauchung": 0.05,
+    "nachschwingen": 0.05,
+    "rutschen_px": 1.0,
+    "sprung_px": 14,
+    "dauer_einzelbewegung_s": [0.4, 0.6],
+    "dauer_bewegung_s": [0.3, 1.2]
+  },
+  "prinzipien": [
+    {"name": "Vorbereitung (Anticipation)", "regel": "Der Blick geht der Drehung voraus; vor dem Setzen lehnt sich der Körper vor; vor dem Staunen zieht der Kopf kurz ein.", "werte": "2 bis 4 Bilder, Gegenbewegung höchstens 2 px im Grundmaß"},
+    {"name": "Nachschwingen (Follow-through, Overshoot)", "regel": "Arme und Lehne schießen am Ende einer Geste leicht über und kommen zurück. Nur Figur.", "werte": "Kurve nachschwingen, höchstens 5 % des Wegs"},
+    {"name": "Langsam an, langsam aus (Ease)", "regel": "Jede Einzelbewegung auf der Hauskurve. Zyklen auf der Zykluskurve, Beine beim Gehen linear.", "werte": "haus (0,2 0 0 1)"},
+    {"name": "Stauchen und Strecken (Squash & Stretch)", "regel": "Nur beim Aufsetzen nach Fall oder Sitzen und beim Hochfahren im Staunen. Die Fläche bleibt gleich, Striche ändern sich höchstens um 5 %.", "werte": "höchstens 5 %, 1 bis 4 Bilder"},
+    {"name": "Folgebewegung (Secondary Motion)", "regel": "Kopf und Arme folgen dem Körper zwei Bilder später. Keine Haare, keine Kleidung, nichts flattert.", "werte": "2 Bilder Versatz"},
+    {"name": "Timing und Spacing", "regel": "Eine Bewegung zur selben Zeit. Gesicht wechselt in der Mitte, Zeichen erscheint am Ende (wie zwischen()).", "werte": "Einzelbewegung 12 bis 18 Bilder"},
+    {"name": "Schleife (Looping)", "regel": "Gehen und Ruhe sind Schleifen: das letzte Bild führt bruchlos ins erste. Ruhe ohne Atmen und Pulsieren, nur Lidschlag und Blick.", "werte": "Gehen 24 Bilder je Doppelschritt, Ruhe 120 Bilder"},
+    {"name": "Rhythmus", "regel": "Ein Schritt je 12 Bilder (2,5 Schritte je Sekunde: zügiges Gehen, kein Rennen). Lidschlag alle 3 bis 5 Sekunden.", "werte": "12 Bilder je Schritt"},
+    {"name": "Übergänge zwischen Posen", "regel": "Jede Bewegung beginnt und endet in einer Pose aus build-ausdruck.py, damit sie aneinanderpassen. Richtungswechsel in 45°-Schritten, je 2 bis 3 Bilder.", "werte": "Endpose = Vorlage"},
+    {"name": "Überzeichnung", "regel": "Mittel (G-08). Kein Hüpfen außer Begeisterung, kein Rennen (G-10), keine Hände (G-09).", "werte": "-"}
+  ]
+}

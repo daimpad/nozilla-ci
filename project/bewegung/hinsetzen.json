@@ -1,0 +1,19 @@
+{
+  "id": "bewegung.figur.hinsetzen",
+  "name": "Hinsetzen",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Profil rückwärts auf einen Hocker. Erst lehnt sich der Körper vor (Vorbereitung), dann senkt er sich, die Füße bleiben stehen, beim Aufsetzen staucht die Figur leicht und richtet sich auf.",
+  "bilder": 26,
+  "hocker": [-0.05, -0.05],
+  "grund": {"pose": "stehen", "theta": 90, "ort": [0.318, -0.318, 0]},
+  "schluessel": [
+    {"bild": 4, "beine": "stehen", "ort": [0.318, -0.318, 0]},
+    {"bild": 6, "lehne": 10},
+    {"bild": 15, "stauchung": 0},
+    {"bild": 16, "beine": "sitzen_hocker", "ort": [0, 0, 0], "lehne": 6, "stauchung": 0.04, "kurven": {"stauchung": "hart"}},
+    {"bild": 22, "lehne": 0, "stauchung": 0, "kurve": "nachschwingen"}
+  ],
+  "ereignisse": [{"bild": 16, "name": "sitzt"}]
+}

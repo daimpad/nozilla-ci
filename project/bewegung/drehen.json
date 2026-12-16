@@ -1,0 +1,46 @@
+{
+  "id": "bewegung.figur.drehen",
+  "name": "Drehen",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Von vorn ins Profil nach rechts. Der Blick geht voraus (Vorbereitung), der Körper folgt in zwei 45°-Schritten, die Lehne schwingt leicht nach.",
+  "bilder": 20,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 4,
+      "blick": 0.8
+    },
+    {
+      "bild": 6,
+      "theta": 45,
+      "kurve": "hart"
+    },
+    {
+      "bild": 9,
+      "theta": 90,
+      "lehne": 4,
+      "kurve": "hart",
+      "kurven": {
+        "lehne": "haus"
+      }
+    },
+    {
+      "bild": 14,
+      "blick": 0
+    },
+    {
+      "bild": 16,
+      "lehne": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "losgehen"
+  ]
+}

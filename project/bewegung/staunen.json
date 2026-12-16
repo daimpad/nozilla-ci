@@ -1,0 +1,55 @@
+{
+  "id": "bewegung.figur.staunen",
+  "name": "Staunen",
+  "kategorie": "emotionale_bewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Überraschte Reaktion aus dem ruhigen Stand: Kopf zieht kurz ein, Lider zu (Vorbereitung), dann fährt die Figur hoch, Gesicht wechselt zu Staunen, die Arme gehen in Abwehr und schwingen nach, das Ausrufezeichen kommt zuletzt. Endet in der Vorlage Überraschung.",
+  "bilder": 24,
+  "endpose": "ueberraschung",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 3,
+      "kopf_dz": 1.5,
+      "stauchung": 0.03,
+      "augen": "zu",
+      "arme": [
+        "haengend",
+        "haengend"
+      ]
+    },
+    {
+      "bild": 6,
+      "kopf_dz": -1,
+      "stauchung": -0.04,
+      "augen": "gross",
+      "brauen": "hoch",
+      "mund": "staunen",
+      "augen_r": null,
+      "kurven": {
+        "augen": "hart",
+        "brauen": "hart",
+        "mund": "hart",
+        "augen_r": "hart"
+      }
+    },
+    {
+      "bild": 12,
+      "pose": "ueberraschung",
+      "stauchung": 0,
+      "kurve": "nachschwingen",
+      "kurven": {
+        "zeichen_": "hart"
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "bild": 6,
+      "name": "staunen"
+    }
+  ]
+}
