@@ -69,7 +69,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung.
-* Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitt Bewegung.
+* Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitte Bewegung und
+  Ausdruck und Gestik. Ein Wechsel des Ausdrucks ist eine Bewegung wie jede
+  andere.
 
 ## 7 Menschen und Szenen
 

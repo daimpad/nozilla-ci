@@ -26,10 +26,11 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - People are always the house figure, see [`FIGUR.md`](./FIGUR.md) and `project/assets/figur/`
 - **Menschen rund, Dinge eckig**: the figure is the only round form (house rule 31); everything else keeps radius 0
 - Outline 2.5px at every size, scene edges 3px, isometric 2:1 (r = 24,12 · l = −24,12)
-- Green only on the body, one green spot per picture; at most three figures per scene
-- Six mimics: ruhig, laecheln, brauen, staunen, zu, froh. No sad or angry faces
+- Green only on the body (or the green check sign of the expression kit), one green spot per picture; at most three figures per scene
+- Six base mimics: ruhig, laecheln, brauen, staunen, zu, froh. No sad, angry or fearful faces; negative states only mild, carried by posture, without a sign
+- Expression kit (FIGUR.md, „Ausdruck und Gestik“): 30 expressions and 22 gestures in `project/assets/ausdruck/`. Pointing and walking are allowed; no hands, nothing held, at most one sign per figure
 - Eight directions in 45° steps; default is front (towards the viewer). In a group each figure turns to its target (`blick_zu`); back views have no face, there is no top view
-- Templates are generated: change `scripts/build-figur.py`, not the SVG files
+- Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
 **Voice & Tone**
 - Direct, honest, German language

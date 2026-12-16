@@ -20,7 +20,7 @@ jobs:
         run: |
           set -e
           shopt -s nullglob
-          svgs=(project/assets/*.svg project/assets/icons/*.svg project/assets/figur/*.svg project/assets/tiere/*.svg project/assets/dinge/*.svg)
+          svgs=(project/assets/*.svg project/assets/icons/*.svg project/assets/figur/*.svg project/assets/tiere/*.svg project/assets/dinge/*.svg project/assets/ausdruck/*.svg)
           if [ ${#svgs[@]} -eq 0 ]; then echo "no SVGs found"; exit 1; fi
           for f in "${svgs[@]}"; do
             xmllint --noout "$f"
@@ -49,6 +49,9 @@ jobs:
 
       - name: Hausfigur — Vorlagen aktuell
         run: python3 scripts/build-figur.py --check
+
+      - name: Ausdruck und Gestik — Vorlagen aktuell
+        run: python3 scripts/build-ausdruck.py --check
 
       - name: Tiere — Vorlagen aktuell
         run: python3 scripts/build-tiere.py --check

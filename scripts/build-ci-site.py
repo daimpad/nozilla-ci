@@ -198,6 +198,7 @@ def build_index():
         ("Design Tokens", "farbe.html#tokens", "token css variablen nz"),
         ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
         ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),
+        ("Ausdruck und Gestik", "menschen.html#ausdruck", "ausdruck gestik gefühl emotion zeigen gehen sitzen geste zeichen avatar porträt"),
         ("Richtungen der Hausfigur", "menschen.html#richtung", "richtung blick profil rücken seite drehen ansehen figur"),
         ("Gruppen der Hausfigur", "menschen.html#gruppen", "gruppe gespräch tisch kreis vortrag gegenüber nebeneinander"),
         ("Konstruktion der Hausfigur", "menschen.html#konstruktion", "konstruktion maße körper kopf arm bein figur"),
@@ -704,12 +705,26 @@ def p_menschen():
         <div class="assets">{haltungen}</div>
       </section>
       <section class="sec" id="mimik"><h2>Mimik.</h2>
-        <p class="lede">Zwei Augen und ein Mund. Nicht vorgesehen: traurig, wütend, ängstlich.</p>
+        <p class="lede">Zwei Augen und ein Mund. Nicht vorgesehen: ein trauriges, wütendes oder ängstliches Gesicht.</p>
         <div class="assets">{mimiken}</div>
         <div class="asset" style="margin-top:var(--nz-space-4)"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-mimik-blick.svg" alt="Alle sechs Mimiken mit drei Blickrichtungen" loading="lazy"/></div>
           <div class="asset__meta"><div class="asset__name">Blickrichtung</div>
           <div class="asset__note">Der Blick verschiebt Augen und Mund um bis zu 0,32 Kopfradien.</div></div></div>
+      </section>
+      <section class="sec" id="ausdruck"><h2>Ausdruck und Gestik.</h2>
+        <p class="lede">Ein Baukasten für Erzählungen: Gesicht, Haltung und höchstens ein Zeichen.</p>
+        <div class="asset"><div class="asset__art asset__art--paper">
+          <img class="figur-gross" src="../project/assets/ausdruck/ausdruck-uebersicht.svg" alt="Die Hausfigur in 30 Ausdrücken und 22 Gesten" loading="lazy"/></div>
+          <div class="asset__meta"><div class="asset__name">30 Ausdrücke · 22 Gesten</div>
+          <div class="asset__note">Einzeln als ausdruck-*, geste-*, dazu Porträt und Avatar je Ausdruck. Erzeugt von scripts/build-ausdruck.py.</div></div></div>
+        <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
+          <tr><td><b>Teile</b></td><td>Augen · Brauen · Mund · Kopf · 37 Armhaltungen · 6 Beinhaltungen · Neigung · Zeichen</td></tr>
+          <tr><td><b>Negativ</b></td><td>Die Haltung trägt, das Gesicht bleibt mild, kein Zeichen</td></tr>
+          <tr><td><b>Hände</b></td><td>keine · Zustimmung als Faust mit grünem Häkchen · Dinge stehen daneben</td></tr>
+          <tr><td><b>Erlaubt</b></td><td>Zeigen in vier Richtungen · Gehen · Sitzen · höchstens ein Zeichen je Figur</td></tr>
+          <tr><td><b>Klein</b></td><td>unter 0,72 trägt die Haltung · Avatar lesbar ab 32 px</td></tr>
+        </tbody></table>
       </section>
       <section class="sec" id="richtung"><h2>Acht Richtungen.</h2>
         <p class="lede">Ohne Ziel schaut die Figur nach vorn. In einer Gruppe dreht sie sich zu dem, was sie ansieht.</p>

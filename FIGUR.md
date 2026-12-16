@@ -15,9 +15,10 @@ jede Datei, die nicht aus dem Skript kommt.
 
 Was diese Datei nicht tut: Sie regelt nicht die Figuren des
 Ausreden-Kompasses. Die sind eine eigene Illustrationsreihe mit eigener
-Palette (Hausregel 18). Und sie erfindet keine Haltung, die es auf der
-Webseite nicht gibt. Sitzen kommt im Sessel vor, ist aber an das Möbel
-gebunden und hier nicht als Vorlage geführt.
+Palette (Hausregel 18). Die Webseite nutzt zwei Haltungen, stehend und
+Freude. Weitere Ausdrücke und Gesten, auch Zeigen, Gehen und Sitzen, stehen
+im Baukasten [Ausdruck und Gestik](#ausdruck-und-gestik) (Auftraggeber,
+16. Dezember 2026).
 
 ---
 
@@ -295,9 +296,12 @@ Brauen sitzen bei − 0,48 · hr, ihr Scheitel bei − 0,6 · hr, Breite ± 0,16
 Die Augenbögen bei „froh" gehen von − 0,06 · hr über einen Scheitel bei
 − 0,3 · hr, Breite ± 0,17 · hr.
 
-**Nicht vorgesehen:** traurig, wütend, ängstlich. Die Figur zeigt
-Aufmerksamkeit und Freude, keine Not. Ein Problem steht in einer Szene als
-Gegenstand da (ein Riss, ein Stapel), nicht im Gesicht eines Menschen.
+**Nicht vorgesehen:** ein trauriges, wütendes oder ängstliches Gesicht. Die
+Figur zeigt Aufmerksamkeit und Freude, keine Not. Ein Problem steht in einer
+Szene als Gegenstand da (ein Riss, ein Stapel), nicht im Gesicht eines
+Menschen. Braucht eine Erzählung einen Menschen in Sorge oder Ärger, trägt das
+die Haltung, und das Gesicht bleibt mild (siehe
+[Ausdruck und Gestik](#ausdruck-und-gestik)).
 
 ## Haltungen
 
@@ -306,9 +310,10 @@ Gegenstand da (ein Riss, ein Stapel), nicht im Gesicht eines Menschen.
 | stehend | `figur-stehend-*.svg` | hängend | lächeln |
 | Freude | `figur-freude-*.svg` | hoch | froh |
 
-Mehr Haltungen gibt es nicht. Die Figur geht nicht, rennt nicht, zeigt nicht
-und hält nichts in der Hand. Wenn eine Szene sagen soll, dass jemand etwas tut,
-steht die Figur neben der Sache, und die Sache bewegt sich.
+Die Webseite nutzt nur diese zwei. Weitere Haltungen stehen im Baukasten
+[Ausdruck und Gestik](#ausdruck-und-gestik): Die Figur darf zeigen und gehen.
+Sie rennt nicht und hält nichts in der Hand. Wenn eine Szene sagen soll, dass
+jemand etwas tut, steht die Figur neben der Sache, und die Sache bewegt sich.
 
 ## Größen
 
@@ -384,6 +389,10 @@ Werkzeugrolle, Leinen los). Dort darf sich die Figur träge bewegen, mit
 Schritten über 180 ms, Stauchen und Strecken. Diese Ausnahme ist an die
 Szene gebunden und gilt nicht für eine neue.
 
+Im Film gelten die Werte aus [`VIDEO.md`](VIDEO.md). Dort ist auch ein Wechsel
+des Ausdrucks eine Bewegung, gerechnet mit `zwischen()` aus dem Baukasten
+[Ausdruck und Gestik](#ausdruck-und-gestik).
+
 ## Die Bühne
 
 Eine Szene ist eine Bühne aus Platten und Quadern in derselben Isometrie.
@@ -454,6 +463,65 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
 Im Skript: `figur(..., merkmal_name="brille")`. Alle Merkmale in allen
 Richtungen: [`figur-merkmale.svg`](project/assets/figur/figur-merkmale.svg).
 
+## Ausdruck und Gestik
+
+Ein Baukasten für Erzählungen, etwa Erklärvideos und Comics (Auftraggeber,
+16. Dezember 2026). Er lädt die Figur aus `build-figur.py` und ändert dort
+keinen Wert; neu sind nur Teile, die sich kombinieren lassen. Skript:
+[`scripts/build-ausdruck.py`](scripts/build-ausdruck.py), Vorlagen unter
+[`project/assets/ausdruck/`](project/assets/ausdruck/), alle auf einen Blick:
+[`ausdruck-uebersicht.svg`](project/assets/ausdruck/ausdruck-uebersicht.svg).
+
+| Teil | Name im Skript | Auswahl |
+| --- | --- | --- |
+| Augen | `augen` | punkt, gross, klein, halb, froh, sanft, zu, kneifen |
+| Brauen | `brauen` | keine, hoch, gerade, tief, sorge, aerger, skeptisch |
+| Mund | `mund` | 15 Formen, von ruhig bis gepresst |
+| Kopf | `neigung`, `blick`, `blick_y`, `kopf_dz` | Neigung in Grad, Blick seitlich und senkrecht, Kopf eingezogen |
+| Arme | `arme=(links, rechts)` | 37 Haltungen je Seite |
+| Beine | `beine` | stehen, breit, gehen, tippen, sitzen, huepfen |
+| Körper | `lehne` | Neigung zur Blickrichtung in Grad |
+| Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung |
+
+Daraus sind 30 Ausdrücke in vier Gruppen (positiv, nachdenklich und neutral,
+kritisch und negativ, kommunikativ) und 22 Gesten (Zeigen, Grüßen, Hände und
+Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
+
+* **Ein Ausdruck ist Gesicht, Haltung und höchstens ein Zeichen.** Die
+  Überzeichnung bleibt mittel: Gesicht und Arme tragen, ein Sprung ist die
+  Ausnahme (Begeisterung, Hüpfen).
+* **Negative Gefühle trägt die Haltung.** Frustration, Enttäuschung,
+  Besorgnis, Ärger und Überforderung haben ein mildes Gesicht und kein
+  Zeichen.
+* **Keine Hände.** Zustimmung zeigt die Faust mit grünem Häkchen. Dinge stehen
+  neben der Figur, sie hält nichts; Präsentieren heißt, zum Ding daneben zu
+  weisen.
+* **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm ohne Finger und mit
+  schwingenden Armen im Schritt. Die Figur rennt nicht.
+* **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
+* **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
+* **Ein Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
+  oder Mund liegt hinter dem Kopf. Beides setzt das Skript selbst.
+* **Grün** sitzt auf dem Körper oder im Häkchen, nie an beiden Stellen.
+* **Unter Maß 0,72** trägt das Gesicht kaum noch. Dort spricht die Haltung,
+  oder das Bild nimmt das Porträt (`ausdruck-*-portraet.svg`). Der Avatar
+  (`ausdruck-*-avatar.svg`) ist mit 48 und 32 px lesbar, mit 24 px nur grob.
+
+Grenzen: Verschränkte Arme und Hände vor dem Mund sind im Profil nicht
+lesbar; diese Haltungen nur in 0°, 45° und 315°. Die Hand am Kinn liegt in
+45° und 315° auf der fernen Seite hinter dem Kopf. In Videos wechseln
+Ausdrücke über `zwischen(a, b, u)`: Arme und Kopf laufen mit der Hauskurve,
+das Gesicht wechselt in der Mitte, das Zeichen erscheint am Ende. Dauer nach
+[`VIDEO.md`](VIDEO.md).
+
+Im Skript: `figur(k, theta=45, augen="froh", mund="laecheln",
+arme=("haengend", "zeigen_seite"))`, oder ein fertiger Eintrag aus
+`AUSDRUECKE` und `GESTEN` über `figur(**teile_von(eintrag))`. Geprüft wurde
+der Baukasten in sechs Durchläufen: Die Originalposen sind pixelgleich, kein
+Paar von Ausdrücken liegt zu nah, 21.904 Kombinationen sind ohne Fehler in
+den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
+(`master-visual-inventory/production-log/ausdruck-pruefung.md`).
+
 ## Was die Figur nicht hat
 
 * keine Hände und keine Finger; die Röhre endet rund
@@ -486,9 +554,21 @@ zeigen will, zeigt ein Foto.
 | `figur-merkmal-{brille,kopfhoerer,ausweis,muetze,stift,schal,tasche,rucksack}.svg` | ein Merkmal, von vorn |
 | `figur-merkmale.svg` | alle acht Merkmale in acht Richtungen |
 
+Unter `project/assets/ausdruck/`:
+
+| Datei | Inhalt |
+| --- | --- |
+| `ausdruck-<name>.svg` | 30 Ausdrücke, ganze Figur, Maß 1,0 |
+| `geste-<name>.svg` | 22 Gesten, ganze Figur, Maß 1,0 |
+| `ausdruck-<name>-portraet.svg` | Kopf und Schultern |
+| `ausdruck-<name>-avatar.svg` | Avatar mit Rand |
+| `ausdruck-uebersicht.svg` | alle Ausdrücke und Gesten mit Namen |
+
 Neu erzeugen und prüfen:
 
 ```
 python3 scripts/build-figur.py
 python3 scripts/build-figur.py --check
+python3 scripts/build-ausdruck.py
+python3 scripts/build-ausdruck.py --check
 ```
