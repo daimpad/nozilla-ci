@@ -53,6 +53,9 @@ jobs:
       - name: Ausdruck und Gestik — Vorlagen aktuell
         run: python3 scripts/build-ausdruck.py --check
 
+      - name: Bewegungen der Hausfigur — geprüft und Kontaktbögen aktuell
+        run: python3 scripts/build-bewegung.py --check
+
       - name: Tiere — Vorlagen aktuell
         run: python3 scripts/build-tiere.py --check
 

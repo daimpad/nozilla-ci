@@ -78,6 +78,11 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung.
+* Ausnahme nur für die Hausfigur (entschieden am 16. 12. 2026): mildes
+  Stauchen und Nachschwingen, höchstens 5 Prozent. Bewegungen der Figur sind
+  Posenfolgen in [`project/bewegung/`](project/bewegung/), mit Kurven und
+  Grenzen in `regeln.json`; `scripts/build-bewegung.py` zeichnet jedes Bild
+  und prüft sie. Stand: experimentell.
 * Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitte Bewegung und
   Ausdruck und Gestik. Ein Wechsel des Ausdrucks ist eine Bewegung wie jede
   andere.

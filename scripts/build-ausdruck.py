@@ -324,8 +324,15 @@ def arm_punkte(k, theta, haltung, seite, hebung=0.0):
 
 
 def bein_punkte(k, theta, haltung, seite):
+    """haltung: Name aus BEINE oder ein Dict mit Punkten je Seite (für
+    Bewegungen, scripts/build-bewegung.py): {"links": [...], "rechts": [...],
+    "hebung": z, "hocker": bool, "vorn": bool}. Punkte wie in BEINE in
+    Bodenlage, links mit negativem seitlichem Wert; "vorn": ein Bein, das
+    deutlich vor dem Körper liegt, wird davor gezeichnet (wie beim Sitzen)."""
     P = _P(k, theta)
-    if haltung == "stehen":
+    if isinstance(haltung, dict):
+        pts = haltung["rechts"] if seite > 0 else haltung["links"]
+    elif haltung == "stehen":
         schritt = B.SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
         v = schritt if seite < 0 else -schritt
         pts = [(seite * BEIN_S, 0, 26), (seite * BEIN_S, v, 2)]
@@ -434,7 +441,9 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
     neigung: Kopf in Grad (positiv im Uhrzeigersinn), lehne: Körper in Grad zur
     Blickrichtung (sichtbar nur schräg und im Profil)."""
     t = math.radians(round(theta / 45) * 45)
-    hebung = BEINE[beine][2]
+    frei = isinstance(beine, dict)          # Beine als Punkte (Bewegungen)
+    hebung = beine["hebung"] if frei else BEINE[beine][2]
+    hocker = beine.get("hocker", False) if frei else beine == "sitzen"
     dy = -hebung * k
     # Beine
     bein_h, bein_v = "", ""
@@ -444,7 +453,7 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
         beine_l.append((max(tf), pts))
     for tiefe, pts in sorted(beine_l, key=lambda x: x[0]):
         g = glied(pts, BEIN_B, k)
-        if beine == "sitzen" and tiefe > 0.25:
+        if (beine == "sitzen" or (frei and beine.get("vorn"))) and tiefe > 0.25:
             bein_v += g
         else:
             bein_h += g
@@ -477,11 +486,15 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
                                             gross=k >= 0.9, augen_r=augen_r) + m_kopf
     if neigung:
         kopfteil = f'<g transform="rotate({f(neigung)} {f(hx)} {f(hy + hr * 0.95)})">{kopfteil}</g>'
+    if frei and dy and bein_v:
+        # Beine als Punkte stehen in Bodenlagen; das vordere Bein liegt nur in
+        # der Reihenfolge vor dem Körper, es hebt und senkt sich nicht mit.
+        bein_v = f'<g transform="translate(0 {f(-dy)})">{bein_v}</g>'
     oben = (sortiert["hinten"] + m_h + kb + bein_v + m_k + sortiert["zwischen"] + kopfteil
             + sortiert["vorn"])
     if dy:
         oben = f'<g transform="translate(0 {f(dy)})">{oben}</g>'
-    s = (_hocker(k) if beine == "sitzen" else "") + bein_h + oben
+    s = (_hocker(k) if hocker else "") + bein_h + oben
     # Zeichen
     sx = 1 if math.sin(t) >= -0.01 else -1
     # Ein erhobener Arm auf dieser Seite: das Zeichen wechselt die Seite

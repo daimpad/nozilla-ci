@@ -1,0 +1,52 @@
+{
+  "id": "bewegung.figur.ruhe",
+  "name": "Ruhe",
+  "kategorie": "koerperbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Kleine Bewegung im Stehen, ohne Atmen und Pulsieren (VIDEO.md): ein Blick zur Seite und zurück, ein Lidschlag. Schleife über 4 Sekunden.",
+  "bilder": 120,
+  "schleife": true,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 30,
+      "blick": 0
+    },
+    {
+      "bild": 42,
+      "blick": 0.5
+    },
+    {
+      "bild": 66,
+      "augen": "punkt"
+    },
+    {
+      "bild": 67,
+      "augen": "zu",
+      "kurve": "hart"
+    },
+    {
+      "bild": 70,
+      "augen": "punkt",
+      "kurve": "hart"
+    },
+    {
+      "bild": 84,
+      "blick": 0.5
+    },
+    {
+      "bild": 96,
+      "blick": 0
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "ruhe",
+    "drehen",
+    "staunen"
+  ]
+}
