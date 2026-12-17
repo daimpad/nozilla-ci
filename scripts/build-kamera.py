@@ -49,10 +49,14 @@ Schema einer Szene:
                 Eine Szene ist eine Bühne: Jede Einstellung nach der ersten
                 ist eine Fahrt; geschnitten wird nur zwischen Szenen (VIDEO.md
                 Abschnitt 6). Motive: „buehne“, Kennungen von Figuren und Dingen.
-    stimme      {ab, saetze: [{text, woerter: [bilder, …]}]}, optional: der
-                Sprechertext mit der Dauer jedes Worts in Bildern (aus der
-                Vertonung). Das erste Wort beginnt bei „ab“, Sätze folgen mit
-                der Satzpause aus regeln.json. Dann darf ein Eintrag einer Spur
+    stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
+                der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
+                Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
+                Bilder vom Ende des Satzes bis zum ersten Wort des nächsten,
+                wie gesprochen; ohne sie gilt die Satzpause aus regeln.json.
+                Ein Klang dehnt eine Pause, gekürzt wird sie nie; was ein Satz
+                länger wartet, steht unter „saetze“ als „gedehnt“ (Bilder).
+                Dann darf ein Eintrag einer Spur
                 oder der Kamera statt „ab“ oder „bild“ ein Stichwort nennen:
                 „wort“: [satz, wort], beide ab 0. Takt nach VIDEO.md
                 Abschnitt 6: Die Bewegung beginnt 4 Bilder vor ihrem Wort und
@@ -162,7 +166,7 @@ class Szene:
             for n in namen:
                 if n not in D.ZUSTAENDE["dinge"][x["ding"]]["zustaende"]:
                     raise ValueError(f"{x['id']}: unbekannter Zustand {n}")
-        self.stimme = []
+        self.stimme, self.saetze = [], []
         if "stimme" in self.d:
             self._takt()
         else:
@@ -217,12 +221,15 @@ class Szene:
             woerter = satz["text"].split()
             if len(woerter) != len(satz["woerter"]):
                 raise ValueError(f"Satz {s}: {len(woerter)} Wörter, {len(satz['woerter'])} Dauern")
+            pause = satz.get("pause", SATZPAUSE)
+            if type(pause) is not int or pause < 0:
+                raise ValueError(f"Satz {s}: die Pause muss eine ganze Zahl von Bildern ab 0 sein")
             zeiten = []
             for w, (wort, n) in enumerate(zip(woerter, satz["woerter"])):
                 zeiten.append((t, t + n))
                 self.stimme.append({"satz": s, "wort": w, "text": wort, "ab": t, "bis": t + n})
                 t += n
-            ende, naechster = t, t + SATZPAUSE
+            ende, naechster = t, t + pause
             hier = [c for c in cues if c[2]["wort"][0] == s]
             for c in hier:
                 if not 0 <= c[2]["wort"][1] < len(zeiten):
@@ -237,6 +244,8 @@ class Szene:
                 e["bild" if art == "kamera" else "ab"] = start
                 e["_wort"] = zeiten[e["wort"][1]][0]
                 frei = start + self._dauer(art, e)
+            self.saetze.append({"satz": s, "ab": zeiten[0][0], "bis": ende, "pause": pause,
+                                "gedehnt": naechster - ende - pause})
             t = naechster
         for art, ref, e in cues:
             if "_wort" not in e:
@@ -724,6 +733,7 @@ def bilder_json(sz):
                           for e in sz.einstellungen],
         "ereignisse": sorted(ereig, key=lambda x: x["bild"]),
         "stimme": sz.stimme,
+        "saetze": sz.saetze,
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
     }
 
@@ -799,10 +809,26 @@ def selbsttest():
         d["figuren"][0]["spur"] = [{"bewegung": "gehen", "wort": [0, 2], "schleifen": 8}]
     erwarte("Bühne verlassen", hinaus, "verlässt die Bühne")
 
+    # Pausen aus der Aufnahme: ohne Klang wie gesprochen, ein Klang dehnt, kürzt aber nie
+    def pause(i, n):
+        def aendern(d):
+            d["stimme"]["saetze"][i]["pause"] = n
+        return aendern
+    s = szene(pause(0, 30)).saetze
+    if s[1]["ab"] != s[0]["bis"] + 30 or s[0]["gedehnt"] != 0:
+        falsch.append(f"Pause 30 nach Satz 0 nicht übernommen: {s[:2]}")
+    s = szene(pause(1, 40)).saetze
+    if s[1]["gedehnt"] != 0 or s[2]["ab"] != s[1]["bis"] + 40:
+        falsch.append(f"Klang kürzer als die Pause hat gedehnt: {s[1:]}")
+    s = szene(pause(1, 5)).saetze
+    if s[1]["gedehnt"] != 17 + SATZPAUSE - 5 or s[2]["ab"] != s[1]["bis"] + 17 + SATZPAUSE:
+        falsch.append(f"Klang länger als die Pause hat nicht gedehnt: {s[1:]}")
+    erwarte("Pause negativ", pause(0, -1), "Pause muss eine ganze Zahl")
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
-    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt und 7 Fehlerfälle wie erwartet")
+    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme und 8 Fehlerfälle wie erwartet")
 
 
 def main():
