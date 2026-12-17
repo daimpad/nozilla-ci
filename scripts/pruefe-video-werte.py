@@ -90,6 +90,7 @@ erwartet = {
     "Leere Karte": f"länger als {komma(round(g['leerHinweisBilder'] / 30, 1)).removesuffix(',0')} s ohne Zeile",
     "Wortmarke": f"[`{a['wortmarke']}`]({a['wortmarke']})",
     "Einblendungen": {"ueber-der-szene": "über der gezeichneten Szene, nicht in ihr"}[a["einblendungen"]],
+    "Einblendung verdeckt nichts": {"ueber-der-szene": "verdecken sie keine Figur und kein Ding"}[a["einblendungen"]],
     "Marker der Einblendung": f"Ein Marker wächst {a['rahmenkartePauseBilder']} Bilder nach dem Erscheinen",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]

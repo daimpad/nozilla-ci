@@ -78,7 +78,10 @@ Schema einer Szene:
                 Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
                 Erscheinen, höchstens einer je Einblendung. Jede Einblendung
                 liegt ganz in der freien Fläche, keine überdeckt eine andere
-                (Linien ausgenommen). Ihr Maß kommt aus regeln.json (einblendungen:
+                (Linien ausgenommen), und keine verdeckt eine Figur oder ein Ding,
+                solange sie steht, auch nach einer Fahrt oder wenn eine Figur
+                unter sie geht (Umriss eines Dings: Hülle seiner gezeichneten
+                Linien und Flächen). Ihr Maß kommt aus regeln.json (einblendungen:
                 bezeichnung, karte, zeile, schritt) und den Zeichenbreiten der
                 Schriften im Film; in einer Karte (höchstens 760 px breit) brechen
                 Titel und Zeilen um wie im Film, an Leerzeichen, Bindestrich und
@@ -206,6 +209,7 @@ KARTE = EINBLENDUNG["karte"]               # Blatt mit Bezeichnung, Titel und Ze
 ZEILE = EINBLENDUNG["zeile"]               # Zeile in Zilla Slab, wahlweise mit Schrittzahl
 SCHRITT = EINBLENDUNG["schritt"]           # Schrittzahl mit Bezeichnung darunter
 UEBERSTAND = EINBLENDUNG["marker_ueberstand"]   # so weit steht ein Marker links und rechts über sein Wort
+UMRISS_STRICH = max(STRICHE) / 2   # so weit reicht der Strich eines Dings über seinen Umriss hinaus
 # Stand zwischen Erscheinen und Marker, wie zwischen den Zeilen einer Rahmenkarte (VIDEO.json
 # ablauf.rahmenkartePauseBilder): sonst liest die Prüfung fertiger Videos beides als eine lange Bewegung
 MARKER_PAUSE = EINBLENDUNG["marker_pause_bilder"]
@@ -461,6 +465,53 @@ def _ueberdeckt(a, b):
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
+def _umrisspunkte(svg):
+    """Alle Punkte, durch die eine Vorlage Linien und Flächen zieht (polygon, path mit M, L, Q, ellipse)."""
+    p = []
+    for z in re.findall(r'points="([^"]+)"', svg):
+        v = [float(x) for x in re.split(r"[ ,]+", z.strip())]
+        p += list(zip(v[::2], v[1::2]))
+    for d in re.findall(r' d="([^"]+)"', svg):
+        v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", d)]
+        p += list(zip(v[::2], v[1::2]))
+    for m in re.finditer(r"<ellipse([^>]*)>", svg):
+        a = {k: float(v) for k, v in re.findall(r'(c[xy]|r[xy])="([-\d.]+)"', m.group(1))}
+        p += [(a["cx"] + a["rx"] * math.cos(t * math.pi / 8), a["cy"] + a["ry"] * math.sin(t * math.pi / 8))
+              for t in range(16)]
+    return p
+
+
+def _huelle(p):
+    """Konvexe Hülle einer Punktmenge, gegen den Uhrzeigersinn im Bild."""
+    p = sorted(set(p))
+    if len(p) < 3:
+        return p
+    kreuz = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    unten, oben = [], []
+    for q in p:
+        while len(unten) >= 2 and kreuz(unten[-2], unten[-1], q) <= 0:
+            unten.pop()
+        unten.append(q)
+    for q in reversed(p):
+        while len(oben) >= 2 and kreuz(oben[-2], oben[-1], q) <= 0:
+            oben.pop()
+        oben.append(q)
+    return unten[:-1] + oben[:-1]
+
+
+def _trifft(kasten, vieleck):
+    """Ein Rechteck (x0, y0, x1, y1) und ein konvexes Vieleck haben eine gemeinsame Fläche
+    (Satz von der trennenden Achse: Achsen des Rechtecks und Normalen der Kanten)."""
+    ecken = [(kasten[0], kasten[1]), (kasten[2], kasten[1]), (kasten[2], kasten[3]), (kasten[0], kasten[3])]
+    achsen = [(1, 0), (0, 1)] + [(a[1] - b[1], b[0] - a[0]) for a, b in zip(vieleck, vieleck[1:] + vieleck[:1])]
+    for ax, ay in achsen:
+        k = [ax * x + ay * y for x, y in ecken]
+        v = [ax * x + ay * y for x, y in vieleck]
+        if max(k) <= min(v) or max(v) <= min(k):
+            return False
+    return True
+
+
 def ip(r, l, z, s):
     """Bühne: Einheit (24, 12) im Szenenmaß, mal s; z in Bildpunkten im Szenenmaß."""
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
@@ -498,6 +549,7 @@ class Szene:
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
         self.einblendungen = {x["id"]: x for x in self.d.get("einblendungen", [])}
+        self._umrisse = {}
         if "buehne" not in self.d:
             if self.figuren or self.dinge or "kamera" in self.d:
                 raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge und keine Kamera, nur Einblendungen")
@@ -1163,6 +1215,18 @@ class Szene:
         namen = [x.get("zustand", dz["grund"])] + [e["zustand"] for e in x.get("spur", [])]
         return [D.zustand_werte(x["ding"], n) for n in namen]
 
+    def ding_umriss(self, did, i, z, c):
+        """Umriss des Dings did in Bild i (Zoom z, Blickpunkt c): Hülle seiner gezeichneten Linien
+        und Flächen im Bild, so breit wie sein Strich nach außen."""
+        x = self.dinge[did]
+        werte = self.ding_werte(did, i)[0]
+        schluessel = (x["ding"], json.dumps(werte, sort_keys=True))
+        if schluessel not in self._umrisse:
+            svg = _ding(x["ding"], S0, werte)[0]
+            self._umrisse[schluessel] = _huelle(_umrisspunkte(svg))
+        px, py = ip(*x["ort"], S0)
+        return [(ANKER[0] + z * (px + a - c[0]), ANKER[1] + z * (py + b - c[1])) for a, b in self._umrisse[schluessel]]
+
     def figur_im_bild(self, fid, i, z, c):
         """Steht die Figur in Bild i (Zoom z, Blickpunkt c) wenigstens teilweise im Bild?"""
         x0, y0, x1, y1 = im_bild(self.figur_rahmen(fid, i), z, c)
@@ -1616,6 +1680,23 @@ def pruefe(sz):
         for b, kb in kaesten[i + 1:]:
             if ka[0] < kb[2] and kb[0] < ka[2] and ka[1] < kb[3] and kb[1] < ka[3]:
                 fehler.append(f"Einblendung {a} und Einblendung {b} überdecken sich")
+    # 6f Einblendungen stehen über der Szene, nicht in ihr: Solange eine steht, verdeckt sie keine Figur
+    # und kein Ding, auch nicht nach einer Fahrt oder wenn eine Figur unter sie geht (VIDEO.md Abschnitt 6, 7)
+    for eid, k in kaesten:
+        k = (k[0] - UMRISS_STRICH, k[1] - UMRISS_STRICH, k[2] + UMRISS_STRICH, k[3] + UMRISS_STRICH)
+        verdeckt = {}
+        for i in range(sz.einblendungen[eid]["ab"], sz.n):
+            z, c, _, _ = ans[i]
+            for fid in sz.figuren:
+                if fid not in verdeckt and sz.teile(fid, i) is not None \
+                        and _ueberdeckt(k, im_bild(sz.figur_rahmen(fid, i), z, c)):
+                    verdeckt[fid] = ("Figur", i)
+            for did in sz.dinge:
+                if did not in verdeckt and _trifft(k, sz.ding_umriss(did, i, z, c)):
+                    verdeckt[did] = ("Ding", i)
+        for wer, (art_, i) in verdeckt.items():
+            fehler.append(f"Einblendung {eid} verdeckt {art_} {wer} (ab Bild {i}): "
+                          f"sie steht über der Szene, nicht in ihr; anderer Ort oder andere Einstellung")
     mess["einblendungen"] = len(sz.einblendungen)
     # 6e Eine gesprochene Rahmenkarte bricht keine Zeile um: Jede passt zwischen die Ränder des Films
     if sz.karte is not None:
@@ -1927,11 +2008,11 @@ def selbsttest():
     # Auf der Bühne: eine Bezeichnung steht über ihrem Ding, wie die Kamera es zeigt
     def ohne_fahrt(d):
         d["kamera"] = d["kamera"][:1]
-        d["einblendungen"] = [{"id": "l", "art": "bezeichnung", "text": "Tisch", "an": "tisch", "ab": 100}]
+        d["einblendungen"] = [{"id": "l", "art": "bezeichnung", "text": "Tafel", "an": "tafel", "ab": 100}]
     sz = szene(ohne_fahrt)
     x, y, anker = sz.einblendung_ort("l")
     z, c, _, _ = sz.ansicht(100)
-    x0, y0, x1, _ = im_bild(sz.rahmen("tisch", 100, 101), z, c)
+    x0, y0, x1, _ = im_bild(sz.rahmen("tafel", 100, 101), z, c)
     if anker != "unten-mitte" or not x0 < x < x1 or y != round(y0 - EINBLENDUNG_ABSTAND) or pruefe(sz)[0]:
         falsch.append(f"Bezeichnung am Ding: ({x}, {y}, {anker}), Ding ({x0:.0f}, {y0:.0f}, {x1:.0f}), {pruefe(sz)[0]}")
 
@@ -1939,6 +2020,22 @@ def selbsttest():
         def aendern(d):
             d["einblendungen"] = [dict({"id": "l", "art": "bezeichnung", "text": "Tisch"}, **x)]
         return aendern
+
+    # Eine Einblendung verdeckt keine Figur und kein Ding, solange sie steht; der Umriss eines Dings ist
+    # die Hülle seiner Linien, sein umschließendes Rechteck wäre zu groß (hier: leere Ecke über der Tafel)
+    def still(**x):
+        def aendern(d):
+            d["kamera"] = d["kamera"][:1]
+            d["einblendungen"] = [dict({"id": "l", "art": "bezeichnung", "text": "Tisch", "ab": 100}, **x)]
+        return aendern
+    if pruefe(szene(still(ort=[580, 338])))[0]:
+        falsch.append(f"Bezeichnung über der leeren Ecke der Tafel: {pruefe(szene(still(ort=[580, 338])))[0]}")
+    erwarte("Über der Figur", still(ort=[1100, 400]), "Einblendung l verdeckt Figur a (ab Bild 100)")
+    erwarte("Über einem Ding", still(ort=[700, 400]), "Einblendung l verdeckt Ding tafel (ab Bild 100)")
+    erwarte("Über dem, was auf dem Ding steht", still(an="tisch"), "Einblendung l verdeckt Ding bildschirm")
+    erwarte("Fahrt unter die Bezeichnung", einblendung(ort=[880, 320], ab=100), "Einblendung l verdeckt Ding bildschirm (ab Bild 186)")
+    weg = json.load(open(os.path.join(QUELLE, "weg.json"), encoding="utf-8"))
+    erwarte("Figur geht unter die Bezeichnung", einblendung(ort=[860, 220], ab=0), "Einblendung l verdeckt Figur a (ab Bild 72)", weg)
     erwarte("Ding unbekannt", einblendung(an="kiste", ab=100), "kein Ding der Szene")
     erwarte("Zeile am Ding", einblendung(art="zeile", an="tisch", ab=100), "nur eine Bezeichnung steht an einem Ding")
     erwarte("Am Ding vor der Fahrt", einblendung(an="tisch", ab=100), "die Kamera fährt danach")

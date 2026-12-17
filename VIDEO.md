@@ -226,7 +226,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Schritt, Linie), Text, Ort im Bild oder das Ding, über dem eine Bezeichnung
   steht, und ihr Stichwort; `scripts/build-kamera.py` setzt sie im Takt wie
   jede Bewegung. Sie liegen in der freien Fläche, überdecken einander nicht
-  und erscheinen nie während einer Fahrt. Ein Marker wächst 9 Bilder nach dem Erscheinen in einer zweiten
+  und erscheinen nie während einer Fahrt. Solange sie stehen,
+  verdecken sie keine Figur und kein Ding, auch nicht nach einer Fahrt oder
+  wenn eine Figur unter sie geht. Ein Marker wächst 9 Bilder nach dem Erscheinen in einer zweiten
   Bewegung; trägt ein Ding das Grün, steht in der Einblendung kein Marker.
   Eine Bezeichnung an einem Ding fährt nicht mit, nach ihr fährt die Kamera
   in dieser Szene nicht mehr. Eine Zeile ist ein Zwischentitel, wahlweise mit
