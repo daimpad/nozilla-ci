@@ -32,7 +32,9 @@ Schema einer Szene:
     id, name, version, status, beschreibung
     bilder      Länge in Bildern (30 fps)
     buehne      {platte: [a, b], hoehe}: Platte a × b Einheiten, Kante hoehe
-                Bildpunkte im Szenenmaß; die Deckfläche liegt auf Höhe 0
+                Bildpunkte im Szenenmaß; die Deckfläche liegt auf Höhe 0.
+                Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen,
+                ohne Figuren, Dinge und Kamera
     dinge       [{id, ding, ort: [r, l, z], zustand?, spur?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
@@ -64,6 +66,17 @@ Schema einer Szene:
                 33 Bilder (1,1 s) nach dem letzten Wort, Klang oder Ereignis.
                 „ab“ ist mindestens 18 (0,6 s): Zwischen zwei Szenen ist es so
                 1,7 s still (regeln.json, entschieden am 17. 12. 2026).
+    einblendungen  [{id, art, ort | an, ab | wort, …}], optional: Text und
+                Grafik über der gezeichneten Szene (regeln.json, einblendungen;
+                VIDEO.md Abschnitt 6). art: bezeichnung {text}, karte {titel,
+                bezeichnung?, zeilen?}, zeile {text, nummer?}, schritt {nummer,
+                text?}, linie {bis, gestrichelt?}. ort: linke obere Ecke in
+                Bildpunkten 1920 × 1080 (Linie: Anfang); an: Kennung eines Dings,
+                die Bezeichnung steht mittig darüber, wie die Kamera es beim
+                Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
+                Erscheinen, höchstens einer je Einblendung. Gezeichnet werden
+                Einblendungen erst im Film; hier stehen nur Ort und Takt
+                (--bilder schreibt sie unter „einblendungen“).
     klang       In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
@@ -128,6 +141,13 @@ VORLAUF = TAKT["vorlauf_bilder"]
 SATZPAUSE = TAKT["satzpause_bilder"]
 STIMME_AB = TAKT["stimme_ab_bilder"]
 STANDBILD = REGELN["grenzen"]["standbild_am_ende_bilder"]
+EINBLENDUNG = REGELN["einblendungen"]
+EINBLENDUNGEN = EINBLENDUNG["arten"]
+EINBLENDUNG_FELDER = EINBLENDUNG["felder"]
+EINBLENDUNG_ABSTAND = EINBLENDUNG["abstand_zum_ding"]
+# Stand zwischen Erscheinen und Marker, wie zwischen den Zeilen einer Rahmenkarte (VIDEO.json
+# ablauf.rahmenkartePauseBilder): sonst liest die Prüfung fertiger Videos beides als eine lange Bewegung
+MARKER_PAUSE = EINBLENDUNG["marker_pause_bilder"]
 GEHRICHTUNGEN = BW.GRENZEN["gehen_richtungen"]
 
 
@@ -154,8 +174,15 @@ class Szene:
         self.name = os.path.splitext(os.path.basename(pfad))[0]
         self.n = self.d["bilder"]
         self.bew = {b.name: b for b in BW.bewegungen()}
-        self.figuren = {x["id"]: x for x in self.d["figuren"]}
-        self.dinge = {x["id"]: x for x in self.d["dinge"]}
+        self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
+        self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
+        self.einblendungen = {x["id"]: x for x in self.d.get("einblendungen", [])}
+        if "buehne" not in self.d:
+            if self.figuren or self.dinge or "kamera" in self.d:
+                raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge und keine Kamera, nur Einblendungen")
+            self.d["kamera"] = [{"bild": 0, "stufe": "totale", "motive": []}]
+        for x in self.einblendungen.values():
+            self._pruefe_einblendung(x)
         self._teile = {}
         self._abschn = {}
         for x in self.figuren.values():
@@ -193,6 +220,28 @@ class Szene:
                 yield "ding", did, e
         for k in self.d["kamera"][1:]:
             yield "kamera", None, k
+        for eid, x in self.einblendungen.items():
+            yield "einblendung", eid, x
+
+    def _pruefe_einblendung(self, x):
+        eid = x["id"]
+        if x.get("art") not in EINBLENDUNGEN:
+            raise ValueError(f"{eid}: Art der Einblendung ist eine von {', '.join(EINBLENDUNGEN)}")
+        for k in x:
+            if k not in ("id", "art", "ort", "an", "ab", "wort", *EINBLENDUNG_FELDER):
+                raise ValueError(f"{eid}: unbekanntes Feld „{k}“")
+        if ("ort" in x) == ("an" in x):
+            raise ValueError(f"{eid}: eine Einblendung steht entweder an einem Ort (Bildpunkte) oder an einem Ding")
+        for k in EINBLENDUNGEN[x["art"]]:
+            if k not in x:
+                raise ValueError(f"{eid}: {x['art']} braucht „{k}“")
+        if "an" in x:
+            if x["art"] not in EINBLENDUNG["am_ding"]:
+                raise ValueError(f"{eid}: nur eine Bezeichnung steht an einem Ding, {x['art']} steht an einem Ort")
+            if x["an"] not in self.dinge:
+                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene")
+        if sum(t.count("*") for t in _texte(x)) not in (0, 2):
+            raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
 
     def _dauer(self, art, e):
         if art == "figur":
@@ -202,6 +251,9 @@ class Szene:
             if bew.schleife and "bis" in e:
                 return e["bis"] - e["ab"]
             return bew.n
+        if art == "einblendung":
+            # Erscheinen, dann wächst der Marker: zwei Bewegungen
+            return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if any("*" in t for t in _texte(e)) else 0)
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -390,6 +442,10 @@ class Szene:
 
     def _einstellung(self, k, bis):
         z = STUFEN[k["stufe"]]
+        if not k["motive"]:
+            # Szene ohne Bühne: das Bild ist die Fläche, Bildpunkte der Einblendungen gelten direkt
+            return {"bild": k["bild"], "stufe": k["stufe"], "motive": [], "fahrt": 0, "zoom": z,
+                    "blick": ANKER, "rahmen": (RAND, RAND, W - RAND, ZONE - UNTEN)}
         rs = [self.rahmen(m, k["bild"], bis) for m in k["motive"]]
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[2] for r in rs), max(r[3] for r in rs)
@@ -408,6 +464,31 @@ class Szene:
         u = (i - e["bild"]) / e["fahrt"]
         z, c = fahrt(v["zoom"], v["blick"], e["zoom"], e["blick"], HAUS(u))
         return z, c, True, e
+
+    # ── Einblendungen ──────────────────────────────────────────────────────
+    def einblendung_ort(self, eid):
+        """(x, y, anker) im Bild 1920 × 1080: „ort“ ist die linke obere Ecke, „an“ setzt die
+        Einblendung mittig über das Ding, so wie die Kamera es zeigt, wenn sie erscheint."""
+        x = self.einblendungen[eid]
+        if "ort" in x:
+            return x["ort"][0], x["ort"][1], "oben-links"
+        z, c, _, _ = self.ansicht(x["ab"])
+        x0, y0, x1, _ = im_bild(self.rahmen(x["an"], x["ab"], x["ab"] + 1), z, c)
+        return round((x0 + x1) / 2), round(y0 - EINBLENDUNG_ABSTAND), "unten-mitte"
+
+    def marker_ab(self):
+        """Bilder, ab denen ein Marker einer Einblendung wächst und grün ist."""
+        return [x["ab"] + WECHSEL_BILDER + MARKER_PAUSE for x in self.einblendungen.values()
+                if any("*" in t for t in _texte(x))]
+
+    def einblendung_bewegt(self, eid):
+        """Bilder, in denen sich die Einblendung bewegt: Erscheinen, dann der Marker."""
+        x = self.einblendungen[eid]
+        bs = set(range(x["ab"] + 1, x["ab"] + WECHSEL_BILDER + 1))
+        if any("*" in t for t in _texte(x)):
+            m = x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+            bs |= set(range(m + 1, m + WECHSEL_BILDER + 1))
+        return bs
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
     def motive_gruen(self, i):
@@ -446,6 +527,8 @@ class Szene:
         s = S0 * z
         ox, oy = ANKER[0] - z * c[0], ANKER[1] - z * c[1]
         teile = []
+        if "buehne" not in self.d:
+            return ""
         a, b = self.d["buehne"]["platte"]
         h = self.d["buehne"]["hoehe"]
         alt, D.SK = D.SK, s
@@ -486,6 +569,11 @@ class Szene:
         welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)")
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
+
+
+def _texte(x):
+    """Alle Texte einer Einblendung, in denen ein Marker (*wort*) stehen kann."""
+    return [x[k] for k in ("bezeichnung", "titel", "text") if k in x] + list(x.get("zeilen", []))
 
 
 def _ding_rahmen(key, werte=None):
@@ -593,8 +681,10 @@ def pruefe(sz):
         bewegt[fid] = {i for i in range(1, sz.n) if sz.teile(fid, i) != sz.teile(fid, i - 1)}
     for did in sz.dinge:
         bewegt[did] = {i for i in range(1, sz.n) if sz.ding_werte(did, i)[0] != sz.ding_werte(did, i - 1)[0]}
+    for eid in sz.einblendungen:
+        bewegt[eid] = sz.einblendung_bewegt(eid)
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
-    art = lambda x: "Figur" if x in sz.figuren else "Ding"
+    art = lambda x: "Figur" if x in sz.figuren else "Ding" if x in sz.dinge else "Einblendung"
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
@@ -609,7 +699,7 @@ def pruefe(sz):
 
     # 6b Wege: Die Figur geht quer und schräg, nie frontal oder von hinten
     # (project/bewegung/regeln.json, gehen_richtungen), und bleibt auf der Bühne
-    a, b = sz.d["buehne"]["platte"]
+    a, b = sz.d["buehne"]["platte"] if "buehne" in sz.d else (0, 0)
     for fid in sz.figuren:
         frontal = draussen = None
         for i in range(1, sz.n):
@@ -628,8 +718,26 @@ def pruefe(sz):
         if draussen is not None:
             fehler.append(f"Figur {fid} verlässt die Bühne (Bild {draussen})")
 
-    # 7 Grün: höchstens eine Stelle je Bild
-    gruen = max(b.count(B.SIG) for b in bilder)
+    # 6c Einblendungen liegen in der freien Fläche; eine Bezeichnung am Ding bleibt, wo
+    # das Ding beim Erscheinen steht, die Kamera fährt danach nicht mehr
+    for eid, x in sz.einblendungen.items():
+        if "an" in x:
+            fahrt = [e["bild"] for e in sz.einstellungen[1:] if e["bild"] + e["fahrt"] > x["ab"]]
+            if fahrt:
+                fehler.append(f"Einblendung {eid} steht an {x['an']}, die Kamera fährt danach (Bild {fahrt[0]}); "
+                              f"sie fährt nicht mit")
+            px, py, _ = sz.einblendung_ort(eid)
+            punkte = [(px, py - EINBLENDUNG["hoehe_bezeichnung"]), (px, py)]
+        else:
+            punkte = [tuple(x["ort"])] + ([tuple(x["bis"])] if "bis" in x else [])
+        if any(not (RAND <= px <= W - RAND and RAND <= py <= ZONE - UNTEN) for px, py in punkte):
+            fehler.append(f"Einblendung {eid} liegt außerhalb der freien Fläche "
+                          f"({RAND}–{W - RAND} × {RAND}–{ZONE - UNTEN})")
+    mess["einblendungen"] = len(sz.einblendungen)
+
+    # 7 Grün: höchstens eine Stelle je Bild, Marker der Einblendungen eingerechnet
+    marker = sz.marker_ab()
+    gruen = max(b.count(B.SIG) + sum(1 for m in marker if m <= i) for i, b in enumerate(bilder))
     mess["gruen_max"] = gruen
     if gruen > 1:
         fehler.append(f"{gruen} grüne Stellen in einem Bild")
@@ -741,6 +849,9 @@ def bilder_json(sz):
         "stimme": sz.stimme,
         "saetze": sz.saetze,
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
+        "einblendungen": [dict(zip(("x", "y", "anker"), sz.einblendung_ort(eid)), id=eid, art=x["art"], ab=x["ab"],
+                               **{k: x[k] for k in EINBLENDUNG_FELDER if k in x})
+                          for eid, x in sz.einblendungen.items()],
     }
 
 
@@ -752,8 +863,8 @@ def selbsttest():
     basis = json.load(open(os.path.join(QUELLE, "sequenz.json"), encoding="utf-8"))
     falsch = []
 
-    def szene(aendern):
-        d = copy.deepcopy(basis)
+    def szene(aendern, d0=basis):
+        d = copy.deepcopy(d0)
         aendern(d)
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
             json.dump(d, fh, ensure_ascii=False)
@@ -762,9 +873,9 @@ def selbsttest():
         finally:
             os.unlink(fh.name)
 
-    def erwarte(name, aendern, teil):
+    def erwarte(name, aendern, teil, d0=basis):
         try:
-            fehler, _ = pruefe(szene(aendern))
+            fehler, _ = pruefe(szene(aendern, d0))
         except ValueError as x:
             fehler = [str(x)]
         if not any(teil in x for x in fehler):
@@ -843,10 +954,77 @@ def selbsttest():
         d["bilder"] = sz._ende() + 20
     erwarte("Standbild zu kurz", knapp, "die letzten 33 Bilder sind kein Standbild")
 
+    # Einblendungen (VIDEO.md Abschnitt 6): Eine Szene ohne Bühne trägt nur Einblendungen,
+    # sie kommen im Takt wie jede Bewegung, ein Marker wächst 9 Bilder nach dem Erscheinen
+    tafel = {"id": "kamera.szene.einblendung", "name": "Einblendungen", "version": "0.1.0",
+             "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+             "stimme": {"ab": 18, "saetze": [{"text": "Die Brücke hat drei Felder.", "woerter": [10] * 5}]},
+             "einblendungen": [
+                 {"id": "titel", "art": "zeile", "text": "Fluss-Brücke", "ort": [120, 120], "wort": [0, 1]},
+                 {"id": "felder", "art": "bezeichnung", "text": "drei *Felder*", "ort": [120, 260], "wort": [0, 2]},
+                 {"id": "achse", "art": "linie", "ort": [120, 400], "bis": [1800, 400], "wort": [0, 3]}]}
+    sz = szene(lambda d: None, tafel)
+    ab = {r: e["ab"] for a, r, e in sz._spuren()}
+    if ab != {"titel": 24, "felder": 39, "achse": 78}:
+        falsch.append(f"Takt der Einblendungen: erwartet titel 24, felder 39, achse 78, gesetzt {ab}")
+    fehler, mess = pruefe(sz)
+    if fehler or mess.get("einblendungen") != 3 or mess.get("gruen_max") != 1 or sz.n != 78 + 15 + 33:
+        falsch.append(f"Szene ohne Bühne: {fehler}, {mess.get('einblendungen')} Einblendungen, "
+                      f"Grün {mess.get('gruen_max')}, {sz.n} Bilder")
+    if sz.marker_ab() != [39 + 15 + 9]:
+        falsch.append(f"Marker ab {sz.marker_ab()} statt [63]")
+    aus = bilder_json(sz)["einblendungen"]
+    if aus[1] != {"id": "felder", "art": "bezeichnung", "ab": 39, "x": 120, "y": 260, "anker": "oben-links",
+                  "text": "drei *Felder*"}:
+        falsch.append(f"Einblendung in den Bildern: {aus[1]}")
+
+    def eb(i, **felder):
+        def aendern(d):
+            d["einblendungen"][i].update(felder)
+            for k in [k for k, v in felder.items() if v is None]:
+                d["einblendungen"][i].pop(k)
+        return aendern
+    erwarte("Art unbekannt", eb(0, art="kreis"), "Art der Einblendung", tafel)
+    erwarte("Feld unbekannt", eb(0, farbe="gruen"), "unbekanntes Feld „farbe“", tafel)
+    erwarte("Ort und Ding", eb(1, an="tafel"), "entweder an einem Ort", tafel)
+    erwarte("Bezeichnung ohne Text", eb(1, text=None), "braucht „text“", tafel)
+    erwarte("Karte ohne Titel", eb(1, art="karte", text=None, zeilen=["eins"]), "braucht „titel“", tafel)
+    erwarte("Linie ohne Ende", eb(2, bis=None), "braucht „bis“", tafel)
+    erwarte("Zwei Marker", eb(1, text="*drei* *Felder*"), "höchstens ein Marker", tafel)
+    erwarte("Im Untertitel", eb(1, ort=[120, 900]), "außerhalb der freien Fläche", tafel)
+    erwarte("Linie bis in den Rand", eb(2, bis=[1880, 400]), "außerhalb der freien Fläche", tafel)
+    erwarte("Zugleich", eb(1, wort=None, ab=30), "Einblendung titel und Einblendung felder bewegen sich zugleich", tafel)
+
+    def figur_ohne_buehne(d):
+        d["figuren"] = [{"id": "a", "ort": [1, 1], "theta": 0, "sichtbar_ab": 0, "spur": []}]
+    erwarte("Figur ohne Bühne", figur_ohne_buehne, "Ohne Bühne", tafel)
+
+    # Auf der Bühne: eine Bezeichnung steht über ihrem Ding, wie die Kamera es zeigt
+    def ohne_fahrt(d):
+        d["kamera"] = d["kamera"][:1]
+        d["einblendungen"] = [{"id": "l", "art": "bezeichnung", "text": "Tisch", "an": "tisch", "ab": 100}]
+    sz = szene(ohne_fahrt)
+    x, y, anker = sz.einblendung_ort("l")
+    z, c, _, _ = sz.ansicht(100)
+    x0, y0, x1, _ = im_bild(sz.rahmen("tisch", 100, 101), z, c)
+    if anker != "unten-mitte" or not x0 < x < x1 or y != round(y0 - EINBLENDUNG_ABSTAND) or pruefe(sz)[0]:
+        falsch.append(f"Bezeichnung am Ding: ({x}, {y}, {anker}), Ding ({x0:.0f}, {y0:.0f}, {x1:.0f}), {pruefe(sz)[0]}")
+
+    def einblendung(**x):
+        def aendern(d):
+            d["einblendungen"] = [dict({"id": "l", "art": "bezeichnung", "text": "Tisch"}, **x)]
+        return aendern
+    erwarte("Ding unbekannt", einblendung(an="kiste", ab=100), "kein Ding der Szene")
+    erwarte("Zeile am Ding", einblendung(art="zeile", an="tisch", ab=100), "nur eine Bezeichnung steht an einem Ding")
+    erwarte("Am Ding vor der Fahrt", einblendung(an="tisch", ab=100), "die Kamera fährt danach")
+    erwarte("In der Fahrt", einblendung(ort=[120, 120], ab=176), "Einblendung l bewegt sich während einer Fahrt")
+    erwarte("Marker und grünes Ding", einblendung(ort=[120, 120], ab=100, text="drei *Fragen*"), "2 grüne Stellen")
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
-    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen und 10 Fehlerfälle wie erwartet")
+    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
+          "Einblendungen und 26 Fehlerfälle wie erwartet")
 
 
 def main():

@@ -84,6 +84,8 @@ erwartet = {
                               f"({komma(round(a['rahmenkartePauseBilder'] / 30, 1))} s)",
     "Titel und Abspann": {"still-mit-signet-und-outro": "Titel und Abspann sind still"}[a["titelUndAbspann"]],
     "Wortmarke": f"[`{a['wortmarke']}`]({a['wortmarke']})",
+    "Einblendungen": {"ueber-der-szene": "über der gezeichneten Szene, nicht in ihr"}[a["einblendungen"]],
+    "Marker der Einblendung": f"Ein Marker wächst {a['rahmenkartePauseBilder']} Bilder nach dem Erscheinen",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
 if a["kapitelkarteBilder"] != 2 * t["erscheinenMs"] * 30 // 1000 + a["standbildAmEndeBilder"]:
@@ -105,6 +107,8 @@ if kamera["takt"]["stimme_ab_bilder"] != a["stimmeAbBilder"]:
     fehlt.append("project/kamera/regeln.json takt.stimme_ab_bilder weicht von ablauf.stimmeAbBilder ab")
 if kamera["wechsel_in_der_buehne"] != a["wechselInDerBuehne"]:
     fehlt.append("project/kamera/regeln.json wechsel_in_der_buehne weicht von ablauf.wechselInDerBuehne ab")
+if kamera["einblendungen"]["marker_pause_bilder"] != a["rahmenkartePauseBilder"]:
+    fehlt.append("project/kamera/regeln.json einblendungen.marker_pause_bilder weicht von ablauf.rahmenkartePauseBilder ab")
 fahrt_bilder = a["fahrtMs"] * 30 // 1000
 if kamera["fahrt"]["bilder"] != [fahrt_bilder, fahrt_bilder]:
     fehlt.append(f"project/kamera/regeln.json fahrt.bilder weicht von ablauf.fahrtMs ab (erwartet [{fahrt_bilder}, {fahrt_bilder}])")

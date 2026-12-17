@@ -38,6 +38,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
 - Numbers stand with their real value and never count up; subtitles switch hard
+- Cards and keywords over a drawn scene are overlays (`einblendungen` in a scene of `project/kamera/`: label, card, line, step, rule); `scripts/build-kamera.py` times them like any movement, a marker grows 9 frames after the overlay; a scene without stage carries overlays only (decided 17.12.2026)
 
 **Transitions and Timing** (VIDEO.md §6)
 - During a Fahrt the dot raster grows with its surface (6–12 px) instead of sliding over it; it densifies when the camera stops
