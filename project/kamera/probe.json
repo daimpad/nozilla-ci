@@ -13,7 +13,7 @@
     {"id": "karteikasten", "ding": "karteikasten", "ort": [11.0, 6.4, 24]}
   ],
   "figuren": [
-    {"id": "a", "ort": [4.0, 3.4], "theta": 0, "gruen": true, "sichtbar_ab": 6,
+    {"id": "a", "ort": [4.0, 3.4], "theta": 0, "sichtbar_ab": 6,
      "spur": [{"bewegung": "auftritt", "ab": 6}, {"bewegung": "staunen", "ab": 105}]},
     {"id": "b", "ort": [6.3, 1.1], "theta": 270, "spur": []}
   ],

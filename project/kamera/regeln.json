@@ -11,6 +11,7 @@
     "16.12.2026 entschieden: Die Figur wird nie angeschnitten; Stufen Totale, Halbtotale, Halbnah, eine Nah nur für Dinge (Detail).",
     "16.12.2026 entschieden: Striche bleiben in jeder Bildgröße fest wie VIDEO.md Abschnitt 4.",
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert ein Ding in Tinte; im Detail ohne Figur trägt das gezeigte Ding das Grün.",
+    "17.12.2026 entschieden: Die Figur ist nie grün. Damit trägt das Ding das Grün, um das es in der Einstellung geht (ein Motiv), höchstens eine Stelle je Bild; die Regel davor ist damit ersetzt.",
     "17.12.2026 entschieden: Ein Ding wechselt seinen Zustand auf der Hauskurve in 500 ms; der Wechsel zählt als Bewegung (einer zugleich, nicht während einer Fahrt)."
   ],
   "fps": 30,

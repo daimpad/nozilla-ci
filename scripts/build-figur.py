@@ -5,7 +5,6 @@ Schreibt nach project/assets/figur/:
 
     figur-stehend-{100,072,058,047}.svg   Grundhaltung in vier Größen
     figur-freude-{100,072,058,047}.svg    Arme hoch, Augen zu Bögen
-    figur-stehend-gruen-100.svg           die Figur als grüne Stelle eines Bildes
     figur-mimik-{ruhig,...,froh}.svg      der Kopf mit jeder Mimik
     figur-mimik-blick.svg                 alle Mimiken mit drei Blickrichtungen
     figur-konstruktion.svg                alle Maße und Ankerpunkte
@@ -17,6 +16,9 @@ Leinen los) und klein in `web/src/lib/szenen-bau.ts` (alle übrigen Szenen).
 Dieses Skript rechnet nach denselben Formeln. Ändert sich drüben etwas, wird es
 hier nachgetragen, nicht umgekehrt: Bei einem Unterschied gilt die Seite
 (Auftraggeber, 7. August 2026). Die Beschreibung steht in `FIGUR.md`.
+
+Die Figur ist nie grün (Auftraggeber, 17. Dezember 2026). Ältere Skripte, die
+noch `gruen=True` übergeben, bekommen eine weiße Figur und einen Hinweis.
 
 Aufruf:
 
@@ -171,16 +173,27 @@ def kopf(cx, cy, hr):
     return f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(hr)}" fill="{FL}" stroke="{INK}" stroke-width="{UMRISS}"/>'
 
 
+def nie_gruen(gruen):
+    """Die Figur ist nie grün (17. 12. 2026). gruen=True aus älteren Skripten
+    wird mit einem Hinweis übergangen, damit sie weiterlaufen."""
+    if gruen and not getattr(nie_gruen, "gemeldet", False):
+        print("Hinweis: Die Hausfigur ist nie grün (FIGUR.md, Farbe); gruen=True wird übergangen.",
+              file=sys.stderr)
+        nie_gruen.gemeldet = True
+
+
 def koerper(k, gruen=False):
     """Der Körper mit runden Schultern; unten ein halber Ellipsenbogen. Gibt
-    das SVG und die Mitte des Kopfes zurück."""
+    das SVG und die Mitte des Kopfes zurück. Der Körper ist weiß; gruen gibt
+    es nur noch für ältere Aufrufe."""
+    nie_gruen(gruen)
     bx, by = iso(0, 0, HUEFTE, k)
     rx, hb, rund = RX * k, HB * k, RUND * k
     o = by - hb
     d = (f"M{f(bx - rx)},{f(by)} L{f(bx - rx)},{f(o + rund)} Q{f(bx - rx)},{f(o)} {f(bx - rx + rund)},{f(o)} "
          f"L{f(bx + rx - rund)},{f(o)} Q{f(bx + rx)},{f(o)} {f(bx + rx)},{f(o + rund)} L{f(bx + rx)},{f(by)} "
          f"A{f(rx)} {f(rx / 2)} 0 0 1 {f(bx - rx)},{f(by)} Z")
-    svg = (f'<path d="{d}" fill="{SIG if gruen else FL}" stroke="{INK}" stroke-width="{UMRISS}" '
+    svg = (f'<path d="{d}" fill="{FL}" stroke="{INK}" stroke-width="{UMRISS}" '
            f'stroke-linejoin="round"/>')
     return svg, (bx, o - HR * k + UEBER * k)
 
@@ -425,14 +438,12 @@ def datei(inhalt, x0, y0, w, h, titel, rand=2):
             f"<title>{titel}</title>{inhalt}</svg>\n")
 
 
-def vorlage_figur(k, haltung, gruen=False, theta=0):
+def vorlage_figur(k, haltung, theta=0):
     x0, y0, x1, y1 = ausmass(k, haltung, theta)
     titel = {"stehend": "Hausfigur, stehend", "freude": "Hausfigur, Freude"}[haltung]
-    if gruen:
-        titel += ", grün"
     if theta:
         titel += ", " + dict(RICHTUNGEN)[theta]
-    return datei(figur(k, haltung, gruen=gruen, theta=theta), x0, y0, x1 - x0, y1 - y0,
+    return datei(figur(k, haltung, theta=theta), x0, y0, x1 - x0, y1 - y0,
                  f"{titel}, Maß {f(k)}")
 
 
@@ -450,7 +461,7 @@ def vorlage_richtungen():
     return datei(s, 0, 0, w, h, "Hausfigur in acht Blickrichtungen, stehend und mit Freude", 0)
 
 
-def buehne_gruppe(T, n, menschen, tisch=None, gruen_i=None, titel=""):
+def buehne_gruppe(T, n, menschen, tisch=None, titel=""):
     """Eine Platte n × n mit Menschen (Ort, Ziel) und einem Quader (r, l, a, b, h).
     Jede Figur schaut zu ihrem Ziel; gezeichnet wird von hinten nach vorn."""
     ip = lambda r, l, z=0: (T[0] + 24 * (r - l), T[1] + 12 * (r + l) - z)
@@ -463,7 +474,7 @@ def buehne_gruppe(T, n, menschen, tisch=None, gruen_i=None, titel=""):
         x, y = ip(*ort)
         th = round(blick_zu(ort, ziel) / 45) * 45 % 360
         dinge.append((ort[0] + ort[1], f'<g transform="translate({f(x)} {f(y)})">'
-                                        f'{figur(0.72, gruen=(i == gruen_i), theta=th)}</g>'))
+                                        f'{figur(0.72, theta=th)}</g>'))
     dinge.sort(key=lambda x: x[0])
     s += "".join(t for _, t in dinge)
     return s + text(T[0], T[1] + 24 * n + 34, titel, 9, "middle")
@@ -486,8 +497,8 @@ def vorlage_gruppen():
     s = f'<rect x="0" y="0" width="1200" height="700" fill="{PAPIER}"/>'
     s += text(20, 26, "HAUSFIGUR · GRUPPEN", 11)
     s += text(20, 42, "Jede Figur schaut zu ihrem Ziel · gerundet auf acht Richtungen · Szenenmaß 0,72", 9, gewicht="400")
-    for T, m, tisch, g, t in gruppen:
-        s += buehne_gruppe(T, 5, m, tisch, g, t)
+    for T, m, tisch, _, t in gruppen:
+        s += buehne_gruppe(T, 5, m, tisch, t)
     return datei(s, 0, 0, 1200, 700, "Hausfigur in sieben Gruppen", 0)
 
 
@@ -635,7 +646,7 @@ def quader(T, a, b, h, klassen=(INK, FL, FL)):
 
 def vorlage_buehne():
     """Die Bühne einer Szene: eine Platte 6 × 6, darauf zwei Figuren im
-    Szenenmaß 0,72, die eine als grüne Stelle. Punkte auf jeder Einheit."""
+    Szenenmaß 0,72, beide ohne Grün. Punkte auf jeder Einheit."""
     T = (192, 96)
     ip = lambda r, l: (T[0] + 24 * (r - l), T[1] + 12 * (r + l))
     s = f'<rect x="0" y="0" width="384" height="296" fill="{PAPIER}"/>'
@@ -644,15 +655,14 @@ def vorlage_buehne():
         for l in range(1, 6):
             x, y = ip(r, l)
             s += f'<circle cx="{f(x)}" cy="{f(y)}" r="1.3" fill="{INK}"/>'
-    for (r, l), gruen in (((2.0, 4.2), False), ((4.4, 2.4), True)):
+    for (r, l), ziel in (((2.0, 4.2), (4.4, 2.4)), ((4.4, 2.4), (2.0, 4.2))):
         x, y = ip(r, l)
-        ziel = (4.4, 2.4) if not gruen else (2.0, 4.2)
         th = round(blick_zu((r, l), ziel) / 45) * 45 % 360
-        s += f'<g transform="translate({f(x)} {f(y)})">{figur(0.72, gruen=gruen, theta=th)}</g>'
+        s += f'<g transform="translate({f(x)} {f(y)})">{figur(0.72, theta=th)}</g>'
     s += text(ip(6, 0)[0] + 8, ip(6, 0)[1] + 4, "+r", 10)
     s += text(ip(0, 6)[0] - 8, ip(0, 6)[1] + 4, "+l", 10, "end")
     s += text(16, 24, "BÜHNE · PLATTE 6 × 6 · SZENENMASS 0,72", 10)
-    s += text(16, 284, "Eine grüne Stelle je Bild · Kanten 3, auf Gehrung", 9, gewicht="400")
+    s += text(16, 284, "Figuren ohne Grün · Kanten 3, auf Gehrung", 9, gewicht="400")
     return datei(s, 0, 0, 384, 296, "Bühne einer Szene mit zwei Hausfiguren", 0)
 
 
@@ -661,7 +671,6 @@ def alle():
     for k, n in GROESSEN:
         dateien[f"figur-stehend-{n}.svg"] = vorlage_figur(k, "stehend")
         dateien[f"figur-freude-{n}.svg"] = vorlage_figur(k, "freude")
-    dateien["figur-stehend-gruen-100.svg"] = vorlage_figur(1.0, "stehend", gruen=True)
     for m in MIMIKEN:
         dateien[f"figur-mimik-{m}.svg"] = vorlage_mimik(m)
     dateien["figur-mimik-blick.svg"] = vorlage_mimik_blick()

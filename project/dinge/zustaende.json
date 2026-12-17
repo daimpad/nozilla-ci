@@ -8,7 +8,8 @@
     "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
     "17.12.2026 entschieden: Die Figur zeigt halb zugewandt (45°) auf ein Ding links daneben (Geste zeigen-ding, Bewegung zeigen).",
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert das Ding in Tinte; im Detail ohne Figur trägt das Ding das Grün.",
-    "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart."
+    "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart.",
+    "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße."
   ],
   "wechsel": {
     "kurve": "haus",
@@ -16,8 +17,8 @@
     "regel": "Ein Wechsel ist eine Bewegung wie jede andere (VIDEO.md Abschnitt 6): eine zur selben Zeit, nicht während einer Kamerafahrt oder einer Bewegung der Figur. Die Werte laufen auf der Hauskurve vom alten zum neuen Zustand; was erscheint, wächst (Zeilen werden geschrieben, Karten steigen, Lagen wachsen), ein Zeichen kommt am Ende."
   },
   "gruen": {
-    "regel": "nach_bildgroesse",
-    "beschreibung": "Werte, die das Grün tragen können, werden grün gezeichnet, wenn keine grüne Figur im Bild steht, sonst in Tinte (Rahmen, weißes Feld)."
+    "regel": "motiv",
+    "beschreibung": "Die Figur ist nie grün. Werte, die das Grün tragen können, werden grün gezeichnet, wenn das Ding Motiv der Einstellung ist, sonst in Tinte (Rahmen, weißes Feld). Höchstens eine grüne Stelle je Bild."
   },
   "dinge": {
     "tafel": {

@@ -32,9 +32,9 @@ und [`FIGUR.md`](FIGUR.md).
   `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
 * Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
 * Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
-  kein Text auf Grün (HR 3, 18). Steht die grüne Figur im Bild, reagieren
-  Dinge in Tinte; im Detail ohne Figur trägt das Ding das Grün
-  ([`DINGE.md`](DINGE.md), Abschnitt Zustände).
+  kein Text auf Grün (HR 3, 18). Die Hausfigur ist nie grün; das Grün trägt
+  das Ding, um das es in der Einstellung geht ([`DINGE.md`](DINGE.md),
+  Abschnitt Zustände).
 * Schrittzahlen weiß auf Schwarz (HR 27).
 * Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
   Gestaltungsmittel, Rundungen außer an der Hausfigur.

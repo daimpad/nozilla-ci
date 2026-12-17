@@ -17,8 +17,8 @@ Zustände: Einige Dinge nehmen Werte an (Zeilen, Marker, Karten, Lagen,
 Häkchen). Ihre Vorgaben ergeben genau die Vorlage; die benannten Zustände und
 die Regeln für Wechsel stehen in project/dinge/zustaende.json. Werte sind
 Zahlen, damit ein Wechsel auf der Hauskurve dazwischen laufen kann
-(`zwischen_werte`). Grün trägt ein Ding nur, wenn keine grüne Figur im Bild
-steht; sonst reagiert es in Tinte (entschieden am 17. 12. 2026).
+(`zwischen_werte`). Die Figur ist nie grün; das Grün trägt das Ding, um das
+es in der Einstellung geht, andere reagieren in Tinte (17. 12. 2026).
 
 Aufruf:
 
@@ -559,8 +559,8 @@ def traegt_gruen(key, werte):
 
 def ding_zustand(key, werte=None, s=None, gruen=False):
     """Ein Ding mit Werten, in der Geometrie um s vergrößert (wie im_mass, ohne
-    Raster-Definition). gruen: das Ding darf das Grün tragen (keine grüne Figur
-    im Bild). Gibt SVG, Grundfläche (a, b) und Höhe im Szenenmaß zurück."""
+    Raster-Definition). gruen: das Ding trägt das Grün (es ist Motiv der
+    Einstellung). Gibt SVG, Grundfläche (a, b) und Höhe im Szenenmaß zurück."""
     global SK
     kw = dict(werte or {})
     if ZUSTAENDE["dinge"].get(key, {}).get("gruen"):
@@ -600,7 +600,7 @@ def pruefe_zustaende():
 
 def zustaende_bogen():
     """Jedes Ding mit Zuständen in einer Reihe; Zustände mit Grün zweimal: in
-    Tinte (grüne Figur im Bild) und grün (Detail ohne Figur). Im Videomaß 2."""
+    Tinte (das Ding ist nicht Motiv) und grün (das Ding ist Motiv). Im Videomaß 2."""
     m = 2.0
     zellen_breite, zeile = 190, 250
     reihen = []
@@ -609,7 +609,7 @@ def zustaende_bogen():
         for name, werte in d["zustaende"].items():
             zellen.append((name, werte, False))
             if traegt_gruen(key, werte):
-                zellen.append((name + " · detail", werte, True))
+                zellen.append((name + " · motiv", werte, True))
         reihen.append((key, zellen))
     breite = 60 + max(len(z) for _, z in reihen) * zellen_breite + 60
     hoehe = 50 + len(reihen) * zeile
