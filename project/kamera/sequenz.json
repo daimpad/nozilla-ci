@@ -13,7 +13,7 @@
   ]},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.4, 0], "zustand": "leer",
-     "spur": [{"zustand": "beschrieben", "wort": [0, 3]}, {"zustand": "markiert", "wort": [1, 1], "klang": 15}]},
+     "spur": [{"zustand": "beschrieben", "wort": [0, 3]}, {"zustand": "markiert", "wort": [1, 1], "klang": 17}]},
     {"id": "tisch", "ding": "tisch", "ort": [0.2, 5.0, 0]},
     {"id": "bildschirm", "ding": "bildschirm", "ort": [0.3, 5.05, 24], "zustand": "an",
      "spur": [{"zustand": "erledigt", "wort": [2, 6], "klang": 9}]},

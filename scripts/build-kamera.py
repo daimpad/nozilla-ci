@@ -667,8 +667,8 @@ def selbsttest():
     ab = {(a, r, e.get("zustand", e.get("bewegung", e.get("stufe")))): e.get("ab", e.get("bild"))
           for a, r, e in sz._spuren()}
     soll = {("figur", "a", "zeigen"): 28, ("ding", "tafel", "beschrieben"): 50,
-            ("ding", "tafel", "markiert"): 139, ("kamera", None, "detail"): 173,
-            ("ding", "bildschirm", "erledigt"): 240}
+            ("ding", "tafel", "markiert"): 139, ("kamera", None, "detail"): 175,
+            ("ding", "bildschirm", "erledigt"): 242}
     if ab != soll:
         falsch.append(f"Takt: erwartet {soll}, gesetzt {ab}")
     if pruefe(sz)[0]:
