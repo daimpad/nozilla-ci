@@ -119,6 +119,32 @@ Wechsel, wenn das Wesen steht:
 Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 (Bewegungen 13 bis 15 Bilder lang, keine Überblendung, eine grüne Stelle).
 
+## In einer Szene
+
+Eine Szene unter [`project/kamera/`](project/kamera/) nennt ein Wesen unter
+`wesen` mit Ort auf der Bühne und einer Spur aus `auftritt`, `gruen` und
+`abgang` (Schema in [`scripts/build-kamera.py`](scripts/build-kamera.py)).
+Welche Art von Auftritt ein Wesen hat, steht in `scripts/build-wesen.py`
+(`AUFTRITT`), wie in der Tabelle oben.
+
+* Das Wesen steht im Maß der Figur und wird in der Geometrie vergrößert, nicht
+  als Bild: Der Umriss bleibt 2,5, feine Linien nehmen den nächsten Strich der
+  Szene, Schwänze und Arme werden breiter.
+* Das Grün wächst in jeder Szene gleich: als Kreis aus der Mitte seiner
+  Fläche, die Kanten stehen.
+* `build-kamera.py` prüft: höchstens ein Wesen je Bild, mit den Figuren
+  höchstens drei, eine Bewegung zur selben Zeit, das Grün erst, wenn das Wesen
+  steht, 33 Bilder Stand vor dem Abgang, keine Einblendung verdeckt es, ein
+  Detail zeigt kein Wesen, eine grüne Stelle je Bild.
+* Probe: [`project/kamera/wesen.json`](project/kamera/wesen.json), Kontaktbogen
+  [`project/assets/kamera/kamera-wesen.svg`](project/assets/kamera/kamera-wesen.svg).
+  Der Geistesblitz-Vogel steigt neben der Figur auf, sie staunt, der Blitz
+  wächst grün, das Stichwort steht darüber, dann sinkt der Vogel ab.
+  `pruefe-video.py` fand keinen Hinweis.
+
+Noch nicht in Szenen: ein Wechsel des Gesichts (die Vorlagen haben je ein
+Gesicht).
+
 ## Offen
 
 Welche Wesen eine Serie bevorzugt, legt ihre Stilrichtlinie fest.

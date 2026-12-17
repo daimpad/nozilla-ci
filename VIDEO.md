@@ -138,7 +138,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   andere.
 * Fabelwesen bewegen sich nach [`WESEN.md`](WESEN.md), Abschnitt Bewegung,
   ohne die Ausnahme der Figur: Sie treten je nach Wesen aus dem Boden, von der
-  Seite oder hart auf (entschieden am 17. 12. 2026).
+  Seite oder hart auf (entschieden am 17. 12. 2026). In einer Szene stehen sie
+  unter `wesen` (`scripts/build-kamera.py`), im Maß der Figur mit festen
+  Strichen.
 * Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
   vergrößert, Striche bleiben (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
   jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und
