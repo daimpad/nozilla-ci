@@ -1,10 +1,10 @@
 {
   "id": "kamera.szene.probe",
   "name": "Kameraprobe",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "experimentell",
   "beschreibung": "Eine Bühne, zwei Figuren, vier Dinge. Totale mit Auftritt, Fahrt in die Halbtotale, Fahrt in die Halbnah, Staunen, Fahrt auf ein Ding, Fahrt zurück in die Totale, Standbild. Innerhalb einer Bühne fährt die Kamera (VIDEO.md Abschnitt 6).",
-  "bilder": 255,
+  "bilder": 275,
   "buehne": {"platte": [14, 9], "hoehe": 12},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.6, 0]},
@@ -14,14 +14,14 @@
   ],
   "figuren": [
     {"id": "a", "ort": [4.0, 3.4], "theta": 0, "sichtbar_ab": 6,
-     "spur": [{"bewegung": "auftritt", "ab": 6}, {"bewegung": "staunen", "ab": 105}]},
+     "spur": [{"bewegung": "auftritt", "ab": 6}, {"bewegung": "staunen", "ab": 125}]},
     {"id": "b", "ort": [6.3, 1.1], "theta": 270, "spur": []}
   ],
   "kamera": [
     {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
-    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "b", "tafel"], "fahrt": 15},
-    {"bild": 75, "stufe": "halbnah", "motive": ["a", "b"], "fahrt": 18},
-    {"bild": 160, "stufe": "detail", "motive": ["karteikasten"], "fahrt": 18},
-    {"bild": 205, "stufe": "totale", "motive": ["buehne"], "fahrt": 18}
+    {"bild": 40, "stufe": "halbtotale", "motive": ["a", "b", "tafel"], "fahrt": 30},
+    {"bild": 85, "stufe": "halbnah", "motive": ["a", "b"], "fahrt": 30},
+    {"bild": 165, "stufe": "detail", "motive": ["karteikasten"], "fahrt": 30},
+    {"bild": 215, "stufe": "totale", "motive": ["buehne"], "fahrt": 30}
   ]
 }

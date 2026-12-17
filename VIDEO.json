@@ -39,6 +39,7 @@
     "wechselZwischenBuehnen": "schnitt",
     "neuerTeil": "kapitelkarte",
     "gruenInDerFahrt": "altes-motiv",
+    "fahrtMs": 1000,
     "vorlaufBilder": 4,
     "nacheinander": true,
     "klang": "nur-in-sprechpausen",

@@ -1,7 +1,7 @@
 {
   "id": "kamera.szene.sequenz",
   "name": "Sequenz mit Stimme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimentell",
   "beschreibung": "Probe 5. Takt aus dem Sprechertext: Die Figur zeigt bei „Tafel“, die Zeilen erscheinen bei „stehen“ und warten, bis das Zeigen steht. Die Markierung trägt einen Klang und kommt deshalb mit dem Ende des Satzes; der nächste Satz wartet, bis der Klang ausgeklungen ist. Bei „Bildschirm“ fährt die Kamera ins Detail, das Grün bleibt bis zum Halt an der Tafel. Der Bildschirm zeigt am Satzende „erledigt“, wieder mit Klang. Wortdauern simuliert, sieben Bilder je Silbe; im Film kommen sie aus der Vertonung.",
   "bilder": "auto",
@@ -25,6 +25,6 @@
   ],
   "kamera": [
     {"bild": 0, "stufe": "halbtotale", "motive": ["a", "tafel"]},
-    {"wort": [2, 1], "stufe": "detail", "motive": ["bildschirm"], "fahrt": 15}
+    {"wort": [2, 1], "stufe": "detail", "motive": ["bildschirm"], "fahrt": 30}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -13,9 +13,10 @@
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert ein Ding in Tinte; im Detail ohne Figur trägt das gezeigte Ding das Grün.",
     "17.12.2026 entschieden: Die Figur ist nie grün. Damit trägt das Ding das Grün, um das es in der Einstellung geht (ein Motiv), höchstens eine Stelle je Bild; die Regel davor ist damit ersetzt.",
     "17.12.2026 entschieden: Ein Ding wechselt seinen Zustand auf der Hauskurve in 500 ms; der Wechsel zählt als Bewegung (einer zugleich, nicht während einer Fahrt).",
-    "17.12.2026 entschieden: Szenenwechsel in derselben Bühne als Fahrt (400–600 ms), zu einer anderen Bühne harter Schnitt; ein neuer Teil beginnt mit der Kapitelkarte.",
+    "17.12.2026 entschieden: Szenenwechsel in derselben Bühne als Fahrt (1000 ms, siehe unten), zu einer anderen Bühne harter Schnitt; ein neuer Teil beginnt mit der Kapitelkarte.",
     "17.12.2026 entschieden: Takt beim Wort, eins nach dem anderen. Eine Bewegung beginnt 4 Bilder vor ihrem Stichwort und wartet, bis die vorige steht.",
-    "17.12.2026 entschieden: Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende des Satzes; der Klang setzt in der Pause danach ein."
+    "17.12.2026 entschieden: Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende des Satzes; der Klang setzt in der Pause danach ein.",
+    "17.12.2026 entschieden: Eine Fahrt dauert 1000 ms (30 Bilder) auf der Hauskurve, als einzige Ausnahme von 400–600 ms. Mit 500 ms legte die Hauskurve 80 % des Weges in 200 ms zurück, der Wechsel wirkte gehetzt."
   ],
   "fps": 30,
   "format": [1920, 1080],
@@ -38,7 +39,7 @@
   "wechsel_in_der_buehne": "fahrt",
   "fahrt": {
     "kurve": "haus",
-    "bilder": [12, 18],
+    "bilder": [30, 30],
     "zoom": "logarithmisch um den Punkt, der in beiden Einstellungen an derselben Stelle im Bild steht; dadurch läuft jeder Punkt auf einer Geraden"
   },
   "striche": [1.5, 1.8, 2, 2.5, 3],

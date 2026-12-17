@@ -86,7 +86,8 @@ und [`FIGUR.md`](FIGUR.md).
 Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 * Hauskurve `cubic-bezier(.2, 0, 0, 1)`, eine Bewegung 400–600 ms, oder
-  harter Schnitt.
+  harter Schnitt. Einzige Ausnahme ist die Kamerafahrt mit 1000 ms
+  (Abschnitt Übergänge).
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung.
@@ -119,6 +120,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   geschnitten. Ein neuer Teil beginnt mit der Kapitelkarte aus Schrittzahl und
   Zwischentitel. Während einer Fahrt bleibt das Grün beim alten Motiv, bis die
   Kamera steht.
+* Eine Fahrt dauert 1000 ms auf der Hauskurve (entschieden am 17. 12. 2026).
+  Sie bewegt das ganze Bild; mit 500 ms legte die Hauskurve 80 % des Weges in
+  den ersten 200 ms zurück, und der Wechsel wirkte gehetzt.
 * Takt (entschieden am 17. 12. 2026): Eine Bewegung beginnt 4 Bilder vor ihrem
   Stichwort im Sprechertext und wartet, bis die vorige steht. Die Wortzeiten
   kommen aus der Vertonung. In einer Szene unter `project/kamera/` nennt eine

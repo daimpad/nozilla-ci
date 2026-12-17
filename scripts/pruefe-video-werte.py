@@ -61,6 +61,8 @@ erwartet = {
     "Wechsel zwischen Bühnen": {"schnitt": "Zu einer anderen Bühne wird hart\n  geschnitten"}[a["wechselZwischenBuehnen"]],
     "Neuer Teil": {"kapitelkarte": "Ein neuer Teil beginnt mit der Kapitelkarte"}[a["neuerTeil"]],
     "Grün in der Fahrt": {"altes-motiv": "bleibt das Grün beim alten Motiv"}[a["gruenInDerFahrt"]],
+    "Dauer der Fahrt": f"Eine Fahrt dauert {a['fahrtMs']} ms auf der Hauskurve",
+    "Ausnahme Fahrt": f"Kamerafahrt mit {a['fahrtMs']} ms",
     "Vorlauf": f"Eine Bewegung beginnt {a['vorlaufBilder']} Bilder vor ihrem\n  Stichwort",
     "Nacheinander": "wartet, bis die vorige steht" if a["nacheinander"] else "zugleich",
     "Klang in Pausen": {"nur-in-sprechpausen": "Klänge erklingen nur in Sprechpausen"}[a["klang"]],
@@ -74,6 +76,11 @@ if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:
     fehlt.append("project/kamera/regeln.json takt.vorlauf_bilder weicht von ablauf.vorlaufBilder ab")
 if kamera["wechsel_in_der_buehne"] != a["wechselInDerBuehne"]:
     fehlt.append("project/kamera/regeln.json wechsel_in_der_buehne weicht von ablauf.wechselInDerBuehne ab")
+fahrt_bilder = a["fahrtMs"] * 30 // 1000
+if kamera["fahrt"]["bilder"] != [fahrt_bilder, fahrt_bilder]:
+    fehlt.append(f"project/kamera/regeln.json fahrt.bilder weicht von ablauf.fahrtMs ab (erwartet [{fahrt_bilder}, {fahrt_bilder}])")
+if kamera["fahrt"]["kurve"] != "haus":
+    fehlt.append("project/kamera/regeln.json fahrt.kurve ist nicht die Hauskurve")
 if round(int(w["farben"]["gedaempftHex"][-2:], 16) / 255, 2) != 0.66:
     fehlt.append("gedaempftHex entspricht nicht 66 %")
 if fehlt:
