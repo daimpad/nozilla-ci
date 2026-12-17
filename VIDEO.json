@@ -48,7 +48,11 @@
     "standbildAmEndeBilder": 33,
     "stimmeAbBilder": 18,
     "kapitelkarte": "links-in-der-zeile",
-    "kapitelkarteBilder": 63
+    "kapitelkarteBilder": 63,
+    "rahmen": ["titel", "leitfrage", "teile", "zusammenfassung", "abspann"],
+    "rahmenkartePauseBilder": 9,
+    "titelUndAbspann": "still-mit-signet-und-outro",
+    "wortmarke": "project/assets/nozilla-logo.svg"
   },
   "radius": 0
 }

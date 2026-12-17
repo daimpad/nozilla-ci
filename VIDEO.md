@@ -151,6 +151,25 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   (2,1 s). Auf der Karte stehen kein Untertitel und keine Fortschrittsleiste,
   davor und danach wird hart geschnitten. Zwischen zwei Teilen sind es so
   3,8 s ohne Stimme.
+* Rahmen (entschieden am 17. 12. 2026): Jeder Film hat denselben Rahmen:
+  Titel, Leitfrage, Teile, Zusammenfassung, Abspann. Die Abfolge der Teile
+  legt jede Serie in ihrer Erzählstruktur fest. Titel, Leitfrage,
+  Zusammenfassung und Abspann sind Rahmenkarten: Jede Zeile kommt mit einer
+  eigenen Bewegung, zwischen zwei Bewegungen stehen 9 Bilder (0,3 s), zuletzt
+  wächst der Marker, dann steht die Karte 33 Bilder. Ohne die Pause liest die
+  Prüfung fertiger Videos die Zeilen als eine einzige lange Bewegung. Auf
+  Rahmenkarten stehen kein Untertitel und keine Fortschrittsleiste.
+* Titel und Abspann sind still (entschieden am 17. 12. 2026): Zum Titel
+  erklingt das Signet, zum Abspann das Outro, wie die Klangbibliothek der
+  Serien sie verknüpft. Der Titel nennt Reihe und Teil als Bezeichnung und das
+  Thema als Titel mit Satzpunkt. Der Abspann zeigt die Wortmarke aus
+  [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg), darunter
+  „Gute digitale Dienste.“ und bis zu drei Bezeichnungen (Adresse, nächster
+  Teil); das Grün trägt der Punkt der Wortmarke. Leitfrage und Zusammenfassung
+  bleiben ohne Klang; spricht der Sprecher sie, steigt jede Zeile mit ihrem
+  Stichwort. Die Zusammenfassung steht auf einem Blatt mit Schrittzahlen. In
+  einer Langfassung aus mehreren Teilen entfallen Titel und Abspann der Teile,
+  jeder Teil beginnt mit seiner Kapitelkarte.
 
 ## 7 Menschen und Szenen
 
