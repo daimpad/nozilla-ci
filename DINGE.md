@@ -47,7 +47,8 @@ Entschieden am 17. 12. 2026:
    ([`FIGUR.md`](FIGUR.md), Farbe). Ein Ding, das Motiv der Einstellung ist,
    reagiert grün (grüner Marker, grünes Feld mit Häkchen); andere Dinge
    reagieren in Tinte (Rahmen um die Zeile, weißes Feld mit Häkchen). So
-   bleibt es bei einer grünen Stelle je Bild.
+   bleibt es bei einer grünen Stelle je Bild. Während einer Kamerafahrt
+   bleibt das Grün beim alten Motiv und wechselt, wenn die Kamera steht.
 
 Ein Kasten öffnet sich nicht mit einem Deckel: Ohne Drehung lässt sich ein
 Deckel in der Isometrie nicht auf der Hauskurve öffnen. Der Karteikasten ist

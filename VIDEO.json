@@ -34,5 +34,16 @@
     "zahlen": "stehen",
     "untertitel": "hart"
   },
+  "ablauf": {
+    "wechselInDerBuehne": "fahrt",
+    "wechselZwischenBuehnen": "schnitt",
+    "neuerTeil": "kapitelkarte",
+    "gruenInDerFahrt": "altes-motiv",
+    "vorlaufBilder": 4,
+    "nacheinander": true,
+    "klang": "nur-in-sprechpausen",
+    "dingMitKlang": "satzende",
+    "ausklangDb": 30
+  },
   "radius": 0
 }

@@ -13,6 +13,8 @@ md = (wurzel / "VIDEO.md").read_text(encoding="utf-8")
 w = json.loads((wurzel / "VIDEO.json").read_text(encoding="utf-8"))
 s = w["schrift"]
 t = w["text"]
+a = w["ablauf"]
+kamera = json.loads((wurzel / "project" / "kamera" / "regeln.json").read_text(encoding="utf-8"))
 
 
 def komma(x):
@@ -55,10 +57,23 @@ erwartet = {
     "Balken": {"wachsen": "Balken wachsen von ihrer Grundlinie"}[t["balken"]],
     "Zahlen": {"stehen": "Zahlen stehen mit ihrem Wert da und zählen nicht hoch"}[t["zahlen"]],
     "Untertitel hart": {"hart": "Untertitel wechseln hart"}[t["untertitel"]],
+    "Wechsel in der Bühne": {"fahrt": "derselben Bühne, fährt die Kamera dorthin"}[a["wechselInDerBuehne"]],
+    "Wechsel zwischen Bühnen": {"schnitt": "Zu einer anderen Bühne wird hart\n  geschnitten"}[a["wechselZwischenBuehnen"]],
+    "Neuer Teil": {"kapitelkarte": "Ein neuer Teil beginnt mit der Kapitelkarte"}[a["neuerTeil"]],
+    "Grün in der Fahrt": {"altes-motiv": "bleibt das Grün beim alten Motiv"}[a["gruenInDerFahrt"]],
+    "Vorlauf": f"Eine Bewegung beginnt {a['vorlaufBilder']} Bilder vor ihrem\n  Stichwort",
+    "Nacheinander": "wartet, bis die vorige steht" if a["nacheinander"] else "zugleich",
+    "Klang in Pausen": {"nur-in-sprechpausen": "Klänge erklingen nur in Sprechpausen"}[a["klang"]],
+    "Ding mit Klang": {"satzende": "wechselt das Ding mit dem Ende\n  des Satzes"}[a["dingMitKlang"]],
+    "Ausklang": f"bis der Klang {a['ausklangDb']} dB leiser ist",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
 if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
     fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
+if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:
+    fehlt.append("project/kamera/regeln.json takt.vorlauf_bilder weicht von ablauf.vorlaufBilder ab")
+if kamera["wechsel_in_der_buehne"] != a["wechselInDerBuehne"]:
+    fehlt.append("project/kamera/regeln.json wechsel_in_der_buehne weicht von ablauf.wechselInDerBuehne ab")
 if round(int(w["farben"]["gedaempftHex"][-2:], 16) / 255, 2) != 0.66:
     fehlt.append("gedaempftHex entspricht nicht 66 %")
 if fehlt:

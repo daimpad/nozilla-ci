@@ -1,9 +1,9 @@
 {
   "id": "kamera.szene.probe",
   "name": "Kameraprobe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimentell",
-  "beschreibung": "Eine Bühne, zwei Figuren, vier Dinge. Totale mit Auftritt, Schnitt in die Halbtotale, Fahrt in die Halbnah, Staunen, Schnitt auf ein Ding, Fahrt zurück in die Totale, Standbild.",
+  "beschreibung": "Eine Bühne, zwei Figuren, vier Dinge. Totale mit Auftritt, Fahrt in die Halbtotale, Fahrt in die Halbnah, Staunen, Fahrt auf ein Ding, Fahrt zurück in die Totale, Standbild. Innerhalb einer Bühne fährt die Kamera (VIDEO.md Abschnitt 6).",
   "bilder": 255,
   "buehne": {"platte": [14, 9], "hoehe": 12},
   "dinge": [
@@ -19,9 +19,9 @@
   ],
   "kamera": [
     {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
-    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "b", "tafel"]},
+    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "b", "tafel"], "fahrt": 15},
     {"bild": 75, "stufe": "halbnah", "motive": ["a", "b"], "fahrt": 18},
-    {"bild": 160, "stufe": "detail", "motive": ["karteikasten"]},
+    {"bild": 160, "stufe": "detail", "motive": ["karteikasten"], "fahrt": 18},
     {"bild": 205, "stufe": "totale", "motive": ["buehne"], "fahrt": 18}
   ]
 }

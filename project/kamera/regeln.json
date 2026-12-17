@@ -1,9 +1,9 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimentell",
-  "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms oder harter Schnitt, eine Bewegung zur selben Zeit.",
+  "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
     "16.12.2026 entschieden: Bewegungen sind Daten, ein Skript zeichnet jedes Bild, Remotion spielt ab.",
     "16.12.2026 entschieden: Ausnahme vom strengen Bewegungsstil nur für die Figur; Flächen, Text und Kamera bleiben bei VIDEO.md Abschnitt 6.",
@@ -12,7 +12,10 @@
     "16.12.2026 entschieden: Striche bleiben in jeder Bildgröße fest wie VIDEO.md Abschnitt 4.",
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert ein Ding in Tinte; im Detail ohne Figur trägt das gezeigte Ding das Grün.",
     "17.12.2026 entschieden: Die Figur ist nie grün. Damit trägt das Ding das Grün, um das es in der Einstellung geht (ein Motiv), höchstens eine Stelle je Bild; die Regel davor ist damit ersetzt.",
-    "17.12.2026 entschieden: Ein Ding wechselt seinen Zustand auf der Hauskurve in 500 ms; der Wechsel zählt als Bewegung (einer zugleich, nicht während einer Fahrt)."
+    "17.12.2026 entschieden: Ein Ding wechselt seinen Zustand auf der Hauskurve in 500 ms; der Wechsel zählt als Bewegung (einer zugleich, nicht während einer Fahrt).",
+    "17.12.2026 entschieden: Szenenwechsel in derselben Bühne als Fahrt (400–600 ms), zu einer anderen Bühne harter Schnitt; ein neuer Teil beginnt mit der Kapitelkarte.",
+    "17.12.2026 entschieden: Takt beim Wort, eins nach dem anderen. Eine Bewegung beginnt 4 Bilder vor ihrem Stichwort und wartet, bis die vorige steht.",
+    "17.12.2026 entschieden: Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende des Satzes; der Klang setzt in der Pause danach ein."
   ],
   "fps": 30,
   "format": [1920, 1080],
@@ -32,6 +35,7 @@
     "detail": {"zoom": 4, "zeigt": "ein Ding allein, keine Figur als Motiv"}
   },
   "anschnitt": "nie",
+  "wechsel_in_der_buehne": "fahrt",
   "fahrt": {
     "kurve": "haus",
     "bilder": [12, 18],
@@ -39,6 +43,11 @@
   },
   "striche": [1.5, 1.8, 2, 2.5, 3],
   "striche_erklaerung": "Linien unter 9 px Breite sind Striche und bleiben in jeder Bildgröße gleich. Breitere Pfade sind gezeichnete Glieder der Figur und wachsen mit.",
+  "takt": {
+    "vorlauf_bilder": 4,
+    "satzpause_bilder": 9,
+    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit satzpause_bilder aufeinander; im Film kommen Wortzeiten und Pausen aus der Vertonung. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist."
+  },
   "grenzen": {
     "zoom_min": 1,
     "zoom_max": 4,
@@ -50,6 +59,8 @@
     "Bildaufbau aus Motiven: Eine Einstellung nennt Stufe und Motive, der Blickpunkt ergibt sich aus ihrem Rahmen.",
     "Die Untertitelzone bleibt frei. Die Bühne endet an ihrer Kante.",
     "Eine Bewegung zur selben Zeit: Während die Kamera fährt, steht die Figur, und umgekehrt.",
+    "Eine Szene ist eine Bühne. Jede neue Einstellung erreicht die Kamera mit einer Fahrt; geschnitten wird zwischen Szenen.",
+    "Während einer Fahrt bleibt das Grün beim alten Motiv; es wechselt, wenn die Kamera steht.",
     "Isometrie: Tiefe ist Bildhöhe. Zwei Figuren teilen eine Halbnah nur nebeneinander auf gleicher Tiefe.",
     "Grün bleibt ein Marker: höchstens eine grüne Stelle je Bild, in der Halbnah etwa 3 % des Bildes.",
     "Jede Szene endet auf einem Standbild."
