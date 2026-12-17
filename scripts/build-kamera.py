@@ -38,8 +38,11 @@ Schema einer Szene:
                 spur: [{zustand, ab}]: ab Bild „ab“ wechselt das Ding auf der
                 Hauskurve in den Zustand (15 Bilder, 500 ms)
     figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur}]; die Figur ist nie grün
-                spur: [{bewegung, ab, bis?}]; eine Bewegung hält am Ende ihre
-                letzte Pose, eine Schleife läuft bis „bis“ oder zur nächsten
+                spur: [{bewegung, ab, bis?, schleifen?}]; eine Bewegung hält am
+                Ende ihre letzte Pose, eine Schleife läuft „schleifen“-mal, bis
+                „bis“ oder zur nächsten. Jede Bewegung beginnt in der Richtung
+                und am Ort, an dem die vorige endet (sie dreht mit der Figur);
+                Gehen trägt die Figur um seinen Vortrieb voran
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
                 Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin.
                 Eine Szene ist eine Bühne: Jede Einstellung nach der ersten
@@ -145,6 +148,7 @@ class Szene:
         self.figuren = {x["id"]: x for x in self.d["figuren"]}
         self.dinge = {x["id"]: x for x in self.d["dinge"]}
         self._teile = {}
+        self._abschn = {}
         for x in self.figuren.values():
             if "gruen" in x:
                 raise ValueError(f"{x['id']}: Die Figur ist nie grün (FIGUR.md, Farbe)")
@@ -183,7 +187,12 @@ class Szene:
 
     def _dauer(self, art, e):
         if art == "figur":
-            return self.bew[e["bewegung"]].n
+            bew = self.bew[e["bewegung"]]
+            if bew.schleife and "schleifen" in e:
+                return bew.n * e["schleifen"]
+            if bew.schleife and "bis" in e:
+                return e["bis"] - e["ab"]
+            return bew.n
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -242,33 +251,66 @@ class Szene:
         return max(ende)
 
     # ── Figuren ────────────────────────────────────────────────────────────
+    def _abschnitte(self, fid):
+        """Die Spur einer Figur als Abschnitte (Eintrag, Bewegung, Ende, Drehung,
+        Weg bis dorthin). Jede Bewegung beginnt in der Richtung und am Ort, an
+        dem die vorige endet: Sie wird um die Differenz ihrer ersten Richtung zur
+        Richtung der Figur gedreht, ihr Ort und ihr Vortrieb drehen mit. Die
+        erste beginnt in der Richtung „theta“ der Figur."""
+        if fid in self._abschn:
+            return self._abschn[fid]
+        fig = self.figuren[fid]
+        theta, weg = fig.get("theta", 0), (0.0, 0.0)
+        spur = sorted(fig.get("spur", []), key=lambda e: e["ab"])
+        out = []
+        for j, e in enumerate(spur):
+            bew = self.bew[e["bewegung"]]
+            ende = e["ab"] + self._dauer("figur", e)
+            if j + 1 < len(spur):
+                ende = min(ende, spur[j + 1]["ab"])
+            phi = (theta - bew.teile(0)["theta"]) % 360
+            out.append((e, bew, ende, phi, weg))
+            t = self._bild_einer_bewegung(bew, ende - e["ab"])
+            theta = (t["theta"] + phi) % 360
+            o = BW.drehe_ort(t["ort"], phi)
+            weg = (weg[0] + o[0], weg[1] + o[1])
+        self._abschn[fid] = out
+        return out
+
+    @staticmethod
+    def _bild_einer_bewegung(bew, j):
+        """Teile im Bild j einer Bewegung, mit dem Vortrieb einer Schleife im Ort."""
+        if not bew.schleife:
+            return bew.teile(min(j, bew.n))
+        t = dict(bew.teile(j % bew.n))
+        d = B.richtung(t["theta"])[0]
+        v = bew.d.get("vortrieb", 0.0) * j / bew.n
+        t["ort"] = (t["ort"][0] + d[0] * v, t["ort"][1] + d[1] * v) + tuple(t["ort"][2:])
+        return t
+
     def teile(self, fid, i):
-        """Teile der Figur fid in Bild i, oder None, solange sie nicht da ist."""
+        """Teile der Figur fid in Bild i, oder None, solange sie nicht da ist.
+        Der Ort ist der Weg seit dem Anfang, in Bodeneinheiten der Figur."""
         if (fid, i) in self._teile:
             return self._teile[fid, i]
         fig = self.figuren[fid]
         t = None
         if i >= fig.get("sichtbar_ab", 0):
-            t = dict(self.bew["ruhe"].teile(0))
-            spur = sorted(fig.get("spur", []), key=lambda e: e["ab"])
-            for j, e in enumerate(spur):
+            t = BW.gedreht(self.bew["ruhe"].teile(0), fig.get("theta", 0))
+            for e, bew, ende, phi, weg in self._abschnitte(fid):
                 if i < e["ab"]:
                     break
-                bew = self.bew[e["bewegung"]]
-                ende = e.get("bis", spur[j + 1]["ab"] if j + 1 < len(spur) else None)
-                if bew.schleife:
-                    if ende is not None and i >= ende:
-                        i_b = (ende - e["ab"]) % bew.n
-                    else:
-                        i_b = (i - e["ab"]) % bew.n
-                else:
-                    i_b = min(i - e["ab"], bew.n)
-                t = dict(bew.teile(i_b))
-            if any(abs(v) > 1e-6 for v in t["ort"][:2]) and fig.get("theta", 0):
-                raise ValueError(f"{fid}: Bewegung mit Ort und gedrehter Figur wird noch nicht unterstützt")
-            t["theta"] = (t["theta"] + fig.get("theta", 0)) % 360
+                u = self._bild_einer_bewegung(bew, min(i, ende) - e["ab"])
+                o = BW.drehe_ort(u["ort"], phi)
+                t = dict(u, theta=(u["theta"] + phi) % 360, ort=(weg[0] + o[0], weg[1] + o[1]) + tuple(o[2:]))
         self._teile[fid, i] = t
         return t
+
+    def fussort(self, fid, i):
+        """Wo die Figur in Bild i auf der Bühne steht, in Bühneneinheiten (r, l)."""
+        r, l = self.figuren[fid]["ort"]
+        t = self.teile(fid, i) or self.teile(fid, self.n - 1)
+        return r + t["ort"][0] * KF / S0, l + t["ort"][1] * KF / S0
 
     # ── Dinge ──────────────────────────────────────────────────────────────
     def ding_werte(self, did, i):
@@ -362,7 +404,29 @@ class Szene:
             return self.einstellungen[self.einstellungen.index(e) - 1]["motive"]
         return e["motive"]
 
+    def raster_zoom(self, i):
+        """Zoom, für den das Punktraster in Bild i gilt. Steht die Kamera, ist es
+        ihr Zoom. In einer Fahrt wächst und schrumpft das Raster mit der Fläche,
+        damit es nicht über sie gleitet, und verdichtet sich in Oktaven: Bezug
+        ist der kleinere Zoom der Fahrt mal der größten Zweierpotenz, die der
+        Zoom erreicht hat. So liegt der Abstand immer zwischen 6 und 12 px; beim
+        Hineinfahren kommen am Halt Punkte dazu, beim Herausfahren fallen sie mit
+        dem ersten Bild weg. Die Punkte, die bleiben, liegen fest auf der Fläche."""
+        z, _, faehrt, e = self.ansicht(i)
+        if not faehrt:
+            return z
+        v = self.einstellungen[self.einstellungen.index(e) - 1]
+        zmin = min(v["zoom"], e["zoom"])
+        return zmin * 2 ** math.floor(math.log2(z / zmin) + 1e-9)
+
     def welt(self, i):
+        alt, D.SK_FUELLUNG = D.SK_FUELLUNG, S0 * self.raster_zoom(i)
+        try:
+            return self._welt(i)
+        finally:
+            D.SK_FUELLUNG = alt
+
+    def _welt(self, i):
         z, c, _, e = self.ansicht(i)
         gruen = self.motive_gruen(i)
         s = S0 * z
@@ -394,13 +458,17 @@ class Szene:
             t = self.teile(fid, i)
             r, l = fig["ort"]
             px, py = ip(r, l, 0, s)
-            teile.append((r + l, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
+            fr, fl = self.fussort(fid, i)
+            teile.append((fr + fl, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
         inhalt = "".join(t for _, t in sorted(teile, key=lambda x: x[0]))
         return f'<g transform="translate({f(ox)} {f(oy)})">{inhalt}</g>'
 
     def bild(self, i, ids="b"):
         """Ein ganzes Bild 1920 × 1080: Papier, Welt bis zur Untertitelkante."""
-        raster = D.DEFS.replace('id="nz-raster"', f'id="{ids}-raster"')
+        w = D.RASTER * self.ansicht(i)[0] / self.raster_zoom(i)
+        raster = (f'<defs><pattern id="{ids}-raster" x="{f(-w / 2)}" y="{f(-w / 2)}" width="{f(w)}" '
+                  f'height="{f(w)}" patternUnits="userSpaceOnUse"><rect width="{f(w)}" height="{f(w)}" fill="{B.FL}"/>'
+                  f'<circle cx="{f(w / 2)}" cy="{f(w / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern></defs>')
         welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)")
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
