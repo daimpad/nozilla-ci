@@ -70,6 +70,16 @@ und [`FIGUR.md`](FIGUR.md).
 
 * Titel als Satz mit Satzpunkt. Untertitel höchstens zwei Zeilen zu je
   42 Zeichen.
+* Im Bild stehen nur Stichworte und Zahlen: Titel, Zwischentitel,
+  Bezeichnungen, Zahlen und kurze Listen. Ganze Sätze des Sprechers stehen nur
+  im Untertitel, sonst liest man sie zweimal (entschieden am 17. 12. 2026).
+* Listen und Text stehen auf einem weißen Blatt mit Kante und Schatten
+  (Abschnitte 3 und 4). Schrittzahlen weiß auf Schwarz.
+* Ein Marker liegt an einem Stichwort oder an einem Wert, nie an einem ganzen
+  Satz. Er ist die eine grüne Stelle des Bildes: Trägt ein Ding das Grün,
+  steht im Text kein Marker.
+* Balken und andere Flächen einer Grafik sind weiß mit Kante, nie grün; der
+  Marker sitzt am Wert.
 
 ## 6 Bewegung
 
@@ -97,6 +107,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Dinge reagieren, die Figur hält nichts: Ein Ding wechselt seinen Zustand
   auf der Hauskurve in 500 ms. Ein Wechsel ist eine Bewegung wie jede andere
   ([`DINGE.md`](DINGE.md), Abschnitt Zustände). Stand: experimentell.
+* Text und Grafik erscheinen auf der Hauskurve in 500 ms, eins nach dem
+  anderen (entschieden am 17. 12. 2026). Eine Zeile steigt aus ihrer Zeile
+  (an der Zeilenkante abgeschnitten), ohne Deckkraft. Blätter und
+  Schrittzahlen öffnen sich von oben nach unten, Marker wachsen von links nach
+  rechts, Linien werden gezogen, Balken wachsen von ihrer Grundlinie.
+* Zahlen stehen mit ihrem Wert da und zählen nicht hoch: Ein Zwischenwert
+  wäre eine Zahl, die es nicht gibt. Untertitel wechseln hart.
 
 ## 7 Menschen und Szenen
 
@@ -128,8 +145,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 `scripts/pruefe-serie.py <serienordner>` misst je Serie: Farbwerte außerhalb
 von Abschnitt 3, Verläufe und Unschärfe, Radien, Schriften,
 Untertitel-Freizone, ausgeschlossene Wörter, Gendern mit Sonderzeichen,
-Typografie, fehlende Kennzeichnungen und in Standbildern Tinte über 8 % sowie
-schwarze Flächen dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,
+Typografie, fehlende Kennzeichnungen, Einblendungen über Deckkraft,
+hochzählende Zahlen und in Standbildern Tinte über 8 % sowie schwarze Flächen
+dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,
 Hinweise sind zu prüfen und können mit einer Entscheidung der Serie bestehen.
 `--alle <wurzel> --berichte <ordner>` prüft alle Serien und schreibt je Serie
 einen Bericht.

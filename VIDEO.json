@@ -22,5 +22,17 @@
     "untertitel": {"familie": "Inter", "gewicht": 400, "px": 40, "zeilen": 2, "zeichenJeZeile": 42}
   },
   "bewegung": {"kurve": "cubic-bezier(.2, 0, 0, 1)", "kurvePunkte": [0.2, 0, 0, 1], "minMs": 400, "maxMs": 600, "gleichzeitig": 1},
+  "text": {
+    "imBild": "stichworte-und-zahlen",
+    "erscheinenMs": 500,
+    "erscheinen": "zeile-steigt",
+    "deckkraft": false,
+    "flaechen": "oeffnen-von-oben",
+    "marker": "waechst-nach-rechts",
+    "linien": "gezogen",
+    "balken": "wachsen",
+    "zahlen": "stehen",
+    "untertitel": "hart"
+  },
   "radius": 0
 }

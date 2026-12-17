@@ -33,6 +33,11 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Pointing at a thing: the figure stands right of it, turned 315°, arm forward (gesture `zeigen-ding`); the thing changes state on the house curve in 500 ms (`project/dinge/zustaende.json`)
 - Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
+**Text in Video** (VIDEO.md §5–6)
+- Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
+- Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
+- Numbers stand with their real value and never count up; subtitles switch hard
+
 **Voice & Tone**
 - Direct, honest, German language
 - Short verbs over long noun chains
