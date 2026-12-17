@@ -45,6 +45,10 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Templates are generated: change `scripts/build-wesen.py`, not `project/assets/wesen/`
 - Animals (TIERE.md) stand in a scene under `tiere` with the same track (`auftritt`, `gruen`, `abgang`); they always enter from the side, face the way they walk (mirrored when coming from the right) and count toward the three figures, not toward the one creature (probe `project/kamera/tiere.json`)
 
+**Tiere** ([`TIERE.md`](./TIERE.md))
+- Animals are round like the figure; a pose is its own entry (`kiebitz`, `kiebitz-bruetend`); change `scripts/build-tiere.py`
+- Probe with lapwings: `project/kamera/kiebitz.json` (one broods in the nest, `ort` with height z)
+
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn

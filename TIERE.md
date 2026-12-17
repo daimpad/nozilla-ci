@@ -31,8 +31,12 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 
 ## Bestand
 
-Taube, Spatz, Ente, Hund, Katze, Igel, Fisch, Biene, jeweils weiß und grün
-(`tier-<name>.svg`, `tier-<name>-gruen.svg`). Übersicht neben der Hausfigur:
+Taube, Spatz, Ente, Hund, Katze, Igel, Fisch, Biene, Kiebitz (stehend und
+brütend), jeweils weiß und grün (`tier-<name>.svg`, `tier-<name>-gruen.svg`).
+Eine Pose ist ein eigener Eintrag (`kiebitz`, `kiebitz-bruetend`). Der Kiebitz
+trägt die Federholle als schmales Nebenteil und das Brustband als Linie;
+brütend sitzt er mit dem Bauch auf dem Boden oder im Nest
+([`DINGE.md`](DINGE.md), Nest). Übersicht neben der Hausfigur:
 [`tiere-uebersicht.svg`](project/assets/tiere/tiere-uebersicht.svg), dreifach
 zum Nachzeichnen: [`tiere-gross.svg`](project/assets/tiere/tiere-gross.svg).
 
@@ -43,7 +47,10 @@ In einer Szene unter `project/kamera/` steht ein Tier unter `tiere`
 der Seite herein, blickt dabei in die Richtung, in die es geht, kann grün
 werden und geht zur anderen Seite hinaus, mit 33 Bildern Stand davor. Ein
 Tier zählt zu den drei Figuren je Bild; eine Bezeichnung oder ein Zeichen
-kann an ihm stehen.
+kann an ihm stehen. Probe mit Kiebitz:
+[`project/kamera/kiebitz.json`](project/kamera/kiebitz.json). Einer brütet im
+Nest (Ort mit Höhe z), ein zweiter fliegt von rechts herein. Ein Wechsel der
+Pose (stehend zu brütend) ist noch nicht vorgesehen.
 
 ## Ein neues Tier
 
@@ -52,3 +59,4 @@ kann an ihm stehen.
 3. Im Szenenmaß 0,72 prüfen: Erkennt man das Tier am Umriss allein? Wenn
    nicht, den Umriss ändern, nicht Linien hinzufügen.
 4. Eintrag in `TIERE` im Skript, Skript ausführen, Übersicht ansehen.
+

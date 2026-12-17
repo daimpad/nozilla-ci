@@ -58,7 +58,10 @@ deshalb leer oder gefüllt.
 
 Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere
 ([`TIERE.md`](TIERE.md)) und Pflanzen, also die Krone eines Baums und die
-Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig.
+Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig. Eier sind
+rund, weil in ihnen Leben wächst; das Nest bleibt eckig (Auftraggeber,
+17. Dezember 2026). Die Wolke der Wetterstation ist ein Ding und deshalb
+eckig, gestuft wie drei Blöcke.
 
 ## Bestand
 
@@ -67,7 +70,10 @@ Server, Haus, Baum, Pflanze, Tafel. Seit 16. Dezember 2026 außerdem als feste
 Dinge benannter Figuren (siehe Merkmale in [`FIGUR.md`](FIGUR.md)): Mappe,
 Klemmbrett, Messkoffer, Pinnwand, Kühlschrank, Umzugskarton, Ordner,
 Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
-Kalender, Waage, Karteikasten. Alle als `ding-<name>.svg`, im Szenenmaß neben
+Kalender, Waage, Karteikasten. Seit 17. Dezember 2026 für Feld und Hof:
+Feldbuch (aufgeschlagen, Zeilen als Zustand), Traktor (Räder achteckig),
+Wetterstation mit Wolke, Zaun, Postfach (ein Brief steigt als Zustand, grün
+als Motiv) und Nest (ovale Eier als Zustand). Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in
 ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`
