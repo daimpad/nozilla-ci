@@ -88,7 +88,33 @@ der Hausfigur: [`wesen-uebersicht.svg`](project/assets/wesen/wesen-uebersicht.sv
    ohne Beschriftung? Wenn nicht, das Bild ändern, nicht Teile hinzufügen.
 5. Eintrag in `WESEN` im Skript, Skript ausführen, Übersicht ansehen.
 
+## Bewegung (entschieden am 17. Dezember 2026)
+
+Für die Wesen gilt [`VIDEO.md`](VIDEO.md), Abschnitt 6, ohne die Ausnahme der
+Hausfigur: Hauskurve, eine Bewegung 15 Bilder (500 ms) oder harter Schnitt,
+eine Bewegung zur selben Zeit, 9 Bilder Stand zwischen zwei Bewegungen, kein
+Stauchen, Federn oder Wackeln, keine Deckkraft. Wie ein Wesen auftritt, hängt
+vom Wesen ab; die Art des Auftritts trägt einen Teil des Witzes.
+
+| Auftritt | Was | Abgang | Wesen |
+| --- | --- | --- | --- |
+| Boden | steigt an der Bodenlinie auf, darunter beschnitten wie Text aus seiner Zeile; ganz unsichtbar genau am Anfang | sinkt dort wieder ab | Echse, Geistesblitz-Vogel, Aktenschnecke, Besserwisser-Eule, Datenhamster, Goldfisch, Krake, Strauß, Schatzdrache, Hydra, Chamäleon, Lemminge, Biber, Pfau, Angsthase, Bedenkenträger, Erdmännchen, Sturer Bock |
+| Seite | fliegt, schwebt oder hangelt waagerecht vom Bildrand an seinen Platz | weiter zum anderen Rand hinaus | Glühwürmchen, Papagei, Kugelfisch, Faultier |
+| hart | steht mit einem Schnitt da, als Überraschung | harter Schnitt | Yeti im Raum |
+
+Wechsel, wenn das Wesen steht:
+
+* Ein Wechsel des Gesichts ist eine Bewegung: Pupillen und Lider laufen auf
+  der Hauskurve, der Mund wechselt in der Mitte, ein Zeichen steht am Ende.
+* Das Grün kommt als eigene Bewegung danach und wächst: der Blitz aus seiner
+  unteren Spitze, das Licht des Glühwürmchens aus der Mitte. Die Kante bleibt
+  2,5 stark, während die Fläche wächst.
+* Danach steht das Bild 33 Bilder, bevor das Wesen geht.
+
+Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
+(Bewegungen 13 bis 15 Bilder lang, keine Überblendung, eine grüne Stelle).
+
 ## Offen
 
-Bewegung der Wesen im Film, ob ein Wesen bei den höchstens drei Figuren je
-Bild mitzählt und wie oft eine Serie Wesen einsetzt.
+Ob ein Wesen bei den höchstens drei Figuren je Bild mitzählt und wie oft eine
+Serie Wesen einsetzt.
