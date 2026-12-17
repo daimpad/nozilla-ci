@@ -60,6 +60,35 @@
         "an": {"zeilen": 3, "haken": 0},
         "erledigt": {"zeilen": 3, "haken": 1}
       }
+    },
+    "feldbuch": {
+      "werte": {"zeilen": [0, 3]},
+      "grund": "beschrieben",
+      "zustaende": {
+        "leer": {"zeilen": 0},
+        "eine-zeile": {"zeilen": 1},
+        "zwei-zeilen": {"zeilen": 2},
+        "beschrieben": {"zeilen": 3}
+      }
+    },
+    "postfach": {
+      "werte": {"brief": [0, 1]},
+      "gruen": "brief",
+      "grund": "leer",
+      "zustaende": {
+        "leer": {"brief": 0},
+        "post": {"brief": 1}
+      }
+    },
+    "nest": {
+      "werte": {"eier": [0, 3]},
+      "grund": "drei-eier",
+      "zustaende": {
+        "leer": {"eier": 0},
+        "ein-ei": {"eier": 1},
+        "zwei-eier": {"eier": 2},
+        "drei-eier": {"eier": 3}
+      }
     }
   }
 }

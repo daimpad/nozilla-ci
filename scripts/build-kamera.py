@@ -62,11 +62,20 @@ Schema einer Szene:
                 das Bild 33 Bilder. Höchstens ein Wesen je Bild, mit den
                 Figuren höchstens drei (VIDEO.md Abschnitt 7); ein Detail zeigt
                 kein Wesen; eine Bezeichnung kann an einem Wesen stehen („an“).
+    tiere       [{id, tier, ort: [r, l] oder [r, l, z], blick?, spur?, von?}],
+                optional: Tiere aus build-tiere.py (TIERE.md) im Maß der Figur,
+                wie Fabelwesen gezeichnet (Geometrie vergrößert, Striche fest).
+                blick: rechts (Vorgabe) oder links (gespiegelt). spur wie bei
+                Fabelwesen mit auftritt, gruen und abgang; ein Tier kommt von
+                der Seite („von“: links oder rechts) und geht zum anderen Rand
+                hinaus. Mehrere Tiere dürfen zugleich im Bild stehen, mit den
+                Figuren und einem Fabelwesen höchstens drei; ein Detail zeigt
+                kein Tier; eine Bezeichnung kann an einem Tier stehen („an“).
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
                 Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin.
                 Eine Szene ist eine Bühne: Jede Einstellung nach der ersten
                 ist eine Fahrt; geschnitten wird nur zwischen Szenen (VIDEO.md
-                Abschnitt 6). Motive: „buehne“, Kennungen von Figuren, Dingen und Fabelwesen.
+                Abschnitt 6). Motive: „buehne“, Kennungen von Figuren, Dingen, Fabelwesen und Tieren.
     stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
                 der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
@@ -191,6 +200,7 @@ def _lade(datei, name):
 BW = _lade("build-bewegung.py", "build_bewegung")
 D = _lade("build-dinge.py", "build_dinge")
 WS = _lade("build-wesen.py", "build_wesen")
+TI = _lade("build-tiere.py", "build_tiere")
 A, B, f = BW.A, BW.B, BW.f
 REGELN = json.load(open(os.path.join(QUELLE, "regeln.json"), encoding="utf-8"))
 FPS = REGELN["fps"]
@@ -206,6 +216,13 @@ STRICHE = set(REGELN["striche"])
 GLIED_AB = 9            # breitere Pfade sind gezeichnete Glieder, keine Striche
 DINGFN = {k: fn for k, _, fn in D.DINGE}
 WESEN = {k: (name, fn, gruen) for k, name, _, fn, gruen in WS.WESEN}   # Fabelwesen: Name, Zeichnung, grün?
+AUFTRITT = dict(WS.AUFTRITT)
+# Tiere (TIERE.md) stehen und bewegen sich wie Fabelwesen; intern heißen sie „tier:<name>“.
+# Jedes Tier hat eine grüne Fassung und kommt von der Seite.
+TIER = "tier:"
+for _k, _name, _fn in TI.TIERE:
+    WESEN[TIER + _k] = (_name, _fn, True)
+    AUFTRITT[TIER + _k] = "seite"
 WESEN_SCHRITTE = ("auftritt", "gruen", "abgang")
 HAUS = BW.KURVEN["haus"]
 WECHSEL = D.ZUSTAENDE["wechsel"]
@@ -550,13 +567,14 @@ def _ding(key, s, werte=None, gruen=False):
 _WESEN_ZEICHNUNG = {}
 
 
-def _wesen(key, k, gruen=False):
+def _wesen(key, k, gruen=False, spiegel=False):
     """Ein Fabelwesen im Maß k (Füße auf 0, 0): (svg, (x0, y0, x1, y1), grün (cx, cy, r) oder None).
     Die Vorlage aus build-wesen.py wird in der Geometrie vergrößert, nicht als Bild: Striche
     bleiben fest wie bei der Figur (VIDEO.md Abschnitt 7) und nehmen den nächsten Strich der
     Szene (regeln.json, striche), Röhren (Schwanz, Arme) werden mit k breiter, ihr Umriss bleibt
-    2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst."""
-    schluessel = (key, round(k, 6), gruen)
+    2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst.
+    spiegel: Blick nach links (Tiere, TIERE.md: scale(-1 1))."""
+    schluessel = (key, round(k, 6), gruen, spiegel)
     if schluessel in _WESEN_ZEICHNUNG:
         return _WESEN_ZEICHNUNG[schluessel]
     svg, rahmen = WESEN[key][1](gruen)
@@ -621,7 +639,12 @@ def _wesen(key, k, gruen=False):
         xs, ys = [q[0] for q in p], [q[1] for q in p]
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         mitte = (cx, cy, max(math.hypot(q[0] - cx, q[1] - cy) for q in p) + WS.UMRISS)
-    _WESEN_ZEICHNUNG[schluessel] = (svg, tuple(v * k for v in rahmen), mitte)
+    rahmen = tuple(v * k for v in rahmen)
+    if spiegel:
+        svg = f'<g transform="scale(-1 1)">{svg}</g>'
+        rahmen = (-rahmen[2], rahmen[1], -rahmen[0], rahmen[3])
+        mitte = mitte and (-mitte[0], mitte[1], mitte[2])
+    _WESEN_ZEICHNUNG[schluessel] = (svg, rahmen, mitte)
     return _WESEN_ZEICHNUNG[schluessel]
 
 
@@ -646,11 +669,14 @@ class Szene:
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
         self.wesen = {x["id"]: x for x in self.d.get("wesen", [])}
+        self.tiere = set()
+        for x in self.d.get("tiere", []):
+            self._tier_lesen(x)
         self.einblendungen = {x["id"]: x for x in self.d.get("einblendungen", [])}
         self._umrisse = {}
         if "buehne" not in self.d:
             if self.figuren or self.dinge or self.wesen or "kamera" in self.d:
-                raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge, Fabelwesen und keine Kamera, "
+                raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge, Fabelwesen, Tiere und keine Kamera, "
                                  "nur Einblendungen")
             self.d["kamera"] = [{"bild": 0, "stufe": "totale", "motive": []}]
         for x in self.einblendungen.values():
@@ -873,7 +899,7 @@ class Szene:
             if x["art"] not in EINBLENDUNG["am_ding"]:
                 raise ValueError(f"{eid}: nur eine Bezeichnung steht an einem Ding, {x['art']} steht an einem Ort")
             if x["an"] not in self.dinge and x["an"] not in self.wesen:
-                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene und kein Fabelwesen")
+                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene, kein Fabelwesen und kein Tier")
         if sum(t.count("*") for t in _texte(x)) not in (0, 2):
             raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
         for k, arten in NUR_FUER.items():
@@ -1347,20 +1373,43 @@ class Szene:
         x0, y0, x1, y1 = B.ausmass(KF, "stehend", t["theta"])
         return x + ox + x0 - 8, y + oy + y0 - 16, x + ox + x1 + 8, y + oy + y1
 
-    # ── Fabelwesen ─────────────────────────────────────────────────────────
+    # ── Fabelwesen und Tiere ───────────────────────────────────────────────
+    def _tier_lesen(self, x):
+        """Ein Tier (TIERE.md) steht unter self.wesen wie ein Fabelwesen, mit „tier:<name>“."""
+        tid = x.get("id")
+        if tid in self.wesen or tid in self.tiere:
+            raise ValueError(f"{tid}: Kennung doppelt (Figur, Ding, Fabelwesen und Tier haben eigene Kennungen)")
+        for k in x:
+            if k not in ("id", "tier", "ort", "spur", "von", "blick"):
+                raise ValueError(f"{tid}: unbekanntes Feld „{k}“")
+        if TIER + str(x.get("tier")) not in WESEN:
+            raise ValueError(f"{tid}: unbekanntes Tier „{x.get('tier')}“ (scripts/build-tiere.py)")
+        if x.get("blick", "rechts") not in ("rechts", "links"):
+            raise ValueError(f"{tid}: blick ist rechts oder links")
+        intern = {k: v for k, v in x.items() if k not in ("tier", "blick")}
+        intern["wesen"] = TIER + x["tier"]
+        intern["_spiegel"] = x.get("blick", "rechts") == "links"
+        self.wesen[tid] = intern
+        self.tiere.add(tid)
+
+    def art_von(self, wid):
+        return "Tier" if wid in self.tiere else "Fabelwesen"
+
     def _pruefe_wesen(self):
         for wid, x in self.wesen.items():
             if wid in self.figuren or wid in self.dinge:
-                raise ValueError(f"{wid}: Kennung doppelt (Figur, Ding und Fabelwesen haben eigene Kennungen)")
-            if x.get("wesen") not in WESEN:
+                raise ValueError(f"{wid}: Kennung doppelt (Figur, Ding, Fabelwesen und Tier haben eigene Kennungen)")
+            if wid not in self.tiere and (x.get("wesen") not in WESEN or x["wesen"].startswith(TIER)):
                 raise ValueError(f"{wid}: unbekanntes Fabelwesen „{x.get('wesen')}“ (scripts/build-wesen.py)")
             for k in x:
-                if k not in ("id", "wesen", "ort", "spur", "von"):
+                if k not in ("id", "wesen", "ort", "spur", "von", "_spiegel"):
                     raise ValueError(f"{wid}: unbekanntes Feld „{k}“")
             if not isinstance(x.get("ort"), list) or len(x["ort"]) not in (2, 3):
                 raise ValueError(f"{wid}: ort ist [r, l] oder [r, l, z]")
-            art = WS.AUFTRITT[x["wesen"]]
+            art = AUFTRITT[x["wesen"]]
             if "von" in x and (art != "seite" or x["von"] not in ("links", "rechts")):
+                if wid in self.tiere:
+                    raise ValueError(f"{wid}: „von“ ist links oder rechts")
                 raise ValueError(f"{wid}: „von“ (links oder rechts) gibt es nur für Wesen, die von der Seite "
                                  f"kommen ({', '.join(WESEN[k][0] for k in WS.SEITE)})")
             schritte = [e.get("schritt") for e in x.get("spur", [])]
@@ -1372,7 +1421,7 @@ class Szene:
                 e["_hart"] = art == "hart" and e["schritt"] != "gruen"
             if len(set(schritte)) != len(schritte):
                 raise ValueError(f"{wid}: jeder Schritt höchstens einmal")
-            if "gruen" in schritte and not WESEN[x["wesen"]][2]:
+            if "gruen" in schritte and not WESEN[x["wesen"]][2]:  # Tiere haben alle eine grüne Fassung
                 raise ValueError(f"{wid}: {WESEN[x['wesen']][0]} hat keine grüne Stelle")
 
     def _wesen_spur(self, wid):
@@ -1400,7 +1449,7 @@ class Szene:
     def wesen_rahmen(self, wid):
         """Rahmen des stehenden Wesens in Bildpunkten der Totale."""
         x = self.wesen[wid]
-        _, (x0, y0, x1, y1), _ = _wesen(x["wesen"], KF)
+        _, (x0, y0, x1, y1), _ = _wesen(x["wesen"], KF, spiegel=x.get("_spiegel", False))
         px, py = ip(*x["ort"][:2], x["ort"][2] if len(x["ort"]) == 3 else 0, S0)
         return px + x0 - 4, py + y0 - 4, px + x1 + 4, py + y1 + 4
 
@@ -1424,8 +1473,9 @@ class Szene:
         key, k = x["wesen"], KF * z
         zz = x["ort"][2] if len(x["ort"]) == 3 else 0
         px, py = ip(*x["ort"][:2], zz, s)
-        weiss, (x0, y0, x1, y1), _ = _wesen(key, k)
-        art = WS.AUFTRITT[key]
+        sp = x.get("_spiegel", False)
+        weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp)
+        art = AUFTRITT[key]
         rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
         dx = dy = 0.0
         clip = ""
@@ -1441,9 +1491,9 @@ class Szene:
             dx = -rest * (ox + px + x1 + 2 * WS.UMRISS) if links else rest * (W - ox - px - x0 + 2 * WS.UMRISS)
         bild = weiss
         if gruen >= 1:
-            bild = _wesen(key, k, True)[0]
+            bild = _wesen(key, k, True, sp)[0]
         elif gruen > 0:
-            g_svg, _, (cx, cy, r) = _wesen(key, k, True)
+            g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp)
             bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
                      f'</clipPath><g clip-path="url(#@@ids@@-{wid}-gruen)">{g_svg}</g>')
         svg = f'<g transform="translate({f(px + dx)} {f(py + dy)})">{bild}</g>'
@@ -1798,7 +1848,7 @@ def pruefe(sz):
         if e["stufe"] != "detail" or faehrt:
             continue
         im = [f"Figur {fid}" for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
-        im += [f"Fabelwesen {wid}" for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
+        im += [f"{sz.art_von(wid)} {wid}" for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
         if im:
             fehler.append(f"Bild {i} (detail): {im[0]} steht im Bild, ein Detail zeigt nur Dinge")
             break
@@ -1828,7 +1878,7 @@ def pruefe(sz):
                     continue
                 x0, y0, x1, y1 = im_bild(sz.wesen_rahmen(wid), z, c)
                 if not ((x0 >= 0 and x1 <= W and y0 >= 0 and y1 <= ZONE) or x1 <= 0 or x0 >= W or y1 <= 0 or y0 >= ZONE):
-                    fehler.append(f"Bild {i} ({e['stufe']}): Fabelwesen {wid} angeschnitten")
+                    fehler.append(f"Bild {i} ({e['stufe']}): {sz.art_von(wid)} {wid} angeschnitten")
                     break
 
     # 6 Eine Bewegung zur selben Zeit
@@ -1843,7 +1893,7 @@ def pruefe(sz):
         bewegt[eid] = sz.einblendung_bewegt(eid)
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
     art = lambda x: ("Figur" if x in sz.figuren else "Ding" if x in sz.dinge
-                     else "Fabelwesen" if x in sz.wesen else "Einblendung")
+                     else sz.art_von(x) if x in sz.wesen else "Einblendung")
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
@@ -1931,7 +1981,7 @@ def pruefe(sz):
             for wid in sz.wesen:
                 if wid not in verdeckt and sz.wesen_lage(wid, i) is not None \
                         and _ueberdeckt(k, im_bild(sz.wesen_rahmen(wid), z, c)):
-                    verdeckt[wid] = ("Fabelwesen", i)
+                    verdeckt[wid] = (sz.art_von(wid), i)
         for wer, (art_, i) in verdeckt.items():
             fehler.append(f"Einblendung {eid} verdeckt {art_} {wer} (ab Bild {i}): "
                           f"sie steht über der Szene, nicht in ihr; anderer Ort oder andere Einstellung")
@@ -1949,13 +1999,16 @@ def pruefe(sz):
     # Abschnitt 7); Auftritt, Grün, Abgang in dieser Reihenfolge, das Grün erst, wenn das Wesen steht,
     # und vor dem Abgang steht das Bild 33 Bilder
     for i, (z, c, _, _) in enumerate(ans):
-        wes = [wid for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
+        alle_w = [wid for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
+        wes = [wid for wid in alle_w if wid not in sz.tiere]
+        tie = [wid for wid in alle_w if wid in sz.tiere]
         fig = [fid for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
         if len(wes) > 1:
             fehler.append(f"Bild {i}: Fabelwesen {' und '.join(wes)} zugleich im Bild, höchstens eines je Bild")
             break
-        if len(wes) + len(fig) > 3:
-            fehler.append(f"Bild {i}: {len(fig)} Figuren und {len(wes)} Fabelwesen im Bild, höchstens drei")
+        if len(alle_w) + len(fig) > 3:
+            fehler.append(f"Bild {i}: {len(fig)} Figuren, {len(wes)} Fabelwesen und {len(tie)} Tiere im Bild, "
+                          "höchstens drei")
             break
     for wid in sz.wesen:
         sp = sz._wesen_spur(wid)
@@ -1963,13 +2016,15 @@ def pruefe(sz):
         for a, b in zip(folge, folge[1:]):
             steht = a["ab"] + sz._dauer("wesen", a)
             if b["schritt"] == "abgang" and b["ab"] < steht + STANDBILD:
-                fehler.append(f"Fabelwesen {wid}: der Abgang beginnt in Bild {b['ab']}, vorher steht das Bild "
+                fehler.append(f"{sz.art_von(wid)} {wid}: der Abgang beginnt in Bild {b['ab']}, vorher steht das Bild "
                               f"{STANDBILD} Bilder (ab Bild {steht + STANDBILD})")
             elif b["ab"] < steht:
-                fehler.append(f"Fabelwesen {wid}: {b['schritt']} beginnt in Bild {b['ab']}, bevor "
+                fehler.append(f"{sz.art_von(wid)} {wid}: {b['schritt']} beginnt in Bild {b['ab']}, bevor "
                               f"{a['schritt']} steht (Bild {steht})")
-    if sz.wesen:
-        mess["wesen"] = len(sz.wesen)
+    if len(sz.wesen) > len(sz.tiere):
+        mess["wesen"] = len(sz.wesen) - len(sz.tiere)
+    if sz.tiere:
+        mess["tiere"] = len(sz.tiere)
 
     # 7 Grün: höchstens eine Stelle je Bild, Marker der Einblendungen eingerechnet
     marker = sz.marker_ab()
@@ -2088,8 +2143,9 @@ def bilder_json(sz):
                           "name": "zustand", **({"klang": e["klang"]} if "klang" in e else {})})
     for wid, x in sz.wesen.items():
         for e in x.get("spur", []):
-            ereig.append({"bild": e["ab"], "wesen": wid, "fabelwesen": x["wesen"], "name": e["schritt"],
-                          "auftritt": WS.AUFTRITT[x["wesen"]]})
+            art = {"tier": x["wesen"][len(TIER):]} if wid in sz.tiere else {"fabelwesen": x["wesen"]}
+            ereig.append({"bild": e["ab"], "wesen": wid, **art, "name": e["schritt"],
+                          "auftritt": AUFTRITT[x["wesen"]]})
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
@@ -2652,11 +2708,44 @@ def selbsttest():
     erwarte("Wesen im Detail", lambda d: d["kamera"].__setitem__(0, {"bild": 0, "stufe": "detail", "motive": ["vogel"]}),
             "Detail zeigt nur Dinge", wes)
 
+    # Tiere auf der Bühne (TIERE.md): Probe tiere.json und Abwandlungen
+    tie = json.load(open(os.path.join(QUELLE, "tiere.json"), encoding="utf-8"))
+    if pruefe(szene(lambda d: None, tie))[0]:
+        falsch.append(f"tiere.json: {pruefe(szene(lambda d: None, tie))[0]}")
+    sz = szene(lambda d: None, tie)
+    rechts = _wesen(TIER + "kiebitz", KF)[1]
+    links = _wesen(TIER + "kiebitz", KF, spiegel=True)[1]
+    if links != (-rechts[2], rechts[1], -rechts[0], rechts[3]) or 'scale(-1 1)' not in sz.bild(60):
+        falsch.append("Tier mit Blick nach links ist nicht gespiegelt")
+    if sz.wesen_lage("brueter", 0) != (None, 1.0, 0.0):
+        falsch.append("Tier ohne Auftritt steht nicht ab dem ersten Bild")
+
+    def tr(i=1, **felder):
+        def aendern(d):
+            d["tiere"][i].update(felder)
+        return aendern
+    erwarte("Tier unbekannt", tr(tier="einhorn"), "unbekanntes Tier „einhorn“", tie)
+    erwarte("Fabelwesen als Tier", tr(tier="echse"), "unbekanntes Tier „echse“", tie)
+    erwarte("Tier als Fabelwesen", lambda d: d.setdefault("wesen", []).append(
+        {"id": "w", "wesen": "tier:kiebitz", "ort": [6.5, 4.5]}), "unbekanntes Fabelwesen", tie)
+    erwarte("Tier Blick", tr(blick="oben"), "blick ist rechts oder links", tie)
+    erwarte("Tier Feld unbekannt", tr(farbe="gruen"), "unbekanntes Feld „farbe“", tie)
+    erwarte("Tier von oben", tr(von="oben"), "„von“ ist links oder rechts", tie)
+    erwarte("Tier Kennung doppelt", tr(id="brueter"), "Kennung doppelt", tie)
+    erwarte("Zwei Figuren und zwei Tiere", lambda d: d["figuren"].append(
+        {"id": "b", "ort": [2.5, 5.0], "theta": 0}), "2 Figuren, 0 Fabelwesen und 2 Tiere im Bild, höchstens drei", tie)
+    erwarte("Tier und Figur zugleich", lambda d: d["figuren"][0]["spur"][0].update(ab=30),
+            "Figur a und Tier kiebitz bewegen sich zugleich", tie)
+    erwarte("Abgang des Tiers ohne Stand", lambda d: d["tiere"][1]["spur"][2].update(ab=120),
+            "Tier kiebitz: der Abgang", tie)
+    erwarte("Tier im Detail", lambda d: d["kamera"].__setitem__(0, {"bild": 0, "stufe": "detail", "motive": ["brueter"]}),
+            "Detail zeigt nur Dinge", tie)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen und "
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere und "
           f"{len(faelle)} Fehlerfälle wie erwartet")
 
 

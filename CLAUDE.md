@@ -44,6 +44,10 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - In a scene of `project/kamera/` a creature stands under `wesen` with a track of `auftritt`, `gruen`, `abgang`; `scripts/build-kamera.py` draws it at the figure's size with fixed strokes and checks one creature per picture, three figures with it, one movement at a time, 33 still frames before it leaves (probe `project/kamera/wesen.json`)
 - Templates are generated: change `scripts/build-wesen.py`, not `project/assets/wesen/`
 
+**Tiere** ([`TIERE.md`](./TIERE.md))
+- Animals are round like the figure; a pose is its own entry (`kiebitz`, `kiebitz-bruetend`); change `scripts/build-tiere.py`
+- In a scene of `project/kamera/` an animal stands under `tiere` (`tier`, `ort`, `blick`, `spur`); `scripts/build-kamera.py` draws it like a creature, enters from the side, several may stand together, with figures and a creature at most three (probe `project/kamera/tiere.json`)
+
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
