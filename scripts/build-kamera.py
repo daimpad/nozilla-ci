@@ -21,6 +21,7 @@ Aufruf:
 
     python3 scripts/build-kamera.py                  schreibt die Kontaktbögen
     python3 scripts/build-kamera.py --check          prüft Szenen und Vorlagen
+    python3 scripts/build-kamera.py --selbsttest     prüft die Prüfung an fehlerhaften Szenen
     python3 scripts/build-kamera.py --bilder <ordner>
         schreibt je Szene <name>.bilder.json mit jedem Bild als SVG (1920 × 1080),
         zum Abspielen in Remotion. Nicht im Repository.
@@ -40,13 +41,30 @@ Schema einer Szene:
                 spur: [{bewegung, ab, bis?}]; eine Bewegung hält am Ende ihre
                 letzte Pose, eine Schleife läuft bis „bis“ oder zur nächsten
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
-                Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin,
-                sonst ist es ein harter Schnitt. Motive: „buehne“, Kennungen
-                von Figuren und Dingen.
+                Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin.
+                Eine Szene ist eine Bühne: Jede Einstellung nach der ersten
+                ist eine Fahrt; geschnitten wird nur zwischen Szenen (VIDEO.md
+                Abschnitt 6). Motive: „buehne“, Kennungen von Figuren und Dingen.
+    stimme      {ab, saetze: [{text, woerter: [bilder, …]}]}, optional: der
+                Sprechertext mit der Dauer jedes Worts in Bildern (aus der
+                Vertonung). Das erste Wort beginnt bei „ab“, Sätze folgen mit
+                der Satzpause aus regeln.json. Dann darf ein Eintrag einer Spur
+                oder der Kamera statt „ab“ oder „bild“ ein Stichwort nennen:
+                „wort“: [satz, wort], beide ab 0. Takt nach VIDEO.md
+                Abschnitt 6: Die Bewegung beginnt 4 Bilder vor ihrem Wort und
+                wartet, bis die vorige steht. „bilder“: „auto“ endet die Szene
+                15 Bilder nach dem letzten Wort, Klang oder Ereignis.
+    klang       In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
+                Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
+                leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
+                Klang setzt in der Pause danach ein, und der nächste Satz
+                wartet n Bilder länger. Welcher Klang es ist, legt die
+                Klangbibliothek der Serie fest.
 
 Grün (entschieden am 17. 12. 2026): Die Figur ist nie grün. Das Grün trägt
 das Ding, um das es in der Einstellung geht (ein Motiv); andere Dinge
-reagieren in Tinte. Höchstens eine grüne Stelle je Bild. Figuren außerhalb des
+reagieren in Tinte. Während einer Fahrt bleibt das Grün beim alten Motiv und
+geht erst mit dem Halt der Kamera an das neue. Höchstens eine grüne Stelle je Bild. Figuren außerhalb des
 Bildes werden nicht gezeichnet; im Detail steht keine Figur im Bild.
 
 Bühnenkoordinaten wie FIGUR.md, Abschnitt Bühne: Einheit r = (24, 12),
@@ -95,6 +113,10 @@ WECHSEL_KURVE = BW.KURVEN[WECHSEL["kurve"]]
 # Ab diesem Bild eines Wechsels ist der neue Zustand zu sehen (85 % des Wegs, wie
 # ein Zeichen der Figur); dort kann ein Klang einsetzen.
 ANKUNFT = next(k for k in range(WECHSEL_BILDER + 1) if WECHSEL_KURVE(k / WECHSEL_BILDER) >= 0.85)
+TAKT = REGELN["takt"]
+VORLAUF = TAKT["vorlauf_bilder"]
+SATZPAUSE = TAKT["satzpause_bilder"]
+STANDBILD = REGELN["grenzen"]["standbild_am_ende_bilder"]
 
 
 def ip(r, l, z, s):
@@ -134,9 +156,90 @@ class Szene:
             for n in namen:
                 if n not in D.ZUSTAENDE["dinge"][x["ding"]]["zustaende"]:
                     raise ValueError(f"{x['id']}: unbekannter Zustand {n}")
+        self.stimme = []
+        if "stimme" in self.d:
+            self._takt()
+        else:
+            for e in self._spuren():
+                if "wort" in e[2]:
+                    raise ValueError(f"{e[1] or 'kamera'}: Stichwort ohne Stimme")
+        if self.d["bilder"] == "auto":
+            self.n = self._ende() + STANDBILD
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
         self.einstellungen = [self._einstellung(k, ks[j + 1]["bild"] if j + 1 < len(ks) else self.n)
                               for j, k in enumerate(ks)]
+
+    # ── Takt ───────────────────────────────────────────────────────────────
+    def _spuren(self):
+        """Alle Einträge, die eine Bewegung beginnen: (art, kennung, eintrag)."""
+        for fid, fig in self.figuren.items():
+            for e in fig.get("spur", []):
+                yield "figur", fid, e
+        for did, x in self.dinge.items():
+            for e in x.get("spur", []):
+                yield "ding", did, e
+        for k in self.d["kamera"][1:]:
+            yield "kamera", None, k
+
+    def _dauer(self, art, e):
+        if art == "figur":
+            return self.bew[e["bewegung"]].n
+        return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
+
+    def _takt(self):
+        """Setzt „ab“ und „bild“ aus den Stichworten (VIDEO.md Abschnitt 6, Takt):
+        Eine Bewegung beginnt VORLAUF Bilder vor ihrem Wort und wartet, bis die
+        vorige steht. Ein Wechsel mit Klang steht mit dem Ende seines Satzes, der
+        Klang setzt dort ein, und der nächste Satz wartet, bis er ausgeklungen ist."""
+        st = self.d["stimme"]
+        cues = []
+        for art, ref, e in self._spuren():
+            if "wort" not in e:
+                continue
+            if ("ab" if art != "kamera" else "bild") in e:
+                raise ValueError(f"{ref or 'kamera'}: entweder ab/bild oder wort")
+            if "klang" in e and art != "ding":
+                raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen")
+            cues.append((art, ref, e))
+        frei, t = 0, st["ab"]
+        for s, satz in enumerate(st["saetze"]):
+            woerter = satz["text"].split()
+            if len(woerter) != len(satz["woerter"]):
+                raise ValueError(f"Satz {s}: {len(woerter)} Wörter, {len(satz['woerter'])} Dauern")
+            zeiten = []
+            for w, (wort, n) in enumerate(zip(woerter, satz["woerter"])):
+                zeiten.append((t, t + n))
+                self.stimme.append({"satz": s, "wort": w, "text": wort, "ab": t, "bis": t + n})
+                t += n
+            ende, naechster = t, t + SATZPAUSE
+            hier = [c for c in cues if c[2]["wort"][0] == s]
+            for c in hier:
+                if not 0 <= c[2]["wort"][1] < len(zeiten):
+                    raise ValueError(f"{c[1] or 'kamera'}: Satz {s} hat kein Wort {c[2]['wort'][1]}")
+            zeitpunkt = lambda c: ende if "klang" in c[2] else zeiten[c[2]["wort"][1]][0]
+            for art, ref, e in sorted(hier, key=zeitpunkt):
+                if "klang" in e:
+                    start = max(ende - ANKUNFT, frei)
+                    naechster = max(naechster, start + ANKUNFT + e["klang"] + SATZPAUSE)
+                else:
+                    start = max(zeiten[e["wort"][1]][0] - VORLAUF, frei)
+                e["bild" if art == "kamera" else "ab"] = start
+                e["_wort"] = zeiten[e["wort"][1]][0]
+                frei = start + self._dauer(art, e)
+            t = naechster
+        for art, ref, e in cues:
+            if "_wort" not in e:
+                raise ValueError(f"{ref or 'kamera'}: Stichwort in Satz {e['wort'][0]} fehlt")
+
+    def _ende(self):
+        """Letztes Bild, in dem noch etwas geschieht: Wort, Bewegung, Klang."""
+        ende = [w["bis"] for w in self.stimme]
+        for art, ref, e in self._spuren():
+            ab = e.get("bild" if art == "kamera" else "ab", 0)
+            ende.append(ab + self._dauer(art, e))
+            if "klang" in e:
+                ende.append(ab + ANKUNFT + e["klang"])
+        return max(ende)
 
     # ── Figuren ────────────────────────────────────────────────────────────
     def teile(self, fid, i):
@@ -251,8 +354,17 @@ class Szene:
         return z, c, True, e
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
+    def motive_gruen(self, i):
+        """Motive, die in Bild i das Grün tragen dürfen: während einer Fahrt die
+        der vorigen Einstellung, sonst die der geltenden."""
+        _, _, faehrt, e = self.ansicht(i)
+        if faehrt:
+            return self.einstellungen[self.einstellungen.index(e) - 1]["motive"]
+        return e["motive"]
+
     def welt(self, i):
         z, c, _, e = self.ansicht(i)
+        gruen = self.motive_gruen(i)
         s = S0 * z
         ox, oy = ANKER[0] - z * c[0], ANKER[1] - z * c[1]
         teile = []
@@ -272,7 +384,7 @@ class Szene:
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
         for did, x in self.dinge.items():
             werte, _ = self.ding_werte(did, i)
-            svg, (da, db), _ = _ding(x["ding"], s, werte, did in e["motive"])
+            svg, (da, db), _ = _ding(x["ding"], s, werte, did in gruen)
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
             tiefe = r + da / 2 + l + db / 2 + (0.5 if zz else 0)
@@ -343,6 +455,11 @@ def pruefe(sz):
             fehler.append(f"Fahrt ab Bild {e['bild']}: {e['fahrt']} Bilder, erlaubt {lo}–{hi}")
     mess["fahrten"] = sum(1 for e in sz.einstellungen if e["fahrt"])
     mess["schnitte"] = sum(1 for e in sz.einstellungen[1:] if not e["fahrt"])
+    if REGELN["wechsel_in_der_buehne"] == "fahrt":
+        for e in sz.einstellungen[1:]:
+            if not e["fahrt"]:
+                fehler.append(f"Einstellung ab Bild {e['bild']}: Schnitt in derselben Bühne, "
+                              "VIDEO.md Abschnitt 6 verlangt eine Fahrt")
 
     # 3 Zoom in den Grenzen, ruhend nur auf Stufen
     zs = [a[0] for a in ans]
@@ -362,8 +479,8 @@ def pruefe(sz):
             fehler.append(f"Einstellung ab Bild {e['bild']} ({e['stufe']}): Motive passen nicht in die freie Fläche")
         if e["stufe"] == "detail" and any(m in sz.figuren for m in e["motive"]):
             fehler.append(f"Einstellung ab Bild {e['bild']}: Detail zeigt nur Dinge")
-    for i, (z, c, _, e) in enumerate(ans):
-        if e["stufe"] != "detail":
+    for i, (z, c, faehrt, e) in enumerate(ans):
+        if e["stufe"] != "detail" or faehrt:
             continue
         im = [fid for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
         if im:
@@ -413,6 +530,25 @@ def pruefe(sz):
     mess["gruen_max"] = gruen
     if gruen > 1:
         fehler.append(f"{gruen} grüne Stellen in einem Bild")
+
+    # 9 Takt: Klänge nur in Sprechpausen, die Stimme endet in der Szene
+    if sz.stimme:
+        mess["woerter"] = len(sz.stimme)
+        verzug = []
+        for art, ref, e in sz._spuren():
+            if "_wort" in e and "klang" not in e:
+                verzug.append(e["bild" if art == "kamera" else "ab"] - (e["_wort"] - VORLAUF))
+        mess["verzug_max_s"] = round(max(verzug, default=0) / FPS, 2)
+        if sz.stimme[-1]["bis"] > sz.n:
+            fehler.append(f"die Stimme endet nach dem letzten Bild ({sz.stimme[-1]['bis']} > {sz.n})")
+        for did, x in sz.dinge.items():
+            for e in x.get("spur", []):
+                if "klang" not in e:
+                    continue
+                an = e["ab"] + ANKUNFT
+                ueber = [w for w in sz.stimme if w["ab"] < an + e["klang"] and w["bis"] > an]
+                if ueber:
+                    fehler.append(f"Klang von {did} ab Bild {an} liegt über dem Wort „{ueber[0]['text']}“")
 
     # 8 Endet auf einem Standbild
     m = REGELN["grenzen"]["standbild_am_ende_bilder"]
@@ -489,18 +625,90 @@ def bilder_json(sz):
     for did, x in sz.dinge.items():
         for e in x.get("spur", []):
             ereig.append({"bild": e["ab"] + ANKUNFT, "ding": did, "zustand": f"{x['ding']}.{e['zustand']}",
-                          "name": "zustand"})
+                          "name": "zustand", **({"klang": e["klang"]} if "klang" in e else {})})
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
         "einstellungen": [{k: v for k, v in e.items() if k in ("bild", "stufe", "motive", "fahrt", "zoom")}
                           for e in sz.einstellungen],
         "ereignisse": sorted(ereig, key=lambda x: x["bild"]),
+        "stimme": sz.stimme,
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
     }
 
 
+def selbsttest():
+    """Fehlerhafte Abwandlungen der Szene sequenz.json müssen ihren Fehler melden,
+    der Takt muss die erwarteten Bilder setzen."""
+    import copy
+    import tempfile
+    basis = json.load(open(os.path.join(QUELLE, "sequenz.json"), encoding="utf-8"))
+    falsch = []
+
+    def szene(aendern):
+        d = copy.deepcopy(basis)
+        aendern(d)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
+            json.dump(d, fh, ensure_ascii=False)
+        try:
+            return Szene(fh.name)
+        finally:
+            os.unlink(fh.name)
+
+    def erwarte(name, aendern, teil):
+        try:
+            fehler, _ = pruefe(szene(aendern))
+        except ValueError as x:
+            fehler = [str(x)]
+        if not any(teil in x for x in fehler):
+            falsch.append(f"{name}: erwartet „{teil}“, gemeldet {fehler}")
+
+    sz = szene(lambda d: None)
+    ab = {(a, r, e.get("zustand", e.get("bewegung", e.get("stufe")))): e.get("ab", e.get("bild"))
+          for a, r, e in sz._spuren()}
+    soll = {("figur", "a", "zeigen"): 28, ("ding", "tafel", "beschrieben"): 50,
+            ("ding", "tafel", "markiert"): 139, ("kamera", None, "detail"): 173,
+            ("ding", "bildschirm", "erledigt"): 240}
+    if ab != soll:
+        falsch.append(f"Takt: erwartet {soll}, gesetzt {ab}")
+    if pruefe(sz)[0]:
+        falsch.append(f"sequenz.json: {pruefe(sz)[0]}")
+    mitte = sz.einstellungen[1]["bild"] + 7
+    if sz.motive_gruen(mitte) != ["a", "tafel"] or sz.bild(mitte).count(B.SIG) != 1:
+        falsch.append("Grün während der Fahrt nicht beim alten Motiv")
+
+    def schnitt(d):
+        d["kamera"][1].pop("fahrt")
+    erwarte("Schnitt", schnitt, "Schnitt in derselben Bühne")
+
+    def klang_im_satz(d):
+        e = d["dinge"][0]["spur"][1]
+        e.pop("wort")
+        e["ab"] = 100
+    erwarte("Klang im Satz", klang_im_satz, "liegt über dem Wort")
+
+    def kurz(d):
+        d["bilder"] = 200
+    erwarte("Stimme zu lang", kurz, "die Stimme endet nach dem letzten Bild")
+
+    def doppelt(d):
+        d["dinge"][0]["spur"][0]["ab"] = 40
+    erwarte("ab und wort", doppelt, "entweder ab/bild oder wort")
+
+    def ohne_stimme(d):
+        d.pop("stimme")
+    erwarte("ohne Stimme", ohne_stimme, "Stichwort ohne Stimme")
+
+    if falsch:
+        print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
+        sys.exit(1)
+    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt und 5 Fehlerfälle wie erwartet")
+
+
 def main():
+    if "--selbsttest" in sys.argv:
+        selbsttest()
+        return
     if "--bilder" in sys.argv:
         ziel = sys.argv[sys.argv.index("--bilder") + 1]
         os.makedirs(ziel, exist_ok=True)

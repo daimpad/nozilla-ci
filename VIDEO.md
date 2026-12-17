@@ -114,6 +114,21 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   rechts, Linien werden gezogen, Balken wachsen von ihrer Grundlinie.
 * Zahlen stehen mit ihrem Wert da und zählen nicht hoch: Ein Zwischenwert
   wäre eine Zahl, die es nicht gibt. Untertitel wechseln hart.
+* Übergänge (entschieden am 17. 12. 2026): Liegt das nächste Motiv auf
+  derselben Bühne, fährt die Kamera dorthin. Zu einer anderen Bühne wird hart
+  geschnitten. Ein neuer Teil beginnt mit der Kapitelkarte aus Schrittzahl und
+  Zwischentitel. Während einer Fahrt bleibt das Grün beim alten Motiv, bis die
+  Kamera steht.
+* Takt (entschieden am 17. 12. 2026): Eine Bewegung beginnt 4 Bilder vor ihrem
+  Stichwort im Sprechertext und wartet, bis die vorige steht. Die Wortzeiten
+  kommen aus der Vertonung. In einer Szene unter `project/kamera/` nennt eine
+  Spur das Stichwort statt des Bildes, `scripts/build-kamera.py` rechnet den
+  Takt und prüft ihn.
+* Klang (entschieden am 17. 12. 2026): Klänge erklingen nur in Sprechpausen.
+  Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende
+  des Satzes, und der Klang setzt in der Pause danach ein. Der nächste Satz
+  wartet, bis der Klang 30 dB leiser ist als beim Einsatz. Welcher Klang zu
+  welchem Ereignis gehört, legt die Klangbibliothek der Serien fest.
 
 ## 7 Menschen und Szenen
 

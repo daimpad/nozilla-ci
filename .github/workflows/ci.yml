@@ -59,6 +59,9 @@ jobs:
       - name: Kamera — geprüft und Kontaktbögen aktuell
         run: python3 scripts/build-kamera.py --check
 
+      - name: Kamera — Selbsttest der Prüfung (Takt, Fahrt, Klang)
+        run: python3 scripts/build-kamera.py --selbsttest
+
       - name: Tiere — Vorlagen aktuell
         run: python3 scripts/build-tiere.py --check
 
