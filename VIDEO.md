@@ -178,11 +178,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Zwischen zwei Szenen ist es so 1,7 s still.
 * Kapitelkarte (entschieden am 17. 12. 2026): Schrittzahl und Zwischentitel
   stehen links an der Satzkante in einer Zeile, mittig über den Untertiteln.
-  Die Schrittzahl öffnet sich von oben, danach steigt der Zwischentitel aus
-  seiner Zeile, dann steht die Karte 33 Bilder wie jedes Szenenende: 63 Bilder
-  (2,1 s). Auf der Karte stehen kein Untertitel und keine Fortschrittsleiste,
-  davor und danach wird hart geschnitten. Zwischen zwei Teilen sind es so
-  3,8 s ohne Stimme.
+  Die Schrittzahl öffnet sich von oben. Nach 9 Bildern Stand wie auf den
+  Rahmenkarten steigt der Zwischentitel aus seiner Zeile, dann
+  steht die Karte 33 Bilder wie jedes Szenenende: 72 Bilder
+  (2,4 s). Ohne die Pause las die Prüfung fertiger Videos Zahl und Titel als
+  eine Bewegung. Auf der Karte stehen kein Untertitel und keine
+  Fortschrittsleiste, davor und danach wird hart geschnitten. Zwischen zwei
+  Teilen sind es so 4,1 s ohne Stimme.
 * Rahmen (entschieden am 17. 12. 2026): Jeder Film hat denselben Rahmen:
   Titel, Leitfrage, Teile, Zusammenfassung, Abspann. Die Abfolge der Teile
   legt jede Serie in ihrer Erzählstruktur fest. Titel, Leitfrage,
