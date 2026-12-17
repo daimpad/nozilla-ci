@@ -1,0 +1,54 @@
+{
+  "id": "bewegung.figur.wenden",
+  "name": "Wenden",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Profil um 180° wenden, von rechts nach links. Der Blick geht voraus, der Körper dreht über die Vorderansicht in vier 45°-Schritten zu je zwei Bildern, die Lehne schwingt leicht nach. Zu den Zuschauern hin, nie mit dem Rücken.",
+  "bilder": 22,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "stehen",
+    "theta": 90
+  },
+  "schluessel": [
+    {
+      "bild": 4,
+      "blick": -0.8
+    },
+    {
+      "bild": 6,
+      "theta": 45,
+      "kurve": "hart"
+    },
+    {
+      "bild": 8,
+      "theta": 0,
+      "kurve": "hart"
+    },
+    {
+      "bild": 10,
+      "theta": 315,
+      "kurve": "hart"
+    },
+    {
+      "bild": 12,
+      "theta": 270,
+      "lehne": 4,
+      "kurve": "hart",
+      "kurven": {
+        "lehne": "haus"
+      }
+    },
+    {
+      "bild": 16,
+      "blick": 0
+    },
+    {
+      "bild": 18,
+      "lehne": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": []
+}

@@ -32,7 +32,9 @@ und [`FIGUR.md`](FIGUR.md).
   `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
 * Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
 * Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
-  kein Text auf Grün (HR 3, 18).
+  kein Text auf Grün (HR 3, 18). Steht die grüne Figur im Bild, reagieren
+  Dinge in Tinte; im Detail ohne Figur trägt das Ding das Grün
+  ([`DINGE.md`](DINGE.md), Abschnitt Zustände).
 * Schrittzahlen weiß auf Schwarz (HR 27).
 * Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
   Gestaltungsmittel, Rundungen außer an der Hausfigur.
@@ -92,6 +94,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
   `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:
   experimentell.
+* Dinge reagieren, die Figur hält nichts: Ein Ding wechselt seinen Zustand
+  auf der Hauskurve in 500 ms. Ein Wechsel ist eine Bewegung wie jede andere
+  ([`DINGE.md`](DINGE.md), Abschnitt Zustände). Stand: experimentell.
 
 ## 7 Menschen und Szenen
 

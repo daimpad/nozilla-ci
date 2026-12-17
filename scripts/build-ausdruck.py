@@ -21,7 +21,7 @@ Vorderansicht, vorn in Bodeneinheiten, z nach oben, alles im Grundmaß 1,0.
 Schreibt nach project/assets/ausdruck/:
 
     ausdruck-<name>.svg                30 Ausdrücke, Maß 1,0, ganze Figur
-    geste-<name>.svg                   22 Gesten, Maß 1,0, ganze Figur
+    geste-<name>.svg                   23 Gesten, Maß 1,0, ganze Figur
     ausdruck-<name>-portraet.svg       Kopf und Schultern
     ausdruck-<name>-avatar.svg         Avatar mit Rand, ab 32 px lesbar
     ausdruck-uebersicht.svg            alle Ausdrücke und Gesten mit Namen
@@ -637,6 +637,9 @@ GESTEN = {
                      blick_y=-0.7),
     "zeigen-unten": A(G_ZEIGEN, "Zeigen unten", mund="ruhig", arme=("haengend", "zeigen_unten"), blick=0.4,
                       blick_y=0.7),
+    # Zeigen auf ein Ding links daneben, halb zugewandt (entschieden am 17. 12. 2026): Dinge
+    # zeigen ihre Vorderseite nach rechts vorn, die Figur steht rechts davon.
+    "zeigen-ding": A(G_ZEIGEN, "Zeigen auf ein Ding", theta=315, mund="ruhig", arme=("zeigen_vorn", "haengend")),
     "begruessen": A(G_GRUSS, "Begrüßen", mund="froh", augen="froh", arme=("willkommen", "willkommen")),
     "winken": A(G_GRUSS, "Winken", mund="laecheln", arme=("haengend", "winken"), zeichen_=("bewegung",)),
     "verabschieden": A(G_GRUSS, "Verabschieden", theta=45, mund="laecheln", augen="froh", beine="gehen",

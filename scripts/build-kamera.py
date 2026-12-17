@@ -31,8 +31,11 @@ Schema einer Szene:
     bilder      Länge in Bildern (30 fps)
     buehne      {platte: [a, b], hoehe}: Platte a × b Einheiten, Kante hoehe
                 Bildpunkte im Szenenmaß; die Deckfläche liegt auf Höhe 0
-    dinge       [{id, ding, ort: [r, l, z]}]: Ding aus build-dinge.py,
-                z in Bildpunkten im Szenenmaß (24 = auf dem Tisch)
+    dinge       [{id, ding, ort: [r, l, z], zustand?, spur?}]: Ding aus
+                build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
+                Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
+                spur: [{zustand, ab}]: ab Bild „ab“ wechselt das Ding auf der
+                Hauskurve in den Zustand (15 Bilder, 500 ms)
     figuren     [{id, ort: [r, l], theta, gruen, sichtbar_ab, spur}]
                 spur: [{bewegung, ab, bis?}]; eine Bewegung hält am Ende ihre
                 letzte Pose, eine Schleife läuft bis „bis“ oder zur nächsten
@@ -40,6 +43,11 @@ Schema einer Szene:
                 Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin,
                 sonst ist es ein harter Schnitt. Motive: „buehne“, Kennungen
                 von Figuren und Dingen.
+
+Grün nach Bildgröße (entschieden am 17. 12. 2026): Steht eine grüne Figur im
+Bild, reagiert ein Ding in Tinte; sonst trägt das Ding das Grün, um das es in
+der Einstellung geht (ein Motiv). Figuren außerhalb des Bildes werden nicht
+gezeichnet; im Detail steht keine Figur im Bild.
 
 Bühnenkoordinaten wie FIGUR.md, Abschnitt Bühne: Einheit r = (24, 12),
 l = (−24, 12) im Szenenmaß, im Video mal 2, in Zoom z mal 2 · z. Eine Einheit
@@ -81,6 +89,12 @@ STRICHE = set(REGELN["striche"])
 GLIED_AB = 9            # breitere Pfade sind gezeichnete Glieder, keine Striche
 DINGFN = {k: fn for k, _, fn in D.DINGE}
 HAUS = BW.KURVEN["haus"]
+WECHSEL = D.ZUSTAENDE["wechsel"]
+WECHSEL_BILDER = WECHSEL["bilder"]
+WECHSEL_KURVE = BW.KURVEN[WECHSEL["kurve"]]
+# Ab diesem Bild eines Wechsels ist der neue Zustand zu sehen (85 % des Wegs, wie
+# ein Zeichen der Figur); dort kann ein Klang einsetzen.
+ANKUNFT = next(k for k in range(WECHSEL_BILDER + 1) if WECHSEL_KURVE(k / WECHSEL_BILDER) >= 0.85)
 
 
 def ip(r, l, z, s):
@@ -88,8 +102,10 @@ def ip(r, l, z, s):
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
 
 
-def _ding(key, s):
+def _ding(key, s, werte=None, gruen=False):
     """SVG ohne Raster-Definition, Grundfläche (a, b), Höhe im Szenenmaß."""
+    if werte:
+        return D.ding_zustand(key, werte, s, gruen)
     alt, D.SK = D.SK, s
     try:
         return DINGFN[key]()
@@ -107,6 +123,14 @@ class Szene:
         self.figuren = {x["id"]: x for x in self.d["figuren"]}
         self.dinge = {x["id"]: x for x in self.d["dinge"]}
         self._teile = {}
+        for x in self.dinge.values():
+            namen = [x["zustand"]] if "zustand" in x else []
+            namen += [e["zustand"] for e in x.get("spur", [])]
+            if namen and x["ding"] not in D.ZUSTAENDE["dinge"]:
+                raise ValueError(f"{x['id']}: {x['ding']} hat keine Zustände")
+            for n in namen:
+                if n not in D.ZUSTAENDE["dinge"][x["ding"]]["zustaende"]:
+                    raise ValueError(f"{x['id']}: unbekannter Zustand {n}")
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
         self.einstellungen = [self._einstellung(k, ks[j + 1]["bild"] if j + 1 < len(ks) else self.n)
                               for j, k in enumerate(ks)]
@@ -141,6 +165,41 @@ class Szene:
         self._teile[fid, i] = t
         return t
 
+    # ── Dinge ──────────────────────────────────────────────────────────────
+    def ding_werte(self, did, i):
+        """Werte des Dings did in Bild i und ob es gerade wechselt; None ohne Zustände."""
+        x = self.dinge[did]
+        if "zustand" not in x and not x.get("spur"):
+            return None, False
+        dz = D.ZUSTAENDE["dinge"][x["ding"]]
+        werte = D.zustand_werte(x["ding"], x.get("zustand", dz["grund"]))
+        wechselt = False
+        for e in sorted(x.get("spur", []), key=lambda e: e["ab"]):
+            if i < e["ab"]:
+                break
+            ziel = D.zustand_werte(x["ding"], e["zustand"])
+            u = (i - e["ab"]) / WECHSEL_BILDER
+            if u >= 1:
+                werte = ziel
+            else:
+                werte = D.zwischen_werte(werte, ziel, WECHSEL_KURVE(u))
+                wechselt = ziel != werte
+        return werte, wechselt
+
+    def ding_zustaende(self, did):
+        """Alle Werte, die das Ding in der Szene annimmt (für den Bildausschnitt)."""
+        x = self.dinge[did]
+        if "zustand" not in x and not x.get("spur"):
+            return [None]
+        dz = D.ZUSTAENDE["dinge"][x["ding"]]
+        namen = [x.get("zustand", dz["grund"])] + [e["zustand"] for e in x.get("spur", [])]
+        return [D.zustand_werte(x["ding"], n) for n in namen]
+
+    def figur_im_bild(self, fid, i, z, c):
+        """Steht die Figur in Bild i (Zoom z, Blickpunkt c) wenigstens teilweise im Bild?"""
+        x0, y0, x1, y1 = im_bild(self.figur_rahmen(fid, i), z, c)
+        return x1 > 0 and x0 < W and y1 > 0 and y0 < ZONE
+
     def figur_rahmen(self, fid, i):
         """Rahmen der Figur in Bild i in Bildpunkten der Totale, mit Platz für Arme und Zeichen."""
         fig = self.figuren[fid]
@@ -162,7 +221,9 @@ class Szene:
             rs = [self.figur_rahmen(motiv, i) for i in range(von, bis, 2)]
             return min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)
         x = self.dinge[motiv]
-        x0, y0, x1, y1 = _ding_rahmen(x["ding"])
+        rs = [_ding_rahmen(x["ding"], w) for w in self.ding_zustaende(motiv)]
+        x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
+        x1, y1 = max(r[2] for r in rs), max(r[3] for r in rs)
         px, py = ip(*x["ort"], S0)
         return px + x0, py + y0, px + x1, py + y1
 
@@ -189,7 +250,7 @@ class Szene:
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
     def welt(self, i):
-        z, c, _, _ = self.ansicht(i)
+        z, c, _, e = self.ansicht(i)
         s = S0 * z
         ox, oy = ANKER[0] - z * c[0], ANKER[1] - z * c[1]
         teile = []
@@ -205,16 +266,19 @@ class Szene:
                 x, y = ip(r, l, 0, s)
                 pl += f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(D.PUNKT_R)}" fill="{B.INK}"/>'
         teile.append((-1e9, pl))
-        for x in self.dinge.values():
-            svg, (da, db), _ = _ding(x["ding"], s)
+        sichtbar = [fid for fid in self.figuren
+                    if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
+        gruen_frei = not any(self.figuren[fid].get("gruen") for fid in sichtbar)
+        for did, x in self.dinge.items():
+            werte, _ = self.ding_werte(did, i)
+            svg, (da, db), _ = _ding(x["ding"], s, werte, gruen_frei and did in e["motive"])
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
             tiefe = r + da / 2 + l + db / 2 + (0.5 if zz else 0)
             teile.append((tiefe, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
-        for fid, fig in self.figuren.items():
+        for fid in sichtbar:
+            fig = self.figuren[fid]
             t = self.teile(fid, i)
-            if t is None:
-                continue
             r, l = fig["ort"]
             px, py = ip(r, l, 0, s)
             teile.append((r + l, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
@@ -229,9 +293,9 @@ class Szene:
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
 
 
-def _ding_rahmen(key):
+def _ding_rahmen(key, werte=None):
     """Rahmen eines Dings im Videomaß, ohne den Rand der Vorlage."""
-    svg, (a, b), h = _ding(key, S0)
+    svg, (a, b), h = _ding(key, S0, werte)
     pts = [ip(r, l, zz, S0) for r in (0, a) for l in (0, b) for zz in (0, h)]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs) - 12, min(ys) - 12, max(xs) + 12, max(ys) + 6
@@ -297,6 +361,13 @@ def pruefe(sz):
             fehler.append(f"Einstellung ab Bild {e['bild']} ({e['stufe']}): Motive passen nicht in die freie Fläche")
         if e["stufe"] == "detail" and any(m in sz.figuren for m in e["motive"]):
             fehler.append(f"Einstellung ab Bild {e['bild']}: Detail zeigt nur Dinge")
+    for i, (z, c, _, e) in enumerate(ans):
+        if e["stufe"] != "detail":
+            continue
+        im = [fid for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
+        if im:
+            fehler.append(f"Bild {i} (detail): Figur {im[0]} steht im Bild, ein Detail zeigt nur Dinge")
+            break
 
     # 5 Anschnitt: ruhend steht jede Figur ganz im Bild oder ganz außerhalb
     if REGELN["anschnitt"] == "nie":
@@ -320,17 +391,21 @@ def pruefe(sz):
     bewegt = {}
     for fid in sz.figuren:
         bewegt[fid] = {i for i in range(1, sz.n) if sz.teile(fid, i) != sz.teile(fid, i - 1)}
+    for did in sz.dinge:
+        bewegt[did] = {i for i in range(1, sz.n) if sz.ding_werte(did, i)[0] != sz.ding_werte(did, i - 1)[0]}
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
+    art = lambda x: "Figur" if x in sz.figuren else "Ding"
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
-            fehler.append(f"Figur {fid} bewegt sich während einer Fahrt (Bild {zugleich[0]})")
+            fehler.append(f"{art(fid)} {fid} bewegt sich während einer Fahrt (Bild {zugleich[0]})")
     ids = list(bewegt)
     for n, a in enumerate(ids):
         for b in ids[n + 1:]:
             zugleich = sorted(bewegt[a] & bewegt[b])
             if zugleich:
-                fehler.append(f"Figuren {a} und {b} bewegen sich zugleich (Bild {zugleich[0]})")
+                fehler.append(f"{art(a)} {a} und {art(b)} {b} bewegen sich zugleich (Bild {zugleich[0]})")
+    mess["wechsel"] = sum(len(x.get("spur", [])) for x in sz.dinge.values())
 
     # 7 Grün: höchstens eine Stelle je Bild
     gruen = max(b.count(B.SIG) for b in bilder)
@@ -362,6 +437,9 @@ def zellen(sz):
         for e in fig.get("spur", []):
             n = sz.bew[e["bewegung"]].n
             i_s |= {e["ab"] + n // 2, e["ab"] + n}
+    for x in sz.dinge.values():
+        for e in x.get("spur", []):
+            i_s |= {e["ab"] + WECHSEL_BILDER // 3, e["ab"] + WECHSEL_BILDER}
     return sorted(i for i in i_s if 0 <= i < sz.n)
 
 
@@ -407,6 +485,10 @@ def bilder_json(sz):
             for x in sz.bew[e["bewegung"]].d.get("ereignisse", []):
                 ereig.append({"bild": e["ab"] + x["bild"], "figur": fid, "bewegung": sz.bew[e["bewegung"]].d["id"],
                               "name": x["name"]})
+    for did, x in sz.dinge.items():
+        for e in x.get("spur", []):
+            ereig.append({"bild": e["ab"] + ANKUNFT, "ding": did, "zustand": f"{x['ding']}.{e['zustand']}",
+                          "name": "zustand"})
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],

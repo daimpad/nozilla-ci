@@ -393,11 +393,18 @@ Szene gebunden und gilt nicht für eine neue.
 Im Film gelten die Werte aus [`VIDEO.md`](VIDEO.md). Dort ist auch ein Wechsel
 des Ausdrucks eine Bewegung, gerechnet mit `zwischen()` aus dem Baukasten
 [Ausdruck und Gestik](#ausdruck-und-gestik). Längere Bewegungen (Auftritt,
-Gehen, Drehen, Hinsetzen, Staunen …) sind Posenfolgen in
+Gehen, Drehen, Wenden, Hinsetzen, Staunen, Zeigen …) sind Posenfolgen in
 [`project/bewegung/`](project/bewegung/); `scripts/build-bewegung.py` zeichnet
 jedes Bild mit `figur()` und prüft Fußkontakt, Anschlüsse und die Grenze von
 5 % für Stauchen und Nachschwingen. Kontaktbögen unter
 [`project/assets/bewegung/`](project/assets/bewegung/). Stand: experimentell.
+
+Auf ein Ding zeigt die Figur halb zugewandt (entschieden am 17. 12. 2026):
+Sie steht rechts vom Ding, wendet sich in 315° zu ihm und streckt den Arm
+nach vorn (Geste `zeigen-ding`, Bewegung `zeigen`, zurück mit `zeigen-ende`).
+Dinge zeigen ihre Vorderseite nach rechts vorn, zur hellen Seite; gespiegelt
+läge ihr Raster auf der falschen Seite. Das Ding reagiert mit einem Wechsel
+seines Zustands ([`DINGE.md`](DINGE.md), Abschnitt Zustände).
 
 ## Die Bühne
 
@@ -490,7 +497,7 @@ keinen Wert; neu sind nur Teile, die sich kombinieren lassen. Skript:
 | Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung |
 
 Daraus sind 30 Ausdrücke in vier Gruppen (positiv, nachdenklich und neutral,
-kritisch und negativ, kommunikativ) und 22 Gesten (Zeigen, Grüßen, Hände und
+kritisch und negativ, kommunikativ) und 23 Gesten (Zeigen, Grüßen, Hände und
 Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
 
 * **Ein Ausdruck ist Gesicht, Haltung und höchstens ein Zeichen.** Die
@@ -565,7 +572,7 @@ Unter `project/assets/ausdruck/`:
 | Datei | Inhalt |
 | --- | --- |
 | `ausdruck-<name>.svg` | 30 Ausdrücke, ganze Figur, Maß 1,0 |
-| `geste-<name>.svg` | 22 Gesten, ganze Figur, Maß 1,0 |
+| `geste-<name>.svg` | 23 Gesten, ganze Figur, Maß 1,0 |
 | `ausdruck-<name>-portraet.svg` | Kopf und Schultern |
 | `ausdruck-<name>-avatar.svg` | Avatar mit Rand |
 | `ausdruck-uebersicht.svg` | alle Ausdrücke und Gesten mit Namen |

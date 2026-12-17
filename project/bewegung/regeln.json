@@ -7,7 +7,8 @@
   "entscheidungen": [
     "16.12.2026 entschieden: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
     "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
-    "16.12.2026 entschieden: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild."
+    "16.12.2026 entschieden: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild.",
+    "17.12.2026 entschieden: Auf ein Ding zeigt die Figur halb zugewandt (315°, Arm nach vorn); das Ding wechselt seinen Zustand (project/dinge/zustaende.json)."
   ],
   "fps": 30,
   "mass_video": 1.44,
