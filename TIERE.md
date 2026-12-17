@@ -40,6 +40,18 @@ brütend sitzt er mit dem Bauch auf dem Boden oder im Nest
 [`tiere-uebersicht.svg`](project/assets/tiere/tiere-uebersicht.svg), dreifach
 zum Nachzeichnen: [`tiere-gross.svg`](project/assets/tiere/tiere-gross.svg).
 
+## Im Film
+
+In einer Szene unter `project/kamera/` steht ein Tier unter `tiere`
+(`scripts/build-kamera.py`, Probe `project/kamera/tiere.json`): Es kommt von
+der Seite herein, blickt dabei in die Richtung, in die es geht, kann grün
+werden und geht zur anderen Seite hinaus, mit 33 Bildern Stand davor. Ein
+Tier zählt zu den drei Figuren je Bild; eine Bezeichnung oder ein Zeichen
+kann an ihm stehen. Probe mit Kiebitz:
+[`project/kamera/kiebitz.json`](project/kamera/kiebitz.json). Einer brütet im
+Nest (Ort mit Höhe z), ein zweiter fliegt von rechts herein. Ein Wechsel der
+Pose (stehend zu brütend) ist noch nicht vorgesehen.
+
 ## Ein neues Tier
 
 1. Seitenansicht, Blick nach rechts, Boden bei y = 0.
@@ -48,27 +60,3 @@ zum Nachzeichnen: [`tiere-gross.svg`](project/assets/tiere/tiere-gross.svg).
    nicht, den Umriss ändern, nicht Linien hinzufügen.
 4. Eintrag in `TIERE` im Skript, Skript ausführen, Übersicht ansehen.
 
-## In einer Szene
-
-Eine Szene unter [`project/kamera/`](project/kamera/) nennt ein Tier unter
-`tiere` mit `tier`, Ort auf der Bühne (`[r, l]` oder `[r, l, z]`, z. B. im
-Nest), wahlweise `blick` (`rechts` oder `links`, gespiegelt) und einer Spur aus
-`auftritt`, `gruen` und `abgang` (Schema in
-[`scripts/build-kamera.py`](scripts/build-kamera.py)).
-
-* Ein Tier wird wie ein Fabelwesen ([`WESEN.md`](WESEN.md), In einer Szene)
-  im Maß der Figur in der Geometrie vergrößert, die Striche fest.
-* Ohne Auftritt steht es ab dem ersten Bild. Mit Auftritt kommt es waagerecht
-  vom Bildrand (`von`: links oder rechts) und geht zum anderen hinaus.
-* Das Grün liegt auf dem Körper und wächst als Kreis aus seiner Mitte, wenn
-  das Tier steht; eine grüne Stelle je Bild.
-* `build-kamera.py` prüft: Tiere dürfen zugleich im Bild stehen, mit Figuren
-  und einem Fabelwesen höchstens drei; eine Bewegung zur selben Zeit; 33
-  Bilder Stand vor dem Abgang; ein Detail zeigt kein Tier; keine Einblendung
-  verdeckt es.
-* Probe: [`project/kamera/tiere.json`](project/kamera/tiere.json), Kontaktbogen
-  [`project/assets/kamera/kamera-tiere.svg`](project/assets/kamera/kamera-tiere.svg).
-  Ein Kiebitz brütet im Nest am Zaun, ein zweiter fliegt von rechts herein
-  und schaut nach links.
-
-Noch nicht in Szenen: ein Wechsel der Pose (stehend zu brütend).
