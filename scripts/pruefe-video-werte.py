@@ -12,6 +12,7 @@ wurzel = Path(__file__).resolve().parent.parent
 md = (wurzel / "VIDEO.md").read_text(encoding="utf-8")
 w = json.loads((wurzel / "VIDEO.json").read_text(encoding="utf-8"))
 s = w["schrift"]
+t = w["text"]
 
 
 def komma(x):
@@ -44,8 +45,20 @@ erwartet = {
     "Untertitelzeilen": f"{s['untertitel']['zeichenJeZeile']} Zeichen",
     "Kurve": f"`{w['bewegung']['kurve']}`",
     "Dauer": f"{w['bewegung']['minMs']}–{w['bewegung']['maxMs']} ms",
+    "Text im Bild": {"stichworte-und-zahlen": "nur Stichworte und Zahlen"}[t["imBild"]],
+    "Text erscheint": f"Text und Grafik erscheinen auf der Hauskurve in {t['erscheinenMs']} ms",
+    "Zeile": {"zeile-steigt": "Eine Zeile steigt aus ihrer Zeile"}[t["erscheinen"]],
+    "Deckkraft": "ohne Deckkraft" if not t["deckkraft"] else "mit Deckkraft",
+    "Flächen": {"oeffnen-von-oben": "öffnen sich von oben nach unten"}[t["flaechen"]],
+    "Marker": {"waechst-nach-rechts": "Marker wachsen von links nach\n  rechts"}[t["marker"]],
+    "Linien gezogen": {"gezogen": "Linien werden gezogen"}[t["linien"]],
+    "Balken": {"wachsen": "Balken wachsen von ihrer Grundlinie"}[t["balken"]],
+    "Zahlen": {"stehen": "Zahlen stehen mit ihrem Wert da und zählen nicht hoch"}[t["zahlen"]],
+    "Untertitel hart": {"hart": "Untertitel wechseln hart"}[t["untertitel"]],
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
+if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
+    fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
 if round(int(w["farben"]["gedaempftHex"][-2:], 16) / 255, 2) != 0.66:
     fehlt.append("gedaempftHex entspricht nicht 66 %")
 if fehlt:

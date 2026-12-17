@@ -21,6 +21,8 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   typografie  gerade Anführungszeichen, Ziffern im Sprechertext
   kennzeichnung  gesprochene Absätze ohne [Fakt Q-…], [Beleg: Q-…],
               [Vorschlag] oder [Fiktiv]
+  einblendung Deckkraft als Einblendung (Text steigt aus seiner Zeile, Hinweis)
+  zahl        hochzählende Zahlen (Zahlen stehen mit ihrem Wert, Hinweis)
   flaeche     Standbilder: Tinte über 8 % des Bildes, dunkle Flächen dicker
               als 14 px (braucht Pillow und numpy, sonst übersprungen)
 """
@@ -56,6 +58,12 @@ WOERTER = ["seamless", "disruptiv", "disruptive", "synergie", "synergy",
            "next level", "ganzheitlich", "nahtlos", "state of the art"]
 GENDER = re.compile(r"\w(\*|:|_|/-?)innen\b|\w[a-zäöü]Innen\b")
 KENNZEICHEN = re.compile(r"\[(Fakt|Beleg|Quelle)[^\]]*Q-|\[(Vorschlag|Fiktiv)")
+BEWEGT = re.compile(r"interpolate\(|spring\(|progress|anteil|entrance|einblend|fade", re.I)
+DECKKRAFT_CSS = re.compile(r"transition\s*:[^;]*opacity|@keyframes", re.I)
+DECKKRAFT_WERT = re.compile(r"\bopacity\b\s*:\s*([^,}\n]+)")
+FESTE_DECKKRAFT = re.compile(r"\s*['\"`]?[\d.]+['\"`]?\s*|[^?]+\?\s*[\d.]+\s*:\s*[\d.]+\s*|.*(muted|gedaempft|gedämpft|dim)\w*\s*", re.I)
+ZAHL_TEXT = re.compile(r"toLocaleString\(|Intl\.NumberFormat|\.toFixed\(")
+ANIMIERT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".html"}
 
 
 @dataclass
@@ -120,6 +128,13 @@ def pruefe_code(ordner: Path, rel, befunde: list[Befund]):
                     if not n or n.startswith(("var(", "$")) or n in SCHRIFT_ERSATZ or any(n.startswith(s) for s in SCHRIFTEN):
                         continue
                     befunde.append(Befund("Fehler", "schrift", *ort, f"Schrift {name.strip()[:40]}"))
+            werte = [m.group(1) for m in DECKKRAFT_WERT.finditer(z)]
+            bewegt = any(not FESTE_DECKKRAFT.fullmatch(v) and re.search(r"[A-Za-z_]", v) for v in werte)
+            if p.suffix.lower() in ANIMIERT and (bewegt or (DECKKRAFT_CSS.search(z) and BEWEGT.search(z))):
+                befunde.append(Befund("Hinweis", "einblendung", *ort,
+                                      "Deckkraft als Einblendung; Text steigt aus seiner Zeile, ohne Deckkraft (VIDEO.md 6)"))
+            if p.suffix.lower() in ANIMIERT and ZAHL_TEXT.search(z) and BEWEGT.search(z):
+                befunde.append(Befund("Hinweis", "zahl", *ort, "Zahl zählt hoch? Zahlen stehen mit ihrem Wert (VIDEO.md 6)"))
             m = re.search(r"(safe_?bottom|freizone|untertitel_?zone|subtitle_?safe|caption_?safe)\w*\s*[:=]\s*(\d+)", z, re.I)
             if m and int(m.group(2)) not in (FREIZONE_PX, FREIZONE_PX // 2):
                 befunde.append(Befund("Hinweis", "freizone", *ort, f"{m.group(0)} (VIDEO.md: {FREIZONE_PX} px)"))
@@ -321,7 +336,9 @@ def selbsttest() -> int:
             "export const c = {ink: '#000000', grau: '#5B5F66', muted: 'rgba(0,0,0,.66)'};\n"
             "const s = {boxShadow: '12px 12px 0 #000', weich: {boxShadow: '0 4px 8px #000'}};\n"
             "const f = {fontFamily: 'Zilla Slab, serif', g: {fontFamily: 'Arial'}};\n"
-            "export const SAFE_BOTTOM = 360;\nconst v = 'linear-gradient(#fff, #000)'; const w = 'linear-gradient(#000, #000)';\n", encoding="utf-8")
+            "export const SAFE_BOTTOM = 360;\nconst v = 'linear-gradient(#fff, #000)'; const w = 'linear-gradient(#000, #000)';\n"
+            "const e = {opacity: interpolate(frame, [0, 10], [0, 1])}; const m = {opacity: 0.66};\n"
+            "const n = Math.round(interpolate(frame, [0, 15], [0, 1240])).toLocaleString('de-DE');\n", encoding="utf-8")
         (o / "03_skript").mkdir()
         (o / "03_skript" / "clip.md").write_text(
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
@@ -346,7 +363,8 @@ def selbsttest() -> int:
         return 1
     erwartet = {("Fehler", "farbe"), ("Fehler", "verlauf"), ("Fehler", "schrift"),
                 ("Hinweis", "freizone"), ("Fehler", "sprache"), ("Hinweis", "sprache"),
-                ("Hinweis", "typografie"), ("Hinweis", "kennzeichnung")}
+                ("Hinweis", "typografie"), ("Hinweis", "kennzeichnung"),
+                ("Hinweis", "einblendung"), ("Hinweis", "zahl")}
     gefunden = {(b.art, b.pruefung) for b in befunde}
     fehlt = erwartet - gefunden
     falsch = [b for b in befunde if "12px 12px 0" in b.text or "Zilla" in b.text or ".66" in b.text]
