@@ -140,6 +140,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Aufnahme in der Mitte der Satzpause geteilt und die Pause gedehnt; gekürzt
   wird eine Pause nie. Welcher Klang zu welchem Ereignis gehört, legt die
   Klangbibliothek der Serien fest.
+* Stille zwischen Szenen (entschieden am 17. 12. 2026): Nach dem letzten
+  Wort, Klang oder Ereignis steht die Szene 33 Bilder (1,1 s) als Standbild.
+  Die Stimme der nächsten Szene beginnt frühestens mit Bild 18 (0,6 s).
+  Zwischen zwei Szenen ist es so 1,7 s still.
 
 ## 7 Menschen und Szenen
 

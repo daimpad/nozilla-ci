@@ -68,12 +68,21 @@ erwartet = {
     "Klang in Pausen": {"nur-in-sprechpausen": "Klänge erklingen nur in Sprechpausen"}[a["klang"]],
     "Ding mit Klang": {"satzende": "wechselt das Ding mit dem Ende\n  des Satzes"}[a["dingMitKlang"]],
     "Ausklang": f"bis der Klang {a['ausklangDb']} dB leiser ist",
+    "Standbild am Ende": f"steht die Szene {a['standbildAmEndeBilder']} Bilder "
+                         f"({komma(round(a['standbildAmEndeBilder'] / 30, 1))} s) als Standbild",
+    "Stimme ab": f"beginnt frühestens mit Bild {a['stimmeAbBilder']} ({komma(round(a['stimmeAbBilder'] / 30, 1))} s)",
+    "Stille": f"Zwischen zwei Szenen ist es so "
+              f"{komma(round((a['standbildAmEndeBilder'] + a['stimmeAbBilder']) / 30, 1))} s still",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
 if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
     fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
 if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:
     fehlt.append("project/kamera/regeln.json takt.vorlauf_bilder weicht von ablauf.vorlaufBilder ab")
+if kamera["grenzen"]["standbild_am_ende_bilder"] != a["standbildAmEndeBilder"]:
+    fehlt.append("project/kamera/regeln.json grenzen.standbild_am_ende_bilder weicht von ablauf.standbildAmEndeBilder ab")
+if kamera["takt"]["stimme_ab_bilder"] != a["stimmeAbBilder"]:
+    fehlt.append("project/kamera/regeln.json takt.stimme_ab_bilder weicht von ablauf.stimmeAbBilder ab")
 if kamera["wechsel_in_der_buehne"] != a["wechselInDerBuehne"]:
     fehlt.append("project/kamera/regeln.json wechsel_in_der_buehne weicht von ablauf.wechselInDerBuehne ab")
 fahrt_bilder = a["fahrtMs"] * 30 // 1000

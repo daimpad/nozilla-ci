@@ -44,6 +44,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Next motif on the same stage: the camera travels there (Fahrt, 1000 ms on the house curve, the only exception to 400–600 ms); to another stage: hard cut. A new part opens with the chapter card (step number and subheading). During a Fahrt the green stays with the old motif until the camera stops
 - A movement starts 4 frames before its cue word and waits until the previous one stands; word times come from the voice-over. Scenes in `project/kamera/` may give `wort` instead of a frame, `scripts/build-kamera.py` computes and checks the timing
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB
+- Between two scenes 1.7 s of silence: a scene stands still for 33 frames (1.1 s) after its last word, sound or event, the next voice starts at frame 18 at the earliest (decided 17.12.2026)
 
 **Checks** (VIDEO.md §9)
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film

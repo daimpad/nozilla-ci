@@ -61,7 +61,9 @@ Schema einer Szene:
                 „wort“: [satz, wort], beide ab 0. Takt nach VIDEO.md
                 Abschnitt 6: Die Bewegung beginnt 4 Bilder vor ihrem Wort und
                 wartet, bis die vorige steht. „bilder“: „auto“ endet die Szene
-                15 Bilder nach dem letzten Wort, Klang oder Ereignis.
+                33 Bilder (1,1 s) nach dem letzten Wort, Klang oder Ereignis.
+                „ab“ ist mindestens 18 (0,6 s): Zwischen zwei Szenen ist es so
+                1,7 s still (regeln.json, entschieden am 17. 12. 2026).
     klang       In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
@@ -124,6 +126,7 @@ ANKUNFT = next(k for k in range(WECHSEL_BILDER + 1) if WECHSEL_KURVE(k / WECHSEL
 TAKT = REGELN["takt"]
 VORLAUF = TAKT["vorlauf_bilder"]
 SATZPAUSE = TAKT["satzpause_bilder"]
+STIMME_AB = TAKT["stimme_ab_bilder"]
 STANDBILD = REGELN["grenzen"]["standbild_am_ende_bilder"]
 GEHRICHTUNGEN = BW.GRENZEN["gehen_richtungen"]
 
@@ -639,6 +642,9 @@ def pruefe(sz):
             if "_wort" in e and "klang" not in e:
                 verzug.append(e["bild" if art == "kamera" else "ab"] - (e["_wort"] - VORLAUF))
         mess["verzug_max_s"] = round(max(verzug, default=0) / FPS, 2)
+        if sz.stimme[0]["ab"] < STIMME_AB:
+            fehler.append(f"die Stimme beginnt vor Bild {STIMME_AB} (bei {sz.stimme[0]['ab']}): "
+                          f"{STIMME_AB} Bilder Vorlauf und {STANDBILD} Bilder Standbild ergeben die Stille zwischen Szenen")
         if sz.stimme[-1]["bis"] > sz.n:
             fehler.append(f"die Stimme endet nach dem letzten Bild ({sz.stimme[-1]['bis']} > {sz.n})")
         for did, x in sz.dinge.items():
@@ -825,10 +831,22 @@ def selbsttest():
         falsch.append(f"Klang länger als die Pause hat nicht gedehnt: {s[1:]}")
     erwarte("Pause negativ", pause(0, -1), "Pause muss eine ganze Zahl")
 
+    # Zwischen zwei Szenen 1,7 s still: 0,6 s Vorlauf der Stimme, 1,1 s Standbild am Ende
+    if sz.n - sz._ende() != 33:
+        falsch.append(f"Standbild am Ende {sz.n - sz._ende()} statt 33 Bilder")
+
+    def frueh(d):
+        d["stimme"]["ab"] = 10
+    erwarte("Stimme zu früh", frueh, "die Stimme beginnt vor Bild 18")
+
+    def knapp(d):
+        d["bilder"] = sz._ende() + 20
+    erwarte("Standbild zu kurz", knapp, "die letzten 33 Bilder sind kein Standbild")
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
-    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme und 8 Fehlerfälle wie erwartet")
+    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen und 10 Fehlerfälle wie erwartet")
 
 
 def main():
