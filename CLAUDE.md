@@ -34,6 +34,12 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Walking sideways (90°, 270°) and diagonally (45°, 135°, 225°, 315°) only, never towards or away from the viewer; in a scene each movement starts in the direction and at the place where the previous one ended (FIGUR.md, `scripts/build-kamera.py`)
 - Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
+**Fabelwesen** ([`WESEN.md`](./WESEN.md))
+- 23 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Geistesblitz-Vogel, Aktenschnecke …); house mascot for all series is the Echse
+- Only with a purpose: a creature appears when it embodies a situation, feeling or trait the scene is about, sparingly, never as decoration (decided 17.12.2026)
+- Own rules: front view, two big eyes with pupil and highlights, mouth, exaggerated proportions; stroke 2.5/1.8, white, ink, one green spot, round creatures and square things stay CI
+- Templates are generated: change `scripts/build-wesen.py`, not `project/assets/wesen/`
+
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
