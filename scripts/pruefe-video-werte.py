@@ -76,6 +76,7 @@ erwartet = {
     "Stille": f"Zwischen zwei Szenen ist es so "
               f"{komma(round((a['standbildAmEndeBilder'] + a['stimmeAbBilder']) / 30, 1))} s still",
     "Kapitelkarte": {"links-in-der-zeile": "stehen links an der Satzkante in einer Zeile"}[a["kapitelkarte"]],
+    "Pause auf der Kapitelkarte": f"Nach {a['rahmenkartePauseBilder']} Bildern Stand wie auf den",
     "Länge der Kapitelkarte": f"steht die Karte {a['standbildAmEndeBilder']} Bilder wie jedes Szenenende: "
                               f"{a['kapitelkarteBilder']} Bilder\n  ({komma(round(a['kapitelkarteBilder'] / 30, 1))} s)",
     "Ohne Stimme zwischen Teilen": f"{komma(round((a['standbildAmEndeBilder'] + a['kapitelkarteBilder'] + a['stimmeAbBilder']) / 30, 1))} s ohne Stimme",
@@ -92,8 +93,9 @@ erwartet = {
     "Marker der Einblendung": f"Ein Marker wächst {a['rahmenkartePauseBilder']} Bilder nach dem Erscheinen",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
-if a["kapitelkarteBilder"] != 2 * t["erscheinenMs"] * 30 // 1000 + a["standbildAmEndeBilder"]:
-    fehlt.append("ablauf.kapitelkarteBilder ist nicht zweimal text.erscheinenMs und das Standbild am Ende")
+if a["kapitelkarteBilder"] != 2 * t["erscheinenMs"] * 30 // 1000 + a["rahmenkartePauseBilder"] + a["standbildAmEndeBilder"]:
+    fehlt.append("ablauf.kapitelkarteBilder ist nicht zweimal text.erscheinenMs, die Pause der Rahmenkarten und das "
+                 "Standbild am Ende")
 luecke = int(re.search(r"^LUECKE = (\d+)", (wurzel / "scripts" / "pruefe-video.py").read_text(encoding="utf-8"), re.M).group(1))
 if a["rahmenkartePauseBilder"] <= luecke:
     fehlt.append(f"ablauf.rahmenkartePauseBilder trennt zwei Bewegungen nicht: pruefe-video.py überbrückt bis {luecke} Bilder")
