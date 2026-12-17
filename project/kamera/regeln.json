@@ -64,7 +64,7 @@
     "abstand_zum_ding": 2,
     "hoehe_bezeichnung": 52,
     "marker_pause_bilder": 9,
-    "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen."
+    "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, beim Schritt die Mitte der Oberkante seiner Zahl, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen."
   },
   "grenzen": {
     "zoom_min": 1,

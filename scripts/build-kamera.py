@@ -71,7 +71,8 @@ Schema einer Szene:
                 VIDEO.md Abschnitt 6). art: bezeichnung {text}, karte {titel,
                 bezeichnung?, zeilen?}, zeile {text, nummer?}, schritt {nummer,
                 text?}, linie {bis, gestrichelt?}. ort: linke obere Ecke in
-                Bildpunkten 1920 × 1080 (Linie: Anfang); an: Kennung eines Dings,
+                Bildpunkten 1920 × 1080 (Schritt: Mitte der Oberkante seiner
+                Zahl; Linie: Anfang); an: Kennung eines Dings,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
                 Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
                 Erscheinen, höchstens einer je Einblendung. Gezeichnet werden
@@ -467,11 +468,12 @@ class Szene:
 
     # ── Einblendungen ──────────────────────────────────────────────────────
     def einblendung_ort(self, eid):
-        """(x, y, anker) im Bild 1920 × 1080: „ort“ ist die linke obere Ecke, „an“ setzt die
-        Einblendung mittig über das Ding, so wie die Kamera es zeigt, wenn sie erscheint."""
+        """(x, y, anker) im Bild 1920 × 1080: „ort“ ist die linke obere Ecke, bei einem Schritt
+        die Mitte der Oberkante seiner Zahl, bei einer Linie ihr Anfang; „an“ setzt die
+        Bezeichnung mittig über das Ding, so wie die Kamera es zeigt, wenn sie erscheint."""
         x = self.einblendungen[eid]
         if "ort" in x:
-            return x["ort"][0], x["ort"][1], "oben-links"
+            return x["ort"][0], x["ort"][1], "oben-mitte" if x["art"] == "schritt" else "oben-links"
         z, c, _, _ = self.ansicht(x["ab"])
         x0, y0, x1, _ = im_bild(self.rahmen(x["an"], x["ab"], x["ab"] + 1), z, c)
         return round((x0 + x1) / 2), round(y0 - EINBLENDUNG_ABSTAND), "unten-mitte"
@@ -984,6 +986,9 @@ def selbsttest():
             for k in [k for k, v in felder.items() if v is None]:
                 d["einblendungen"][i].pop(k)
         return aendern
+    sz = szene(eb(0, art="schritt", nummer=1, ort=[960, 200]), tafel)
+    if sz.einblendung_ort("titel") != (960, 200, "oben-mitte"):
+        falsch.append(f"Schritt steht nicht mittig über seinem Ort: {sz.einblendung_ort('titel')}")
     erwarte("Art unbekannt", eb(0, art="kreis"), "Art der Einblendung", tafel)
     erwarte("Feld unbekannt", eb(0, farbe="gruen"), "unbekanntes Feld „farbe“", tafel)
     erwarte("Ort und Ding", eb(1, an="tafel"), "entweder an einem Ort", tafel)
