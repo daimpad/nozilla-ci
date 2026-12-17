@@ -170,6 +170,18 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Stichwort. Die Zusammenfassung steht auf einem Blatt mit Schrittzahlen. In
   einer Langfassung aus mehreren Teilen entfallen Titel und Abspann der Teile,
   jeder Teil beginnt mit seiner Kapitelkarte.
+* Einblendungen (entschieden am 17. 12. 2026): Karten und Stichworte stehen
+  über der gezeichneten Szene, nicht in ihr. Eine Szene unter
+  `project/kamera/` nennt für jede Einblendung Art (Bezeichnung, Karte, Zeile,
+  Schritt, Linie), Text, Ort im Bild oder das Ding, über dem eine Bezeichnung
+  steht, und ihr Stichwort; `scripts/build-kamera.py` setzt sie im Takt wie
+  jede Bewegung. Sie liegen in der freien Fläche und erscheinen nie während
+  einer Fahrt. Ein Marker wächst 9 Bilder nach dem Erscheinen in einer zweiten
+  Bewegung; trägt ein Ding das Grün, steht in der Einblendung kein Marker.
+  Eine Bezeichnung an einem Ding fährt nicht mit, nach ihr fährt die Kamera
+  in dieser Szene nicht mehr. Eine Zeile ist ein Zwischentitel, wahlweise mit
+  Schrittzahl wie auf der Kapitelkarte; Listen und Text stehen auf einer Karte
+  (Abschnitt 5). Eine Szene ohne Bühne ist eine Fläche nur mit Einblendungen.
 
 ## 7 Menschen und Szenen
 

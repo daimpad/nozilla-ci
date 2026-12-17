@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -16,7 +16,8 @@
     "17.12.2026 entschieden: Szenenwechsel in derselben Bühne als Fahrt (1000 ms, siehe unten), zu einer anderen Bühne harter Schnitt; ein neuer Teil beginnt mit der Kapitelkarte.",
     "17.12.2026 entschieden: Takt beim Wort, eins nach dem anderen. Eine Bewegung beginnt 4 Bilder vor ihrem Stichwort und wartet, bis die vorige steht.",
     "17.12.2026 entschieden: Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende des Satzes; der Klang setzt in der Pause danach ein.",
-    "17.12.2026 entschieden: Eine Fahrt dauert 1000 ms (30 Bilder) auf der Hauskurve, als einzige Ausnahme von 400–600 ms. Mit 500 ms legte die Hauskurve 80 % des Weges in 200 ms zurück, der Wechsel wirkte gehetzt."
+    "17.12.2026 entschieden: Eine Fahrt dauert 1000 ms (30 Bilder) auf der Hauskurve, als einzige Ausnahme von 400–600 ms. Mit 500 ms legte die Hauskurve 80 % des Weges in 200 ms zurück, der Wechsel wirkte gehetzt.",
+    "17.12.2026 entschieden: Karten und Stichworte kommen als Einblendungen über die gezeichnete Szene. Die Szene nennt Art, Text, Ort oder Ding und Stichwort; der Takt setzt sie wie jede Bewegung, gezeichnet werden sie im Film."
   ],
   "fps": 30,
   "format": [1920, 1080],
@@ -49,6 +50,21 @@
     "satzpause_bilder": 9,
     "stimme_ab_bilder": 18,
     "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist. Die Stimme beginnt frühestens mit Bild stimme_ab_bilder; nach dem letzten Wort, Klang oder Ereignis steht die Szene grenzen.standbild_am_ende_bilder lang. Zwischen zwei Szenen ist es so 1,7 s still (entschieden am 17. 12. 2026)."
+  },
+  "einblendungen": {
+    "arten": {
+      "bezeichnung": ["text"],
+      "karte": ["titel"],
+      "zeile": ["text"],
+      "schritt": ["nummer"],
+      "linie": ["bis"]
+    },
+    "felder": ["text", "bezeichnung", "titel", "zeilen", "nummer", "bis", "gestrichelt"],
+    "am_ding": ["bezeichnung"],
+    "abstand_zum_ding": 2,
+    "hoehe_bezeichnung": 52,
+    "marker_pause_bilder": 9,
+    "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, beim Schritt die Mitte der Oberkante seiner Zahl, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen."
   },
   "grenzen": {
     "zoom_min": 1,
