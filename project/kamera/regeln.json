@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -70,6 +70,7 @@
     "am_ding": ["bezeichnung"],
     "abstand_zum_ding": 2,
     "hoehe_bezeichnung": 52,
+    "bezeichnung": {"schrift": 24, "polster": 14, "kante": 3},
     "marker_pause_bilder": 9,
     "blatt": {"kante": 3, "schatten": 12},
     "tabelle": {"kopf": 72, "zeile": 80, "linie": 2, "kopf_linie": 3, "polster": 24, "kopf_schrift": 24, "feld_schrift": 32, "zeichen": {"✓": 40}, "luecke_einzug": 8},
