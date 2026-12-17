@@ -37,6 +37,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 **Fabelwesen** ([`WESEN.md`](./WESEN.md))
 - 23 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Geistesblitz-Vogel, Aktenschnecke …); house mascot for all series is the Echse
 - Only with a purpose: a creature appears when it embodies a situation, feeling or trait the scene is about, sparingly, never as decoration (decided 17.12.2026)
+- A creature counts toward the three figures per picture; at most one creature per picture (decided 17.12.2026)
 - Own rules: front view, two big eyes with pupil and highlights, mouth, exaggerated proportions; stroke 2.5/1.8, white, ink, one green spot, round creatures and square things stay CI
 - Movement as VIDEO.md §6 without the figure exception: entry by creature from the ground (clipped at the ground line), from the side or hard (only the Yeti); a face change is a movement, the green grows afterwards (WESEN.md, „Bewegung“, decided 17.12.2026)
 - Templates are generated: change `scripts/build-wesen.py`, not `project/assets/wesen/`

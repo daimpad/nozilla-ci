@@ -20,6 +20,8 @@ Hausmaskottchen für alle Serien ist die Echse.
   als Schmuck (Auftraggeber, 17. Dezember 2026).
 * Kulisse und Zeichen nur, wenn sie die Eigenschaft tragen. Der Yeti braucht
   keinen Raum, um der Elefant im Raum zu sein.
+* Ein Wesen zählt bei den höchstens drei Figuren je Bild mit, und in einem
+  Bild steht höchstens eines (entschieden am 17. Dezember 2026).
 
 ## Eigene Regeln (entschieden am 17. Dezember 2026)
 
@@ -116,5 +118,4 @@ Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 
 ## Offen
 
-Ob ein Wesen bei den höchstens drei Figuren je Bild mitzählt und wie oft eine
-Serie Wesen einsetzt.
+Wie oft eine Serie Wesen einsetzt.
