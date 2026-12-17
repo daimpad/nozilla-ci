@@ -43,6 +43,10 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - A movement starts 4 frames before its cue word and waits until the previous one stands; word times come from the voice-over. Scenes in `project/kamera/` may give `wort` instead of a frame, `scripts/build-kamera.py` computes and checks the timing
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB
 
+**Checks** (VIDEO.md §9)
+- `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
+- Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`); everything else is a hint
+
 **Voice & Tone**
 - Direct, honest, German language
 - Short verbs over long noun chains

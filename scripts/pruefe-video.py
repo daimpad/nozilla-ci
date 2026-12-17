@@ -1,0 +1,764 @@
+#!/usr/bin/env python3
+"""Prüfung eines fertigen Erklärvideos nach VIDEO.md.
+
+Aufruf:
+    python3 scripts/pruefe-video.py <video.mp4> [--woerter w.json] [--klaenge k.json]
+                                    [--bericht bericht.md] [--zeitleiste bild.png]
+    python3 scripts/pruefe-video.py --selbsttest
+
+Gemessen wird am fertigen Video (MP4) selbst. Gelesen wird nur; geschrieben
+werden allein Bericht und Zeitleiste, wenn sie verlangt sind. Der Rückgabewert
+ist 1, wenn es Fehler gibt. Braucht ffmpeg und ffprobe, numpy und Pillow.
+
+Fehler (verstößt sicher gegen VIDEO.md):
+  format       1920 × 1080, 30 fps, H.264 und AAC (Abschnitt 2)
+  lautheit     −14 LUFS ± 1, Spitze höchstens −1 dBTP (Abschnitt 2)
+  farbe        Farben außer Papier, Weiß, Tinte, Grün und ihren Kantenmischungen (3)
+  zwischenton  Mischfarben als Fläche: Grau, Verlauf, Unschärfe, Transparenz (3)
+  deckkraft    Zwischentöne, die nur während einer Bewegung auftreten: Überblendung (6)
+  gruen        mehr als eine grüne Stelle im Bild (3)
+  klang        ein Klang samt Ausklang reicht in ein Wort (6; braucht --woerter und --klaenge)
+
+Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
+  dauer        Bewegung kürzer als 400 oder länger als 600 ms, Fahrt nicht 1000 ms (6);
+               die Hausfigur darf länger (Posenfolgen)
+  nacheinander die nächste Bewegung beginnt, bevor die vorige steht (6)
+  standbild    weniger als eine halbe Sekunde Ruhe vor einem Schnitt (6)
+  tinte        Tinte über 8 % des Bildes (4)
+  freizone     Bildinhalt im unteren Fünftel außerhalb des Untertitels (2)
+  rand         Bildinhalt im Sicherheitsrand (2)
+  untertitel   Untertitel blendet, statt hart zu wechseln (6)
+
+Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
+  --woerter  [{"text": "Daten", "start": 0.6, "end": 1.01}, …] aus der Vertonung
+  --klaenge  [{"klang": "comm_keypoint", "start": 6.87, "ausklang_s": 0.54}, …];
+             ausklang_s ist die Zeit, bis der Klang 30 dB leiser ist als beim
+             Einsatz (Klangbibliothek der Serien).
+
+Gemessen wird auf halber Auflösung mit nächstem Nachbarn, damit keine
+Mischfarben entstehen. Das Ende der Hauskurve bewegt weniger als einen
+Bildpunkt: Eine Bewegung von 500 ms misst 13 bis 15 Bilder.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import subprocess
+import sys
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parent.parent
+WERTE = json.loads((WURZEL / "VIDEO.json").read_text(encoding="utf-8"))
+FMT, RAENDER, BEW, ABLAUF = WERTE["format"], WERTE["raender"], WERTE["bewegung"], WERTE["ablauf"]
+
+BREITE, HOEHE, FPS = FMT["breite"], FMT["hoehe"], FMT["fps"]
+LUFS, SPITZE = FMT["lufs"], FMT["spitzeDbtp"]
+DAUER = (round(BEW["minMs"] * FPS / 1000), round(BEW["maxMs"] * FPS / 1000))   # 12–18 Bilder
+FAHRT = round(ABLAUF["fahrtMs"] * FPS / 1000)                                  # 30 Bilder
+
+# ------------------------------------------------------------ Messschwellen
+LUFS_TOLERANZ = 1.0          # LU um den Zielwert
+S = 2                        # Verkleinerung beim Messen
+W, H = BREITE // S, HOEHE // S
+ZONE = H - RAENDER["untertitelFreizone"] // S   # erste Zeile der Untertitelzone
+RAND = RAENDER["sicherheitsrand"] // S
+AENDERUNG = 16               # Unterschied je Kanal, ab dem ein Bildpunkt sich ändert; Überblendung in 500 ms: 17 je Bild
+BEWEGT_AB = 8                # geänderte Bildpunkte, ab denen ein Bild bewegt ist
+LUECKE = 2                   # Bilder ohne Änderung, die eine Bewegung nicht trennen (Ende der Hauskurve)
+ZELLE = 8                    # Raster für Stellen und Teilbewegungen (halbe Auflösung)
+ZELLE_AB = 4                 # geänderte Bildpunkte, ab denen eine Zelle zählt; der Kodierer bessert nach einem Schnitt vereinzelt nach
+EINSATZ_AB = 0.2             # Anteil der stärksten Änderung, ab dem eine Teilbewegung begonnen hat
+SCHNITT_ZELLEN = 0.05        # Schnitt: so viel des Rasters ändert sich in einem Bild
+FAHRT_ZELLEN = 0.3           # Fahrt: so viel des Rasters ändert sich …
+FAHRT_INHALT = 0.8           # … und so viel des Bildinhalts bewegt sich
+MESS_TOLERANZ = 3            # Bilder, die das Ende der Hauskurve unter einem Bildpunkt bleibt
+KURZ_AB = DAUER[0] - 2       # kürzer gilt erst darunter (400 ms auf der Hauskurve misst 10–12)
+KURZ_ZELLEN = 40             # erst ab dieser Größe ist das Ende der Kurve sichtbar
+RUHE_VOR_SCHNITT = 15        # Bilder; VIDEO.md: „Jede Szene endet auf einem Standbild“
+MISCH_FLAECHE = 1500         # Bildpunkte Zwischenton nach dem Ausdünnen um 2, ab denen eine Fläche zählt
+MISCH_ZONE = 200             # dasselbe in der Untertitelzone (Ausdünnen um 1)
+FREMD_AB = 200               # Bildpunkte fremder Farbe nach dem Ausdünnen um 1
+GRUEN_MIN = 30               # Bildpunkte einer grünen Stelle
+TINTE_HOECHSTENS = 0.08      # VIDEO.md 4
+ZONE_AB, RAND_AB = 0.01, 0.02  # Anteil Inhalt in Freizone und Rand
+MINDEST_BILDER = 3           # so lange muss ein Zustand bestehen, damit er zählt (Tinte, Rand: 15)
+
+FARBEN = [(255, 254, 229), (255, 255, 255), (0, 0, 0), (0, 255, 156)]   # Papier, Weiß, Tinte, Grün
+PAARE = [(0, 2), (1, 2), (3, 2), (3, 1), (3, 0), (0, 1)]                  # erlaubte Kantenmischungen
+REIN_BIS, MISCH_BIS = 30, 34
+K_PAPIER, K_WEISS, K_TINTE, K_GRUEN, K_MISCH, K_FREMD = range(6)
+
+
+def zahl(x: float, stellen: int = 1) -> str:
+    """Deutsche Schreibweise: Komma, echtes Minus."""
+    return f"{x:.{stellen}f}".replace(".", ",").replace("-", "−")
+
+
+def anteil(x: float) -> str:
+    return f"{x * 100:.0f}\u00a0%"
+
+
+@dataclass
+class Befund:
+    art: str          # "Fehler" oder "Hinweis"
+    pruefung: str
+    bild: int | None  # erstes Bild der Stelle, None für das ganze Video
+    text: str
+
+    @property
+    def zeit(self) -> str:
+        if self.bild is None:
+            return ""
+        s = self.bild / FPS
+        return f"{int(s // 60)}:{s % 60:04.1f}".replace(".", ",")
+
+
+# ------------------------------------------------------------ Lesen
+
+def farbtafel():
+    """Klasse jeder Farbe auf 5 Bit je Kanal: rein (0–3), Mischung zweier CI-Farben (4), fremd (5)."""
+    import numpy as np
+
+    q = np.arange(32, dtype=np.float32) * 8 + 4
+    r, g, b = np.meshgrid(q, q, q, indexing="ij")
+    x = np.stack([r, g, b], -1).reshape(-1, 3)
+    p = np.array(FARBEN, np.float32)
+    d = np.linalg.norm(x[:, None, :] - p[None], axis=2)
+    klasse = np.where(d.min(1) < REIN_BIS, d.argmin(1), K_FREMD)
+    abstand = np.full(len(x), 1e9, np.float32)
+    for a, b_ in PAARE:
+        v = p[b_] - p[a]
+        t = np.clip(((x - p[a]) @ v) / (v @ v), 0, 1)
+        abstand = np.minimum(abstand, np.linalg.norm(x - (p[a] + t[:, None] * v), axis=1))
+    return np.where((klasse == K_FREMD) & (abstand < MISCH_BIS), K_MISCH, klasse).astype(np.uint8)
+
+
+def ausduennen(m, r: int):
+    """Erosion mit einem Quadrat der Kante 2r+1."""
+    for _ in range(r):
+        e = m.copy()
+        e[1:, :] &= m[:-1, :]
+        e[:-1, :] &= m[1:, :]
+        e[:, 1:] &= m[:, :-1]
+        e[:, :-1] &= m[:, 1:]
+        m = e
+    return m
+
+
+def raster(m, zelle: int):
+    h, w = m.shape
+    return m[: h // zelle * zelle, : w // zelle * zelle].reshape(h // zelle, zelle, w // zelle, zelle).sum(axis=(1, 3))
+
+
+def stellen(maske, mindest: int) -> int:
+    """Anzahl zusammenhängender Stellen (8er-Nachbarschaft auf einem Raster von 4 Bildpunkten)."""
+    import numpy as np
+
+    grob = raster(maske, 4)
+    gesehen = np.zeros(grob.shape, bool)
+    n = 0
+    for y, x in zip(*np.nonzero(grob)):
+        if gesehen[y, x]:
+            continue
+        q, summe = deque([(y, x)]), 0
+        gesehen[y, x] = True
+        while q:
+            cy, cx = q.popleft()
+            summe += int(grob[cy, cx])
+            for ny in (cy - 1, cy, cy + 1):
+                for nx in (cx - 1, cx, cx + 1):
+                    if 0 <= ny < grob.shape[0] and 0 <= nx < grob.shape[1] and grob[ny, nx] and not gesehen[ny, nx]:
+                        gesehen[ny, nx] = True
+                        q.append((ny, nx))
+        n += summe >= mindest
+    return n
+
+
+def untertitelkasten(zone):
+    """Längster weißer Streifen in der Untertitelzone als (x0, x1, y0, y1) oder None."""
+    weiss = zone == K_WEISS
+    spalten = list(weiss.sum(0) > 6) + [False]
+    best, start = (0, 0, 0), None
+    for x, s in enumerate(spalten):
+        if s and start is None:
+            start = x
+        elif not s and start is not None:
+            best = max(best, (x - start, start, x))
+            start = None
+    if best[0] < 40:
+        return None
+    _, x0, x1 = best
+    zeilen = [y for y in range(weiss.shape[0]) if weiss[y, x0:x1].mean() > 0.3]
+    return (x0, x1, zeilen[0], zeilen[-1] + 1) if zeilen else None
+
+
+def einzelbilder(video: Path):
+    import numpy as np
+
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"scale={W}:{H}:flags=neighbor",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    n = W * H * 3
+    while len(b := p.stdout.read(n)) == n:
+        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+    p.stdout.close()
+    p.wait()
+
+
+def format_(video: Path) -> dict:
+    j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)],
+                                  capture_output=True, text=True, check=True).stdout)
+    v = next(s for s in j["streams"] if s["codec_type"] == "video")
+    a = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
+    zaehler, nenner = v["r_frame_rate"].split("/")
+    return {"breite": v["width"], "hoehe": v["height"], "fps": round(int(zaehler) / int(nenner), 3),
+            "video": v["codec_name"], "ton": a["codec_name"] if a else None,
+            "dauer_s": round(float(j["format"]["duration"]), 2)}
+
+
+def lautheit(video: Path) -> dict:
+    log = subprocess.run(["ffmpeg", "-nostats", "-v", "verbose", "-i", str(video), "-map", "0:a:0", "-af",
+                          "ebur128=peak=true:framelog=verbose", "-f", "null", "-"], capture_output=True, text=True).stderr
+    kurz = [(float(t), float(s)) for t, s in re.findall(r"t:\s*([\d.]+)\s+TARGET.*?S:\s*(-?[\d.]+)", log)]
+    summe = log[log.rfind("Summary:"):]
+    wert = lambda muster: float(m.group(1)) if (m := re.search(muster, summe)) else None
+    return {"lufs": wert(r"I:\s*(-?[\d.]+) LUFS"), "lra": wert(r"LRA:\s*(-?[\d.]+) LU"),
+            "spitze_dbtp": wert(r"Peak:\s*(-?[\d.]+) dBFS"), "kurz": kurz[::5]}
+
+
+def messen(video: Path) -> dict:
+    """Messreihen je Bild."""
+    import numpy as np
+
+    tafel = farbtafel()
+    reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "misch_zone", "fremd", "gruen_stellen",
+                              "tinte", "zone_inhalt", "rand")}
+    zellen, dick, inhalt = [], [], []
+    vorher = None
+    for f in einzelbilder(video):
+        q = f >> 3
+        k = tafel[(q[..., 0].astype(np.int32) << 10) | (q[..., 1].astype(np.int32) << 5) | q[..., 2]]
+        haupt, zone = k[:ZONE], k[ZONE:]
+        g = haupt == K_GRUEN
+        reihen["misch"].append(int(ausduennen(haupt == K_MISCH, 2).sum()))
+        reihen["misch_zone"].append(int(ausduennen(zone == K_MISCH, 1).sum()))
+        reihen["fremd"].append(int(ausduennen(haupt == K_FREMD, 1).sum()))
+        reihen["gruen_stellen"].append(stellen(g, GRUEN_MIN) if g.sum() >= GRUEN_MIN else 0)
+        reihen["tinte"].append(float((haupt == K_TINTE).mean()))
+        frei = zone != K_PAPIER
+        if kasten := untertitelkasten(zone):
+            x0, x1, y0, y1 = kasten
+            frei[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4] = False
+        reihen["zone_inhalt"].append(float(frei.mean()))
+        rand = (haupt[:RAND] != K_PAPIER).sum() + (haupt[RAND:, :RAND] != K_PAPIER).sum() + (haupt[RAND:, -RAND:] != K_PAPIER).sum()
+        reihen["rand"].append(float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
+        inhalt.append(np.packbits(raster(haupt != K_PAPIER, ZELLE) >= ZELLE_AB))
+        if vorher is None:
+            for k in ("geaendert", "geaendert_dick", "geaendert_zone"):
+                reihen[k].append(0)
+            zellen.append(np.zeros((0, 2), int))
+            dick.append(np.zeros((0, 2), int))
+        else:
+            d = np.abs(f.astype(np.int16) - vorher.astype(np.int16)).max(2) > AENDERUNG
+            d2 = np.zeros_like(d[:ZONE])           # nur Änderungen, die mindestens 2 × 2 Bildpunkte decken
+            d2[:-1, :-1] = d[:ZONE - 1, :-1] & d[1:ZONE, :-1] & d[:ZONE - 1, 1:] & d[1:ZONE, 1:]
+            reihen["geaendert"].append(int(d[:ZONE].sum()))
+            reihen["geaendert_dick"].append(int(d2.sum()))
+            reihen["geaendert_zone"].append(int(d[ZONE:].sum()))
+            zellen.append(np.argwhere(raster(d[:ZONE], ZELLE) >= ZELLE_AB))
+            dick.append(np.argwhere(raster(d2, ZELLE) > 0))
+        vorher = f
+    return {"reihen": reihen, "zellen": zellen, "dick": dick, "inhalt": inhalt}
+
+
+# ------------------------------------------------------------ Auswerten
+
+def laeufe(werte, ab, luecke=0):
+    """Läufe von Bildern über der Schwelle als (von, bis); Lücken bis `luecke` werden überbrückt."""
+    aus, start, letzte = [], None, None
+    for i, v in enumerate(werte):
+        if v > ab:
+            if start is None:
+                start = i
+            elif i - letzte > luecke + 1:
+                aus.append((start, letzte + 1))
+                start = i
+            letzte = i
+    if start is not None:
+        aus.append((start, letzte + 1))
+    return aus
+
+
+def teilbewegungen(zellen, dick, a, b):
+    """Getrennte Bereiche einer Bewegung mit Einsatz, Ende und Größe.
+
+    Ein Bereich zählt nur, wenn sich dort irgendwann mehr als eine Linie ändert: Der Kodierer lässt
+    einzelne Kantenzeilen flackern, eine Bewegung ändert flächig.
+    """
+    alle, flaechig = {}, set()
+    for i in range(a, b):
+        for y, x in zellen[i]:
+            alle.setdefault((int(y), int(x)), []).append(i)
+        flaechig.update((int(y), int(x)) for y, x in dick[i])
+    gesehen, aus = set(), []
+    for start in alle:
+        if start in gesehen:
+            continue
+        q, teil = deque([start]), []
+        gesehen.add(start)
+        while q:
+            c = q.popleft()
+            teil.append(c)
+            for dy in range(-2, 3):          # zwei Zellen Abstand gehören noch zusammen
+                for dx in range(-2, 3):
+                    n = (c[0] + dy, c[1] + dx)
+                    if n in alle and n not in gesehen:
+                        gesehen.add(n)
+                        q.append(n)
+        if len(teil) < 3 or not flaechig.intersection(teil):
+            continue
+        je_bild = {}
+        for c in teil:
+            for i in alle[c]:
+                je_bild[i] = je_bild.get(i, 0) + 1
+        spitze = max(je_bild.values())
+        einsatz = min(i for i, z in je_bild.items() if z >= EINSATZ_AB * spitze)
+        aus.append({"von": einsatz, "bis": max(je_bild) + 1, "zellen": len(teil)})
+    return sorted(aus, key=lambda t: t["von"])
+
+
+def bewegungen(m: dict) -> list[dict]:
+    """Bewegungen mit Art: schnitt (ein Bild, großflächig), wechsel (hart, klein), fahrt, bewegung."""
+    import numpy as np
+
+    r = m["reihen"]
+    n = len(r["geaendert"])
+    form = (ZONE // ZELLE, W // ZELLE)
+    gesamt = form[0] * form[1]
+
+    def bedeckt(a, b):
+        return len({(int(y), int(x)) for i in range(a, b) for y, x in m["zellen"][i]}) / gesamt
+
+    def inhaltsanteil(a, b):
+        zelle = lambda i: np.unpackbits(m["inhalt"][i])[: gesamt].reshape(form).astype(bool)
+        inh = zelle(max(0, a - 1)) | zelle(min(n - 1, b))
+        bew = np.zeros(form, bool)
+        for i in range(a, b):
+            if len(m["zellen"][i]):
+                bew[tuple(m["zellen"][i].T)] = True
+        return (bew & inh).sum() / max(1, inh.sum())
+
+    aus = []
+    offen = deque(laeufe(r["geaendert"], BEWEGT_AB, LUECKE))
+    while offen:
+        a, b = offen.popleft()
+        if max(r["geaendert_dick"][a:b]) < BEWEGT_AB:
+            continue                                # nur flackernde Kanten
+        werte = r["geaendert"][a:b]
+        if b - a > 1 and bedeckt(a, a + 1) >= SCHNITT_ZELLEN and werte[0] > 4 * max(werte[1:3]):
+            if sum(werte[1:]) >= 0.05 * werte[0]:
+                offen.appendleft((a + 1, b))        # die Bewegung beginnt gleich nach dem Schnitt
+            b = a + 1                               # sonst nur Nachbessern des Kodierers
+        anteil = bedeckt(a, b)
+        if b - a <= 2:
+            art = "schnitt" if anteil >= SCHNITT_ZELLEN else "wechsel"
+        elif b - a >= 6 and anteil >= FAHRT_ZELLEN and inhaltsanteil(a, b) >= FAHRT_INHALT:
+            art = "fahrt"
+        else:
+            art = "bewegung"
+        vorher, nachher = r["misch"][max(0, a - 1)], r["misch"][min(n - 1, b)]
+        aus.append({"von": a, "bis": b, "art": art,
+                    "teile": teilbewegungen(m["zellen"], m["dick"], a, b) if art == "bewegung" else [],
+                    "zwischenton": max(r["misch"][a:b]) - max(vorher, nachher)})
+    return aus
+
+
+def pruefe_format(fmt: dict, ton: dict | None) -> list[Befund]:
+    b = []
+    if (fmt["breite"], fmt["hoehe"]) != (BREITE, HOEHE):
+        b.append(Befund("Fehler", "format", None, f"{fmt['breite']} × {fmt['hoehe']} statt {BREITE} × {HOEHE}"))
+    if abs(fmt["fps"] - FPS) > 0.01:
+        b.append(Befund("Fehler", "format", None, f"{fmt['fps']:g} fps statt {FPS}"))
+    if fmt["video"] != "h264" or fmt["ton"] != "aac":
+        b.append(Befund("Fehler", "format", None, f"{fmt['video']} und {fmt['ton']} statt H.264 und AAC"))
+    if ton and ton["lufs"] is not None and abs(ton["lufs"] - LUFS) > LUFS_TOLERANZ:
+        b.append(Befund("Fehler", "lautheit", None, f"{zahl(ton['lufs'])} LUFS statt {zahl(LUFS, 0)} (± 1)"))
+    if ton and ton["spitze_dbtp"] is not None and ton["spitze_dbtp"] > SPITZE:
+        b.append(Befund("Fehler", "lautheit", None, f"Spitze {zahl(ton['spitze_dbtp'])} dBTP über {zahl(SPITZE, 0)}"))
+    return b
+
+
+def pruefe_klang(woerter: list[dict], klaenge: list[dict]) -> list[Befund]:
+    """Ein Klang setzt in einer Pause ein und ist 30 dB leiser, bevor das nächste Wort beginnt."""
+    b = []
+    for k in klaenge:
+        name, start = k.get("klang", "?"), float(k["start"])
+        ausklang = k.get("ausklang_s")
+        if ausklang is None:
+            b.append(Befund("Hinweis", "klang", round(start * FPS), f"{name}: Ausklang unbekannt, nur der Einsatz geprüft"))
+        ende = start + float(ausklang or 0)
+        for w in woerter:
+            if start < float(w["end"]) and ende > float(w["start"]):
+                wann = "setzt im Wort ein" if float(w["start"]) <= start else "klingt noch, wenn das Wort beginnt"
+                b.append(Befund("Fehler", "klang", round(start * FPS),
+                                f"{name} {wann} „{w['text']}“ ({zahl(float(w['start']), 2)} s)"))
+                break
+    return b
+
+
+def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict] | None = None) -> dict:
+    fmt = format_(video)
+    ton = lautheit(video) if fmt["ton"] else None
+    m = messen(video)
+    r = m["reihen"]
+    bw = bewegungen(m)
+    befunde = pruefe_format(fmt, ton)
+    neu = lambda *x: befunde.append(Befund(*x))
+
+    # Bewegungen
+    ueberblendung = []
+    for i, x in enumerate(bw):
+        a, laenge = x["von"], x["bis"] - x["von"]
+        if x["zwischenton"] > MISCH_FLAECHE:
+            neu("Fehler", "deckkraft", a, f"Zwischentöne auf {x['zwischenton'] * S * S} Bildpunkten, solange sich etwas "
+                f"bewegt: Überblendung oder Deckkraft")
+            ueberblendung.append((a - LUECKE, x["bis"] + LUECKE))
+        if x["art"] == "fahrt" and not FAHRT - MESS_TOLERANZ <= laenge <= FAHRT + 1:
+            neu("Hinweis", "dauer", a, f"Fahrt {laenge} Bilder ({laenge * 1000 // FPS} ms) statt {FAHRT}")
+        if x["art"] == "schnitt" and i > 0 and (ruhe := a - bw[i - 1]["bis"]) < RUHE_VOR_SCHNITT:
+            neu("Hinweis", "standbild", a, f"nur {ruhe} Bilder Ruhe vor dem Schnitt")
+        if x["art"] != "bewegung":
+            continue
+        teile = [t for t in x["teile"] if t["bis"] - t["von"] >= 3]
+        zugleich = [(s, t) for j, s in enumerate(teile) for t in teile[j + 1:]
+                    if t["von"] < s["bis"] - 1 and t["von"] - s["von"] > 2]
+        if zugleich:
+            s, t = zugleich[0]
+            neu("Hinweis", "nacheinander", t["von"], f"eine Bewegung beginnt {t['von'] - s['von']} Bilder nach der vorigen, "
+                f"bevor diese steht")
+        for t in teile or [{"von": a, "bis": x["bis"], "zellen": KURZ_ZELLEN}]:
+            d = t["bis"] - t["von"]
+            if d > DAUER[1] + 1:
+                neu("Hinweis", "dauer", t["von"], f"Bewegung {d} Bilder ({d * 1000 // FPS} ms), länger als {BEW['maxMs']} ms")
+            elif d < KURZ_AB and t["zellen"] >= KURZ_ZELLEN:
+                neu("Hinweis", "dauer", t["von"], f"Bewegung {d} Bilder ({d * 1000 // FPS} ms), kürzer als {BEW['minMs']} ms")
+
+    # Zustände, die eine Weile bestehen
+    def zustand(werte, ab, art, pruefung, text, mindest=MINDEST_BILDER):
+        for a, b in laeufe(werte, ab):
+            if b - a >= mindest:
+                neu(art, pruefung, a, text(max(werte[a:b]), (b - a) / FPS))
+
+    s = zahl
+    flaeche = [0 if any(v <= i < b for v, b in ueberblendung) else x for i, x in enumerate(r["misch"])]
+    zustand(flaeche, MISCH_FLAECHE, "Fehler", "zwischenton",
+            lambda v, d: f"Zwischentöne als Fläche ({v * S * S} Bildpunkte) für {s(d)} s: Grau, Verlauf, Unschärfe oder Transparenz")
+    zustand(r["fremd"], FREMD_AB, "Fehler", "farbe", lambda v, d: f"fremde Farbe auf {v * S * S} Bildpunkten für {s(d)} s")
+    zustand(r["gruen_stellen"], 1, "Fehler", "gruen", lambda v, d: f"{v} grüne Stellen zugleich für {s(d)} s")
+    zustand(r["tinte"], TINTE_HOECHSTENS, "Hinweis", "tinte",
+            lambda v, d: f"Tinte {anteil(v)} des Bildes für {s(d)} s (höchstens 8\u00a0%)", mindest=15)
+    zustand(r["zone_inhalt"], ZONE_AB, "Hinweis", "freizone",
+            lambda v, d: f"Bildinhalt in der Untertitelzone ({anteil(v)}) für {s(d)} s")
+    zustand(r["rand"], RAND_AB, "Hinweis", "rand", lambda v, d: f"Bildinhalt im Sicherheitsrand ({anteil(v)}) für {s(d)} s", mindest=15)
+    for a, b in laeufe(r["geaendert_zone"], BEWEGT_AB):
+        if b - a > 2 and max(r["misch_zone"][a:b]) > MISCH_ZONE:
+            neu("Hinweis", "untertitel", a, f"Untertitel blendet über {b - a} Bilder, statt hart zu wechseln")
+
+    takt = None
+    if woerter:
+        starts = sorted(round(float(w["start"]) * FPS) for w in woerter)
+        versatz = [min(v) for x in bw if x["art"] not in ("schnitt", "wechsel")
+                   if (v := [w - x["von"] for w in starts if -2 <= w - x["von"] <= 15])]
+        takt = {"woerter": len(starts), "versatz": versatz}
+        if klaenge:
+            befunde += pruefe_klang(woerter, klaenge)
+    elif klaenge:
+        neu("Hinweis", "klang", None, "Klangliste ohne Wortzeiten: Klang in Sprechpausen nicht geprüft")
+
+    dauern = [t["bis"] - t["von"] for x in bw for t in x["teile"]]
+    return {"video": video.name, "format": fmt, "ton": ton, "bilder": len(r["geaendert"]), "bewegungen": bw,
+            "dauern": dauern, "takt": takt, "reihen": r, "befunde": sorted(befunde, key=lambda b: (b.bild or 0))}
+
+
+# ------------------------------------------------------------ Bericht
+
+def bericht(e: dict) -> str:
+    fmt, ton = e["format"], e["ton"]
+    fehler = [b for b in e["befunde"] if b.art == "Fehler"]
+    hinweise = [b for b in e["befunde"] if b.art == "Hinweis"]
+    arten = {a: sum(x["art"] == a for x in e["bewegungen"]) for a in ("bewegung", "fahrt", "schnitt", "wechsel")}
+    z = [f"# Videoprüfung: {e['video']}", "",
+         "Geprüft nach [`nozilla-ci/VIDEO.md`](https://github.com/daimpad/nozilla-ci/blob/main/VIDEO.md) "
+         "mit `scripts/pruefe-video.py`.", "",
+         f"**{len(fehler)} Fehler, {len(hinweise)} {'Hinweis' if len(hinweise) == 1 else 'Hinweise'}.**", "",
+         f"- Format: {fmt['breite']} × {fmt['hoehe']}, {fmt['fps']:g} fps, {fmt['video']}/{fmt['ton']}, {zahl(fmt['dauer_s'])} s"]
+    if ton:
+        z.append(f"- Ton: {zahl(ton['lufs'])} LUFS, Spitze {zahl(ton['spitze_dbtp'])} dBTP, Spanne {zahl(ton['lra'])} LU")
+    z.append(f"- Bewegungen: {arten['bewegung']}, Fahrten: {arten['fahrt']}, Schnitte: {arten['schnitt']}, "
+             f"harte Wechsel: {arten['wechsel']}")
+    if e["dauern"]:
+        z.append(f"- Dauer der Bewegungen im Median: {statistics.median(e['dauern']) * 1000 / FPS:.0f} ms, "
+                 f"{sum(KURZ_AB <= d <= DAUER[1] + 1 for d in e['dauern'])} von {len(e['dauern'])} im Rahmen")
+    if e["takt"] and e["takt"]["versatz"]:
+        v = e["takt"]["versatz"]
+        z.append(f"- Takt: {sum(0 <= x <= 2 * ABLAUF['vorlaufBilder'] for x in v)} von {len(v)} Bewegungen beginnen "
+                 f"0 bis {2 * ABLAUF['vorlaufBilder']} Bilder vor einem Wort (Soll {ABLAUF['vorlaufBilder']})")
+    z.append("")
+    if not e["befunde"]:
+        z.append("Keine Befunde.")
+    for art, liste in (("Fehler", fehler), ("Hinweise", hinweise)):
+        if liste:
+            z += [f"## {art}", "", "| Zeit | Prüfung | Befund |", "|---|---|---|"]
+            z += [f"| {b.zeit} | {b.pruefung} | {b.text.replace('|', '/')} |" for b in liste]
+            z.append("")
+    return "\n".join(z).rstrip() + "\n"
+
+
+def zeitleiste(e: dict, ziel: Path, woerter: list[dict] | None = None, breite: int = 1800):
+    """Befunde, Bewegungen, Zwischentöne, grüne Stellen, Tinte, Ton und Sprache über der Zeit."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    schrift = lambda n, g: ImageFont.truetype(str(WURZEL / "project" / "fonts" / n), g)
+    mono, klein = schrift("SpaceMono-Bold.ttf", 15), schrift("SpaceMono-Regular.ttf", 13)
+    r, n = e["reihen"], max(1, e["bilder"])
+    links, bahn = 190, breite - 220
+    x = lambda bild: links + bild / n * bahn
+    zeilen = [("BEFUNDE", 44), ("BEWEGUNG", 46), ("ZWISCHENTÖNE", 40), ("GRÜNE STELLEN", 40), ("TINTE", 40),
+              ("TON (LUFS)", 60), ("SPRACHE", 26)]
+    im = Image.new("RGB", (breite, 70 + sum(h + 14 for _, h in zeilen) + 40), "#FFFFFF")
+    d = ImageDraw.Draw(im)
+    y, lage = 30, {}
+    for name, h in zeilen:
+        d.text((16, y + h / 2 - 9), name, font=mono, fill="#000000")
+        d.line([(links, y + h), (links + bahn, y + h)], fill="#000000", width=2)
+        lage[name] = (y, h)
+        y += h + 14
+    sek = n / FPS
+    schritt = 1 if sek <= 20 else 5 if sek <= 60 else 30 if sek <= 300 else 60
+    for t in range(0, int(sek) + 1, schritt):
+        d.text((x(t * FPS) - 10, y - 6), f"{t // 60}:{t % 60:02d}", font=klein, fill="#000000")
+
+    def gestrichelt(gy):
+        for xx in range(links, links + bahn, 12):
+            d.line([(xx, gy), (xx + 6, gy)], fill="#000000", width=1)
+
+    def linie(name, werte, hoechst, grenze):
+        y0, h = lage[name]
+        gestrichelt(y0 + h - min(1, grenze / hoechst) * (h - 4))
+        d.line([(x(i), y0 + h - min(1, v / hoechst) * (h - 4)) for i, v in enumerate(werte)], fill="#000000", width=2)
+
+    y0, h = lage["BEWEGUNG"]
+    for b in e["bewegungen"]:
+        x0, x1 = x(b["von"]), max(x(b["bis"]), x(b["von"]) + 2)
+        if b["art"] in ("schnitt", "wechsel"):
+            d.line([(x0, y0 + (2 if b["art"] == "schnitt" else 18)), (x0, y0 + h)], fill="#000000", width=2)
+        elif b["art"] == "fahrt":
+            d.rectangle([x0, y0 + 6, x1, y0 + h], fill="#FFFFFF", outline="#000000", width=2)
+        else:
+            d.rectangle([x0, y0 + 20, x1, y0 + h], fill="#000000")
+    linie("ZWISCHENTÖNE", r["misch"], max(4000, max(r["misch"], default=0)), MISCH_FLAECHE)
+    linie("GRÜNE STELLEN", r["gruen_stellen"], 3, 1)
+    linie("TINTE", r["tinte"], 0.2, TINTE_HOECHSTENS)
+    if e["ton"] and len(e["ton"]["kurz"]) > 1:
+        y0, h = lage["TON (LUFS)"]
+        hoehe = lambda v: y0 + h - (max(-40, min(-5, v)) + 40) / 35 * h
+        gestrichelt(hoehe(LUFS))
+        d.line([(x(t * FPS), hoehe(v)) for t, v in e["ton"]["kurz"]], fill="#000000", width=2)
+    y0, h = lage["SPRACHE"]
+    for w in woerter or []:
+        d.rectangle([x(float(w["start"]) * FPS), y0 + 6, max(x(float(w["end"]) * FPS), x(float(w["start"]) * FPS) + 1), y0 + h],
+                    fill="#575757")
+    y0, h = lage["BEFUNDE"]
+    for b in e["befunde"]:
+        if b.bild is not None:
+            d.rectangle([x(b.bild) - 3, y0 + 8, x(b.bild) + 3, y0 + h], fill="#00FF9C", outline="#000000", width=1)
+    im.save(ziel)
+
+
+# ------------------------------------------------------------ Selbsttest
+
+def _hauskurve(t: float) -> float:
+    x1, y1, x2, y2 = BEW["kurvePunkte"]
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        s = (lo + hi) / 2
+        if 3 * (1 - s) ** 2 * s * x1 + 3 * (1 - s) * s * s * x2 + s ** 3 < t:
+            lo = s
+        else:
+            hi = s
+    s = (lo + hi) / 2
+    return 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s * s * y2 + s ** 3
+
+
+def _probevideo(ziel: Path, sekunden: float, zeichne, pegel_db: float):
+    """Video aus einer Zeichenfunktion je Bild, Ton als Sinus mit Pegel in dB gegenüber 1/8 Vollaussteuerung."""
+    from PIL import Image
+
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{BREITE}x{HOEHE}",
+                          "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                          "-af", f"volume={pegel_db}dB", "-t", str(sekunden), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                          "-crf", "18", "-c:a", "aac", "-shortest", str(ziel)], stdin=subprocess.PIPE)
+    for i in range(round(sekunden * FPS)):
+        im = Image.new("RGB", (BREITE, HOEHE), FARBEN[0])
+        im = zeichne(im, i) or im
+        p.stdin.write(im.tobytes())
+    p.stdin.close()
+    p.wait()
+
+
+def _blatt(d, x, y, w, h, zeilen=3):
+    d.rectangle([x + 12, y + 12, x + w + 12, y + h + 12], fill=FARBEN[2])
+    d.rectangle([x, y, x + w, y + h], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    for i in range(zeilen):
+        d.rectangle([x + 40, y + 50 + i * 60, x + w - 80 - i * 40, y + 68 + i * 60], fill=FARBEN[2])
+
+
+def _untertitel(im, breite=700, deck=1.0):
+    from PIL import Image, ImageDraw
+
+    x0, y0 = (BREITE - breite) // 2, HOEHE - 150
+    kasten = Image.new("RGB", (breite, 80), FARBEN[1])
+    ImageDraw.Draw(kasten).rectangle([30, 30, breite - 30, 50], fill=FARBEN[2])
+    if deck < 1:
+        kasten = Image.blend(im.crop((x0, y0, x0 + breite, y0 + 80)), kasten, deck)
+    im.paste(kasten, (x0, y0))
+
+
+def _fehlerprobe(im, i):
+    """Acht Sekunden mit je einem eingebauten Verstoß."""
+    from PIL import Image, ImageDraw
+
+    t, d = i / FPS, ImageDraw.Draw(im)
+    if t < 2:                                          # 1,0–1,5 s Überblendung zweier Blätter
+        a, b = Image.new("RGB", im.size, FARBEN[0]), Image.new("RGB", im.size, FARBEN[0])
+        _blatt(ImageDraw.Draw(a), 300, 200, 700, 400, 3)
+        _blatt(ImageDraw.Draw(b), 900, 250, 700, 400, 2)
+        im = Image.blend(a, b, min(1, max(0, (t - 1.0) / 0.5)))
+        d = ImageDraw.Draw(im)
+    elif t < 3:                                        # zwei grüne Stellen
+        _blatt(d, 300, 200, 700, 400, 3)
+        d.rectangle([340, 240, 700, 280], fill=FARBEN[3])
+        d.rectangle([1300, 300, 1500, 500], fill=FARBEN[3], outline=FARBEN[2], width=3)
+    elif t < 4:                                        # zweiter Kasten beginnt, bevor der erste steht
+        f = i - 3 * FPS
+        for oben, verzug in ((200, 0), (500, 6)):
+            p = _hauskurve(min(1, max(0, (f - verzug) / 15)))
+            d.rectangle([200 + 500 * p, oben, 400 + 500 * p, oben + 200], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    elif t < 5:                                        # linear in 300 ms
+        p = min(1, (i - 4 * FPS) / 9)
+        d.rectangle([1200, 200 + 400 * p, 1400, 400 + 400 * p], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    elif t < 6:                                        # Verlauf und fremde Farbe
+        for x in range(400):
+            g = int(255 * (1 - x / 400))
+            d.line([(300 + x, 200), (300 + x, 600)], fill=(g, g, g))
+        d.rectangle([1000, 200, 1300, 500], fill=(220, 40, 40))
+    elif t < 7:                                        # Blatt in der Untertitelzone
+        _blatt(d, 300, 650, 700, 380, 3)
+    if t < 7:
+        _untertitel(im)
+    elif t < 7.5:                                      # Untertitel blendet aus
+        _untertitel(im, deck=1 - (t - 7) / 0.5)
+    return im
+
+
+def _saubere_probe(im, i):
+    """Vier Sekunden nach VIDEO.md: Bewegung und Marker auf der Hauskurve, harte Wechsel, Ruhe vor dem Schnitt."""
+    from PIL import ImageDraw
+
+    t, d = i / FPS, ImageDraw.Draw(im)
+    if t < 3.2:
+        _blatt(d, 200, 160, 700, 400, 3)
+        p = _hauskurve(min(1, max(0, (i - 15) / 15)))
+        d.rectangle([1000 + 300 * p, 300, 1200 + 300 * p, 500], fill=FARBEN[1], outline=FARBEN[2], width=3)
+        g = _hauskurve(min(1, max(0, (i - 45) / 15)))
+        if g > 0:
+            d.rectangle([236, 202, 236 + int(380 * g), 226], fill=FARBEN[3])
+            d.rectangle([240, 210, 600, 218], fill=FARBEN[2])
+        _untertitel(im, 700 if t < 2.4 else 560)
+    else:
+        _blatt(d, 600, 200, 700, 400, 2)
+        _untertitel(im, 500)
+    return im
+
+
+def selbsttest() -> int:
+    import tempfile
+
+    fehler = []
+    with tempfile.TemporaryDirectory() as t:
+        o = Path(t)
+        # Pegel so, dass die saubere Probe bei −14 LUFS liegt
+        _probevideo(o / "ton.mp4", 2, lambda im, i: im, 0)
+        pegel = LUFS - lautheit(o / "ton.mp4")["lufs"]
+        _probevideo(o / "fehler.mp4", 8, _fehlerprobe, -30)
+        _probevideo(o / "sauber.mp4", 4, _saubere_probe, pegel)
+        f = auswerten(o / "fehler.mp4")
+        s = auswerten(o / "sauber.mp4")
+        zeitleiste(f, o / "zeitleiste.png")
+    erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
+                ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
+                ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Hinweis", "untertitel", 7.0)]
+    for art, pruefung, zeit in erwartet:
+        if not any(b.art == art and b.pruefung == pruefung and
+                   (zeit is None or (b.bild is not None and abs(b.bild / FPS - zeit) <= 0.3)) for b in f["befunde"]):
+            fehler.append(f"Fehlerprobe: {art} {pruefung} bei {zeit} s fehlt")
+    doppelt = [b for b in f["befunde"] if b.pruefung == "zwischenton" and b.bild is not None and b.bild / FPS < 2]
+    if doppelt:
+        fehler.append("Fehlerprobe: Überblendung zusätzlich als Zwischenton-Fläche gemeldet")
+    if s["befunde"]:
+        fehler.append("saubere Probe: " + "; ".join(f"{b.pruefung} {b.zeit} {b.text}" for b in s["befunde"]))
+    arten = [x["art"] for x in s["bewegungen"]]
+    if arten.count("schnitt") != 1 or arten.count("bewegung") != 2:
+        fehler.append(f"saubere Probe: Bewegungen {arten}")
+    if not all(13 <= d <= 15 for d in s["dauern"]):
+        fehler.append(f"saubere Probe: Hauskurve 500 ms misst {s['dauern']} statt 13–15 Bilder")
+    # Format und Klang als reine Prüfungen
+    fmt = {"breite": 1080, "hoehe": 1920, "fps": 25.0, "video": "hevc", "ton": "aac", "dauer_s": 1.0}
+    if [b.pruefung for b in pruefe_format(fmt, {"lufs": -14.2, "spitze_dbtp": -0.5})] != ["format"] * 3 + ["lautheit"]:
+        fehler.append("Format: drei Abweichungen und eine Spitze erwartet")
+    woerter = [{"text": "Daten", "start": 1.0, "end": 1.4}, {"text": "teilen.", "start": 1.5, "end": 2.0},
+               {"text": "Dann", "start": 3.0, "end": 3.2}]
+    klang = pruefe_klang(woerter, [{"klang": "a", "start": 2.2, "ausklang_s": 0.5},     # in der Pause
+                                   {"klang": "b", "start": 2.4, "ausklang_s": 0.7},     # klingt in „Dann“
+                                   {"klang": "c", "start": 1.6, "ausklang_s": 0.2},     # im Wort
+                                   {"klang": "d", "start": 2.5}])                        # Ausklang fehlt
+    if [(b.art, b.text.split()[0]) for b in klang] != [("Fehler", "b"), ("Fehler", "c"), ("Hinweis", "d:")]:
+        fehler.append(f"Klang: {[(b.art, b.text) for b in klang]}")
+    if fehler:
+        print("Selbsttest fehlgeschlagen:\n- " + "\n- ".join(fehler))
+        return 1
+    print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
+          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), Format und Klang wie erwartet")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("video", nargs="?", type=Path)
+    ap.add_argument("--woerter", type=Path, help="Wortzeiten als JSON")
+    ap.add_argument("--klaenge", type=Path, help="Klangliste als JSON")
+    ap.add_argument("--bericht", type=Path, help="Bericht als Markdown in diese Datei")
+    ap.add_argument("--zeitleiste", type=Path, help="Zeitleiste als PNG in diese Datei")
+    ap.add_argument("--selbsttest", action="store_true")
+    a = ap.parse_args()
+    if a.selbsttest:
+        return selbsttest()
+    if not a.video:
+        ap.error("Video oder --selbsttest angeben")
+    lies = lambda p: json.loads(p.read_text(encoding="utf-8")) if p else None
+    woerter, klaenge = lies(a.woerter), lies(a.klaenge)
+    e = auswerten(a.video, woerter, klaenge)
+    text = bericht(e)
+    if a.bericht:
+        a.bericht.write_text(text, encoding="utf-8")
+    if a.zeitleiste:
+        zeitleiste(e, a.zeitleiste, woerter)
+    print(text)
+    return 1 if any(b.art == "Fehler" for b in e["befunde"]) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

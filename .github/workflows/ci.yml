@@ -105,3 +105,16 @@ jobs:
           [ "$total" -gt 0 ] || { echo "✗ keine Icons gefunden"; exit 1; }
           [ "$missing" -eq 0 ] || { echo "✗ $missing von $total Icon(s) ohne Signatur"; exit 1; }
           echo "✓ Signatur in allen $total Icons"
+
+  video:
+    name: Prüfung fertiger Videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg, numpy und Pillow
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy python3-pil
+
+      - name: Prüfskript für fertige Videos — Selbsttest (Fehlerprobe, saubere Probe, Format, Klang)
+        run: python3 scripts/pruefe-video.py --selbsttest
