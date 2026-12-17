@@ -49,14 +49,19 @@ Schema einer Szene:
     wesen       [{id, wesen, ort: [r, l] oder [r, l, z], spur?, von?}], optional:
                 Fabelwesen aus build-wesen.py (WESEN.md) im Maß der Figur,
                 in der Geometrie vergrößert, die Striche fest. spur:
-                [{schritt, ab | wort}] mit auftritt, gruen und abgang, jeder
-                höchstens einmal und in dieser Folge. Wie es auftritt, hängt
+                [{schritt, ab | wort}] mit auftritt, gesicht, gruen und abgang,
+                jeder höchstens einmal und in dieser Folge. Wie es auftritt, hängt
                 vom Wesen ab (build-wesen.py, AUFTRITT): boden steigt in 15
                 Bildern an der Bodenlinie auf, darunter beschnitten, und sinkt
                 dort wieder ab; seite kommt waagerecht vom Bildrand („von“:
                 links oder rechts, Vorgabe links) und geht zum anderen hinaus;
                 hart steht mit einem Schnitt da und ist mit einem weg. Ohne
-                Auftritt steht es ab dem ersten Bild. gruen: Die grüne Stelle
+                Auftritt steht es ab dem ersten Bild. gesicht: Vorher schaut
+                es ruhig nach vorn, in 15 Bildern laufen Pupillen und Lider auf
+                der Hauskurve, der Mund wechselt in der Mitte, das Zeichen
+                steht am Ende (build-wesen.py, mit_gesicht; Strauß und
+                Glühwürmchen haben keinen Wechsel). Ohne gesicht trägt es das
+                Gesicht der Vorlage von Anfang an. gruen: Die grüne Stelle
                 wächst in 15 Bildern als Kreis aus ihrer Mitte, die Kanten
                 stehen, frühestens wenn das Wesen steht. Vor dem Abgang steht
                 das Bild 33 Bilder. Höchstens ein Wesen je Bild, mit den
@@ -234,7 +239,7 @@ def auftritt(key):
     return "seite" if key.startswith(TIER) else WS.AUFTRITT[key]
 
 
-WESEN_SCHRITTE = ("auftritt", "gruen", "abgang")
+WESEN_SCHRITTE = ("auftritt", "gesicht", "gruen", "abgang")
 HAUS = BW.KURVEN["haus"]
 WECHSEL = D.ZUSTAENDE["wechsel"]
 WECHSEL_BILDER = WECHSEL["bilder"]
@@ -579,23 +584,25 @@ def _ding(key, s, werte=None, gruen=False):
 _WESEN_ZEICHNUNG = {}
 
 
-def _wesen(key, k, gruen=False, spiegel=False):
+def _wesen(key, k, gruen=False, spiegel=False, t=1.0):
     """Ein Fabelwesen im Maß k (Füße auf 0, 0): (svg, (x0, y0, x1, y1), grün (cx, cy, r) oder None).
+    t (0 … 1) ist die Zeit im Wechsel des Gesichts: 0 davor, 1 danach wie die Vorlage; Pupillen
+    und Lider laufen auf der Hauskurve (build-wesen.py, mit_gesicht).
     Die Vorlage aus build-wesen.py wird in der Geometrie vergrößert, nicht als Bild: Striche
     bleiben fest wie bei der Figur (VIDEO.md Abschnitt 7) und nehmen den nächsten Strich der
     Szene (regeln.json, striche), Röhren (Schwanz, Arme) werden mit k breiter, ihr Umriss bleibt
     2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst."""
-    schluessel = (key, round(k, 6), gruen, spiegel)
+    schluessel = (key, round(k, 6), gruen, spiegel, round(t, 6))
     if schluessel in _WESEN_ZEICHNUNG:
         return _WESEN_ZEICHNUNG[schluessel]
     if spiegel:
         # Blick nach links: gespiegelt wie in TIERE.md (scale(-1 1)), Rahmen und Grün mit
-        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen)
+        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen, t=t)
         if mitte:
             mitte = (-mitte[0], mitte[1], mitte[2])
         _WESEN_ZEICHNUNG[schluessel] = (f'<g transform="scale(-1 1)">{svg}</g>', (-x1, y0, -x0, y1), mitte)
         return _WESEN_ZEICHNUNG[schluessel]
-    svg, rahmen = WESEN[key][1](gruen)
+    svg, rahmen = WS.mit_gesicht(WESEN[key][1], gruen, HAUS(t), t)
     roehren = set(re.findall(rf'<path d="([^"]+)" fill="none" stroke="{WS.FL}"', svg))
     zahl = lambda v: f(float(v) * k)
 
@@ -1508,33 +1515,38 @@ class Szene:
                 raise ValueError(f"{wid}: Schritt ist {', '.join(WESEN_SCHRITTE)}")
             if "ab" not in e and "wort" not in e:
                 raise ValueError(f"{wid}: {e['schritt']} braucht ab oder wort")
-            e["_hart"] = art == "hart" and e["schritt"] != "gruen"
+            e["_hart"] = art == "hart" and e["schritt"] in ("auftritt", "abgang")
         if len(set(schritte)) != len(schritte):
             raise ValueError(f"{wid}: jeder Schritt höchstens einmal")
         if "gruen" in schritte and not WESEN[key][2]:
             raise ValueError(f"{wid}: {WESEN[key][0]} hat keine grüne Stelle")
+        if "gesicht" in schritte and (key.startswith(TIER) or key in WS.OHNE_GESICHT):
+            raise ValueError(f"{wid}: {WESEN[key][0]} hat keinen Wechsel des Gesichts "
+                             f"(scripts/build-wesen.py, OHNE_GESICHT; Tiere haben keinen)")
 
     def _wesen_spur(self, wid):
         return {e["schritt"]: e for e in self.wesen[wid].get("spur", [])}
 
     def wesen_lage(self, wid, i):
         """Wie das Wesen in Bild i steht: None, solange es nicht da ist oder nachdem es gegangen
-        ist, sonst (schritt, u, gruen): schritt ist der Auftritt oder Abgang, der gerade läuft,
-        mit u (0 … 1 nach der Hauskurve), oder None, wenn es steht; gruen (0 … 1) sagt, wie weit
-        das Grün gewachsen ist. Ohne Auftritt steht es ab dem ersten Bild da."""
+        ist, sonst (schritt, u, gruen, gesicht): schritt ist der Auftritt oder Abgang, der gerade
+        läuft, mit u (0 … 1 nach der Hauskurve), oder None, wenn es steht; gruen (0 … 1) sagt, wie
+        weit das Grün gewachsen ist; gesicht (0 … 1) ist die Zeit im Wechsel des Gesichts, ohne
+        Wechsel 1. Ohne Auftritt steht es ab dem ersten Bild da."""
         sp = self._wesen_spur(wid)
-        a, g, b = sp.get("auftritt"), sp.get("gruen"), sp.get("abgang")
+        a, g, b, m = sp.get("auftritt"), sp.get("gruen"), sp.get("abgang"), sp.get("gesicht")
         lauf = lambda e: HAUS(min(max((i - e["ab"]) / WECHSEL_BILDER, 0.0), 1.0))
         if a and i < a["ab"]:
             return None
         if b and i >= b["ab"] + (0 if b["_hart"] else WECHSEL_BILDER):
             return None
         gruen = lauf(g) if g and i >= g["ab"] else 0.0
+        gesicht = min(max((i - m["ab"]) / WECHSEL_BILDER, 0.0), 1.0) if m else 1.0
         if a and not a["_hart"] and i < a["ab"] + WECHSEL_BILDER:
-            return "auftritt", lauf(a), gruen
+            return "auftritt", lauf(a), gruen, gesicht
         if b and not b["_hart"] and i >= b["ab"]:
-            return "abgang", lauf(b), gruen
-        return None, 1.0, gruen
+            return "abgang", lauf(b), gruen, gesicht
+        return None, 1.0, gruen, gesicht
 
     def wesen_rahmen(self, wid):
         """Rahmen des stehenden Wesens in Bildpunkten der Totale."""
@@ -1554,17 +1566,18 @@ class Szene:
         """(tiefe, svg) des Wesens in Bild i oder None. Boden: steigt aus der Bodenlinie auf und
         ist darunter beschnitten; Seite: kommt waagerecht vom Bildrand und geht zum anderen
         hinaus; hart: steht da oder ist weg. Das Grün wächst als Kreis aus der Mitte seiner
-        Fläche, die Kanten bleiben stehen (WESEN.md, Abschnitt Bewegung)."""
+        Fläche, die Kanten bleiben stehen; das Gesicht wechselt, wie build-wesen.py es zeichnet
+        (mit_gesicht; WESEN.md, Abschnitt Bewegung)."""
         lage = self.wesen_lage(wid, i)
         if lage is None:
             return None
-        schritt, u, gruen = lage
+        schritt, u, gruen, gesicht = lage
         x = self.wesen[wid]
         key, k = x["_key"], KF * z
         sp = x["_blick"] == "links"
         zz = x["ort"][2] if len(x["ort"]) == 3 else 0
         px, py = ip(*x["ort"][:2], zz, s)
-        weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp)
+        weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht)
         art = auftritt(key)
         rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
         dx = dy = 0.0
@@ -1581,9 +1594,9 @@ class Szene:
             dx = -rest * (ox + px + x1 + 2 * WS.UMRISS) if links else rest * (W - ox - px - x0 + 2 * WS.UMRISS)
         bild = weiss
         if gruen >= 1:
-            bild = _wesen(key, k, True, sp)[0]
+            bild = _wesen(key, k, True, sp, gesicht)[0]
         elif gruen > 0:
-            g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp)
+            g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp, gesicht)
             bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
                      f'</clipPath><g clip-path="url(#@@ids@@-{wid}-gruen)">{g_svg}</g>')
         svg = f'<g transform="translate({f(px + dx)} {f(py + dy)})">{bild}</g>'
@@ -2786,11 +2799,24 @@ def selbsttest():
     if pruefe(sz)[0]:
         falsch.append(f"Glühwürmchen von der Seite: {pruefe(sz)[0]}")
     z, c, _, _ = sz.ansicht(24)
-    if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0) or sz.wesen_im_bild("licht", 200, z, c):
+    if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_im_bild("licht", 200, z, c):
         falsch.append("Glühwürmchen: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
     sz = szene(lambda d: d["wesen"][0].update(wesen="yeti", spur=[{"schritt": "auftritt", "ab": 24}]), wes)
-    if sz.wesen_lage("vogel", 23) is not None or sz.wesen_lage("vogel", 24) != (None, 1.0, 0.0):
+    if sz.wesen_lage("vogel", 23) is not None or sz.wesen_lage("vogel", 24) != (None, 1.0, 0.0, 1.0):
         falsch.append("Yeti: harter Auftritt steht nicht mit einem Schnitt da")
+    # Wechsel des Gesichts: davor ruhig, 15 Bilder auf der Hauskurve, danach wie die Vorlage; auch
+    # beim Yeti, der hart auftritt, ist er eine Bewegung von 15 Bildern
+    sz = szene(lambda d: None, wes)
+    z, c, _, _ = sz.ansicht(48)
+    zeichne = lambda i: sz._wesen_zeichnen("vogel", i, S0 * z, z, 0)[1]
+    if [sz.wesen_lage("vogel", i)[3] for i in (40, 48, 63, 100)] != [0.0, 0.0, 1.0, 1.0] \
+            or zeichne(40) != zeichne(48) or zeichne(48) == zeichne(55) or zeichne(63) != zeichne(70) \
+            or zeichne(63) != sz._wesen_zeichnen("vogel", 63, S0 * z, z, 0)[1]:
+        falsch.append("Vogel: Wechsel des Gesichts beginnt nicht ruhig oder steht danach nicht")
+    sz = szene(lambda d: d["wesen"][0].update(wesen="yeti", spur=[{"schritt": "auftritt", "ab": 24},
+                                                                 {"schritt": "gesicht", "ab": 48}]), wes)
+    if sz.wesen_lage("vogel", 55)[3] != 7 / 15 or pruefe(sz)[0]:
+        falsch.append(f"Yeti: Wechsel des Gesichts ist keine Bewegung von 15 Bildern {pruefe(sz)[0]}")
     erwarte("Wesen unbekannt", ws(wesen="einhorn"), "unbekanntes Fabelwesen", wes)
     erwarte("Wesen Feld unbekannt", ws(farbe="gruen"), "unbekanntes Feld „farbe“", wes)
     erwarte("Wesen von der Seite, das aus dem Boden kommt", ws(von="links"), "„von“ (links oder rechts) gibt es nur", wes)
@@ -2803,10 +2829,19 @@ def selbsttest():
         [{"id": "b", "ort": [2.5, 3.5], "theta": 0}, {"id": "c", "ort": [4.5, 4.0], "theta": 0}]), "höchstens drei", wes)
     erwarte("Wesen und Figur zugleich", lambda d: d["figuren"][0]["spur"][0].update(ab=30),
             "bewegen sich zugleich", wes)
-    erwarte("Grün, bevor das Wesen steht", lambda d: d["wesen"][0]["spur"][1].update(ab=30),
+    erwarte("Grün, bevor das Wesen steht", lambda d: d["wesen"][0]["spur"].pop(1) and d["wesen"][0]["spur"][1].update(ab=30),
             "gruen beginnt in Bild 30, bevor auftritt steht", wes)
-    erwarte("Abgang ohne Stand", lambda d: d["wesen"][0]["spur"][2].update(ab=120),
+    erwarte("Abgang ohne Stand", lambda d: d["wesen"][0]["spur"][3].update(ab=110),
             "vorher steht das Bild 33 Bilder", wes)
+    erwarte("Gesicht, bevor das Wesen steht", lambda d: d["wesen"][0]["spur"][1].update(ab=30),
+            "gesicht beginnt in Bild 30, bevor auftritt steht", wes)
+    erwarte("Grün im Wechsel des Gesichts", lambda d: d["wesen"][0]["spur"][2].update(ab=55),
+            "gruen beginnt in Bild 55, bevor gesicht steht", wes)
+    erwarte("Strauß wechselt das Gesicht", lambda d: d["wesen"][0].update(
+        wesen="strauss", spur=[{"schritt": "auftritt", "ab": 24}, {"schritt": "gesicht", "ab": 48}]),
+            "Strauß hat keinen Wechsel des Gesichts", wes)
+    erwarte("Gesicht und Figur zugleich", lambda d: d["figuren"][0]["spur"][0].update(ab=52),
+            "bewegen sich zugleich", wes)
     erwarte("Einblendung verdeckt Wesen", lambda d: d["einblendungen"][0].update(ort=[1240, 460], an=None)
             or d["einblendungen"][0].pop("an"), "verdeckt Fabelwesen vogel", wes)
     erwarte("Wesen im Detail", lambda d: d["kamera"].__setitem__(0, {"bild": 0, "stufe": "detail", "motive": ["vogel"]}),
@@ -2828,8 +2863,10 @@ def selbsttest():
         return aendern
 
     sz = szene(lambda d: None, tie)
-    if sz.wesen_lage("igel", 48) != ("auftritt", 0.0, 0.0) or sz.wesen_lage("igel", 300) is not None:
+    if sz.wesen_lage("igel", 48) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_lage("igel", 300) is not None:
         falsch.append("Igel: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
+    erwarte("Tier wechselt das Gesicht", lambda d: d["tiere"][0]["spur"].insert(1, {"schritt": "gesicht", "ab": 72}),
+            "hat keinen Wechsel des Gesichts", tie)
     links = szene(tr(von="rechts"), tie)
     if links.wesen["igel"]["_blick"] != "links" or 'scale(-1 1)' not in links.bild(150):
         falsch.append("Igel von rechts: blickt nicht nach links oder ist nicht gespiegelt")
