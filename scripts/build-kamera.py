@@ -70,14 +70,29 @@ Schema einer Szene:
                 Grafik über der gezeichneten Szene (regeln.json, einblendungen;
                 VIDEO.md Abschnitt 6). art: bezeichnung {text}, karte {titel,
                 bezeichnung?, zeilen?}, zeile {text, nummer?}, schritt {nummer,
-                text?}, linie {bis, gestrichelt?}. ort: linke obere Ecke in
-                Bildpunkten 1920 × 1080 (Schritt: Mitte der Oberkante seiner
+                text?}, linie {bis, gestrichelt?}, tabelle und balken (unten).
+                ort: linke obere Ecke in Bildpunkten 1920 × 1080 (Schritt: Mitte der Oberkante seiner
                 Zahl; Linie: Anfang); an: Kennung eines Dings,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
                 Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
                 Erscheinen, höchstens einer je Einblendung. Gezeichnet werden
                 Einblendungen erst im Film; hier stehen nur Ort und Takt
                 (--bilder schreibt sie unter „einblendungen“).
+                tabelle {tabelle: {spalten, zeilen, luecken?}, schritte?}:
+                Kopf und Zeilen aus einzeiligen Stichworten; ein Feld „✓“
+                ist ein Prüfzeichen, luecken [[zeile, spalte], …] sind
+                gestrichelt. balken {balken: [[bezeichnung, wert], …], max?,
+                laenge?, marker?, schritte?}: waagerechte Balken auf einem
+                Blatt, der größte Wert (oder max) ist laenge Bildpunkte lang,
+                marker ist der Index des Balkens, dessen Wert den Marker
+                trägt. Beide öffnen sich als Blatt; ein Schritt {kopf | spalte
+                | zeile | zelle: [z, s] | balken, wort | ab} lässt einen Teil
+                später erscheinen oder wachsen. Ein Feld gehört zum genauesten
+                Schritt, der es nennt, sonst zum früheren; Teile ohne Schritt
+                stehen mit dem Blatt, Balken ohne Schritt wachsen 9 Bilder
+                danach zusammen. Spaltenbreiten und Balkenlängen rechnet das
+                Skript aus project/fonts/zeichenbreiten.json und gibt sie mit
+                dem Bild jedes Teils aus.
     klang       In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
@@ -151,6 +166,62 @@ EINBLENDUNG_ABSTAND = EINBLENDUNG["abstand_zum_ding"]
 MARKER_PAUSE = EINBLENDUNG["marker_pause_bilder"]
 GEHRICHTUNGEN = BW.GRENZEN["gehen_richtungen"]
 
+# Tabelle und Balkenbild (entschieden am 17. 12. 2026): Maße aus regeln.json, Breiten aus
+# den gemessenen Zeichenbreiten der Schriften im Film; der Film zeichnet nur
+BLATT = EINBLENDUNG["blatt"]
+TABELLE = EINBLENDUNG["tabelle"]
+BALKEN = EINBLENDUNG["balken"]
+SCHRITTE = EINBLENDUNG["schritte"]
+SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
+SPERRUNG = 0.12          # Laufweite der Bezeichnungen in Space Mono (VIDEO.md Abschnitt 5)
+
+
+def breite_text(t, px):
+    """Breite eines Texts in Inter Regular, Bildpunkte; ein Zeichen allein (✓) ist ein Zeichen in Tinte."""
+    t = t.replace("*", "")
+    if t in TABELLE["zeichen"]:
+        return TABELLE["zeichen"][t]
+    em = SCHRIFT["inter_regular_em"]
+    return sum(em.get(ch, SCHRIFT["unbekannt_em"]) for ch in t) * px
+
+
+def breite_bezeichnung(t, px):
+    """Breite einer Bezeichnung in Space Mono Bold mit Laufweite, Bildpunkte."""
+    return len(t.replace("*", "")) * (SCHRIFT["space_mono_bold_em"] + SPERRUNG) * px
+
+
+def zahl(w):
+    """Ein Wert, wie er im Bild steht: deutsche Schreibweise mit Tausenderpunkt."""
+    ganz, _, rest = f"{w:,}".partition(".")
+    return ganz.replace(",", ".") + ("," + rest if rest else "")
+
+
+def tabelle_mass(t):
+    """(Spaltenbreiten, Breite, Höhe) einer Tabelle mit Kante, ohne Schatten."""
+    sp = [math.ceil(max([breite_bezeichnung(k, TABELLE["kopf_schrift"])] +
+                        [breite_text(z[c], TABELLE["feld_schrift"]) for z in t["zeilen"]]) + 2 * TABELLE["polster"])
+          for c, k in enumerate(t["spalten"])]
+    n = len(t["zeilen"])
+    hoehe = 2 * BLATT["kante"] + TABELLE["kopf"] + TABELLE["kopf_linie"] + n * TABELLE["zeile"] + (n - 1) * TABELLE["linie"]
+    return sp, sum(sp) + 2 * BLATT["kante"], hoehe
+
+
+def balken_mass(x):
+    """(Länge je Balken, Breite, Höhe) eines Balkenbilds mit Kante, ohne Schatten. Der größte
+    Wert (oder „max“) ist „laenge“ Bildpunkte lang."""
+    werte = x["balken"]
+    hoechst = x.get("max", max(w for _, w in werte))
+    lang = x.get("laenge", BALKEN["laenge"])
+    laengen = [round(lang * w / hoechst) for _, w in werte]
+    inhalt = max([breite_bezeichnung(n, BALKEN["bezeichnung_schrift"]) for n, _ in werte] +
+                 [l + BALKEN["abstand_wert"] + breite_text(zahl(w), BALKEN["wert_schrift"])
+                  for l, (_, w) in zip(laengen, werte)])
+    oben, seite, unten = BALKEN["polster"]
+    n = len(werte)
+    hoehe = (2 * BLATT["kante"] + oben + unten + n * (BALKEN["bezeichnung"] + BALKEN["abstand_bezeichnung"] + BALKEN["hoehe"])
+             + (n - 1) * BALKEN["abstand"])
+    return laengen, math.ceil(inhalt) + 2 * seite + 2 * BLATT["kante"], hoehe
+
 
 def ip(r, l, z, s):
     """Bühne: Einheit (24, 12) im Szenenmaß, mal s; z in Bildpunkten im Szenenmaß."""
@@ -166,6 +237,12 @@ def _ding(key, s, werte=None, gruen=False):
         return DINGFN[key]()
     finally:
         D.SK = alt
+
+
+# Felder, die nur bestimmte Arten haben
+NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "max": ("balken",), "laenge": ("balken",),
+            "marker": ("balken",), "schritte": ("tabelle", "balken")}
+EIGENE_FELDER = {art: {k for k, arten in NUR_FUER.items() if art in arten} for art in ("tabelle", "balken")}
 
 
 class Szene:
@@ -223,6 +300,90 @@ class Szene:
             yield "kamera", None, k
         for eid, x in self.einblendungen.items():
             yield "einblendung", eid, x
+            for s in x.get("schritte", []):
+                yield "schritt", eid, s
+
+    # Teile einer Tabelle oder eines Balkenbilds und der Schritt, mit dem sie erscheinen
+    def einblendung_teile(self, x):
+        """{teil: schritt}: Teil ist ("kopf", c), ("zelle", r, c) oder ("balken", i); Schritt ist
+        None (mit dem Blatt) oder der Index in „schritte“. Ein Feld gehört zum genauesten Schritt,
+        der es nennt (Kopf und Zelle vor Zeile und Spalte), sonst zum früheren in der Liste."""
+        if x["art"] == "balken":
+            teile = {("balken", i): None for i in range(len(x["balken"]))}
+            for k, s in enumerate(x.get("schritte", [])):
+                if ("balken", s["balken"]) in teile and teile[("balken", s["balken"])] is None:
+                    teile[("balken", s["balken"])] = k
+            return teile
+        t = x["tabelle"]
+        teile = {("kopf", c): None for c in range(len(t["spalten"]))}
+        teile.update({("zelle", r, c): None for r in range(len(t["zeilen"])) for c in range(len(t["spalten"]))})
+        genau = {}
+        for k, s in enumerate(x.get("schritte", [])):
+            if "kopf" in s:
+                genau[("kopf", s["kopf"])] = k
+            elif "zelle" in s:
+                genau[("zelle", *s["zelle"])] = k
+        for teil in teile:
+            if teil in genau:
+                teile[teil] = genau[teil]
+                continue
+            for k, s in enumerate(x.get("schritte", [])):
+                if ("spalte" in s and teil[-1] == s["spalte"]) or ("zeile" in s and teil[0] == "zelle" and teil[1] == s["zeile"]):
+                    teile[teil] = k
+                    break
+        return teile
+
+    def marker_teil(self, x):
+        if x["art"] == "balken":
+            return ("balken", x["marker"]) if "marker" in x else None
+        if x["art"] != "tabelle":
+            return None
+        t = x["tabelle"]
+        for c, k in enumerate(t["spalten"]):
+            if "*" in k:
+                return ("kopf", c)
+        for r, z in enumerate(t["zeilen"]):
+            for c, v in enumerate(z):
+                if "*" in v:
+                    return ("zelle", r, c)
+        return None
+
+    def abschnitte(self, x):
+        """Bewegungen einer Einblendung in ihrer Reihenfolge als (von, bis, schritt): Erscheinen,
+        bei Balken ohne Schritt das Wachsen, Marker; dann jeder Schritt mit seinem Marker.
+        „schritt“ ist None für das Öffnen oder der Index in „schritte“."""
+        out = [(x["ab"], x["ab"] + WECHSEL_BILDER, None)]
+        if x["art"] not in ("tabelle", "balken"):
+            if any("*" in t for t in _texte(x)):
+                m = x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+                out.append((m, m + WECHSEL_BILDER, None))
+            return out
+        teile = self.einblendung_teile(x)
+        mt = self.marker_teil(x)
+        if x["art"] == "balken" and None in teile.values():
+            # Balken ohne eigenes Stichwort wachsen zusammen, nachdem das Blatt steht
+            g = out[-1][1] + MARKER_PAUSE
+            out.append((g, g + WECHSEL_BILDER, None))
+        if mt is not None and teile[mt] is None:
+            m = out[-1][1] + MARKER_PAUSE
+            out.append((m, m + WECHSEL_BILDER, None))
+        for k, s in enumerate(x.get("schritte", [])):
+            if "ab" not in s:
+                continue
+            out.append((s["ab"], s["ab"] + WECHSEL_BILDER, k))
+            if teile.get(mt) == k:
+                m = s["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+                out.append((m, m + WECHSEL_BILDER, k))
+        return out
+
+    def teil_ab(self, x, teil):
+        """Bild, ab dem ein Teil erscheint oder wächst."""
+        k = self.einblendung_teile(x)[teil]
+        if k is not None:
+            return x["schritte"][k]["ab"]
+        if x["art"] == "balken":
+            return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+        return x["ab"]
 
     def _pruefe_einblendung(self, x):
         eid = x["id"]
@@ -243,6 +404,101 @@ class Szene:
                 raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene")
         if sum(t.count("*") for t in _texte(x)) not in (0, 2):
             raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
+        for k, arten in NUR_FUER.items():
+            if k in x and x["art"] not in arten:
+                raise ValueError(f"{eid}: „{k}“ hat nur {' oder '.join(arten)}, nicht {x['art']}")
+        if x["art"] in EIGENE_FELDER:
+            fremd = [k for k in x if k in EINBLENDUNG_FELDER and k not in EIGENE_FELDER[x["art"]]]
+            if fremd:
+                raise ValueError(f"{eid}: {x['art']} hat kein Feld „{fremd[0]}“")
+        if x["art"] == "tabelle":
+            self._pruefe_tabelle(eid, x["tabelle"])
+        if x["art"] == "balken":
+            self._pruefe_balken(eid, x)
+        if "schritte" in x:
+            self._pruefe_schritte(eid, x)
+
+    @staticmethod
+    def _pruefe_tabelle(eid, t):
+        if not isinstance(t, dict):
+            raise ValueError(f"{eid}: „tabelle“ ist {{spalten, zeilen, luecken?}}")
+        for k in t:
+            if k not in ("spalten", "zeilen", "luecken"):
+                raise ValueError(f"{eid}: unbekanntes Feld „tabelle.{k}“")
+        sp, zl = t.get("spalten"), t.get("zeilen")
+        if not isinstance(sp, list) or not sp or not all(isinstance(k, str) and k.strip() for k in sp):
+            raise ValueError(f"{eid}: „tabelle.spalten“ nennt mindestens eine Spalte, jede mit Bezeichnung")
+        if not isinstance(zl, list) or not zl:
+            raise ValueError(f"{eid}: „tabelle.zeilen“ nennt mindestens eine Zeile")
+        for r, z in enumerate(zl):
+            if not isinstance(z, list) or len(z) != len(sp) or not all(isinstance(v, str) for v in z):
+                raise ValueError(f"{eid}: Zeile {r} hat {len(z) if isinstance(z, list) else 0} Felder, "
+                                 f"die Tabelle {len(sp)} Spalten; jedes Feld ist ein Text")
+        for v in [*sp, *(v for z in zl for v in z)]:
+            if "\n" in v:
+                raise ValueError(f"{eid}: „{v.splitlines()[0]} …“: ein Feld ist ein Stichwort in einer Zeile")
+            for zeichen in TABELLE["zeichen"]:
+                if zeichen in v and v != zeichen:
+                    raise ValueError(f"{eid}: „{v}“: das Zeichen {zeichen} steht allein in seinem Feld")
+        if sum(v.count("*") for v in [*sp, *(v for z in zl for v in z)]) not in (0, 2):
+            raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
+        for lk in t.get("luecken", []):
+            if not (isinstance(lk, list) and len(lk) == 2 and 0 <= lk[0] < len(zl) and 0 <= lk[1] < len(sp)):
+                raise ValueError(f"{eid}: Lücke {lk} ist kein Feld [zeile, spalte] der Tabelle")
+
+    @staticmethod
+    def _pruefe_balken(eid, x):
+        werte = x["balken"]
+        if not isinstance(werte, list) or not werte:
+            raise ValueError(f"{eid}: „balken“ nennt mindestens einen Balken als [bezeichnung, wert]")
+        for i, b in enumerate(werte):
+            if not (isinstance(b, list) and len(b) == 2 and isinstance(b[0], str) and b[0].strip()
+                    and type(b[1]) in (int, float) and b[1] > 0):
+                raise ValueError(f"{eid}: Balken {i} ist [bezeichnung, wert] mit einem Wert über 0")
+            if "*" in b[0] or "\n" in b[0]:
+                raise ValueError(f"{eid}: Balken {i}: die Bezeichnung ist eine Zeile ohne Marker; "
+                                 f"der Marker sitzt am Wert („marker“)")
+        if "max" in x and not (type(x["max"]) in (int, float) and x["max"] >= max(w for _, w in werte)):
+            raise ValueError(f"{eid}: „max“ ist mindestens der größte Wert")
+        if "laenge" in x and not (type(x["laenge"]) is int and x["laenge"] > 0):
+            raise ValueError(f"{eid}: „laenge“ ist die Länge des größten Balkens in Bildpunkten")
+        if "marker" in x and not (type(x["marker"]) is int and 0 <= x["marker"] < len(werte)):
+            raise ValueError(f"{eid}: Marker an Balken {x['marker']}, den es nicht gibt")
+
+    def _pruefe_schritte(self, eid, x):
+        groesse = ({"balken": len(x["balken"])} if x["art"] == "balken" else
+                   {"kopf": len(x["tabelle"]["spalten"]), "spalte": len(x["tabelle"]["spalten"]),
+                    "zeile": len(x["tabelle"]["zeilen"])})
+        if not isinstance(x["schritte"], list) or not x["schritte"]:
+            raise ValueError(f"{eid}: „schritte“ nennt mindestens einen Schritt")
+        for k, s in enumerate(x["schritte"]):
+            if not isinstance(s, dict):
+                raise ValueError(f"{eid}: Schritt {k} ist {{teil, wort | ab}}")
+            teil = [t for t in s if t in SCHRITTE]
+            fremd = [t for t in s if t not in SCHRITTE and t not in ("wort", "ab") and not t.startswith("_")]
+            if fremd:
+                raise ValueError(f"{eid}: Schritt {k}: unbekanntes Feld „{fremd[0]}“")
+            erlaubt = ["balken"] if x["art"] == "balken" else ["kopf", "spalte", "zeile", "zelle"]
+            if len(teil) != 1 or teil[0] not in erlaubt:
+                raise ValueError(f"{eid}: Schritt {k} nennt genau einen Teil: {', '.join(erlaubt)}")
+            if ("wort" in s) == ("ab" in s):
+                raise ValueError(f"{eid}: Schritt {k} nennt entweder „wort“ oder „ab“")
+            t, v = teil[0], s[teil[0]]
+            if t == "zelle":
+                ok = (isinstance(v, list) and len(v) == 2 and all(type(i) is int for i in v)
+                      and 0 <= v[0] < len(x["tabelle"]["zeilen"]) and 0 <= v[1] < len(x["tabelle"]["spalten"]))
+            else:
+                ok = type(v) is int and 0 <= v < groesse[t]
+            if not ok:
+                raise ValueError(f"{eid}: Schritt {k}: {t} {v} gibt es nicht")
+        teile = self.einblendung_teile(x)
+        for k in range(len(x["schritte"])):
+            if k not in teile.values():
+                raise ValueError(f"{eid}: Schritt {k} zeigt nichts, was nicht ein Schritt davor "
+                                 f"oder ein genauerer schon zeigt")
+        mt = self.marker_teil(x)
+        for k, s in enumerate(x["schritte"]):
+            s["_marker"] = mt is not None and teile[mt] == k
 
     def _dauer(self, art, e):
         if art == "figur":
@@ -253,8 +509,13 @@ class Szene:
                 return e["bis"] - e["ab"]
             return bew.n
         if art == "einblendung":
+            if e["art"] in ("tabelle", "balken"):
+                # Öffnen des Blatts mit allem, was ohne Schritt wächst; die Schritte folgen im Takt
+                return max(bis for _, bis, k in self.abschnitte(e) if k is None) - e["ab"]
             # Erscheinen, dann wächst der Marker: zwei Bewegungen
             return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if any("*" in t for t in _texte(e)) else 0)
+        if art == "schritt":
+            return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if e.get("_marker") else 0)
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -478,19 +739,36 @@ class Szene:
         x0, y0, x1, _ = im_bild(self.rahmen(x["an"], x["ab"], x["ab"] + 1), z, c)
         return round((x0 + x1) / 2), round(y0 - EINBLENDUNG_ABSTAND), "unten-mitte"
 
+    def marker_start(self, x):
+        """Bild, ab dem der Marker einer Einblendung wächst, oder None."""
+        if x["art"] in ("tabelle", "balken"):
+            mt = self.marker_teil(x)
+            if mt is None:
+                return None
+            return self.teil_ab(x, mt) + WECHSEL_BILDER + MARKER_PAUSE
+        if any("*" in t for t in _texte(x)):
+            return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+        return None
+
     def marker_ab(self):
         """Bilder, ab denen ein Marker einer Einblendung wächst und grün ist."""
-        return [x["ab"] + WECHSEL_BILDER + MARKER_PAUSE for x in self.einblendungen.values()
-                if any("*" in t for t in _texte(x))]
+        return [m for m in (self.marker_start(x) for x in self.einblendungen.values()) if m is not None]
 
     def einblendung_bewegt(self, eid):
-        """Bilder, in denen sich die Einblendung bewegt: Erscheinen, dann der Marker."""
-        x = self.einblendungen[eid]
-        bs = set(range(x["ab"] + 1, x["ab"] + WECHSEL_BILDER + 1))
-        if any("*" in t for t in _texte(x)):
-            m = x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
-            bs |= set(range(m + 1, m + WECHSEL_BILDER + 1))
+        """Bilder, in denen sich die Einblendung bewegt: Erscheinen, Schritte, Wachsen, Marker."""
+        bs = set()
+        for von, bis, _ in self.abschnitte(self.einblendungen[eid]):
+            bs |= set(range(von + 1, bis + 1))
         return bs
+
+    def einblendung_rahmen(self, eid):
+        """(x0, y0, x1, y1) einer Tabelle oder eines Balkenbilds mit Schatten."""
+        x = self.einblendungen[eid]
+        if x["art"] == "tabelle":
+            _, b, h = tabelle_mass(x["tabelle"])
+        else:
+            _, b, h = balken_mass(x)
+        return x["ort"][0], x["ort"][1], x["ort"][0] + b + BLATT["schatten"], x["ort"][1] + h + BLATT["schatten"]
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
     def motive_gruen(self, i):
@@ -571,6 +849,29 @@ class Szene:
         welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)")
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
+
+
+def _einblendung_aus(sz, eid, x):
+    """Eine Einblendung, wie der Film sie zeichnet: Ort und Takt; bei Tabelle und Balkenbild
+    dazu Spaltenbreiten, Balkenlängen und das Bild, ab dem jeder Teil erscheint oder wächst."""
+    aus = dict(zip(("x", "y", "anker"), sz.einblendung_ort(eid)), id=eid, art=x["art"], ab=x["ab"])
+    if x["art"] == "tabelle":
+        t = x["tabelle"]
+        n = range(len(t["spalten"]))
+        aus["tabelle"] = {"spalten": t["spalten"], "zeilen": t["zeilen"], "luecken": t.get("luecken", []),
+                          "breiten": tabelle_mass(t)[0],
+                          "kopf_ab": [sz.teil_ab(x, ("kopf", c)) for c in n],
+                          "zellen_ab": [[sz.teil_ab(x, ("zelle", r, c)) for c in n] for r in range(len(t["zeilen"]))]}
+    elif x["art"] == "balken":
+        aus["balken"] = [{"text": text, "wert": w, "zahl": zahl(w), "laenge": l, "ab": sz.teil_ab(x, ("balken", i))}
+                         for i, ((text, w), l) in enumerate(zip(x["balken"], balken_mass(x)[0]))]
+        if "marker" in x:
+            aus["marker"] = x["marker"]
+    else:
+        aus.update({k: x[k] for k in EINBLENDUNG_FELDER if k in x})
+    if x["art"] in ("tabelle", "balken") and sz.marker_start(x) is not None:
+        aus["marker_ab"] = sz.marker_start(x)
+    return aus
 
 
 def _texte(x):
@@ -730,6 +1031,17 @@ def pruefe(sz):
                               f"sie fährt nicht mit")
             px, py, _ = sz.einblendung_ort(eid)
             punkte = [(px, py - EINBLENDUNG["hoehe_bezeichnung"]), (px, py)]
+        elif x["art"] in ("tabelle", "balken"):
+            x0, y0, x1, y1 = sz.einblendung_rahmen(eid)
+            punkte = [(x0, y0), (x1, y1)]
+            # Eins nach dem anderen: Jeder Schritt beginnt, wenn das Blatt und der Schritt davor stehen
+            steht = 0
+            for von, bis, k in sz.abschnitte(x):
+                if von < steht:
+                    fehler.append(f"Einblendung {eid}: Schritt {k} beginnt in Bild {von}, bevor das Blatt "
+                                  f"und der Schritt davor stehen (Bild {steht})")
+                    break
+                steht = bis
         else:
             punkte = [tuple(x["ort"])] + ([tuple(x["bis"])] if "bis" in x else [])
         if any(not (RAND <= px <= W - RAND and RAND <= py <= ZONE - UNTEN) for px, py in punkte):
@@ -851,9 +1163,7 @@ def bilder_json(sz):
         "stimme": sz.stimme,
         "saetze": sz.saetze,
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
-        "einblendungen": [dict(zip(("x", "y", "anker"), sz.einblendung_ort(eid)), id=eid, art=x["art"], ab=x["ab"],
-                               **{k: x[k] for k in EINBLENDUNG_FELDER if k in x})
-                          for eid, x in sz.einblendungen.items()],
+        "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
     }
 
 
@@ -875,7 +1185,10 @@ def selbsttest():
         finally:
             os.unlink(fh.name)
 
+    faelle = []
+
     def erwarte(name, aendern, teil, d0=basis):
+        faelle.append(name)
         try:
             fehler, _ = pruefe(szene(aendern, d0))
         except ValueError as x:
@@ -1025,11 +1338,115 @@ def selbsttest():
     erwarte("In der Fahrt", einblendung(ort=[120, 120], ab=176), "Einblendung l bewegt sich während einer Fahrt")
     erwarte("Marker und grünes Ding", einblendung(ort=[120, 120], ab=100, text="drei *Fragen*"), "2 grüne Stellen")
 
+    # Tabelle: Spalten erscheinen mit ihrem Stichwort, eins nach dem anderen
+    tab = {"id": "kamera.szene.tabelle", "name": "Tabelle", "version": "0.1.0",
+           "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+           "stimme": {"ab": 18, "saetze": [{"text": "Jedes Feld hat Länge, Last und Prüfung.", "woerter": [10] * 7}]},
+           "einblendungen": [
+               {"id": "felder", "art": "tabelle", "ort": [120, 120], "wort": [0, 1],
+                "tabelle": {"spalten": ["Feld", "Länge", "Last", "Prüfung"],
+                            "zeilen": [["Nord", "42 m", "40 t", "✓"], ["Mitte", "60 m", "*unklar*", "–"]],
+                            "luecken": [[1, 2]]},
+                "schritte": [{"spalte": 1, "wort": [0, 3]}, {"spalte": 2, "wort": [0, 4]},
+                             {"spalte": 3, "wort": [0, 6]}]}]}
+    sz = szene(lambda d: None, tab)
+    x = sz.einblendungen["felder"]
+    takt = [x["ab"]] + [s["ab"] for s in x["schritte"]]
+    if takt != [24, 44, 59, 98] or sz.marker_ab() != [83] or sz.n != 113 + STANDBILD:
+        falsch.append(f"Takt der Tabelle: erwartet [24, 44, 59, 98], Marker 83, {113 + STANDBILD} Bilder; "
+                      f"gesetzt {takt}, Marker {sz.marker_ab()}, {sz.n} Bilder")
+    fehler, mess = pruefe(sz)
+    if fehler or mess.get("gruen_max") != 1:
+        falsch.append(f"Tabelle: {fehler}, Grün {mess.get('gruen_max')}")
+    aus = bilder_json(sz)["einblendungen"][0]["tabelle"]
+    if aus["kopf_ab"] != [24, 44, 59, 98] or aus["zellen_ab"] != [[24, 44, 59, 98]] * 2 \
+            or aus["breiten"] != [125, 136, 142, 171] or aus["luecken"] != [[1, 2]]:
+        falsch.append(f"Tabelle in den Bildern: {aus}")
+    teile = sz.einblendung_teile({"art": "tabelle", "tabelle": {"spalten": ["a", "b", "c"], "zeilen": [["1", "2", "3"]] * 2},
+                                  "schritte": [{"spalte": 1}, {"kopf": 1}, {"zeile": 0}]})
+    if (teile[("kopf", 1)], teile[("zelle", 0, 1)], teile[("zelle", 0, 2)], teile[("zelle", 1, 2)]) != (1, 0, 2, None):
+        falsch.append(f"Teile der Tabelle: Kopf und Feld vor Spalte und Zeile, sonst der frühere Schritt: {teile}")
+    if (zahl(1240), zahl(2.5), zahl(12500.75)) != ("1.240", "2,5", "12.500,75"):
+        falsch.append(f"Zahl im Bild: {zahl(1240)}, {zahl(2.5)}, {zahl(12500.75)}")
+
+    def tb(**felder):
+        def aendern(d):
+            x = d["einblendungen"][0]
+            for k, v in felder.items():
+                if k in ("spalten", "zeilen", "luecken"):
+                    x["tabelle"][k] = v
+                elif v is None:
+                    x.pop(k)
+                else:
+                    x[k] = v
+        return aendern
+    zeilen = tab["einblendungen"][0]["tabelle"]["zeilen"]
+    schritte = tab["einblendungen"][0]["schritte"]
+    erwarte("Zeile zu kurz", tb(zeilen=[["Nord", "42 m", "40 t"]]), "Zeile 0 hat 3 Felder, die Tabelle 4 Spalten", tab)
+    erwarte("Satz im Feld", tb(zeilen=[["Nord", "42 m", "40 t", "geprüft\nim Mai"], zeilen[1]]),
+            "ein Feld ist ein Stichwort in einer Zeile", tab)
+    erwarte("Prüfzeichen mit Text", tb(zeilen=[["Nord", "42 m", "40 t", "✓ ja"], zeilen[1]]),
+            "steht allein in seinem Feld", tab)
+    erwarte("Zwei Marker", tb(zeilen=[["*Nord*", "42 m", "40 t", "✓"], zeilen[1]]), "höchstens ein Marker", tab)
+    erwarte("Lücke außerhalb", tb(luecken=[[2, 0]]), "Lücke [2, 0] ist kein Feld", tab)
+    erwarte("Schritt ohne Teil", tb(schritte=[{"wort": [0, 3]}]), "nennt genau einen Teil", tab)
+    erwarte("Schritt mit zwei Teilen", tb(schritte=[{"spalte": 1, "zeile": 0, "wort": [0, 3]}]),
+            "nennt genau einen Teil", tab)
+    erwarte("Spalte fehlt", tb(schritte=[{"spalte": 4, "wort": [0, 3]}]), "spalte 4 gibt es nicht", tab)
+    erwarte("Schritt ohne Neues", tb(schritte=[schritte[0], {"spalte": 1, "wort": [0, 4]}]), "Schritt 1 zeigt nichts", tab)
+    erwarte("Schritt ohne Stichwort", tb(schritte=[{"spalte": 1}]), "entweder „wort“ oder „ab“", tab)
+    erwarte("Schritt vor dem Blatt", tb(schritte=[{"spalte": 1, "ab": 30}]), "Schritt 0 beginnt in Bild 30", tab)
+    erwarte("Schritte außer der Reihe", tb(schritte=[{"spalte": 1, "wort": [0, 4]}, {"spalte": 2, "wort": [0, 3]}]),
+            "Schritt 1 beginnt in Bild 44", tab)
+    erwarte("Tabelle zu breit", tb(ort=[1300, 120]), "außerhalb der freien Fläche", tab)
+    erwarte("Tabelle mit Text", tb(text="Felder"), "tabelle hat kein Feld „text“", tab)
+
+    def zeile_dazu(ab):
+        def aendern(d):
+            d["einblendungen"].append({"id": "titel", "art": "zeile", "text": "Fluss-Brücke", "ort": [120, 600], "ab": ab})
+        return aendern
+    erwarte("Zugleich mit einem Schritt", zeile_dazu(50),
+            "Einblendung felder und Einblendung titel bewegen sich zugleich", tab)
+
+    # Balkenbild: ohne Schritte wachsen alle Balken zusammen, dann der Marker am Wert
+    bal = {"id": "kamera.szene.balken", "name": "Balken", "version": "0.1.0",
+           "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+           "stimme": {"ab": 18, "saetze": [{"text": "Drei Brücken tragen verschieden viel Last.", "woerter": [10] * 6}]},
+           "einblendungen": [{"id": "last", "art": "balken", "ort": [120, 120], "wort": [0, 0], "marker": 0,
+                              "balken": [["Fluss-Brücke", 1240], ["Steg", 310], ["Bahnbrücke", 2480]]}]}
+    sz = szene(lambda d: None, bal)
+    aus = bilder_json(sz)["einblendungen"][0]
+    if [(b["zahl"], b["laenge"], b["ab"]) for b in aus["balken"]] != [("1.240", 320, 38), ("310", 80, 38), ("2.480", 640, 38)] \
+            or aus.get("marker_ab") != 62 or sz.n != 78 + STANDBILD or pruefe(sz)[0]:
+        falsch.append(f"Balkenbild zusammen: {aus.get('balken')}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, "
+                      f"{pruefe(sz)[0]}")
+
+    def je_balken(d):
+        d["einblendungen"][0]["schritte"] = [{"balken": i, "wort": [0, 2 + i]} for i in range(3)]
+    sz = szene(je_balken, bal)
+    aus = bilder_json(sz)["einblendungen"][0]
+    if [b["ab"] for b in aus["balken"]] != [34, 73, 88] or aus.get("marker_ab") != 58 or pruefe(sz)[0]:
+        falsch.append(f"Balken mit Stichwort: {[b['ab'] for b in aus['balken']]}, Marker {aus.get('marker_ab')}, "
+                      f"{pruefe(sz)[0]}")
+
+    def bk(**felder):
+        def aendern(d):
+            d["einblendungen"][0].update(felder)
+        return aendern
+    erwarte("Wert null", bk(balken=[["Steg", 0]], marker=None), "mit einem Wert über 0", bal)
+    erwarte("Marker in der Bezeichnung", bk(balken=[["*Steg*", 310]]), "der Marker sitzt am Wert", bal)
+    erwarte("Marker ohne Balken", bk(marker=3), "Marker an Balken 3, den es nicht gibt", bal)
+    erwarte("Größter Wert über max", bk(max=2000), "„max“ ist mindestens der größte Wert", bal)
+    erwarte("Spalte im Balkenbild", bk(schritte=[{"spalte": 0, "wort": [0, 2]}]), "nennt genau einen Teil: balken", bal)
+    erwarte("Marker an einer Zeile", lambda d: d["einblendungen"].append(
+        {"id": "z", "art": "zeile", "text": "Last", "ort": [120, 700], "ab": 100, "marker": 0}),
+        "„marker“ hat nur balken", bal)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          "Einblendungen und 26 Fehlerfälle wie erwartet")
+          f"Einblendungen, Tabelle und Balken und {len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():

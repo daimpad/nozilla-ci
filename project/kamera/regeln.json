@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -17,7 +17,8 @@
     "17.12.2026 entschieden: Takt beim Wort, eins nach dem anderen. Eine Bewegung beginnt 4 Bilder vor ihrem Stichwort und wartet, bis die vorige steht.",
     "17.12.2026 entschieden: Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende des Satzes; der Klang setzt in der Pause danach ein.",
     "17.12.2026 entschieden: Eine Fahrt dauert 1000 ms (30 Bilder) auf der Hauskurve, als einzige Ausnahme von 400–600 ms. Mit 500 ms legte die Hauskurve 80 % des Weges in 200 ms zurück, der Wechsel wirkte gehetzt.",
-    "17.12.2026 entschieden: Karten und Stichworte kommen als Einblendungen über die gezeichnete Szene. Die Szene nennt Art, Text, Ort oder Ding und Stichwort; der Takt setzt sie wie jede Bewegung, gezeichnet werden sie im Film."
+    "17.12.2026 entschieden: Karten und Stichworte kommen als Einblendungen über die gezeichnete Szene. Die Szene nennt Art, Text, Ort oder Ding und Stichwort; der Takt setzt sie wie jede Bewegung, gezeichnet werden sie im Film.",
+    "17.12.2026 entschieden: Tabelle und Balkenbild sind Einblendungen. Die Tabelle hat Linien wie im Design-System (Kopf in Space Mono, Linie unter dem Kopf, Haarlinien zwischen den Zeilen, keine senkrechten Linien), die Balken stehen waagerecht auf einem Blatt. Teile erscheinen mit eigenem Stichwort (Schritte), Breiten und Längen rechnet dieses Skript aus gemessenen Zeichenbreiten."
   ],
   "fps": 30,
   "format": [1920, 1080],
@@ -57,14 +58,21 @@
       "karte": ["titel"],
       "zeile": ["text"],
       "schritt": ["nummer"],
-      "linie": ["bis"]
+      "linie": ["bis"],
+      "tabelle": ["tabelle"],
+      "balken": ["balken"]
     },
-    "felder": ["text", "bezeichnung", "titel", "zeilen", "nummer", "bis", "gestrichelt"],
+    "felder": ["text", "bezeichnung", "titel", "zeilen", "nummer", "bis", "gestrichelt", "tabelle", "balken", "max", "laenge", "marker", "schritte"],
     "am_ding": ["bezeichnung"],
     "abstand_zum_ding": 2,
     "hoehe_bezeichnung": 52,
     "marker_pause_bilder": 9,
-    "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, beim Schritt die Mitte der Oberkante seiner Zahl, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen."
+    "blatt": {"kante": 3, "schatten": 12},
+    "tabelle": {"kopf": 72, "zeile": 80, "linie": 2, "kopf_linie": 3, "polster": 24, "kopf_schrift": 24, "feld_schrift": 32, "zeichen": {"✓": 40}, "luecke_einzug": 8},
+    "balken": {"polster": [32, 40, 36], "bezeichnung": 36, "bezeichnung_schrift": 24, "abstand_bezeichnung": 4, "hoehe": 48, "abstand": 40, "abstand_wert": 24, "laenge": 640, "wert_schrift": 32},
+    "schritte": ["kopf", "spalte", "zeile", "zelle", "balken"],
+    "zeichenbreiten": "project/fonts/zeichenbreiten.json",
+    "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, beim Schritt die Mitte der Oberkante seiner Zahl, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen. Eine Tabelle (Kopf und Felder, einzeilige Stichworte, ein Feld „✓“ ist ein Prüfzeichen in Tinte, eine Lücke ist gestrichelt) und ein Balkenbild (waagerechte Balken auf einem Blatt, Bezeichnung darüber, Wert rechts) öffnen sich als Blatt von oben; ihre Teile stehen mit dem Blatt oder erscheinen mit einem Schritt: ein Kopf, eine Spalte, eine Zeile, ein Feld oder ein Balken, jeder mit eigenem Stichwort. Ein Feld gehört zum genauesten Schritt, der es nennt (Kopf und Feld vor Spalte und Zeile), sonst zum früheren. Balken ohne Schritt wachsen zusammen marker_pause_bilder nach dem Blatt. Der Wert steht hart, wenn sein Balken steht, und zählt nicht hoch. Ein Marker sitzt an einem Feld (*wort*) oder am Wert eines Balkens (marker) und wächst marker_pause_bilder nach seinem Teil. Maße in Bildpunkten: blatt, tabelle, balken; Spaltenbreiten und Länge des Blatts rechnet build-kamera.py aus zeichenbreiten."
   },
   "grenzen": {
     "zoom_min": 1,

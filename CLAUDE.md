@@ -39,6 +39,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
 - Numbers stand with their real value and never count up; subtitles switch hard
 - Cards and keywords over a drawn scene are overlays (`einblendungen` in a scene of `project/kamera/`: label, card, line, step, rule); `scripts/build-kamera.py` times them like any movement, a marker grows 9 frames after the overlay; a scene without stage carries overlays only (decided 17.12.2026)
+- Tables and bar charts are overlays too (`tabelle`, `balken`): table lines as in the design system (Space Mono head, 3 px rule under it, 2 px hairlines, no vertical lines, single-line keywords, ✓ in ink, open field dashed), horizontal bars on a sheet with the value to the right; parts appear with their own cue word (`schritte`: head, column, row, cell, bar), values stand hard and never count up; `build-kamera.py` computes column widths and bar lengths from `project/fonts/zeichenbreiten.json` (decided 17.12.2026)
 
 **Transitions and Timing** (VIDEO.md §6)
 - During a Fahrt the dot raster grows with its surface (6–12 px) instead of sliding over it; it densifies when the camera stops
