@@ -4,7 +4,7 @@
   "version": "0.3.0",
   "status": "experimentell",
   "beschreibung": "Probe 3. Die Figur zeigt halb zugewandt auf die Tafel, drei Zeilen werden geschrieben, die mittlere markiert: grün, weil die Tafel Motiv ist; die Figur ist nie grün. Fahrt ins Detail auf den Bildschirm: Das grüne Feld mit Häkchen erscheint. Fahrt auf Karteikasten und Stapel: Eine Karte wird gezogen, der Stapel wächst; der Bildschirm daneben ist kein Motiv und zeigt sein Feld in Tinte. Fahrt in die Halbnah, die Figur beendet das Zeigen. Fahrt in die Totale, Standbild; dort ist kein Ding Motiv, alles steht in Tinte. Während einer Fahrt bleibt das Grün beim alten Motiv.",
-  "bilder": 360,
+  "bilder": 363,
   "buehne": {"platte": [8, 7], "hoehe": 12},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.4, 0], "zustand": "leer",

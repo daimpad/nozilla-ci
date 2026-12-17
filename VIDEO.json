@@ -44,7 +44,9 @@
     "nacheinander": true,
     "klang": "nur-in-sprechpausen",
     "dingMitKlang": "satzende",
-    "ausklangDb": 30
+    "ausklangDb": 30,
+    "standbildAmEndeBilder": 33,
+    "stimmeAbBilder": 18
   },
   "radius": 0
 }

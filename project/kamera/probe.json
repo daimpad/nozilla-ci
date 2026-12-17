@@ -4,7 +4,7 @@
   "version": "0.3.0",
   "status": "experimentell",
   "beschreibung": "Eine Bühne, zwei Figuren, vier Dinge. Totale mit Auftritt, Fahrt in die Halbtotale, Fahrt in die Halbnah, Staunen, Fahrt auf ein Ding, Fahrt zurück in die Totale, Standbild. Innerhalb einer Bühne fährt die Kamera (VIDEO.md Abschnitt 6).",
-  "bilder": 275,
+  "bilder": 278,
   "buehne": {"platte": [14, 9], "hoehe": 12},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.6, 0]},

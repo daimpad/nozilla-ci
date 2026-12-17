@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "experimentell",
   "beschreibung": "Probe 8. Die Figur dreht sich nach rechts, geht zur Tafel, hält an und dreht sich nach vorn. Dann dreht sie sich nach links, geht zurück und dreht sich wieder nach vorn. Zuletzt dreht sie sich halb nach rechts, geht schräg entlang der Bodenkante nach vorn und dreht sich zurück. Jede Bewegung beginnt in der Richtung und am Ort, an dem die vorige endet. Die Akten stehen vor dem Weg, der Tisch dahinter.",
-  "bilder": 380,
+  "bilder": 389,
   "buehne": {
     "platte": [
       9,

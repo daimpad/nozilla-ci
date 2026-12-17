@@ -23,7 +23,7 @@ Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
   dauer        Bewegung kürzer als 400 oder länger als 600 ms, Fahrt nicht 1000 ms (6);
                die Hausfigur darf länger (Posenfolgen)
   nacheinander die nächste Bewegung beginnt, bevor die vorige steht (6)
-  standbild    weniger als eine halbe Sekunde Ruhe vor einem Schnitt (6)
+  standbild    weniger Ruhe vor einem Schnitt als das Standbild am Ende einer Szene (1,1 s, Abschnitt 6)
   tinte        Tinte über 8 % des Bildes (4)
   freizone     Bildinhalt im unteren Fünftel außerhalb des Untertitels (2)
   rand         Bildinhalt im Sicherheitsrand (2)
@@ -78,7 +78,7 @@ FAHRT_INHALT = 0.8           # … und so viel des Bildinhalts bewegt sich
 MESS_TOLERANZ = 3            # Bilder, die das Ende der Hauskurve unter einem Bildpunkt bleibt
 KURZ_AB = DAUER[0] - 2       # kürzer gilt erst darunter (400 ms auf der Hauskurve misst 10–12)
 KURZ_ZELLEN = 40             # erst ab dieser Größe ist das Ende der Kurve sichtbar
-RUHE_VOR_SCHNITT = 15        # Bilder; VIDEO.md: „Jede Szene endet auf einem Standbild“
+RUHE_VOR_SCHNITT = ABLAUF["standbildAmEndeBilder"]   # 33 Bilder: Standbild am Ende einer Szene (VIDEO.md, Abschnitt 6)
 MISCH_FLAECHE = 1500         # Bildpunkte Zwischenton nach dem Ausdünnen um 2, ab denen eine Fläche zählt
 MISCH_ZONE = 200             # dasselbe in der Untertitelzone (Ausdünnen um 1)
 FREMD_AB = 200               # Bildpunkte fremder Farbe nach dem Ausdünnen um 1
@@ -700,7 +700,8 @@ def selbsttest() -> int:
         zeitleiste(f, o / "zeitleiste.png")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
                 ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
-                ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Hinweis", "untertitel", 7.0)]
+                ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Hinweis", "untertitel", 7.0),
+                ("Hinweis", "standbild", 3.0)]                    # 29 Bilder Ruhe, Standbild am Ende 33
     for art, pruefung, zeit in erwartet:
         if not any(b.art == art and b.pruefung == pruefung and
                    (zeit is None or (b.bild is not None and abs(b.bild / FPS - zeit) <= 0.3)) for b in f["befunde"]):

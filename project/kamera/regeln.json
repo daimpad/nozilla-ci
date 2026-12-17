@@ -47,12 +47,13 @@
   "takt": {
     "vorlauf_bilder": 4,
     "satzpause_bilder": 9,
-    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist."
+    "stimme_ab_bilder": 18,
+    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist. Die Stimme beginnt frühestens mit Bild stimme_ab_bilder; nach dem letzten Wort, Klang oder Ereignis steht die Szene grenzen.standbild_am_ende_bilder lang. Zwischen zwei Szenen ist es so 1,7 s still (entschieden am 17. 12. 2026)."
   },
   "grenzen": {
     "zoom_min": 1,
     "zoom_max": 4,
-    "standbild_am_ende_bilder": 15
+    "standbild_am_ende_bilder": 33
   },
   "grundsaetze": [
     "Neu zeichnen statt vergrößern: Jede Bildgröße und jedes Bild einer Fahrt wird in seiner Geometrie gezeichnet, Striche bleiben. Das Punktraster hat in jeder Stufe 6 px; in einer Fahrt wächst es mit der Fläche (6 bis 12 px) und verdichtet sich am Halt (entschieden am 17. 12. 2026).",
