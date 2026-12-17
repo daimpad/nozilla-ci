@@ -60,7 +60,10 @@ GENDER = re.compile(r"\w(\*|:|_|/-?)innen\b|\w[a-zäöü]Innen\b")
 KENNZEICHEN = re.compile(r"\[(Fakt|Beleg|Quelle)[^\]]*Q-|\[(Vorschlag|Fiktiv)")
 BEWEGT = re.compile(r"interpolate\(|spring\(|progress|anteil|entrance|einblend|fade", re.I)
 DECKKRAFT_CSS = re.compile(r"transition\s*:[^;]*opacity|@keyframes", re.I)
-DECKKRAFT_WERT = re.compile(r"\bopacity\b\s*:\s*([^,}\n]+)")
+# Deckkraft als Wert in Objekten und Stilen (opacity: p) und als JSX-Attribut (opacity={p}), auch für SVG-Füllung
+# und -Kontur.
+DECKKRAFT_WERT = re.compile(r"\b(?:opacity|fillOpacity|strokeOpacity)\b\s*:\s*([^,}\n]+)")
+DECKKRAFT_JSX = re.compile(r"\b(?:opacity|fillOpacity|strokeOpacity)\s*=\s*\{([^{}\n]+)\}")
 FESTE_DECKKRAFT = re.compile(r"\s*['\"`]?[\d.]+['\"`]?\s*|[^?]+\?\s*[\d.]+\s*:\s*[\d.]+\s*|.*(muted|gedaempft|gedämpft|dim)\w*\s*", re.I)
 ZAHL_TEXT = re.compile(r"toLocaleString\(|Intl\.NumberFormat|\.toFixed\(")
 ANIMIERT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".html"}
@@ -128,7 +131,7 @@ def pruefe_code(ordner: Path, rel, befunde: list[Befund]):
                     if not n or n.startswith(("var(", "$")) or n in SCHRIFT_ERSATZ or any(n.startswith(s) for s in SCHRIFTEN):
                         continue
                     befunde.append(Befund("Fehler", "schrift", *ort, f"Schrift {name.strip()[:40]}"))
-            werte = [m.group(1) for m in DECKKRAFT_WERT.finditer(z)]
+            werte = [m.group(1) for m in DECKKRAFT_WERT.finditer(z)] + [m.group(1) for m in DECKKRAFT_JSX.finditer(z)]
             bewegt = any(not FESTE_DECKKRAFT.fullmatch(v) and re.search(r"[A-Za-z_]", v) for v in werte)
             if p.suffix.lower() in ANIMIERT and (bewegt or (DECKKRAFT_CSS.search(z) and BEWEGT.search(z))):
                 befunde.append(Befund("Hinweis", "einblendung", *ort,
@@ -339,6 +342,14 @@ def selbsttest() -> int:
             "export const SAFE_BOTTOM = 360;\nconst v = 'linear-gradient(#fff, #000)'; const w = 'linear-gradient(#000, #000)';\n"
             "const e = {opacity: interpolate(frame, [0, 10], [0, 1])}; const m = {opacity: 0.66};\n"
             "const n = Math.round(interpolate(frame, [0, 15], [0, 1240])).toLocaleString('de-DE');\n", encoding="utf-8")
+        # Deckkraft als JSX-Attribut und als SVG-Füllung: Zeilen 1, 2 und 6 blenden ein, 3 bis 5 nicht.
+        (o / "src" / "zeichen.tsx").write_text(
+            "const a = <g opacity={p}><text>A</text></g>;\n"
+            "const b = <path d='M0 0' fillOpacity={p} />;\n"
+            "const c = <g opacity={p > 0 && p >= 0.5 ? 1 : 0} />;\n"
+            "const d = <text opacity={0.66}>Quelle</text>;\n"
+            "const e = <rect fillOpacity=\"0.5\" />;\n"
+            "const f = {strokeOpacity: anteil};\n", encoding="utf-8")
         (o / "03_skript").mkdir()
         (o / "03_skript" / "clip.md").write_text(
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
@@ -371,6 +382,10 @@ def selbsttest() -> int:
     texte = [b.text for b in befunde if b.pruefung == "kennzeichnung"]
     if fehlt or falsch or absaetze != 2 or not texte or not texte[0].startswith("1 "):
         print("Selbsttest fehlgeschlagen:", fehlt, falsch, absaetze, texte)
+        return 1
+    jsx = sorted(b.zeile for b in befunde if b.pruefung == "einblendung" and b.datei.endswith("zeichen.tsx"))
+    if jsx != [1, 2, 6]:
+        print("Selbsttest Deckkraft als JSX-Attribut fehlgeschlagen: Zeilen", jsx, "statt [1, 2, 6]")
         return 1
     print(f"✓ Selbsttest: {len(befunde)} Befunde wie erwartet")
     return 0
