@@ -180,7 +180,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   eigenen Bewegung, zwischen zwei Bewegungen stehen 9 Bilder (0,3 s), zuletzt
   wächst der Marker, dann steht die Karte 33 Bilder. Ohne die Pause liest die
   Prüfung fertiger Videos die Zeilen als eine einzige lange Bewegung. Auf
-  Rahmenkarten stehen kein Untertitel und keine Fortschrittsleiste.
+  Rahmenkarten steht keine Fortschrittsleiste, auf stillen auch kein
+  Untertitel.
 * Titel und Abspann sind still (entschieden am 17. 12. 2026): Zum Titel
   erklingt das Signet, zum Abspann das Outro, wie die Klangbibliothek der
   Serien sie verknüpft. Der Titel nennt Reihe und Teil als Bezeichnung und das
@@ -192,6 +193,18 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Stichwort. Die Zusammenfassung steht auf einem Blatt mit Schrittzahlen. In
   einer Langfassung aus mehreren Teilen entfallen Titel und Abspann der Teile,
   jeder Teil beginnt mit seiner Kapitelkarte.
+* Gesprochene Leitfrage und Zusammenfassung (entschieden am 17. 12. 2026):
+  Die Karte sieht aus wie die stille. Jede Zeile steigt 4 Bilder vor ihrem
+  Stichwort, frühestens 9 Bilder nach der vorigen Bewegung, von oben nach
+  unten; der Marker wächst 9 Bilder nach seiner Zeile, das Blatt der
+  Zusammenfassung öffnet sich mit dem Schnitt. Die Karte trägt Stichworte,
+  die ganzen Sätze stehen im Untertitel:
+  Untertitel stehen dort wie in jeder Szene, auch wenn die Leitfrage so
+  zweimal im Bild steht. Der Sprechertext
+  beginnt mit der Frage oder dem ersten Punkt; ein Rückblick gehört in die
+  Szene davor. Bleibt die Karte länger als 1 s ohne Zeile, während gesprochen
+  wird, meldet `scripts/build-kamera.py` einen Hinweis. Titel und Abspann
+  bleiben still.
 * Einblendungen (entschieden am 17. 12. 2026): Karten und Stichworte stehen
   über der gezeichneten Szene, nicht in ihr. Eine Szene unter
   `project/kamera/` nennt für jede Einblendung Art (Bezeichnung, Karte, Zeile,

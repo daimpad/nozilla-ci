@@ -15,6 +15,7 @@ w = json.loads((wurzel / "VIDEO.json").read_text(encoding="utf-8"))
 s = w["schrift"]
 t = w["text"]
 a = w["ablauf"]
+g = a["gesprocheneRahmenkarte"]
 kamera = json.loads((wurzel / "project" / "kamera" / "regeln.json").read_text(encoding="utf-8"))
 
 
@@ -83,6 +84,9 @@ erwartet = {
     "Pause auf Rahmenkarten": f"zwischen zwei Bewegungen stehen {a['rahmenkartePauseBilder']} Bilder "
                               f"({komma(round(a['rahmenkartePauseBilder'] / 30, 1))} s)",
     "Titel und Abspann": {"still-mit-signet-und-outro": "Titel und Abspann sind still"}[a["titelUndAbspann"]],
+    "Gesprochene Karte mit Untertitel": {"wie-in-jeder-szene": "Untertitel stehen dort wie in jeder Szene"}[g["untertitel"]],
+    "Frage zuerst": {"frage-zuerst": "beginnt mit der Frage oder dem ersten Punkt"}[g["vorDemErstenStichwort"]],
+    "Leere Karte": f"länger als {komma(round(g['leerHinweisBilder'] / 30, 1)).removesuffix(',0')} s ohne Zeile",
     "Wortmarke": f"[`{a['wortmarke']}`]({a['wortmarke']})",
     "Einblendungen": {"ueber-der-szene": "über der gezeichneten Szene, nicht in ihr"}[a["einblendungen"]],
     "Marker der Einblendung": f"Ein Marker wächst {a['rahmenkartePauseBilder']} Bilder nach dem Erscheinen",
@@ -109,6 +113,10 @@ if kamera["wechsel_in_der_buehne"] != a["wechselInDerBuehne"]:
     fehlt.append("project/kamera/regeln.json wechsel_in_der_buehne weicht von ablauf.wechselInDerBuehne ab")
 if kamera["einblendungen"]["marker_pause_bilder"] != a["rahmenkartePauseBilder"]:
     fehlt.append("project/kamera/regeln.json einblendungen.marker_pause_bilder weicht von ablauf.rahmenkartePauseBilder ab")
+if kamera["rahmenkarte"]["pause_bilder"] != a["rahmenkartePauseBilder"]:
+    fehlt.append("project/kamera/regeln.json rahmenkarte.pause_bilder weicht von ablauf.rahmenkartePauseBilder ab")
+if kamera["rahmenkarte"]["leer_hinweis_bilder"] != g["leerHinweisBilder"]:
+    fehlt.append("project/kamera/regeln.json rahmenkarte.leer_hinweis_bilder weicht von ablauf.gesprocheneRahmenkarte.leerHinweisBilder ab")
 fahrt_bilder = a["fahrtMs"] * 30 // 1000
 if kamera["fahrt"]["bilder"] != [fahrt_bilder, fahrt_bilder]:
     fehlt.append(f"project/kamera/regeln.json fahrt.bilder weicht von ablauf.fahrtMs ab (erwartet [{fahrt_bilder}, {fahrt_bilder}])")

@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -19,7 +19,8 @@
     "17.12.2026 entschieden: Eine Fahrt dauert 1000 ms (30 Bilder) auf der Hauskurve, als einzige Ausnahme von 400–600 ms. Mit 500 ms legte die Hauskurve 80 % des Weges in 200 ms zurück, der Wechsel wirkte gehetzt.",
     "17.12.2026 entschieden: Karten und Stichworte kommen als Einblendungen über die gezeichnete Szene. Die Szene nennt Art, Text, Ort oder Ding und Stichwort; der Takt setzt sie wie jede Bewegung, gezeichnet werden sie im Film.",
     "17.12.2026 entschieden: Tabelle und Balkenbild sind Einblendungen. Die Tabelle hat Linien wie im Design-System (Kopf in Space Mono, Linie unter dem Kopf, Haarlinien zwischen den Zeilen, keine senkrechten Linien), die Balken stehen waagerecht auf einem Blatt. Teile erscheinen mit eigenem Stichwort (Schritte), Breiten und Längen rechnet dieses Skript aus gemessenen Zeichenbreiten.",
-    "17.12.2026 entschieden: Gestapelter Balken und Liniendiagramm sind Einblendungen. Die Bezeichnungen der Abschnitte hängen als Treppe unter dem Balken; das Liniendiagramm hat Achsen links und unten, nur der Wert, der zählt, steht als Zahl; ein Wechsel der Werte ist ein eigener Schritt, die Abschnitte gleiten in 15 Bildern, 0 nimmt einen heraus."
+    "17.12.2026 entschieden: Gestapelter Balken und Liniendiagramm sind Einblendungen. Die Bezeichnungen der Abschnitte hängen als Treppe unter dem Balken; das Liniendiagramm hat Achsen links und unten, nur der Wert, der zählt, steht als Zahl; ein Wechsel der Werte ist ein eigener Schritt, die Abschnitte gleiten in 15 Bildern, 0 nimmt einen heraus.",
+    "17.12.2026 entschieden: Leitfrage und Zusammenfassung können gesprochen werden (rahmenkarte). Jede Zeile steigt mit ihrem Stichwort, Untertitel stehen wie in jeder Szene; der Sprechertext beginnt mit der Frage oder dem ersten Punkt, eine Karte, die länger als 1 s ohne Zeile bleibt, ist ein Hinweis."
   ],
   "fps": 30,
   "format": [1920, 1080],
@@ -78,6 +79,12 @@
     "schritte": ["kopf", "spalte", "zeile", "zelle", "balken", "abschnitt", "wechsel", "linie"],
     "zeichenbreiten": "project/fonts/zeichenbreiten.json",
     "erklaerung": "Eine Einblendung liegt über der gezeichneten Szene: Bezeichnung (Space Mono 24 px auf weißem Feld mit Kante), Karte (Blatt mit Bezeichnung, Titel und Zeilen), Zeile (Zilla Slab 64 px, wahlweise mit Schrittzahl), Schritt (Schrittzahl 96 px mit Bezeichnung darunter) oder Linie. Sie steht an einem Ort im Bild (linke obere Ecke, beim Schritt die Mitte der Oberkante seiner Zahl, Bildpunkte 1920 × 1080) oder als Bezeichnung über einem Ding, so wie die Kamera es zeigt, wenn sie erscheint; danach fährt die Kamera nicht mehr. Sie erscheint auf der Hauskurve in 500 ms, ein Marker (*wort*) wächst marker_pause_bilder später in einer zweiten Bewegung, wie auf den Rahmenkarten. Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen. Eine Tabelle (Kopf und Felder, einzeilige Stichworte, ein Feld „✓“ ist ein Prüfzeichen in Tinte, eine Lücke ist gestrichelt) und ein Balkenbild (waagerechte Balken auf einem Blatt, Bezeichnung darüber, Wert rechts) öffnen sich als Blatt von oben; ihre Teile stehen mit dem Blatt oder erscheinen mit einem Schritt: ein Kopf, eine Spalte, eine Zeile, ein Feld oder ein Balken, jeder mit eigenem Stichwort. Ein Feld gehört zum genauesten Schritt, der es nennt (Kopf und Feld vor Spalte und Zeile), sonst zum früheren. Balken ohne Schritt wachsen zusammen marker_pause_bilder nach dem Blatt. Der Wert steht hart, wenn sein Balken steht, und zählt nicht hoch. Ein Marker sitzt an einem Feld (*wort*) oder am Wert eines Balkens (marker) und wächst marker_pause_bilder nach seinem Teil. Ein gestapelter Balken (stapelbalken) besteht aus Abschnitten, deren Bezeichnungen an Leitlinien darunter hängen wie eine Treppe; Abschnitte wachsen von links nach rechts, ein Wechsel lässt sie in 15 Bildern auf neue Werte gleiten (Maßstab fest, 0 nimmt einen Abschnitt heraus, seine Bezeichnung geht hart). Ein Liniendiagramm (liniendiagramm) hat Achsen links und unten, höchstens linien_hoechstens Linien mit Bezeichnung am Ende; ein Schritt zieht eine Linie bis zu einem Punkt weiter, der Wert am markierten Punkt steht hart, wenn die Linie ihn erreicht. Maße in Bildpunkten: blatt, tabelle, balken, stapelbalken, liniendiagramm; Spaltenbreiten, Längen und Lagen rechnet build-kamera.py aus zeichenbreiten."
+  },
+  "rahmenkarte": {
+    "arten": {"leitfrage": 3, "zusammenfassung": 4},
+    "pause_bilder": 9,
+    "leer_hinweis_bilder": 30,
+    "erklaerung": "Gesprochene Leitfrage oder Zusammenfassung (VIDEO.md Abschnitt 6, Rahmen): eine Szene ohne Bühne mit Stimme und dem Block „karte“, ohne Einblendungen. Sie sieht aus wie die stille Rahmenkarte; arten nennt die größte Zahl der Zeilen. Jede Zeile steigt takt.vorlauf_bilder vor ihrem Stichwort, frühestens pause_bilder nach der vorigen Bewegung, von oben nach unten; der Marker wächst einblendungen.marker_pause_bilder nach seiner Zeile; das Blatt der Zusammenfassung öffnet sich mit dem Schnitt. Der Sprechertext beginnt mit der Frage oder dem ersten Punkt: Steigt die erste Zeile später als leer_hinweis_bilder nach dem ersten Wort, gibt es einen Hinweis. Untertitel stehen wie in jeder Szene."
   },
   "grenzen": {
     "zoom_min": 1,
