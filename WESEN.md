@@ -24,8 +24,7 @@ Hausmaskottchen für alle Serien ist die Echse.
   Bild steht höchstens eines (entschieden am 17. Dezember 2026).
 * Ein Film zeigt ein bis zwei Wesen, an den Stellen, an denen sie etwas
   verkörpern. Trägt keine Stelle ein Wesen, bleibt es bei keinem; der Witz
-  kommt dann anders zum Vorschein (mit der Empfehlung festgelegt am
-  17. Dezember 2026, bis der Auftraggeber anders entscheidet).
+  kommt dann anders zum Vorschein (entschieden am 17. Dezember 2026).
 
 ## Eigene Regeln (entschieden am 17. Dezember 2026)
 
