@@ -10,6 +10,11 @@ und [`FIGUR.md`](FIGUR.md).
 
 * Gilt für alle Serien in `daimpad/erklaervideos` und für die Komposition
   `Erklaerfilm` im VideoStudio.
+* Jeder Serienfilm entsteht auf dem gemeinsamen Weg: Szenen nach
+  `project/kamera/`, gerechnet mit `scripts/build-kamera.py`, gespielt als
+  `Erklaerfilm` im VideoStudio, geprüft mit `scripts/pruefe-video.py`. Eigene
+  Remotion-Projekte der Serien werden nicht weitergeführt (entschieden am
+  17. 12. 2026).
 * Eine Serie weicht nur mit einer eingetragenen Entscheidung ab (E-Nummer,
   Begründung, verworfene Alternative). Ohne Eintrag gilt diese Datei.
 * Dieselben Werte stehen als Daten in [`VIDEO.json`](VIDEO.json), zum
@@ -25,6 +30,11 @@ und [`FIGUR.md`](FIGUR.md).
 * Sicherheitsrand 96 px links, rechts und oben.
 * Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts außer
   den Untertiteln.
+* Web-Fassung (entschieden am 17. 12. 2026): ohne eingebrannte Untertitel,
+  die Untertitel liegen als Datei daneben (SRT, für die Webseite als WebVTT je
+  Sprache), MP4 mit `faststart`. Die Freizone bleibt auch dort frei, denn die
+  Seite blendet die Untertitel an derselben Stelle ein. Im VideoStudio:
+  `studio erklaer … --ohne-untertitel`.
 
 ## 3 Farbe und Fläche
 
@@ -246,6 +256,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
+* Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
+  Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
+  (Abschnitt 6; entschieden am 17. 12. 2026).
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
   (`icon-*.svg`), nicht neu gezeichnet.
 
@@ -254,6 +267,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“.
 * Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern.
 * Geschlechtergerecht mit neutralen Formen und Paarformen, ohne Sonderzeichen.
+  Das gilt für Sprechertext, Untertitel und Text im Bild. Begleittexte auf der
+  Webseite (Titel, Kurztext, Kapitel) gendern mit Sternchen, wie die Webseite
+  es vorgibt (entschieden am 17. 12. 2026).
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.

@@ -14,7 +14,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 
 **Typography**
 - **Display**: Zilla Slab Bold (56–128 px) — Headlines & campaign statements
-- **Body**: Inter Regular (17 px) — Body text, line-height 1.55
+- **Body**: Inter Regular (16 px) — Body text, line-height 1.55
 - **Labels**: Space Mono Bold (11–12 px) — ALL-CAPS, tracking 0.12em
 
 **Form Language**
