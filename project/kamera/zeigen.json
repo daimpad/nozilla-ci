@@ -1,10 +1,10 @@
 {
   "id": "kamera.szene.zeigen",
   "name": "Figur zeigt, Ding reagiert",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "experimentell",
   "beschreibung": "Probe 3. Die Figur zeigt halb zugewandt auf die Tafel, drei Zeilen werden geschrieben, die mittlere markiert: grün, weil die Tafel Motiv ist; die Figur ist nie grün. Fahrt ins Detail auf den Bildschirm: Das grüne Feld mit Häkchen erscheint. Fahrt auf Karteikasten und Stapel: Eine Karte wird gezogen, der Stapel wächst; der Bildschirm daneben ist kein Motiv und zeigt sein Feld in Tinte. Fahrt in die Halbnah, die Figur beendet das Zeigen. Fahrt in die Totale, Standbild; dort ist kein Ding Motiv, alles steht in Tinte. Während einer Fahrt bleibt das Grün beim alten Motiv.",
-  "bilder": 300,
+  "bilder": 360,
   "buehne": {"platte": [8, 7], "hoehe": 12},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.4, 0], "zustand": "leer",
@@ -12,21 +12,21 @@
               {"zustand": "beschrieben", "ab": 76}, {"zustand": "markiert", "ab": 94}]},
     {"id": "tisch", "ding": "tisch", "ort": [0.2, 5.0, 0]},
     {"id": "bildschirm", "ding": "bildschirm", "ort": [0.3, 5.05, 24], "zustand": "an",
-     "spur": [{"zustand": "erledigt", "ab": 138}]},
+     "spur": [{"zustand": "erledigt", "ab": 153}]},
     {"id": "karteikasten", "ding": "karteikasten", "ort": [1.4, 5.2, 24], "zustand": "gefuellt",
-     "spur": [{"zustand": "gezogen", "ab": 183}]},
+     "spur": [{"zustand": "gezogen", "ab": 213}]},
     {"id": "akten", "ding": "akten", "ort": [1.6, 4.0, 0], "zustand": "zwei-lagen",
-     "spur": [{"zustand": "drei-lagen", "ab": 201}]}
+     "spur": [{"zustand": "drei-lagen", "ab": 231}]}
   ],
   "figuren": [
     {"id": "a", "ort": [3.9, 0.75], "theta": 0,
-     "spur": [{"bewegung": "zeigen", "ab": 15}, {"bewegung": "zeigen-ende", "ab": 233}]}
+     "spur": [{"bewegung": "zeigen", "ab": 15}, {"bewegung": "zeigen-ende", "ab": 278}]}
   ],
   "kamera": [
     {"bild": 0, "stufe": "halbtotale", "motive": ["a", "tafel"]},
-    {"bild": 120, "stufe": "detail", "motive": ["bildschirm"], "fahrt": 15},
-    {"bild": 165, "stufe": "detail", "motive": ["karteikasten", "akten"], "fahrt": 15},
-    {"bild": 217, "stufe": "halbnah", "motive": ["a", "tafel"], "fahrt": 15},
-    {"bild": 255, "stufe": "totale", "motive": ["buehne"], "fahrt": 15}
+    {"bild": 120, "stufe": "detail", "motive": ["bildschirm"], "fahrt": 30},
+    {"bild": 180, "stufe": "detail", "motive": ["karteikasten", "akten"], "fahrt": 30},
+    {"bild": 247, "stufe": "halbnah", "motive": ["a", "tafel"], "fahrt": 30},
+    {"bild": 300, "stufe": "totale", "motive": ["buehne"], "fahrt": 30}
   ]
 }

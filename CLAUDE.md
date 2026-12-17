@@ -39,7 +39,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Numbers stand with their real value and never count up; subtitles switch hard
 
 **Transitions and Timing** (VIDEO.md §6)
-- Next motif on the same stage: the camera travels there (Fahrt, 400–600 ms); to another stage: hard cut. A new part opens with the chapter card (step number and subheading). During a Fahrt the green stays with the old motif until the camera stops
+- Next motif on the same stage: the camera travels there (Fahrt, 1000 ms on the house curve, the only exception to 400–600 ms); to another stage: hard cut. A new part opens with the chapter card (step number and subheading). During a Fahrt the green stays with the old motif until the camera stops
 - A movement starts 4 frames before its cue word and waits until the previous one stands; word times come from the voice-over. Scenes in `project/kamera/` may give `wort` instead of a frame, `scripts/build-kamera.py` computes and checks the timing
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB
 
