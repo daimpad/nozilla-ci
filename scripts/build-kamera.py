@@ -76,9 +76,14 @@ Schema einer Szene:
                 Zahl; Linie: Anfang); an: Kennung eines Dings,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
                 Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
-                Erscheinen, höchstens einer je Einblendung. Bezeichnungen und
-                Blätter mit Teilen überdecken einander nicht (Maß aus regeln.json,
-                einblendungen.bezeichnung, und den Zeichenbreiten). Gezeichnet werden
+                Erscheinen, höchstens einer je Einblendung. Jede Einblendung
+                liegt ganz in der freien Fläche, keine überdeckt eine andere
+                (Linien ausgenommen). Ihr Maß kommt aus regeln.json (einblendungen:
+                bezeichnung, karte, zeile, schritt) und den Zeichenbreiten der
+                Schriften im Film; in einer Karte (höchstens 760 px breit) brechen
+                Titel und Zeilen um wie im Film, an Leerzeichen, Bindestrich und
+                weichem Trennstrich, ein Wort, das allein nicht passt, ist ein
+                Fehler. Gezeichnet werden
                 Einblendungen erst im Film; hier stehen nur Ort und Takt
                 (--bilder schreibt sie unter „einblendungen“).
                 tabelle {tabelle: {spalten, zeilen, luecken?}, schritte?}:
@@ -125,7 +130,8 @@ Schema einer Szene:
                 nach unten; das Blatt öffnet sich mit dem Schnitt, ein Marker *wort*
                 wächst 9 Bilder nach seiner Zeile. Steigt die erste Zeile mehr als
                 1 s nach dem ersten Wort, gibt es einen Hinweis: Der Sprechertext
-                beginnt mit der Frage oder dem ersten Punkt. Gezeichnet wird die
+                beginnt mit der Frage oder dem ersten Punkt. Jede Zeile passt in
+                eine Zeile des Films (rahmenkarte.mass). Gezeichnet wird die
                 Karte erst im Film (--bilder schreibt sie unter „karte“).
     klang      In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
@@ -196,6 +202,10 @@ EINBLENDUNGEN = EINBLENDUNG["arten"]
 EINBLENDUNG_FELDER = EINBLENDUNG["felder"]
 EINBLENDUNG_ABSTAND = EINBLENDUNG["abstand_zum_ding"]
 BEZEICHNUNG = EINBLENDUNG["bezeichnung"]   # Feld der Bezeichnung, wie der Film es zeichnet
+KARTE = EINBLENDUNG["karte"]               # Blatt mit Bezeichnung, Titel und Zeilen
+ZEILE = EINBLENDUNG["zeile"]               # Zeile in Zilla Slab, wahlweise mit Schrittzahl
+SCHRITT = EINBLENDUNG["schritt"]           # Schrittzahl mit Bezeichnung darunter
+UEBERSTAND = EINBLENDUNG["marker_ueberstand"]   # so weit steht ein Marker links und rechts über sein Wort
 # Stand zwischen Erscheinen und Marker, wie zwischen den Zeilen einer Rahmenkarte (VIDEO.json
 # ablauf.rahmenkartePauseBilder): sonst liest die Prüfung fertiger Videos beides als eine lange Bewegung
 MARKER_PAUSE = EINBLENDUNG["marker_pause_bilder"]
@@ -216,6 +226,7 @@ RAHMENKARTE = REGELN["rahmenkarte"]
 KARTEN = RAHMENKARTE["arten"]
 RAHMEN_PAUSE = RAHMENKARTE["pause_bilder"]
 LEER_HINWEIS = RAHMENKARTE["leer_hinweis_bilder"]
+RAHMEN_MASS = RAHMENKARTE["mass"]
 SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
 SPERRUNG = 0.12          # Laufweite der Bezeichnungen in Space Mono (VIDEO.md Abschnitt 5)
 
@@ -232,6 +243,86 @@ def breite_text(t, px):
 def breite_bezeichnung(t, px):
     """Breite einer Bezeichnung in Space Mono Bold mit Laufweite, Bildpunkte."""
     return len(t.replace("*", "")) * (SCHRIFT["space_mono_bold_em"] + SPERRUNG) * px
+
+
+def breite_anzeige(t, px):
+    """Breite eines Titels oder einer Zeile in Zilla Slab Bold, Bildpunkte."""
+    em = SCHRIFT["zilla_slab_bold_em"]
+    return sum(em.get(ch, SCHRIFT["unbekannt_em"]) for ch in t.replace("*", "")) * px
+
+
+def umbruch(t, breite, hoechstens):
+    """Zeilen eines Texts, wie der Browser ihn in einer Breite umbricht: an Leerzeichen, nach einem
+    Bindestrich und an einem weichen Trennstrich (dann mit Trennstrich). Gibt die Breite jeder Zeile
+    und die Stücke, die allein breiter sind als die Breite (sie ragen hinaus)."""
+    stuecke = []
+    for m in re.finditer(r"[^\s\xad-]*(?:-|\xad|\s+|$)", t.replace("*", "")):
+        teil = m.group()
+        if not teil:
+            continue
+        if teil[-1].isspace():
+            stuecke.append((teil.rstrip(), "leer"))
+        elif teil.endswith("\xad"):
+            stuecke.append((teil[:-1], "weich"))
+        else:
+            stuecke.append((teil, ""))
+    leer, strich = breite(" "), breite("-")
+    zeilen, zu_breit = [], []
+    jetzt, davor, weich = None, 0, False   # Zeile bisher, Leerzeichen davor, endet sie an einem Trennstrich
+    for teil, art in stuecke:
+        w = breite(teil)
+        ende = strich if art == "weich" else 0    # bricht die Zeile hier, steht ein Trennstrich
+        if jetzt is not None and jetzt + davor + w + ende > hoechstens:
+            zeilen.append(jetzt + (strich if weich else 0))
+            jetzt = None
+        if jetzt is None:
+            jetzt = w
+            if w + ende > hoechstens:
+                zu_breit.append((teil, w + ende))
+        else:
+            jetzt += davor + w
+        davor = leer if art == "leer" else 0
+        weich = art == "weich"
+    zeilen.append(jetzt or 0)
+    return zeilen, zu_breit
+
+
+def karte_mass(x):
+    """Breite und Höhe einer Karte mit Schatten, wie der Film sie zeichnet, und die Stücke, die nicht in
+    eine Zeile der Karte passen. Die Karte ist höchstens breite_hoechstens breit (mit Kante); Titel und
+    Zeilen brechen darin um, die Bezeichnung nicht."""
+    oben, seite, unten = KARTE["polster"]
+    innen_max = KARTE["breite_hoechstens"] - 2 * seite - 2 * KARTE["kante"]
+    breiten, zu_breit, h = [], [], 0
+    if "bezeichnung" in x:
+        w = breite_bezeichnung(x["bezeichnung"], KARTE["bezeichnung_schrift"])
+        breiten.append(w)
+        zu_breit += [(x["bezeichnung"], w)] if w > innen_max else []
+        h += KARTE["bezeichnung_schrift"] * KARTE["bezeichnung_zeile"] + KARTE["abstand"]
+    zeilen, breit = umbruch(x["titel"], lambda t: breite_anzeige(t, KARTE["titel_schrift"]), innen_max)
+    breiten += zeilen
+    zu_breit += breit
+    h += len(zeilen) * KARTE["titel_schrift"] * KARTE["titel_zeile"]
+    for t in x.get("zeilen", []):
+        zeilen, breit = umbruch(t, lambda u: breite_text(u, KARTE["zeilen_schrift"]), innen_max)
+        breiten += zeilen
+        zu_breit += breit
+        h += KARTE["abstand"] + len(zeilen) * KARTE["zeilen_schrift"] * KARTE["zeilen_zeile"]
+    umgebrochen = len(breiten) > len(x.get("zeilen", [])) + 1 + ("bezeichnung" in x)
+    innen = innen_max if umgebrochen else min(max(breiten), innen_max)
+    b = innen + 2 * seite + 2 * KARTE["kante"] + KARTE["schatten"]
+    h += 2 * KARTE["kante"] + oben + unten + KARTE["schatten"]
+    return b, h, zu_breit
+
+
+def rahmenkarte_breite(art, text):
+    """Breite einer Zeile der gesprochenen Rahmenkarte mit dem, was der Film um sie legt, Bildpunkte."""
+    m = RAHMEN_MASS
+    if art == "leitfrage":
+        return breite_anzeige(text, m["leitfrage_schrift"]) + m["zeile_rand_rechts"]
+    z = m["zusammenfassung"]
+    return (z["polster"][1] + z["polster"][3] + 2 * z["kante"] + z["zahl"] + z["abstand_zahl"]
+            + breite_text(text, z["schrift"]) + m["zeile_rand_rechts"])
 
 
 def zahl(w):
@@ -1182,19 +1273,33 @@ class Szene:
         return x["ort"][0], x["ort"][1], x["ort"][0] + b + BLATT["schatten"], x["ort"][1] + h + BLATT["schatten"]
 
     def einblendung_kasten(self, eid):
-        """(x0, y0, x1, y1) einer Bezeichnung oder eines Blatts mit Teilen; None für Zeile,
-        Karte, Schritt und Linie, deren Maß erst der Film kennt."""
+        """(x0, y0, x1, y1) einer Einblendung, wie der Film sie zeichnet: Feld, Blatt mit Schatten,
+        Zeile oder Schrittzahl mit Bezeichnung, mit dem Überstand eines Markers; None für eine Linie."""
         x = self.einblendungen[eid]
         if x["art"] in GRAFIK:
             return self.einblendung_rahmen(eid)
-        if x["art"] != "bezeichnung":
+        ueber = 0
+        if x["art"] == "bezeichnung":
+            b = breite_bezeichnung(x["text"], BEZEICHNUNG["schrift"]) + 2 * (BEZEICHNUNG["polster"] + BEZEICHNUNG["kante"])
+            h = EINBLENDUNG["hoehe_bezeichnung"]
+        elif x["art"] == "karte":
+            b, h, _ = karte_mass(x)
+        elif x["art"] == "zeile":
+            zahl = ZEILE["zahl"] + ZEILE["abstand_zahl"] if "nummer" in x else 0
+            b = zahl + breite_anzeige(x["text"], ZEILE["schrift"])
+            h = max(ZEILE["schrift"] * ZEILE["zeile"], ZEILE["zahl"] if zahl else 0)
+            ueber = UEBERSTAND if "*" in x["text"] else 0
+        elif x["art"] == "schritt":
+            text = x.get("text", "")
+            b = max(SCHRITT["zahl"], breite_bezeichnung(text, SCHRITT["schrift"]))
+            h = SCHRITT["zahl"] + (SCHRITT["abstand"] + SCHRITT["schrift"] * SCHRITT["zeile"] if text else 0)
+            ueber = UEBERSTAND if "*" in text else 0
+        else:
             return None
-        b = breite_bezeichnung(x["text"], BEZEICHNUNG["schrift"]) + 2 * (BEZEICHNUNG["polster"] + BEZEICHNUNG["kante"])
-        h = EINBLENDUNG["hoehe_bezeichnung"]
         px, py, anker = self.einblendung_ort(eid)
-        if anker == "unten-mitte":
-            return px - b / 2, py - h, px + b / 2, py
-        return px, py, px + b, py + h
+        x0 = px - b / 2 if anker in ("unten-mitte", "oben-mitte") else px
+        y0 = py - h if anker == "unten-mitte" else py
+        return x0 - ueber, y0, x0 + b + ueber, y0 + h
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
     def motive_gruen(self, i):
@@ -1482,11 +1587,14 @@ def pruefe(sz):
             if fahrt:
                 fehler.append(f"Einblendung {eid} steht an {x['an']}, die Kamera fährt danach (Bild {fahrt[0]}); "
                               f"sie fährt nicht mit")
-            px, py, _ = sz.einblendung_ort(eid)
-            punkte = [(px, py - EINBLENDUNG["hoehe_bezeichnung"]), (px, py)]
-        elif x["art"] in GRAFIK:
-            x0, y0, x1, y1 = sz.einblendung_rahmen(eid)
-            punkte = [(x0, y0), (x1, y1)]
+        if x["art"] == "karte":
+            innen = KARTE["breite_hoechstens"] - 2 * KARTE["polster"][1] - 2 * KARTE["kante"]
+            for t, w in karte_mass(x)[2]:
+                fehler.append(f"Einblendung {eid}: „{t}“ ist {w:.0f} px breit und passt in keine Zeile der Karte "
+                              f"(höchstens {innen} px); ein kürzeres Stichwort oder ein weicher Trennstrich")
+        kasten = sz.einblendung_kasten(eid)
+        punkte = [kasten[:2], kasten[2:]] if kasten else [tuple(x["ort"])] + ([tuple(x["bis"])] if "bis" in x else [])
+        if x["art"] in GRAFIK:
             # Eins nach dem anderen: Jeder Schritt beginnt, wenn das Blatt und der Schritt davor stehen
             steht = 0
             for von, bis, k in sz.abschnitte(x):
@@ -1495,13 +1603,13 @@ def pruefe(sz):
                                   f"und der Schritt davor stehen (Bild {steht})")
                     break
                 steht = bis
-        else:
-            punkte = [tuple(x["ort"])] + ([tuple(x["bis"])] if "bis" in x else [])
-        if any(not (RAND <= px <= W - RAND and RAND <= py <= ZONE - UNTEN) for px, py in punkte):
+        if any(not (RAND - 0.5 <= px <= W - RAND + 0.5 and RAND - 0.5 <= py <= ZONE - UNTEN + 0.5) for px, py in punkte):
+            (x0, y0), (x1, y1) = punkte[0], punkte[-1]
             fehler.append(f"Einblendung {eid} liegt außerhalb der freien Fläche "
-                          f"({RAND}–{W - RAND} × {RAND}–{ZONE - UNTEN})")
-    # 6d Einblendungen bleiben bis zum Ende der Szene stehen: Bezeichnungen und Blätter dürfen
-    # sich nicht überdecken (Zeile und Karte misst erst der Film)
+                          f"({RAND}–{W - RAND} × {RAND}–{ZONE - UNTEN}): sie reicht von {min(x0, x1):.0f}, "
+                          f"{min(y0, y1):.0f} bis {max(x0, x1):.0f}, {max(y0, y1):.0f}")
+    # 6d Einblendungen bleiben bis zum Ende der Szene stehen: Sie dürfen sich nicht überdecken
+    # (Maß wie im Film aus regeln.json und den Zeichenbreiten; Linien zeigen auf etwas und bleiben frei)
     kaesten = [(eid, sz.einblendung_kasten(eid)) for eid in sz.einblendungen]
     kaesten = [(eid, k) for eid, k in kaesten if k is not None]
     for i, (a, ka) in enumerate(kaesten):
@@ -1509,6 +1617,14 @@ def pruefe(sz):
             if ka[0] < kb[2] and kb[0] < ka[2] and ka[1] < kb[3] and kb[1] < ka[3]:
                 fehler.append(f"Einblendung {a} und Einblendung {b} überdecken sich")
     mess["einblendungen"] = len(sz.einblendungen)
+    # 6e Eine gesprochene Rahmenkarte bricht keine Zeile um: Jede passt zwischen die Ränder des Films
+    if sz.karte is not None:
+        frei = W - 2 * RAHMEN_MASS["rand"]
+        for z in sz.karte["zeilen"]:
+            w = rahmenkarte_breite(sz.karte["art"], z["text"])
+            if w > frei:
+                fehler.append(f"Karte: Zeile „{z['text'].replace('*', '')}“ ist {w:.0f} px breit, "
+                              f"höchstens {frei} px passen in eine Zeile")
 
     # 7 Grün: höchstens eine Stelle je Bild, Marker der Einblendungen eingerechnet
     marker = sz.marker_ab()
@@ -1783,6 +1899,26 @@ def selbsttest():
     erwarte("Zugleich", eb(1, wort=None, ab=30), "Einblendung titel und Einblendung felder bewegen sich zugleich", tafel)
     erwarte("Bezeichnungen übereinander", eb(0, art="bezeichnung", ort=[300, 240]),
             "Einblendung titel und Einblendung felder überdecken sich", tafel)
+    # Karte, Zeile und Schritt haben ihr Maß aus den Zeichenbreiten: Sie liegen ganz in der freien
+    # Fläche und überdecken nichts; eine Karte bricht keine Zeile um
+    karte = dict(art="karte", text=None, titel="Offizielle Ablage", zeilen=["nicht verzeichnet"])
+    sz = szene(eb(1, ort=[1100, 120], **karte), tafel)
+    if pruefe(sz)[0] or [round(v) for v in sz.einblendung_kasten("felder")] != [1100, 120, 1656, 325]:
+        falsch.append(f"Karte in der freien Fläche: {pruefe(sz)[0]}, Kasten {sz.einblendung_kasten('felder')}")
+    erwarte("Karte im Rand", eb(1, ort=[1340, 120], **karte), "außerhalb der freien Fläche", tafel)
+    # Titel und Zeilen brechen in der Karte um wie im Film, an Leerzeichen, Bindestrich und weichem Trennstrich;
+    # Maße am gerenderten Film gemessen (Karte 760 px mit Kante, drei Zeilen Titel, 12 px Schatten)
+    sz = szene(eb(1, art="karte", text=None, ort=[240, 110], bezeichnung="Bestand", titel="Verzeichnis der Brücken\xadpfeilerprüfungen",
+                  zeilen=["Pegel und Planung", "jedes Jahr"]), tafel)
+    if [round(v) for v in sz.einblendung_kasten("felder")] != [240, 110, 1012, 561]:
+        falsch.append(f"Umgebrochene Karte: Kasten {sz.einblendung_kasten('felder')} statt (240, 110, 1012, 561)")
+    erwarte("Wort breiter als die Karte", eb(1, art="karte", text=None, titel="Brückenpfeilerfundamentprüfung"),
+            "passt in keine Zeile der Karte (höchstens 682 px)", tafel)
+    erwarte("Zeile in den Rand", eb(0, text="Wie die Brücke über den Fluss kommt", ort=[800, 120]),
+            "außerhalb der freien Fläche", tafel)
+    erwarte("Zeile über der Bezeichnung", eb(1, ort=[300, 150]),
+            "Einblendung titel und Einblendung felder überdecken sich", tafel)
+    erwarte("Schritt in den Rand", eb(0, art="schritt", nummer=1, ort=[1760, 200]), "außerhalb der freien Fläche", tafel)
 
     def figur_ohne_buehne(d):
         d["figuren"] = [{"id": "a", "ort": [1, 1], "theta": 0, "sichtbar_ab": 0, "spur": []}]
@@ -2096,6 +2232,11 @@ def selbsttest():
     erwarte("Zwei Marker", kt(zeilen=[{"text": "*Wie* kommt?", "wort": [0, 0]}, zeilen[1]]),
             "höchstens ein Wort trägt den Marker", lf)
     erwarte("Zeilen außer der Reihe", kt(zeilen=[zeilen[1], zeilen[0]]), "Zeile 1 steigt vor Zeile 0", lf)
+    erwarte("Leitfrage zu breit", kt(zeilen=[{"text": "Wie kommt die Brücke über den breiten Fluss?", "wort": [0, 0]},
+                                             zeilen[1]]), "höchstens 1680 px passen in eine Zeile", lf)
+    erwarte("Zusammenfassung zu breit", lambda d: d["karte"]["zeilen"][0].update(
+        text="Pegel messen, Planung prüfen, Bau abnehmen und den Puffer für jede Prüfung am Fluss neu rechnen"),
+            "höchstens 1680 px passen in eine Zeile", zf)
 
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
