@@ -1,0 +1,54 @@
+{
+  "id": "bewegung.figur.aufstehen",
+  "name": "Aufstehen",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Profil vom Hocker auf. Erst lehnt sich der Körper weit vor, bis das Gewicht über den Füßen liegt (Vorbereitung), dann hebt er sich auf der Hauskurve, die Füße bleiben stehen, die Lehne richtet sich auf und schwingt leicht nach. Endet in der Vorlage Stehen.",
+  "bilder": 26,
+  "hocker": [
+    -0.05,
+    -0.05
+  ],
+  "endpose": "stehen",
+  "anschluss": [
+    "drehen-links"
+  ],
+  "grund": {
+    "pose": "stehen",
+    "theta": 90,
+    "beine": "sitzen_hocker",
+    "ort": [
+      0,
+      0,
+      0
+    ]
+  },
+  "schluessel": [
+    {
+      "bild": 6,
+      "lehne": 14
+    },
+    {
+      "bild": 18,
+      "beine": "stehen",
+      "ort": [
+        0.318,
+        -0.318,
+        0
+      ],
+      "lehne": 3
+    },
+    {
+      "bild": 24,
+      "lehne": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": [
+    {
+      "bild": 18,
+      "name": "steht"
+    }
+  ]
+}

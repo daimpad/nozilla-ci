@@ -54,6 +54,11 @@ und [`FIGUR.md`](FIGUR.md).
   Punktraster (Abstand 6 px, Punkt 1,3 px, nicht verdoppelt), Dünnes wird
   Linie, Stapel zeigen höchstens drei Lagen, Tinte als Fläche höchstens 8 %
   des Bildes ([`DINGE.md`](DINGE.md)).
+* In einer Kamerafahrt wächst das Punktraster mit der Fläche, damit es nicht
+  über sie gleitet; sein Abstand liegt dabei zwischen 6 und 12 px. Beim
+  Hineinfahren kommen am Halt die Punkte dazwischen dazu, beim Herausfahren
+  fallen sie mit dem ersten Bild weg; ob eine Seitenfläche Tinte oder Raster
+  trägt, wechselt im selben Bild (entschieden am 17. 12. 2026).
 * Tiefe: Bewegt sich eine Figur oder Fläche vor einem Grund ähnlicher
   Helligkeit, trägt sie einen harten Schatten. Sonst trägt nur die Fläche einen
   Schatten, um die es gerade geht.

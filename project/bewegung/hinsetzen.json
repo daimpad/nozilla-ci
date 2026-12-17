@@ -15,5 +15,6 @@
     {"bild": 16, "beine": "sitzen_hocker", "ort": [0, 0, 0], "lehne": 6, "stauchung": 0.04, "kurven": {"stauchung": "hart"}},
     {"bild": 22, "lehne": 0, "stauchung": 0, "kurve": "nachschwingen"}
   ],
-  "ereignisse": [{"bild": 16, "name": "sitzt"}]
+  "ereignisse": [{"bild": 16, "name": "sitzt"}],
+  "anschluss": ["aufstehen"]
 }

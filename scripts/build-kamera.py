@@ -5,9 +5,10 @@ Eine Szene ist eine JSON-Datei unter project/kamera/ (Schema unten). Sie nennt
 die Bühne, die Dinge, die Figuren mit ihren Bewegungen aus project/bewegung/
 und die Kameraspur. Jedes Bild wird in seiner Bildgröße neu gezeichnet: Bühne
 und Dinge in der Geometrie vergrößert (build-dinge.py), die Figur im Maß
-1,44 · Zoom (build-bewegung.py). Striche und Punktraster bleiben gleich
-(VIDEO.md, Abschnitt 4). Ein Bild als Ganzes zu vergrößern würde jeden Strich
-mit vergrößern.
+1,44 · Zoom (build-bewegung.py). Striche bleiben gleich, das Punktraster
+hat in stehenden Bildern 6 px und wächst in Fahrten mit der Fläche
+(raster_zoom; VIDEO.md, Abschnitt 4). Ein Bild als Ganzes zu vergrößern würde
+jeden Strich mit vergrößern.
 
 Regeln und Grenzen: project/kamera/regeln.json (Stufen, Fahrten nach VIDEO.md
 Abschnitt 6, Anschnitt, erlaubte Strichstärken).
@@ -120,6 +121,7 @@ TAKT = REGELN["takt"]
 VORLAUF = TAKT["vorlauf_bilder"]
 SATZPAUSE = TAKT["satzpause_bilder"]
 STANDBILD = REGELN["grenzen"]["standbild_am_ende_bilder"]
+GEHRICHTUNGEN = BW.GRENZEN["gehen_richtungen"]
 
 
 def ip(r, l, z, s):
@@ -593,6 +595,27 @@ def pruefe(sz):
                 fehler.append(f"{art(a)} {a} und {art(b)} {b} bewegen sich zugleich (Bild {zugleich[0]})")
     mess["wechsel"] = sum(len(x.get("spur", [])) for x in sz.dinge.values())
 
+    # 6b Wege: Die Figur geht quer und schräg, nie frontal oder von hinten
+    # (project/bewegung/regeln.json, gehen_richtungen), und bleibt auf der Bühne
+    a, b = sz.d["buehne"]["platte"]
+    for fid in sz.figuren:
+        frontal = draussen = None
+        for i in range(1, sz.n):
+            t = sz.teile(fid, i)
+            if t is None or sz.teile(fid, i - 1) is None:
+                continue
+            p0, p1 = sz.fussort(fid, i - 1), sz.fussort(fid, i)
+            if frontal is None and math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1e-6 \
+                    and round(t["theta"]) % 360 not in GEHRICHTUNGEN:
+                frontal = i
+            if draussen is None and not (0 <= p1[0] <= a and 0 <= p1[1] <= b):
+                draussen = i
+        if frontal is not None:
+            fehler.append(f"Figur {fid} geht frontal oder von hinten (Bild {frontal}); "
+                          f"erlaubt sind {', '.join(f'{r}°' for r in GEHRICHTUNGEN)}")
+        if draussen is not None:
+            fehler.append(f"Figur {fid} verlässt die Bühne (Bild {draussen})")
+
     # 7 Grün: höchstens eine Stelle je Bild
     gruen = max(b.count(B.SIG) for b in bilder)
     mess["gruen_max"] = gruen
@@ -767,10 +790,19 @@ def selbsttest():
         d.pop("stimme")
     erwarte("ohne Stimme", ohne_stimme, "Stichwort ohne Stimme")
 
+    def frontal(d):
+        d["figuren"][0]["spur"] = [{"bewegung": "gehen", "wort": [0, 2]}]
+    erwarte("Gehen frontal", frontal, "geht frontal oder von hinten")
+
+    def hinaus(d):
+        d["figuren"][0]["theta"] = 90
+        d["figuren"][0]["spur"] = [{"bewegung": "gehen", "wort": [0, 2], "schleifen": 8}]
+    erwarte("Bühne verlassen", hinaus, "verlässt die Bühne")
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
-    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt und 5 Fehlerfälle wie erwartet")
+    print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt und 7 Fehlerfälle wie erwartet")
 
 
 def main():

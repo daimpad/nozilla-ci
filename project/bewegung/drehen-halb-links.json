@@ -1,0 +1,43 @@
+{
+  "id": "bewegung.figur.drehen-halb-links",
+  "name": "Halb drehen nach links",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Von vorn um 45° nach links, das Gegenstück zu Halb drehen. In einer Szene dreht sie von der Richtung aus, in der die Figur steht; aus einer Schräge nach rechts führt sie zurück nach vorn.",
+  "bilder": 16,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 4,
+      "blick": -0.6
+    },
+    {
+      "bild": 6,
+      "theta": 315,
+      "lehne": 3,
+      "kurve": "hart",
+      "kurven": {
+        "lehne": "haus"
+      }
+    },
+    {
+      "bild": 11,
+      "blick": 0
+    },
+    {
+      "bild": 13,
+      "lehne": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "losgehen",
+    "drehen-halb",
+    "drehen-halb-links"
+  ]
+}
