@@ -114,6 +114,17 @@ Schema einer Szene:
                 eine Linie bis zu einem Punkt weiter, ihr letzter bis ans Ende.
                 Der Wert am markierten Punkt steht hart, wenn die Linie ihn
                 erreicht, der Marker wächst 9 Bilder später.
+    karte      {art, zeilen: [{text, wort}]}, optional, nur ohne Bühne und ohne
+                Einblendungen, nur mit Stimme: eine gesprochene Rahmenkarte
+                (regeln.json, rahmenkarte; VIDEO.md Abschnitt 6, Rahmen). art ist
+                leitfrage (bis 3 Zeilen) oder zusammenfassung (bis 4 Zeilen, auf
+                einem Blatt mit Schrittzahlen). Jede Zeile steigt im Takt mit ihrem
+                Stichwort, frühestens 9 Bilder nach der vorigen Bewegung, von oben
+                nach unten; das Blatt öffnet sich mit dem Schnitt, ein Marker *wort*
+                wächst 9 Bilder nach seiner Zeile. Steigt die erste Zeile mehr als
+                1 s nach dem ersten Wort, gibt es einen Hinweis: Der Sprechertext
+                beginnt mit der Frage oder dem ersten Punkt. Gezeichnet wird die
+                Karte erst im Film (--bilder schreibt sie unter „karte“).
     klang      In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
@@ -197,6 +208,11 @@ STAPEL = EINBLENDUNG["stapelbalken"]
 DIAGRAMM = EINBLENDUNG["liniendiagramm"]
 GRAFIK = ("tabelle", "balken", "stapelbalken", "liniendiagramm")   # Blatt mit Teilen und Schritten
 KEIN = "kein"            # Einblendung ohne Marker (marker_schritt)
+# Gesprochene Rahmenkarte (entschieden am 17. 12. 2026): Leitfrage und Zusammenfassung mit Stimme
+RAHMENKARTE = REGELN["rahmenkarte"]
+KARTEN = RAHMENKARTE["arten"]
+RAHMEN_PAUSE = RAHMENKARTE["pause_bilder"]
+LEER_HINWEIS = RAHMENKARTE["leer_hinweis_bilder"]
 SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
 SPERRUNG = 0.12          # Laufweite der Bezeichnungen in Space Mono (VIDEO.md Abschnitt 5)
 
@@ -394,6 +410,9 @@ class Szene:
             self.d["kamera"] = [{"bild": 0, "stufe": "totale", "motive": []}]
         for x in self.einblendungen.values():
             self._pruefe_einblendung(x)
+        self.karte = self.d.get("karte")
+        if self.karte is not None:
+            self._pruefe_karte()
         self._teile = {}
         self._abschn = {}
         for x in self.figuren.values():
@@ -435,6 +454,47 @@ class Szene:
             yield "einblendung", eid, x
             for s in x.get("schritte", []):
                 yield "schritt", eid, s
+        if self.karte is not None:
+            for i, z in enumerate(self.karte["zeilen"]):
+                yield "kartenzeile", i, z
+
+    # Gesprochene Rahmenkarte
+    def _pruefe_karte(self):
+        k = self.karte
+        if "buehne" in self.d or self.einblendungen:
+            raise ValueError("karte: Eine Rahmenkarte ist das ganze Bild, ohne Bühne und ohne Einblendungen")
+        if "stimme" not in self.d:
+            raise ValueError("karte: Eine Rahmenkarte ohne Stimme steht in der Szenenliste (Spalte karte), "
+                             "nicht in einer Szene")
+        for f in k:
+            if f not in ("art", "zeilen"):
+                raise ValueError(f"karte: unbekanntes Feld „{f}“")
+        if k.get("art") in ("titel", "abspann"):
+            raise ValueError("karte: Titel und Abspann bleiben still und stehen nur in der Szenenliste; "
+                             "gesprochen werden Leitfrage und Zusammenfassung")
+        if k.get("art") not in KARTEN:
+            raise ValueError(f"karte: art ist {' oder '.join(KARTEN)}")
+        zeilen = k.get("zeilen")
+        if not isinstance(zeilen, list) or not 1 <= len(zeilen) <= KARTEN[k["art"]]:
+            raise ValueError(f"karte: {k['art']} hat 1 bis {KARTEN[k['art']]} Zeilen")
+        for i, z in enumerate(zeilen):
+            if not isinstance(z, dict) or set(z) != {"text", "wort"} or not str(z["text"]).strip():
+                raise ValueError(f"karte: Zeile {i} braucht text und wort (ihr Stichwort)")
+        sterne = sum(z["text"].count("*") for z in zeilen)
+        if sterne % 2 or sterne > 2:
+            raise ValueError("karte: höchstens ein Wort trägt den Marker, zwischen zwei Sternchen (*wort*)")
+
+    def karte_aus(self):
+        """Die gesprochene Rahmenkarte, wie der Film sie zeichnet: Zeilen und das Bild, mit dem
+        jede Bewegung beginnt (Blatt, Zeilen, Marker)."""
+        k = self.karte
+        aus = {"art": k["art"], "zeilen": [z["text"] for z in k["zeilen"]], "ab": [z["ab"] for z in k["zeilen"]]}
+        if k["art"] == "zusammenfassung":
+            aus["blatt_ab"] = 0
+        for z in k["zeilen"]:
+            if "*" in z["text"]:
+                aus["marker_ab"] = z["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+        return aus
 
     # Teile einer Tabelle oder eines Balkenbilds und der Schritt, mit dem sie erscheinen
     def einblendung_teile(self, x):
@@ -842,6 +902,8 @@ class Szene:
             return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if any("*" in t for t in _texte(e)) else 0)
         if art == "schritt":
             return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if e.get("_marker") else 0)
+        if art == "kartenzeile":
+            return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if "*" in e["text"] else 0)
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -860,6 +922,9 @@ class Szene:
                 raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen")
             cues.append((art, ref, e))
         frei, t = 0, st["ab"]
+        if self.karte is not None and self.karte["art"] == "zusammenfassung":
+            # Das Blatt öffnet sich mit dem Schnitt; die erste Zeile wartet, bis es steht
+            frei = WECHSEL_BILDER + RAHMEN_PAUSE
         for s, satz in enumerate(st["saetze"]):
             woerter = satz["text"].split()
             if len(woerter) != len(satz["woerter"]):
@@ -886,13 +951,21 @@ class Szene:
                     start = max(zeiten[e["wort"][1]][0] - VORLAUF, frei)
                 e["bild" if art == "kamera" else "ab"] = start
                 e["_wort"] = zeiten[e["wort"][1]][0]
-                frei = start + self._dauer(art, e)
+                # Auf der Rahmenkarte steht zwischen zwei Bewegungen eine Pause, sonst liest die
+                # Prüfung fertiger Videos zwei Zeilen als eine Bewegung
+                frei = start + self._dauer(art, e) + (RAHMEN_PAUSE if art == "kartenzeile" else 0)
             self.saetze.append({"satz": s, "ab": zeiten[0][0], "bis": ende, "pause": pause,
                                 "gedehnt": naechster - ende - pause})
             t = naechster
         for art, ref, e in cues:
             if "_wort" not in e:
                 raise ValueError(f"{ref or 'kamera'}: Stichwort in Satz {e['wort'][0]} fehlt")
+        if self.karte is not None:
+            ab = [z["ab"] for z in self.karte["zeilen"]]
+            for i in range(1, len(ab)):
+                if ab[i] < ab[i - 1]:
+                    raise ValueError(f"karte: Zeile {i} steigt vor Zeile {i - 1}; die Zeilen kommen von oben "
+                                     f"nach unten, ihre Stichworte in dieser Reihenfolge")
 
     def _ende(self):
         """Letztes Bild, in dem noch etwas geschieht: Wort, Bewegung, Klang."""
@@ -1081,7 +1154,10 @@ class Szene:
 
     def marker_ab(self):
         """Bilder, ab denen ein Marker einer Einblendung wächst und grün ist."""
-        return [m for m in (self.marker_start(x) for x in self.einblendungen.values()) if m is not None]
+        ms = [m for m in (self.marker_start(x) for x in self.einblendungen.values()) if m is not None]
+        if self.karte is not None and "marker_ab" in self.karte_aus():
+            ms.append(self.karte_aus()["marker_ab"])
+        return ms
 
     def einblendung_bewegt(self, eid):
         """Bilder, in denen sich die Einblendung bewegt: Erscheinen, Schritte, Wachsen, Marker."""
@@ -1265,7 +1341,8 @@ def im_bild(rahmen, z, c):
 
 # ── Prüfen ─────────────────────────────────────────────────────────────────
 def pruefe(sz):
-    fehler, mess = [], {}
+    """Fehler und Messwerte einer Szene; Hinweise stehen unter mess["hinweise"]."""
+    fehler, mess, hinweise = [], {}, []
     bilder = [sz.bild(i) for i in range(sz.n)]
     ans = [sz.ansicht(i) for i in range(sz.n)]
 
@@ -1422,6 +1499,11 @@ def pruefe(sz):
             if "_wort" in e and "klang" not in e:
                 verzug.append(e["bild" if art == "kamera" else "ab"] - (e["_wort"] - VORLAUF))
         mess["verzug_max_s"] = round(max(verzug, default=0) / FPS, 2)
+        if sz.karte is not None:
+            leer = sz.karte["zeilen"][0]["ab"] - sz.stimme[0]["ab"]
+            if leer > LEER_HINWEIS:
+                hinweise.append(f"Die Karte bleibt {leer / FPS:.1f} s ohne Zeile, während gesprochen wird: ".replace(".", ",")
+                                + "Der Sprechertext beginnt mit der Frage oder dem ersten Punkt")
         if sz.stimme[0]["ab"] < STIMME_AB:
             fehler.append(f"die Stimme beginnt vor Bild {STIMME_AB} (bei {sz.stimme[0]['ab']}): "
                           f"{STIMME_AB} Bilder Vorlauf und {STANDBILD} Bilder Standbild ergeben die Stille zwischen Szenen")
@@ -1443,6 +1525,8 @@ def pruefe(sz):
 
     mess["dauer_s"] = round(sz.n / FPS, 2)
     mess["kb_je_bild"] = round(max(len(b) for b in bilder) / 1024, 1)
+    if hinweise:
+        mess["hinweise"] = hinweise
     return fehler, mess
 
 
@@ -1522,6 +1606,7 @@ def bilder_json(sz):
         "saetze": sz.saetze,
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
         "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
+        **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
     }
 
 
@@ -1918,11 +2003,74 @@ def selbsttest():
             "Linie 0 hat keinen Punkt 0 zum Ziehen", lin)
     erwarte("Höhe im Balkenbild", bk(hoehe=300), "„hoehe“ hat nur liniendiagramm", bal)
 
+    # Gesprochene Rahmenkarte (VIDEO.md Abschnitt 6, Rahmen): Leitfrage und Zusammenfassung als
+    # Szene ohne Bühne mit Stimme; jede Zeile steigt mit ihrem Stichwort, eins nach dem anderen
+    lf = {"id": "kamera.szene.leitfrage", "name": "Gesprochene Leitfrage", "version": "0.1.0",
+          "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+          "stimme": {"ab": 18, "saetze": [{"text": "Wie kommt die Brücke über den Fluss?", "woerter": [10] * 7},
+                                          {"text": "Und wer prüft den Pegel?", "woerter": [10] * 5}]},
+          "karte": {"art": "leitfrage", "zeilen": [{"text": "Wie kommt die Brücke über den Fluss?", "wort": [0, 0]},
+                                                   {"text": "Wer prüft den *Pegel*?", "wort": [1, 1]}]}}
+    sz = szene(lambda d: None, lf)
+    fehler, mess = pruefe(sz)
+    karte = bilder_json(sz).get("karte")
+    if fehler or mess.get("hinweise") or sz.n != 147 + 33 or mess.get("gruen_max") != 1 or karte != {
+            "art": "leitfrage", "zeilen": ["Wie kommt die Brücke über den Fluss?", "Wer prüft den *Pegel*?"],
+            "ab": [14, 103], "marker_ab": 127}:
+        falsch.append(f"Gesprochene Leitfrage: {fehler}, {mess.get('hinweise')}, {sz.n} Bilder, "
+                      f"Grün {mess.get('gruen_max')}, {karte}")
+    zf = dict(lf, stimme={"ab": 18, "saetze": [{"text": "Wir messen den Pegel.", "woerter": [10] * 4},
+                                                {"text": "Dann prüfen wir die Planung.", "woerter": [10] * 5}]},
+              karte={"art": "zusammenfassung", "zeilen": [{"text": "Pegel messen", "wort": [0, 2]},
+                                                          {"text": "*Planung* prüfen", "wort": [1, 3]}]})
+    sz = szene(lambda d: None, zf)
+    fehler, mess = pruefe(sz)
+    karte = bilder_json(sz).get("karte")
+    # Das Blatt öffnet sich mit dem Schnitt; die erste Zeile wartet 9 Bilder, nachdem es steht
+    if fehler or mess.get("hinweise") or sz.n != 132 + 33 or karte != {
+            "art": "zusammenfassung", "zeilen": ["Pegel messen", "*Planung* prüfen"], "ab": [34, 93],
+            "blatt_ab": 0, "marker_ab": 117}:
+        falsch.append(f"Gesprochene Zusammenfassung: {fehler}, {mess.get('hinweise')}, {sz.n} Bilder, {karte}")
+    sz = szene(lambda d: d["karte"]["zeilen"][0].update(wort=[0, 0]), zf)
+    if [z["ab"] for z in sz.karte["zeilen"]] != [24, 93]:
+        falsch.append(f"Erste Zeile vor dem Blatt: {[z.get('ab') for z in sz.karte['zeilen']]} statt [24, 93]")
+    # Zwischen zwei Zeilen stehen 9 Bilder, auch wenn ihre Stichworte aufeinander folgen
+    sz = szene(lambda d: d["karte"]["zeilen"][1].update(wort=[0, 1]), lf)
+    if [z["ab"] for z in sz.karte["zeilen"]] != [14, 38]:
+        falsch.append(f"Pause zwischen zwei Zeilen: {[z.get('ab') for z in sz.karte['zeilen']]} statt [14, 38]")
+    # Vor dem ersten Stichwort: Die Frage kommt zuerst; bleibt die Karte länger als 1 s ohne Zeile, ein Hinweis
+    _, mess = pruefe(szene(lambda d: d["karte"].update(zeilen=d["karte"]["zeilen"][1:]), lf))
+    if not any("2,8 s ohne Zeile" in h for h in mess.get("hinweise", [])):
+        falsch.append(f"Leere Karte ohne Hinweis: {mess.get('hinweise')}")
+
+    def kt(**felder):
+        def aendern(d):
+            for k, v in felder.items():
+                if v is None:
+                    d["karte"].pop(k)
+                else:
+                    d["karte"][k] = v
+        return aendern
+    zeilen = lf["karte"]["zeilen"]
+    erwarte("Rahmenkarte mit Bühne", lambda d: d.update(buehne={"platte": [4, 4], "hoehe": 12}),
+            "Eine Rahmenkarte ist das ganze Bild", lf)
+    erwarte("Rahmenkarte mit Einblendung", lambda d: d.update(einblendungen=tafel["einblendungen"][:1]),
+            "Eine Rahmenkarte ist das ganze Bild", lf)
+    erwarte("Rahmenkarte ohne Stimme", lambda d: d.pop("stimme"), "Rahmenkarte ohne Stimme steht in der Szenenliste", lf)
+    erwarte("Rahmenkarte Titel", kt(art="titel"), "Titel und Abspann bleiben still", lf)
+    erwarte("Rahmenkarte Feld unbekannt", kt(farbe="gruen"), "unbekanntes Feld „farbe“", lf)
+    erwarte("Leitfrage mit vier Zeilen", kt(zeilen=zeilen * 2), "hat 1 bis 3 Zeilen", lf)
+    erwarte("Zeile ohne Stichwort", kt(zeilen=[{"text": "Wer prüft?"}]), "braucht text und wort", lf)
+    erwarte("Zeile mit ab", kt(zeilen=[{"text": "Wer prüft?", "ab": 40}]), "braucht text und wort", lf)
+    erwarte("Zwei Marker", kt(zeilen=[{"text": "*Wie* kommt?", "wort": [0, 0]}, zeilen[1]]),
+            "höchstens ein Wort trägt den Marker", lf)
+    erwarte("Zeilen außer der Reihe", kt(zeilen=[zeilen[1], zeilen[0]]), "Zeile 1 steigt vor Zeile 0", lf)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten und {len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():
@@ -1941,9 +2089,11 @@ def main():
     fehler_alle = []
     for sz in szenen():
         fehler, mess = pruefe(sz)
-        print(f"{'✗' if fehler else '✓'} {sz.name}: " + ", ".join(f"{k}={v}" for k, v in mess.items()))
+        print(f"{'✗' if fehler else '✓'} {sz.name}: " + ", ".join(f"{k}={v}" for k, v in mess.items() if k != "hinweise"))
         for x in fehler:
             print(f"    {x}")
+        for x in mess.get("hinweise", []):
+            print(f"    Hinweis: {x}")
         fehler_alle += [f"{sz.name}: {x}" for x in fehler]
     dateien = alle()
     if pruefen:
