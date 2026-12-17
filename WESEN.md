@@ -1,0 +1,94 @@
+# Fabelwesen
+
+**Gute digitale Dienste.**
+
+Fabelwesen sind Tiere und erfundene Wesen, die eine menschliche Eigenschaft
+übersteigert verkörpern: den Elefanten im Raum, den Geistesblitz, die
+Langsamkeit. Die Vorlagen liegen unter
+[`project/assets/wesen/`](project/assets/wesen/) und werden von
+[`scripts/build-wesen.py`](scripts/build-wesen.py) erzeugt. Wer ein Wesen
+ändern oder ergänzen will, ändert das Skript.
+
+Hausmaskottchen für alle Serien ist die Echse.
+
+## Einsatz: mit Zweck, nie als Schmuck
+
+* In jedem Video darf etwas Witziges zum Vorschein kommen. Ein Wesen tritt
+  aber nur auf, wenn es eine Situation, ein Gefühl oder eine Eigenschaft von
+  Menschen verkörpert, um die es an dieser Stelle geht.
+* Fein dosiert und mit Bedacht: Ein Wesen hat immer einen Zweck und dient nie
+  als Schmuck (Auftraggeber, 17. Dezember 2026).
+* Kulisse und Zeichen nur, wenn sie die Eigenschaft tragen. Der Yeti braucht
+  keinen Raum, um der Elefant im Raum zu sein.
+
+## Eigene Regeln (entschieden am 17. Dezember 2026)
+
+Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
+
+| Was | Tiere | Fabelwesen |
+| --- | --- | --- |
+| Ansicht | Seite, Blick nach rechts | von vorn |
+| Gesicht | ein Auge, kein Mund | zwei große Augen mit Pupille und zwei Glanzpunkten, Mund |
+| Proportionen | lesbar, nicht naturgetreu | übersteigert: Kopf so groß wie der Körper oder größer, kleine Gliedmaßen |
+| Mimik | keine traurigen oder bösen Gesichter | übersteigerte Gefühle, wenn sie die Eigenschaft tragen (Angst, Sorge, Trotz); nie böse oder verletzend |
+
+## Was bleibt
+
+| Was | Wert |
+| --- | --- |
+| Umriss | 2,5, runde Enden und Ecken, in jeder Größe |
+| Feine Linien | 1,8 für Mund, Brauen und Lider |
+| Farben | Weiß und Tinte; eine grüne Stelle je Bild, am Wesen oder an dem, worum es geht (Blitz des Vogels, Licht des Glühwürmchens, Truhe des Drachen) |
+| Form | Lebewesen rund, Dinge eckig (Hausregel 31): Akten, Truhe, Aquarium, Helm und Blitz sind eckig |
+| Schwarze Flächen | nur Pupille, Nase und Schnabel |
+| Zeichen | höchstens eines je Wesen (Fragezeichen, Ausrufezeichen, Wolke, Z) |
+| Innere Linien | keine Bauch- oder Wangenlinien unter dem Gesicht: Sie lesen sich als zweiter Mund |
+| Teile | wenige und große; was im Szenenmaß nicht trägt, fällt weg |
+| Größe | Grundmaß der Hausfigur, Boden bei y = 0 |
+| Herkunft | eigene Wesen, kein Nachbau bekannter Figuren |
+
+## Bestand
+
+| Wesen | Eigenschaft | Bild |
+| --- | --- | --- |
+| Echse | Hausmaskottchen | schielt in zwei Richtungen, Zunge, wilder Schopf, Ringelschwanz |
+| Yeti im Raum | das Unausgesprochene | riesig hinter einer viel zu kleinen Topfpflanze, schaut weg |
+| Geistesblitz-Vogel | Idee, Einfall | klein und langbeinig, Augen weit auf, Federn stehen, Blitz über dem Kopf |
+| Aktenschnecke | Langsamkeit | gähnt unter einem schiefen Aktenturm, lange Spur |
+| Besserwisser-Eule | Besserwisserei | eckige Brille, Doktorhut, Lider halb, Federfinger erhoben |
+| Datenhamster | Daten horten | volle Backentaschen, Blätter im Mund |
+| Goldfisch | Vergesslichkeit | schielt im eckigen Aquarium, Fragezeichen |
+| Krake | Verzetteln | sechs verknotete Arme |
+| Papagei | Nachplappern | kreischt mit offenen Flügeln, Ausrufezeichen |
+| Strauß | Verdrängen | Kopf im Boden, nur ein flacher Hügel |
+| Faultier | Aufschieben | hängt an der Fristenleiste |
+| Schatzdrache | Wissen horten | umklammert eine verschlossene Truhe, Schwanz drumherum, Seitenblick |
+| Hydra | nachwachsende Probleme | drei Köpfe mit eigener Mimik, Pflaster, ein nachgewachsener Kopf |
+| Chamäleon | Anpassung | Drehaugen in zwei Richtungen, Ringelschwanz |
+| Lemminge | Mitlaufen | drei in einer Reihe, der vorderste an der Kante |
+| Biber | Fleiß | Bauhelm, Zähne, Damm aus Stöcken |
+| Pfau | Selbstdarstellung | Federrad mit Augenflecken, Augen genießerisch zu |
+| Angsthase | Angst | steife Ohren, zittert |
+| Kugelfisch | Wichtigtuerei | aufgeblasen, Lider halb |
+| Bedenkenträger | Bedenken | Kröte unter einer Sorgenwolke |
+| Erdmännchen | Neugier | auf der Kiste, ganz lang gestreckt |
+| Sturer Bock | Sturheit | Hörner, Arme verschränkt, Augen trotzig zu |
+| Glühwürmchen | Lichtblick | großes Licht, kleines Gesicht |
+
+Jedes Wesen gibt es weiß (`wesen-<name>.svg`) und mit seiner grünen Stelle
+(`wesen-<name>-gruen.svg`), den Yeti nur weiß. Übersicht mit Eigenschaft neben
+der Hausfigur: [`wesen-uebersicht.svg`](project/assets/wesen/wesen-uebersicht.svg).
+
+## Ein neues Wesen
+
+1. Die Eigenschaft benennen und ein Bild finden, das sie übersteigert.
+2. Von vorn, Boden bei y = 0, im Grundmaß der Hausfigur.
+3. Erst Kopf, Augen und Mund, dann höchstens ein Ding und ein Zeichen.
+4. In der Übersicht neben der Hausfigur prüfen: Liest man die Eigenschaft
+   ohne Beschriftung? Wenn nicht, das Bild ändern, nicht Teile hinzufügen.
+5. Eintrag in `WESEN` im Skript, Skript ausführen, Übersicht ansehen.
+
+## Offen
+
+Bewegung der Wesen im Film, ob ein Wesen bei den höchstens drei Figuren je
+Bild mitzählt und wie oft eine Serie Wesen einsetzt.
