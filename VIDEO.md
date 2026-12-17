@@ -25,6 +25,11 @@ und [`FIGUR.md`](FIGUR.md).
 * Sicherheitsrand 96 px links, rechts und oben.
 * Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts außer
   den Untertiteln.
+* Web-Fassung (entschieden am 17. 12. 2026): ohne eingebrannte Untertitel,
+  die Untertitel liegen als Datei daneben (SRT, für die Webseite als WebVTT je
+  Sprache), MP4 mit `faststart`. Die Freizone bleibt auch dort frei, denn die
+  Seite blendet die Untertitel an derselben Stelle ein. Im VideoStudio:
+  `studio erklaer … --ohne-untertitel`.
 
 ## 3 Farbe und Fläche
 
