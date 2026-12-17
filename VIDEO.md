@@ -10,6 +10,11 @@ und [`FIGUR.md`](FIGUR.md).
 
 * Gilt für alle Serien in `daimpad/erklaervideos` und für die Komposition
   `Erklaerfilm` im VideoStudio.
+* Jeder Serienfilm entsteht auf dem gemeinsamen Weg: Szenen nach
+  `project/kamera/`, gerechnet mit `scripts/build-kamera.py`, gespielt als
+  `Erklaerfilm` im VideoStudio, geprüft mit `scripts/pruefe-video.py`. Eigene
+  Remotion-Projekte der Serien werden nicht weitergeführt (entschieden am
+  17. 12. 2026).
 * Eine Serie weicht nur mit einer eingetragenen Entscheidung ab (E-Nummer,
   Begründung, verworfene Alternative). Ohne Eintrag gilt diese Datei.
 * Dieselben Werte stehen als Daten in [`VIDEO.json`](VIDEO.json), zum
@@ -238,6 +243,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
+* Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
+  Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
+  (Abschnitt 6; entschieden am 17. 12. 2026).
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
   (`icon-*.svg`), nicht neu gezeichnet.
 
