@@ -111,6 +111,11 @@ Wechsel, wenn das Wesen steht:
 
 * Ein Wechsel des Gesichts ist eine Bewegung: Pupillen und Lider laufen auf
   der Hauskurve, der Mund wechselt in der Mitte, ein Zeichen steht am Ende.
+  Davor schaut das Wesen ruhig nach vorn: Pupillen in der Mitte, kein Lid,
+  ein kleiner geschlossener Mund, keine Brauen, kein Zeichen. Danach hat es das
+  Gesicht der Vorlage. Strauß und Glühwürmchen haben keinen Wechsel: Der Kopf
+  steckt im Boden, das Licht trägt die Eigenschaft. Bogen:
+  [`wesen-gesichter.svg`](project/assets/wesen/wesen-gesichter.svg).
 * Das Grün kommt als eigene Bewegung danach und wächst: der Blitz aus seiner
   unteren Spitze, das Licht des Glühwürmchens aus der Mitte. Die Kante bleibt
   2,5 stark, während die Fläche wächst.
@@ -122,8 +127,9 @@ Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 ## In einer Szene
 
 Eine Szene unter [`project/kamera/`](project/kamera/) nennt ein Wesen unter
-`wesen` mit Ort auf der Bühne und einer Spur aus `auftritt`, `gruen` und
-`abgang` (Schema in [`scripts/build-kamera.py`](scripts/build-kamera.py)).
+`wesen` mit Ort auf der Bühne und einer Spur aus `auftritt`, `gesicht`,
+`gruen` und `abgang` (Schema in [`scripts/build-kamera.py`](scripts/build-kamera.py)).
+Ohne `gesicht` trägt das Wesen das Gesicht der Vorlage von Anfang an.
 Welche Art von Auftritt ein Wesen hat, steht in `scripts/build-wesen.py`
 (`AUFTRITT`), wie in der Tabelle oben.
 
@@ -132,18 +138,20 @@ Welche Art von Auftritt ein Wesen hat, steht in `scripts/build-wesen.py`
   Szene, Schwänze und Arme werden breiter.
 * Das Grün wächst in jeder Szene gleich: als Kreis aus der Mitte seiner
   Fläche, die Kanten stehen.
+* Das Gesicht zeichnet `build-wesen.py` (`mit_gesicht`), die Szene gibt nur
+  die Zeit im Wechsel: 15 Bilder, auch beim Yeti, der hart auftritt.
 * `build-kamera.py` prüft: höchstens ein Wesen je Bild, mit den Figuren
-  höchstens drei, eine Bewegung zur selben Zeit, das Grün erst, wenn das Wesen
-  steht, 33 Bilder Stand vor dem Abgang, keine Einblendung verdeckt es, ein
+  höchstens drei, eine Bewegung zur selben Zeit, Gesicht und Grün erst, wenn
+  das Wesen steht, das Grün erst nach dem Gesicht, kein Wechsel des Gesichts
+  bei Strauß und Glühwürmchen, 33 Bilder Stand vor dem Abgang, keine Einblendung verdeckt es, ein
   Detail zeigt kein Wesen, eine grüne Stelle je Bild.
 * Probe: [`project/kamera/wesen.json`](project/kamera/wesen.json), Kontaktbogen
   [`project/assets/kamera/kamera-wesen.svg`](project/assets/kamera/kamera-wesen.svg).
-  Der Geistesblitz-Vogel steigt neben der Figur auf, sie staunt, der Blitz
-  wächst grün, das Stichwort steht darüber, dann sinkt der Vogel ab.
-  `pruefe-video.py` fand keinen Hinweis.
-
-Noch nicht in Szenen: ein Wechsel des Gesichts (die Vorlagen haben je ein
-Gesicht).
+  Der Geistesblitz-Vogel steigt neben der Figur auf und schaut ruhig nach
+  vorn, dann kommt ihm der Einfall (Augen nach oben, Schnabel auf), der Blitz
+  wächst grün, die Figur staunt, das Stichwort steht darüber, dann sinkt der
+  Vogel ab. `pruefe-video.py` fand keinen Hinweis (fünf Bewegungen, der
+  Wechsel des Gesichts 15 Bilder lang).
 
 ## Offen
 
