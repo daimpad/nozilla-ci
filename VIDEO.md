@@ -85,6 +85,15 @@ und [`FIGUR.md`](FIGUR.md).
   steht im Text kein Marker.
 * Balken und andere Flächen einer Grafik sind weiß mit Kante, nie grün; der
   Marker sitzt am Wert.
+* Tabelle (entschieden am 17. 12. 2026): Linien wie im Design-System. Kopf in
+  Space Mono 24 px in Versalien, Linie 3 px unter dem Kopf, Haarlinien 2 px
+  zwischen den Zeilen, keine senkrechten Linien, auf einem Blatt mit Kante
+  und Schatten. Felder sind Stichworte in Inter 32 px in einer Zeile; ein
+  Prüfzeichen steht in Tinte allein in seinem Feld, ein offenes Feld ist
+  gestrichelt.
+* Balkenbild (entschieden am 17. 12. 2026): waagerechte Balken auf einem
+  Blatt, die Bezeichnung in Space Mono 24 px darüber, der Wert in Inter
+  32 px rechts daneben, mit Tausenderpunkt.
 
 ## 6 Bewegung
 
@@ -182,6 +191,16 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   in dieser Szene nicht mehr. Eine Zeile ist ein Zwischentitel, wahlweise mit
   Schrittzahl wie auf der Kapitelkarte; Listen und Text stehen auf einer Karte
   (Abschnitt 5). Eine Szene ohne Bühne ist eine Fläche nur mit Einblendungen.
+* Tabelle und Balkenbild sind Einblendungen (entschieden am 17. 12. 2026). Das
+  Blatt öffnet sich von oben; jeder Teil steht mit dem Blatt oder erscheint
+  mit seinem eigenen Stichwort, eins nach dem anderen: ein Kopf, eine Spalte,
+  eine Zeile, ein Feld oder ein Balken. Ein Feld steigt in seiner Zelle,
+  Balken wachsen von ihrer Grundlinie, ihr Wert steht hart, wenn der Balken
+  steht. Balken ohne eigenes Stichwort wachsen gemeinsam 9 Bilder nach dem
+  Blatt. Der Marker sitzt an einem Feld oder an einem Wert und wächst 9 Bilder
+  nach seinem Teil. Spaltenbreiten und Balkenlängen rechnet
+  `scripts/build-kamera.py` aus den gemessenen Zeichenbreiten
+  (`project/fonts/zeichenbreiten.json`), der Film zeichnet nur.
 
 ## 7 Menschen und Szenen
 
