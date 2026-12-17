@@ -427,7 +427,9 @@ def pruefe(bew, k=K):
     # 5 Schleife schließt
     if bew.schleife and bew.bild(n) != bew.bild(0):
         fehler.append("Schleife: letztes Bild führt nicht ins erste")
-    # 6 höchstens eine grüne Stelle je Bild
+    # 6 die Figur ist nie grün; höchstens eine grüne Stelle je Bild
+    if '"gruen"' in json.dumps(bew.d):
+        fehler.append("Die Figur ist nie grün (FIGUR.md, Farbe)")
     gruen = max(bew.bild(i).count(B.SIG) for i in range(n))
     mess["gruen_max"] = gruen
     if gruen > 1:

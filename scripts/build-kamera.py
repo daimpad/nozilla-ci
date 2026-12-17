@@ -36,7 +36,7 @@ Schema einer Szene:
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
                 spur: [{zustand, ab}]: ab Bild „ab“ wechselt das Ding auf der
                 Hauskurve in den Zustand (15 Bilder, 500 ms)
-    figuren     [{id, ort: [r, l], theta, gruen, sichtbar_ab, spur}]
+    figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur}]; die Figur ist nie grün
                 spur: [{bewegung, ab, bis?}]; eine Bewegung hält am Ende ihre
                 letzte Pose, eine Schleife läuft bis „bis“ oder zur nächsten
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
@@ -44,10 +44,10 @@ Schema einer Szene:
                 sonst ist es ein harter Schnitt. Motive: „buehne“, Kennungen
                 von Figuren und Dingen.
 
-Grün nach Bildgröße (entschieden am 17. 12. 2026): Steht eine grüne Figur im
-Bild, reagiert ein Ding in Tinte; sonst trägt das Ding das Grün, um das es in
-der Einstellung geht (ein Motiv). Figuren außerhalb des Bildes werden nicht
-gezeichnet; im Detail steht keine Figur im Bild.
+Grün (entschieden am 17. 12. 2026): Die Figur ist nie grün. Das Grün trägt
+das Ding, um das es in der Einstellung geht (ein Motiv); andere Dinge
+reagieren in Tinte. Höchstens eine grüne Stelle je Bild. Figuren außerhalb des
+Bildes werden nicht gezeichnet; im Detail steht keine Figur im Bild.
 
 Bühnenkoordinaten wie FIGUR.md, Abschnitt Bühne: Einheit r = (24, 12),
 l = (−24, 12) im Szenenmaß, im Video mal 2, in Zoom z mal 2 · z. Eine Einheit
@@ -123,6 +123,9 @@ class Szene:
         self.figuren = {x["id"]: x for x in self.d["figuren"]}
         self.dinge = {x["id"]: x for x in self.d["dinge"]}
         self._teile = {}
+        for x in self.figuren.values():
+            if "gruen" in x:
+                raise ValueError(f"{x['id']}: Die Figur ist nie grün (FIGUR.md, Farbe)")
         for x in self.dinge.values():
             namen = [x["zustand"]] if "zustand" in x else []
             namen += [e["zustand"] for e in x.get("spur", [])]
@@ -161,7 +164,6 @@ class Szene:
             if any(abs(v) > 1e-6 for v in t["ort"][:2]) and fig.get("theta", 0):
                 raise ValueError(f"{fid}: Bewegung mit Ort und gedrehter Figur wird noch nicht unterstützt")
             t["theta"] = (t["theta"] + fig.get("theta", 0)) % 360
-            t["gruen"] = fig.get("gruen", False)
         self._teile[fid, i] = t
         return t
 
@@ -268,10 +270,9 @@ class Szene:
         teile.append((-1e9, pl))
         sichtbar = [fid for fid in self.figuren
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
-        gruen_frei = not any(self.figuren[fid].get("gruen") for fid in sichtbar)
         for did, x in self.dinge.items():
             werte, _ = self.ding_werte(did, i)
-            svg, (da, db), _ = _ding(x["ding"], s, werte, gruen_frei and did in e["motive"])
+            svg, (da, db), _ = _ding(x["ding"], s, werte, did in e["motive"])
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
             tiefe = r + da / 2 + l + db / 2 + (0.5 if zz else 0)

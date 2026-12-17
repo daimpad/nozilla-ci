@@ -3,7 +3,7 @@
   "name": "Figur zeigt, Ding reagiert",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Probe 3. Die Figur zeigt halb zugewandt auf die Tafel, drei Zeilen werden geschrieben, die mittlere markiert: in Tinte, weil die grüne Figur im Bild steht. Schnitt ins Detail auf den Bildschirm: Ohne Figur im Bild erscheint das grüne Feld mit Häkchen. Schnitt auf Karteikasten und Stapel: Eine Karte wird gezogen, der Stapel wächst; der Bildschirm daneben ist kein Motiv und zeigt sein Feld in Tinte. Schnitt in die Halbnah, die Figur beendet das Zeigen. Schnitt in die Totale, Standbild.",
+  "beschreibung": "Probe 3. Die Figur zeigt halb zugewandt auf die Tafel, drei Zeilen werden geschrieben, die mittlere markiert: grün, weil die Tafel Motiv ist; die Figur ist nie grün. Schnitt ins Detail auf den Bildschirm: Das grüne Feld mit Häkchen erscheint. Schnitt auf Karteikasten und Stapel: Eine Karte wird gezogen, der Stapel wächst; der Bildschirm daneben ist kein Motiv und zeigt sein Feld in Tinte. Schnitt in die Halbnah, die Figur beendet das Zeigen. Schnitt in die Totale, Standbild; dort ist kein Ding Motiv, alles steht in Tinte.",
   "bilder": 270,
   "buehne": {"platte": [8, 7], "hoehe": 12},
   "dinge": [
@@ -19,7 +19,7 @@
      "spur": [{"zustand": "drei-lagen", "ab": 193}]}
   ],
   "figuren": [
-    {"id": "a", "ort": [3.9, 0.75], "theta": 0, "gruen": true,
+    {"id": "a", "ort": [3.9, 0.75], "theta": 0,
      "spur": [{"bewegung": "zeigen", "ab": 15}, {"bewegung": "zeigen-ende", "ab": 225}]}
   ],
   "kamera": [

@@ -677,7 +677,6 @@ def p_menschen():
     haltungen = karten([
         ("figur-stehend-100.svg", "Stehend", "Arme hängend, lächeln. Grundhaltung."),
         ("figur-freude-100.svg", "Freude", "Arme hoch, Augen zu Bögen. Nur am Schluss einer Szene."),
-        ("figur-stehend-gruen-100.svg", "Grüne Stelle", "Nur der Körper wird grün, eine Figur je Bild."),
         ("figur-stehend-072.svg", "Szenenmaß 0,72", "Standard in jeder Szene. Auch 058 und 047 liegen bereit."),
     ])
     mimiken = karten([

@@ -248,16 +248,16 @@ Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
 | --- | --- | --- |
 | Flächen (Körper, Kopf, Röhren innen) | Weiß (`--nz-surface`) | `--nz-surface` |
 | Umriss, Augen, Mund | Tinte (`currentColor`) | `currentColor` |
-| grüne Stelle | Signalgrün, nur der Körper | Signalgrün |
 
-* **Nur der Körper wird grün**, nie der Kopf, nie ein Arm. Die grüne Figur ist
-  die eine Stelle eines Bildes (Hausregel 18 und 30): die Person, um die es
-  geht. Eine Szene hat höchstens eine grüne Figur.
+* **Die Figur ist nie grün** (Auftraggeber, 17. 12. 2026): Körper, Kopf und
+  Glieder sind weiß mit Tintenumriss. Die eine grüne Stelle eines Bildes
+  (Hausregel 18) liegt woanders: im Häkchen des Ausdruckskits oder an dem
+  Ding, um das es geht ([`DINGE.md`](DINGE.md), Abschnitt Zustände).
 * **Die Figur steht nie auf Grün** und trägt keinen Text.
 * Im dunklen Erscheinungsbild tauschen Fläche und Linie über die Marken. In der
   Webseite geschieht das von selbst, weil die Klassen `.fs`, `.fg`, `.fi`,
   `.glied`, `.glied-i` und `.mund` keine festen Farben tragen. Die Vorlagen hier
-  tragen feste Werte (`#000000`, `#FFFFFF`, `#00FF9C`), damit sie in jedem
+  tragen feste Werte (`#000000`, `#FFFFFF`, Grün nur im Häkchen), damit sie in jedem
   Programm gleich aussehen.
 
 ## Gesicht
@@ -418,7 +418,7 @@ Beispiel: [`figur-buehne.svg`](project/assets/figur/figur-buehne.svg).
 | linke Seitenfläche | Tinte |
 | rechte Seitenfläche, Deckfläche | Weiß (`--nz-surface`) |
 | Umriss | ein Sechseck um den ganzen Quader, darin ein Y für die inneren Kanten |
-| grüne Stelle | genau eine je Szene |
+| grüne Stelle | höchstens eine je Bild, nie an der Figur |
 | Text | keiner |
 | Bodenpunkte | Radius 1,3, auf jeder Einheit, wo die Platte einen Raster zeigen soll |
 
@@ -435,7 +435,7 @@ Platte; eine Figur auf einer Platte der Höhe `h` steht bei `z = h`.
 ```ts
 const b = new Bau();
 b.figur(iso(T, 1.8, 0.9), ein(400, FALL));            // Standardgröße
-b.figur(iso(T, 5.6, 2.4), ein(520, FALL), { gruen: true });
+b.figur(iso(T, 5.6, 2.4), ein(520, FALL));
 b.figur(iso(T, 3.0, 4.0), ein(640, FALL), { mass: 0.8 });
 b.figur(iso(T, 4.0, 1.0), ein(700, FALL), { zu: iso(T, 2.5, 2.5) }); // dreht sich zum Ziel
 return b.fertig();                               // setzt den Zeitpunkt der Freude
@@ -448,7 +448,7 @@ und das ist auf einer Folie richtig. In einer Szene neben anderen Figuren gilt
 dagegen: anderes Maß `k`, gleicher Strich.
 
 **In einem neuen Skript:** `scripts/build-figur.py` hat die Funktionen
-`figur(k, haltung, mimik, blick, gruen, theta)`, `gesicht(..., theta)`,
+`figur(k, haltung, mimik, blick, theta=…)`, `gesicht(..., theta)`,
 `blick_zu(von, nach)` und `quader(...)`.
 Sie geben SVG-Text zurück, mit dem Fußpunkt bei (0, 0).
 
@@ -515,7 +515,7 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
 * **Ein Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
   oder Mund liegt hinter dem Kopf. Beides setzt das Skript selbst.
-* **Grün** sitzt auf dem Körper oder im Häkchen, nie an beiden Stellen.
+* **Grün** sitzt höchstens im Häkchen, nie auf dem Körper.
 * **Unter Maß 0,72** trägt das Gesicht kaum noch. Dort spricht die Haltung,
   oder das Bild nimmt das Porträt (`ausdruck-*-portraet.svg`). Der Avatar
   (`ausdruck-*-avatar.svg`) ist mit 48 und 32 px lesbar, mit 24 px nur grob.
@@ -556,7 +556,6 @@ zeigen will, zeigt ein Foto.
 | --- | --- |
 | `figur-stehend-{100,072,058,047}.svg` | Grundhaltung in vier Größen |
 | `figur-freude-{100,072,058,047}.svg` | Arme hoch, froh |
-| `figur-stehend-gruen-100.svg` | als grüne Stelle eines Bildes |
 | `figur-mimik-{ruhig,laecheln,brauen,staunen,zu,froh}.svg` | der Kopf mit jeder Mimik |
 | `figur-mimik-blick.svg` | alle Mimiken mit drei Blickrichtungen |
 | `figur-richtung-{000,045,…,315}.svg` | stehend in jeder der acht Richtungen |

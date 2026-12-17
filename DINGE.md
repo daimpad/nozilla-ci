@@ -43,10 +43,11 @@ Entschieden am 17. 12. 2026:
    erscheint, wächst; ein Häkchen erscheint am Ende wie ein Zeichen der
    Figur. Ein Wechsel ist eine Bewegung: einer zur selben Zeit, nicht während
    einer Kamerafahrt oder einer Bewegung der Figur.
-2. **Grün nach Bildgröße.** Steht eine grüne Figur im Bild, reagiert das Ding
-   in Tinte (Rahmen um die Zeile, weißes Feld mit Häkchen). Im Detail, wo
-   keine Figur steht, trägt das Ding das Grün, um das es geht. So bleibt es
-   bei einer grünen Stelle je Bild.
+2. **Das Grün trägt das Ding, um das es geht.** Die Figur ist nie grün
+   ([`FIGUR.md`](FIGUR.md), Farbe). Ein Ding, das Motiv der Einstellung ist,
+   reagiert grün (grüner Marker, grünes Feld mit Häkchen); andere Dinge
+   reagieren in Tinte (Rahmen um die Zeile, weißes Feld mit Häkchen). So
+   bleibt es bei einer grünen Stelle je Bild.
 
 Ein Kasten öffnet sich nicht mit einem Deckel: Ohne Drehung lässt sich ein
 Deckel in der Isometrie nicht auf der Hauskurve öffnen. Der Karteikasten ist

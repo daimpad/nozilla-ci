@@ -26,7 +26,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - People are always the house figure, see [`FIGUR.md`](./FIGUR.md) and `project/assets/figur/`
 - **Menschen rund, Dinge eckig**: the figure is the only round form (house rule 31); everything else keeps radius 0
 - Outline 2.5px at every size, scene edges 3px, isometric 2:1 (r = 24,12 · l = −24,12)
-- Green only on the body (or the green check sign of the expression kit), one green spot per picture; at most three figures per scene. In video, a thing reacting next to the green figure stays ink; only in a detail shot without figures does the thing carry the green (DINGE.md, „Zustände“)
+- The figure is never green (white with ink outline, decided 17.12.2026). One green spot per picture lies elsewhere: the green check sign of the expression kit or the thing the shot is about (DINGE.md, „Zustände“); at most three figures per scene
 - Six base mimics: ruhig, laecheln, brauen, staunen, zu, froh. No sad, angry or fearful faces; negative states only mild, carried by posture, without a sign
 - Expression kit (FIGUR.md, „Ausdruck und Gestik“): 30 expressions and 23 gestures in `project/assets/ausdruck/`. Pointing and walking are allowed; no hands, nothing held, at most one sign per figure
 - Eight directions in 45° steps; default is front (towards the viewer). In a group each figure turns to its target (`blick_zu`); back views have no face, there is no top view
