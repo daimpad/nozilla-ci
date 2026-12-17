@@ -129,15 +129,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Sie bewegt das ganze Bild; mit 500 ms legte die Hauskurve 80 % des Weges in
   den ersten 200 ms zurück, und der Wechsel wirkte gehetzt.
 * Takt (entschieden am 17. 12. 2026): Eine Bewegung beginnt 4 Bilder vor ihrem
-  Stichwort im Sprechertext und wartet, bis die vorige steht. Die Wortzeiten
-  kommen aus der Vertonung. In einer Szene unter `project/kamera/` nennt eine
-  Spur das Stichwort statt des Bildes, `scripts/build-kamera.py` rechnet den
-  Takt und prüft ihn.
+  Stichwort im Sprechertext und wartet, bis die vorige steht. Wortzeiten und
+  Pausen kommen aus der Vertonung. In einer Szene unter `project/kamera/` nennt
+  eine Spur das Stichwort statt des Bildes, `scripts/build-kamera.py` rechnet
+  den Takt und prüft ihn.
 * Klang (entschieden am 17. 12. 2026): Klänge erklingen nur in Sprechpausen.
   Begleitet ein Klang den Wechsel eines Dings, wechselt das Ding mit dem Ende
   des Satzes, und der Klang setzt in der Pause danach ein. Der nächste Satz
-  wartet, bis der Klang 30 dB leiser ist als beim Einsatz. Welcher Klang zu
-  welchem Ereignis gehört, legt die Klangbibliothek der Serien fest.
+  wartet, bis der Klang 30 dB leiser ist als beim Einsatz. Dafür wird die
+  Aufnahme in der Mitte der Satzpause geteilt und die Pause gedehnt; gekürzt
+  wird eine Pause nie. Welcher Klang zu welchem Ereignis gehört, legt die
+  Klangbibliothek der Serien fest.
 
 ## 7 Menschen und Szenen
 

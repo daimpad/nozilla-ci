@@ -47,7 +47,7 @@
   "takt": {
     "vorlauf_bilder": 4,
     "satzpause_bilder": 9,
-    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit satzpause_bilder aufeinander; im Film kommen Wortzeiten und Pausen aus der Vertonung. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist."
+    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist."
   },
   "grenzen": {
     "zoom_min": 1,
