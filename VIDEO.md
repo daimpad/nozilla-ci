@@ -263,7 +263,11 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   2,5 px. Menschen rund, Dinge eckig (HR 31). Höchstens drei Figuren je Bild,
   keine grün; ein Fabelwesen zählt mit, höchstens eines je Bild.
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
-  `project/assets/tiere/`.
+  `project/assets/tiere/`. In einer Szene unter `project/kamera/` steht ein
+  Tier unter `tiere` mit Auftritt von der Seite, Grün und Abgang wie ein
+  Fabelwesen; es blickt in die Richtung, in die es geht, und zählt zu den
+  drei Figuren je Bild (`scripts/build-kamera.py`, Probe
+  `project/kamera/tiere.json`).
 * Fabelwesen nach [`WESEN.md`](WESEN.md), Vorlagen in `project/assets/wesen/`:
   Ein Wesen verkörpert eine Situation, ein Gefühl oder eine Eigenschaft von
   Menschen, um die es gerade geht, fein dosiert und nie als Schmuck
@@ -274,7 +278,12 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
   (Abschnitt 6; entschieden am 17. 12. 2026).
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
-  (`icon-*.svg`), nicht neu gezeichnet.
+  (`icon-*.svg`) und `project/assets/icons/` (`nz-*.svg`), nicht neu
+  gezeichnet. Über der Szene steht ein Zeichen als Einblendung `zeichen`:
+  quadratisch in drei Größen, Striche wie im Zeichensatz, ganz in Tinte; die
+  Signatur wird nur grün, wenn das Zeichen die grüne Stelle des Bilds ist.
+  Zeichen mit Schrift oder fremden Farben kommen nicht ins Bild
+  (`project/kamera/regeln.json`, einblendungen.zeichen).
 
 ## 8 Sprechertext und Sprache
 

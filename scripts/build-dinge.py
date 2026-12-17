@@ -30,6 +30,7 @@ Aufruf:
 """
 import importlib.util
 import json
+import math
 import os
 import sys
 
@@ -493,6 +494,118 @@ def karteikasten(regel=True, karten=1.0, gezogen=0.0):
     return s, (0.7, 0.7), 30 + 16 * gezogen
 
 
+# ── Dinge für Feld und Hof (Dezember 2026): Feldbuch, Traktor, Wetterstation,
+#    Zaun, Postfach, Nest. Allgemeine Vorlagen, keiner Serie zugeordnet.
+
+def feldbuch(regel=True, zeilen=3.0):
+    """Feldbuch, aufgeschlagen und flach liegend, mit Stift daneben. Die
+    rechte Seite trägt Zeilen; zeilen: 0 bis 3, jede wird von links nach
+    rechts geschrieben. Steht meist auf einem Tisch (z = 24)."""
+    s = quader(0, 0, 0, 1.1, 0.8, 3, regel=regel)
+    s += strecke([(0.55, 0, 3), (0.55, 0.8, 3)], FEIN)
+    for i, (l, b) in enumerate(((0.16, 0.4), (0.34, 0.32), (0.52, 0.36))):
+        a = anteil(zeilen, i)
+        if a > 0.005:
+            s += strecke([(0.66, l, 3), (0.66 + b * a, l, 3)], 1.5)
+    s += stab((1.25, 0.15, 0), (1.25, 0.65, 0), 2)
+    return s, (1.25, 0.8), 3
+
+
+def _vieleck_r(r, l, z, rl, rz, n=8, fill=FL, w=KANTE):
+    """Ein eckiges Rad auf einer Fläche r = konst.: Vieleck mit n Ecken um (l, z),
+    rl Einheiten entlang l, rz Bildpunkte hoch. Dinge sind eckig, auch Räder."""
+    pts = [ip(r, l + rl * math.cos(math.pi * (2 * k + 1) / n), z + rz * math.sin(math.pi * (2 * k + 1) / n))
+           for k in range(n)]
+    return f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{f(w)}" stroke-linejoin="miter"/>'
+
+
+def traktor(regel=True):
+    """Traktor in Fahrtrichtung l (Haube vorn links unten), die lange Seite zur
+    hellen rechten Seite. Kabine mit Fenster, Haube mit Auspuff, ein großes
+    Hinterrad und ein kleines Vorderrad, beide achteckig mit Nabe."""
+    s = quader(0.05, 0.05, 10, 0.7, 0.8, 34, regel=regel)
+    s += flaeche_r(0.75, 0.15, 28, 0.6, 12, w=FEIN)
+    s += quader(0.15, 0.85, 10, 0.5, 1.05, 14, regel=regel)
+    s += strecke([(0.65, 1.15, 14), (0.65, 1.15, 20)], 1.5) + strecke([(0.65, 1.35, 14), (0.65, 1.35, 20)], 1.5)
+    s += stab((0.4, 1.2, 24), (0.4, 1.2, 34), 3)
+    s += _vieleck_r(0.8, 0.45, 15, 0.56, 15)
+    s += _vieleck_r(0.8, 0.45, 15, 0.16, 4.5, w=FEIN)
+    s += _vieleck_r(0.75, 1.62, 8, 0.3, 8)
+    s += _vieleck_r(0.75, 1.62, 8, 0.1, 2.8, w=FEIN)
+    return s, (0.8, 1.92), 44
+
+
+def wetterstation(regel=True):
+    """Wetterstation: Mast mit Wetterhütte (Lamellen als feine Linien),
+    Windmesser mit drei Schalen oben, darüber eine Wolke. Die Wolke ist ein
+    Ding und deshalb eckig: drei Blöcke wie Stufen, ohne Tiefe, mit Tropfen."""
+    s = stab((0.3, 0.3, 0), (0.3, 0.3, 66), KANTE)
+    s += quader(0.05, 0.05, 30, 0.5, 0.5, 18, regel=regel)
+    for z in (35, 40, 45):
+        s += strecke([(0.55, 0.12, z), (0.55, 0.48, z)], 1.5)
+    for (r, l) in ((0.0, 0.3), (0.55, 0.05), (0.55, 0.55)):
+        s += stab((0.3, 0.3, 66), (r, l, 66), 2)
+        s += quader(r - 0.05, l - 0.05, 64, 0.1, 0.1, 5, regel=regel, links=FL, kante=1.5)
+    x, y = ip(0.3, 0.3, 86)
+    k = SK
+    pts = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
+    d = " ".join(f"{f(x + px * k)},{f(y + py * k)}" for px, py in pts)
+    s += f'<polygon points="{d}" fill="{FL}" stroke="{INK}" stroke-width="{f(FEIN)}" stroke-linejoin="miter"/>'
+    for dx in (-10, 0, 10):
+        s += (f'<path d="M{f(x + dx * k)},{f(y + 8 * k)} L{f(x + (dx - 1.5) * k)},{f(y + 13 * k)}" '
+              f'stroke="{INK}" stroke-width="1.5"/>')
+    return s, (0.6, 0.6), 100
+
+
+def zaun(regel=True):
+    """Weidezaun entlang l: fünf Pfosten und zwei Latten, alles dünn und
+    deshalb Linie. Der Pfostenkopf ist ein kleines Quadrat."""
+    s = ""
+    for i in range(5):
+        l = 0.1 + i * 0.6
+        s += stab((0.1, l, 0), (0.1, l, 24))
+    for z in (9, 19):
+        s += stab((0.1, 0.0, z), (0.1, 2.6, z), FEIN)
+    return s, (0.2, 2.6), 24
+
+
+def postfach(regel=True, brief=0.0, gruen=False):
+    """Postfachanlage: Kasten auf zwei Beinen, auf der hellen Seite zwei mal
+    zwei Fächer mit Luft dazwischen, jedes mit Nummernschild.
+    brief: 0 bis 1, ein Brief steigt aus dem Schlitz des oberen rechten
+    Fachs; grün, wenn das Postfach Motiv der Einstellung ist."""
+    s = stab((0.3, 0.15, 0), (0.3, 0.15, 12)) + stab((0.3, 0.85, 0), (0.3, 0.85, 12))
+    s += quader(0, 0, 12, 0.6, 1.0, 40, regel=regel)
+    for l in (0.12, 0.56):
+        for z in (16, 33):
+            s += flaeche_r(0.6, l, z, 0.32, 14, w=FEIN)
+            s += flaeche_r(0.6, l + 0.09, z + 8, 0.14, 3, w=1.5)
+    s += strecke([(0.6, 0.6, 49.5), (0.6, 0.84, 49.5)], FEIN)
+    if brief > 0.005:
+        h = 10 * brief
+        pts = [ip(0.6, 0.62, 49.5), ip(0.6, 0.82, 49.5), ip(0.6, 0.82, 49.5 + h), ip(0.6, 0.62, 49.5 + h)]
+        s += (f'<polygon points="{P(pts)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+              f'stroke-width="{f(FEIN)}" stroke-linejoin="miter"/>')
+    return s, (0.6, 1.0), 52 + 7.5 * brief
+
+
+def nest(regel=True, eier=3.0):
+    """Bodennest: flacher eckiger Ring aus Halmen (zwei feine Linien auf der
+    hellen Seite), in der Mulde ovale Eier. Eier sind rund: In ihnen wächst
+    Leben (entschieden am 17. 12. 2026). eier: 0 bis 3."""
+    s = quader(0, 0, 0, 0.9, 0.9, 8, regel=regel)
+    s += oben(0.15, 0.15, 8, 0.6, 0.6, w=FEIN)
+    for z in (3, 5.5):
+        s += strecke([(0.9, 0.08, z), (0.9, 0.5, z)], 1.5)
+    for i, (r, l) in enumerate(((0.36, 0.38), (0.56, 0.42), (0.4, 0.6))):
+        a = anteil(eier, i)
+        if a > 0.005:
+            x, y = ip(r, l, 8)
+            rx, ry = 3.6 * SK * a, 4.8 * SK * a
+            s += rund(x, y - ry + 1.5 * SK * a, rx, ry)
+    return s, (0.9, 0.9), 20
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -521,6 +634,12 @@ DINGE = [
     ("kalender", "Kalender", kalender),
     ("waage", "Waage", waage),
     ("karteikasten", "Karteikasten", karteikasten),
+    ("feldbuch", "Feldbuch", feldbuch),
+    ("traktor", "Traktor", traktor),
+    ("wetterstation", "Wetterstation", wetterstation),
+    ("zaun", "Zaun", zaun),
+    ("postfach", "Postfach", postfach),
+    ("nest", "Nest", nest),
 ]
 
 

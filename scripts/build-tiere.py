@@ -205,6 +205,43 @@ def biene(g=False):
     return s, (-21, -42, 29, -4)
 
 
+def _kiebitz(g, dz, beine):
+    """Kiebitz: runder Körper, runder Kopf, lange Federholle. dz senkt alles
+    außer den Beinen (brütend sitzt er mit dem Bauch auf dem Boden). Die Holle
+    ist ein schmales Nebenteil, das vom Scheitel nach hinten oben schwingt; das
+    Brustband ist eine Linie, keine schwarze Fläche."""
+    Y = lambda y: f(y + dz)
+    s = beine
+    s += teil(f"M17,{Y(-59.5)} C13,{Y(-64)} 8,{Y(-68)} 1,{Y(-70)} C-1,{Y(-70.6)} -1.5,{Y(-69)} 0,{Y(-68)} "
+              f"C6,{Y(-66)} 10,{Y(-62)} 13,{Y(-58.5)} Z")
+    if beine:
+        unten = f"C24,{Y(-38)} 22,{Y(-28)} 12,{Y(-24)} C2,{Y(-20)} -12,{Y(-22)} -20,{Y(-28)} "
+    else:
+        unten = "C25,-22 25,-6 16,-2 C8,0 -10,0 -20,-5 "
+    s += flaeche(f"M-30,{Y(-38)} C-22,{Y(-44)} -10,{Y(-47)} 0,{Y(-46)} C6,{Y(-46)} 9,{Y(-48)} 10,{Y(-52)} "
+                 f"C11,{Y(-58)} 15,{Y(-60)} 19,{Y(-60)} C24,{Y(-60)} 27,{Y(-56)} 27,{Y(-52)} L27,{Y(-50)} "
+                 f"C27,{Y(-47)} 24,{Y(-45)} 21,{Y(-44)} " + unten +
+                 f"L-30,{Y(-35)} C-32,{Y(-36)} -32,{Y(-37)} -30,{Y(-38)} Z", g)
+    s += (f'<path d="M27,{Y(-52.6)} L31.5,{Y(-51)} L27,{Y(-49.4)} Z" fill="{INK}" stroke="{INK}" '
+          f'stroke-width="1.4" stroke-linejoin="round"/>')
+    s += auge(21.5, -54 + dz)
+    s += linie(f"M10,{Y(-38)} C2,{Y(-35)} -10,{Y(-33)} -22,{Y(-34)}")
+    s += linie(f"M2,{Y(-33)} C-4,{Y(-31)} -10,{Y(-30)} -16,{Y(-30)}")
+    s += linie(f"M20.5,{Y(-44.5)} C17.5,{Y(-41)} 17.5,{Y(-37)} 19.5,{Y(-34)}")
+    return s
+
+
+def kiebitz(g=False):
+    """Kiebitz, stehend: lange Beine, Federholle."""
+    beine = strich("M2,-22 L1,0 M-2,0 L4,0") + strich("M8,-22 L9,0 M6,0 L12,0")
+    return _kiebitz(g, 0, beine), (-33, -73, 33, 3)
+
+
+def kiebitz_bruetend(g=False):
+    """Kiebitz, brütend: sitzt mit dem Bauch auf dem Boden, ohne Beine. In einer
+    Szene sitzt er im Nest (ding nest, build-dinge.py)."""
+    return _kiebitz(g, 16, ""), (-33, -57, 33, 2)
+
 TIERE = [
     ("taube", "Taube", taube),
     ("spatz", "Spatz", spatz),
@@ -214,6 +251,8 @@ TIERE = [
     ("igel", "Igel", igel),
     ("fisch", "Fisch", fisch),
     ("biene", "Biene", biene),
+    ("kiebitz", "Kiebitz", kiebitz),
+    ("kiebitz-bruetend", "Kiebitz brütend", kiebitz_bruetend),
 ]
 
 
