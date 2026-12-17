@@ -31,6 +31,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Expression kit (FIGUR.md, „Ausdruck und Gestik“): 30 expressions and 23 gestures in `project/assets/ausdruck/`. Pointing and walking are allowed; no hands, nothing held, at most one sign per figure
 - Eight directions in 45° steps; default is front (towards the viewer). In a group each figure turns to its target (`blick_zu`); back views have no face, there is no top view
 - Pointing at a thing: the figure stands right of it, turned 315°, arm forward (gesture `zeigen-ding`); the thing changes state on the house curve in 500 ms (`project/dinge/zustaende.json`)
+- Walking sideways (90°, 270°) and diagonally (45°, 135°, 225°, 315°) only, never towards or away from the viewer; in a scene each movement starts in the direction and at the place where the previous one ended (FIGUR.md, `scripts/build-kamera.py`)
 - Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
 **Text in Video** (VIDEO.md §5–6)
@@ -39,6 +40,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Numbers stand with their real value and never count up; subtitles switch hard
 
 **Transitions and Timing** (VIDEO.md §6)
+- During a Fahrt the dot raster grows with its surface (6–12 px) instead of sliding over it; it densifies when the camera stops
 - Next motif on the same stage: the camera travels there (Fahrt, 1000 ms on the house curve, the only exception to 400–600 ms); to another stage: hard cut. A new part opens with the chapter card (step number and subheading). During a Fahrt the green stays with the old motif until the camera stops
 - A movement starts 4 frames before its cue word and waits until the previous one stands; word times come from the voice-over. Scenes in `project/kamera/` may give `wort` instead of a frame, `scripts/build-kamera.py` computes and checks the timing
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB

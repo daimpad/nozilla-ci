@@ -1,14 +1,16 @@
 {
   "id": "bewegung.regeln",
   "name": "Bewegungsregeln der Hausfigur im Film",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimentell",
   "geltung": "Hausfigur in Videos. Flächen, Text, Dinge und Kamera folgen VIDEO.md Abschnitt 6 ohne Ausnahme.",
   "entscheidungen": [
     "16.12.2026 entschieden: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
     "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
     "16.12.2026 entschieden: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild.",
-    "17.12.2026 entschieden: Auf ein Ding zeigt die Figur halb zugewandt (315°, Arm nach vorn); das Ding wechselt seinen Zustand (project/dinge/zustaende.json)."
+    "17.12.2026 entschieden: Auf ein Ding zeigt die Figur halb zugewandt (315°, Arm nach vorn); das Ding wechselt seinen Zustand (project/dinge/zustaende.json).",
+    "17.12.2026 entschieden: Die Figur geht quer und schräg (gehen_richtungen), nie frontal und nie von hinten. In einer Szene beginnt jede Bewegung in der Richtung und am Ort, an dem die vorige endet.",
+    "17.12.2026 entschieden: Aufstehen mit Vorbereitung: erst weit vorlehnen, dann auf der Hauskurve hoch, ohne Strecken."
   ],
   "fps": 30,
   "mass_video": 1.44,
@@ -26,7 +28,8 @@
     "rutschen_px": 1.0,
     "sprung_px": 14,
     "dauer_einzelbewegung_s": [0.4, 0.6],
-    "dauer_bewegung_s": [0.3, 1.2]
+    "dauer_bewegung_s": [0.3, 1.2],
+    "gehen_richtungen": [45, 90, 135, 225, 270, 315]
   },
   "prinzipien": [
     {"name": "Vorbereitung (Anticipation)", "regel": "Der Blick geht der Drehung voraus; vor dem Setzen lehnt sich der Körper vor; vor dem Staunen zieht der Kopf kurz ein.", "werte": "2 bis 4 Bilder, Gegenbewegung höchstens 2 px im Grundmaß"},

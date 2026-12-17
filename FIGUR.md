@@ -406,6 +406,17 @@ Dinge zeigen ihre Vorderseite nach rechts vorn, zur hellen Seite; gespiegelt
 läge ihr Raster auf der falschen Seite. Das Ding reagiert mit einem Wechsel
 seines Zustands ([`DINGE.md`](DINGE.md), Abschnitt Zustände).
 
+Die Figur geht quer (90°, 270°) und schräg entlang der Bodenkanten (45°, 135°,
+225°, 315°), nie frontal und nie von hinten: Dort bewegen sich die Beine kaum,
+und das Gehen wirkt wie Trippeln (entschieden am 17. 12. 2026). In einer Szene
+beginnt jede Bewegung in der Richtung und am Ort, an dem die vorige endet;
+Gehen nach links ist dasselbe Gehen, gedreht. Gedreht wird mit `drehen` und
+`drehen-links` um 90°, mit `drehen-halb` und `drehen-halb-links` um 45°.
+`scripts/build-kamera.py` meldet Gehen in einer anderen Richtung und eine
+Figur, die die Bühne verlässt, als Fehler. Vom Hocker steht die Figur mit
+Vorbereitung auf: erst weit vorlehnen, bis das Gewicht über den Füßen liegt,
+dann auf der Hauskurve hoch, ohne Strecken (`aufstehen`).
+
 ## Die Bühne
 
 Eine Szene ist eine Bühne aus Platten und Quadern in derselben Isometrie.

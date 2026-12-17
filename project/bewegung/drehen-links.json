@@ -1,0 +1,47 @@
+{
+  "id": "bewegung.figur.drehen-links",
+  "name": "Drehen nach links",
+  "kategorie": "grundbewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Von vorn ins Profil nach links, das Gegenstück zu Drehen. Der Blick geht voraus, der Körper folgt in zwei 45°-Schritten über 315°, die Lehne schwingt leicht nach. In einer Szene dreht jede Bewegung von der Richtung aus, in der die Figur steht: aus dem Profil nach rechts führt Drehen nach links zurück nach vorn.",
+  "bilder": 20,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 4,
+      "blick": -0.8
+    },
+    {
+      "bild": 6,
+      "theta": 315,
+      "kurve": "hart"
+    },
+    {
+      "bild": 9,
+      "theta": 270,
+      "lehne": 4,
+      "kurve": "hart",
+      "kurven": {
+        "lehne": "haus"
+      }
+    },
+    {
+      "bild": 14,
+      "blick": 0
+    },
+    {
+      "bild": 16,
+      "lehne": 0,
+      "kurve": "nachschwingen"
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "losgehen",
+    "drehen"
+  ]
+}

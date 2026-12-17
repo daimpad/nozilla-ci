@@ -380,6 +380,27 @@ def _haende(t, k=K):
     return out
 
 
+def drehe_ort(ort, phi):
+    """Ein Ort (r, l[, z]) um phi Grad gedreht, wie die Richtung theta zählt
+    (0 zum Betrachter, positiv nach rechts im Bild)."""
+    r, l = ort[0], ort[1]
+    a, b = (r + l) / B.S2, (r - l) / B.S2
+    c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    a, b = a * c - b * s, a * s + b * c
+    return ((a + b) / B.S2, (a - b) / B.S2) + tuple(ort[2:])
+
+
+def gedreht(t, theta):
+    """Teile einer Bewegung so gedreht, dass sie in Richtung theta beginnt: Eine
+    Bewegung gilt relativ zur Richtung der Figur. Arme und Beine liegen am
+    Körper und drehen von selbst mit, der Ort dreht mit."""
+    phi = (theta - t["theta"]) % 360
+    u = dict(t)
+    u["theta"] = theta
+    u["ort"] = drehe_ort(t["ort"], phi)
+    return u
+
+
 def pose_ohne_ort(t):
     t = dict(t)
     t["ort"] = (0.0, 0.0, 0.0)
@@ -412,10 +433,10 @@ def pruefe(bew, k=K):
         if a["theta"] != b["theta"]:
             continue                      # Drehung: die Füße treten um
         d = B.richtung(b["theta"])[0]
-        dx, _ = B.iso(d[0] * vt, d[1] * vt, 0, k)
+        dx, dy = B.iso(d[0] * vt, d[1] * vt, 0, k)
         for (pa, za), (pb, zb) in zip(_fuesse(a), _fuesse(b)):
             if za <= 2.05 and zb <= 2.05:
-                rutsch = max(rutsch, math.hypot(pb[0] + dx - pa[0], pb[1] - pa[1]))
+                rutsch = max(rutsch, math.hypot(pb[0] + dx - pa[0], pb[1] + dy - pa[1]))
         for ha, hb in zip(_haende(a), _haende(b)):
             sprung = max(sprung, math.hypot(hb[0] - ha[0], hb[1] - ha[1]))
     mess["rutschen_px"] = round(rutsch, 2)
@@ -455,7 +476,7 @@ def pruefe(bew, k=K):
     for name in bew.d.get("anschluss", []):
         if name not in alle_b:
             fehler.append(f"Anschluss an unbekannte Bewegung {name}")
-        elif pose_ohne_ort(bilder[n]) != pose_ohne_ort(alle_b[name].teile(0)):
+        elif pose_ohne_ort(bilder[n]) != pose_ohne_ort(gedreht(alle_b[name].teile(0), bilder[n]["theta"])):
             fehler.append(f"passt nicht an {name}")
     mess["anschluss"] = bew.d.get("anschluss", [])
     # 10 Größe eines Bildes

@@ -50,6 +50,8 @@ RASTER = 6           # Abstand der Punkte im Raster, Radius 1,3 wie die Bodenpun
 PUNKT_R = 1.3
 MASS = 0.72          # Szenenmaß: Dinge stehen neben der Figur 0,72
 SK = 1.0             # Vergrößerung der Geometrie (im_mass); Striche und Raster bleiben
+SK_FUELLUNG = None   # Maß, nach dem links_fuellung entscheidet; None: SK (die Kamera
+                     # setzt in Fahrten das Maß der weiteren Einstellung, build-kamera.py)
 
 DEFS = (f'<defs><pattern id="nz-raster" width="{RASTER}" height="{RASTER}" patternUnits="userSpaceOnUse">'
         f'<rect width="{RASTER}" height="{RASTER}" fill="{FL}"/>'
@@ -69,7 +71,8 @@ def links_fuellung(h, regel=True):
     """Die linke Seitenfläche: niedrig Tinte, hoch Punktraster."""
     if not regel:
         return INK
-    return INK if h * SK <= DUNKEL_BIS else "url(#nz-raster)"
+    m = SK if SK_FUELLUNG is None else SK_FUELLUNG
+    return INK if h * m <= DUNKEL_BIS else "url(#nz-raster)"
 
 
 def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=KANTE):

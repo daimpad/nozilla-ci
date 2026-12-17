@@ -1,7 +1,7 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
@@ -55,7 +55,7 @@
     "standbild_am_ende_bilder": 15
   },
   "grundsaetze": [
-    "Neu zeichnen statt vergrößern: Jede Bildgröße und jedes Bild einer Fahrt wird in seiner Geometrie gezeichnet, Striche und Punktraster bleiben.",
+    "Neu zeichnen statt vergrößern: Jede Bildgröße und jedes Bild einer Fahrt wird in seiner Geometrie gezeichnet, Striche bleiben. Das Punktraster hat in jeder Stufe 6 px; in einer Fahrt wächst es mit der Fläche (6 bis 12 px) und verdichtet sich am Halt (entschieden am 17. 12. 2026).",
     "Ruhende Einstellungen nur auf den Stufen. Zwischenwerte gibt es nur während einer Fahrt.",
     "Bildaufbau aus Motiven: Eine Einstellung nennt Stufe und Motive, der Blickpunkt ergibt sich aus ihrem Rahmen.",
     "Die Untertitelzone bleibt frei. Die Bühne endet an ihrer Kante.",

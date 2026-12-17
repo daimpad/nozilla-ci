@@ -1,0 +1,130 @@
+{
+  "id": "kamera.szene.weg",
+  "name": "Weg auf der Bühne",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe 8. Die Figur dreht sich nach rechts, geht zur Tafel, hält an und dreht sich nach vorn. Dann dreht sie sich nach links, geht zurück und dreht sich wieder nach vorn. Zuletzt dreht sie sich halb nach rechts, geht schräg entlang der Bodenkante nach vorn und dreht sich zurück. Jede Bewegung beginnt in der Richtung und am Ort, an dem die vorige endet. Die Akten stehen vor dem Weg, der Tisch dahinter.",
+  "bilder": 380,
+  "buehne": {
+    "platte": [
+      9,
+      8
+    ],
+    "hoehe": 12
+  },
+  "dinge": [
+    {
+      "id": "tafel",
+      "ding": "tafel",
+      "ort": [
+        4.6,
+        1.2,
+        0
+      ]
+    },
+    {
+      "id": "tisch",
+      "ding": "tisch",
+      "ort": [
+        1.2,
+        3.0,
+        0
+      ]
+    },
+    {
+      "id": "akten",
+      "ding": "akten",
+      "ort": [
+        3.0,
+        6.7,
+        0
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.2,
+        5.6
+      ],
+      "theta": 0,
+      "spur": [
+        {
+          "bewegung": "drehen",
+          "ab": 20
+        },
+        {
+          "bewegung": "losgehen",
+          "ab": 40
+        },
+        {
+          "bewegung": "gehen",
+          "ab": 50,
+          "schleifen": 2
+        },
+        {
+          "bewegung": "anhalten",
+          "ab": 98
+        },
+        {
+          "bewegung": "drehen-links",
+          "ab": 108
+        },
+        {
+          "bewegung": "drehen-links",
+          "ab": 150
+        },
+        {
+          "bewegung": "losgehen",
+          "ab": 170
+        },
+        {
+          "bewegung": "gehen",
+          "ab": 180,
+          "schleifen": 2
+        },
+        {
+          "bewegung": "anhalten",
+          "ab": 228
+        },
+        {
+          "bewegung": "drehen",
+          "ab": 238
+        },
+        {
+          "bewegung": "drehen-halb",
+          "ab": 280
+        },
+        {
+          "bewegung": "losgehen",
+          "ab": 296
+        },
+        {
+          "bewegung": "gehen",
+          "ab": 306,
+          "schleifen": 1
+        },
+        {
+          "bewegung": "anhalten",
+          "ab": 330
+        },
+        {
+          "bewegung": "drehen-halb-links",
+          "ab": 340
+        }
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "tafel",
+        "akten"
+      ]
+    }
+  ]
+}
