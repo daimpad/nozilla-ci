@@ -94,6 +94,19 @@ und [`FIGUR.md`](FIGUR.md).
 * Balkenbild (entschieden am 17. 12. 2026): waagerechte Balken auf einem
   Blatt, die Bezeichnung in Space Mono 24 px darüber, der Wert in Inter
   32 px rechts daneben, mit Tausenderpunkt.
+* Gestapelter Balken (entschieden am 17. 12. 2026): ein waagerechter Balken
+  aus Abschnitten auf einem Blatt, jeder weiß mit Kante, ein offener Abschnitt
+  gestrichelt. Die Bezeichnungen in Space Mono 24 px hängen an Leitlinien
+  unter dem Balken wie eine Treppe; eine Bezeichnung rückt eine Zeile tiefer,
+  wenn sie sonst die Leitlinie eines späteren Abschnitts schneiden würde. Auf
+  Wunsch steht der Wert in Inter 32 px hinter der Bezeichnung. Der Marker sitzt
+  an der Bezeichnung (oder am Wert), nie auf der Fläche.
+* Liniendiagramm (entschieden am 17. 12. 2026): Achsen links und unten (2 px),
+  höchstens drei Linien in 3 px mit spitzen Ecken, ohne Punkte, die
+  Bezeichnung in Space Mono 24 px am Ende jeder Linie. Unter der Achse stehen
+  nur die Zeitpunkte, die zählen, die Einheit steht über dem Achsenfeld, eine
+  Skala mit Zahlen gibt es nicht. Nur der Wert, der zählt, steht in Inter
+  32 px über seinem Punkt (ein Quadrat in Tinte) und trägt den Marker.
 
 ## 6 Bewegung
 
@@ -201,6 +214,16 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   nach seinem Teil. Spaltenbreiten und Balkenlängen rechnet
   `scripts/build-kamera.py` aus den gemessenen Zeichenbreiten
   (`project/fonts/zeichenbreiten.json`), der Film zeichnet nur.
+* Gestapelter Balken und Liniendiagramm sind Einblendungen wie das Balkenbild
+  (entschieden am 17. 12. 2026). Abschnitte wachsen von links nach rechts, jeder
+  mit seinem Stichwort oder gemeinsam 9 Bilder nach dem Blatt; ihre Bezeichnung
+  steigt mit. Ein Wechsel ist ein eigener Schritt, wenn alle Abschnitte stehen:
+  Die Abschnitte gleiten in 15 Bildern auf ihre neuen Werte, der Maßstab
+  bleibt, ein Wert 0 nimmt einen Abschnitt heraus (seine Bezeichnung geht hart,
+  er kommt nicht zurück). Eine Linie wird gezogen, Schritt für Schritt bis zu
+  einem Punkt; der Wert am markierten Punkt steht hart, wenn die Linie ihn
+  erreicht, der Marker wächst 9 Bilder später. Nichts pulsiert und nichts
+  zählt hoch.
 
 ## 7 Menschen und Szenen
 

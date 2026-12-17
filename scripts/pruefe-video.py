@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import statistics
 import subprocess
@@ -93,8 +94,12 @@ REIN_BIS, MISCH_BIS = 30, 34
 K_PAPIER, K_WEISS, K_TINTE, K_GRUEN, K_MISCH, K_FREMD = range(6)
 
 
-def zahl(x: float, stellen: int = 1) -> str:
-    """Deutsche Schreibweise: Komma, echtes Minus."""
+def zahl(x: float | None, stellen: int = 1) -> str:
+    """Deutsche Schreibweise: Komma, echtes Minus; stiller Ton hat −∞, ohne Messwert steht ein Strich."""
+    if x is None:
+        return "–"
+    if math.isinf(x):
+        return "−∞" if x < 0 else "∞"
     return f"{x:.{stellen}f}".replace(".", ",").replace("-", "−")
 
 
@@ -225,8 +230,9 @@ def lautheit(video: Path) -> dict:
     kurz = [(float(t), float(s)) for t, s in re.findall(r"t:\s*([\d.]+)\s+TARGET.*?S:\s*(-?[\d.]+)", log)]
     summe = log[log.rfind("Summary:"):]
     wert = lambda muster: float(m.group(1)) if (m := re.search(muster, summe)) else None
+    # stiller Ton: Spitze −inf
     return {"lufs": wert(r"I:\s*(-?[\d.]+) LUFS"), "lra": wert(r"LRA:\s*(-?[\d.]+) LU"),
-            "spitze_dbtp": wert(r"Peak:\s*(-?[\d.]+) dBFS"), "kurz": kurz[::5]}
+            "spitze_dbtp": wert(r"Peak:\s*(-?(?:[\d.]+|inf)) dBFS"), "kurz": kurz[::5]}
 
 
 def messen(video: Path) -> dict:
@@ -343,8 +349,9 @@ def bewegungen(m: dict) -> list[dict]:
         return len({(int(y), int(x)) for i in range(a, b) for y, x in m["zellen"][i]}) / gesamt
 
     def inhaltsanteil(a, b):
+        # nur der Inhalt vor der Bewegung: Was erst erscheint (ein großes Blatt öffnet sich), ist keine Fahrt
         zelle = lambda i: np.unpackbits(m["inhalt"][i])[: gesamt].reshape(form).astype(bool)
-        inh = zelle(max(0, a - 1)) | zelle(min(n - 1, b))
+        inh = zelle(max(0, a - 1))
         bew = np.zeros(form, bool)
         for i in range(a, b):
             if len(m["zellen"][i]):
@@ -593,13 +600,15 @@ def _hauskurve(t: float) -> float:
     return 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s * s * y2 + s ** 3
 
 
-def _probevideo(ziel: Path, sekunden: float, zeichne, pegel_db: float):
-    """Video aus einer Zeichenfunktion je Bild, Ton als Sinus mit Pegel in dB gegenüber 1/8 Vollaussteuerung."""
+def _probevideo(ziel: Path, sekunden: float, zeichne, pegel_db: float | None):
+    """Video aus einer Zeichenfunktion je Bild, Ton als Sinus mit Pegel in dB gegenüber 1/8 Vollaussteuerung
+    (None: stiller Ton)."""
     from PIL import Image
 
+    ton = "anullsrc=sample_rate=48000" if pegel_db is None else "sine=frequency=440:sample_rate=48000"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{BREITE}x{HOEHE}",
-                          "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
-                          "-af", f"volume={pegel_db}dB", "-t", str(sekunden), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                          "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", ton,
+                          "-af", f"volume={pegel_db or 0}dB", "-t", str(sekunden), "-c:v", "libx264", "-pix_fmt", "yuv420p",
                           "-crf", "18", "-c:a", "aac", "-shortest", str(ziel)], stdin=subprocess.PIPE)
     for i in range(round(sekunden * FPS)):
         im = Image.new("RGB", (BREITE, HOEHE), FARBEN[0])
@@ -684,6 +693,24 @@ def _saubere_probe(im, i):
     return im
 
 
+def _blatt_oeffnet(im, i):
+    """Ein großes Blatt mit Balken öffnet sich von oben (Bild 15 bis 30) und steht: eine Bewegung, keine Fahrt."""
+    from PIL import Image, ImageDraw
+
+    p = _hauskurve(min(1, max(0, (i - 15) / 15)))
+    if p <= 0:
+        return im
+    x, y, w, h = 150, 120, 1612, 558
+    blatt = Image.new("RGB", (w + 7, h + 7), FARBEN[0])
+    d = ImageDraw.Draw(blatt)
+    d.rectangle([6, 6, w + 6, h + 6], fill=FARBEN[2])
+    d.rectangle([0, 0, w, h], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    for k, laenge in enumerate((1200, 640, 960)):
+        d.rectangle([40, 70 + k * 150, 40 + laenge, 118 + k * 150], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    im.paste(blatt.crop((0, 0, w + 7, max(1, round((h + 7) * p)))), (x, y))
+    return im
+
+
 def selbsttest() -> int:
     import tempfile
 
@@ -695,8 +722,11 @@ def selbsttest() -> int:
         pegel = LUFS - lautheit(o / "ton.mp4")["lufs"]
         _probevideo(o / "fehler.mp4", 8, _fehlerprobe, -30)
         _probevideo(o / "sauber.mp4", 4, _saubere_probe, pegel)
+        _probevideo(o / "blatt.mp4", 2, _blatt_oeffnet, None)
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
+        b = auswerten(o / "blatt.mp4")
+        still = bericht(b)
         zeitleiste(f, o / "zeitleiste.png")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
                 ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
@@ -716,6 +746,10 @@ def selbsttest() -> int:
         fehler.append(f"saubere Probe: Bewegungen {arten}")
     if not all(13 <= d <= 15 for d in s["dauern"]):
         fehler.append(f"saubere Probe: Hauskurve 500 ms misst {s['dauern']} statt 13–15 Bilder")
+    if [x["art"] for x in b["bewegungen"]] != ["bewegung"]:
+        fehler.append(f"Blatt öffnet sich: {[x['art'] for x in b['bewegungen']]} statt einer Bewegung")
+    if b["ton"]["spitze_dbtp"] != float("-inf") or "Spitze −∞ dBTP" not in still:
+        fehler.append(f"stiller Ton: Spitze {b['ton']['spitze_dbtp']} statt −∞")
     # Format und Klang als reine Prüfungen
     fmt = {"breite": 1080, "hoehe": 1920, "fps": 25.0, "video": "hevc", "ton": "aac", "dauer_s": 1.0}
     if [b.pruefung for b in pruefe_format(fmt, {"lufs": -14.2, "spitze_dbtp": -0.5})] != ["format"] * 3 + ["lautheit"]:
@@ -732,7 +766,8 @@ def selbsttest() -> int:
         print("Selbsttest fehlgeschlagen:\n- " + "\n- ".join(fehler))
         return 1
     print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
-          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), Format und Klang wie erwartet")
+          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, stiller Ton, "
+          "Format und Klang wie erwartet")
     return 0
 
 

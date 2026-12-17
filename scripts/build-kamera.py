@@ -70,7 +70,8 @@ Schema einer Szene:
                 Grafik über der gezeichneten Szene (regeln.json, einblendungen;
                 VIDEO.md Abschnitt 6). art: bezeichnung {text}, karte {titel,
                 bezeichnung?, zeilen?}, zeile {text, nummer?}, schritt {nummer,
-                text?}, linie {bis, gestrichelt?}, tabelle und balken (unten).
+                text?}, linie {bis, gestrichelt?}, tabelle, balken,
+                stapelbalken und liniendiagramm (unten).
                 ort: linke obere Ecke in Bildpunkten 1920 × 1080 (Schritt: Mitte der Oberkante seiner
                 Zahl; Linie: Anfang); an: Kennung eines Dings,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
@@ -93,7 +94,27 @@ Schema einer Szene:
                 danach zusammen. Spaltenbreiten und Balkenlängen rechnet das
                 Skript aus project/fonts/zeichenbreiten.json und gibt sie mit
                 dem Bild jedes Teils aus.
-    klang       In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
+                stapelbalken {stapelbalken: {abschnitte: [[bezeichnung, wert],
+                …], gestrichelt?, zahlen?}, max?, laenge?, marker?, schritte?}:
+                ein waagerechter Balken aus Abschnitten, die Bezeichnungen
+                hängen an Leitlinien darunter wie eine Treppe (eine Zeile
+                tiefer, wenn sie die Leitlinie eines späteren Abschnitts
+                schneiden würden). Ein Schritt {abschnitt: i} lässt einen
+                Abschnitt wachsen, von links nach rechts; ein Schritt
+                {wechsel: [werte]} kommt, wenn alle stehen, und lässt die
+                Abschnitte in 15 Bildern auf neue Werte gleiten (der Maßstab
+                bleibt, 0 nimmt einen Abschnitt heraus, er kommt nicht zurück).
+                Der Marker sitzt an der Bezeichnung (mit zahlen am Wert) und
+                wächst nach dem letzten Schritt, der seinen Wert setzt.
+                liniendiagramm {liniendiagramm: {linien: [[bezeichnung,
+                [werte]], …] (1 bis 3), achse: [[punkt, bezeichnung], …],
+                einheit?}, laenge?, hoehe?, max?, marker: [linie, punkt]?,
+                schritte?}: Achsen links und unten, Skala ab 0, Bezeichnung
+                am Ende jeder Linie. Ein Schritt {linie: k, bis?: punkt} zieht
+                eine Linie bis zu einem Punkt weiter, ihr letzter bis ans Ende.
+                Der Wert am markierten Punkt steht hart, wenn die Linie ihn
+                erreicht, der Marker wächst 9 Bilder später.
+    klang      In einer Spur eines Dings: {zustand, wort, klang: n} heißt, ein
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
                 Klang setzt in der Pause danach ein, und der nächste Satz
@@ -172,6 +193,10 @@ BLATT = EINBLENDUNG["blatt"]
 TABELLE = EINBLENDUNG["tabelle"]
 BALKEN = EINBLENDUNG["balken"]
 SCHRITTE = EINBLENDUNG["schritte"]
+STAPEL = EINBLENDUNG["stapelbalken"]
+DIAGRAMM = EINBLENDUNG["liniendiagramm"]
+GRAFIK = ("tabelle", "balken", "stapelbalken", "liniendiagramm")   # Blatt mit Teilen und Schritten
+KEIN = "kein"            # Einblendung ohne Marker (marker_schritt)
 SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
 SPERRUNG = 0.12          # Laufweite der Bezeichnungen in Space Mono (VIDEO.md Abschnitt 5)
 
@@ -223,6 +248,109 @@ def balken_mass(x):
     return laengen, math.ceil(inhalt) + 2 * seite + 2 * BLATT["kante"], hoehe
 
 
+def stapel_staende(x):
+    """Werte je Stand: Stand 0 nennt „stapelbalken.abschnitte“, jeder Wechsel einen weiteren."""
+    st = [[w for _, w in x["stapelbalken"]["abschnitte"]]]
+    st += [list(s["wechsel"]) for s in x.get("schritte", []) if "wechsel" in s]
+    return st
+
+
+def stapel_mass(x):
+    """Gestapelter Balken mit Kante, ohne Schatten: Breite jedes Abschnitts und Zeile seiner
+    Bezeichnung je Stand, dazu Zeilenhöhe, Breite und Höhe des Blatts. Der längste Stand (oder
+    „max“) ist „laenge“ Bildpunkte lang, ein Wechsel behält den Maßstab. Die Bezeichnung hängt
+    an einer Leitlinie am Beginn ihres Abschnitts; würde sie die Leitlinie eines späteren
+    Abschnitts schneiden oder seine Bezeichnung berühren, rückt sie eine Zeile tiefer."""
+    S = STAPEL
+    st = x["stapelbalken"]
+    namen = [t for t, _ in st["abschnitte"]]
+    n, zahlen = len(namen), st.get("zahlen", False)
+    staende = stapel_staende(x)
+    hoechst = x.get("max", max(sum(w) for w in staende))
+    lang = x.get("laenge", S["laenge"])
+    breiten = [[round(lang * w / hoechst) for w in werte] for werte in staende]
+    links = [[sum(b[:j]) for j in range(n)] for b in breiten]
+    text = [breite_bezeichnung(t, S["bezeichnung_schrift"])
+            + (S["abstand_zahl"] + max(breite_text(zahl(w[j]), S["zahl_schrift"]) for w in staende if w[j] > 0)
+               if zahlen else 0) for j, t in enumerate(namen)]
+    reihen = []
+    for s, b in enumerate(breiten):
+        r = [None] * n
+        for j in reversed(range(n)):
+            if b[j] == 0:
+                continue
+            bis = links[s][j] + 2 * S["einzug"] + text[j] + S["luecke"]
+            spaeter = [r[k] for k in range(j + 1, n) if b[k] > 0 and links[s][k] + S["einzug"] < bis]
+            r[j] = max(spaeter) + 1 if spaeter else 0
+        reihen.append(r)
+    zeilen = 1 + max(v for r in reihen for v in r if v is not None)
+    zeile = S["zeile_mit_zahl"] if zahlen else S["zeile"]
+    inhalt = max([sum(b) for b in breiten] + [links[s][j] + 2 * S["einzug"] + text[j]
+                                               for s, b in enumerate(breiten) for j in range(n) if b[j] > 0])
+    oben, seite, unten = S["polster"]
+    return {"breiten": breiten, "reihen": reihen, "zeile": zeile,
+            "zahlen": [[zahl(w[j]) if zahlen and w[j] > 0 else None for w in staende] for j in range(n)],
+            "breite": math.ceil(inhalt) + 2 * seite + 2 * BLATT["kante"],
+            "hoehe": (2 * BLATT["kante"] + oben + S["hoehe"] + S["abstand_unten"] + zeilen * zeile
+                      + (zeilen - 1) * S["zeilen_abstand"] + unten)}
+
+
+def diagramm_mass(x):
+    """Liniendiagramm mit Kante, ohne Schatten, alle Lagen im Blatt: Achsenfeld (links, oben,
+    Breite, Höhe), Punkte jeder Linie, Mitte ihrer Bezeichnung am Ende, Zeitpunkte unter der
+    Achse, Wert am markierten Punkt, Breite und Höhe des Blatts. Die Skala beginnt bei 0, der
+    größte Wert (oder „max“) steht oben im Feld, mit Platz für den Wert über dem Marker."""
+    D_ = DIAGRAMM
+    d = x["liniendiagramm"]
+    linien = d["linien"]
+    n = len(linien[0][1])
+    lang, hoch = x.get("laenge", D_["laenge"]), x.get("hoehe", D_["hoehe"])
+    hoechst = x.get("max", max(max(w) for _, w in linien))
+    oben, seite, unten = D_["polster"]
+    k = BLATT["kante"]
+    px = k + seite
+    py = k + oben + (D_["einheit"] + D_["abstand_einheit"] if d.get("einheit") else 0)
+    frei = D_["abstand_wert"] + D_["wert"] + D_["punkt"] / 2 if "marker" in x else D_["oben_frei"]
+    X = lambda i: px + D_["einzug"] + i * (lang - 2 * D_["einzug"]) / (n - 1)
+    Y = lambda v: py + hoch - v / hoechst * (hoch - frei)
+    punkte = [[[round(X(i), 1), round(Y(v), 1)] for i, v in enumerate(w)] for _, w in linien]
+    # Bezeichnungen am Ende: mindestens „abstand_enden“ auseinander, nicht unter der Achse
+    folge = sorted(range(len(linien)), key=lambda i: punkte[i][-1][1])
+    ys = [punkte[i][-1][1] for i in folge]
+    for j in range(1, len(ys)):
+        ys[j] = max(ys[j], ys[j - 1] + D_["abstand_enden"])
+    ueber = ys[-1] + D_["bezeichnung"] / 2 - (py + hoch)
+    if ueber > 0:
+        ys[-1] -= ueber
+        for j in reversed(range(len(ys) - 1)):
+            ys[j] = min(ys[j], ys[j + 1] - D_["abstand_enden"])
+    ende = [0] * len(linien)
+    for i, y in zip(folge, ys):
+        ende[i] = round(y, 1)
+    achse = []
+    for p, t in d["achse"]:
+        b = breite_bezeichnung(t, D_["bezeichnung_schrift"])
+        achse.append({"punkt": p, "x": round(X(p), 1), "text": t,
+                      "links": round(min(max(px, X(p) - b / 2), px + lang - b), 1), "breite": round(b, 1)})
+    aus = {"feld": [px, py, lang, hoch], "punkte": punkte, "ende": ende, "achse": achse,
+           "breite": math.ceil(max(lang, X(n - 1) - px + D_["abstand_ende"]
+                                   + max(breite_bezeichnung(t, D_["bezeichnung_schrift"]) for t, _ in linien)))
+           + 2 * seite + 2 * k,
+           "hoehe": py + hoch + D_["abstand_achse"] + D_["bezeichnung"] + unten + k}
+    if "marker" in x:
+        li, p = x["marker"]
+        w = zahl(linien[li][1][p])
+        b = breite_text(w, D_["wert_schrift"])
+        aus["wert"] = {"text": w, "x": round(min(max(px + b / 2, X(p)), px + lang - b / 2), 1),
+                       "y": round(punkte[li][p][1] - D_["punkt"] / 2 - D_["abstand_wert"] - D_["wert"], 1)}
+    return aus
+
+
+def _ueberdeckt(a, b):
+    """Zwei Rechtecke (x0, y0, x1, y1) haben eine gemeinsame Fläche oder berühren sich."""
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
 def ip(r, l, z, s):
     """Bühne: Einheit (24, 12) im Szenenmaß, mal s; z in Bildpunkten im Szenenmaß."""
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
@@ -240,9 +368,14 @@ def _ding(key, s, werte=None, gruen=False):
 
 
 # Felder, die nur bestimmte Arten haben
-NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "max": ("balken",), "laenge": ("balken",),
-            "marker": ("balken",), "schritte": ("tabelle", "balken")}
-EIGENE_FELDER = {art: {k for k, arten in NUR_FUER.items() if art in arten} for art in ("tabelle", "balken")}
+NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "stapelbalken": ("stapelbalken",),
+            "liniendiagramm": ("liniendiagramm",), "max": ("balken", "stapelbalken", "liniendiagramm"),
+            "laenge": ("balken", "stapelbalken", "liniendiagramm"), "hoehe": ("liniendiagramm",),
+            "marker": ("balken", "stapelbalken", "liniendiagramm"), "schritte": GRAFIK}
+EIGENE_FELDER = {art: {k for k, arten in NUR_FUER.items() if art in arten} for art in GRAFIK}
+# Teile, die ein Schritt je Art nennen kann
+SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("balken",),
+                 "stapelbalken": ("abschnitt", "wechsel"), "liniendiagramm": ("linie",)}
 
 
 class Szene:
@@ -308,11 +441,15 @@ class Szene:
         """{teil: schritt}: Teil ist ("kopf", c), ("zelle", r, c) oder ("balken", i); Schritt ist
         None (mit dem Blatt) oder der Index in „schritte“. Ein Feld gehört zum genauesten Schritt,
         der es nennt (Kopf und Zelle vor Zeile und Spalte), sonst zum früheren in der Liste."""
-        if x["art"] == "balken":
-            teile = {("balken", i): None for i in range(len(x["balken"]))}
+        if x["art"] in ("balken", "stapelbalken", "liniendiagramm"):
+            # Ein Balken, ein Abschnitt oder eine Linie erscheint mit dem ersten Schritt, der ihn nennt
+            name, anzahl = {"balken": ("balken", lambda: len(x["balken"])),
+                            "stapelbalken": ("abschnitt", lambda: len(x["stapelbalken"]["abschnitte"])),
+                            "liniendiagramm": ("linie", lambda: len(x["liniendiagramm"]["linien"]))}[x["art"]]
+            teile = {(name, i): None for i in range(anzahl())}
             for k, s in enumerate(x.get("schritte", [])):
-                if ("balken", s["balken"]) in teile and teile[("balken", s["balken"])] is None:
-                    teile[("balken", s["balken"])] = k
+                if (name, s.get(name)) in teile and teile[(name, s[name])] is None:
+                    teile[(name, s[name])] = k
             return teile
         t = x["tabelle"]
         teile = {("kopf", c): None for c in range(len(t["spalten"]))}
@@ -348,30 +485,56 @@ class Szene:
                     return ("zelle", r, c)
         return None
 
+    def marker_schritt(self, x):
+        """Wann der Marker einer Grafik wächst: KEIN ohne Marker, None nach dem Blatt oder nach
+        den Teilen ohne Schritt, sonst nach dem Schritt mit diesem Index. Im gestapelten Balken
+        ist das der letzte Schritt, der den Wert seines Abschnitts setzt (Erscheinen oder Wechsel),
+        im Liniendiagramm der Schritt, der die Linie bis zu seinem Punkt zieht."""
+        teile = self.einblendung_teile(x)
+        if x["art"] in ("tabelle", "balken"):
+            mt = self.marker_teil(x)
+            return KEIN if mt is None else teile[mt]
+        if "marker" not in x:
+            return KEIN
+        if x["art"] == "stapelbalken":
+            i = x["marker"]
+            k0, vorher = teile[("abschnitt", i)], x["stapelbalken"]["abschnitte"][i][1]
+            for k, s in enumerate(x.get("schritte", [])):
+                if "wechsel" in s:
+                    if s["wechsel"][i] != vorher:
+                        k0 = k
+                    vorher = s["wechsel"][i]
+            return k0
+        li, p = x["marker"]
+        n = len(x["liniendiagramm"]["linien"][0][1])
+        for k, s in enumerate(x.get("schritte", [])):
+            if s.get("linie") == li and s.get("bis", n - 1) >= p:
+                return k
+        return None
+
     def abschnitte(self, x):
         """Bewegungen einer Einblendung in ihrer Reihenfolge als (von, bis, schritt): Erscheinen,
         bei Balken ohne Schritt das Wachsen, Marker; dann jeder Schritt mit seinem Marker.
         „schritt“ ist None für das Öffnen oder der Index in „schritte“."""
         out = [(x["ab"], x["ab"] + WECHSEL_BILDER, None)]
-        if x["art"] not in ("tabelle", "balken"):
+        if x["art"] not in GRAFIK:
             if any("*" in t for t in _texte(x)):
                 m = x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
                 out.append((m, m + WECHSEL_BILDER, None))
             return out
-        teile = self.einblendung_teile(x)
-        mt = self.marker_teil(x)
-        if x["art"] == "balken" and None in teile.values():
-            # Balken ohne eigenes Stichwort wachsen zusammen, nachdem das Blatt steht
+        if x["art"] != "tabelle" and None in self.einblendung_teile(x).values():
+            # Balken, Abschnitte und Linien ohne eigenes Stichwort wachsen zusammen, nachdem das Blatt steht
             g = out[-1][1] + MARKER_PAUSE
             out.append((g, g + WECHSEL_BILDER, None))
-        if mt is not None and teile[mt] is None:
+        ms = self.marker_schritt(x)
+        if ms is None:
             m = out[-1][1] + MARKER_PAUSE
             out.append((m, m + WECHSEL_BILDER, None))
         for k, s in enumerate(x.get("schritte", [])):
             if "ab" not in s:
                 continue
             out.append((s["ab"], s["ab"] + WECHSEL_BILDER, k))
-            if teile.get(mt) == k:
+            if ms == k:
                 m = s["ab"] + WECHSEL_BILDER + MARKER_PAUSE
                 out.append((m, m + WECHSEL_BILDER, k))
         return out
@@ -381,7 +544,7 @@ class Szene:
         k = self.einblendung_teile(x)[teil]
         if k is not None:
             return x["schritte"][k]["ab"]
-        if x["art"] == "balken":
+        if x["art"] != "tabelle":
             return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
         return x["ab"]
 
@@ -415,8 +578,14 @@ class Szene:
             self._pruefe_tabelle(eid, x["tabelle"])
         if x["art"] == "balken":
             self._pruefe_balken(eid, x)
+        if x["art"] == "stapelbalken":
+            self._pruefe_stapel(eid, x)
+        if x["art"] == "liniendiagramm":
+            self._pruefe_diagramm(eid, x)
         if "schritte" in x:
             self._pruefe_schritte(eid, x)
+        if x["art"] == "stapelbalken" and "max" in x and x["max"] < max(sum(w) for w in stapel_staende(x)):
+            raise ValueError(f"{eid}: „max“ ist mindestens die Summe des längsten Stands")
 
     @staticmethod
     def _pruefe_tabelle(eid, t):
@@ -465,8 +634,108 @@ class Szene:
         if "marker" in x and not (type(x["marker"]) is int and 0 <= x["marker"] < len(werte)):
             raise ValueError(f"{eid}: Marker an Balken {x['marker']}, den es nicht gibt")
 
+    @staticmethod
+    def _zeile(eid, was, t):
+        """Eine Bezeichnung ist eine Zeile ohne Marker."""
+        if not (isinstance(t, str) and t.strip()) or "*" in t or "\n" in t:
+            raise ValueError(f"{eid}: {was} ist eine Bezeichnung in einer Zeile, ohne Marker; "
+                             f"der Marker sitzt am Abschnitt oder Punkt („marker“)")
+
+    @classmethod
+    def _pruefe_stapel(cls, eid, x):
+        st = x["stapelbalken"]
+        if not isinstance(st, dict):
+            raise ValueError(f"{eid}: „stapelbalken“ ist {{abschnitte, gestrichelt?, zahlen?}}")
+        for k in st:
+            if k not in ("abschnitte", "gestrichelt", "zahlen"):
+                raise ValueError(f"{eid}: unbekanntes Feld „stapelbalken.{k}“")
+        ab = st.get("abschnitte")
+        if not isinstance(ab, list) or len(ab) < 2:
+            raise ValueError(f"{eid}: „stapelbalken.abschnitte“ nennt mindestens zwei Abschnitte als [bezeichnung, wert]")
+        for i, a in enumerate(ab):
+            if not (isinstance(a, list) and len(a) == 2 and type(a[1]) in (int, float) and a[1] > 0):
+                raise ValueError(f"{eid}: Abschnitt {i} ist [bezeichnung, wert] mit einem Wert über 0")
+            cls._zeile(eid, f"Abschnitt {i}", a[0])
+        g = st.get("gestrichelt", [])
+        if not (isinstance(g, list) and all(type(i) is int and 0 <= i < len(ab) for i in g) and len(set(g)) == len(g)):
+            raise ValueError(f"{eid}: „stapelbalken.gestrichelt“ nennt Abschnitte des Balkens, jeden einmal")
+        if type(st.get("zahlen", False)) is not bool:
+            raise ValueError(f"{eid}: „stapelbalken.zahlen“ ist true oder false")
+        if "laenge" in x and not (type(x["laenge"]) is int and x["laenge"] > 0):
+            raise ValueError(f"{eid}: „laenge“ ist die Länge des längsten Stands in Bildpunkten")
+        if "max" in x and not (type(x["max"]) in (int, float) and x["max"] > 0):
+            raise ValueError(f"{eid}: „max“ ist die Summe, die „laenge“ Bildpunkte lang ist")
+        if "marker" in x and not (type(x["marker"]) is int and 0 <= x["marker"] < len(ab)):
+            raise ValueError(f"{eid}: Marker an Abschnitt {x['marker']}, den es nicht gibt")
+
+    @classmethod
+    def _pruefe_diagramm(cls, eid, x):
+        d = x["liniendiagramm"]
+        if not isinstance(d, dict):
+            raise ValueError(f"{eid}: „liniendiagramm“ ist {{linien, achse, einheit?}}")
+        for k in d:
+            if k not in ("linien", "achse", "einheit"):
+                raise ValueError(f"{eid}: unbekanntes Feld „liniendiagramm.{k}“")
+        linien = d.get("linien")
+        hoechstens = DIAGRAMM["linien_hoechstens"]
+        if not isinstance(linien, list) or not 1 <= len(linien) <= hoechstens:
+            raise ValueError(f"{eid}: „liniendiagramm.linien“ nennt 1 bis {hoechstens} Linien als [bezeichnung, [werte]]")
+        for i, l in enumerate(linien):
+            if not (isinstance(l, list) and len(l) == 2 and isinstance(l[1], list) and len(l[1]) >= 2
+                    and all(type(v) in (int, float) and v >= 0 for v in l[1])):
+                raise ValueError(f"{eid}: Linie {i} ist [bezeichnung, [werte]] mit mindestens zwei Werten ab 0")
+            cls._zeile(eid, f"Linie {i}", l[0])
+        n = len(linien[0][1])
+        if any(len(l[1]) != n for l in linien):
+            raise ValueError(f"{eid}: alle Linien haben gleich viele Punkte ({n})")
+        achse = d.get("achse")
+        if not isinstance(achse, list) or not achse:
+            raise ValueError(f"{eid}: „liniendiagramm.achse“ nennt mindestens einen Zeitpunkt als [punkt, bezeichnung]")
+        for a in achse:
+            if not (isinstance(a, list) and len(a) == 2 and type(a[0]) is int and 0 <= a[0] < n):
+                raise ValueError(f"{eid}: Zeitpunkt {a} ist [punkt, bezeichnung] mit einem Punkt von 0 bis {n - 1}")
+            cls._zeile(eid, f"Zeitpunkt {a[0]}", a[1])
+        if [a[0] for a in achse] != sorted({a[0] for a in achse}):
+            raise ValueError(f"{eid}: die Zeitpunkte stehen in der Reihenfolge ihrer Punkte, jeder einmal")
+        if "einheit" in d:
+            cls._zeile(eid, "„einheit“", d["einheit"])
+        if "laenge" in x and not (type(x["laenge"]) is int and x["laenge"] > 0):
+            raise ValueError(f"{eid}: „laenge“ ist die Breite des Achsenfelds in Bildpunkten")
+        if "hoehe" in x and not (type(x["hoehe"]) is int and x["hoehe"] >= DIAGRAMM["hoehe_mindestens"]):
+            raise ValueError(f"{eid}: „hoehe“ ist die Höhe des Achsenfelds, mindestens "
+                             f"{DIAGRAMM['hoehe_mindestens']} Bildpunkte")
+        if "max" in x and not (type(x["max"]) in (int, float) and x["max"] >= max(max(l[1]) for l in linien)):
+            raise ValueError(f"{eid}: „max“ ist mindestens der größte Wert")
+        if max(max(l[1]) for l in linien) <= 0 and "max" not in x:
+            raise ValueError(f"{eid}: mindestens ein Wert liegt über 0, sonst nennt „max“ die Skala")
+        if "marker" in x:
+            m = x["marker"]
+            if not (isinstance(m, list) and len(m) == 2 and all(type(v) is int for v in m)
+                    and 0 <= m[0] < len(linien) and 0 <= m[1] < n):
+                raise ValueError(f"{eid}: Marker {m} ist [linie, punkt] eines Punkts im Diagramm")
+        mass = diagramm_mass(x)
+        for a, b in zip(mass["achse"], mass["achse"][1:]):
+            if b["links"] < a["links"] + a["breite"] + DIAGRAMM["luecke"]:
+                raise ValueError(f"{eid}: die Zeitpunkte „{a['text']}“ und „{b['text']}“ überdecken sich auf der Achse")
+        if "wert" in mass:
+            w = mass["wert"]
+            b = breite_text(w["text"], DIAGRAMM["wert_schrift"])
+            box = (w["x"] - b / 2, w["y"], w["x"] + b / 2, w["y"] + DIAGRAMM["wert"])
+            ende_x = mass["punkte"][0][-1][0] + DIAGRAMM["abstand_ende"]
+            for (t, _), y in zip(x["liniendiagramm"]["linien"], mass["ende"]):
+                bt = breite_bezeichnung(t, DIAGRAMM["bezeichnung_schrift"])
+                if _ueberdeckt(box, (ende_x, y - DIAGRAMM["bezeichnung"] / 2, ende_x + bt, y + DIAGRAMM["bezeichnung"] / 2)):
+                    raise ValueError(f"{eid}: der Wert am Marker und die Bezeichnung „{t}“ überdecken sich")
+            for (t, _), pk in zip(x["liniendiagramm"]["linien"], mass["punkte"]):
+                if any(_ueberdeckt(box, (a[0] + (b_[0] - a[0]) * u / 20, a[1] + (b_[1] - a[1]) * u / 20) * 2)
+                       for a, b_ in zip(pk, pk[1:]) for u in range(21)):
+                    raise ValueError(f"{eid}: die Linie „{t}“ läuft durch den Wert am Marker")
+
     def _pruefe_schritte(self, eid, x):
-        groesse = ({"balken": len(x["balken"])} if x["art"] == "balken" else
+        art = x["art"]
+        groesse = ({"balken": len(x["balken"])} if art == "balken" else
+                   {"abschnitt": len(x["stapelbalken"]["abschnitte"])} if art == "stapelbalken" else
+                   {"linie": len(x["liniendiagramm"]["linien"])} if art == "liniendiagramm" else
                    {"kopf": len(x["tabelle"]["spalten"]), "spalte": len(x["tabelle"]["spalten"]),
                     "zeile": len(x["tabelle"]["zeilen"])})
         if not isinstance(x["schritte"], list) or not x["schritte"]:
@@ -475,10 +744,11 @@ class Szene:
             if not isinstance(s, dict):
                 raise ValueError(f"{eid}: Schritt {k} ist {{teil, wort | ab}}")
             teil = [t for t in s if t in SCHRITTE]
-            fremd = [t for t in s if t not in SCHRITTE and t not in ("wort", "ab") and not t.startswith("_")]
+            extra = ("bis",) if art == "liniendiagramm" else ()
+            fremd = [t for t in s if t not in SCHRITTE and t not in ("wort", "ab", *extra) and not t.startswith("_")]
             if fremd:
                 raise ValueError(f"{eid}: Schritt {k}: unbekanntes Feld „{fremd[0]}“")
-            erlaubt = ["balken"] if x["art"] == "balken" else ["kopf", "spalte", "zeile", "zelle"]
+            erlaubt = SCHRITT_TEILE[art]
             if len(teil) != 1 or teil[0] not in erlaubt:
                 raise ValueError(f"{eid}: Schritt {k} nennt genau einen Teil: {', '.join(erlaubt)}")
             if ("wort" in s) == ("ab" in s):
@@ -487,18 +757,74 @@ class Szene:
             if t == "zelle":
                 ok = (isinstance(v, list) and len(v) == 2 and all(type(i) is int for i in v)
                       and 0 <= v[0] < len(x["tabelle"]["zeilen"]) and 0 <= v[1] < len(x["tabelle"]["spalten"]))
+            elif t == "wechsel":
+                ok = True                       # eigene Prüfung in _pruefe_wechsel
             else:
                 ok = type(v) is int and 0 <= v < groesse[t]
             if not ok:
                 raise ValueError(f"{eid}: Schritt {k}: {t} {v} gibt es nicht")
         teile = self.einblendung_teile(x)
-        for k in range(len(x["schritte"])):
-            if k not in teile.values():
+        for k, s in enumerate(x["schritte"]):
+            if art != "liniendiagramm" and "wechsel" not in s and k not in teile.values():
                 raise ValueError(f"{eid}: Schritt {k} zeigt nichts, was nicht ein Schritt davor "
                                  f"oder ein genauerer schon zeigt")
-        mt = self.marker_teil(x)
+        if art == "stapelbalken":
+            folge = [-1 if teile[("abschnitt", j)] is None else teile[("abschnitt", j)]
+                     for j in range(len(x["stapelbalken"]["abschnitte"]))]
+            for j in range(1, len(folge)):
+                if folge[j] < folge[j - 1]:
+                    raise ValueError(f"{eid}: Abschnitt {j} erscheint vor Abschnitt {j - 1}; "
+                                     f"der Balken wächst von links nach rechts")
+            self._pruefe_wechsel(eid, x)
+        if art == "liniendiagramm":
+            self._pruefe_linienschritte(eid, x)
+        ms = self.marker_schritt(x)
         for k, s in enumerate(x["schritte"]):
-            s["_marker"] = mt is not None and teile[mt] == k
+            s["_marker"] = ms == k
+
+    @staticmethod
+    def _pruefe_wechsel(eid, x):
+        """Ein Wechsel nennt neue Werte für alle Abschnitte; 0 nimmt einen heraus, er kommt nicht
+        zurück. Gewechselt wird erst, wenn alle Abschnitte stehen."""
+        ab = x["stapelbalken"]["abschnitte"]
+        n, vorher, gewechselt = len(ab), [w for _, w in ab], None
+        for k, s in enumerate(x["schritte"]):
+            if "wechsel" not in s:
+                if gewechselt is not None:
+                    raise ValueError(f"{eid}: Schritt {k}: ein Abschnitt erscheint nach dem Wechsel in Schritt "
+                                     f"{gewechselt}; gewechselt wird erst, wenn alle Abschnitte stehen")
+                continue
+            w = s["wechsel"]
+            if not (isinstance(w, list) and len(w) == n and all(type(v) in (int, float) and v >= 0 for v in w)
+                    and any(v > 0 for v in w)):
+                raise ValueError(f"{eid}: Schritt {k}: „wechsel“ nennt {n} Werte ab 0, mindestens einer über 0")
+            if w == vorher:
+                raise ValueError(f"{eid}: Schritt {k}: der Wechsel ändert keinen Wert")
+            zurueck = [j for j in range(n) if vorher[j] == 0 and w[j] > 0]
+            if zurueck:
+                raise ValueError(f"{eid}: Schritt {k}: Abschnitt {zurueck[0]} ist herausgenommen und kommt nicht zurück")
+            if "marker" in x and w[x["marker"]] == 0:
+                raise ValueError(f"{eid}: Schritt {k} nimmt den Abschnitt mit dem Marker heraus")
+            vorher, gewechselt = w, k if gewechselt is None else gewechselt
+
+    @staticmethod
+    def _pruefe_linienschritte(eid, x):
+        """Ein Schritt zieht eine Linie von ihrem Stand bis zu einem Punkt weiter („bis“, ohne:
+        bis ans Ende); am Schluss reicht jede Linie bis an ihr Ende."""
+        n = len(x["liniendiagramm"]["linien"][0][1])
+        stand = {}
+        for k, s in enumerate(x["schritte"]):
+            li, bis = s["linie"], s.get("bis", n - 1)
+            if not (type(bis) is int and 1 <= bis <= n - 1):
+                raise ValueError(f"{eid}: Schritt {k}: Linie {li} hat keinen Punkt {bis} zum Ziehen (1 bis {n - 1})")
+            if bis <= stand.get(li, 0):
+                raise ValueError(f"{eid}: Schritt {k}: Linie {li} steht schon bis Punkt {stand[li]}; "
+                                 f"ein Schritt zieht sie weiter")
+            stand[li] = bis
+        for li, bis in stand.items():
+            if bis != n - 1:
+                raise ValueError(f"{eid}: Linie {li} endet bei Punkt {bis}; ihr letzter Schritt zieht sie "
+                                 f"bis ans Ende (Punkt {n - 1})")
 
     def _dauer(self, art, e):
         if art == "figur":
@@ -509,7 +835,7 @@ class Szene:
                 return e["bis"] - e["ab"]
             return bew.n
         if art == "einblendung":
-            if e["art"] in ("tabelle", "balken"):
+            if e["art"] in GRAFIK:
                 # Öffnen des Blatts mit allem, was ohne Schritt wächst; die Schritte folgen im Takt
                 return max(bis for _, bis, k in self.abschnitte(e) if k is None) - e["ab"]
             # Erscheinen, dann wächst der Marker: zwei Bewegungen
@@ -741,11 +1067,14 @@ class Szene:
 
     def marker_start(self, x):
         """Bild, ab dem der Marker einer Einblendung wächst, oder None."""
-        if x["art"] in ("tabelle", "balken"):
-            mt = self.marker_teil(x)
-            if mt is None:
+        if x["art"] in GRAFIK:
+            ms = self.marker_schritt(x)
+            if ms == KEIN:
                 return None
-            return self.teil_ab(x, mt) + WECHSEL_BILDER + MARKER_PAUSE
+            if ms is not None:
+                return x["schritte"][ms]["ab"] + WECHSEL_BILDER + MARKER_PAUSE
+            gruppe = x["art"] != "tabelle" and None in self.einblendung_teile(x).values()
+            return x["ab"] + (WECHSEL_BILDER + MARKER_PAUSE if gruppe else 0) + WECHSEL_BILDER + MARKER_PAUSE
         if any("*" in t for t in _texte(x)):
             return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
         return None
@@ -766,8 +1095,11 @@ class Szene:
         x = self.einblendungen[eid]
         if x["art"] == "tabelle":
             _, b, h = tabelle_mass(x["tabelle"])
-        else:
+        elif x["art"] == "balken":
             _, b, h = balken_mass(x)
+        else:
+            m = stapel_mass(x) if x["art"] == "stapelbalken" else diagramm_mass(x)
+            b, h = m["breite"], m["hoehe"]
         return x["ort"][0], x["ort"][1], x["ort"][0] + b + BLATT["schatten"], x["ort"][1] + h + BLATT["schatten"]
 
     # ── Zeichnen ───────────────────────────────────────────────────────────
@@ -867,9 +1199,35 @@ def _einblendung_aus(sz, eid, x):
                          for i, ((text, w), l) in enumerate(zip(x["balken"], balken_mass(x)[0]))]
         if "marker" in x:
             aus["marker"] = x["marker"]
+    elif x["art"] == "stapelbalken":
+        m, st = stapel_mass(x), x["stapelbalken"]
+        aus["stapelbalken"] = {
+            "abschnitte": [{"text": t, "breiten": [b[j] for b in m["breiten"]], "reihen": [r[j] for r in m["reihen"]],
+                            "zahlen": m["zahlen"][j], "gestrichelt": j in st.get("gestrichelt", []),
+                            "ab": sz.teil_ab(x, ("abschnitt", j))} for j, (t, _) in enumerate(st["abschnitte"])],
+            "wechsel_ab": [s["ab"] for s in x.get("schritte", []) if "wechsel" in s],
+            "zeile": m["zeile"], "breite": m["breite"], "hoehe": m["hoehe"]}
+        if "marker" in x:
+            aus["marker"] = x["marker"]
+    elif x["art"] == "liniendiagramm":
+        m, d = diagramm_mass(x), x["liniendiagramm"]
+        n = len(d["linien"][0][1])
+        linien = []
+        for li, (t, _) in enumerate(d["linien"]):
+            sch = [{"bis": s.get("bis", n - 1), "ab": s["ab"]} for s in x.get("schritte", []) if s["linie"] == li]
+            linien.append({"text": t, "punkte": m["punkte"][li], "ende_y": m["ende"][li],
+                           "schritte": sch or [{"bis": n - 1, "ab": sz.teil_ab(x, ("linie", li))}]})
+        aus["liniendiagramm"] = {"feld": m["feld"], "linien": linien, "einheit": d.get("einheit"),
+                                 "achse": [{k: a[k] for k in ("x", "links", "text")} for a in m["achse"]],
+                                 "breite": m["breite"], "hoehe": m["hoehe"]}
+        if "marker" in x:
+            # der Wert steht hart, wenn der Schritt steht, der die Linie bis zu seinem Punkt zieht
+            ms = sz.marker_schritt(x)
+            steht = (x["schritte"][ms]["ab"] if ms is not None else sz.teil_ab(x, ("linie", x["marker"][0]))) + WECHSEL_BILDER
+            aus["marker"] = {"linie": x["marker"][0], "punkt": x["marker"][1], **m["wert"], "ab": steht}
     else:
         aus.update({k: x[k] for k in EINBLENDUNG_FELDER if k in x})
-    if x["art"] in ("tabelle", "balken") and sz.marker_start(x) is not None:
+    if x["art"] in GRAFIK and sz.marker_start(x) is not None:
         aus["marker_ab"] = sz.marker_start(x)
     return aus
 
@@ -1031,7 +1389,7 @@ def pruefe(sz):
                               f"sie fährt nicht mit")
             px, py, _ = sz.einblendung_ort(eid)
             punkte = [(px, py - EINBLENDUNG["hoehe_bezeichnung"]), (px, py)]
-        elif x["art"] in ("tabelle", "balken"):
+        elif x["art"] in GRAFIK:
             x0, y0, x1, y1 = sz.einblendung_rahmen(eid)
             punkte = [(x0, y0), (x1, y1)]
             # Eins nach dem anderen: Jeder Schritt beginnt, wenn das Blatt und der Schritt davor stehen
@@ -1442,11 +1800,129 @@ def selbsttest():
         {"id": "z", "art": "zeile", "text": "Last", "ort": [120, 700], "ab": 100, "marker": 0}),
         "„marker“ hat nur balken", bal)
 
+    # Gestapelter Balken: Abschnitte wachsen von links mit ihrem Stichwort, ein Wechsel nimmt einen heraus
+    sta = {"id": "kamera.szene.stapelbalken", "name": "Gestapelter Balken", "version": "0.1.0",
+           "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+           "stimme": {"ab": 18, "saetze": [
+               {"text": "Die Brücke kostet Planung, Bau, Prüfung und Puffer.", "woerter": [10] * 8},
+               {"text": "Ohne Puffer wird es knapp.", "woerter": [10] * 5}]},
+           "einblendungen": [{"id": "kosten", "art": "stapelbalken", "ort": [120, 120], "wort": [0, 0], "marker": 1,
+                              "stapelbalken": {"abschnitte": [["Planung", 120], ["Bau", 640], ["Prüfung", 80],
+                                                              ["Puffer", 60]], "gestrichelt": [3]},
+                              "schritte": [{"abschnitt": 1, "wort": [0, 4]}, {"abschnitt": 2, "wort": [0, 5]},
+                                           {"abschnitt": 3, "wort": [0, 7]},
+                                           {"wechsel": [120, 640, 80, 0], "wort": [1, 1]}]}]}
+    sz = szene(lambda d: None, sta)
+    x = sz.einblendungen["kosten"]
+    takt = [x["ab"]] + [s["ab"] for s in x["schritte"]]
+    aus = bilder_json(sz)["einblendungen"][0]
+    ab_ = aus["stapelbalken"]["abschnitte"]
+    if takt != [14, 54, 93, 108, 123] or aus.get("marker_ab") != 78 or sz.n != 157 + STANDBILD \
+            or [a["ab"] for a in ab_] != [38, 54, 93, 108] or [a["breiten"] for a in ab_] != [[160, 160], [853, 853], [107, 107], [80, 0]] \
+            or [a["reihen"] for a in ab_] != [[0, 0], [0, 0], [1, 0], [0, None]] or aus["stapelbalken"]["wechsel_ab"] != [123] \
+            or pruefe(sz)[0]:
+        falsch.append(f"Gestapelter Balken: Takt {takt}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, {ab_}, {pruefe(sz)[0]}")
+    teile = sz.marker_schritt({"art": "stapelbalken", "marker": 0, "stapelbalken": {"abschnitte": [["a", 1], ["b", 2]]},
+                               "schritte": [{"abschnitt": 1}, {"wechsel": [2, 2]}, {"wechsel": [2, 1]}]})
+    if teile != 1:
+        falsch.append(f"Marker im gestapelten Balken nach dem letzten Wechsel seines Werts: Schritt {teile}, erwartet 1")
+
+    def stb(**felder):
+        def aendern(d):
+            x = d["einblendungen"][0]
+            for k, v in felder.items():
+                if k in ("abschnitte", "gestrichelt", "zahlen"):
+                    x["stapelbalken"][k] = v
+                elif v is None:
+                    x.pop(k)
+                else:
+                    x[k] = v
+        return aendern
+    sch = sta["einblendungen"][0]["schritte"]
+    erwarte("Ein Abschnitt", stb(abschnitte=[["Bau", 640]], schritte=None, marker=None),
+            "mindestens zwei Abschnitte", sta)
+    erwarte("Abschnitt null", stb(abschnitte=[["Planung", 120], ["Bau", 0]], schritte=None, marker=None, gestrichelt=[]),
+            "Abschnitt 1 ist [bezeichnung, wert] mit einem Wert über 0", sta)
+    erwarte("Marker in der Bezeichnung des Abschnitts", stb(abschnitte=[["*Planung*", 120], ["Bau", 640]],
+            schritte=None, gestrichelt=[]), "ohne Marker", sta)
+    erwarte("Gestrichelt ohne Abschnitt", stb(gestrichelt=[4]), "„stapelbalken.gestrichelt“ nennt Abschnitte", sta)
+    erwarte("Abschnitte außer der Reihe", stb(schritte=[sch[1], sch[0], sch[2]]),
+            "Abschnitt 2 erscheint vor Abschnitt 1", sta)
+    erwarte("Wechsel ohne Änderung", stb(schritte=sch[:3] + [{"wechsel": [120, 640, 80, 60], "wort": [1, 1]}]),
+            "der Wechsel ändert keinen Wert", sta)
+    erwarte("Wechsel mit zu wenig Werten", stb(schritte=sch[:3] + [{"wechsel": [120, 640], "wort": [1, 1]}]),
+            "„wechsel“ nennt 4 Werte", sta)
+    erwarte("Herausgenommen kommt zurück", stb(schritte=sch + [{"wechsel": [120, 640, 80, 60], "wort": [1, 4]}]),
+            "Abschnitt 3 ist herausgenommen und kommt nicht zurück", sta)
+    erwarte("Marker herausgenommen", stb(marker=3), "nimmt den Abschnitt mit dem Marker heraus", sta)
+    erwarte("Abschnitt nach dem Wechsel", stb(schritte=[sch[0], sch[1], sch[3], sch[2]]),
+            "Schritt 3: ein Abschnitt erscheint nach dem Wechsel", sta)
+    erwarte("Summe über max", stb(max=800), "„max“ ist mindestens die Summe des längsten Stands", sta)
+    erwarte("Balken im gestapelten Balken", stb(schritte=[{"balken": 1, "wort": [0, 4]}]),
+            "nennt genau einen Teil: abschnitt, wechsel", sta)
+    erwarte("Bis im gestapelten Balken", stb(schritte=[{"abschnitt": 1, "bis": 2, "wort": [0, 4]}]),
+            "unbekanntes Feld „bis“", sta)
+
+    # Liniendiagramm: eine Linie zieht sich bis zum markierten Punkt, der Wert steht, dann der Marker
+    lin = {"id": "kamera.szene.liniendiagramm", "name": "Liniendiagramm", "version": "0.1.0",
+           "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+           "stimme": {"ab": 18, "saetze": [
+               {"text": "Der Pegel steigt im Frühjahr und fällt im Herbst.", "woerter": [10] * 9}]},
+           "einblendungen": [{"id": "pegel", "art": "liniendiagramm", "ort": [120, 120], "wort": [0, 1],
+                              "marker": [0, 4],
+                              "liniendiagramm": {"linien": [["Pegel", [2.1, 2.4, 3.0, 3.6, 4.2, 3.1, 2.5, 2.2]],
+                                                            ["Mittel", [2.6] * 8]],
+                                                 "achse": [[0, "Jan"], [4, "Mai"], [7, "Aug"]], "einheit": "Meter"},
+                              "schritte": [{"linie": 0, "bis": 4, "wort": [0, 3]}, {"linie": 0, "wort": [0, 6]},
+                                           {"linie": 1, "wort": [0, 8]}]}]}
+    sz = szene(lambda d: None, lin)
+    x = sz.einblendungen["pegel"]
+    takt = [x["ab"]] + [s["ab"] for s in x["schritte"]]
+    aus = bilder_json(sz)["einblendungen"][0]
+    ld = aus["liniendiagramm"]
+    if takt != [24, 44, 83, 98] or aus.get("marker_ab") != 68 or sz.n != 113 + STANDBILD \
+            or aus["marker"]["text"] != "4,2" or aus["marker"]["ab"] != 59 \
+            or [l["schritte"] for l in ld["linien"]] != [[{"bis": 4, "ab": 44}, {"bis": 7, "ab": 83}], [{"bis": 7, "ab": 98}]] \
+            or [l["ende_y"] for l in ld["linien"]] != [321.5, 281.5] or pruefe(sz)[0]:
+        falsch.append(f"Liniendiagramm: Takt {takt}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, {aus.get('marker')}, "
+                      f"{[l['schritte'] for l in ld['linien']]}, Enden {[l['ende_y'] for l in ld['linien']]}, {pruefe(sz)[0]}")
+
+    def lnd(**felder):
+        def aendern(d):
+            x = d["einblendungen"][0]
+            for k, v in felder.items():
+                if k in ("linien", "achse", "einheit"):
+                    x["liniendiagramm"][k] = v
+                elif v is None:
+                    x.pop(k)
+                else:
+                    x[k] = v
+        return aendern
+    linien = lin["einblendungen"][0]["liniendiagramm"]["linien"]
+    sch = lin["einblendungen"][0]["schritte"]
+    erwarte("Vier Linien", lnd(linien=linien * 2, schritte=None), "1 bis 3 Linien", lin)
+    erwarte("Linien verschieden lang", lnd(linien=[linien[0], ["Mittel", [2.6] * 7]]), "gleich viele Punkte (8)", lin)
+    erwarte("Zeitpunkte außer der Reihe", lnd(achse=[[4, "Mai"], [0, "Jan"]]), "in der Reihenfolge ihrer Punkte", lin)
+    erwarte("Zeitpunkte überdecken sich", lnd(laenge=600, achse=[[4, "Mai"], [5, "Juni"]]),
+            "„Mai“ und „Juni“ überdecken sich", lin)
+    erwarte("Achsenfeld zu niedrig", lnd(hoehe=120), "mindestens 200 Bildpunkte", lin)
+    erwarte("Größter Wert über max im Diagramm", lnd(max=4), "„max“ ist mindestens der größte Wert", lin)
+    erwarte("Marker ohne Punkt", lnd(marker=[0, 8]), "Marker [0, 8] ist [linie, punkt]", lin)
+    erwarte("Linie läuft durch den Wert", lnd(linien=[["Pegel", [2.1, 2.4, 3.0, 3.6, 1.0, 4.2, 2.5, 2.2]], linien[1]]),
+            "die Linie „Pegel“ läuft durch den Wert am Marker", lin)
+    erwarte("Wert an der Bezeichnung", lnd(marker=[0, 7]), "der Wert am Marker und die Bezeichnung „Mittel“ überdecken sich", lin)
+    erwarte("Linie endet zu früh", lnd(schritte=[sch[0], sch[2]]), "Linie 0 endet bei Punkt 4", lin)
+    erwarte("Linie zieht zurück", lnd(schritte=[sch[0], {"linie": 0, "bis": 3, "wort": [0, 6]}, sch[1], sch[2]]),
+            "Linie 0 steht schon bis Punkt 4", lin)
+    erwarte("Linie ohne Strecke", lnd(schritte=[{"linie": 0, "bis": 0, "wort": [0, 3]}] + sch[1:]),
+            "Linie 0 hat keinen Punkt 0 zum Ziehen", lin)
+    erwarte("Höhe im Balkenbild", bk(hoehe=300), "„hoehe“ hat nur liniendiagramm", bal)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle und Balken und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm und {len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():
