@@ -36,6 +36,15 @@ Taube, Spatz, Ente, Hund, Katze, Igel, Fisch, Biene, jeweils weiß und grün
 [`tiere-uebersicht.svg`](project/assets/tiere/tiere-uebersicht.svg), dreifach
 zum Nachzeichnen: [`tiere-gross.svg`](project/assets/tiere/tiere-gross.svg).
 
+## Im Film
+
+In einer Szene unter `project/kamera/` steht ein Tier unter `tiere`
+(`scripts/build-kamera.py`, Probe `project/kamera/tiere.json`): Es kommt von
+der Seite herein, blickt dabei in die Richtung, in die es geht, kann grün
+werden und geht zur anderen Seite hinaus, mit 33 Bildern Stand davor. Ein
+Tier zählt zu den drei Figuren je Bild; eine Bezeichnung oder ein Zeichen
+kann an ihm stehen.
+
 ## Ein neues Tier
 
 1. Seitenansicht, Blick nach rechts, Boden bei y = 0.
