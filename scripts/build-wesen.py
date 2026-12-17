@@ -697,6 +697,11 @@ WESEN = [
     ("gluehwuermchen", "Glühwürmchen", "Lichtblick", gluehwuermchen, True),
 ]
 
+# Wie ein Wesen in einer Szene auftritt (WESEN.md, Abschnitt Bewegung): boden steigt an der
+# Bodenlinie auf, seite kommt waagerecht vom Bildrand, hart steht mit einem Schnitt da
+SEITE = ("gluehwuermchen", "papagei", "kugelfisch", "faultier")
+AUFTRITT = {key: "hart" if key == "yeti" else "seite" if key in SEITE else "boden" for key, *_ in WESEN}
+
 
 def vorlage(name, fn, gruen=False):
     s, (x0, y0, x1, y1) = fn(gruen)

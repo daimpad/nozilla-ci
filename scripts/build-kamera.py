@@ -46,11 +46,27 @@ Schema einer Szene:
                 „bis“ oder zur nächsten. Jede Bewegung beginnt in der Richtung
                 und am Ort, an dem die vorige endet (sie dreht mit der Figur);
                 Gehen trägt die Figur um seinen Vortrieb voran
+    wesen       [{id, wesen, ort: [r, l] oder [r, l, z], spur?, von?}], optional:
+                Fabelwesen aus build-wesen.py (WESEN.md) im Maß der Figur,
+                in der Geometrie vergrößert, die Striche fest. spur:
+                [{schritt, ab | wort}] mit auftritt, gruen und abgang, jeder
+                höchstens einmal und in dieser Folge. Wie es auftritt, hängt
+                vom Wesen ab (build-wesen.py, AUFTRITT): boden steigt in 15
+                Bildern an der Bodenlinie auf, darunter beschnitten, und sinkt
+                dort wieder ab; seite kommt waagerecht vom Bildrand („von“:
+                links oder rechts, Vorgabe links) und geht zum anderen hinaus;
+                hart steht mit einem Schnitt da und ist mit einem weg. Ohne
+                Auftritt steht es ab dem ersten Bild. gruen: Die grüne Stelle
+                wächst in 15 Bildern als Kreis aus ihrer Mitte, die Kanten
+                stehen, frühestens wenn das Wesen steht. Vor dem Abgang steht
+                das Bild 33 Bilder. Höchstens ein Wesen je Bild, mit den
+                Figuren höchstens drei (VIDEO.md Abschnitt 7); ein Detail zeigt
+                kein Wesen; eine Bezeichnung kann an einem Wesen stehen („an“).
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
                 Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin.
                 Eine Szene ist eine Bühne: Jede Einstellung nach der ersten
                 ist eine Fahrt; geschnitten wird nur zwischen Szenen (VIDEO.md
-                Abschnitt 6). Motive: „buehne“, Kennungen von Figuren und Dingen.
+                Abschnitt 6). Motive: „buehne“, Kennungen von Figuren, Dingen und Fabelwesen.
     stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
                 der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
@@ -174,6 +190,7 @@ def _lade(datei, name):
 
 BW = _lade("build-bewegung.py", "build_bewegung")
 D = _lade("build-dinge.py", "build_dinge")
+WS = _lade("build-wesen.py", "build_wesen")
 A, B, f = BW.A, BW.B, BW.f
 REGELN = json.load(open(os.path.join(QUELLE, "regeln.json"), encoding="utf-8"))
 FPS = REGELN["fps"]
@@ -188,6 +205,8 @@ STUFEN = {n: v["zoom"] for n, v in REGELN["stufen"].items()}
 STRICHE = set(REGELN["striche"])
 GLIED_AB = 9            # breitere Pfade sind gezeichnete Glieder, keine Striche
 DINGFN = {k: fn for k, _, fn in D.DINGE}
+WESEN = {k: (name, fn, gruen) for k, name, _, fn, gruen in WS.WESEN}   # Fabelwesen: Name, Zeichnung, grün?
+WESEN_SCHRITTE = ("auftritt", "gruen", "abgang")
 HAUS = BW.KURVEN["haus"]
 WECHSEL = D.ZUSTAENDE["wechsel"]
 WECHSEL_BILDER = WECHSEL["bilder"]
@@ -528,6 +547,84 @@ def _ding(key, s, werte=None, gruen=False):
         D.SK = alt
 
 
+_WESEN_ZEICHNUNG = {}
+
+
+def _wesen(key, k, gruen=False):
+    """Ein Fabelwesen im Maß k (Füße auf 0, 0): (svg, (x0, y0, x1, y1), grün (cx, cy, r) oder None).
+    Die Vorlage aus build-wesen.py wird in der Geometrie vergrößert, nicht als Bild: Striche
+    bleiben fest wie bei der Figur (VIDEO.md Abschnitt 7) und nehmen den nächsten Strich der
+    Szene (regeln.json, striche), Röhren (Schwanz, Arme) werden mit k breiter, ihr Umriss bleibt
+    2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst."""
+    schluessel = (key, round(k, 6), gruen)
+    if schluessel in _WESEN_ZEICHNUNG:
+        return _WESEN_ZEICHNUNG[schluessel]
+    svg, rahmen = WESEN[key][1](gruen)
+    roehren = set(re.findall(rf'<path d="([^"]+)" fill="none" stroke="{WS.FL}"', svg))
+    zahl = lambda v: f(float(v) * k)
+
+    def pfad(d):
+        out, cmd, n = [], None, 0
+        for t in re.findall(r"[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)", d):
+            if t.isalpha():
+                cmd, n = t, 0
+                out.append(t)
+                continue
+            # Bogen: Halbmesser und Endpunkt wachsen, Drehung und Schalter bleiben
+            out.append(t if cmd == "A" and n % 7 in (2, 3, 4) else zahl(t))
+            n += 1
+        return " ".join(out)
+
+    def transform(t):
+        def eins(q):
+            name, args = q.group(1), [a for a in re.split(r"[ ,]+", q.group(2).strip()) if a]
+            if name == "translate":
+                args = [zahl(a) for a in args]
+            elif name == "rotate" and len(args) == 3:
+                args = [args[0], zahl(args[1]), zahl(args[2])]
+            elif name != "rotate":
+                raise ValueError(f"{key}: Transformation {name} wird nicht vergrößert")
+            return f"{name}({' '.join(args)})"
+        return re.sub(r"(\w+)\(([^)]*)\)", eins, t)
+
+    def element(m):
+        tag, attr = m.group(1), m.group(2)
+        d = None
+        if tag == "path":
+            d = re.search(r' d="([^"]+)"', attr).group(1)
+            attr = attr.replace(f' d="{d}"', f' d="{pfad(d)}"', 1)
+        for name in {"circle": ("cx", "cy", "r"), "ellipse": ("cx", "cy", "rx", "ry"),
+                     "rect": ("x", "y", "width", "height")}.get(tag, ()):
+            attr = re.sub(rf'(\s{name}=")([-\d.]+)"', lambda q: f'{q.group(1)}{zahl(q.group(2))}"', attr)
+        attr = re.sub(r'transform="([^"]+)"', lambda q: f'transform="{transform(q.group(1))}"', attr)
+        sw = re.search(r'stroke-width="([\d.]+)"', attr)
+        if sw:
+            w = float(sw.group(1))
+            if d in roehren and 'fill="none"' in attr:
+                neu = w * k if f'stroke="{WS.FL}"' in attr else (w - 2 * WS.UMRISS) * k + 2 * WS.UMRISS
+            else:
+                neu = min(STRICHE, key=lambda x: (abs(x - w), -x))
+            attr = attr.replace(sw.group(0), f'stroke-width="{f(neu)}"', 1)
+        return f"<{tag}{attr}"
+
+    svg = re.sub(r"<(path|circle|ellipse|rect|g)(\s[^>]*)", element, svg)
+    mitte = None
+    if gruen:
+        el = re.search(rf'<(path|circle|ellipse|rect)[^>]*fill="{B.SIG}"[^>]*>', svg).group(0)
+        p = _umrisspunkte(el)
+        for c in re.finditer(r'cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)"', el):
+            x, y, r = map(float, c.groups())
+            p += [(x - r, y - r), (x + r, y + r)]
+        for c in re.finditer(r'x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"', el):
+            x, y, b, h = map(float, c.groups())
+            p += [(x, y), (x + b, y + h)]
+        xs, ys = [q[0] for q in p], [q[1] for q in p]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        mitte = (cx, cy, max(math.hypot(q[0] - cx, q[1] - cy) for q in p) + WS.UMRISS)
+    _WESEN_ZEICHNUNG[schluessel] = (svg, tuple(v * k for v in rahmen), mitte)
+    return _WESEN_ZEICHNUNG[schluessel]
+
+
 # Felder, die nur bestimmte Arten haben
 NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "stapelbalken": ("stapelbalken",),
             "liniendiagramm": ("liniendiagramm",), "max": ("balken", "stapelbalken", "liniendiagramm"),
@@ -548,11 +645,13 @@ class Szene:
         self.bew = {b.name: b for b in BW.bewegungen()}
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
+        self.wesen = {x["id"]: x for x in self.d.get("wesen", [])}
         self.einblendungen = {x["id"]: x for x in self.d.get("einblendungen", [])}
         self._umrisse = {}
         if "buehne" not in self.d:
-            if self.figuren or self.dinge or "kamera" in self.d:
-                raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge und keine Kamera, nur Einblendungen")
+            if self.figuren or self.dinge or self.wesen or "kamera" in self.d:
+                raise ValueError("Ohne Bühne gibt es keine Figuren, Dinge, Fabelwesen und keine Kamera, "
+                                 "nur Einblendungen")
             self.d["kamera"] = [{"bild": 0, "stufe": "totale", "motive": []}]
         for x in self.einblendungen.values():
             self._pruefe_einblendung(x)
@@ -572,6 +671,7 @@ class Szene:
             for n in namen:
                 if n not in D.ZUSTAENDE["dinge"][x["ding"]]["zustaende"]:
                     raise ValueError(f"{x['id']}: unbekannter Zustand {n}")
+        self._pruefe_wesen()
         self.stimme, self.saetze = [], []
         if "stimme" in self.d:
             self._takt()
@@ -594,6 +694,9 @@ class Szene:
         for did, x in self.dinge.items():
             for e in x.get("spur", []):
                 yield "ding", did, e
+        for wid, x in self.wesen.items():
+            for e in x.get("spur", []):
+                yield "wesen", wid, e
         for k in self.d["kamera"][1:]:
             yield "kamera", None, k
         for eid, x in self.einblendungen.items():
@@ -769,8 +872,8 @@ class Szene:
         if "an" in x:
             if x["art"] not in EINBLENDUNG["am_ding"]:
                 raise ValueError(f"{eid}: nur eine Bezeichnung steht an einem Ding, {x['art']} steht an einem Ort")
-            if x["an"] not in self.dinge:
-                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene")
+            if x["an"] not in self.dinge and x["an"] not in self.wesen:
+                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene und kein Fabelwesen")
         if sum(t.count("*") for t in _texte(x)) not in (0, 2):
             raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
         for k, arten in NUR_FUER.items():
@@ -1050,6 +1153,9 @@ class Szene:
             return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if e.get("_marker") else 0)
         if art == "kartenzeile":
             return WECHSEL_BILDER + (MARKER_PAUSE + WECHSEL_BILDER if "*" in e["text"] else 0)
+        if art == "wesen":
+            # ein harter Auftritt oder Abgang ist ein Schnitt: ein Bild
+            return 1 if e["_hart"] else WECHSEL_BILDER
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -1241,6 +1347,111 @@ class Szene:
         x0, y0, x1, y1 = B.ausmass(KF, "stehend", t["theta"])
         return x + ox + x0 - 8, y + oy + y0 - 16, x + ox + x1 + 8, y + oy + y1
 
+    # ── Fabelwesen ─────────────────────────────────────────────────────────
+    def _pruefe_wesen(self):
+        for wid, x in self.wesen.items():
+            if wid in self.figuren or wid in self.dinge:
+                raise ValueError(f"{wid}: Kennung doppelt (Figur, Ding und Fabelwesen haben eigene Kennungen)")
+            if x.get("wesen") not in WESEN:
+                raise ValueError(f"{wid}: unbekanntes Fabelwesen „{x.get('wesen')}“ (scripts/build-wesen.py)")
+            for k in x:
+                if k not in ("id", "wesen", "ort", "spur", "von"):
+                    raise ValueError(f"{wid}: unbekanntes Feld „{k}“")
+            if not isinstance(x.get("ort"), list) or len(x["ort"]) not in (2, 3):
+                raise ValueError(f"{wid}: ort ist [r, l] oder [r, l, z]")
+            art = WS.AUFTRITT[x["wesen"]]
+            if "von" in x and (art != "seite" or x["von"] not in ("links", "rechts")):
+                raise ValueError(f"{wid}: „von“ (links oder rechts) gibt es nur für Wesen, die von der Seite "
+                                 f"kommen ({', '.join(WESEN[k][0] for k in WS.SEITE)})")
+            schritte = [e.get("schritt") for e in x.get("spur", [])]
+            for e in x.get("spur", []):
+                if e.get("schritt") not in WESEN_SCHRITTE:
+                    raise ValueError(f"{wid}: Schritt ist {', '.join(WESEN_SCHRITTE)}")
+                if "ab" not in e and "wort" not in e:
+                    raise ValueError(f"{wid}: {e['schritt']} braucht ab oder wort")
+                e["_hart"] = art == "hart" and e["schritt"] != "gruen"
+            if len(set(schritte)) != len(schritte):
+                raise ValueError(f"{wid}: jeder Schritt höchstens einmal")
+            if "gruen" in schritte and not WESEN[x["wesen"]][2]:
+                raise ValueError(f"{wid}: {WESEN[x['wesen']][0]} hat keine grüne Stelle")
+
+    def _wesen_spur(self, wid):
+        return {e["schritt"]: e for e in self.wesen[wid].get("spur", [])}
+
+    def wesen_lage(self, wid, i):
+        """Wie das Wesen in Bild i steht: None, solange es nicht da ist oder nachdem es gegangen
+        ist, sonst (schritt, u, gruen): schritt ist der Auftritt oder Abgang, der gerade läuft,
+        mit u (0 … 1 nach der Hauskurve), oder None, wenn es steht; gruen (0 … 1) sagt, wie weit
+        das Grün gewachsen ist. Ohne Auftritt steht es ab dem ersten Bild da."""
+        sp = self._wesen_spur(wid)
+        a, g, b = sp.get("auftritt"), sp.get("gruen"), sp.get("abgang")
+        lauf = lambda e: HAUS(min(max((i - e["ab"]) / WECHSEL_BILDER, 0.0), 1.0))
+        if a and i < a["ab"]:
+            return None
+        if b and i >= b["ab"] + (0 if b["_hart"] else WECHSEL_BILDER):
+            return None
+        gruen = lauf(g) if g and i >= g["ab"] else 0.0
+        if a and not a["_hart"] and i < a["ab"] + WECHSEL_BILDER:
+            return "auftritt", lauf(a), gruen
+        if b and not b["_hart"] and i >= b["ab"]:
+            return "abgang", lauf(b), gruen
+        return None, 1.0, gruen
+
+    def wesen_rahmen(self, wid):
+        """Rahmen des stehenden Wesens in Bildpunkten der Totale."""
+        x = self.wesen[wid]
+        _, (x0, y0, x1, y1), _ = _wesen(x["wesen"], KF)
+        px, py = ip(*x["ort"][:2], x["ort"][2] if len(x["ort"]) == 3 else 0, S0)
+        return px + x0 - 4, py + y0 - 4, px + x1 + 4, py + y1 + 4
+
+    def wesen_im_bild(self, wid, i, z, c):
+        """Steht das Wesen in Bild i (Zoom z, Blickpunkt c) wenigstens teilweise im Bild?"""
+        if self.wesen_lage(wid, i) is None:
+            return False
+        x0, y0, x1, y1 = im_bild(self.wesen_rahmen(wid), z, c)
+        return x1 > 0 and x0 < W and y1 > 0 and y0 < ZONE
+
+    def _wesen_zeichnen(self, wid, i, s, z, ox):
+        """(tiefe, svg) des Wesens in Bild i oder None. Boden: steigt aus der Bodenlinie auf und
+        ist darunter beschnitten; Seite: kommt waagerecht vom Bildrand und geht zum anderen
+        hinaus; hart: steht da oder ist weg. Das Grün wächst als Kreis aus der Mitte seiner
+        Fläche, die Kanten bleiben stehen (WESEN.md, Abschnitt Bewegung)."""
+        lage = self.wesen_lage(wid, i)
+        if lage is None:
+            return None
+        schritt, u, gruen = lage
+        x = self.wesen[wid]
+        key, k = x["wesen"], KF * z
+        zz = x["ort"][2] if len(x["ort"]) == 3 else 0
+        px, py = ip(*x["ort"][:2], zz, s)
+        weiss, (x0, y0, x1, y1), _ = _wesen(key, k)
+        art = WS.AUFTRITT[key]
+        rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
+        dx = dy = 0.0
+        clip = ""
+        if art == "boden" and rest:
+            dy = rest * ((y1 - y0) + 2 * WS.UMRISS)
+            unten = py + y1 + WS.UMRISS
+            clip = (f'<clipPath id="@@ids@@-{wid}-boden"><rect x="{f(px + x0 - 20)}" y="{f(unten - 1e4)}" '
+                    f'width="{f(x1 - x0 + 40)}" height="1e4"/></clipPath>')
+        elif art == "seite" and rest:
+            links = x.get("von", "links") == "links"
+            if schritt == "abgang":
+                links = not links
+            dx = -rest * (ox + px + x1 + 2 * WS.UMRISS) if links else rest * (W - ox - px - x0 + 2 * WS.UMRISS)
+        bild = weiss
+        if gruen >= 1:
+            bild = _wesen(key, k, True)[0]
+        elif gruen > 0:
+            g_svg, _, (cx, cy, r) = _wesen(key, k, True)
+            bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
+                     f'</clipPath><g clip-path="url(#@@ids@@-{wid}-gruen)">{g_svg}</g>')
+        svg = f'<g transform="translate({f(px + dx)} {f(py + dy)})">{bild}</g>'
+        if clip:
+            svg = f'{clip}<g clip-path="url(#@@ids@@-{wid}-boden)">{svg}</g>'
+        r, l = x["ort"][:2]
+        return r + l + (0.5 if zz else 0), svg
+
     # ── Rahmen der Motive ──────────────────────────────────────────────────
     def rahmen(self, motiv, von, bis):
         """Rahmen eines Motivs über die Bilder von … bis, in Bildpunkten der Totale."""
@@ -1249,6 +1460,8 @@ class Szene:
             h = self.d["buehne"]["hoehe"]
             xs = [ip(r, l, 0, S0)[0] for r, l in ((0, 0), (a, 0), (0, b), (a, b))]
             return min(xs), ip(0, 0, 0, S0)[1], max(xs), ip(a, b, -h, S0)[1]
+        if motiv in self.wesen:
+            return self.wesen_rahmen(motiv)
         if motiv in self.figuren:
             rs = [self.figur_rahmen(motiv, i) for i in range(von, bis, 2)]
             return min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)
@@ -1432,6 +1645,10 @@ class Szene:
             px, py = ip(r, l, 0, s)
             fr, fl = self.fussort(fid, i)
             teile.append((fr + fl, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
+        for wid in self.wesen:
+            w = self._wesen_zeichnen(wid, i, s, z, ox)
+            if w:
+                teile.append(w)
         inhalt = "".join(t for _, t in sorted(teile, key=lambda x: x[0]))
         return f'<g transform="translate({f(ox)} {f(oy)})">{inhalt}</g>'
 
@@ -1441,7 +1658,7 @@ class Szene:
         raster = (f'<defs><pattern id="{ids}-raster" x="{f(-w / 2)}" y="{f(-w / 2)}" width="{f(w)}" '
                   f'height="{f(w)}" patternUnits="userSpaceOnUse"><rect width="{f(w)}" height="{f(w)}" fill="{B.FL}"/>'
                   f'<circle cx="{f(w / 2)}" cy="{f(w / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern></defs>')
-        welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)")
+        welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)").replace("@@ids@@", ids)
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
 
@@ -1536,7 +1753,10 @@ def pruefe(sz):
     # 1 Striche bleiben gleich
     fremd = set()
     for b in bilder:
-        for w in re.findall(r'stroke-width="([\d.]+)"', b):
+        for el in re.findall(r'<[^>]*stroke-width="[\d.]+"[^>]*>', b):
+            if f'stroke="{B.FL}"' in el:
+                continue    # weiß gezogen ist Fläche, kein Strich: das Innere einer Röhre eines Fabelwesens
+            w = re.search(r'stroke-width="([\d.]+)"', el).group(1)
             if float(w) < GLIED_AB and float(w) not in STRICHE:
                 fremd.add(float(w))
     mess["striche"] = "fest" if not fremd else sorted(fremd)
@@ -1572,14 +1792,15 @@ def pruefe(sz):
         buehne = e["motive"] == ["buehne"]
         if x0 < RAND - 0.5 or x1 > W - RAND + 0.5 or (y0 < RAND - 0.5 and not buehne) or y1 > ZONE - UNTEN + 0.5:
             fehler.append(f"Einstellung ab Bild {e['bild']} ({e['stufe']}): Motive passen nicht in die freie Fläche")
-        if e["stufe"] == "detail" and any(m in sz.figuren for m in e["motive"]):
+        if e["stufe"] == "detail" and any(m in sz.figuren or m in sz.wesen for m in e["motive"]):
             fehler.append(f"Einstellung ab Bild {e['bild']}: Detail zeigt nur Dinge")
     for i, (z, c, faehrt, e) in enumerate(ans):
         if e["stufe"] != "detail" or faehrt:
             continue
-        im = [fid for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
+        im = [f"Figur {fid}" for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
+        im += [f"Fabelwesen {wid}" for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
         if im:
-            fehler.append(f"Bild {i} (detail): Figur {im[0]} steht im Bild, ein Detail zeigt nur Dinge")
+            fehler.append(f"Bild {i} (detail): {im[0]} steht im Bild, ein Detail zeigt nur Dinge")
             break
 
     # 5 Anschnitt: ruhend steht jede Figur ganz im Bild oder ganz außerhalb
@@ -1599,6 +1820,16 @@ def pruefe(sz):
             else:
                 continue
             break
+        # ein Fabelwesen, das steht, ebenso; während es von der Seite kommt, kommt es aus dem Rand
+        for wid in sz.wesen:
+            for i, (z, c, faehrt, e) in enumerate(ans):
+                lage = sz.wesen_lage(wid, i)
+                if faehrt or lage is None or lage[0] is not None:
+                    continue
+                x0, y0, x1, y1 = im_bild(sz.wesen_rahmen(wid), z, c)
+                if not ((x0 >= 0 and x1 <= W and y0 >= 0 and y1 <= ZONE) or x1 <= 0 or x0 >= W or y1 <= 0 or y0 >= ZONE):
+                    fehler.append(f"Bild {i} ({e['stufe']}): Fabelwesen {wid} angeschnitten")
+                    break
 
     # 6 Eine Bewegung zur selben Zeit
     bewegt = {}
@@ -1606,10 +1837,13 @@ def pruefe(sz):
         bewegt[fid] = {i for i in range(1, sz.n) if sz.teile(fid, i) != sz.teile(fid, i - 1)}
     for did in sz.dinge:
         bewegt[did] = {i for i in range(1, sz.n) if sz.ding_werte(did, i)[0] != sz.ding_werte(did, i - 1)[0]}
+    for wid in sz.wesen:
+        bewegt[wid] = {i for i in range(1, sz.n) if sz.wesen_lage(wid, i) != sz.wesen_lage(wid, i - 1)}
     for eid in sz.einblendungen:
         bewegt[eid] = sz.einblendung_bewegt(eid)
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
-    art = lambda x: "Figur" if x in sz.figuren else "Ding" if x in sz.dinge else "Einblendung"
+    art = lambda x: ("Figur" if x in sz.figuren else "Ding" if x in sz.dinge
+                     else "Fabelwesen" if x in sz.wesen else "Einblendung")
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
@@ -1694,6 +1928,10 @@ def pruefe(sz):
             for did in sz.dinge:
                 if did not in verdeckt and _trifft(k, sz.ding_umriss(did, i, z, c)):
                     verdeckt[did] = ("Ding", i)
+            for wid in sz.wesen:
+                if wid not in verdeckt and sz.wesen_lage(wid, i) is not None \
+                        and _ueberdeckt(k, im_bild(sz.wesen_rahmen(wid), z, c)):
+                    verdeckt[wid] = ("Fabelwesen", i)
         for wer, (art_, i) in verdeckt.items():
             fehler.append(f"Einblendung {eid} verdeckt {art_} {wer} (ab Bild {i}): "
                           f"sie steht über der Szene, nicht in ihr; anderer Ort oder andere Einstellung")
@@ -1706,6 +1944,32 @@ def pruefe(sz):
             if w > frei:
                 fehler.append(f"Karte: Zeile „{z['text'].replace('*', '')}“ ist {w:.0f} px breit, "
                               f"höchstens {frei} px passen in eine Zeile")
+
+    # 6g Fabelwesen (WESEN.md): höchstens eines je Bild und mit den Figuren höchstens drei (VIDEO.md
+    # Abschnitt 7); Auftritt, Grün, Abgang in dieser Reihenfolge, das Grün erst, wenn das Wesen steht,
+    # und vor dem Abgang steht das Bild 33 Bilder
+    for i, (z, c, _, _) in enumerate(ans):
+        wes = [wid for wid in sz.wesen if sz.wesen_im_bild(wid, i, z, c)]
+        fig = [fid for fid in sz.figuren if sz.teile(fid, i) is not None and sz.figur_im_bild(fid, i, z, c)]
+        if len(wes) > 1:
+            fehler.append(f"Bild {i}: Fabelwesen {' und '.join(wes)} zugleich im Bild, höchstens eines je Bild")
+            break
+        if len(wes) + len(fig) > 3:
+            fehler.append(f"Bild {i}: {len(fig)} Figuren und {len(wes)} Fabelwesen im Bild, höchstens drei")
+            break
+    for wid in sz.wesen:
+        sp = sz._wesen_spur(wid)
+        folge = [sp[n] for n in WESEN_SCHRITTE if n in sp]
+        for a, b in zip(folge, folge[1:]):
+            steht = a["ab"] + sz._dauer("wesen", a)
+            if b["schritt"] == "abgang" and b["ab"] < steht + STANDBILD:
+                fehler.append(f"Fabelwesen {wid}: der Abgang beginnt in Bild {b['ab']}, vorher steht das Bild "
+                              f"{STANDBILD} Bilder (ab Bild {steht + STANDBILD})")
+            elif b["ab"] < steht:
+                fehler.append(f"Fabelwesen {wid}: {b['schritt']} beginnt in Bild {b['ab']}, bevor "
+                              f"{a['schritt']} steht (Bild {steht})")
+    if sz.wesen:
+        mess["wesen"] = len(sz.wesen)
 
     # 7 Grün: höchstens eine Stelle je Bild, Marker der Einblendungen eingerechnet
     marker = sz.marker_ab()
@@ -1770,6 +2034,9 @@ def zellen(sz):
     for x in sz.dinge.values():
         for e in x.get("spur", []):
             i_s |= {e["ab"] + WECHSEL_BILDER // 3, e["ab"] + WECHSEL_BILDER}
+    for x in sz.wesen.values():
+        for e in x.get("spur", []):
+            i_s |= {e["ab"] + WECHSEL_BILDER // 3, e["ab"] + WECHSEL_BILDER} if not e["_hart"] else {e["ab"]}
     return sorted(i for i in i_s if 0 <= i < sz.n)
 
 
@@ -1819,6 +2086,10 @@ def bilder_json(sz):
         for e in x.get("spur", []):
             ereig.append({"bild": e["ab"] + ANKUNFT, "ding": did, "zustand": f"{x['ding']}.{e['zustand']}",
                           "name": "zustand", **({"klang": e["klang"]} if "klang" in e else {})})
+    for wid, x in sz.wesen.items():
+        for e in x.get("spur", []):
+            ereig.append({"bild": e["ab"], "wesen": wid, "fabelwesen": x["wesen"], "name": e["schritt"],
+                          "auftritt": WS.AUFTRITT[x["wesen"]]})
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
@@ -2335,11 +2606,58 @@ def selbsttest():
         text="Pegel messen, Planung prüfen, Bau abnehmen und den Puffer für jede Prüfung am Fluss neu rechnen"),
             "höchstens 1680 px passen in eine Zeile", zf)
 
+    # Fabelwesen auf der Bühne (WESEN.md): Probe wesen.json und Abwandlungen
+    wes = json.load(open(os.path.join(QUELLE, "wesen.json"), encoding="utf-8"))
+    if pruefe(szene(lambda d: None, wes))[0]:
+        falsch.append(f"wesen.json: {pruefe(szene(lambda d: None, wes))[0]}")
+
+    def ws(**felder):
+        def aendern(d):
+            d["wesen"][0].update(felder)
+        return aendern
+
+    def seite(d):
+        d["wesen"] = [{"id": "licht", "wesen": "gluehwuermchen", "ort": [5.9, 0.7, 40],
+                       "spur": [{"schritt": "auftritt", "ab": 24}, {"schritt": "gruen", "ab": 81},
+                                {"schritt": "abgang", "ab": 162}]}]
+        d["einblendungen"] = []
+        d["kamera"][0]["motive"] = ["a", "tafel", "licht"]
+    sz = szene(seite, wes)
+    if pruefe(sz)[0]:
+        falsch.append(f"Glühwürmchen von der Seite: {pruefe(sz)[0]}")
+    z, c, _, _ = sz.ansicht(24)
+    if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0) or sz.wesen_im_bild("licht", 200, z, c):
+        falsch.append("Glühwürmchen: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
+    sz = szene(lambda d: d["wesen"][0].update(wesen="yeti", spur=[{"schritt": "auftritt", "ab": 24}]), wes)
+    if sz.wesen_lage("vogel", 23) is not None or sz.wesen_lage("vogel", 24) != (None, 1.0, 0.0):
+        falsch.append("Yeti: harter Auftritt steht nicht mit einem Schnitt da")
+    erwarte("Wesen unbekannt", ws(wesen="einhorn"), "unbekanntes Fabelwesen", wes)
+    erwarte("Wesen Feld unbekannt", ws(farbe="gruen"), "unbekanntes Feld „farbe“", wes)
+    erwarte("Wesen von der Seite, das aus dem Boden kommt", ws(von="links"), "„von“ (links oder rechts) gibt es nur", wes)
+    erwarte("Yeti grün", lambda d: d["wesen"][0].update(wesen="yeti"), "hat keine grüne Stelle", wes)
+    erwarte("Schritt doppelt", lambda d: d["wesen"][0]["spur"].append({"schritt": "gruen", "ab": 120}),
+            "jeder Schritt höchstens einmal", wes)
+    erwarte("Zwei Wesen im Bild", lambda d: d["wesen"].append(
+        {"id": "schnecke", "wesen": "schnecke", "ort": [6.5, 4.5]}), "höchstens eines je Bild", wes)
+    erwarte("Drei Figuren und ein Wesen", lambda d: d["figuren"].extend(
+        [{"id": "b", "ort": [2.5, 3.5], "theta": 0}, {"id": "c", "ort": [4.5, 4.0], "theta": 0}]), "höchstens drei", wes)
+    erwarte("Wesen und Figur zugleich", lambda d: d["figuren"][0]["spur"][0].update(ab=30),
+            "bewegen sich zugleich", wes)
+    erwarte("Grün, bevor das Wesen steht", lambda d: d["wesen"][0]["spur"][1].update(ab=30),
+            "gruen beginnt in Bild 30, bevor auftritt steht", wes)
+    erwarte("Abgang ohne Stand", lambda d: d["wesen"][0]["spur"][2].update(ab=120),
+            "vorher steht das Bild 33 Bilder", wes)
+    erwarte("Einblendung verdeckt Wesen", lambda d: d["einblendungen"][0].update(ort=[1240, 460], an=None)
+            or d["einblendungen"][0].pop("an"), "verdeckt Fabelwesen vogel", wes)
+    erwarte("Wesen im Detail", lambda d: d["kamera"].__setitem__(0, {"bild": 0, "stufe": "detail", "motive": ["vogel"]}),
+            "Detail zeigt nur Dinge", wes)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen und "
+          f"{len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():

@@ -41,6 +41,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - One to two creatures per film, none if no moment carries one (decided 17.12.2026)
 - Own rules: front view, two big eyes with pupil and highlights, mouth, exaggerated proportions; stroke 2.5/1.8, white, ink, one green spot, round creatures and square things stay CI
 - Movement as VIDEO.md §6 without the figure exception: entry by creature from the ground (clipped at the ground line), from the side or hard (only the Yeti); a face change is a movement, the green grows afterwards (WESEN.md, „Bewegung“, decided 17.12.2026)
+- In a scene of `project/kamera/` a creature stands under `wesen` with a track of `auftritt`, `gruen`, `abgang`; `scripts/build-kamera.py` draws it at the figure's size with fixed strokes and checks one creature per picture, three figures with it, one movement at a time, 33 still frames before it leaves (probe `project/kamera/wesen.json`)
 - Templates are generated: change `scripts/build-wesen.py`, not `project/assets/wesen/`
 
 **Text in Video** (VIDEO.md §5–6)
