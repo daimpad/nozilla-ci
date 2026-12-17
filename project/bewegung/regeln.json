@@ -5,9 +5,9 @@
   "status": "experimentell",
   "geltung": "Hausfigur in Videos. Flächen, Text, Dinge und Kamera folgen VIDEO.md Abschnitt 6 ohne Ausnahme.",
   "entscheidungen": [
-    "16.12.2026 Damian: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
-    "16.12.2026 Damian: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
-    "16.12.2026 Damian: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild."
+    "16.12.2026 entschieden: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
+    "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
+    "16.12.2026 entschieden: Bewegungen sind Posenfolgen als Daten, build-ausdruck.py zeichnet jedes Bild."
   ],
   "fps": 30,
   "mass_video": 1.44,

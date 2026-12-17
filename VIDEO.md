@@ -86,6 +86,12 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitte Bewegung und
   Ausdruck und Gestik. Ein Wechsel des Ausdrucks ist eine Bewegung wie jede
   andere.
+* Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
+  vergrößert, Striche bleiben (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
+  jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und
+  Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
+  `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:
+  experimentell.
 
 ## 7 Menschen und Szenen
 

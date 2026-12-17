@@ -1,0 +1,54 @@
+{
+  "id": "kamera.regeln",
+  "name": "Kamera und Bildgrößen im Film",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms oder harter Schnitt, eine Bewegung zur selben Zeit.",
+  "entscheidungen": [
+    "16.12.2026 entschieden: Bewegungen sind Daten, ein Skript zeichnet jedes Bild, Remotion spielt ab.",
+    "16.12.2026 entschieden: Ausnahme vom strengen Bewegungsstil nur für die Figur; Flächen, Text und Kamera bleiben bei VIDEO.md Abschnitt 6.",
+    "16.12.2026 entschieden: nächster Baustein Kamera und Bildgrößen, Figur in größerem Maß neu gezeichnet statt skaliert.",
+    "16.12.2026 entschieden: Die Figur wird nie angeschnitten; Stufen Totale, Halbtotale, Halbnah, eine Nah nur für Dinge (Detail).",
+    "16.12.2026 entschieden: Striche bleiben in jeder Bildgröße fest wie VIDEO.md Abschnitt 4."
+  ],
+  "fps": 30,
+  "format": [1920, 1080],
+  "rand": 96,
+  "freizone_oben": 864,
+  "abstand_unten": 24,
+  "anker": [960, 480],
+  "mass": {
+    "buehne": 2,
+    "figur": 1.44,
+    "erklaerung": "Zoom 1 ist das Videomaß aus VIDEO.md: Bühne und Dinge Maßstab 2, Figur 1,44. Zoom z zeichnet Bühne und Dinge mit 2 · z und die Figur mit 1,44 · z neu."
+  },
+  "stufen": {
+    "totale": {"zoom": 1, "zeigt": "die ganze Bühne"},
+    "halbtotale": {"zoom": 2, "zeigt": "eine Gruppe mit ihren Dingen"},
+    "halbnah": {"zoom": 4, "zeigt": "eine oder zwei Figuren ganz im Bild, nebeneinander auf gleicher Tiefe"},
+    "detail": {"zoom": 4, "zeigt": "ein Ding allein, keine Figur als Motiv"}
+  },
+  "anschnitt": "nie",
+  "fahrt": {
+    "kurve": "haus",
+    "bilder": [12, 18],
+    "zoom": "logarithmisch um den Punkt, der in beiden Einstellungen an derselben Stelle im Bild steht; dadurch läuft jeder Punkt auf einer Geraden"
+  },
+  "striche": [1.5, 1.8, 2, 2.5, 3],
+  "striche_erklaerung": "Linien unter 9 px Breite sind Striche und bleiben in jeder Bildgröße gleich. Breitere Pfade sind gezeichnete Glieder der Figur und wachsen mit.",
+  "grenzen": {
+    "zoom_min": 1,
+    "zoom_max": 4,
+    "standbild_am_ende_bilder": 15
+  },
+  "grundsaetze": [
+    "Neu zeichnen statt vergrößern: Jede Bildgröße und jedes Bild einer Fahrt wird in seiner Geometrie gezeichnet, Striche und Punktraster bleiben.",
+    "Ruhende Einstellungen nur auf den Stufen. Zwischenwerte gibt es nur während einer Fahrt.",
+    "Bildaufbau aus Motiven: Eine Einstellung nennt Stufe und Motive, der Blickpunkt ergibt sich aus ihrem Rahmen.",
+    "Die Untertitelzone bleibt frei. Die Bühne endet an ihrer Kante.",
+    "Eine Bewegung zur selben Zeit: Während die Kamera fährt, steht die Figur, und umgekehrt.",
+    "Isometrie: Tiefe ist Bildhöhe. Zwei Figuren teilen eine Halbnah nur nebeneinander auf gleicher Tiefe.",
+    "Grün bleibt ein Marker: höchstens eine grüne Stelle je Bild, in der Halbnah etwa 3 % des Bildes.",
+    "Jede Szene endet auf einem Standbild."
+  ]
+}
