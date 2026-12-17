@@ -76,7 +76,9 @@ Schema einer Szene:
                 Zahl; Linie: Anfang); an: Kennung eines Dings,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
                 Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
-                Erscheinen, höchstens einer je Einblendung. Gezeichnet werden
+                Erscheinen, höchstens einer je Einblendung. Bezeichnungen und
+                Blätter mit Teilen überdecken einander nicht (Maß aus regeln.json,
+                einblendungen.bezeichnung, und den Zeichenbreiten). Gezeichnet werden
                 Einblendungen erst im Film; hier stehen nur Ort und Takt
                 (--bilder schreibt sie unter „einblendungen“).
                 tabelle {tabelle: {spalten, zeilen, luecken?}, schritte?}:
@@ -193,6 +195,7 @@ EINBLENDUNG = REGELN["einblendungen"]
 EINBLENDUNGEN = EINBLENDUNG["arten"]
 EINBLENDUNG_FELDER = EINBLENDUNG["felder"]
 EINBLENDUNG_ABSTAND = EINBLENDUNG["abstand_zum_ding"]
+BEZEICHNUNG = EINBLENDUNG["bezeichnung"]   # Feld der Bezeichnung, wie der Film es zeichnet
 # Stand zwischen Erscheinen und Marker, wie zwischen den Zeilen einer Rahmenkarte (VIDEO.json
 # ablauf.rahmenkartePauseBilder): sonst liest die Prüfung fertiger Videos beides als eine lange Bewegung
 MARKER_PAUSE = EINBLENDUNG["marker_pause_bilder"]
@@ -1178,6 +1181,21 @@ class Szene:
             b, h = m["breite"], m["hoehe"]
         return x["ort"][0], x["ort"][1], x["ort"][0] + b + BLATT["schatten"], x["ort"][1] + h + BLATT["schatten"]
 
+    def einblendung_kasten(self, eid):
+        """(x0, y0, x1, y1) einer Bezeichnung oder eines Blatts mit Teilen; None für Zeile,
+        Karte, Schritt und Linie, deren Maß erst der Film kennt."""
+        x = self.einblendungen[eid]
+        if x["art"] in GRAFIK:
+            return self.einblendung_rahmen(eid)
+        if x["art"] != "bezeichnung":
+            return None
+        b = breite_bezeichnung(x["text"], BEZEICHNUNG["schrift"]) + 2 * (BEZEICHNUNG["polster"] + BEZEICHNUNG["kante"])
+        h = EINBLENDUNG["hoehe_bezeichnung"]
+        px, py, anker = self.einblendung_ort(eid)
+        if anker == "unten-mitte":
+            return px - b / 2, py - h, px + b / 2, py
+        return px, py, px + b, py + h
+
     # ── Zeichnen ───────────────────────────────────────────────────────────
     def motive_gruen(self, i):
         """Motive, die in Bild i das Grün tragen dürfen: während einer Fahrt die
@@ -1482,6 +1500,14 @@ def pruefe(sz):
         if any(not (RAND <= px <= W - RAND and RAND <= py <= ZONE - UNTEN) for px, py in punkte):
             fehler.append(f"Einblendung {eid} liegt außerhalb der freien Fläche "
                           f"({RAND}–{W - RAND} × {RAND}–{ZONE - UNTEN})")
+    # 6d Einblendungen bleiben bis zum Ende der Szene stehen: Bezeichnungen und Blätter dürfen
+    # sich nicht überdecken (Zeile und Karte misst erst der Film)
+    kaesten = [(eid, sz.einblendung_kasten(eid)) for eid in sz.einblendungen]
+    kaesten = [(eid, k) for eid, k in kaesten if k is not None]
+    for i, (a, ka) in enumerate(kaesten):
+        for b, kb in kaesten[i + 1:]:
+            if ka[0] < kb[2] and kb[0] < ka[2] and ka[1] < kb[3] and kb[1] < ka[3]:
+                fehler.append(f"Einblendung {a} und Einblendung {b} überdecken sich")
     mess["einblendungen"] = len(sz.einblendungen)
 
     # 7 Grün: höchstens eine Stelle je Bild, Marker der Einblendungen eingerechnet
@@ -1755,6 +1781,8 @@ def selbsttest():
     erwarte("Im Untertitel", eb(1, ort=[120, 900]), "außerhalb der freien Fläche", tafel)
     erwarte("Linie bis in den Rand", eb(2, bis=[1880, 400]), "außerhalb der freien Fläche", tafel)
     erwarte("Zugleich", eb(1, wort=None, ab=30), "Einblendung titel und Einblendung felder bewegen sich zugleich", tafel)
+    erwarte("Bezeichnungen übereinander", eb(0, art="bezeichnung", ort=[300, 240]),
+            "Einblendung titel und Einblendung felder überdecken sich", tafel)
 
     def figur_ohne_buehne(d):
         d["figuren"] = [{"id": "a", "ort": [1, 1], "theta": 0, "sichtbar_ab": 0, "spur": []}]
@@ -1842,6 +1870,9 @@ def selbsttest():
     erwarte("Schritte außer der Reihe", tb(schritte=[{"spalte": 1, "wort": [0, 4]}, {"spalte": 2, "wort": [0, 3]}]),
             "Schritt 1 beginnt in Bild 44", tab)
     erwarte("Tabelle zu breit", tb(ort=[1300, 120]), "außerhalb der freien Fläche", tab)
+    erwarte("Bezeichnung auf der Tabelle", lambda d: d["einblendungen"].append(
+        {"id": "pruefung", "art": "bezeichnung", "text": "Prüfung", "ort": [300, 200], "wort": [0, 6]}),
+        "Einblendung felder und Einblendung pruefung überdecken sich", tab)
     erwarte("Tabelle mit Text", tb(text="Felder"), "tabelle hat kein Feld „text“", tab)
 
     def zeile_dazu(ab):
