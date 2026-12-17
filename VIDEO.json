@@ -46,7 +46,9 @@
     "dingMitKlang": "satzende",
     "ausklangDb": 30,
     "standbildAmEndeBilder": 33,
-    "stimmeAbBilder": 18
+    "stimmeAbBilder": 18,
+    "kapitelkarte": "links-in-der-zeile",
+    "kapitelkarteBilder": 63
   },
   "radius": 0
 }

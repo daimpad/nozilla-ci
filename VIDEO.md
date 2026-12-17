@@ -144,6 +144,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Wort, Klang oder Ereignis steht die Szene 33 Bilder (1,1 s) als Standbild.
   Die Stimme der nächsten Szene beginnt frühestens mit Bild 18 (0,6 s).
   Zwischen zwei Szenen ist es so 1,7 s still.
+* Kapitelkarte (entschieden am 17. 12. 2026): Schrittzahl und Zwischentitel
+  stehen links an der Satzkante in einer Zeile, mittig über den Untertiteln.
+  Die Schrittzahl öffnet sich von oben, danach steigt der Zwischentitel aus
+  seiner Zeile, dann steht die Karte 33 Bilder wie jedes Szenenende: 63 Bilder
+  (2,1 s). Auf der Karte stehen kein Untertitel und keine Fortschrittsleiste,
+  davor und danach wird hart geschnitten. Zwischen zwei Teilen sind es so
+  3,8 s ohne Stimme.
 
 ## 7 Menschen und Szenen
 

@@ -73,8 +73,14 @@ erwartet = {
     "Stimme ab": f"beginnt frühestens mit Bild {a['stimmeAbBilder']} ({komma(round(a['stimmeAbBilder'] / 30, 1))} s)",
     "Stille": f"Zwischen zwei Szenen ist es so "
               f"{komma(round((a['standbildAmEndeBilder'] + a['stimmeAbBilder']) / 30, 1))} s still",
+    "Kapitelkarte": {"links-in-der-zeile": "stehen links an der Satzkante in einer Zeile"}[a["kapitelkarte"]],
+    "Länge der Kapitelkarte": f"steht die Karte {a['standbildAmEndeBilder']} Bilder wie jedes Szenenende: "
+                              f"{a['kapitelkarteBilder']} Bilder\n  ({komma(round(a['kapitelkarteBilder'] / 30, 1))} s)",
+    "Ohne Stimme zwischen Teilen": f"{komma(round((a['standbildAmEndeBilder'] + a['kapitelkarteBilder'] + a['stimmeAbBilder']) / 30, 1))} s ohne Stimme",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
+if a["kapitelkarteBilder"] != 2 * t["erscheinenMs"] * 30 // 1000 + a["standbildAmEndeBilder"]:
+    fehlt.append("ablauf.kapitelkarteBilder ist nicht zweimal text.erscheinenMs und das Standbild am Ende")
 if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
     fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
 if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:
