@@ -16,14 +16,16 @@ Fehler (verstößt sicher gegen VIDEO.md):
   farbe        Farben außer Papier, Weiß, Tinte, Grün und ihren Kantenmischungen (3)
   zwischenton  Mischfarben als Fläche: Grau, Verlauf, Unschärfe, Transparenz (3)
   deckkraft    Zwischentöne, die nur während einer Bewegung auftreten: Überblendung (6)
-  gruen        mehr als eine grüne Stelle im Bild (3)
+  gruen        mehr als eine grüne Stelle im Bild (3); was nur ein Strich trennt, etwa ein Zeichen
+               auf dem Marker, ist eine Stelle
   klang        ein Klang samt Ausklang reicht in ein Wort (6; braucht --woerter und --klaenge)
 
 Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
   dauer        Bewegung kürzer als 400 oder länger als 600 ms, Fahrt nicht 1000 ms (6);
                die Hausfigur darf länger (Posenfolgen)
   nacheinander die nächste Bewegung beginnt, bevor die vorige steht (6)
-  standbild    weniger Ruhe vor einem Schnitt als das Standbild am Ende einer Szene (1,1 s, Abschnitt 6)
+  standbild    weniger Stand vor einem Schnitt als das Standbild am Ende einer Szene (1,1 s, Abschnitt 6;
+               das Bild, in dem die letzte Bewegung ankommt, zählt mit)
   tinte        Tinte über 8 % des Bildes (4)
   freizone     Bildinhalt im unteren Fünftel außerhalb des Untertitels (2)
   rand         Bildinhalt im Sicherheitsrand (2)
@@ -84,6 +86,7 @@ MISCH_FLAECHE = 1500         # Bildpunkte Zwischenton nach dem Ausdünnen um 2, 
 MISCH_ZONE = 200             # dasselbe in der Untertitelzone (Ausdünnen um 1)
 FREMD_AB = 200               # Bildpunkte fremder Farbe nach dem Ausdünnen um 1
 GRUEN_MIN = 30               # Bildpunkte einer grünen Stelle
+STRICH_FELDER = 2            # leere Felder (4 Bildpunkte), über die eine grüne Stelle zusammenhängt: Strich eines Zeichens
 TINTE_HOECHSTENS = 0.08      # VIDEO.md 4
 ZONE_AB, RAND_AB = 0.01, 0.02  # Anteil Inhalt in Freizone und Rand
 MINDEST_BILDER = 3           # so lange muss ein Zustand bestehen, damit er zählt (Tinte, Rand: 15)
@@ -160,10 +163,27 @@ def raster(m, zelle: int):
 
 
 def stellen(maske, mindest: int) -> int:
-    """Anzahl zusammenhängender Stellen (8er-Nachbarschaft auf einem Raster von 4 Bildpunkten)."""
+    """Anzahl zusammenhängender Stellen (8er-Nachbarschaft auf einem Raster von 4 Bildpunkten).
+
+    Was nur ein Strich trennt, ist eine Stelle: Die Felder werden für den Zusammenhang um eines erweitert, so
+    verbinden sich Stellen über bis zu zwei leere Felder (STRICH_FELDER, im Bild 16 bis 22 Bildpunkte). Sonst
+    zählte das Grün eines Markers, das ein Zeichen wie „e“ umschließt, während der Marker wächst, als zweite Stelle.
+    """
     import numpy as np
 
     grob = raster(maske, 4)
+    weit = grob > 0
+    for _ in range(STRICH_FELDER // 2):
+        w = weit.copy()
+        w[1:] |= weit[:-1]
+        w[:-1] |= weit[1:]
+        w[:, 1:] |= weit[:, :-1]
+        w[:, :-1] |= weit[:, 1:]
+        w[1:, 1:] |= weit[:-1, :-1]
+        w[1:, :-1] |= weit[:-1, 1:]
+        w[:-1, 1:] |= weit[1:, :-1]
+        w[:-1, :-1] |= weit[1:, 1:]
+        weit = w
     gesehen = np.zeros(grob.shape, bool)
     n = 0
     for y, x in zip(*np.nonzero(grob)):
@@ -176,7 +196,7 @@ def stellen(maske, mindest: int) -> int:
             summe += int(grob[cy, cx])
             for ny in (cy - 1, cy, cy + 1):
                 for nx in (cx - 1, cx, cx + 1):
-                    if 0 <= ny < grob.shape[0] and 0 <= nx < grob.shape[1] and grob[ny, nx] and not gesehen[ny, nx]:
+                    if 0 <= ny < grob.shape[0] and 0 <= nx < grob.shape[1] and weit[ny, nx] and not gesehen[ny, nx]:
                         gesehen[ny, nx] = True
                         q.append((ny, nx))
         n += summe >= mindest
@@ -435,8 +455,10 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
             ueberblendung.append((a - LUECKE, x["bis"] + LUECKE))
         if x["art"] == "fahrt" and not FAHRT - MESS_TOLERANZ <= laenge <= FAHRT + 1:
             neu("Hinweis", "dauer", a, f"Fahrt {laenge} Bilder ({laenge * 1000 // FPS} ms) statt {FAHRT}")
-        if x["art"] == "schnitt" and i > 0 and (ruhe := a - bw[i - 1]["bis"]) < RUHE_VOR_SCHNITT:
-            neu("Hinweis", "standbild", a, f"nur {ruhe} Bilder Ruhe vor dem Schnitt")
+        # Stand zählt ab dem Bild, in dem die letzte Bewegung ankommt: Wie build-kamera und Studio steht eine Bewegung ab
+        # „ab“ nach 15 Bildern, die Szene endet 33 Bilder danach. Ist der letzte Schritt sichtbar, ändert sich dieses Bild noch.
+        if x["art"] == "schnitt" and i > 0 and (ruhe := a - bw[i - 1]["bis"] + 1) < RUHE_VOR_SCHNITT:
+            neu("Hinweis", "standbild", a, f"nur {ruhe} Bilder Stand vor dem Schnitt")
         if x["art"] != "bewegung":
             continue
         teile = [t for t in x["teile"] if t["bis"] - t["von"] >= 3]
@@ -678,14 +700,20 @@ def _saubere_probe(im, i):
     from PIL import ImageDraw
 
     t, d = i / FPS, ImageDraw.Draw(im)
-    if t < 3.2:
+    if i < 103:                                        # eine Zahl steht hart ab Bild 70, dann 33 Bilder Stand
         _blatt(d, 200, 160, 700, 400, 3)
+        if i >= 70:
+            d.rectangle([1000, 620, 1120, 660], fill=FARBEN[2])
         p = _hauskurve(min(1, max(0, (i - 15) / 15)))
         d.rectangle([1000 + 300 * p, 300, 1200 + 300 * p, 500], fill=FARBEN[1], outline=FARBEN[2], width=3)
         g = _hauskurve(min(1, max(0, (i - 45) / 15)))
         if g > 0:
-            d.rectangle([236, 202, 236 + int(380 * g), 226], fill=FARBEN[3])
-            d.rectangle([240, 210, 600, 218], fill=FARBEN[2])
+            # Marker wächst unter einem Wort; das letzte Zeichen ist nach rechts offen wie ein „e“: Solange die
+            # Kante des Markers im Zeichen steht, ist das Grün darin von Strichen umschlossen, bleibt aber eine Stelle.
+            d.rectangle([236, 186, 236 + int(380 * g), 250], fill=FARBEN[3])
+            d.rectangle([244, 206, 500, 230], fill=FARBEN[2])
+            for kasten in ([520, 194, 600, 210], [520, 226, 600, 242], [520, 194, 536, 242]):
+                d.rectangle(kasten, fill=FARBEN[2])
         _untertitel(im, 700 if t < 2.4 else 560)
     else:
         _blatt(d, 600, 200, 700, 400, 2)
@@ -731,7 +759,7 @@ def selbsttest() -> int:
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
                 ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
                 ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Hinweis", "untertitel", 7.0),
-                ("Hinweis", "standbild", 3.0)]                    # 29 Bilder Ruhe, Standbild am Ende 33
+                ("Hinweis", "standbild", 3.0)]                    # weniger Stand als die 33 Bilder am Ende einer Szene
     for art, pruefung, zeit in erwartet:
         if not any(b.art == art and b.pruefung == pruefung and
                    (zeit is None or (b.bild is not None and abs(b.bild / FPS - zeit) <= 0.3)) for b in f["befunde"]):
