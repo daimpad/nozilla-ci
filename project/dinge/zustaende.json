@@ -1,0 +1,64 @@
+{
+  "id": "dinge.zustaende",
+  "name": "Zustände der Dinge",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "geltung": "Dinge in Videos. Die Figur hält nichts (G-09): Sie zeigt oder geht hin, das Ding wechselt seinen Zustand.",
+  "entscheidungen": [
+    "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
+    "17.12.2026 entschieden: Die Figur zeigt halb zugewandt (45°) auf ein Ding links daneben (Geste zeigen-ding, Bewegung zeigen).",
+    "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert das Ding in Tinte; im Detail ohne Figur trägt das Ding das Grün.",
+    "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart."
+  ],
+  "wechsel": {
+    "kurve": "haus",
+    "bilder": 15,
+    "regel": "Ein Wechsel ist eine Bewegung wie jede andere (VIDEO.md Abschnitt 6): eine zur selben Zeit, nicht während einer Kamerafahrt oder einer Bewegung der Figur. Die Werte laufen auf der Hauskurve vom alten zum neuen Zustand; was erscheint, wächst (Zeilen werden geschrieben, Karten steigen, Lagen wachsen), ein Zeichen kommt am Ende."
+  },
+  "gruen": {
+    "regel": "nach_bildgroesse",
+    "beschreibung": "Werte, die das Grün tragen können, werden grün gezeichnet, wenn keine grüne Figur im Bild steht, sonst in Tinte (Rahmen, weißes Feld)."
+  },
+  "dinge": {
+    "tafel": {
+      "werte": {"zeilen": [0, 3], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "beschrieben",
+      "zustaende": {
+        "leer": {"zeilen": 0, "marker": 0},
+        "eine-zeile": {"zeilen": 1, "marker": 0},
+        "zwei-zeilen": {"zeilen": 2, "marker": 0},
+        "beschrieben": {"zeilen": 3, "marker": 0},
+        "markiert": {"zeilen": 3, "marker": 1}
+      }
+    },
+    "karteikasten": {
+      "werte": {"karten": [0, 1], "gezogen": [0, 1]},
+      "grund": "gefuellt",
+      "zustaende": {
+        "leer": {"karten": 0, "gezogen": 0},
+        "gefuellt": {"karten": 1, "gezogen": 0},
+        "gezogen": {"karten": 1, "gezogen": 1}
+      }
+    },
+    "akten": {
+      "werte": {"lagen": [1, 3]},
+      "grund": "drei-lagen",
+      "zustaende": {
+        "eine-lage": {"lagen": 1},
+        "zwei-lagen": {"lagen": 2},
+        "drei-lagen": {"lagen": 3}
+      }
+    },
+    "bildschirm": {
+      "werte": {"zeilen": [0, 3], "haken": [0, 1]},
+      "gruen": "haken",
+      "grund": "an",
+      "zustaende": {
+        "aus": {"zeilen": 0, "haken": 0},
+        "an": {"zeilen": 3, "haken": 0},
+        "erledigt": {"zeilen": 3, "haken": 1}
+      }
+    }
+  }
+}

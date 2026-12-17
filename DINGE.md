@@ -28,6 +28,30 @@ Regeln verhindern das (Auftraggeber, 14. Dezember 2026). Vorher und nachher:
 Grenze für ein ganzes Bild: Tinte als Fläche bedeckt höchstens 8 % des
 Bildes außerhalb von Text (Prüfung folgt im Prüfskript).
 
+## Zustände
+
+Die Figur hält nichts (G-09). Sie zeigt auf ein Ding, und das Ding wechselt
+seinen Zustand: Zeilen werden geschrieben, eine Zeile markiert, Karten steigen
+aus dem Kasten, ein Stapel wächst, ein Bildschirm bestätigt. Zustände sind
+Werte der Zeichnung (Zeilen, Marker, Karten, Lagen, Häkchen); ihre Vorgaben
+ergeben genau die Vorlage. Benannte Zustände und Regeln:
+[`project/dinge/zustaende.json`](project/dinge/zustaende.json), alle Zustände
+im Videomaß: [`dinge-zustaende.svg`](project/assets/dinge/dinge-zustaende.svg).
+Entschieden am 17. 12. 2026:
+
+1. **Ein Wechsel läuft auf der Hauskurve in 500 ms**, nicht hart. Was neu
+   erscheint, wächst; ein Häkchen erscheint am Ende wie ein Zeichen der
+   Figur. Ein Wechsel ist eine Bewegung: einer zur selben Zeit, nicht während
+   einer Kamerafahrt oder einer Bewegung der Figur.
+2. **Grün nach Bildgröße.** Steht eine grüne Figur im Bild, reagiert das Ding
+   in Tinte (Rahmen um die Zeile, weißes Feld mit Häkchen). Im Detail, wo
+   keine Figur steht, trägt das Ding das Grün, um das es geht. So bleibt es
+   bei einer grünen Stelle je Bild.
+
+Ein Kasten öffnet sich nicht mit einem Deckel: Ohne Drehung lässt sich ein
+Deckel in der Isometrie nicht auf der Hauskurve öffnen. Der Karteikasten ist
+deshalb leer oder gefüllt.
+
 ## Was rund ist
 
 Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere

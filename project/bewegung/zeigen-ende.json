@@ -1,0 +1,40 @@
+{
+  "id": "bewegung.figur.zeigen-ende",
+  "name": "Zeigen beenden",
+  "kategorie": "interaktion",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Aus dem Zeigen zurück in den Stand von vorn. Der Arm sinkt auf der Hauskurve, dann geht der Blick voraus und die Figur wendet sich in einem 45°-Schritt wieder nach vorn.",
+  "bilder": 20,
+  "endpose": "stehen",
+  "grund": {
+    "pose": "zeigen-ding"
+  },
+  "schluessel": [
+    {
+      "bild": 12,
+      "arme": [
+        "haengend",
+        "haengend"
+      ]
+    },
+    {
+      "bild": 14,
+      "blick": 0.6
+    },
+    {
+      "bild": 16,
+      "theta": 0,
+      "kurve": "hart"
+    },
+    {
+      "bild": 20,
+      "pose": "stehen"
+    }
+  ],
+  "ereignisse": [],
+  "anschluss": [
+    "ruhe",
+    "zeigen"
+  ]
+}

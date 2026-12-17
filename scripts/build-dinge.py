@@ -6,11 +6,19 @@ Schreibt nach project/assets/dinge/:
     ding-<name>.svg          jeder Gegenstand im Szenenmaß, freigestellt
     dinge-uebersicht.svg     alle Gegenstände mit Hausfigur 0,72 zum Größenvergleich
     dinge-flaechen.svg       die Regeln gegen schwarze Massen, vorher und nachher
+    dinge-zustaende.svg      Zustände der Dinge (project/dinge/zustaende.json)
 
 Die Regeln stehen in `DINGE.md`. Kurz: Dinge sind eckig (Kanten 3, Gehrung).
 Die linke Seitenfläche ist Tinte, wenn sie niedrig ist (bis 12 Bildpunkte),
 sonst trägt sie das Punktraster der Bühne. Was schmaler als 9 Bildpunkte ist,
 wird eine Linie und kein Körper. Ein Stapel zeigt höchstens drei Lagen.
+
+Zustände: Einige Dinge nehmen Werte an (Zeilen, Marker, Karten, Lagen,
+Häkchen). Ihre Vorgaben ergeben genau die Vorlage; die benannten Zustände und
+die Regeln für Wechsel stehen in project/dinge/zustaende.json. Werte sind
+Zahlen, damit ein Wechsel auf der Hauskurve dazwischen laufen kann
+(`zwischen_werte`). Grün trägt ein Ding nur, wenn keine grüne Figur im Bild
+steht; sonst reagiert es in Tinte (entschieden am 17. 12. 2026).
 
 Aufruf:
 
@@ -21,11 +29,13 @@ Aufruf:
                                              Striche und Raster bleiben)
 """
 import importlib.util
+import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "project", "assets", "dinge")
+ZUSTAENDE = json.load(open(os.path.join(ROOT, "project", "dinge", "zustaende.json"), encoding="utf-8"))
 
 _spec = importlib.util.spec_from_file_location("figur", os.path.join(ROOT, "scripts", "build-figur.py"))
 figur = importlib.util.module_from_spec(_spec)
@@ -116,6 +126,21 @@ def rund(cx, cy, rx, ry, fill=FL):
             f'stroke="{INK}" stroke-width="2.5"/>')
 
 
+def anteil(wert, i):
+    """Wie viel vom i-ten Teil (0, 1, 2 …) bei einem Wert wie 2,4 zu sehen ist."""
+    return max(0.0, min(1.0, wert - i))
+
+
+def zeilen_r(r, l0, zeilen, wert, w=2):
+    """Zeilen auf einer Fläche r = konst., jede wächst von links nach rechts."""
+    s = ""
+    for i, (z, b) in enumerate(zeilen):
+        a = anteil(wert, i)
+        if a > 0.005:
+            s += strecke([(r, l0, z), (r, l0 + b * a, z)], w)
+    return s
+
+
 # ── Die Dinge. Ursprung (0, 0, 0) ist die hintere untere Ecke der Grundfläche.
 #    Rückgabe: SVG, Grundfläche in Einheiten (a, b) und Höhe in Bildpunkten.
 
@@ -148,24 +173,34 @@ def laptop(regel=True):
     return s, (0.65, 0.9), 18
 
 
-def bildschirm(regel=True):
+def bildschirm(regel=True, zeilen=3.0, haken=0.0, gruen=False):
+    """zeilen: 0 (aus) bis 3; haken: 0 bis 1, ein Feld schiebt sich von links
+    über die Zeilen, das Häkchen erscheint am Ende (wie ein Zeichen der Figur).
+    Das Feld ist grün, wenn das Ding das Grün tragen darf, sonst weiß."""
     s = quader(0.2, 0.25, 0, 0.3, 0.5, 2, regel=regel)
     s += stab((0.35, 0.5, 2), (0.35, 0.5, 10))
     s += quader(0.25, 0, 10, 0.1, 1.0, 22, regel=regel)
     s += flaeche_r(0.35, 0.1, 13, 0.8, 16, w=FEIN)
-    for z, b in ((24, 0.4), (20, 0.55), (16, 0.3)):
-        s += strecke([(0.35, 0.2, z), (0.35, 0.2 + b, z)], 2)
+    s += zeilen_r(0.35, 0.2, ((24, 0.4), (20, 0.55), (16, 0.3)), zeilen)
+    if haken > 0.005:
+        b = 0.46 * haken
+        s += flaeche_r(0.35, 0.73 - b, 15, b, 12, fill=SIG if gruen else FL, w=FEIN)
+        if haken >= 0.85:
+            s += strecke([(0.35, 0.62, 21.5), (0.35, 0.52, 18), (0.35, 0.36, 25)], KANTE)
     return s, (0.6, 1.0), 32
 
 
-def akten(regel=True):
+def akten(regel=True, lagen=3.0):
     """Ein Stapel ist ein Körper. Die Lagen sind feine Linien auf den hellen
-    Flächen, höchstens drei; Papier wird nie als Bündel dicker Kanten gezeichnet."""
-    s = quader(0, 0, 0, 0.75, 0.55, 15, regel=regel, links=FL)
+    Flächen, höchstens drei; Papier wird nie als Bündel dicker Kanten gezeichnet.
+    lagen: 1 bis 3, eine Lage ist 5 hoch; dazwischen wächst die oberste."""
+    h = 5 * lagen
+    s = quader(0, 0, 0, 0.75, 0.55, h, regel=regel, links=FL)
     for z in (5, 10):
-        s += strecke([(0, 0.55, z), (0.75, 0.55, z), (0.75, 0, z)], 1.5)
-    s += oben(0.15, 0.12, 15, 0.45, 0.3, w=1.5)
-    return s, (0.75, 0.55), 15
+        if z < h - 0.5:
+            s += strecke([(0, 0.55, z), (0.75, 0.55, z), (0.75, 0, z)], 1.5)
+    s += oben(0.15, 0.12, h, 0.45, 0.3, w=1.5)
+    return s, (0.75, 0.55), h
 
 
 def regal(regel=True):
@@ -241,12 +276,19 @@ def pflanze(regel=True):
     return s, (0.6, 0.6), 36
 
 
-def tafel(regel=True):
+def tafel(regel=True, zeilen=3.0, marker=0.0, gruen=False):
+    """zeilen: 0 bis 3 geschriebene Zeilen; marker: 0 bis 1, wie weit die
+    mittlere Zeile markiert ist, grün hinter der Zeile oder als Rahmen in Tinte."""
     s = stab((0.2, 0.1, 0), (0.2, 0.1, 14)) + stab((0.2, 1.7, 0), (0.2, 1.7, 14))
     s += quader(0.1, 0, 14, 0.1, 1.8, 34, regel=regel)
     s += flaeche_r(0.2, 0.12, 17, 1.56, 28, w=FEIN)
-    for z, b in ((38, 0.8), (32, 1.0), (26, 0.6)):
-        s += strecke([(0.2, 0.3, z), (0.2, 0.3 + b, z)], 2)
+    if marker > 0.005 and gruen:
+        b = 1.08 * marker
+        pts = [ip(0.2, 0.26, 28.5), ip(0.2, 0.26 + b, 28.5), ip(0.2, 0.26 + b, 35.5), ip(0.2, 0.26, 35.5)]
+        s += f'<polygon points="{P(pts)}" fill="{SIG}"/>'
+    s += zeilen_r(0.2, 0.3, ((38, 0.8), (32, 1.0), (26, 0.6)), zeilen)
+    if marker > 0.005 and not gruen:
+        s += flaeche_r(0.2, 0.24, 28.5, 1.12 * marker, 7, fill="none", w=FEIN)
     return s, (0.3, 1.8), 48
 
 
@@ -425,20 +467,27 @@ def waage(regel=True):
     return s, (1.0, 1.4), 50
 
 
-def karteikasten(regel=True):
+def karteikasten(regel=True, karten=1.0, gezogen=0.0):
     """Karteikasten, offen: Karten ragen oben heraus, je eine mit Reiter;
-    vorn ein Schildhalter und der Griff."""
+    vorn ein Schildhalter und der Griff. karten: 0 bis 1, wie weit die Karten
+    aus dem Kasten ragen (0 leer); gezogen: 0 bis 1, die mittlere Karte steigt."""
     s = quader(0, 0, 0, 0.7, 0.7, 18, regel=regel)
     s += oben(0.06, 0.06, 18, 0.58, 0.58, w=1.5)
     for i, r in enumerate((0.16, 0.3, 0.44)):
-        pts = [ip(r, 0.1, 18), ip(r, 0.6, 18), ip(r, 0.6, 26), ip(r, 0.1, 26)]
-        s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
+        hoch = 12 * karten + (16 * gezogen if i == 1 else 0)   # Karte 8 und Reiter 4 über dem Rand
+        if hoch < 0.05:
+            continue
+        oben_z = 18 + hoch
+        kz = max(18, oben_z - 4)
+        if kz > 18:
+            pts = [ip(r, 0.1, 18), ip(r, 0.6, 18), ip(r, 0.6, kz), ip(r, 0.1, kz)]
+            s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
         tl = 0.14 + 0.15 * i
-        reiter = [ip(r, tl, 26), ip(r, tl + 0.14, 26), ip(r, tl + 0.14, 30), ip(r, tl, 30)]
+        reiter = [ip(r, tl, kz), ip(r, tl + 0.14, kz), ip(r, tl + 0.14, oben_z), ip(r, tl, oben_z)]
         s += f'<polygon points="{P(reiter)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
     s += flaeche_r(0.7, 0.2, 8, 0.3, 6, w=1.5)
     s += strecke([(0.7, 0.28, 4), (0.7, 0.42, 4)], KANTE)
-    return s, (0.7, 0.7), 30
+    return s, (0.7, 0.7), 30 + 16 * gezogen
 
 
 DINGE = [
@@ -486,6 +535,96 @@ def im_mass(key, s=2.0):
     finally:
         SK = alt
     return DEFS + svg, ab, h * s
+
+
+# ── Zustände ────────────────────────────────────────────────────────────────
+FN = {k: fn for k, _, fn in DINGE}
+
+
+def zustand_werte(key, name):
+    """Die Werte eines benannten Zustands aus project/dinge/zustaende.json."""
+    return dict(ZUSTAENDE["dinge"][key]["zustaende"][name])
+
+
+def zwischen_werte(a, b, e):
+    """Werte zwischen zwei Zuständen beim Fortschritt e (nach der Kurve)."""
+    return {n: a[n] + (b[n] - a[n]) * e for n in a}
+
+
+def traegt_gruen(key, werte):
+    """Zeigt das Ding in diesen Werten etwas, das grün sein kann?"""
+    teil = ZUSTAENDE["dinge"].get(key, {}).get("gruen")
+    return bool(teil) and werte.get(teil, 0) > 0.005
+
+
+def ding_zustand(key, werte=None, s=None, gruen=False):
+    """Ein Ding mit Werten, in der Geometrie um s vergrößert (wie im_mass, ohne
+    Raster-Definition). gruen: das Ding darf das Grün tragen (keine grüne Figur
+    im Bild). Gibt SVG, Grundfläche (a, b) und Höhe im Szenenmaß zurück."""
+    global SK
+    kw = dict(werte or {})
+    if ZUSTAENDE["dinge"].get(key, {}).get("gruen"):
+        kw["gruen"] = gruen
+    alt = SK
+    if s is not None:
+        SK = s
+    try:
+        return FN[key](**kw)
+    finally:
+        SK = alt
+
+
+def pruefe_zustaende():
+    """Zustände passen zu den Dingen: der Grundzustand ergibt die Vorlage, Werte
+    liegen in ihren Grenzen, jeder Zustand nennt alle Werte."""
+    fehler = []
+    for key, d in ZUSTAENDE["dinge"].items():
+        if key not in FN:
+            fehler.append(f"Zustände für unbekanntes Ding {key}")
+            continue
+        if d["grund"] not in d["zustaende"]:
+            fehler.append(f"{key}: Grundzustand {d['grund']} fehlt")
+        elif ding_zustand(key, zustand_werte(key, d["grund"])) != FN[key]():
+            fehler.append(f"{key}: Grundzustand {d['grund']} ergibt nicht die Vorlage")
+        for name, werte in d["zustaende"].items():
+            if set(werte) != set(d["werte"]):
+                fehler.append(f"{key}.{name}: Werte {sorted(werte)} statt {sorted(d['werte'])}")
+            for n, v in werte.items():
+                lo, hi = d["werte"].get(n, (0, 0))
+                if not lo <= v <= hi:
+                    fehler.append(f"{key}.{name}: {n} = {v} außerhalb {lo}–{hi}")
+        if d.get("gruen") and d["gruen"] not in d["werte"]:
+            fehler.append(f"{key}: Grün an unbekanntem Wert {d['gruen']}")
+    return fehler
+
+
+def zustaende_bogen():
+    """Jedes Ding mit Zuständen in einer Reihe; Zustände mit Grün zweimal: in
+    Tinte (grüne Figur im Bild) und grün (Detail ohne Figur). Im Videomaß 2."""
+    m = 2.0
+    zellen_breite, zeile = 190, 250
+    reihen = []
+    for key, d in ZUSTAENDE["dinge"].items():
+        zellen = []
+        for name, werte in d["zustaende"].items():
+            zellen.append((name, werte, False))
+            if traegt_gruen(key, werte):
+                zellen.append((name + " · detail", werte, True))
+        reihen.append((key, zellen))
+    breite = 60 + max(len(z) for _, z in reihen) * zellen_breite + 60
+    hoehe = 50 + len(reihen) * zeile
+    s = f'<rect x="0" y="0" width="{f(breite)}" height="{f(hoehe)}" fill="{PAPIER}"/>'
+    s += figur.text(20, 26, "DINGE · ZUSTÄNDE · VIDEOMASS 2 · WECHSEL AUF DER HAUSKURVE, 500 MS", 11)
+    for j, (key, zellen) in enumerate(reihen):
+        titel = {k: t for k, t, _ in DINGE}[key]
+        y = 50 + j * zeile + 200
+        s += figur.text(20, y - 180, titel.upper(), 10)
+        for i, (name, werte, gruen) in enumerate(zellen):
+            svg, (a, b), h = ding_zustand(key, werte, s=m, gruen=gruen)
+            cx = 150 + i * zellen_breite
+            s += f'<g transform="translate({f(cx + 12 * m * (b - a))} {f(y - 12 * m * (a + b))})">{svg}</g>'
+            s += figur.text(cx, y + 30, name.upper(), 9, "middle")
+    return figur.datei(DEFS + s, 0, 0, breite, hoehe, "Zustände der Dinge", 0)
 
 
 def rahmen(a, b, h):
@@ -543,6 +682,7 @@ def alle():
     dateien = {f"ding-{key}.svg": vorlage(key, titel, fn) for key, titel, fn in DINGE}
     dateien["dinge-uebersicht.svg"] = uebersicht()
     dateien["dinge-flaechen.svg"] = flaechen()
+    dateien["dinge-zustaende.svg"] = zustaende_bogen()
     return dateien
 
 
@@ -567,7 +707,7 @@ def main():
         return
     dateien = alle()
     if "--check" in sys.argv:
-        fehler = []
+        fehler = pruefe_zustaende()
         vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
         for name, inhalt in dateien.items():
             pfad = os.path.join(OUT, name)
@@ -583,13 +723,19 @@ def main():
                 print("  " + x)
             print("  'python3 scripts/build-dinge.py' ausführen und committen.")
             sys.exit(1)
-        print(f"✓ {len(dateien)} Vorlagen der Dinge aktuell")
+        print(f"✓ {len(dateien)} Vorlagen der Dinge aktuell, "
+              f"{sum(len(d['zustaende']) for d in ZUSTAENDE['dinge'].values())} Zustände geprüft")
         return
     os.makedirs(OUT, exist_ok=True)
     for name, inhalt in dateien.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
             fh.write(inhalt)
     print(f"{len(dateien)} Vorlagen geschrieben nach project/assets/dinge/")
+    fehler = pruefe_zustaende()
+    for x in fehler:
+        print("✗ " + x)
+    if fehler:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
