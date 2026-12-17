@@ -246,6 +246,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“.
 * Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern.
 * Geschlechtergerecht mit neutralen Formen und Paarformen, ohne Sonderzeichen.
+  Das gilt für Sprechertext, Untertitel und Text im Bild. Begleittexte auf der
+  Webseite (Titel, Kurztext, Kapitel) gendern mit Sternchen, wie die Webseite
+  es vorgibt (entschieden am 17. 12. 2026).
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
