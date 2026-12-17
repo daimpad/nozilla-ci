@@ -22,6 +22,10 @@ Hausmaskottchen für alle Serien ist die Echse.
   keinen Raum, um der Elefant im Raum zu sein.
 * Ein Wesen zählt bei den höchstens drei Figuren je Bild mit, und in einem
   Bild steht höchstens eines (entschieden am 17. Dezember 2026).
+* Ein Film zeigt ein bis zwei Wesen, an den Stellen, an denen sie etwas
+  verkörpern. Trägt keine Stelle ein Wesen, bleibt es bei keinem; der Witz
+  kommt dann anders zum Vorschein (mit der Empfehlung festgelegt am
+  17. Dezember 2026, bis der Auftraggeber anders entscheidet).
 
 ## Eigene Regeln (entschieden am 17. Dezember 2026)
 
@@ -118,4 +122,4 @@ Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 
 ## Offen
 
-Wie oft eine Serie Wesen einsetzt.
+Welche Wesen eine Serie bevorzugt, legt ihre Stilrichtlinie fest.

@@ -263,7 +263,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Fabelwesen nach [`WESEN.md`](WESEN.md), Vorlagen in `project/assets/wesen/`:
   Ein Wesen verkörpert eine Situation, ein Gefühl oder eine Eigenschaft von
   Menschen, um die es gerade geht, fein dosiert und nie als Schmuck
-  (entschieden am 17. 12. 2026).
+  (entschieden am 17. 12. 2026). Ein Film zeigt ein bis zwei Wesen, keines,
+  wenn keine Stelle eines trägt.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
   Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
