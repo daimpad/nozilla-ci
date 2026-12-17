@@ -46,6 +46,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB
 - Between two scenes 1.7 s of silence: a scene stands still for 33 frames (1.1 s) after its last word, sound or event, the next voice starts at frame 18 at the earliest (decided 17.12.2026)
 - A new part opens with the chapter card: step number and subheading left on the type edge in one line; number opens, subheading rises, then 33 still frames: 63 frames (2.1 s), no subtitle, no progress bar, hard cuts (decided 17.12.2026)
+- Every film has the same frame: title, guiding question, parts, summary, outro; each series fixes the order of its parts. Frame cards bring one line per movement with 9 still frames between movements, the marker last, then 33 still frames; no subtitle, no progress bar. Title and outro are silent with signature and outro sound; the outro shows the wordmark `project/assets/nozilla-logo.svg` and „Gute digitale Dienste.“ (decided 17.12.2026)
 
 **Checks** (VIDEO.md §9)
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film

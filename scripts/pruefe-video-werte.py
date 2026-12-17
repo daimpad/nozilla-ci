@@ -5,6 +5,7 @@ VIDEO.md ist maßgeblich. VIDEO.json ist dieselbe Festlegung als Daten für
 Remotion und andere Programme. Ändert sich ein Wert, ändern sich beide.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -77,10 +78,23 @@ erwartet = {
     "Länge der Kapitelkarte": f"steht die Karte {a['standbildAmEndeBilder']} Bilder wie jedes Szenenende: "
                               f"{a['kapitelkarteBilder']} Bilder\n  ({komma(round(a['kapitelkarteBilder'] / 30, 1))} s)",
     "Ohne Stimme zwischen Teilen": f"{komma(round((a['standbildAmEndeBilder'] + a['kapitelkarteBilder'] + a['stimmeAbBilder']) / 30, 1))} s ohne Stimme",
+    "Rahmen": ", ".join({"titel": "Titel", "leitfrage": "Leitfrage", "teile": "Teile", "zusammenfassung": "Zusammenfassung",
+                         "abspann": "Abspann"}[teil] for teil in a["rahmen"]) + ".",
+    "Pause auf Rahmenkarten": f"zwischen zwei Bewegungen stehen {a['rahmenkartePauseBilder']} Bilder "
+                              f"({komma(round(a['rahmenkartePauseBilder'] / 30, 1))} s)",
+    "Titel und Abspann": {"still-mit-signet-und-outro": "Titel und Abspann sind still"}[a["titelUndAbspann"]],
+    "Wortmarke": f"[`{a['wortmarke']}`]({a['wortmarke']})",
 }
 fehlt = [f"{k}: „{v}“" for k, v in erwartet.items() if v not in md]
 if a["kapitelkarteBilder"] != 2 * t["erscheinenMs"] * 30 // 1000 + a["standbildAmEndeBilder"]:
     fehlt.append("ablauf.kapitelkarteBilder ist nicht zweimal text.erscheinenMs und das Standbild am Ende")
+luecke = int(re.search(r"^LUECKE = (\d+)", (wurzel / "scripts" / "pruefe-video.py").read_text(encoding="utf-8"), re.M).group(1))
+if a["rahmenkartePauseBilder"] <= luecke:
+    fehlt.append(f"ablauf.rahmenkartePauseBilder trennt zwei Bewegungen nicht: pruefe-video.py überbrückt bis {luecke} Bilder")
+if a["rahmen"][0] != "titel" or a["rahmen"][-1] != "abspann" or "teile" not in a["rahmen"]:
+    fehlt.append("ablauf.rahmen beginnt nicht mit dem Titel, endet nicht mit dem Abspann oder nennt die Teile nicht")
+if not (wurzel / a["wortmarke"]).is_file():
+    fehlt.append(f"ablauf.wortmarke {a['wortmarke']} gibt es nicht")
 if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
     fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
 if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:
