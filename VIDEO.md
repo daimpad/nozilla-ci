@@ -296,6 +296,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
+* Stimme: natürlich, ruhig, nicht gehetzt und nicht abgehackt. Lieber etwas
+  langsamer, solange es natürlich klingt. Das Tempo kommt zuerst aus dem Text:
+  ganze Sätze statt Satzfetzen, Kommas an Atemstellen, die Pausen zwischen den
+  Sätzen werden nur gedehnt. Bei ElevenLabs Speed 0,95 (Regler 0,7–1,2, unter
+  0,9 klingt die Stimme gedehnt), Stability um 50, Style 0; Modelle ohne Regler
+  (Eleven v3) steuern das Tempo nur über den Text. Den Ton nie nachträglich
+  strecken oder stauchen (entschieden am 17. 12. 2026).
 * Ausgeschlossen: seamless, disruptiv, Synergie, innovativ, cutting-edge,
   empowern, orchestrieren, next level, ganzheitlich, nahtlos, State of the Art.
 * Inhalt: Jede Aussage trägt eine Kennzeichnung `[Fakt Q-…]`, `[Vorschlag]`

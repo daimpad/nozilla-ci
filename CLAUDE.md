@@ -77,6 +77,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Short verbs over long noun chains
 - No buzzwords: never "seamless", "disruptive", "synergy"
 - Always: "Gute digitale Dienste." (with period)
+- Voice-over natural, calm, never rushed or choppy; rather slightly slower (ElevenLabs speed 0.95, stability about 50, style 0), pacing comes from the text first, audio is never time-stretched (VIDEO.md §8, decided 17.12.2026)
 
 **Green Marker Element**
 - Use `<mark class="g">keyword</mark>` for 1–3 key terms per paragraph
