@@ -21,6 +21,12 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   typografie  gerade Anführungszeichen, Ziffern im Sprechertext
   kennzeichnung  gesprochene Absätze ohne [Fakt Q-…], [Beleg: Q-…],
               [Vorschlag] oder [Fiktiv]
+  satz        Sätze ab 20 Wörtern im Sprechertext (SPRACHE.md 1, Hinweis)
+  wortwahl    Anglizismen, Abkürzungen, Floskeln, Wörter ohne Zeitbezug aus
+              sprache.json; frei, was in begriffsliste.md der Serie steht
+              (SPRACHE.md 3 und 4, Hinweis)
+  fakten      Quellennummern des Sprechertextes ohne Zeile in einer
+              Datei *faktenpruefung*.md der Serie (SPRACHE.md 3, Hinweis)
   einblendung Deckkraft als Einblendung (Text steigt aus seiner Zeile, Hinweis)
   zahl        hochzählende Zahlen (Zahlen stehen mit ihrem Wert, Hinweis)
   flaeche     Standbilder: Tinte über 8 % des Bildes, dunkle Flächen dicker
@@ -29,6 +35,7 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections import deque
@@ -65,6 +72,20 @@ DECKKRAFT_CSS = re.compile(r"transition\s*:[^;]*opacity|@keyframes", re.I)
 DECKKRAFT_WERT = re.compile(r"\b(?:opacity|fillOpacity|strokeOpacity)\b\s*:\s*([^,}\n]+)")
 DECKKRAFT_JSX = re.compile(r"\b(?:opacity|fillOpacity|strokeOpacity)\s*=\s*\{([^{}\n]+)\}")
 FESTE_DECKKRAFT = re.compile(r"\s*['\"`]?[\d.]+['\"`]?\s*|[^?]+\?\s*[\d.]+\s*:\s*[\d.]+\s*|.*(muted|gedaempft|gedämpft|dim)\w*\s*", re.I)
+
+
+def lade_sprache():
+    """sprache.json aus nozilla-ci; neben dem Skript, wenn es allein geladen wurde."""
+    hier = Path(__file__).resolve().parent
+    for p in (hier.parent / "sprache.json", hier / "sprache.json"):
+        if p.exists():
+            return json.loads(p.read_text(encoding="utf-8"))
+    return None
+
+
+SPRACHE = lade_sprache()
+SATZ_AB = SPRACHE["satz_hinweis_ab_woertern"] if SPRACHE else 20
+QUELLE = re.compile(r"\bQ-\d+[a-z]?\b")
 ZAHL_TEXT = re.compile(r"toLocaleString\(|Intl\.NumberFormat|\.toFixed\(")
 ANIMIERT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".html"}
 
@@ -191,6 +212,23 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
              and (any(SKRIPTORDNER.match(t) for t in p.relative_to(ordner).parts[:-1])
                   or re.match(r"(drehbuch|sprechertext|skript|script)", p.name, re.I))]
     gesprochen = 0
+    frei = begriffsliste(ordner)
+    wortwahl = []
+    if SPRACHE:
+        for w, ersatz in SPRACHE["anglizismen"].items():
+            wortwahl.append((w, f"Anglizismus „{w}“, besser „{ersatz}“"))
+        for w in SPRACHE["abkuerzungen"]:
+            wortwahl.append((w, f"Abkürzung „{w}“ im Sprechertext ausschreiben"))
+        for w in SPRACHE["floskeln"]:
+            wortwahl.append((w, f"Floskel „{w}“"))
+        for w in SPRACHE["ohne_zeitbezug"]:
+            wortwahl.append((w, f"„{w}“ ohne Jahr veraltet; Jahr nennen oder streichen"))
+        wortwahl = [(re.compile(r"(?<!\w)" + re.escape(w) + (r"(?!\w)" if w[-1].isalnum() else ""),
+                                0 if w[0].isupper() else re.I), t)
+                    for w, t in wortwahl if w.lower() not in frei]
+    else:
+        befunde.append(Befund("Hinweis", "wortwahl", "-", 0, "sprache.json nicht gefunden, Wortwahl nicht geprüft"))
+    quellen: dict[str, tuple[str, int]] = {}
     for p in texte:
         alle = zeilen(p)
         for nr, z in enumerate(alle, 1):
@@ -218,10 +256,47 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
                 befunde.append(Befund("Hinweis", "sprache", *ort, "Anrede „du“; Standard ist „Sie“"))
             if len(sauber.split()) >= 12 and not KENNZEICHEN.search(absatz):
                 ohne.append(nr)
+            for q in QUELLE.findall(absatz):
+                quellen.setdefault(q, ort)
+            for satz in re.split(r"(?<=[.!?…])\s+", sauber.strip()):
+                n = len(satz.split())
+                if n >= SATZ_AB:
+                    befunde.append(Befund("Hinweis", "satz", *ort, f"Satz mit {n} Wörtern: „{' '.join(satz.split()[:6])} …“"))
+            for muster, text in wortwahl:
+                if muster.search(sauber):
+                    befunde.append(Befund("Hinweis", "wortwahl", *ort, text))
         if ohne:
             befunde.append(Befund("Hinweis", "kennzeichnung", rel(p), ohne[0],
                                   f"{len(ohne)} gesprochene Absätze ohne Kennzeichnung (Zeilen {', '.join(map(str, ohne[:6]))}{' …' if len(ohne) > 6 else ''})"))
+    if quellen:
+        geprueft = set()
+        tabellen = [p for p in dateien(ordner, {".md"}) if "faktenpruef" in p.name.lower().replace("ü", "ue")]
+        for p in tabellen:
+            for z in zeilen(p):
+                if z.lstrip().startswith("|"):
+                    geprueft.update(QUELLE.findall(z))
+        if not tabellen:
+            q, ort = next(iter(quellen.items()))
+            befunde.append(Befund("Hinweis", "fakten", *ort,
+                                  f"{len(quellen)} Quellen im Sprechertext, keine Faktentabelle (Datei mit „faktenpruefung“ im Namen) in der Serie (SPRACHE.md 3)"))
+        else:
+            offen = [q for q in quellen if q not in geprueft]
+            for q in offen:
+                befunde.append(Befund("Hinweis", "fakten", *quellen[q], f"{q} steht in keiner Faktentabelle"))
     return gesprochen
+
+
+def begriffsliste(ordner: Path) -> set[str]:
+    """Freigegebene Begriffe: erste Spalte der Tabellen in begriffsliste*.md der Serie, klein geschrieben."""
+    frei = set()
+    for p in dateien(ordner, {".md"}):
+        if not p.name.lower().startswith("begriffsliste"):
+            continue
+        for z in zeilen(p):
+            zellen = [c.strip() for c in z.strip().strip("|").split("|")]
+            if z.lstrip().startswith("|") and zellen and zellen[0] and not set(zellen[0]) <= set("-: "):
+                frei.add(zellen[0].strip("*` ").lower())
+    return frei
 
 
 # ---------------------------------------------------------------- Standbilder
@@ -354,7 +429,14 @@ def selbsttest() -> int:
         (o / "03_skript" / "clip.md").write_text(
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
             "Wir arbeiten nahtlos mit allen Bürger*innen. Nozilla zeigt 3 Wege, wie Sie Daten teilen können, ganz einfach.\n\n"
-            "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr.\n", encoding="utf-8")
+            "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
+            "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die in der Stadt wohnen "
+            "und dort jeden Tag arbeiten und leben. [Fakt Q-02]\n", encoding="utf-8")
+        # Faktentabelle kennt Q-01, nicht Q-02; die Begriffsliste gibt „Workflow“ frei.
+        (o / "03_skript" / "faktenpruefung-clip.md").write_text(
+            "| Aussage | Beleg | Abruf | Ergebnis |\n|---|---|---|---|\n| Daten [Fakt Q-01] | Q-01, S. 3 | 2026-12-18 | zutreffend |\n",
+            encoding="utf-8")
+        (o / "begriffsliste.md").write_text("| Begriff | Erklärung |\n|---|---|\n| Workflow | Ablauf |\n", encoding="utf-8")
         try:
             from PIL import Image, ImageDraw
             bild = Image.new("RGB", (1920, 1080), "#FFFEE5")
@@ -375,13 +457,21 @@ def selbsttest() -> int:
     erwartet = {("Fehler", "farbe"), ("Fehler", "verlauf"), ("Fehler", "schrift"),
                 ("Hinweis", "freizone"), ("Fehler", "sprache"), ("Hinweis", "sprache"),
                 ("Hinweis", "typografie"), ("Hinweis", "kennzeichnung"),
-                ("Hinweis", "einblendung"), ("Hinweis", "zahl")}
+                ("Hinweis", "einblendung"), ("Hinweis", "zahl"), ("Hinweis", "satz"),
+                ("Hinweis", "wortwahl"), ("Hinweis", "fakten")}
     gefunden = {(b.art, b.pruefung) for b in befunde}
     fehlt = erwartet - gefunden
     falsch = [b for b in befunde if "12px 12px 0" in b.text or "Zilla" in b.text or ".66" in b.text]
     texte = [b.text for b in befunde if b.pruefung == "kennzeichnung"]
     if fehlt or falsch or absaetze != 2 or not texte or not texte[0].startswith("1 "):
         print("Selbsttest fehlgeschlagen:", fehlt, falsch, absaetze, texte)
+        return 1
+    wahl = sorted(b.text.split("„")[1].split("“")[0] for b in befunde if b.pruefung == "wortwahl")
+    fakten = [b.text for b in befunde if b.pruefung == "fakten"]
+    saetze = [b.text for b in befunde if b.pruefung == "satz"]
+    if wahl != ["Feedback", "derzeit", "ganz einfach"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
+            or len(saetze) != 1 or "24 Wörtern" not in saetze[0]:
+        print("Selbsttest Sprache (SPRACHE.md) fehlgeschlagen:", wahl, fakten, saetze)
         return 1
     jsx = sorted(b.zeile for b in befunde if b.pruefung == "einblendung" and b.datei.endswith("zeichen.tsx"))
     if jsx != [1, 2, 6]:
