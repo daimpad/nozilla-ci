@@ -28,13 +28,14 @@ und [`FIGUR.md`](FIGUR.md).
   werden verdoppelt, Strichstärken nicht (Abschnitt 4). Schriftgrößen stehen
   in Abschnitt 5.
 * Sicherheitsrand 96 px links, rechts und oben.
-* Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts außer
-  den Untertiteln.
-* Web-Fassung (entschieden am 17. 12. 2026): ohne eingebrannte Untertitel,
-  die Untertitel liegen als Datei daneben (SRT, für die Webseite als WebVTT je
-  Sprache), MP4 mit `faststart`. Die Freizone bleibt auch dort frei, denn die
-  Seite blendet die Untertitel an derselben Stelle ein. Im VideoStudio:
-  `studio erklaer … --ohne-untertitel`.
+* Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts im
+  Bild, denn der Abspieler blendet die Untertitel an dieser Stelle ein.
+* Untertitel stehen nie im Bild (entschieden am 18. 12. 2026): Jeder Film
+  entsteht ohne eingebrannte Untertitel. Die Untertitel liegen als Datei
+  daneben (SRT, für die Webseite als WebVTT je Sprache), das MP4 hat
+  `faststart`. Das ersetzt die Web-Fassung vom 17. 12. 2026, die als einzige
+  ohne eingebrannte Untertitel war. Im VideoStudio ist es die Vorgabe von
+  `studio erklaer`.
 
 ## 3 Farbe und Fläche
 
@@ -84,7 +85,8 @@ und [`FIGUR.md`](FIGUR.md).
 | Untertitel | Inter Regular, schwarz auf Weiß | 40 px |
 
 * Titel als Satz mit Satzpunkt. Untertitel höchstens zwei Zeilen zu je
-  42 Zeichen.
+  42 Zeichen; so stehen sie in der Datei, und so blendet der Abspieler sie ein
+  (Abschnitt 2).
 * Im Bild stehen nur Stichworte und Zahlen: Titel, Zwischentitel,
   Bezeichnungen, Zahlen und kurze Listen. Ganze Sätze des Sprechers stehen nur
   im Untertitel, sonst liest man sie zweimal (entschieden am 17. 12. 2026).
@@ -230,7 +232,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Zusammenfassung öffnet sich mit dem Schnitt. Die Karte trägt Stichworte,
   die ganzen Sätze stehen im Untertitel:
   Untertitel stehen dort wie in jeder Szene, auch wenn die Leitfrage so
-  zweimal im Bild steht. Der Sprechertext
+  zweimal zu lesen ist. Der Sprechertext
   beginnt mit der Frage oder dem ersten Punkt; ein Rückblick gehört in die
   Szene davor. Bleibt die Karte länger als 1 s ohne Zeile, während gesprochen
   wird, meldet `scripts/build-kamera.py` einen Hinweis. Titel und Abspann
@@ -354,10 +356,11 @@ einen Bericht.
 `scripts/pruefe-video.py <video.mp4>` misst ein fertiges Video: Format und
 Lautheit, fremde Farben, Zwischentöne als Fläche (Grau, Verlauf, Unschärfe,
 Transparenz), Überblendungen, mehr als eine grüne Stelle, Dauer und Folge der
-Bewegungen, Ruhe vor dem Schnitt, Tinte, Untertitel-Freizone, Sicherheitsrand
-und harte Untertitel. Mit den Wortzeiten der Vertonung (`--woerter`) und der
+Bewegungen, Ruhe vor dem Schnitt, Tinte, Untertitel im Bild, Freizone und
+Sicherheitsrand. Mit den Wortzeiten der Vertonung (`--woerter`) und der
 Klangliste mit Einsatz und Ausklang bis 30 dB unter dem Einsatz (`--klaenge`)
 prüft es, dass Klänge nur in Sprechpausen erklingen. Format, Lautheit, Farbe,
 Zwischentöne, Überblendung, Grün und Klang sind Fehler, alles andere Hinweise
-(entschieden am 17. 12. 2026). Das Skript sieht, dass sich etwas bewegt, nicht
+(entschieden am 17. 12. 2026); dazu kommen Untertitel im Bild als Fehler
+(entschieden am 18. 12. 2026). Das Skript sieht, dass sich etwas bewegt, nicht
 was: Posenfolgen der Hausfigur dürfen länger als 600 ms dauern.

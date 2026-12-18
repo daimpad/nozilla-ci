@@ -29,6 +29,8 @@ erwartet = {
     "Maßstab": f"Maßstab {w['format']['massstab']}",
     "Sicherheitsrand": f"Sicherheitsrand {w['raender']['sicherheitsrand']} px",
     "Freizone": f"({w['raender']['untertitelFreizone']} px)",
+    "Untertitel nie im Bild": "Untertitel stehen nie im Bild" if not w["untertitel"]["imBild"] else "Untertitel im Bild",
+    "Untertiteldatei": {("srt", "webvtt"): "(SRT, für die Webseite als WebVTT je Sprache)"}[tuple(w["untertitel"]["datei"])],
     "Papier": f"`{w['farben']['papier']}`",
     "Weiß": f"`{w['farben']['weiss']}`",
     "Tinte": f"`{w['farben']['tinte']}`",
