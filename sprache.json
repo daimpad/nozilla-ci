@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "quelle": "SPRACHE.md",
   "satz_hinweis_ab_woertern": 20,
   "anglizismen": {
@@ -48,7 +48,7 @@
                "unglaublich", "Erfolgsgeschichte", "Gamechanger", "Los geht's", "Packen wir", "Sie werden sehen",
                "spannend", "großartig", "toll", "super", "Mehrwert", "Win-win", "auf Augenhöhe", "abholen",
                "am Ende des Tages", "zielführend", "spannende Reise"],
-  "ohne_zeitbezug": ["derzeit", "derzeitige", "derzeitigen", "aktuell", "aktuelle", "aktuellen", "zurzeit", "momentan", "gegenwärtig", "neuerdings", "seit kurzem",
+  "ohne_zeitbezug": ["derzeit", "derzeitige", "derzeitigen", "zurzeit", "momentan", "gegenwärtig", "neuerdings", "seit kurzem",
                      "demnächst", "in Kürze", "bald", "neue Gesetz", "neues Gesetz", "neue Regel", "neue Verordnung",
                      "neue Richtlinie", "neue Pflicht", "neue Fassung"]
 }

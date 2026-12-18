@@ -62,8 +62,9 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
   einem Satz erklärt und danach immer gleich benannt. Höchstens drei neue
   Fachbegriffe je Teil. Vereinfachen darf weglassen, nie Falsches sagen.
 * **Aktualität.** Vor dem Veröffentlichen wird neu geprüft, wenn das
-  Abrufdatum älter als sechs Monate ist. Kein „derzeit“, „aktuell“ oder
-  „neu“ ohne Jahr. Der Abspann nennt den Stand.
+  Abrufdatum älter als sechs Monate ist. Kein „derzeit“, „zurzeit“ oder
+  „neu“ ohne Jahr. „Aktuell“ als Eigenschaft von Daten bleibt erlaubt (Probe
+  Daten-Serie, 18. 12. 2026). Der Abspann nennt den Stand.
 
 ## 4 Form
 
@@ -96,7 +97,7 @@ Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
 | Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
 | Begriffe eingeführt | Jeder Fachbegriff ist beim ersten Vorkommen erklärt und bleibt gleich; höchstens drei neue je Teil. |
 | Rhythmus | Kurze und mittlere Sätze wechseln, keiner ohne Grund über 20 Wörtern, das Wichtige am Satzende. |
-| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. |
+| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. Text und Bild am selben Moment zählen als eine Stelle. |
 | Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
 
 ### Auftrag für den Kaltleser
