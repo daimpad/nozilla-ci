@@ -240,6 +240,16 @@ def auftritt(key):
 
 
 WESEN_SCHRITTE = ("auftritt", "gesicht", "gruen", "abgang")
+# Regung im Stand (WESEN.md, TIERE.md, Abschnitt Regung; VIDEO.md Abschnitt 6): Stöße und Blinzeln
+# liegen nur, wo das Wesen steht, und halten REGUNG_RAND Bilder Abstand zu seinen eigenen
+# Bewegungen (Auftritt, Gesicht, Grün, Abgang); der erste Stoß kommt REGUNG_ERST Bilder nach dem
+# Auftritt, jedes weitere Wesen der Szene REGUNG_VERSATZ Bilder später, damit sie nicht im Gleichtakt gehen
+REGUNG_RAND, REGUNG_ERST, REGUNG_VERSATZ = 6, 12, 17
+
+
+def regung_von(key):
+    """Takt der Regung eines Wesens oder Tiers (build-wesen.py, build-tiere.py: REGUNG)."""
+    return TI.REGUNG[key[len(TIER):]] if key.startswith(TIER) else WS.REGUNG[key]
 HAUS = BW.KURVEN["haus"]
 WECHSEL = D.ZUSTAENDE["wechsel"]
 WECHSEL_BILDER = WECHSEL["bilder"]
@@ -584,25 +594,30 @@ def _ding(key, s, werte=None, gruen=False):
 _WESEN_ZEICHNUNG = {}
 
 
-def _wesen(key, k, gruen=False, spiegel=False, t=1.0):
+def _wesen(key, k, gruen=False, spiegel=False, t=1.0, regung=None):
     """Ein Fabelwesen im Maß k (Füße auf 0, 0): (svg, (x0, y0, x1, y1), grün (cx, cy, r) oder None).
     t (0 … 1) ist die Zeit im Wechsel des Gesichts: 0 davor, 1 danach wie die Vorlage; Pupillen
-    und Lider laufen auf der Hauskurve (build-wesen.py, mit_gesicht).
+    und Lider laufen auf der Hauskurve (build-wesen.py, mit_gesicht). regung ist der Ausschlag
+    der Teile und das Blinzeln in diesem Bild (Szene.wesen_regung), None steht wie die Vorlage.
     Die Vorlage aus build-wesen.py wird in der Geometrie vergrößert, nicht als Bild: Striche
     bleiben fest wie bei der Figur (VIDEO.md Abschnitt 7) und nehmen den nächsten Strich der
     Szene (regeln.json, striche), Röhren (Schwanz, Arme) werden mit k breiter, ihr Umriss bleibt
     2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst."""
-    schluessel = (key, round(k, 6), gruen, spiegel, round(t, 6))
+    rg = (tuple(sorted((n, round(a, 6)) for n, a in regung["a"].items())), regung["zu"]) if regung else None
+    schluessel = (key, round(k, 6), gruen, spiegel, round(t, 6), rg)
     if schluessel in _WESEN_ZEICHNUNG:
         return _WESEN_ZEICHNUNG[schluessel]
     if spiegel:
         # Blick nach links: gespiegelt wie in TIERE.md (scale(-1 1)), Rahmen und Grün mit
-        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen, t=t)
+        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen, t=t, regung=regung)
         if mitte:
             mitte = (-mitte[0], mitte[1], mitte[2])
         _WESEN_ZEICHNUNG[schluessel] = (f'<g transform="scale(-1 1)">{svg}</g>', (-x1, y0, -x0, y1), mitte)
         return _WESEN_ZEICHNUNG[schluessel]
-    svg, rahmen = WS.mit_gesicht(WESEN[key][1], gruen, HAUS(t), t)
+    if key.startswith(TIER):
+        svg, rahmen = TI.mit_regung(WESEN[key][1], gruen, regung)
+    else:
+        svg, rahmen = WS.mit_gesicht(WESEN[key][1], gruen, HAUS(t), t, regung)
     roehren = set(re.findall(rf'<path d="([^"]+)" fill="none" stroke="{WS.FL}"', svg))
     zahl = lambda v: f(float(v) * k)
 
@@ -1548,6 +1563,66 @@ class Szene:
             return "abgang", lauf(b), gruen, gesicht
         return None, 1.0, gruen, gesicht
 
+    def regung_plan(self, wid):
+        """(Stöße, Blinzeln): Bilder, in denen ein Stoß der Regung beginnt und in denen die Augen
+        zugehen. Nur im Stand, mit REGUNG_RAND Bildern Abstand zu den eigenen Bewegungen."""
+        plaene = self.__dict__.setdefault("_regung", {})
+        if wid in plaene:
+            return plaene[wid]
+        r = regung_von(self.wesen[wid]["_key"])
+        stand = [i for i in range(self.n) if (lage := self.wesen_lage(wid, i)) is not None and lage[0] is None]
+        if not stand:
+            plaene[wid] = ([], [])
+            return plaene[wid]
+        s0, s1 = stand[0] + REGUNG_RAND, stand[-1] + 1 - REGUNG_RAND
+        gesperrt = [(e["ab"] - REGUNG_RAND, e["ab"] + WECHSEL_BILDER + REGUNG_RAND)
+                    for e in self.wesen[wid].get("spur", []) if e["schritt"] in ("gesicht", "gruen")]
+        versatz = REGUNG_VERSATZ * list(self.wesen).index(wid)
+
+        def lege(erst, laenge, takt):
+            ab, t = [], s0 + erst
+            while takt and t + laenge <= s1:
+                im_weg = [g1 for g0, g1 in gesperrt if t < g1 and t + laenge > g0]
+                if im_weg:
+                    t = max(im_weg)
+                    continue
+                ab.append(t)
+                t += takt
+            return ab
+        plaene[wid] = (lege(REGUNG_ERST + versatz, WS.stoss_bilder(r), r["zyklus"]),
+                       lege(r["blinzeln"] // 2 + versatz, WS.ZU_BILDER, r["blinzeln"]))
+        return plaene[wid]
+
+    def wesen_regung(self, wid, i):
+        """Ausschlag der Teile und Blinzeln des Wesens in Bild i ({"a": …, "zu": …}) oder None."""
+        if not self.__dict__.get("regung_an", True):
+            return None
+        stoesse, zu = self.regung_plan(wid)
+        r = regung_von(self.wesen[wid]["_key"])
+        a = next((WS.ausschlag(r, i - t, HAUS) for t in stoesse if t <= i < t + WS.stoss_bilder(r)), {})
+        a = {n: v for n, v in a.items() if v}
+        auf = any(t <= i < t + WS.ZU_BILDER for t in zu)
+        return {"a": a, "zu": auf} if a or auf else None
+
+    def regung_kaesten(self):
+        """Wo sich Wesen und Tiere im Stand regen: je Stoß und je Blinzeln Bilder von … bis
+        (ausschließlich) und der Kasten im Bild, den die Regung höchstens überstreicht (Rahmen
+        des Wesens und ein Viertel seiner Größe ringsum). Für die Prüfung fertiger Videos."""
+        aus = []
+        for wid in self.wesen:
+            stoesse, zu = self.regung_plan(wid)
+            r = regung_von(self.wesen[wid]["_key"])
+            x0, y0, x1, y1 = self.wesen_rahmen(wid)
+            rand = max(x1 - x0, y1 - y0) / 4
+            for art, ab, n in [("stoss", t, WS.stoss_bilder(r)) for t in stoesse] + \
+                              [("blinzeln", t, WS.ZU_BILDER) for t in zu]:
+                ks = [im_bild((x0 - rand, y0 - rand, x1 + rand, y1 + rand), *self.ansicht(i)[:2])
+                      for i in range(ab, ab + n)]
+                kasten = [max(0, min(k[0] for k in ks)), max(0, min(k[1] for k in ks)),
+                          min(W, max(k[2] for k in ks)), min(ZONE, max(k[3] for k in ks))]
+                aus.append({"wer": wid, "art": art, "von": ab, "bis": ab + n, "kasten": [round(v) for v in kasten]})
+        return sorted(aus, key=lambda x: (x["von"], x["wer"]))
+
     def wesen_rahmen(self, wid):
         """Rahmen des stehenden Wesens in Bildpunkten der Totale."""
         x = self.wesen[wid]
@@ -1577,7 +1652,8 @@ class Szene:
         sp = x["_blick"] == "links"
         zz = x["ort"][2] if len(x["ort"]) == 3 else 0
         px, py = ip(*x["ort"][:2], zz, s)
-        weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht)
+        regung = self.wesen_regung(wid, i)
+        weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht, regung=regung)
         art = auftritt(key)
         rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
         dx = dy = 0.0
@@ -1594,7 +1670,7 @@ class Szene:
             dx = -rest * (ox + px + x1 + 2 * WS.UMRISS) if links else rest * (W - ox - px - x0 + 2 * WS.UMRISS)
         bild = weiss
         if gruen >= 1:
-            bild = _wesen(key, k, True, sp, gesicht)[0]
+            bild = _wesen(key, k, True, sp, gesicht, regung)[0]
         elif gruen > 0:
             g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp, gesicht)
             bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
@@ -2177,10 +2253,22 @@ def pruefe(sz):
                 if ueber:
                     fehler.append(f"Klang von {did} ab Bild {an} liegt über dem Wort „{ueber[0]['text']}“")
 
-    # 8 Endet auf einem Standbild
+    # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand läuft weiter und zählt
+    # nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt Regung)
     m = REGELN["grenzen"]["standbild_am_ende_bilder"]
-    if len(set(bilder[-m:])) != 1:
+    ende = bilder[-m:]
+    if sz.wesen:
+        sz.regung_an = False
+        try:
+            ende = [sz.bild(i) for i in range(sz.n - m, sz.n)]
+        finally:
+            sz.regung_an = True
+    if len(set(ende)) != 1:
         fehler.append(f"die letzten {m} Bilder sind kein Standbild")
+    regung = sz.regung_kaesten() if sz.wesen else []
+    if regung:
+        mess["regung"] = f"{sum(1 for x in regung if x['art'] == 'stoss')} Stöße, " \
+                         f"{sum(1 for x in regung if x['art'] == 'blinzeln')} × Blinzeln"
 
     mess["dauer_s"] = round(sz.n / FPS, 2)
     mess["kb_je_bild"] = round(max(len(b) for b in bilder) / 1024, 1)
@@ -2274,6 +2362,7 @@ def bilder_json(sz):
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
         "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
         **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
+        **({"regung": sz.regung_kaesten()} if sz.wesen else {}),
     }
 
 

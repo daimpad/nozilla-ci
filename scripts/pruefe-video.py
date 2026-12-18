@@ -2,7 +2,7 @@
 """Prüfung eines fertigen Erklärvideos nach VIDEO.md.
 
 Aufruf:
-    python3 scripts/pruefe-video.py <video.mp4> [--woerter w.json] [--klaenge k.json]
+    python3 scripts/pruefe-video.py <video.mp4> [--woerter w.json] [--klaenge k.json] [--regung r.json]
                                     [--bericht bericht.md] [--zeitleiste bild.png]
     python3 scripts/pruefe-video.py --selbsttest
 
@@ -36,6 +36,12 @@ Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
   --klaenge  [{"klang": "comm_keypoint", "start": 6.87, "ausklang_s": 0.54}, …];
              ausklang_s ist die Zeit, bis der Klang 30 dB leiser ist als beim
              Einsatz (Klangbibliothek der Serien).
+  --regung   [{"start": 2.4, "ende": 3.1, "kasten": [x0, y0, x1, y1]}, …]: wo sich Fabelwesen und
+             Tiere im Stand regen (VIDEO.md Abschnitt 6, Ausnahme „Regung im Stand“), Kasten in
+             Bildpunkten des Films. Die Bewegungsmessung spart den Kasten in dieser Zeit aus (und
+             REGUNG_NACHLAUF Bilder danach, solange der Kodierer nachbessert); was sich sonst darin
+             bewegt, misst sie dann nicht. Auch die Bilddatei einer Szene von build-kamera.py
+             (<szene>.bilder.json, Feld „regung“ in Bildern ab ihrem Beginn) geht.
 
 Gemessen wird auf halber Auflösung mit nächstem Nachbarn, damit keine
 Mischfarben entstehen. Das Ende der Hauskurve bewegt weniger als einen
@@ -72,6 +78,7 @@ RAND = RAENDER["sicherheitsrand"] // S
 AENDERUNG = 16               # Unterschied je Kanal, ab dem ein Bildpunkt sich ändert; Überblendung in 500 ms: 17 je Bild
 BEWEGT_AB = 8                # geänderte Bildpunkte, ab denen ein Bild bewegt ist
 LUECKE = 2                   # Bilder ohne Änderung, die eine Bewegung nicht trennen (Ende der Hauskurve)
+REGUNG_NACHLAUF = LUECKE     # Bilder nach einer Regung im Stand, die die Messung noch ausspart
 ZELLE = 8                    # Raster für Stellen und Teilbewegungen (halbe Auflösung)
 ZELLE_AB = 4                 # geänderte Bildpunkte, ab denen eine Zelle zählt; der Kodierer bessert nach einem Schnitt vereinzelt nach
 EINSATZ_AB = 0.2             # Anteil der stärksten Änderung, ab dem eine Teilbewegung begonnen hat
@@ -255,16 +262,35 @@ def lautheit(video: Path) -> dict:
             "spitze_dbtp": wert(r"Peak:\s*(-?(?:[\d.]+|inf)) dBFS"), "kurz": kurz[::5]}
 
 
-def messen(video: Path) -> dict:
-    """Messreihen je Bild."""
+def regung_masken(regung) -> list[tuple[int, int, slice, slice]]:
+    """Kästen der Regung im Stand als (erstes, letztes Bild, Zeilen, Spalten) auf halber Auflösung.
+
+    Die Änderung in Bild j ist die gegen Bild j − 1: Eine Regung von Bild a bis b (ausschließlich) ändert
+    die Bilder a bis b, dazu bessert der Kodierer REGUNG_NACHLAUF Bilder nach."""
+    if not regung:
+        return []
+    if isinstance(regung, dict):                       # <szene>.bilder.json von build-kamera.py
+        fps = regung.get("fps", FPS)
+        regung = [{"start": x["von"] / fps, "ende": x["bis"] / fps, "kasten": x["kasten"]} for x in regung.get("regung", [])]
+    aus = []
+    for x in regung:
+        x0, y0, x1, y1 = (int(round(float(v))) for v in x["kasten"])
+        aus.append((round(float(x["start"]) * FPS), round(float(x["ende"]) * FPS) + REGUNG_NACHLAUF,
+                    slice(max(0, y0 // S), -(-y1 // S)), slice(max(0, x0 // S), -(-x1 // S))))
+    return aus
+
+
+def messen(video: Path, regung=None) -> dict:
+    """Messreihen je Bild; Kästen der Regung im Stand (regung_masken) zählen nicht als Änderung."""
     import numpy as np
 
+    masken = regung_masken(regung)
     tafel = farbtafel()
     reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "misch_zone", "fremd", "gruen_stellen",
                               "tinte", "zone_inhalt", "rand")}
     zellen, dick, inhalt = [], [], []
     vorher = None
-    for f in einzelbilder(video):
+    for j, f in enumerate(einzelbilder(video)):
         q = f >> 3
         k = tafel[(q[..., 0].astype(np.int32) << 10) | (q[..., 1].astype(np.int32) << 5) | q[..., 2]]
         haupt, zone = k[:ZONE], k[ZONE:]
@@ -289,6 +315,9 @@ def messen(video: Path) -> dict:
             dick.append(np.zeros((0, 2), int))
         else:
             d = np.abs(f.astype(np.int16) - vorher.astype(np.int16)).max(2) > AENDERUNG
+            for a, b, zeilen, spalten in masken:
+                if a <= j <= b:
+                    d[zeilen, spalten] = False
             d2 = np.zeros_like(d[:ZONE])           # nur Änderungen, die mindestens 2 × 2 Bildpunkte decken
             d2[:-1, :-1] = d[:ZONE - 1, :-1] & d[1:ZONE, :-1] & d[:ZONE - 1, 1:] & d[1:ZONE, 1:]
             reihen["geaendert"].append(int(d[:ZONE].sum()))
@@ -436,10 +465,10 @@ def pruefe_klang(woerter: list[dict], klaenge: list[dict]) -> list[Befund]:
     return b
 
 
-def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict] | None = None) -> dict:
+def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict] | None = None, regung=None) -> dict:
     fmt = format_(video)
     ton = lautheit(video) if fmt["ton"] else None
-    m = messen(video)
+    m = messen(video, regung)
     r = m["reihen"]
     bw = bewegungen(m)
     befunde = pruefe_format(fmt, ton)
@@ -509,7 +538,8 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
 
     dauern = [t["bis"] - t["von"] for x in bw for t in x["teile"]]
     return {"video": video.name, "format": fmt, "ton": ton, "bilder": len(r["geaendert"]), "bewegungen": bw,
-            "dauern": dauern, "takt": takt, "reihen": r, "befunde": sorted(befunde, key=lambda b: (b.bild or 0))}
+            "dauern": dauern, "takt": takt, "regung": len(regung_masken(regung)), "reihen": r,
+            "befunde": sorted(befunde, key=lambda b: (b.bild or 0))}
 
 
 # ------------------------------------------------------------ Bericht
@@ -531,6 +561,8 @@ def bericht(e: dict) -> str:
     if e["dauern"]:
         z.append(f"- Dauer der Bewegungen im Median: {statistics.median(e['dauern']) * 1000 / FPS:.0f} ms, "
                  f"{sum(KURZ_AB <= d <= DAUER[1] + 1 for d in e['dauern'])} von {len(e['dauern'])} im Rahmen")
+    if e.get("regung"):
+        z.append(f"- Regung im Stand: {e['regung']} Kästen von Wesen und Tieren in der Bewegungsmessung ausgespart")
     if e["takt"] and e["takt"]["versatz"]:
         v = e["takt"]["versatz"]
         z.append(f"- Takt: {sum(0 <= x <= 2 * ABLAUF['vorlaufBilder'] for x in v)} von {len(v)} Bewegungen beginnen "
@@ -721,6 +753,28 @@ def _saubere_probe(im, i):
     return im
 
 
+REGUNG_PROBE = [{"start": 20 / 30, "ende": 32 / 30, "kasten": [1360, 410, 1580, 620]},
+                {"start": 70 / 30, "ende": 82 / 30, "kasten": [1360, 410, 1580, 620]}]
+
+
+def _regung_im_stand(im, i):
+    """Ein Wesen regt sich im Stand (zwei Stöße aus je zwei Schlägen, Bild 20 und 70), daneben eine Bewegung
+    auf der Hauskurve (Bild 40 bis 55): Mit --regung bleibt allein die Bewegung."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(im)
+    _blatt(d, 200, 160, 700, 400, 2)
+    p = _hauskurve(min(1, max(0, (i - 40) / 15)))
+    d.rectangle([1000, 650 - 300 * p, 1120, 770 - 300 * p], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    v = 0.0
+    for t in (20, 70):
+        if 0 <= (c := i - t) < 12:
+            k = c % 6
+            v = _hauskurve(k / 3) if k <= 3 else _hauskurve((6 - k) / 3)
+    d.ellipse([1410, 460 + 24 * v, 1530, 580 + 24 * v], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    return im
+
+
 def _blatt_oeffnet(im, i):
     """Ein großes Blatt mit Balken öffnet sich von oben (Bild 15 bis 30) und steht: eine Bewegung, keine Fahrt."""
     from PIL import Image, ImageDraw
@@ -751,9 +805,14 @@ def selbsttest() -> int:
         _probevideo(o / "fehler.mp4", 8, _fehlerprobe, -30)
         _probevideo(o / "sauber.mp4", 4, _saubere_probe, pegel)
         _probevideo(o / "blatt.mp4", 2, _blatt_oeffnet, None)
+        _probevideo(o / "regung.mp4", 3.5, _regung_im_stand, None)
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
         b = auswerten(o / "blatt.mp4")
+        ohne = [x["von"] for x in auswerten(o / "regung.mp4")["bewegungen"]]
+        rg = auswerten(o / "regung.mp4", regung=REGUNG_PROBE)
+        szene = auswerten(o / "regung.mp4", regung={"fps": FPS, "regung": [
+            {"von": 20, "bis": 32, "kasten": REGUNG_PROBE[0]["kasten"]}, {"von": 70, "bis": 82, "kasten": REGUNG_PROBE[1]["kasten"]}]})
         still = bericht(b)
         zeitleiste(f, o / "zeitleiste.png")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
@@ -776,6 +835,16 @@ def selbsttest() -> int:
         fehler.append(f"saubere Probe: Hauskurve 500 ms misst {s['dauern']} statt 13–15 Bilder")
     if [x["art"] for x in b["bewegungen"]] != ["bewegung"]:
         fehler.append(f"Blatt öffnet sich: {[x['art'] for x in b['bewegungen']]} statt einer Bewegung")
+    if len(ohne) != 3:
+        fehler.append(f"Regung im Stand ohne --regung: Bewegungen ab {ohne} statt drei")
+    for name, e in (("Liste", rg), ("bilder.json", szene)):
+        mit = [(x["art"], x["von"]) for x in e["bewegungen"]]
+        if len(mit) != 1 or mit[0][0] != "bewegung" or not 40 <= mit[0][1] <= 42:
+            fehler.append(f"Regung im Stand mit --regung ({name}): {mit} statt allein der Bewegung ab Bild 41")
+        if [b for b in e["befunde"] if b.pruefung not in ("lautheit",)]:
+            fehler.append(f"Regung im Stand mit --regung ({name}): " + "; ".join(f"{b.pruefung} {b.text}" for b in e["befunde"]))
+    if "2 Kästen" not in bericht(rg):
+        fehler.append("Regung im Stand: Bericht nennt die ausgesparten Kästen nicht")
     if b["ton"]["spitze_dbtp"] != float("-inf") or "Spitze −∞ dBTP" not in still:
         fehler.append(f"stiller Ton: Spitze {b['ton']['spitze_dbtp']} statt −∞")
     # Format und Klang als reine Prüfungen
@@ -794,8 +863,8 @@ def selbsttest() -> int:
         print("Selbsttest fehlgeschlagen:\n- " + "\n- ".join(fehler))
         return 1
     print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
-          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, stiller Ton, "
-          "Format und Klang wie erwartet")
+          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Regung im Stand "
+          "ausgespart, stiller Ton, Format und Klang wie erwartet")
     return 0
 
 
@@ -804,6 +873,7 @@ def main() -> int:
     ap.add_argument("video", nargs="?", type=Path)
     ap.add_argument("--woerter", type=Path, help="Wortzeiten als JSON")
     ap.add_argument("--klaenge", type=Path, help="Klangliste als JSON")
+    ap.add_argument("--regung", type=Path, help="Regung im Stand als JSON (Liste oder <szene>.bilder.json)")
     ap.add_argument("--bericht", type=Path, help="Bericht als Markdown in diese Datei")
     ap.add_argument("--zeitleiste", type=Path, help="Zeitleiste als PNG in diese Datei")
     ap.add_argument("--selbsttest", action="store_true")
@@ -813,8 +883,8 @@ def main() -> int:
     if not a.video:
         ap.error("Video oder --selbsttest angeben")
     lies = lambda p: json.loads(p.read_text(encoding="utf-8")) if p else None
-    woerter, klaenge = lies(a.woerter), lies(a.klaenge)
-    e = auswerten(a.video, woerter, klaenge)
+    woerter, klaenge, regung = lies(a.woerter), lies(a.klaenge), lies(a.regung)
+    e = auswerten(a.video, woerter, klaenge, regung)
     text = bericht(e)
     if a.bericht:
         a.bericht.write_text(text, encoding="utf-8")

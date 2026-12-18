@@ -7,6 +7,7 @@ Schreibt nach project/assets/wesen/:
     wesen-<name>-gruen.svg     dasselbe Wesen mit seiner grünen Stelle
     wesen-uebersicht.svg       alle Wesen mit Eigenschaft neben der Hausfigur
     wesen-gesichter.svg        jedes Wesen vor und nach dem Wechsel des Gesichts
+    wesen-regung.svg           jedes Wesen in Ruhe und im Ausschlag seiner Regung im Stand
 
 Die Regeln stehen in `WESEN.md`. Kurz: Jedes Wesen verkörpert eine
 übersteigerte menschliche Eigenschaft und tritt nur mit Zweck auf, nie als
@@ -17,8 +18,9 @@ Weiß, Tinte, eine grüne Stelle, Lebewesen rund, Dinge eckig (Hausregel 31).
 Aufruf:
 
     python3 scripts/build-wesen.py           schreibt die Vorlagen
-    python3 scripts/build-wesen.py --check   prüft, ob sie aktuell sind und jedes Wesen außer
+    python3 scripts/build-wesen.py --check   prüft, ob sie aktuell sind, jedes Wesen außer
                                              OHNE_GESICHT vor dem Wechsel des Gesichts anders aussieht
+                                             und jede Regung zu den Teilen ihrer Zeichnung passt
 """
 import importlib.util
 import math
@@ -111,16 +113,21 @@ def roehre(d, breite):
 _GESICHT = [1.0, 1.0]
 
 
-def mit_gesicht(fn, gruen=False, u=1.0, t=None):
+def mit_gesicht(fn, gruen=False, u=1.0, t=None, regung=None):
     """Zeichnung eines Wesens im Wechsel des Gesichts: u (0 … 1, schon auf der Hauskurve) führt
     Pupillen und Lider, t (0 … 1, die Zeit der Bewegung) wechselt in der Mitte den Mund und
-    zeigt am Ende das Zeichen. Ohne t ist t = u."""
-    alt = _GESICHT[:]
+    zeigt am Ende das Zeichen. Ohne t ist t = u. regung: Ausschlag der Teile und Blinzeln in
+    diesem Bild ({"a": {teil: −1 … 1}, "zu": bool}, Abschnitt Regung)."""
+    alt, alt_r = _GESICHT[:], dict(_REGUNG)
     _GESICHT[:] = [u, u if t is None else t]
+    _REGUNG.clear()
+    _REGUNG.update(regung or {})
     try:
         return fn(gruen)
     finally:
         _GESICHT[:] = alt
+        _REGUNG.clear()
+        _REGUNG.update(alt_r)
 
 
 def wechsel(danach, davor=""):
@@ -133,6 +140,64 @@ def zeichen(svg):
     return svg if _GESICHT[1] >= 1 else ""
 
 
+# ── Regung im Stand (WESEN.md, Abschnitt Regung) ─────────────────────────────
+# Im Stand macht jedes Wesen wenige Bewegungen, die für sein Tier typisch sind, im Takt: einen Stoß
+# aus wenigen Schlägen (hin und zurück), dann Ruhe. Offene Augen blinzeln ab und zu. Die Zeichnung
+# nennt mit regt() die Teile, die sich regen, und wie weit sie drehen oder rücken; REGUNG sagt, in
+# welcher Folge und wie oft. build-kamera.py legt die Stöße in den Stand des Wesens und gibt je Bild
+# den Ausschlag jedes Teils. Ohne Regung zeichnet alles genau wie die Vorlage.
+_REGUNG = {}
+ZU_BILDER = 3     # so viele Bilder sind die Augen beim Blinzeln zu
+
+
+def regt(name, svg, drehen=None, schieben=None):
+    """Ein Teil, das sich regt: drehen=(cx, cy, Grad) um einen Punkt oder schieben=(dx, dy). Beim
+    Ausschlag a (−1 … 1) dreht oder rückt es um das a-Fache; ohne Ausschlag bleibt es, wie es ist."""
+    if "benutzt" in _REGUNG:
+        _REGUNG["benutzt"].add(name)
+    a = _REGUNG.get("a", {}).get(name, 0.0)
+    if not a:
+        return svg
+    if drehen:
+        cx, cy, grad = drehen
+        return f'<g transform="rotate({f(grad * a)} {f(cx)} {f(cy)})">{svg}</g>'
+    dx, dy = schieben
+    return f'<g transform="translate({f(dx * a)} {f(dy * a)})">{svg}</g>'
+
+
+def takt(name, folge, hin, zurueck, halten=0, abstand=None, zyklus=120, blinzeln=130):
+    """Eine Regung: name (was das Wesen tut), folge (je Schlag die Teile; „-teil“ schlägt zur anderen
+    Seite), hin, halten, zurueck (Bilder eines Schlags), abstand (Bilder von Schlag zu Schlag,
+    mindestens ein Schlag), zyklus (Bilder von Stoß zu Stoß), blinzeln (Bilder von Blinzeln zu
+    Blinzeln, 0 ohne)."""
+    return {"name": name, "folge": folge, "hin": hin, "halten": halten, "zurueck": zurueck,
+            "abstand": abstand or hin + halten + zurueck, "zyklus": zyklus, "blinzeln": blinzeln}
+
+
+def stoss_bilder(r):
+    """So viele Bilder dauert ein Stoß der Regung r."""
+    return (len(r["folge"]) - 1) * r["abstand"] + r["hin"] + r["halten"] + r["zurueck"]
+
+
+def ausschlag(r, c, kurve):
+    """Ausschlag der Teile im Bild c eines Stoßes (0 … stoss_bilder − 1): {teil: −1 … 1}. Ein Schlag
+    geht in hin Bildern auf der Kurve hinaus, hält, und kommt in zurueck Bildern zurück."""
+    a = {}
+    for b, teile in enumerate(r["folge"]):
+        w = c - b * r["abstand"]
+        if not 0 <= w < r["hin"] + r["halten"] + r["zurueck"]:
+            continue
+        if w < r["hin"]:
+            v = kurve(w / r["hin"])
+        elif w < r["hin"] + r["halten"]:
+            v = 1.0
+        else:
+            v = 1 - kurve((w - r["hin"] - r["halten"]) / r["zurueck"])
+        for t in teile:
+            a[t.lstrip("-")] = -v if t.startswith("-") else v
+    return a
+
+
 def ruhig(x, y, b=4.0):
     """Mund vor dem Wechsel: klein, geschlossen, ein leichtes Lächeln."""
     return linie(f"M{f(x - b)},{f(y)} Q{f(x)},{f(y + b * 0.45)} {f(x + b)},{f(y)}")
@@ -142,11 +207,20 @@ def glanz(x, y, r=1.3):
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{FL}"/>'
 
 
-def glubsch(x, y, r, px=0.0, py=0.0, k=0.5):
-    """Großes Auge: weiß mit Umriss, Pupille k·r, zwei Glanzpunkte. px, py: Blick (−1…1)."""
+def glubsch(x, y, r, px=0.0, py=0.0, k=0.5, blick=None):
+    """Großes Auge: weiß mit Umriss, Pupille k·r, zwei Glanzpunkte. px, py: Blick (−1…1).
+    blick=(teil, px, py): in der Regung gleitet der Blick dorthin. Beim Blinzeln ist es zu."""
+    if _REGUNG.get("zu"):
+        return kreis(x, y, r, FL, 2.2) + linie(
+            f"M{f(x - r * 0.72)},{f(y + r * 0.1)} Q{f(x)},{f(y + r * 0.55)} {f(x + r * 0.72)},{f(y + r * 0.1)}", 2.2)
     u = _GESICHT[0]
     if u < 1:
         px, py, k = px * u, py * u, 0.5 + (k - 0.5) * u
+    if blick:
+        if "benutzt" in _REGUNG:
+            _REGUNG["benutzt"].add(blick[0])
+        a = abs(_REGUNG.get("a", {}).get(blick[0], 0.0))
+        px, py = px + (blick[1] - px) * a, py + (blick[2] - py) * a
     rp = r * k
     cx, cy = x + px * (r - rp - 1.2), y + py * (r - rp - 1.2)
     return (kreis(x, y, r, FL, 2.2) + pupille(cx, cy, rp)
@@ -157,6 +231,8 @@ def lid(x, y, r, tief=0.1):
     """Oberlid: deckt das Auge bis tief·r unter der Mitte (schläfrig, verschmitzt). Im Wechsel
     des Gesichts sinkt es vom oberen Rand des Auges herab."""
     u = _GESICHT[0]
+    if _REGUNG.get("zu"):
+        return ""
     if u < 1:
         tief = -1 + (tief + 1) * u
         if tief <= -0.97:
@@ -252,7 +328,7 @@ def echse(gruen=False):
                      f"C{f(fx + 4)},-8 {f(fx + 7)},-5 {f(fx + 6.5)},-1 Z")
     # Ärmchen: beide weit raus, rechts winkt
     s += roehre("M-10,-20 C-15,-18 -17,-14 -17,-10", 5)
-    s += roehre("M10,-22 C18,-24 26,-30 30,-40", 5)
+    s += regt("arm", roehre("M10,-22 C18,-24 26,-30 30,-40", 5), drehen=(10, -22, -18))
     body = SIG if gruen else FL
     s += flaeche("M-11,-5 C-14,-13 -11,-26 0,-27 C11,-26 14,-13 11,-5 C8,-2 -8,-2 -11,-5 Z", body)
     s += linie("M-5,-20 C-7,-15 -6,-9 0,-7.5 C6,-9 7,-15 5,-20")
@@ -293,7 +369,7 @@ def yeti(gruen=False):
     g += glubsch(-10, -118, 9, 0.95, -0.1, 0.5) + glubsch(10, -118, 9, 0.95, -0.1, 0.5)
     g += linie("M-18,-131 C-14,-134 -8,-134 -4,-132 M4,-132 C8,-134 14,-134 18,-131", 1.8)
     g += wechsel(f'<circle cx="3" cy="-102" r="3" fill="none" stroke="{INK}" stroke-width="2"/>', ruhig(0, -103, 6))
-    s += f'<g transform="rotate(-10 0 -112)">{g}</g>'
+    s += regt("kopf", f'<g transform="rotate(-10 0 -112)">{g}</g>', drehen=(0, -94, 8))
     s += flaeche("M-40,-126 C-50,-128 -56,-132 -58,-136 C-52,-136 -44,-134 -38,-131")
     s += flaeche("M40,-126 C50,-128 56,-132 58,-136 C52,-136 44,-134 38,-131")
     # versteckt sich hinter einer viel zu kleinen Topfpflanze
@@ -306,8 +382,9 @@ def ideenvogel(gruen=False):
     s = ""
     s += linie("M-6,-30 L-8,-3 M6,-30 L8,-3", UMRISS) + zehen(-8, 2, 2.0) + zehen(8, 2, 2.0)
     # Flügel hochgerissen
-    s += flaeche("M-14,-50 C-24,-56 -32,-68 -30,-76 C-24,-72 -18,-64 -12,-58 Z")
-    s += flaeche("M14,-50 C24,-56 32,-68 30,-76 C24,-72 18,-64 12,-58 Z")
+    s += regt("fluegel_l", flaeche("M-14,-50 C-24,-56 -32,-68 -30,-76 C-24,-72 -18,-64 -12,-58 Z"),
+              drehen=(-13, -54, -30))
+    s += regt("fluegel_r", flaeche("M14,-50 C24,-56 32,-68 30,-76 C24,-72 18,-64 12,-58 Z"), drehen=(13, -54, 30))
     s += flaeche("M0,-60 C12,-60 18,-50 18,-42 C18,-33 10,-28 0,-28 C-10,-28 -18,-33 -18,-42 "
                  "C-18,-50 -12,-60 0,-60 Z")
     # drei Federn stehen senkrecht wie elektrisiert
@@ -329,13 +406,12 @@ def schnecke(gruen=False):
     s = ""
     s += linie("M-220,-0.5 L-44,-0.5", 1.5)
     body = SIG if gruen else FL
-    s += linie("M31,-46 C26,-56 30,-64 24,-72", UMRISS)
-    s += linie("M46,-46 C52,-54 50,-62 58,-68", UMRISS)
+    s += regt("fuehler_l", linie("M31,-46 C26,-56 30,-64 24,-72", UMRISS), drehen=(31, -46, -9))
+    s += regt("fuehler_r", linie("M46,-46 C52,-54 50,-62 58,-68", UMRISS), drehen=(46, -46, 9))
     s += flaeche("M-52,0 C-54,-6 -46,-8 -24,-8 L12,-8 C18,-8 20,-16 20,-28 "
                  "C20,-42 28,-50 38,-50 C48,-50 56,-42 56,-28 C56,-14 54,-4 47,0 Z", body)
-    for ex, ey in ((23, -78), (59, -74)):
-        s += glubsch(ex, ey, 9, 0, 0.55, 0.5)
-        s += lid(ex, ey, 9, 0.35)
+    for ex, ey, teil, bx, grad in ((23, -78, "fuehler_l", 31, -9), (59, -74, "fuehler_r", 46, 9)):
+        s += regt(teil, glubsch(ex, ey, 9, 0, 0.55, 0.5) + lid(ex, ey, 9, 0.35), drehen=(bx, -46, grad))
     # gähnt, dass der ganze Kopf aufgeht
     s += wechsel(f'<ellipse cx="38" cy="-25" rx="6.5" ry="9" fill="{FL}" stroke="{INK}" stroke-width="2.2"/>'
                  + linie("M29,-38 C31,-39.5 34,-39.5 36,-38 M40,-38 C42,-39.5 45,-39.5 47,-38", 1.8), ruhig(38, -28, 6))
@@ -358,7 +434,7 @@ def eule(gruen=False):
     s += flaeche("M22,-50 C26,-60 24,-68 17,-71 C15,-64 12,-59 9,-57")
     # gefalteter Flügel links, rechts der belehrende Federfinger
     s += flaeche("M-24,-34 C-32,-30 -32,-16 -26,-10 C-23,-16 -22,-24 -22,-30")
-    s += flaeche("M24,-32 C32,-40 36,-56 33,-68 C28,-66 25,-54 22,-44")
+    s += regt("finger", flaeche("M24,-32 C32,-40 36,-56 33,-68 C28,-66 25,-54 22,-44"), drehen=(23, -36, 14))
     s += flaeche("M0,-64 C19,-64 27,-46 27,-30 C27,-13 15,-4 0,-4 C-15,-4 -27,-13 -27,-30 "
                  "C-27,-46 -19,-64 0,-64 Z", SIG if gruen else FL)
     # Augen: Nase hoch, Lider halb, Blick nach oben
@@ -386,9 +462,11 @@ def datenhamster(gruen=False):
     s += flaeche("M0,-64 C10,-64 16,-58 17,-50 C30,-48 37,-40 35,-31 C33,-22 22,-19 13,-23 "
                  "C7,-19 -7,-19 -13,-23 C-22,-19 -33,-22 -35,-31 C-37,-40 -30,-48 -17,-50 C-16,-58 -10,-64 0,-64 Z")
     # Ordner und Blätter schauen aus dem Mund
+    akten = ""
     for x, y, w, h, rot in ((-9, -34, 9, 12, -18), (0, -35, 10, 12, 14)):
-        s += f'<g transform="rotate({rot} {f(x + w / 2)} {f(y + h / 2)})">{eckig(x, y, w, h, FL, 2.0)}' \
+        akten += f'<g transform="rotate({rot} {f(x + w / 2)} {f(y + h / 2)})">{eckig(x, y, w, h, FL, 2.0)}' \
              f'<path d="M{f(x + 2)},{f(y + 3.5)} L{f(x + w - 2)},{f(y + 3.5)} M{f(x + 2)},{f(y + 6.5)} L{f(x + w - 3)},{f(y + 6.5)}" stroke="{INK}" stroke-width="1.2"/></g>'
+    s += regt("akten", akten, schieben=(0, 2.2))
     s += glubsch(-7, -51, 6.8, -0.85, 0.1, 0.52) + glubsch(7, -51, 6.8, -0.85, 0.1, 0.52)
     s += linie("M-12,-59.5 C-9,-58 -6,-58 -3,-59 M3,-59 C6,-58 9,-58 12,-59.5", 1.6)
     s += pupille(0, -41.5, 1.7)
@@ -400,7 +478,8 @@ def goldfisch(gruen=False):
     s += eckig(-36, -60, 72, 60)
     s += linie("M-36,-50 L36,-50", 1.6)
     # Schwanzflosse und Rückenflosse
-    s += flaeche("M-10,-28 C-18,-36 -26,-40 -28,-34 C-27,-30 -24,-29 -22,-28 C-24,-27 -27,-25 -28,-21 C-26,-16 -18,-20 -10,-26 Z")
+    s += regt("flosse", flaeche("M-10,-28 C-18,-36 -26,-40 -28,-34 C-27,-30 -24,-29 -22,-28 C-24,-27 -27,-25 -28,-21 "
+                                "C-26,-16 -18,-20 -10,-26 Z"), drehen=(-11, -27, 16))
     s += flaeche("M-6,-38 C-4,-46 4,-48 8,-44 C6,-42 4,-40 4,-38 Z")
     s += flaeche("M4,-28 C4,-38 -4,-42 -6,-42 C-14,-40 -16,-32 -16,-27 C-16,-18 -8,-12 2,-12 "
                  "C14,-12 20,-18 20,-27 C20,-36 14,-42 4,-42 Z", SIG if gruen else FL)
@@ -421,8 +500,9 @@ def krake(gruen=False):
             "M11,-31 C18,-20 24,-10 19,-3",
             "M16,-34 C28,-32 38,-24 38,-14 C38,-6 31,-6 31,-10",
             "M20,-40 C32,-44 42,-50 44,-60 C45,-66 40,-68 38,-63"]
-    for d in arme:
-        s += roehre(d, 6)
+    for n, d in enumerate(arme):
+        x0, y0 = (float(v) for v in d[1:].split(" ")[0].split(","))
+        s += regt(f"arm{n + 1}", roehre(d, 6), drehen=(x0, y0, 10 if x0 > 0 else -10))
     s += flaeche("M-25,-42 C-27,-63 -14,-76 0,-76 C14,-76 27,-63 25,-42 C25,-34 14,-29 0,-29 "
                  "C-14,-29 -25,-34 -25,-42 Z", SIG if gruen else FL)
     s += glubsch(-10, -53, 9, -0.85, -0.2, 0.46) + glubsch(10, -53, 9, 0.85, 0.3, 0.46)
@@ -433,8 +513,7 @@ def krake(gruen=False):
 
 def papagei(gruen=False):
     s = ""
-    s += zehen(-7) + zehen(7)
-    s += linie("M-7,-10 L-7,-4 M7,-10 L7,-4", UMRISS)
+    unten = zehen(-7) + zehen(7) + linie("M-7,-10 L-7,-4 M7,-10 L7,-4", UMRISS)
     # Federschopf, drei wilde Federn
     for d in ("M-4,-78 C-14,-86 -20,-98 -16,-104 C-10,-100 -6,-90 -2,-80",
               "M0,-79 C-2,-92 2,-104 8,-108 C10,-100 6,-90 3,-79",
@@ -454,7 +533,7 @@ def papagei(gruen=False):
     s += (f'<path d="M-7,-44 C-7,-53 7,-55 10,-47 C12,-41 9,-35 5,-33 C6,-39 3,-43 -7,-44 Z" '
           f'fill="{INK}" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>')
     s += zeichen(ausruf(40, -80))
-    return s, (-56, -110, 56, 2)
+    return unten + regt("oben", s, schieben=(0, 4)), (-56, -110, 56, 2)
 
 
 def strauss(gruen=False):
@@ -466,10 +545,9 @@ def strauss(gruen=False):
     s += roehre("M0,-62 C14,-82 30,-74 30,-4", 7)
     s += flaeche("M16,0 C18,-7 42,-7 44,0 Z")
     s += linie("M10,-3 L12,-3 M47,-3 L50,-3", 1.8)
-    for x, y, r in ((-42, -64, 5), (-40, -73, 5.5), (-33, -77, 5)):
-        s += kreis(x, y, r)
-    pts = oval_punkte(-16, -58, 25, 16, 15, form=2.2)
-    s += flaeche(buckel(pts, 0.62), SIG if gruen else FL)
+    po = "".join(kreis(x, y, r) for x, y, r in ((-42, -64, 5), (-40, -73, 5.5), (-33, -77, 5)))
+    po += flaeche(buckel(oval_punkte(-16, -58, 25, 16, 15, form=2.2), 0.62), SIG if gruen else FL)
+    s += regt("po", po, drehen=(-6, -48, 6))
     return s, (-48, -86, 52, 2)
 
 
@@ -479,6 +557,7 @@ def faultier(gruen=False):
     s += eckig(-40, -112, 80, 11)
     for i in range(1, 8):
         s += f'<path d="M{f(-40 + i * 10)},-112 L{f(-40 + i * 10)},-101" stroke="{INK}" stroke-width="1.4"/>'
+    leiste, s = s, ""
     s += roehre("M-12,-66 C-16,-80 -18,-94 -16,-108", 6) + roehre("M12,-66 C16,-80 18,-94 16,-108", 6)
     s += roehre("M-9,-26 C-11,-18 -12,-12 -10,-6", 6) + roehre("M9,-26 C12,-20 14,-14 16,-9", 6)
     s += flaeche("M0,-66 C14,-66 21,-54 21,-42 C21,-30 12,-22 0,-22 C-12,-22 -21,-30 -21,-42 C-21,-54 -14,-66 0,-66 Z",
@@ -490,17 +569,17 @@ def faultier(gruen=False):
         s += glubsch(ex, -69, 5, 0, 0.4, 0.55) + lid(ex, -69, 5, 0.35)
     s += pupille(0, -62, 1.8)
     s += linie("M-8,-58 C-4,-54 4,-54 8,-58", 2.0)
-    return s, (-42, -114, 42, -4)
+    return leiste + regt("koerper", s, drehen=(0, -106, 4)), (-42, -114, 42, -4)
 
 
 def schatzdrache(gruen=False):
     """Wissen horten: umklammert eine verschlossene Truhe, misstrauischer Seitenblick, Schwanz drumherum."""
     s = ""
     # Flügelchen hinter dem Kopf
-    s += flaeche("M-16,-56 C-26,-66 -36,-76 -46,-82 C-46,-74 -44,-69 -40,-66 C-36,-66 -34,-62 -32,-59 "
-                 "C-28,-59 -24,-55 -22,-51 Z")
-    s += flaeche("M16,-56 C26,-66 36,-76 46,-82 C46,-74 44,-69 40,-66 C36,-66 34,-62 32,-59 "
-                 "C28,-59 24,-55 22,-51 Z")
+    s += regt("fluegel_l", flaeche("M-16,-56 C-26,-66 -36,-76 -46,-82 C-46,-74 -44,-69 -40,-66 C-36,-66 -34,-62 -32,-59 "
+                                   "C-28,-59 -24,-55 -22,-51 Z"), drehen=(-18, -54, -12))
+    s += regt("fluegel_r", flaeche("M16,-56 C26,-66 36,-76 46,-82 C46,-74 44,-69 40,-66 C36,-66 34,-62 32,-59 "
+                                   "C28,-59 24,-55 22,-51 Z"), drehen=(18, -54, 12))
     # Schwanz kommt hinter der Truhe hervor und legt sich davor
     s += roehre("M24,-26 C42,-26 46,-8 34,-4 C26,-2 16,-3 8,-4", 6)
     # Truhe (Ding, eckig) mit Schloss
@@ -526,25 +605,25 @@ def schatzdrache(gruen=False):
 def hydra(gruen=False):
     s = ""
     s += flaeche("M-20,0 C-22,-5 -16,-9 -10,-9 C-4,-9 -2,-5 -3,0 Z") + flaeche("M3,0 C2,-5 4,-9 10,-9 C16,-9 22,-5 20,0 Z")
-    s += roehre("M-12,-34 C-22,-46 -30,-58 -33,-70", 10)
-    s += roehre("M12,-34 C22,-46 30,-58 33,-70", 10)
-    s += roehre("M0,-38 C0,-46 0,-52 0,-58", 8)
+    links, rechts, mitte = (-12, -34, -6), (12, -34, 6), (0, 4)
+    s += regt("kopf_l", roehre("M-12,-34 C-22,-46 -30,-58 -33,-70", 10), drehen=links)
+    s += regt("kopf_r", roehre("M12,-34 C22,-46 30,-58 33,-70", 10), drehen=rechts)
+    s += regt("kopf_m", roehre("M0,-38 C0,-46 0,-52 0,-58", 8), schieben=mitte)
     s += flaeche("M-26,-10 C-30,-24 -22,-40 0,-40 C22,-40 30,-24 26,-10 C20,-4 -20,-4 -26,-10 Z",
                  SIG if gruen else FL)
     # links: grinst mit Zunge, rechts: gelangweilt, Mitte: Pflaster und ein nachgewachsener Kopf, staunend
-    s += kreis(-34, -84, 17)
-    s += glubsch(-40, -88, 6.2, 0.5, 0.4) + glubsch(-28, -88, 6.2, -0.5, 0.4)
-    s += wechsel(linie("M-44,-77 C-39,-71 -29,-71 -24,-77", 2.2)
-                 + flaeche("M-33,-73 C-33,-66 -27,-66 -27,-73 Z", FL, 1.8), ruhig(-34, -76, 6))
-    s += kreis(34, -84, 17)
-    s += glubsch(28, -85, 6.2, -0.6, 0.5) + lid(28, -85, 6.2, 0.2)
-    s += glubsch(40, -85, 6.2, -0.6, 0.5) + lid(40, -85, 6.2, 0.2)
-    s += wechsel(linie("M28,-75 L40,-76", 2.2), ruhig(34, -76, 6))
-    s += eckig(-7, -52, 14, 6, FL, 2.0)
-    s += kreis(0, -70, 12)
-    s += glubsch(-4.5, -72, 5, 0, -0.5, 0.45) + glubsch(4.5, -72, 5, 0, -0.5, 0.45)
-    s += wechsel(f'<ellipse cx="0" cy="-63.5" rx="1.8" ry="2.2" fill="{FL}" stroke="{INK}" stroke-width="1.6"/>',
-                 ruhig(0, -64, 3))
+    s += regt("kopf_l", kreis(-34, -84, 17)
+              + glubsch(-40, -88, 6.2, 0.5, 0.4) + glubsch(-28, -88, 6.2, -0.5, 0.4)
+              + wechsel(linie("M-44,-77 C-39,-71 -29,-71 -24,-77", 2.2)
+                        + flaeche("M-33,-73 C-33,-66 -27,-66 -27,-73 Z", FL, 1.8), ruhig(-34, -76, 6)), drehen=links)
+    s += regt("kopf_r", kreis(34, -84, 17)
+              + glubsch(28, -85, 6.2, -0.6, 0.5) + lid(28, -85, 6.2, 0.2)
+              + glubsch(40, -85, 6.2, -0.6, 0.5) + lid(40, -85, 6.2, 0.2)
+              + wechsel(linie("M28,-75 L40,-76", 2.2), ruhig(34, -76, 6)), drehen=rechts)
+    s += regt("kopf_m", eckig(-7, -52, 14, 6, FL, 2.0) + kreis(0, -70, 12)
+              + glubsch(-4.5, -72, 5, 0, -0.5, 0.45) + glubsch(4.5, -72, 5, 0, -0.5, 0.45)
+              + wechsel(f'<ellipse cx="0" cy="-63.5" rx="1.8" ry="2.2" fill="{FL}" stroke="{INK}" stroke-width="1.6"/>',
+                        ruhig(0, -64, 3)), schieben=mitte)
     return s, (-53, -103, 53, 2)
 
 
@@ -558,8 +637,8 @@ def chamaeleon(gruen=False):
                  "C-10,-18 -22,-16 -30,-23 Z", SIG if gruen else FL)
     s += flaeche("M6,-40 C3,-54 7,-68 13,-76 C24,-72 40,-62 45,-49 C48,-39 39,-32 27,-32 "
                  "C16,-32 8,-34 6,-40 Z")
-    s += glubsch(22, -56, 7.5, -0.7, -0.6, 0.45)
-    s += glubsch(35, -51, 8.5, 0.75, 0.5, 0.45)
+    s += glubsch(22, -56, 7.5, -0.7, -0.6, 0.45, blick=("auge_l", 0.75, 0.55))
+    s += glubsch(35, -51, 8.5, 0.75, 0.5, 0.45, blick=("auge_r", -0.7, -0.65))
     s += linie("M18,-39 C24,-35 33,-35 41,-41", 2.0)
     return s, (-52, -80, 50, 2)
 
@@ -567,7 +646,7 @@ def chamaeleon(gruen=False):
 def lemminge(gruen=False):
     s = ""
     s += f'<path d="M-90,-16 L34,-16 L34,0" fill="none" stroke="{INK}" stroke-width="3" stroke-linejoin="miter"/>'
-    s += lemming(-64, -16, "froh") + lemming(-36, -16, "froh")
+    s += regt("hinten", lemming(-64, -16, "froh") + lemming(-36, -16, "froh"), schieben=(0, -4))
     vorn = wechsel(lemming(22, -16, "staunen", gruen), lemming(22, -16, "froh", gruen))
     s += f'<g transform="rotate(14 28 -16)">{vorn}</g>'
     s += zeichen(ausruf(42, -52))
@@ -576,8 +655,8 @@ def lemminge(gruen=False):
 
 def biber(gruen=False):
     s = ""
-    s += flaeche("M-10,-12 C-28,-10 -44,-12 -48,-20 C-50,-28 -42,-32 -32,-28 C-22,-24 -14,-20 -10,-18 Z")
-    s += linie("M-44,-24 C-36,-22 -26,-20 -16,-16 M-38,-29 L-36,-17 M-28,-25 L-26,-15", 1.5)
+    s += regt("schwanz", flaeche("M-10,-12 C-28,-10 -44,-12 -48,-20 C-50,-28 -42,-32 -32,-28 C-22,-24 -14,-20 -10,-18 Z")
+              + linie("M-44,-24 C-36,-22 -26,-20 -16,-16 M-38,-29 L-36,-17 M-28,-25 L-26,-15", 1.5), drehen=(-11, -15, 16))
     # Damm aus Stöcken (eckig)
     for x, y, w, rot in ((22, -6, 34, 0), (24, -12, 30, -4), (20, -18, 32, 5), (26, -23, 24, -2)):
         s += f'<g transform="rotate({rot} {f(x + w / 2)} {f(y + 2.5)})">{eckig(x, y, w, 5, FL, 2.0)}</g>'
@@ -601,10 +680,12 @@ def pfau(gruen=False):
     """Selbstdarstellung: Rad aus Federn mit Augenflecken, Brust raus, Augen genießerisch zu."""
     s = ""
     px, py = 0, -32
+    rad = ""
     for a in (-78, 78, -52, 52, -26, 26):
         feder = (flaeche("M0,0 C-4,-14 -11,-34 -10,-46 C-9,-56 9,-56 10,-46 C11,-34 4,-14 0,0 Z")
                  + kreis(0, -45, 6, FL, 2.0) + kreis(0, -45, 2.4, FL, 1.8))
-        s += f'<g transform="translate({px} {py}) rotate({a})">{feder}</g>'
+        rad += f'<g transform="translate({px} {py}) rotate({a})">{feder}</g>'
+    s += regt("rad", rad, drehen=(px, py, 3))
     s += linie("M-5,-10 L-6,-3 M5,-10 L6,-3", UMRISS) + zehen(-6, 3, 1.8) + zehen(6, 3, 1.8)
     s += flaeche("M-13,-10 C-19,-20 -16,-38 0,-40 C16,-38 19,-20 13,-10 C9,-6 -9,-6 -13,-10 Z", SIG if gruen else FL)
     s += linie("M-3,-70 L-6,-80 M0,-70 L0,-82 M3,-70 L6,-80", 1.8)
@@ -619,9 +700,10 @@ def pfau(gruen=False):
 def angsthase(gruen=False):
     s = ""
     # Ohren stocksteif vor Schreck
-    s += flaeche("M-9,-60 C-14,-74 -16,-94 -11,-104 C-6,-104 -3,-90 -3,-62 Z")
-    s += flaeche("M9,-60 C14,-74 16,-94 11,-104 C6,-104 3,-90 3,-62 Z")
-    s += linie("M-10,-70 C-11,-80 -11,-90 -10,-96 M10,-70 C11,-80 11,-90 10,-96", 1.6)
+    s += regt("ohr_l", flaeche("M-9,-60 C-14,-74 -16,-94 -11,-104 C-6,-104 -3,-90 -3,-62 Z")
+              + linie("M-10,-70 C-11,-80 -11,-90 -10,-96", 1.6), drehen=(-6, -61, -12))
+    s += regt("ohr_r", flaeche("M9,-60 C14,-74 16,-94 11,-104 C6,-104 3,-90 3,-62 Z")
+              + linie("M10,-70 C11,-80 11,-90 10,-96", 1.6), drehen=(6, -61, 12))
     s += flaeche("M-16,0 C-20,-4 -16,-8 -8,-8 C-2,-8 -1,-4 -3,0 Z") + flaeche("M3,0 C1,-4 2,-8 8,-8 C16,-8 20,-4 16,0 Z")
     s += flaeche("M-14,-6 C-17,-16 -14,-30 0,-31 C14,-30 17,-16 14,-6 C10,-2 -10,-2 -14,-6 Z", SIG if gruen else FL)
     s += roehre("M-12,-24 C-15,-20 -15,-16 -12,-13", 4.5) + roehre("M12,-24 C15,-20 15,-16 12,-13", 4.5)
@@ -640,8 +722,8 @@ def kugelfisch(gruen=False):
     s += flaeche("M-30,-40 C-40,-46 -46,-44 -46,-38 C-46,-32 -40,-30 -30,-36 Z")
     pts = oval_punkte(0, -40, 30, 30, 22, form=2.0)
     s += flaeche(buckel(pts, 0.55), SIG if gruen else FL)
-    s += flaeche("M28,-46 C34,-50 38,-48 37,-44 C36,-41 32,-41 29,-42 Z")
-    s += flaeche("M-28,-46 C-34,-50 -38,-48 -37,-44 C-36,-41 -32,-41 -29,-42 Z")
+    s += regt("flosse_r", flaeche("M28,-46 C34,-50 38,-48 37,-44 C36,-41 32,-41 29,-42 Z"), drehen=(29, -44, -28))
+    s += regt("flosse_l", flaeche("M-28,-46 C-34,-50 -38,-48 -37,-44 C-36,-41 -32,-41 -29,-42 Z"), drehen=(-29, -44, 28))
     # wichtig: Nase hoch, Lider halb, Backen gebläht, Mund gespitzt
     for ex in (-10, 10):
         s += glubsch(ex, -48, 8, 0.2, -0.8, 0.5) + lid(ex, -48, 8, -0.1)
@@ -655,7 +737,7 @@ def bedenkentraeger(gruen=False):
     s = ""
     s += flaeche("M-26,0 C-30,-4 -26,-9 -16,-9 C-8,-9 -6,-4 -8,0 Z") + flaeche("M8,0 C6,-4 8,-9 16,-9 C26,-9 30,-4 26,0 Z")
     s += roehre("M-22,-22 C-28,-18 -30,-12 -28,-8", 6)
-    s += roehre("M22,-24 C28,-30 30,-40 28,-50", 6)
+    s += regt("arm", roehre("M22,-24 C28,-30 30,-40 28,-50", 6), drehen=(22, -24, 14))
     s += flaeche("M-28,-10 C-34,-24 -30,-46 -16,-52 C-8,-56 8,-56 16,-52 C30,-46 34,-24 28,-10 "
                  "C20,-3 -20,-3 -28,-10 Z", SIG if gruen else FL)
     # Augen oben auf dem Kopf, Brauen sorgenvoll
@@ -681,7 +763,8 @@ def erdmaennchen(gruen=False):
                  "C-6,-62 -12,-66 -13,-74 Z")
     s += f'<ellipse cx="-5.5" cy="-79" rx="5" ry="6" fill="none" stroke="{INK}" stroke-width="1.6"/>'
     s += f'<ellipse cx="5.5" cy="-79" rx="5" ry="6" fill="none" stroke="{INK}" stroke-width="1.6"/>'
-    s += glubsch(-5.5, -79, 4.4, 0.9, -0.3, 0.55) + glubsch(5.5, -79, 4.4, 0.9, -0.3, 0.55)
+    s += (glubsch(-5.5, -79, 4.4, 0.9, -0.3, 0.55, blick=("blick", -0.9, -0.3))
+          + glubsch(5.5, -79, 4.4, 0.9, -0.3, 0.55, blick=("blick", -0.9, -0.3)))
     s += punkt(0, -70.5, 1.6)
     s += wechsel(f'<ellipse cx="0" cy="-66" rx="1.6" ry="2" fill="{FL}" stroke="{INK}" stroke-width="1.6"/>',
                  ruhig(0, -66.5, 3))
@@ -695,6 +778,7 @@ def sturer_bock(gruen=False):
     # Arme verschränkt
     s += roehre("M-14,-26 C-6,-20 6,-20 13,-24", 5.5)
     s += roehre("M14,-28 C6,-22 -6,-22 -13,-22", 5.5)
+    koerper, s = s, ""
     # Hörner eingerollt
     s += roehre("M-8,-68 C-16,-78 -28,-76 -28,-66 C-28,-58 -20,-56 -18,-62", 6)
     s += roehre("M8,-68 C16,-78 28,-76 28,-66 C28,-58 20,-56 18,-62", 6)
@@ -709,7 +793,7 @@ def sturer_bock(gruen=False):
                  glubsch(-7, -57.5, 4.6) + glubsch(7, -57.5, 4.6))
     s += punkt(-2.5, -48, 1.1) + punkt(2.5, -48, 1.1)
     s += wechsel(linie("M-4,-43 L4,-43", 2.0), ruhig(0, -43.5, 4))
-    return s, (-36, -80, 36, 2)
+    return koerper + regt("kopf", s, schieben=(0, 4)), (-36, -80, 36, 2)
 
 
 def gorilla(gruen=False):
@@ -729,11 +813,12 @@ def gorilla(gruen=False):
         s += flaeche(f"M{p(38, -90)} C{p(56, -95)} {p(73, -80)} {p(71, -62)} C{p(70, -52)} {p(66, -46)} {p(60, -44)} "
                      f"C{p(54, -50)} {p(50, -58)} {p(47, -66)} C{p(50, -71)} {p(47, -78)} {p(38, -82)} Z")
         x = sx * 31
-        s += (flaeche(f"M{p(67, -56)} C{p(68, -47)} {p(62, -41)} {p(52, -41)} C{p(46, -41)} {p(40, -43)} {p(34, -46)} "
+        s += regt("faust_l" if sx < 0 else "faust_r", flaeche(f"M{p(67, -56)} C{p(68, -47)} {p(62, -41)} {p(52, -41)} C{p(46, -41)} {p(40, -43)} {p(34, -46)} "
                       f"L{p(34, -61)} C{p(42, -62)} {p(52, -64)} {p(60, -65)} Z")
               + flaeche(f"M{x - 11},-53 C{x - 12},-62 {x - 6},-65 {x},-65 C{x + 6},-65 {x + 12},-62 {x + 11},-53 "
                         f"C{x + 11},-45 {x + 6},-41 {x},-41 C{x - 6},-41 {x - 11},-45 {x - 11},-53 Z")
-              + linie(f"M{x - 6.5},-56 Q{x},-59.5 {x + 6.5},-56 M{x - 7.5},-50 Q{x},-53.5 {x + 7.5},-50", 1.8))
+              + linie(f"M{x - 6.5},-56 Q{x},-59.5 {x + 6.5},-56 M{x - 7.5},-50 Q{x},-53.5 {x + 7.5},-50", 1.8),
+                  drehen=(sx * 64, -52, sx * 18))
     # Kopf mit Scheitelkamm, kleine Ohren
     s += kreis(-33, -110, 6.5) + kreis(33, -110, 6.5)
     s += flaeche("M-32,-106 C-34,-128 -17,-147 0,-149 C17,-147 34,-128 32,-106 "
@@ -764,7 +849,8 @@ def gluehwuermchen(gruen=False):
         s += linie(f"M{f(-14 + c * 23)},{f(-30 + sn * 23)} L{f(-14 + c * 29)},{f(-30 + sn * 29)}", 2.2)
     s += kreis(-14, -30, 17, SIG if gruen else FL)
     # ein Flügel, schlicht
-    s += f'<ellipse cx="-1" cy="-52.5" rx="14" ry="7.5" transform="rotate(-28 -1 -52.5)" fill="{FL}" stroke="{INK}" stroke-width="{UMRISS}"/>'
+    s += regt("fluegel", f'<ellipse cx="-1" cy="-52.5" rx="14" ry="7.5" transform="rotate(-28 -1 -52.5)" fill="{FL}" '
+                         f'stroke="{INK}" stroke-width="{UMRISS}"/>', drehen=(9, -57, -22))
     s += kreis(6, -40, 7.5)
     # Fühler mit Punkten
     s += linie("M15,-53 L11,-66 M21,-52 L27,-63", 2.0) + kreis(11, -67.5, 2.4, FL, 2.0) + kreis(27.5, -64.5, 2.4, FL, 2.0)
@@ -802,6 +888,36 @@ WESEN = [
     ("sturer-bock", "Sturer Bock", "Sturheit", sturer_bock, True),
     ("gluehwuermchen", "Glühwürmchen", "Lichtblick", gluehwuermchen, True),
 ]
+
+# Regung im Stand je Wesen (Abschnitt Regung): wenige typische Bewegungen im Takt, dann Ruhe.
+# Bilder bei 30 fps; ein Stoß dauert stoss_bilder(), danach Ruhe bis zum nächsten nach zyklus Bildern.
+REGUNG = {
+    "echse": takt("winkt", [["arm"]] * 3, 4, 4, zyklus=120),
+    "yeti": takt("wiegt den Kopf zum Pfeifen", [["kopf"], ["-kopf"]], 9, 9, zyklus=150),
+    "gorilla": takt("trommelt auf die Brust", [["faust_l"], ["faust_r"]] * 2, 3, 3, zyklus=120),
+    "ideenvogel": takt("flattert", [["fluegel_l", "fluegel_r"]] * 3, 3, 3, zyklus=110),
+    "schnecke": takt("wiegt die Fühler", [["fuehler_l"], ["fuehler_r"]], 12, 12, zyklus=160),
+    "eule": takt("hebt den Federfinger", [["finger"]] * 2, 4, 4, abstand=10, zyklus=130),
+    "datenhamster": takt("kaut", [["akten"]] * 4, 3, 3, abstand=7, zyklus=110),
+    "goldfisch": takt("schlägt mit der Flosse", [["flosse"], ["-flosse"]] * 2, 4, 4, zyklus=100),
+    "krake": takt("wellt die Arme", [[f"arm{n}"] for n in range(1, 7)], 3, 3, zyklus=140),
+    "papagei": takt("nickt im Takt", [["oben"]] * 3, 3, 4, abstand=8, zyklus=110),
+    "strauss": takt("wackelt mit dem Po", [["po"], ["-po"]] * 2, 3, 3, zyklus=120, blinzeln=0),
+    "faultier": takt("schaukelt langsam", [["koerper"], ["-koerper"]], 18, 18, zyklus=170),
+    "schatzdrache": takt("schlägt mit den Flügeln", [["fluegel_l", "fluegel_r"]] * 2, 4, 4, abstand=9, zyklus=130),
+    "hydra": takt("die Köpfe nicken der Reihe nach", [["kopf_l"], ["kopf_m"], ["kopf_r"]], 5, 5, abstand=11, zyklus=150),
+    "chamaeleon": takt("dreht die Augen einzeln", [["auge_l"], ["auge_r"]], 6, 6, halten=14, zyklus=150),
+    "lemminge": takt("hüpfen im Gleichschritt", [["hinten"]] * 4, 3, 3, abstand=7, zyklus=110),
+    "biber": takt("klatscht mit dem Schwanz", [["schwanz"]] * 2, 4, 2, abstand=9, zyklus=130),
+    "pfau": takt("schüttelt das Rad", [["rad"], ["-rad"]] * 3, 2, 2, zyklus=130),
+    "angsthase": takt("zuckt mit den Ohren", [["ohr_l"], ["ohr_r"], ["ohr_l", "ohr_r"]], 2, 3, abstand=6, zyklus=100),
+    "kugelfisch": takt("surrt mit den Flossen", [["flosse_l", "flosse_r"]] * 4, 2, 2, zyklus=100),
+    "bedenkentraeger": takt("hebt den Arm: aber, aber", [["arm"]] * 2, 4, 4, abstand=10, zyklus=130),
+    "erdmaennchen": takt("schaut sich um", [["blick"]], 6, 6, halten=24, zyklus=130),
+    "sturer-bock": takt("senkt die Hörner zum Stoß", [["kopf"]] * 2, 3, 5, abstand=10, zyklus=130),
+    "gluehwuermchen": takt("surrt mit dem Flügel", [["fluegel"]] * 4, 2, 2, zyklus=90, blinzeln=0),
+}
+
 
 # Wie ein Wesen in einer Szene auftritt (WESEN.md, Abschnitt Bewegung): boden steigt an der
 # Bodenlinie auf, seite kommt waagerecht vom Bildrand, hart steht mit einem Schnitt da
@@ -841,6 +957,28 @@ def gesichter(k=1.5, breite=1720, luecke=14):
                           (a + f'<g transform="translate({f(dx)} 0)">{b}</g>', (x0, y0, x1 + dx, y1))))
     return bogen(eintraege, f"FABELWESEN · WECHSEL DES GESICHTS · {len(eintraege)} WESEN DAVOR UND DANACH",
                  "Fabelwesen, Wechsel des Gesichts", k, breite)
+
+
+def hoechster_ausschlag(r):
+    """Ausschlag jedes Teils, der in der Regung r vorkommt, ganz hinaus (für Bogen und Prüfung)."""
+    a = {}
+    for teile in r["folge"]:
+        for t in teile:
+            a.setdefault(t.lstrip("-"), -1.0 if t.startswith("-") else 1.0)
+    return a
+
+
+def regungen(k=1.5, breite=1720, luecke=14):
+    """Jedes Wesen zweimal: in Ruhe und mit allen Teilen seiner Regung ganz hinaus, darunter was es tut."""
+    eintraege = []
+    for key, name, _, fn, _ in WESEN:
+        a, (x0, y0, x1, y1) = fn(False)
+        b, _ = mit_gesicht(fn, False, regung={"a": hoechster_ausschlag(REGUNG[key])})
+        dx = x1 - x0 + luecke
+        eintraege.append((name.upper(), REGUNG[key]["name"].upper(),
+                          (a + f'<g transform="translate({f(dx)} 0)">{b}</g>', (x0, y0, x1 + dx, y1))))
+    return bogen(eintraege, f"FABELWESEN · REGUNG IM STAND · {len(eintraege)} WESEN IN RUHE UND IM AUSSCHLAG",
+                 "Fabelwesen, Regung im Stand", k, breite)
 
 
 def bogen(eintraege, titel, beschreibung, k=1.5, breite=1720):
@@ -889,6 +1027,7 @@ def alle():
             dateien[f"wesen-{key}-gruen.svg"] = vorlage(name, fn, gruen=True)
     dateien["wesen-uebersicht.svg"] = uebersicht()
     dateien["wesen-gesichter.svg"] = gesichter()
+    dateien["wesen-regung.svg"] = regungen()
     return dateien
 
 
@@ -907,10 +1046,40 @@ def pruefe_gesichter():
     return fehler
 
 
+def pruefe_regung(regung, zeichnungen, mit, name_von):
+    """Jede Regung passt zu ihrer Zeichnung: Jedes Teil der Folge regt sich in der Zeichnung, jedes
+    Teil der Zeichnung kommt in der Folge vor, ein Schlag ist ganz vorbei, bevor der nächste
+    beginnt, und ein Stoß ist kürzer als der Zyklus. Auch für die Tiere (build-tiere.py). Fehlerliste."""
+    fehler = []
+    for key, fn in zeichnungen:
+        name = name_von(key)
+        r = regung.get(key)
+        if r is None:
+            fehler.append(f"{name}: keine Regung in REGUNG")
+            continue
+        benutzt = set()
+        mit(fn, {"benutzt": benutzt})
+        folge = set(hoechster_ausschlag(r))
+        for t in sorted(folge - benutzt):
+            fehler.append(f"{name}: Teil „{t}“ der Regung regt sich in der Zeichnung nicht (regt)")
+        for t in sorted(benutzt - folge):
+            fehler.append(f"{name}: Teil „{t}“ der Zeichnung kommt in der Regung nicht vor")
+        if r["abstand"] < r["hin"] + r["halten"] + r["zurueck"]:
+            fehler.append(f"{name}: Abstand {r['abstand']} kürzer als ein Schlag")
+        if stoss_bilder(r) >= r["zyklus"]:
+            fehler.append(f"{name}: Stoß ({stoss_bilder(r)} Bilder) nicht kürzer als der Zyklus ({r['zyklus']})")
+    for key in sorted(set(regung) - {k for k, _ in zeichnungen}):
+        fehler.append(f"Regung ohne Zeichnung: {key}")
+    return fehler
+
+
 def main():
     dateien = alle()
     if "--check" in sys.argv:
         fehler = pruefe_gesichter()
+        namen = {key: name for key, name, *_ in WESEN}
+        fehler += pruefe_regung(REGUNG, [(key, fn) for key, _, _, fn, _ in WESEN],
+                                lambda fn, rg: mit_gesicht(fn, False, regung=rg), namen.get)
         vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
         for name, inhalt in dateien.items():
             pfad = os.path.join(OUT, name)

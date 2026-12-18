@@ -7,6 +7,7 @@ Schreibt nach project/assets/tiere/:
     tier-<name>-gruen.svg      dasselbe Tier als grüne Stelle eines Bildes
     tiere-uebersicht.svg       alle Tiere neben der Hausfigur, im selben Maß
     tiere-gross.svg            alle Tiere dreifach, zum Nachzeichnen
+    tiere-regung.svg           jedes Tier in Ruhe und im Ausschlag seiner Regung im Stand
 
 Die Regeln stehen in `TIERE.md`. Kurz: Tiere sind Lebewesen und deshalb rund
 wie die Hausfigur (Hausregel 31). Umriss 2,5 mit runden Enden, Flächen weiß,
@@ -20,7 +21,8 @@ wären, damit sie im Szenenmaß 0,72 noch Einzelheiten tragen.
 Aufruf:
 
     python3 scripts/build-tiere.py           schreibt die Vorlagen
-    python3 scripts/build-tiere.py --check   prüft, ob sie aktuell sind
+    python3 scripts/build-tiere.py --check   prüft, ob sie aktuell sind und jede Regung zu den
+                                             Teilen ihrer Zeichnung passt
 """
 import importlib.util
 import math
@@ -79,11 +81,53 @@ def punkt_d(x, y, r):
             f"A{f(r)} {f(r * 0.8)} 0 1 0 {f(x - r)},{f(y)} Z")
 
 
+# ── Regung im Stand (TIERE.md, Abschnitt Regung; wie build-wesen.py) ───────────
+# Ein Tier macht im Stand wenige Bewegungen, die für es typisch sind, im Takt, dann Ruhe. Die
+# Zeichnung nennt die Teile mit regt(); REGUNG sagt Folge und Takt (Felder wie takt() in
+# build-wesen.py, das build-kamera.py für Wesen und Tiere gleich liest). Tiere blinzeln nicht:
+# Ihre Augen sind Punkte.
+_REGUNG = {}
+
+
+def regt(name, svg, drehen=None, schieben=None):
+    """Ein Teil, das sich regt: drehen=(cx, cy, Grad) oder schieben=(dx, dy), beim Ausschlag a
+    (−1 … 1) um das a-Fache; ohne Ausschlag bleibt es, wie es ist."""
+    if "benutzt" in _REGUNG:
+        _REGUNG["benutzt"].add(name)
+    a = _REGUNG.get("a", {}).get(name, 0.0)
+    if not a:
+        return svg
+    if drehen:
+        cx, cy, grad = drehen
+        return f'<g transform="rotate({f(grad * a)} {f(cx)} {f(cy)})">{svg}</g>'
+    dx, dy = schieben
+    return f'<g transform="translate({f(dx * a)} {f(dy * a)})">{svg}</g>'
+
+
+def mit_regung(fn, g=False, regung=None):
+    """Zeichnung eines Tiers mit dem Ausschlag seiner Teile in einem Bild ({"a": {teil: −1 … 1}})."""
+    alt = dict(_REGUNG)
+    _REGUNG.clear()
+    _REGUNG.update(regung or {})
+    try:
+        return fn(g)
+    finally:
+        _REGUNG.clear()
+        _REGUNG.update(alt)
+
+
+def takt(name, folge, hin, zurueck, halten=0, abstand=None, zyklus=120):
+    """Wie takt() in build-wesen.py, ohne Blinzeln."""
+    return {"name": name, "folge": folge, "hin": hin, "halten": halten, "zurueck": zurueck,
+            "abstand": abstand or hin + halten + zurueck, "zyklus": zyklus, "blinzeln": 0}
+
+
 # ── Die Tiere. Ursprung ist der Bodenpunkt unter der Mitte, Blick nach rechts.
 #    y zählt nach unten, der Boden liegt bei 0. Rückgabe: SVG und Rahmen.
 
 def taube(g=False):
-    s = strich("M1,-8 L-1,0 M-4,0 L2,0") + strich("M8,-9 L7,0 M4,0 L10,0")
+    beine = strich("M1,-8 L-1,0 M-4,0 L2,0") + strich("M8,-9 L7,0 M4,0 L10,0")
+    s = ""
     # Ein Umriss für Schwanz, Rücken, Kopf und Brust: keine Naht am Hals
     s += flaeche("M-38,-21 C-28,-23 -18,-27 -8,-31 C-2,-33 4,-34 9,-35 "
                  "C11,-41 15,-45 20,-45 C25,-45 28,-42 28,-39 L28,-37 "
@@ -94,7 +138,7 @@ def taube(g=False):
     s += linie("M12,-30 C2,-27 -12,-22 -29,-18")
     s += linie("M3,-24 C-5,-21 -13,-19 -21,-17")
     s += linie("M12,-34 C15,-31 19,-30 22,-31", 1.5)
-    return s, (-41, -48, 35, 3)
+    return beine + regt("koerper", s, drehen=(5, -9, 10)), (-41, -48, 35, 3)
 
 
 def spatz(g=False):
@@ -107,12 +151,12 @@ def spatz(g=False):
     s += auge(17, -31, 1.6)
     s += linie("M8,-23 C1,-19 -7,-16 -14,-14")
     s += linie("M6,-29 C8,-26 11,-24 14,-25", 1.5)
-    return s, (-33, -39, 29, 3)
+    return regt("ganz", s, schieben=(0, -5)), (-33, -39, 29, 3)
 
 
 def ente(g=False):
-    s = strich("M-1,-7 L-1,0 M-5,0 L3,0") + strich("M7,-7 L7,0 M3,0 L11,0")
-    s += flaeche("M-30,-30 C-27,-24 -22,-22 -14,-23 L4,-24 C7,-25 9,-27 9,-30 "
+    beine = strich("M-1,-7 L-1,0 M-5,0 L3,0") + strich("M7,-7 L7,0 M3,0 L11,0")
+    s = flaeche("M-30,-30 C-27,-24 -22,-22 -14,-23 L4,-24 C7,-25 9,-27 9,-30 "
                  "C8,-36 8,-43 12,-47 C16,-51 23,-50 25,-45 L24,-40 "
                  "C22,-37 20,-34 19,-31 C18,-29 18,-28 20,-26 C25,-22 25,-12 14,-8 "
                  "C4,-5 -10,-6 -20,-10 C-28,-14 -32,-22 -30,-30 Z", g)
@@ -120,7 +164,7 @@ def ente(g=False):
     s += linie("M24,-43 L30,-43", 1.4)
     s += auge(18.5, -43.5)
     s += linie("M8,-21 C0,-21 -10,-19 -18,-14 C-10,-12 0,-13 6,-17")
-    return s, (-33, -53, 39, 3)
+    return beine + regt("koerper", s, drehen=(3, -7, 4)), (-33, -53, 39, 3)
 
 
 def hund(g=False):
@@ -128,7 +172,8 @@ def hund(g=False):
     # wachsen sie aus ihm heraus. Die fernen Beine stehen etwas versetzt.
     s = figur.glied([(-19, -26), (-22, -2)], 6, 1) + figur.glied([(11, -26), (12, -2)], 6, 1)
     s += figur.glied([(-14, -26), (-15, -2)], 6, 1) + figur.glied([(17, -26), (18, -2)], 6, 1)
-    s += teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z")
+    s += regt("schwanz", teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z"),
+              drehen=(-25, -39, 22))
     s += flaeche("M-26,-40 C-18,-42 -4,-41 8,-40 C12,-40 15,-42 17,-46 C19,-54 25,-59 32,-58 "
                  "C36,-57 38,-54 40,-51 L46,-49 C48,-48 48,-44 45,-43 L36,-41 "
                  "C32,-40 28,-38 26,-34 C24,-28 22,-22 16,-20 C8,-19 -2,-23 -12,-22 "
@@ -142,7 +187,8 @@ def hund(g=False):
 def katze(g=False):
     s = figur.glied([(-16, -20), (-17, -2)], 5, 1) + figur.glied([(9, -20), (10, -2)], 5, 1)
     s += figur.glied([(-11, -20), (-11, -2)], 5, 1) + figur.glied([(13, -20), (14, -2)], 5, 1)
-    s += teil("M-21,-26 C-30,-28 -34,-36 -32,-46 C-31,-50 -27,-50 -27,-46 C-28,-39 -25,-33 -19,-31 Z")
+    s += regt("schwanz", teil("M-21,-26 C-30,-28 -34,-36 -32,-46 C-31,-50 -27,-50 -27,-46 C-28,-39 -25,-33 -19,-31 Z"),
+              drehen=(-20, -28, 14))
     s += flaeche("M-23,-25 C-23,-32 -18,-36 -10,-36 C-2,-36 6,-35 12,-33 "
                  "C17,-28 15,-20 8,-18 C2,-17 -8,-19 -14,-18 C-20,-18 -23,-20 -23,-25 Z", g)
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
@@ -156,7 +202,8 @@ def katze(g=False):
 
 
 def igel(g=False):
-    s = figur.glied([(-9, -6), (-10, -1)], 4, 1) + figur.glied([(5, -6), (6, -1)], 4, 1)
+    beine = figur.glied([(-9, -6), (-10, -1)], 4, 1) + figur.glied([(5, -6), (6, -1)], 4, 1)
+    s = ""
     # Die Stacheln sind runde Buckel auf dem Rücken: ein Umriss, kein Strichbündel.
     # Neun Buckel auf einem Halbbogen um (−6, −4).
     cx, cy, rx, ry, n = -6, -4, 19, 19, 9
@@ -176,11 +223,12 @@ def igel(g=False):
     s += linie("M-10,-5 C-6,-10 0,-12 6,-11", 1.6)
     s += linie("M11,-15 C8,-11 8,-7 10,-3.5", 1.6)
     s += punkt(21, -5, 1.8) + auge(15, -9, 1.4)
-    return s, (-28, -30, 24, 2)
+    return beine + regt("koerper", s, drehen=(-22, -3, -5)), (-28, -30, 24, 2)
 
 
 def fisch(g=False):
-    s = teil("M-20,-20 L-32,-29 C-34,-30 -35,-28 -34,-26 L-30,-20 L-34,-14 C-35,-12 -34,-10 -32,-11 L-20,-20 Z")
+    s = regt("flosse", teil("M-20,-20 L-32,-29 C-34,-30 -35,-28 -34,-26 L-30,-20 L-34,-14 C-35,-12 -34,-10 -32,-11 "
+                            "L-20,-20 Z"), drehen=(-21, -20, 16))
     s += teil("M-12,-28 C-10,-36 -2,-40 7,-38 C4,-35 4,-32 6,-30 Z")
     s += flaeche("M-24,-20 C-16,-30 -4,-33 8,-31 C18,-29 24,-24 26,-20 "
                  "C24,-16 18,-11 8,-9 C-4,-7 -16,-10 -24,-20 Z", g)
@@ -193,8 +241,8 @@ def fisch(g=False):
 
 def biene(g=False):
     # Zwei Flügel, schräg nach hinten, damit sie nicht als Ohren gelesen werden
-    s = teil("M-1,-20 C-6,-24 -13,-31 -14,-35 C-15,-39 -10,-39 -7,-35 C-5,-31 -2,-25 -1,-20 Z")
-    s += teil("M1,-20 C-1,-26 -3,-33 -2,-37 C-1,-41 4,-40 4,-36 C4,-31 3,-25 1,-20 Z")
+    s = regt("fluegel", teil("M-1,-20 C-6,-24 -13,-31 -14,-35 C-15,-39 -10,-39 -7,-35 C-5,-31 -2,-25 -1,-20 Z")
+             + teil("M1,-20 C-1,-26 -3,-33 -2,-37 C-1,-41 4,-40 4,-36 C4,-31 3,-25 1,-20 Z"), drehen=(0, -20, 18))
     s += flaeche("M-14,-14 C-14,-20 -8,-22 0,-22 C8,-22 12,-19 12,-14 "
                  "C12,-9 8,-6 0,-6 C-8,-6 -14,-8 -14,-14 Z", g)
     s += linie("M-6,-21.5 C-8,-17 -8,-11 -6,-6.5") + linie("M0,-22 C-2,-17 -2,-11 0,-6")
@@ -212,8 +260,8 @@ def _kiebitz(g, dz, beine):
     Brustband ist eine Linie, keine schwarze Fläche."""
     Y = lambda y: f(y + dz)
     s = beine
-    s += teil(f"M17,{Y(-59.5)} C13,{Y(-64)} 8,{Y(-68)} 1,{Y(-70)} C-1,{Y(-70.6)} -1.5,{Y(-69)} 0,{Y(-68)} "
-              f"C6,{Y(-66)} 10,{Y(-62)} 13,{Y(-58.5)} Z")
+    s += regt("holle", teil(f"M17,{Y(-59.5)} C13,{Y(-64)} 8,{Y(-68)} 1,{Y(-70)} C-1,{Y(-70.6)} -1.5,{Y(-69)} 0,{Y(-68)} "
+                            f"C6,{Y(-66)} 10,{Y(-62)} 13,{Y(-58.5)} Z"), drehen=(15, -59 + dz, -14))
     if beine:
         unten = f"C24,{Y(-38)} 22,{Y(-28)} 12,{Y(-24)} C2,{Y(-20)} -12,{Y(-22)} -20,{Y(-28)} "
     else:
@@ -256,6 +304,21 @@ TIERE = [
 ]
 
 
+# Regung im Stand je Tier (Abschnitt Regung), Bilder bei 30 fps
+REGUNG = {
+    "taube": takt("nickt und pickt", [["koerper"]] * 2, 4, 4, abstand=9, zyklus=110),
+    "spatz": takt("hüpft", [["ganz"]] * 2, 3, 3, abstand=8, zyklus=100),
+    "ente": takt("wackelt mit dem Bürzel", [["koerper"], ["-koerper"]] * 2, 3, 3, zyklus=120),
+    "hund": takt("wedelt", [["schwanz"], ["-schwanz"]] * 3, 2, 2, zyklus=90),
+    "katze": takt("schwingt den Schwanz", [["schwanz"], ["-schwanz"]], 10, 10, zyklus=140),
+    "igel": takt("schnuppert", [["koerper"]] * 3, 2, 3, abstand=6, zyklus=110),
+    "fisch": takt("schlägt mit der Flosse", [["flosse"], ["-flosse"]] * 2, 4, 4, zyklus=80),
+    "biene": takt("surrt", [["fluegel"]] * 6, 1, 2, zyklus=80),
+    "kiebitz": takt("wippt mit der Holle", [["holle"]] * 2, 5, 5, abstand=11, zyklus=130),
+    "kiebitz-bruetend": takt("wippt mit der Holle", [["holle"]], 7, 7, zyklus=150),
+}
+
+
 def vorlage(name, titel, fn, gruen=False, k=1.0):
     s, (x0, y0, x1, y1) = fn(gruen)
     pad = UMRISS
@@ -284,6 +347,61 @@ def uebersicht(k, titel, dateiname_titel):
     return figur.datei(flaeche_ + kopf + s, 0, 0, w, h, dateiname_titel, 0)
 
 
+def hoechster_ausschlag(r):
+    """Ausschlag jedes Teils der Regung r ganz hinaus (wie build-wesen.py)."""
+    a = {}
+    for teile in r["folge"]:
+        for t in teile:
+            a.setdefault(t.lstrip("-"), -1.0 if t.startswith("-") else 1.0)
+    return a
+
+
+def regungen(k=2.0, spalten=5):
+    """Jedes Tier zweimal: in Ruhe und mit allen Teilen seiner Regung ganz hinaus, darunter was es tut."""
+    rand, abstand, luecke, kopf = 24, 40, 10, 40
+    zellen = []
+    for key, name, fn in TIERE:
+        a, (x0, y0, x1, y1) = fn()
+        b, _ = mit_regung(fn, False, {"a": hoechster_ausschlag(REGUNG[key])})
+        dx = x1 - x0 + luecke
+        zellen.append((name, REGUNG[key]["name"], a + f'<g transform="translate({f(dx)} 0)">{b}</g>',
+                       (x0, y0, x1 + dx, y1)))
+    zb = max(z[3][2] - z[3][0] for z in zellen) * k + abstand
+    zh = max(z[3][3] - z[3][1] for z in zellen) * k + 56
+    s = ""
+    for n, (name, was, svg, (x0, y0, x1, y1)) in enumerate(zellen):
+        mitte = rand + (n % spalten + 0.5) * zb
+        boden = rand + kopf + (n // spalten) * zh + (zh - 56)
+        s += f'<g transform="translate({f(mitte - (x0 + x1) / 2 * k)} {f(boden)}) scale({f(k)})">{svg}</g>'
+        s += figur.text(mitte, boden + 22, name.upper(), 9, "middle")
+        s += figur.text(mitte, boden + 36, was.upper(), 9, "middle", "400")
+    w, h = 2 * rand + spalten * zb, rand + kopf + -(-len(zellen) // spalten) * zh
+    kopfzeile = figur.text(rand, rand + 4, f"TIERE · REGUNG IM STAND · {len(zellen)} TIERE IN RUHE UND IM AUSSCHLAG", 11)
+    return figur.datei(f'<rect x="0" y="0" width="{f(w)}" height="{f(h)}" fill="{PAPIER}"/>' + kopfzeile + s,
+                       0, 0, w, h, "Tiere, Regung im Stand", 0)
+
+
+def pruefe_regung():
+    """Jedes Teil der Folge regt sich in der Zeichnung und umgekehrt, ein Schlag ist vorbei, bevor
+    der nächste beginnt, ein Stoß ist kürzer als der Zyklus (wie build-wesen.py). Fehlerliste."""
+    fehler = []
+    for key, name, fn in TIERE:
+        r = REGUNG.get(key)
+        if r is None:
+            fehler.append(f"{name}: keine Regung in REGUNG")
+            continue
+        benutzt = set()
+        mit_regung(fn, False, {"benutzt": benutzt})
+        folge = set(hoechster_ausschlag(r))
+        fehler += [f"{name}: Teil „{t}“ der Regung regt sich in der Zeichnung nicht" for t in sorted(folge - benutzt)]
+        fehler += [f"{name}: Teil „{t}“ der Zeichnung kommt in der Regung nicht vor" for t in sorted(benutzt - folge)]
+        if r["abstand"] < r["hin"] + r["halten"] + r["zurueck"]:
+            fehler.append(f"{name}: Abstand {r['abstand']} kürzer als ein Schlag")
+        if (len(r["folge"]) - 1) * r["abstand"] + r["hin"] + r["halten"] + r["zurueck"] >= r["zyklus"]:
+            fehler.append(f"{name}: Stoß nicht kürzer als der Zyklus")
+    return fehler
+
+
 def alle():
     dateien = {}
     for key, titel, fn in TIERE:
@@ -293,13 +411,14 @@ def alle():
                                                  "Alle Tiere neben der Hausfigur im Grundmaß")
     dateien["tiere-gross.svg"] = uebersicht(3.0, "TIERE · DREIFACH",
                                             "Alle Tiere dreifach vergrößert")
+    dateien["tiere-regung.svg"] = regungen()
     return dateien
 
 
 def main():
     dateien = alle()
     if "--check" in sys.argv:
-        fehler = []
+        fehler = pruefe_regung()
         vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
         for name, inhalt in dateien.items():
             pfad = os.path.join(OUT, name)

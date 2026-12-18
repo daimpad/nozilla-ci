@@ -127,7 +127,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   (Abschnitt Übergänge).
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
-* Kein Federn, Pulsieren, Wackeln, keine Überblendung.
+* Kein Federn, Pulsieren, Wackeln, keine Überblendung. Ausgenommen sind die
+  Figur (nächster Punkt) und die Regung im Stand der Wesen und Tiere (unten).
 * Ausnahme nur für die Hausfigur (entschieden am 16. 12. 2026): mildes
   Stauchen und Nachschwingen, höchstens 5 Prozent. Bewegungen der Figur sind
   Posenfolgen in [`project/bewegung/`](project/bewegung/), mit Kurven und
@@ -141,6 +142,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Seite oder hart auf (entschieden am 17. 12. 2026). In einer Szene stehen sie
   unter `wesen` (`scripts/build-kamera.py`), im Maß der Figur mit festen
   Strichen.
+* Regung im Stand (entschieden am 18. 12. 2026): Fabelwesen und Tiere regen
+  sich, solange sie stehen. In kurzen Stößen tun sie, wofür sie bekannt sind
+  (der Gorilla trommelt, der Vogel flattert, der Hund wedelt), wenige Schläge
+  im Rhythmus auf der Hauskurve, dann Ruhe; Wesen blinzeln dazwischen. Die
+  Regung zählt nicht als Bewegung: Sie darf neben einer anderen Bewegung und
+  in den 33 Bildern Stand am Ende einer Szene laufen. Abstand zu den eigenen
+  Bewegungen des Wesens 6 Bilder. Takt je Wesen und Tier in
+  [`WESEN.md`](WESEN.md) und [`TIERE.md`](TIERE.md), Abschnitt Regung im
+  Stand; `scripts/build-kamera.py` legt sie in die Szene und nennt ihre
+  Kästen in der Bilddatei, `scripts/pruefe-video.py --regung` spart sie in der
+  Bewegungsmessung aus.
 * Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
   vergrößert, Striche bleiben (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
   jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und

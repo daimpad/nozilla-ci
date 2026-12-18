@@ -52,6 +52,28 @@ kann an ihm stehen. Probe mit Kiebitz:
 Nest (Ort mit Höhe z), ein zweiter fliegt von rechts herein. Ein Wechsel der
 Pose (stehend zu brütend) ist noch nicht vorgesehen.
 
+## Regung im Stand (entschieden am 18. Dezember 2026)
+
+Ein Tier, das steht, regt sich wie ein Fabelwesen ([`WESEN.md`](WESEN.md),
+Abschnitt Regung im Stand): in kurzen Stößen das, wofür es bekannt ist, wenige
+Schläge im Rhythmus, dann Ruhe. Tiere blinzeln nicht (ihre Augen sind Punkte).
+Die Regung zählt nicht als Bewegung ([`VIDEO.md`](VIDEO.md), Abschnitt 6).
+Takt und Teile in `scripts/build-tiere.py` (`REGUNG`, `regt`), Bogen:
+[`tiere-regung.svg`](project/assets/tiere/tiere-regung.svg).
+
+| Tier | Regung | Schläge | Stoß | alle |
+| --- | --- | --- | --- | --- |
+| Taube | nickt und pickt | 2 | 0,6 s | 3,7 s |
+| Spatz | hüpft | 2 | 0,5 s | 3,3 s |
+| Ente | wackelt mit dem Bürzel | 4 | 0,8 s | 4,0 s |
+| Hund | wedelt | 6 | 0,8 s | 3,0 s |
+| Katze | schwingt den Schwanz | 2 | 1,3 s | 4,7 s |
+| Igel | schnuppert | 3 | 0,6 s | 3,7 s |
+| Fisch | schlägt mit der Flosse | 4 | 1,1 s | 2,7 s |
+| Biene | surrt | 6 | 0,6 s | 2,7 s |
+| Kiebitz | wippt mit der Holle | 2 | 0,7 s | 4,3 s |
+| Kiebitz brütend | wippt mit der Holle | 1 | 0,5 s | 5,0 s |
+
 ## Ein neues Tier
 
 1. Seitenansicht, Blick nach rechts, Boden bei y = 0.

@@ -127,6 +127,61 @@ Wechsel, wenn das Wesen steht:
 Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 (Bewegungen 13 bis 15 Bilder lang, keine Überblendung, eine grüne Stelle).
 
+## Regung im Stand (entschieden am 18. Dezember 2026)
+
+Ein Wesen, das steht, regt sich: Es tut in kurzen Stößen das, wofür es bekannt
+ist (der Gorilla trommelt abwechselnd mit beiden Fäusten auf die Brust, der
+Vogel flattert, der Biber klatscht mit dem Schwanz), wenige Schläge im
+Rhythmus, dann Ruhe bis zum nächsten Stoß. Wesen mit Glubschaugen blinzeln
+dazwischen (3 Bilder zu, etwa alle 4,3 s; nicht Strauß und Glühwürmchen). So
+erkennt man ein Tier und keinen Menschen. Die Regung ist eine Ausnahme von
+[`VIDEO.md`](VIDEO.md), Abschnitt 6: Sie zählt nicht als Bewegung und läuft
+auch in den 33 Bildern Stand.
+
+* Ein Schlag läuft auf der Hauskurve hinaus und zurück; Teile drehen sich um
+  ihren Ansatz oder verschieben sich, sie verformen sich nicht. Das Gesicht
+  bleibt, nur Chamäleon und Erdmännchen bewegen dabei die Augen.
+* Takt und Teile stehen in `scripts/build-wesen.py` (`REGUNG`, `regt`),
+  Bogen mit Ruhe und vollem Ausschlag:
+  [`wesen-regung.svg`](project/assets/wesen/wesen-regung.svg).
+  `--check` prüft, dass jeder Teil der Folge im Wesen vorkommt und ein Stoß
+  kürzer ist als der Abstand bis zum nächsten.
+* In einer Szene legt `scripts/build-kamera.py` die Stöße nur, wo das Wesen
+  steht, mit 6 Bildern Abstand zu seinem Auftritt, Gesicht, Grün und Abgang;
+  der erste kommt 12 Bilder nach dem Auftritt, jedes weitere Wesen der Szene
+  17 Bilder später. Die Bilddatei der Szene nennt unter `regung` jeden Stoß
+  und jedes Blinzeln mit Bildern und Kasten; `scripts/pruefe-video.py
+  --regung` spart diese Kästen in der Bewegungsmessung aus.
+
+| Wesen | Regung | Schläge | Stoß | alle |
+| --- | --- | --- | --- | --- |
+| Echse | winkt | 3 | 0,8 s | 4,0 s |
+| Yeti im Raum | wiegt den Kopf zum Pfeifen | 2 | 1,2 s | 5,0 s |
+| Gorilla | trommelt auf die Brust | 4 | 0,8 s | 4,0 s |
+| Geistesblitz-Vogel | flattert | 3 | 0,6 s | 3,7 s |
+| Aktenschnecke | wiegt die Fühler | 2 | 1,6 s | 5,3 s |
+| Besserwisser-Eule | hebt den Federfinger | 2 | 0,6 s | 4,3 s |
+| Datenhamster | kaut | 4 | 0,9 s | 3,7 s |
+| Goldfisch | schlägt mit der Flosse | 4 | 1,1 s | 3,3 s |
+| Krake | wellt die Arme | 6 | 1,2 s | 4,7 s |
+| Papagei | nickt im Takt | 3 | 0,8 s | 3,7 s |
+| Strauß | wackelt mit dem Po | 4 | 0,8 s | 4,0 s |
+| Faultier | schaukelt langsam | 2 | 2,4 s | 5,7 s |
+| Schatzdrache | schlägt mit den Flügeln | 2 | 0,6 s | 4,3 s |
+| Hydra | die Köpfe nicken der Reihe nach | 3 | 1,1 s | 5,0 s |
+| Chamäleon | dreht die Augen einzeln | 2 | 1,7 s | 5,0 s |
+| Lemminge | hüpfen im Gleichschritt | 4 | 0,9 s | 3,7 s |
+| Biber | klatscht mit dem Schwanz | 2 | 0,5 s | 4,3 s |
+| Pfau | schüttelt das Rad | 6 | 0,8 s | 4,3 s |
+| Angsthase | zuckt mit den Ohren | 3 | 0,6 s | 3,3 s |
+| Kugelfisch | surrt mit den Flossen | 4 | 0,5 s | 3,3 s |
+| Bedenkenträger | hebt den Arm: aber, aber | 2 | 0,6 s | 4,3 s |
+| Erdmännchen | schaut sich um | 1 | 1,2 s | 4,3 s |
+| Sturer Bock | senkt die Hörner zum Stoß | 2 | 0,6 s | 4,3 s |
+| Glühwürmchen | surrt mit dem Flügel | 4 | 0,5 s | 3,0 s |
+
+Stoß: Dauer der Schläge eines Stoßes; alle: Abstand von Stoß zu Stoß.
+
 ## In einer Szene
 
 Eine Szene unter [`project/kamera/`](project/kamera/) nennt ein Wesen unter
