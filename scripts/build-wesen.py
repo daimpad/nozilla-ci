@@ -54,6 +54,15 @@ def kreis(x, y, r, fill=FL, w=UMRISS):
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{fill}" stroke="{INK}" stroke-width="{f(w)}"/>'
 
 
+def kreis_pfad(x, y, r):
+    """Kreis als Pfad aus vier Bézierbögen (für mehrere Kreise in einer Fläche)."""
+    c = r * 0.5523
+    return (f"M{f(x - r)},{f(y)} C{f(x - r)},{f(y - c)} {f(x - c)},{f(y - r)} {f(x)},{f(y - r)} "
+            f"C{f(x + c)},{f(y - r)} {f(x + r)},{f(y - c)} {f(x + r)},{f(y)} "
+            f"C{f(x + r)},{f(y + c)} {f(x + c)},{f(y + r)} {f(x)},{f(y + r)} "
+            f"C{f(x - c)},{f(y + r)} {f(x - r)},{f(y + c)} {f(x - r)},{f(y)} Z")
+
+
 def pupille(x, y, r):
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{INK}"/>'
 
@@ -703,6 +712,49 @@ def sturer_bock(gruen=False):
     return s, (-36, -80, 36, 2)
 
 
+def gorilla(gruen=False):
+    """Imponiergehabe: Brust raus wie zwei Kokosnüsse, trommelt mit den Fäusten darauf, Kinn hoch, Lider halb, Grinsen."""
+    s = ""
+    # kurze, krumme Beine
+    s += flaeche("M-36,0 C-42,-5 -38,-16 -24,-16 C-12,-16 -8,-6 -11,0 Z")
+    s += flaeche("M11,0 C8,-6 12,-16 24,-16 C38,-16 42,-5 36,0 Z")
+    # Rumpf: breite Schultern, schmal zur Hüfte
+    s += flaeche("M-48,-84 C-58,-62 -46,-30 -30,-16 C-18,-8 18,-8 30,-16 C46,-30 58,-62 48,-84 "
+                 "C32,-96 -32,-96 -48,-84 Z")
+    # aufgeplusterte Brust: zwei Kokosnüsse, getrennt zu sehen, zusammen die grüne Stelle
+    s += flaeche(kreis_pfad(-16.6, -64, 16) + " " + kreis_pfad(16.6, -64, 16), SIG if gruen else FL)
+    # Arme: kräftig, Ellbogen weit draußen; Unterarm und Faust für sich, die Faust liegt unten an der Brust
+    for sx in (-1, 1):
+        p = lambda x, y: f"{sx * x},{y}"
+        s += flaeche(f"M{p(38, -90)} C{p(56, -95)} {p(73, -80)} {p(71, -62)} C{p(70, -52)} {p(66, -46)} {p(60, -44)} "
+                     f"C{p(54, -50)} {p(50, -58)} {p(47, -66)} C{p(50, -71)} {p(47, -78)} {p(38, -82)} Z")
+        x = sx * 31
+        s += (flaeche(f"M{p(67, -56)} C{p(68, -47)} {p(62, -41)} {p(52, -41)} C{p(46, -41)} {p(40, -43)} {p(34, -46)} "
+                      f"L{p(34, -61)} C{p(42, -62)} {p(52, -64)} {p(60, -65)} Z")
+              + flaeche(f"M{x - 11},-53 C{x - 12},-62 {x - 6},-65 {x},-65 C{x + 6},-65 {x + 12},-62 {x + 11},-53 "
+                        f"C{x + 11},-45 {x + 6},-41 {x},-41 C{x - 6},-41 {x - 11},-45 {x - 11},-53 Z")
+              + linie(f"M{x - 6.5},-56 Q{x},-59.5 {x + 6.5},-56 M{x - 7.5},-50 Q{x},-53.5 {x + 7.5},-50", 1.8))
+    # Kopf mit Scheitelkamm, kleine Ohren
+    s += kreis(-33, -110, 6.5) + kreis(33, -110, 6.5)
+    s += flaeche("M-32,-106 C-34,-128 -17,-147 0,-149 C17,-147 34,-128 32,-106 "
+                 "C32,-90 18,-82 0,-82 C-18,-82 -32,-90 -32,-106 Z")
+    # Brauenwulst und Gesicht
+    s += flaeche("M-24,-114 C-26,-126 -14,-130 0,-125 C14,-130 26,-126 24,-114 "
+                 "C24,-104 16,-98 0,-100 C-16,-98 -24,-104 -24,-114 Z", FL, FEIN + 0.4)
+    s += glubsch(-10.5, -116, 8.5, 0, -0.15, 0.5) + glubsch(10.5, -116, 8.5, 0, -0.15, 0.5)
+    s += lid(-10.5, -116, 8.5, -0.05) + lid(10.5, -116, 8.5, -0.05)
+    # große Schnauze mit Nüstern
+    s += flaeche("M-19,-97 C-20,-106 -10,-108 0,-106 C10,-108 20,-106 19,-97 C19,-88 10,-84 0,-84 "
+                 "C-10,-84 -19,-88 -19,-97 Z")
+    s += f'<ellipse cx="-4.5" cy="-101" rx="2.4" ry="1.7" fill="{INK}"/><ellipse cx="4.5" cy="-101" rx="2.4" ry="1.7" fill="{INK}"/>'
+    s += wechsel(flaeche("M-13,-95 C-6,-91 6,-91 13,-95 C11,-88 5,-86.5 0,-86.5 C-5,-86.5 -11,-88 -13,-95 Z", FL, 2.0)
+                 + linie("M-6,-93.2 L-6,-88.5 M0,-92.6 L0,-87 M6,-93.2 L6,-88.5", 1.5), ruhig(0, -93, 7))
+    # Trommelschläge: kurze Striche außen neben den Ellbogen
+    for sx in (-1, 1):
+        s += zeichen(linie(f"M{sx*78},-74 L{sx*85},-79 M{sx*80},-62 L{sx*88},-62 M{sx*78},-50 L{sx*85},-45", 2.2))
+    return s, (-90, -151, 90, 2)
+
+
 def gluehwuermchen(gruen=False):
     """Lichtblick: großer leuchtender Po, kleines Gesicht, wenige Linien mit Luft."""
     s = ""
@@ -725,8 +777,9 @@ def gluehwuermchen(gruen=False):
 
 # Schlüssel, Name, Eigenschaft, Zeichnung, grüne Fassung
 WESEN = [
-    ("echse", "Echse", "Hausmaskottchen", echse, True),
+    ("echse", "Echse", "Leichtsinn", echse, True),
     ("yeti", "Yeti im Raum", "das Unausgesprochene", yeti, False),
+    ("gorilla", "Gorilla", "Imponiergehabe", gorilla, True),
     ("ideenvogel", "Geistesblitz-Vogel", "Idee, Einfall", ideenvogel, True),
     ("schnecke", "Aktenschnecke", "Langsamkeit", schnecke, True),
     ("eule", "Besserwisser-Eule", "Besserwisserei", eule, True),

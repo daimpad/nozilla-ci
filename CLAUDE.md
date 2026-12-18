@@ -35,7 +35,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
 **Fabelwesen** ([`WESEN.md`](./WESEN.md))
-- 23 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Geistesblitz-Vogel, Aktenschnecke …); house mascot for all series is the Echse
+- 24 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Gorilla, Geistesblitz-Vogel, Aktenschnecke …); there is no house mascot, the Echse appears like every other creature (decided 18.12.2026)
 - Only with a purpose: a creature appears when it embodies a situation, feeling or trait the scene is about, sparingly, never as decoration (decided 17.12.2026)
 - A creature counts toward the three figures per picture; at most one creature per picture (decided 17.12.2026)
 - One to two creatures per film, none if no moment carries one (decided 17.12.2026)
