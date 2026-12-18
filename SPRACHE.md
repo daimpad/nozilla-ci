@@ -1,0 +1,129 @@
+# Sprache
+
+**Gute digitale Dienste.**
+
+Diese Datei regelt den Sprechertext der Erklärvideos: wie er erzählt, wie er
+fachlich geprüft wird und auf welchem Weg er zur Vertonung kommt. Wer einen
+Sprechertext schreibt oder prüft, lädt diese Datei. Form und Typografie stehen
+kurz in [`VIDEO.md`](VIDEO.md) Abschnitt 8; was dort steht, gilt weiter. Die
+Wortlisten stehen als Daten in [`sprache.json`](sprache.json).
+
+Ziel ist eine gemeinsame Hausstimme für alle Serien: fachlich richtig, gern
+gehört, an wenigen Stellen witzig, nie platt. Entschieden am 18. 12. 2026
+(Konzept „Sprachregeln für Erklärvideos“). Eine Serie weicht nur mit einer
+eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
+
+## 1 Erzählung
+
+* **Haltung.** Eine kleine Fallgeschichte mit Figuren trägt den Clip. Die
+  Stimme ordnet ruhig ein.
+* **Anrede.** „Sie“ steht nur dort, wo die Stimme einordnet: Leitfrage,
+  Einordnung, Zusammenfassung, Abspann. Die Fallgeschichte steht in der
+  dritten Person.
+* **Bogen.** Problem, Wendung, Lösung. Die Geschichte beginnt mit einem
+  konkreten Problem, die Teile lösen es Schritt für Schritt, die
+  Zusammenfassung schließt den Bogen zum Anfang. Die Leitfrage bekommt eine
+  klare Antwort.
+* **Hörbarkeit.** Sätze meist mit 8 bis 15 Wörtern, kurz und mittel im
+  Wechsel, das Wichtige am Satzende. Ganze Sätze statt Satzfetzen, Kommas an
+  Atemstellen. `scripts/pruefe-serie.py` meldet Sätze ab 20 Wörtern als
+  Hinweis.
+
+## 2 Witz
+
+* **Formen.** Trocken aus der Sache: Untertreibung, genaue Beobachtung,
+  Kontrast von Wort und Bild. Keine Wortspiele, keine Kalauer, keine
+  angesagte Pointe.
+* **Dosis.** Zwei bis vier Stellen je Clip, höchstens eine je Teil, nie in
+  der Kernaussage. Der Auftritt eines Wesens (WESEN.md, TIERE.md) zählt mit.
+* **Grenzen.** Witz nur über Dinge, Abläufe und Situationen. Nie über
+  Menschen, die Zielgruppe, Verwaltung oder Politik.
+* **Streichtest.** Eine Stelle bleibt nur, wenn sie ohne Erklärung trägt und
+  die Sache genauer macht. Sonst wird sie gestrichen.
+
+Beispiel (erfunden): „Die Tabelle hatte vierzehn Spalten für das Datum. Eine
+davon war leer. Das war die richtige.“ Kein Beispiel: „Daten, die man nicht
+teilt, werden auch nicht mehr.“ (Wortspiel)
+
+## 3 Fachliche Richtigkeit
+
+* **Quellen.** Zuerst Primärquellen (Gesetz, Norm, amtliche Statistik,
+  Studie), dann Fachliteratur. Seiten von Anbietern oder Verbänden belegen nur
+  Aussagen über sie selbst. Jede Quelle steht mit Datum im
+  Quellenverzeichnis der Serie.
+* **Faktentabelle.** Je Clip eine Datei `faktenpruefung-<clip>.md` mit einer
+  Zeile je `[Fakt Q-…]`: Aussage, Beleg mit Fundstelle, Abrufdatum,
+  Ergebnis (zutreffend, nach Korrektur, gestrichen). Eine Sitzung, die den
+  Text nicht geschrieben hat, ruft jede Quelle auf und füllt die Tabelle.
+  `scripts/pruefe-serie.py` meldet jede Quellennummer des Sprechertextes, die
+  in keiner Faktentabelle der Serie steht.
+* **Fachbegriffe.** Jede Serie führt eine `begriffsliste.md` (Tabelle,
+  erste Spalte der Begriff). Ein Fachbegriff wird beim ersten Vorkommen in
+  einem Satz erklärt und danach immer gleich benannt. Höchstens drei neue
+  Fachbegriffe je Teil. Vereinfachen darf weglassen, nie Falsches sagen.
+* **Aktualität.** Vor dem Veröffentlichen wird neu geprüft, wenn das
+  Abrufdatum älter als sechs Monate ist. Kein „derzeit“, „aktuell“ oder
+  „neu“ ohne Jahr. Der Abspann nennt den Stand.
+
+## 4 Form
+
+* Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
+  Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
+  Stimme mit Speed 0,90 (etwa 145 Wörter pro Minute).
+* `sprache.json` führt Anglizismen mit deutscher Entsprechung, Abkürzungen,
+  Floskeln und Wörter ohne Zeitbezug. `scripts/pruefe-serie.py` meldet
+  Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
+  ihre `begriffsliste.md` aufnimmt (etwa „Hackathon“).
+
+## 5 Prüfweg
+
+1. Text schreiben (REZEPT.md Schritt 3).
+2. `scripts/pruefe-serie.py <serie>`: Form, Satzlänge, Listen, Kennzeichen,
+   Faktentabelle.
+3. Faktenprüfung in einer getrennten Sitzung (Auftrag unten).
+4. Kaltleser und Bewertungsbogen (Auftrag unten).
+5. Freigabe durch Damian.
+6. Eine Szene mit Witzstelle vertonen und anhören.
+7. Den ganzen Clip vertonen.
+
+### Bewertungsbogen
+
+Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
+
+| Kriterium | erfüllt, wenn |
+|---|---|
+| Problem früh | Das Problem der Fallgeschichte steht in der ersten Szene nach der Leitfrage. |
+| Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
+| Begriffe eingeführt | Jeder Fachbegriff ist beim ersten Vorkommen erklärt und bleibt gleich; höchstens drei neue je Teil. |
+| Rhythmus | Kurze und mittlere Sätze wechseln, keiner ohne Grund über 20 Wörtern, das Wichtige am Satzende. |
+| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. |
+| Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
+
+### Auftrag für den Kaltleser
+
+Eine neue Sitzung ohne Vorwissen bekommt nur den Sprechertext, ohne Regie,
+Kennzeichen und Quellen:
+
+> Lies den folgenden Sprechertext eines Erklärvideos. Du kennst das Thema
+> nicht. Fasse in höchstens fünf Sätzen zusammen, was man nach dem Zuhören
+> weiß. Nenne danach die Stellen, an denen du nicht folgen konntest, und die
+> Stellen, die du witzig fandest, je mit einem Satz.
+
+Die schreibende Sitzung vergleicht die Zusammenfassung mit den Kernaussagen
+aus `inhalt.md`. Fehlt eine Kernaussage oder wird eine Witzstelle nicht
+erkannt, wird nachgebessert.
+
+### Auftrag für die Faktenprüfung
+
+> Prüfe jede mit `[Fakt Q-…]` gekennzeichnete Aussage dieses Sprechertextes.
+> Rufe die Quelle aus dem Quellenverzeichnis auf, suche die Fundstelle und
+> trage eine Zeile in `faktenpruefung-<clip>.md` ein: Aussage, Beleg mit
+> Fundstelle, Abrufdatum, Ergebnis. Halte die Rangfolge der Quellen ein
+> (SPRACHE.md Abschnitt 3). Schlage für jede Aussage, die nicht zutrifft oder
+> zu stark vereinfacht, einen Wortlaut vor. Ändere den Sprechertext nicht.
+
+## 6 Bestehende Texte
+
+Alle vorhandenen Sprechertexte werden einmal nach Bewertungsbogen und
+Kaltleser geprüft, mit einem Bericht je Serie (entschieden am 18. 12. 2026).
+Schon Vertontes wird bewertet und nur nach Entscheidung neu vertont.

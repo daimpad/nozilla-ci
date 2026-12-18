@@ -50,12 +50,15 @@ Schema einer Szene:
                 Fabelwesen aus build-wesen.py (WESEN.md) im Maß der Figur,
                 in der Geometrie vergrößert, die Striche fest. spur:
                 [{schritt, ab | wort}] mit auftritt, gesicht, gruen und abgang,
-                jeder höchstens einmal und in dieser Folge. Wie es auftritt, hängt
-                vom Wesen ab (build-wesen.py, AUFTRITT): boden steigt in 15
-                Bildern an der Bodenlinie auf, darunter beschnitten, und sinkt
-                dort wieder ab; seite kommt waagerecht vom Bildrand („von“:
-                links oder rechts, Vorgabe links) und geht zum anderen hinaus;
-                hart steht mit einem Schnitt da und ist mit einem weg. Ohne
+                jeder höchstens einmal und in dieser Folge. Ein Wesen steigt in
+                15 Bildern aus dem Boden auf, an seinen Füßen beschnitten, und
+                sinkt dort wieder ab, nur auf der Platte (z 0) und mit weißer
+                Fläche um die Öffnung (BODEN_RAND bis zur Kante, zu Dingen und
+                zu Füßen). Wer fliegt oder hängt (build-wesen.py, OBEN), kann
+                mit „von“: „oben“ senkrecht vom oberen Bildrand kommen und
+                dorthin gehen, auch auf ein Ding (z > 0). Der Yeti steht mit
+                einem Schnitt da und ist mit einem weg (AUFTRITT). Von der
+                Seite kommt keines (entschieden am 18. 12. 2026). Ohne
                 Auftritt steht es ab dem ersten Bild. gesicht: Vorher schaut
                 es ruhig nach vorn, in 15 Bildern laufen Pupillen und Lider auf
                 der Hauskurve, der Mund wechselt in der Mitte, das Zeichen
@@ -70,11 +73,10 @@ Schema einer Szene:
     tiere       [{id, tier, ort: [r, l] oder [r, l, z], spur?, von?, blick?}],
                 optional: Tiere aus build-tiere.py (TIERE.md) im Maß der Figur,
                 gezeichnet und geprüft wie Fabelwesen, mit derselben Spur
-                (auftritt, gruen, abgang). Ein Tier kommt immer von der Seite
-                („von“, Vorgabe links) und blickt in die Richtung, in die es
-                geht: von links nach rechts, von rechts nach links (gespiegelt).
-                „blick“ gilt allein für ein Tier ohne Auftritt und Abgang. Ein
-                Tier zählt zu den drei Figuren je Bild, nicht zu „höchstens ein
+                (auftritt, gruen, abgang) und demselben Auftritt: aus dem
+                Boden, wer fliegt (build-tiere.py, OBEN) mit „von“: „oben“.
+                „blick“ rechts (Vorgabe) oder links (gespiegelt). Ein Tier
+                zählt zu den drei Figuren je Bild, nicht zu „höchstens ein
                 Fabelwesen“; ein Detail zeigt kein Tier.
     kamera      [{bild, stufe, motive, fahrt?}]: ab Bild „bild“ gilt die
                 Einstellung; mit „fahrt“ (Bilder) fährt die Kamera dorthin.
@@ -234,9 +236,25 @@ WESEN.update({TIER + k: (name, fn, True) for k, name, fn in TI.TIERE})
 BLICKE = ("rechts", "links")
 
 
-def auftritt(key):
-    """Wie ein Wesen auftritt (build-wesen.py, AUFTRITT); ein Tier kommt immer von der Seite."""
-    return "seite" if key.startswith(TIER) else WS.AUFTRITT[key]
+def auftritt(key, von=None):
+    """Wie ein Wesen oder Tier auftritt (WESEN.md, TIERE.md; entschieden am 18. 12. 2026): boden
+    steigt aus der weißen Fläche der Bühne auf, oben kommt von oben (nur, wer fliegt oder hängt:
+    OBEN in build-wesen.py und build-tiere.py), hart steht mit einem Schnitt da (der Yeti)."""
+    if von == "oben":
+        return "oben"
+    return "boden" if key.startswith(TIER) else WS.AUFTRITT[key]
+
+
+def kommt_von_oben(key):
+    """Darf das Wesen oder Tier von oben kommen (build-wesen.py, build-tiere.py: OBEN)?"""
+    return key[len(TIER):] in TI.OBEN if key.startswith(TIER) else key in WS.OBEN
+
+
+# Aus dem Boden steigt ein Wesen durch eine Öffnung so breit wie es selbst, an seinen Füßen. Damit
+# das glaubhaft wirkt, liegt um die Öffnung weiße Fläche der Bühne: BODEN_RAND Bühneneinheiten
+# (eine Rasterweite) bis zur Kante der Platte, zu jedem Ding und zu den Füßen von Figuren, Wesen
+# und Tieren, die dann stehen (entschieden am 18. 12. 2026)
+BODEN_RAND = 1.0
 
 
 WESEN_SCHRITTE = ("auftritt", "gesicht", "gruen", "abgang")
@@ -1487,15 +1505,8 @@ class Szene:
                 raise ValueError(f"{tid}: unbekanntes Feld „{k}“")
         if "blick" in x and x["blick"] not in BLICKE:
             raise ValueError(f"{tid}: blick ist rechts oder links")
-        if "von" in x and x["von"] not in ("links", "rechts"):
-            raise ValueError(f"{tid}: „von“ ist links oder rechts")
-        # Ein Tier blickt in die Richtung, in die es geht: von links kommend nach rechts
-        blick = x.get("blick", "links" if x.get("von") == "rechts" else "rechts")
-        if any(e.get("schritt") in ("auftritt", "abgang") for e in x.get("spur", [])) \
-                and blick != ("links" if x.get("von") == "rechts" else "rechts"):
-            raise ValueError(f"{tid}: das Tier kommt von {x.get('von', 'links')} und blickt nach {blick}; "
-                             f"es blickt in die Richtung, in die es geht")
-        x["_key"], x["_blick"] = TIER + x["tier"], blick
+        x["_key"], x["_blick"] = TIER + x["tier"], x.get("blick", "rechts")
+        self._pruefe_von(tid, x)
 
     def _art(self, wid):
         return "Tier" if wid in self.tiere else "Fabelwesen"
@@ -1513,17 +1524,33 @@ class Szene:
             for k in x:
                 if k not in ("id", "wesen", "ort", "spur", "von") and not k.startswith("_"):
                     raise ValueError(f"{wid}: unbekanntes Feld „{k}“")
-            art = auftritt(x["wesen"])
-            if "von" in x and (art != "seite" or x["von"] not in ("links", "rechts")):
-                raise ValueError(f"{wid}: „von“ (links oder rechts) gibt es nur für Wesen, die von der Seite "
-                                 f"kommen ({', '.join(WESEN[k][0] for k in WS.SEITE)})")
+            self._pruefe_von(wid, x)
             self._pruefe_ort_und_spur(wid, x)
+
+    def _pruefe_von(self, wid, x):
+        """„von“: unten (aus dem Boden, die Vorgabe) oder oben, nur wer fliegt oder hängt; nie von
+        der Seite (entschieden am 18. 12. 2026). Der Yeti tritt hart auf, ohne „von“."""
+        key, von = x["_key"], x.get("von")
+        if von is None:
+            return
+        oben = ", ".join(WESEN[k][0] for k in WS.OBEN) + "; Tiere: " + \
+            ", ".join(WESEN[TIER + k][0] for k in TI.OBEN)
+        if von in ("links", "rechts"):
+            raise ValueError(f"{wid}: Wesen und Tiere kommen nicht von der Seite, sondern aus dem Boden "
+                             f"(entschieden am 18. 12. 2026); wo es passt, von oben („von“: „oben“; {oben})")
+        if von not in ("unten", "oben"):
+            raise ValueError(f"{wid}: „von“ ist unten (aus dem Boden, Vorgabe) oder oben")
+        if WS.AUFTRITT.get(key) == "hart":
+            raise ValueError(f"{wid}: {WESEN[key][0]} steht mit einem Schnitt da, ohne „von“")
+        if von == "oben" and not kommt_von_oben(key):
+            raise ValueError(f"{wid}: {WESEN[key][0]} kommt aus dem Boden; von oben kommt nur, wer fliegt "
+                             f"oder hängt ({oben})")
 
     def _pruefe_ort_und_spur(self, wid, x):
         key = x["_key"]
         if not isinstance(x.get("ort"), list) or len(x["ort"]) not in (2, 3):
             raise ValueError(f"{wid}: ort ist [r, l] oder [r, l, z]")
-        art = auftritt(key)
+        art = auftritt(key, x.get("von"))
         schritte = [e.get("schritt") for e in x.get("spur", [])]
         for e in x.get("spur", []):
             if e.get("schritt") not in WESEN_SCHRITTE:
@@ -1630,6 +1657,30 @@ class Szene:
         px, py = ip(*x["ort"][:2], x["ort"][2] if len(x["ort"]) == 3 else 0, S0)
         return px + x0 - 4, py + y0 - 4, px + x1 + 4, py + y1 + 4
 
+    def oeffnung(self, wid):
+        """Öffnung, durch die das Wesen aus dem Boden steigt: die Strecke auf der Bühne (r, l) unter
+        seinen Füßen, so breit wie das Wesen im Bild. Waagerecht im Bild heißt auf der Bühne: r
+        wächst, l fällt, je Bildpunkt um 1 / (48 · S0)."""
+        x = self.wesen[wid]
+        _, (x0, _, x1, _), _ = _wesen(x["_key"], KF, spiegel=x["_blick"] == "links")
+        r, l = x["ort"][:2]
+        return [(r + v / (48 * S0), l - v / (48 * S0)) for v in (x0, x1)]
+
+    def figur_fuesse(self, fid, i):
+        """Strecke unter den Füßen der Figur in Bild i auf der Bühne (r, l), wie bei oeffnung."""
+        fr, fl = self.fussort(fid, i)
+        t = self.teile(fid, i) or self.teile(fid, self.n - 1)
+        x0, _, x1, _ = B.ausmass(KF, "stehend", t["theta"])
+        return [(fr + v / (48 * S0), fl - v / (48 * S0)) for v in (x0, x1)]
+
+    def ding_flaeche(self, did):
+        """Grundfläche des Dings auf der Bühne (r0, l0, r1, l1), über alle seine Zustände."""
+        x = self.dinge[did]
+        da = max(_ding(x["ding"], S0, w)[1][0] for w in self.ding_zustaende(did))
+        db = max(_ding(x["ding"], S0, w)[1][1] for w in self.ding_zustaende(did))
+        r, l = x["ort"][:2]
+        return r, l, r + da, l + db
+
     def wesen_im_bild(self, wid, i, z, c):
         """Steht das Wesen in Bild i (Zoom z, Blickpunkt c) wenigstens teilweise im Bild?"""
         if self.wesen_lage(wid, i) is None:
@@ -1637,10 +1688,10 @@ class Szene:
         x0, y0, x1, y1 = im_bild(self.wesen_rahmen(wid), z, c)
         return x1 > 0 and x0 < W and y1 > 0 and y0 < ZONE
 
-    def _wesen_zeichnen(self, wid, i, s, z, ox):
-        """(tiefe, svg) des Wesens in Bild i oder None. Boden: steigt aus der Bodenlinie auf und
-        ist darunter beschnitten; Seite: kommt waagerecht vom Bildrand und geht zum anderen
-        hinaus; hart: steht da oder ist weg. Das Grün wächst als Kreis aus der Mitte seiner
+    def _wesen_zeichnen(self, wid, i, s, z, ox, oy):
+        """(tiefe, svg) des Wesens in Bild i oder None. Boden: steigt an seinen Füßen aus der
+        Bühne auf und ist darunter beschnitten; oben: kommt senkrecht vom oberen Bildrand und
+        geht dorthin; hart: steht da oder ist weg. Das Grün wächst als Kreis aus der Mitte seiner
         Fläche, die Kanten bleiben stehen; das Gesicht wechselt, wie build-wesen.py es zeichnet
         (mit_gesicht; WESEN.md, Abschnitt Bewegung)."""
         lage = self.wesen_lage(wid, i)
@@ -1654,20 +1705,17 @@ class Szene:
         px, py = ip(*x["ort"][:2], zz, s)
         regung = self.wesen_regung(wid, i)
         weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht, regung=regung)
-        art = auftritt(key)
+        art = auftritt(key, x.get("von"))
         rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
-        dx = dy = 0.0
+        dy = 0.0
         clip = ""
         if art == "boden" and rest:
             dy = rest * ((y1 - y0) + 2 * WS.UMRISS)
             unten = py + y1 + WS.UMRISS
             clip = (f'<clipPath id="@@ids@@-{wid}-boden"><rect x="{f(px + x0 - 20)}" y="{f(unten - 1e4)}" '
                     f'width="{f(x1 - x0 + 40)}" height="1e4"/></clipPath>')
-        elif art == "seite" and rest:
-            links = x.get("von", "links") == "links"
-            if schritt == "abgang":
-                links = not links
-            dx = -rest * (ox + px + x1 + 2 * WS.UMRISS) if links else rest * (W - ox - px - x0 + 2 * WS.UMRISS)
+        elif art == "oben" and rest:
+            dy = -rest * (oy + py + y1 + 2 * WS.UMRISS)
         bild = weiss
         if gruen >= 1:
             bild = _wesen(key, k, True, sp, gesicht, regung)[0]
@@ -1675,7 +1723,7 @@ class Szene:
             g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp, gesicht)
             bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
                      f'</clipPath><g clip-path="url(#@@ids@@-{wid}-gruen)">{g_svg}</g>')
-        svg = f'<g transform="translate({f(px + dx)} {f(py + dy)})">{bild}</g>'
+        svg = f'<g transform="translate({f(px)} {f(py + dy)})">{bild}</g>'
         if clip:
             svg = f'{clip}<g clip-path="url(#@@ids@@-{wid}-boden)">{svg}</g>'
         r, l = x["ort"][:2]
@@ -1877,7 +1925,7 @@ class Szene:
             fr, fl = self.fussort(fid, i)
             teile.append((fr + fl, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
         for wid in self.wesen:
-            w = self._wesen_zeichnen(wid, i, s, z, ox)
+            w = self._wesen_zeichnen(wid, i, s, z, ox, oy)
             if w:
                 teile.append(w)
         inhalt = "".join(t for _, t in sorted(teile, key=lambda x: x[0]))
@@ -1985,6 +2033,32 @@ def im_bild(rahmen, z, c):
 
 
 # ── Prüfen ─────────────────────────────────────────────────────────────────
+def _abstand_punkt_strecke(p, a, b):
+    """Abstand des Punkts p von der Strecke a–b (Bühneneinheiten)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = 0.0 if not (dx or dy) else min(max(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy), 0.0), 1.0)
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def _abstand_strecken(s, t):
+    """Abstand zweier Strecken auf der Bühne; 0, wenn sie sich kreuzen."""
+    (a, b), (c, d) = s, t
+    kreuz = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    if kreuz(a, b, c) * kreuz(a, b, d) < 0 and kreuz(c, d, a) * kreuz(c, d, b) < 0:
+        return 0.0
+    return min(_abstand_punkt_strecke(a, c, d), _abstand_punkt_strecke(b, c, d),
+               _abstand_punkt_strecke(c, a, b), _abstand_punkt_strecke(d, a, b))
+
+
+def _abstand_flaeche(s, fl):
+    """Abstand der Strecke s von der Fläche fl (r0, l0, r1, l1); 0, wenn sie hineinreicht."""
+    r0, l0, r1, l1 = fl
+    ecken = [(r0, l0), (r1, l0), (r1, l1), (r0, l1)]
+    if any(r0 <= p[0] <= r1 and l0 <= p[1] <= l1 for p in s):
+        return 0.0
+    return min(_abstand_strecken(s, (ecken[k], ecken[(k + 1) % 4])) for k in range(4))
+
+
 def pruefe(sz):
     """Fehler und Messwerte einer Szene; Hinweise stehen unter mess["hinweise"]."""
     fehler, mess, hinweise = [], {}, []
@@ -2213,6 +2287,76 @@ def pruefe(sz):
             elif b["ab"] < steht:
                 fehler.append(f"{sz._art(wid)} {wid}: {b['schritt']} beginnt in Bild {b['ab']}, bevor "
                               f"{a['schritt']} steht (Bild {steht})")
+    # 6h Auftritt aus dem Boden (WESEN.md, TIERE.md; entschieden am 18. 12. 2026): Wesen und Tiere
+    # steigen dort auf, wo weiße Fläche der Bühne ist. Die Öffnung an ihren Füßen liegt auf der Platte
+    # (z 0), mit BODEN_RAND bis zur Kante, zu jedem Ding und zu den Füßen aller, die während des
+    # Auftritts oder Abgangs stehen; wer von oben kommt, landet auf der Platte oder auf einem Ding
+    if "buehne" in sz.d:
+        a, b = sz.d["buehne"]["platte"]
+        for wid, x in sz.wesen.items():
+            sp = sz._wesen_spur(wid)
+            schritte = [sp[n] for n in ("auftritt", "abgang") if n in sp]
+            art = auftritt(x["_key"], x.get("von"))
+            if not schritte or art == "hart":
+                continue
+            wer = f"{sz._art(wid)} {wid}"
+            zz = x["ort"][2] if len(x["ort"]) == 3 else 0
+            oe = sz.oeffnung(wid)
+            kante = min(min(p[0], a - p[0], p[1], b - p[1]) for p in oe)
+            if art == "oben":
+                if not zz and kante < 0:
+                    fehler.append(f"{wer} kommt von oben und landet neben der Platte; es steht auf der Platte "
+                                  f"oder auf einem Ding (z > 0)")
+                # Der Weg von oben ist frei: Über seinem Platz steht im Bild keine Figur, kein Ding und
+                # kein anderes Wesen, solange es kommt oder geht (es flöge durch sie hindurch)
+                x0, _, x1, y1 = sz.wesen_rahmen(wid)
+                im_weg = {}
+                for e in schritte:
+                    for i in range(e["ab"], min(e["ab"] + WECHSEL_BILDER, sz.n)):
+                        kaesten = [("Figur", fid, sz.figur_rahmen(fid, i)) for fid in sz.figuren
+                                   if sz.teile(fid, i) is not None]
+                        kaesten += [("Ding", did, sz.rahmen(did, i, i + 1)) for did in sz.dinge]
+                        kaesten += [(sz._art(w2), w2, sz.wesen_rahmen(w2)) for w2 in sz.wesen
+                                    if w2 != wid and sz.wesen_lage(w2, i) is not None]
+                        for art2, wer2, k in kaesten:
+                            if wer2 not in im_weg and k[0] < x1 and x0 < k[2] and k[1] < y1:
+                                im_weg[wer2] = (art2, i)
+                for wer2, (art2, i) in im_weg.items():
+                    fehler.append(f"{wer} kommt von oben, sein Weg führt in Bild {i} durch {art2} {wer2}; "
+                                  f"ein Platz mit freiem Weg darüber oder aus dem Boden")
+                continue
+            if zz:
+                fehler.append(f"{wer} steigt aus dem Boden, steht aber auf einem Ding (z {zz:g}): aus dem Boden "
+                              f"nur auf der Platte; auf ein Ding kommt, wer fliegt oder hängt, von oben "
+                              f"(„von“: „oben“), sonst steht es ohne Auftritt da")
+                continue
+            ort = f"[{', '.join(f'{v:g}' for v in x['ort'][:2])}]"
+            if kante < BODEN_RAND:
+                fehler.append(f"{wer} steigt bei {ort} aus dem Boden, die Öffnung an seinen Füßen liegt {kante:.2f} "
+                              f"von der Kante der Platte; nötig sind {BODEN_RAND:g} (eine Rasterweite weiße Fläche "
+                              f"ringsum), weiter in die Platte hinein")
+            for did in sz.dinge:
+                d_ = _abstand_flaeche(oe, sz.ding_flaeche(did))
+                if d_ < BODEN_RAND:
+                    fehler.append(f"{wer} steigt bei {ort} aus dem Boden, {d_:.2f} vom Ding {did}; nötig sind "
+                                  f"{BODEN_RAND:g} weiße Fläche ringsum")
+            nah = {}
+            for e in schritte:
+                for i in range(e["ab"], min(e["ab"] + WECHSEL_BILDER, sz.n)):
+                    for fid in sz.figuren:
+                        if fid not in nah and sz.teile(fid, i) is not None:
+                            d_ = _abstand_strecken(oe, sz.figur_fuesse(fid, i))
+                            if d_ < BODEN_RAND:
+                                nah[fid] = ("Figur", i, d_)
+                    for ander in sz.wesen:
+                        if ander != wid and ander not in nah and sz.wesen_lage(ander, i) is not None:
+                            d_ = _abstand_strecken(oe, sz.oeffnung(ander))
+                            if d_ < BODEN_RAND:
+                                nah[ander] = (sz._art(ander), i, d_)
+            for wer2, (art2, i, d_) in nah.items():
+                fehler.append(f"{wer} steigt bei {ort} aus dem Boden, in Bild {i} {d_:.2f} von den Füßen von "
+                              f"{art2} {wer2}; nötig sind {BODEN_RAND:g} weiße Fläche ringsum")
+
     if sz.wesen:
         if len(sz.wesen) > len(sz.tiere):
             mess["wesen"] = len(sz.wesen) - len(sz.tiere)
@@ -2350,7 +2494,7 @@ def bilder_json(sz):
         for e in x.get("spur", []):
             wer = ({"tier": wid, "art": x["tier"], "blick": x["_blick"]} if wid in sz.tiere
                    else {"wesen": wid, "fabelwesen": x["wesen"]})
-            ereig.append({"bild": e["ab"], **wer, "name": e["schritt"], "auftritt": auftritt(x["_key"])})
+            ereig.append({"bild": e["ab"], **wer, "name": e["schritt"], "auftritt": auftritt(x["_key"], x.get("von"))})
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
@@ -2878,18 +3022,32 @@ def selbsttest():
             d["wesen"][0].update(felder)
         return aendern
 
-    def seite(d):
-        d["wesen"] = [{"id": "licht", "wesen": "gluehwuermchen", "ort": [5.9, 0.7, 40],
+    def oben(d):
+        d["wesen"] = [{"id": "licht", "wesen": "gluehwuermchen", "ort": [6.2, 2.2, 40], "von": "oben",
                        "spur": [{"schritt": "auftritt", "ab": 24}, {"schritt": "gruen", "ab": 81},
                                 {"schritt": "abgang", "ab": 162}]}]
         d["einblendungen"] = []
         d["kamera"][0]["motive"] = ["a", "tafel", "licht"]
-    sz = szene(seite, wes)
+    sz = szene(oben, wes)
     if pruefe(sz)[0]:
-        falsch.append(f"Glühwürmchen von der Seite: {pruefe(sz)[0]}")
+        falsch.append(f"Glühwürmchen von oben: {pruefe(sz)[0]}")
+
+    def unterkante(sz, wid, i):
+        """Unterkante des Wesens in Bild i in Bildpunkten, wie _welt es setzt."""
+        z, c, _, _ = sz.ansicht(i)
+        ox, oy = ANKER[0] - z * c[0], ANKER[1] - z * c[1]
+        svg = sz._wesen_zeichnen(wid, i, S0 * z, z, ox, oy)[1]
+        y = float(re.search(r'translate\([-\d.]+ ([-\d.]+)\)', svg).group(1))
+        x = sz.wesen[wid]
+        return oy + y + _wesen(x["_key"], KF * z, spiegel=x["_blick"] == "links")[1][3]
     z, c, _, _ = sz.ansicht(24)
-    if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_im_bild("licht", 200, z, c):
-        falsch.append("Glühwürmchen: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
+    if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_im_bild("licht", 200, z, c) \
+            or unterkante(sz, "licht", 24) > 0 or unterkante(sz, "licht", 176) > 0 \
+            or not 0 < unterkante(sz, "licht", 30) < unterkante(sz, "licht", 39):
+        falsch.append("Glühwürmchen: Auftritt beginnt nicht über dem oberen Bildrand, kommt nicht senkrecht "
+                      "herunter oder ist nach dem Abgang noch da")
+    if pruefe(szene(ws(von="oben"), wes))[0]:
+        falsch.append(f"Vogel von oben: {pruefe(szene(ws(von='oben'), wes))[0]}")
     sz = szene(lambda d: d["wesen"][0].update(wesen="yeti", spur=[{"schritt": "auftritt", "ab": 24}]), wes)
     if sz.wesen_lage("vogel", 23) is not None or sz.wesen_lage("vogel", 24) != (None, 1.0, 0.0, 1.0):
         falsch.append("Yeti: harter Auftritt steht nicht mit einem Schnitt da")
@@ -2897,10 +3055,10 @@ def selbsttest():
     # beim Yeti, der hart auftritt, ist er eine Bewegung von 15 Bildern
     sz = szene(lambda d: None, wes)
     z, c, _, _ = sz.ansicht(48)
-    zeichne = lambda i: sz._wesen_zeichnen("vogel", i, S0 * z, z, 0)[1]
+    zeichne = lambda i: sz._wesen_zeichnen("vogel", i, S0 * z, z, 0, 0)[1]
     if [sz.wesen_lage("vogel", i)[3] for i in (40, 48, 63, 100)] != [0.0, 0.0, 1.0, 1.0] \
             or zeichne(40) != zeichne(48) or zeichne(48) == zeichne(55) or zeichne(63) != zeichne(70) \
-            or zeichne(63) != sz._wesen_zeichnen("vogel", 63, S0 * z, z, 0)[1]:
+            or zeichne(63) != sz._wesen_zeichnen("vogel", 63, S0 * z, z, 0, 0)[1]:
         falsch.append("Vogel: Wechsel des Gesichts beginnt nicht ruhig oder steht danach nicht")
     sz = szene(lambda d: d["wesen"][0].update(wesen="yeti", spur=[{"schritt": "auftritt", "ab": 24},
                                                                  {"schritt": "gesicht", "ab": 48}]), wes)
@@ -2908,7 +3066,18 @@ def selbsttest():
         falsch.append(f"Yeti: Wechsel des Gesichts ist keine Bewegung von 15 Bildern {pruefe(sz)[0]}")
     erwarte("Wesen unbekannt", ws(wesen="einhorn"), "unbekanntes Fabelwesen", wes)
     erwarte("Wesen Feld unbekannt", ws(farbe="gruen"), "unbekanntes Feld „farbe“", wes)
-    erwarte("Wesen von der Seite, das aus dem Boden kommt", ws(von="links"), "„von“ (links oder rechts) gibt es nur", wes)
+    # Auftritt aus dem Boden, nur wo weiße Fläche ist; von oben nur, wer fliegt oder hängt (entschieden
+    # am 18. 12. 2026)
+    erwarte("Wesen von der Seite", ws(von="links"), "kommen nicht von der Seite", wes)
+    erwarte("Wesen von hinten", ws(von="hinten"), "„von“ ist unten", wes)
+    erwarte("Hamster von oben", ws(wesen="datenhamster", von="oben"), "von oben kommt nur, wer fliegt", wes)
+    erwarte("Yeti von oben", ws(wesen="yeti", von="oben"), "steht mit einem Schnitt da, ohne „von“", wes)
+    erwarte("Boden am Rand der Platte", ws(ort=[5.9, 0.7]), "von der Kante der Platte", wes)
+    erwarte("Boden auf einem Ding", ws(ort=[5.8, 2.4, 20]), "steht aber auf einem Ding", wes)
+    erwarte("Boden neben einem Ding", ws(ort=[2.1, 3.6]), "0.85 vom Ding tafel", wes)
+    erwarte("Boden unter den Füßen", ws(ort=[3.4, 2.2]), "von den Füßen von Figur a", wes)
+    erwarte("Von oben neben der Platte", ws(von="oben", ort=[8.5, 2.4]), "landet neben der Platte", wes)
+    erwarte("Von oben durch die Figur", ws(von="oben", ort=[3.9, 2.9]), "sein Weg führt in Bild 24 durch Figur a", wes)
     erwarte("Yeti grün", lambda d: d["wesen"][0].update(wesen="yeti"), "hat keine grüne Stelle", wes)
     erwarte("Schritt doppelt", lambda d: d["wesen"][0]["spur"].append({"schritt": "gruen", "ab": 120}),
             "jeder Schritt höchstens einmal", wes)
@@ -2956,9 +3125,9 @@ def selbsttest():
         falsch.append("Igel: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
     erwarte("Tier wechselt das Gesicht", lambda d: d["tiere"][0]["spur"].insert(1, {"schritt": "gesicht", "ab": 72}),
             "hat keinen Wechsel des Gesichts", tie)
-    links = szene(tr(von="rechts"), tie)
-    if links.wesen["igel"]["_blick"] != "links" or 'scale(-1 1)' not in links.bild(150):
-        falsch.append("Igel von rechts: blickt nicht nach links oder ist nicht gespiegelt")
+    links = szene(tr(blick="links"), tie)
+    if links.wesen["igel"]["_blick"] != "links" or 'scale(-1 1)' not in links.bild(150) or pruefe(links)[0]:
+        falsch.append(f"Igel blickt nach links: nicht gespiegelt oder geprüft mit Fehlern {pruefe(links)[0]}")
     aus = _einblendung_aus(sz, "konsole", sz.einblendungen["konsole"])
     if B.SIG in aus["svg"] or "currentColor" in aus["svg"] or 'width="96"' not in aus["svg"]:
         falsch.append("Zeichen ohne Grün: Signatur bleibt grün oder Größe falsch")
@@ -2972,7 +3141,9 @@ def selbsttest():
         falsch.append("Pixelzeichen: Grün wird nicht Tinte oder Strich ist in 128 px nicht 4 px")
     erwarte("Tier unbekannt", tr(tier="einhorn"), "unbekanntes Tier", tie)
     erwarte("Tier Feld unbekannt", tr(wesen="igel"), "unbekanntes Feld „wesen“", tie)
-    erwarte("Tier blickt zurück", tr(blick="links"), "es blickt in die Richtung, in die es geht", tie)
+    erwarte("Tier von der Seite", tr(von="rechts"), "kommen nicht von der Seite", tie)
+    erwarte("Igel von oben", tr(von="oben"), "von oben kommt nur, wer fliegt", tie)
+    erwarte("Tier am Rand der Platte", tr(ort=[5.9, 0.7]), "Tier igel steigt bei [5.9, 0.7] aus dem Boden", tie)
     erwarte("Tier und Figur zugleich", lambda d: d["figuren"][0]["spur"][0].update(ab=60),
             "bewegen sich zugleich", tie)
     erwarte("Tier ohne Stand", lambda d: d["tiere"][0]["spur"][2].update(ab=180),
