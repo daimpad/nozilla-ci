@@ -138,10 +138,11 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Ausdruck und Gestik. Ein Wechsel des Ausdrucks ist eine Bewegung wie jede
   andere.
 * Fabelwesen bewegen sich nach [`WESEN.md`](WESEN.md), Abschnitt Bewegung,
-  ohne die Ausnahme der Figur: Sie treten je nach Wesen aus dem Boden, von der
-  Seite oder hart auf (entschieden am 17. 12. 2026). In einer Szene stehen sie
-  unter `wesen` (`scripts/build-kamera.py`), im Maß der Figur mit festen
-  Strichen.
+  ohne die Ausnahme der Figur. Fabelwesen und Tiere tauchen aus dem Boden auf,
+  wo genug weiße Fläche der Bühne um sie liegt, nie von der Seite; wo es
+  passt, kommt, wer fliegt oder hängt, von oben; der Yeti steht hart da
+  (entschieden am 18. 12. 2026). In einer Szene stehen sie unter `wesen` und
+  `tiere` (`scripts/build-kamera.py`), im Maß der Figur mit festen Strichen.
 * Regung im Stand (entschieden am 18. 12. 2026): Fabelwesen und Tiere regen
   sich, solange sie stehen. In kurzen Stößen tun sie, wofür sie bekannt sind
   (der Gorilla trommelt, der Vogel flattert, der Hund wedelt), wenige Schläge
@@ -276,8 +277,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   keine grün; ein Fabelwesen zählt mit, höchstens eines je Bild.
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`. In einer Szene unter `project/kamera/` steht ein
-  Tier unter `tiere` mit Auftritt von der Seite, Grün und Abgang wie ein
-  Fabelwesen; es blickt in die Richtung, in die es geht, und zählt zu den
+  Tier unter `tiere` mit Auftritt, Grün und Abgang wie ein Fabelwesen (aus
+  dem Boden, wer fliegt, wo es passt, von oben) und zählt zu den
   drei Figuren je Bild (`scripts/build-kamera.py`, Probe
   `project/kamera/tiere.json`).
 * Fabelwesen nach [`WESEN.md`](WESEN.md), Vorlagen in `project/assets/wesen/`:

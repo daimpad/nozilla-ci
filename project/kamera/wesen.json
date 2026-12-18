@@ -1,19 +1,19 @@
 {
   "id": "kamera.szene.wesen",
   "name": "Fabelwesen auf der Bühne",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "experimentell",
-  "beschreibung": "Ein Fabelwesen verkörpert, worum es gerade geht (WESEN.md): Neben der Figur steigt der Geistesblitz-Vogel an der Bodenlinie auf und schaut ruhig nach vorn, dann kommt ihm der Einfall (Augen nach oben, Schnabel auf), der Blitz wächst grün, die Figur staunt, das Stichwort steht über dem Vogel. Nach 33 Bildern Stand sinkt der Vogel wieder ab. Eine Bewegung zur selben Zeit, 9 Bilder Stand dazwischen; der Vogel im Maß der Figur, die Striche fest.",
+  "beschreibung": "Ein Fabelwesen verkörpert, worum es gerade geht (WESEN.md): Neben der Figur steigt der Geistesblitz-Vogel aus dem Boden auf, mitten auf der weißen Fläche der Bühne (eine Rasterweite frei um die Öffnung an seinen Füßen), und schaut ruhig nach vorn, dann kommt ihm der Einfall (Augen nach oben, Schnabel auf), der Blitz wächst grün, die Figur staunt, das Stichwort steht über dem Vogel. Nach 33 Bildern Stand sinkt der Vogel wieder ab. Eine Bewegung zur selben Zeit, 9 Bilder Stand dazwischen; der Vogel im Maß der Figur, die Striche fest.",
   "bilder": "auto",
   "buehne": {"platte": [8, 7], "hoehe": 12},
   "dinge": [
     {"id": "tafel", "ding": "tafel", "ort": [1.0, 1.4, 0], "zustand": "beschrieben"}
   ],
   "figuren": [
-    {"id": "a", "ort": [3.9, 0.75], "theta": 0, "spur": [{"bewegung": "staunen", "ab": 96}]}
+    {"id": "a", "ort": [2.6, 1.6], "theta": 0, "spur": [{"bewegung": "staunen", "ab": 96}]}
   ],
   "wesen": [
-    {"id": "vogel", "wesen": "ideenvogel", "ort": [5.9, 0.7],
+    {"id": "vogel", "wesen": "ideenvogel", "ort": [5.8, 2.4],
      "spur": [{"schritt": "auftritt", "ab": 24}, {"schritt": "gesicht", "ab": 48}, {"schritt": "gruen", "ab": 72},
               {"schritt": "abgang", "ab": 177}]}
   ],

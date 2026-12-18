@@ -101,14 +101,25 @@ der Hausfigur: [`wesen-uebersicht.svg`](project/assets/wesen/wesen-uebersicht.sv
 Für die Wesen gilt [`VIDEO.md`](VIDEO.md), Abschnitt 6, ohne die Ausnahme der
 Hausfigur: Hauskurve, eine Bewegung 15 Bilder (500 ms) oder harter Schnitt,
 eine Bewegung zur selben Zeit, 9 Bilder Stand zwischen zwei Bewegungen, kein
-Stauchen, Federn oder Wackeln, keine Deckkraft. Wie ein Wesen auftritt, hängt
-vom Wesen ab; die Art des Auftritts trägt einen Teil des Witzes.
+Stauchen, Federn oder Wackeln, keine Deckkraft.
+
+Auftritt (entschieden am 18. Dezember 2026, ersetzt den Auftritt von der
+Seite): Ein Wesen taucht aus dem Boden auf, dort, wo genug weiße Fläche der
+Bühne um es liegt, damit es glaubhaft wirkt. Von der Seite kommt keines. Wo es
+passt, kommt ein Wesen, das fliegt oder hängt, von oben.
 
 | Auftritt | Was | Abgang | Wesen |
 | --- | --- | --- | --- |
-| Boden | steigt an der Bodenlinie auf, darunter beschnitten wie Text aus seiner Zeile; ganz unsichtbar genau am Anfang | sinkt dort wieder ab | Echse, Gorilla, Geistesblitz-Vogel, Aktenschnecke, Besserwisser-Eule, Datenhamster, Goldfisch, Krake, Strauß, Schatzdrache, Hydra, Chamäleon, Lemminge, Biber, Pfau, Angsthase, Bedenkenträger, Erdmännchen, Sturer Bock |
-| Seite | fliegt, schwebt oder hangelt waagerecht vom Bildrand an seinen Platz | weiter zum anderen Rand hinaus | Glühwürmchen, Papagei, Kugelfisch, Faultier |
+| Boden (Vorgabe) | steigt durch eine Öffnung an seinen Füßen aus der Bühne auf, darunter beschnitten wie Text aus seiner Zeile; ganz unsichtbar genau am Anfang | sinkt dort wieder ab | alle außer dem Yeti |
+| oben (wo es passt) | kommt senkrecht vom oberen Bildrand an seinen Platz, auf die Bühne oder auf ein Ding | wieder nach oben hinaus | Geistesblitz-Vogel, Besserwisser-Eule, Papagei, Faultier, Glühwürmchen |
 | hart | steht mit einem Schnitt da, als Überraschung | harter Schnitt | Yeti im Raum |
+
+Wo ein Wesen aus dem Boden steigt, liegt um die Öffnung an seinen Füßen eine
+Rasterweite weiße Fläche (`BODEN_RAND` in `scripts/build-kamera.py`): bis zur
+Kante der Platte, zu jedem Ding und zu den Füßen aller, die währenddessen
+stehen. Aus dem Boden steigt es nur auf der Platte, nicht auf einem Ding. Wer
+von oben kommt, hat über seinem Platz einen freien Weg: Keine Figur, kein Ding
+und kein anderes Wesen steht im Bild darüber.
 
 Wechsel, wenn das Wesen steht:
 
@@ -126,6 +137,7 @@ Wechsel, wenn das Wesen steht:
 
 Probe mit Vogel, Glühwürmchen und Yeti: `pruefe-video.py` fand keinen Hinweis
 (Bewegungen 13 bis 15 Bilder lang, keine Überblendung, eine grüne Stelle).
+Das Glühwürmchen kam in dieser Probe noch von der Seite (vor dem 18. 12. 2026).
 
 ## Regung im Stand (entschieden am 18. Dezember 2026)
 
@@ -188,8 +200,10 @@ Eine Szene unter [`project/kamera/`](project/kamera/) nennt ein Wesen unter
 `wesen` mit Ort auf der Bühne und einer Spur aus `auftritt`, `gesicht`,
 `gruen` und `abgang` (Schema in [`scripts/build-kamera.py`](scripts/build-kamera.py)).
 Ohne `gesicht` trägt das Wesen das Gesicht der Vorlage von Anfang an.
-Welche Art von Auftritt ein Wesen hat, steht in `scripts/build-wesen.py`
-(`AUFTRITT`), wie in der Tabelle oben.
+Es steigt aus dem Boden auf; `"von": "oben"` lässt ein Wesen aus `OBEN` in
+`scripts/build-wesen.py` von oben kommen, der Yeti tritt hart auf
+(`AUFTRITT`), wie in der Tabelle oben. `"von": "links"` oder `"rechts"` ist
+ein Fehler.
 
 * Das Wesen steht im Maß der Figur und wird in der Geometrie vergrößert, nicht
   als Bild: Der Umriss bleibt 2,5, feine Linien nehmen den nächsten Strich der
@@ -198,7 +212,9 @@ Welche Art von Auftritt ein Wesen hat, steht in `scripts/build-wesen.py`
   Fläche, die Kanten stehen.
 * Das Gesicht zeichnet `build-wesen.py` (`mit_gesicht`), die Szene gibt nur
   die Zeit im Wechsel: 15 Bilder, auch beim Yeti, der hart auftritt.
-* `build-kamera.py` prüft: höchstens ein Wesen je Bild, mit den Figuren
+* `build-kamera.py` prüft: weiße Fläche um die Öffnung (eine Rasterweite zur
+  Kante, zu Dingen und zu Füßen) oder einen freien Weg von oben,
+  höchstens ein Wesen je Bild, mit den Figuren
   höchstens drei, eine Bewegung zur selben Zeit, Gesicht und Grün erst, wenn
   das Wesen steht, das Grün erst nach dem Gesicht, kein Wechsel des Gesichts
   bei Strauß und Glühwürmchen, 33 Bilder Stand vor dem Abgang, keine Einblendung verdeckt es, ein
