@@ -31,6 +31,12 @@ stehen in [`project/namen/namen.json`](project/namen/namen.json).
 * Auch in einer Ausnahme bleiben Personen und erzählte Organisationen
   erfunden. Echte Vorgänge erscheinen nur, wenn sie öffentlich und unstrittig
   sind.
+* **Bildschirmaufnahmen** echter Portale zeigen keine Namen echter Personen,
+  auch nicht von Mandatsträgerinnen, Antragstellenden oder Mitarbeitenden:
+  einen Ausschnitt ohne Namen wählen oder das Feld mit einer Fläche in
+  Papier-Gelb oder Weiß mit Tintenkante abdecken (keine Unschärfe, keine
+  Verpixelung, VIDEO.md Abschnitt 3). Dasselbe gilt für E-Mail-Adressen,
+  Telefonnummern und Unterschriften (entschieden am 18. 12. 2026).
 
 ## 3 Personen
 
@@ -103,6 +109,18 @@ Inventare jeder Serie und gibt Hinweise der Prüfung `namen`:
 Namen außerhalb des Pools findet die Prüfung nicht: Sie sind beim Lesen
 aufzufallen. Die Regel gilt rückwirkend; laufende Serien ziehen beim nächsten
 Arbeitsschritt nach.
+
+## 6 Aussprache
+
+Internationale Namen spricht die synthetische Stimme nicht immer richtig. Im
+Pool tragen sie eine deutsche Umschrift `sprich` (Ayşe → Aische, Tomasz →
+Tomasch, Jovanović → Jowanowitsch). `scripts/build-namen.py` schreibt daraus
+das Aussprachewörterbuch `project/namen/aussprache.pls` (W3C PLS, Alias), das
+sich bei ElevenLabs als Wörterbuch laden lässt. Ohne Wörterbuch steht im Text
+für die Vertonung die Umschrift, im Untertitel und im Bild die richtige
+Schreibung. Ein neuer internationaler Name kommt mit Hörprobe in den Pool;
+klingt die Umschrift falsch, wird sie in `namen.json` korrigiert
+(entschieden am 18. 12. 2026).
 
 Quellen der Verzeichnisse: [GeoNames](https://www.geonames.org/) (CC BY 4.0),
 [OpenPLZ API Data](https://github.com/openpotato/openplzapi.data) aus
