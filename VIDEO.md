@@ -332,6 +332,11 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * Inhalt: Jede Aussage trägt eine Kennzeichnung `[Fakt Q-…]`, `[Vorschlag]`
   oder `[Fiktiv]`. Fakten verweisen auf eine Quelle im Quellenverzeichnis der
   Serie.
+* Namen nach [`NAMEN.md`](NAMEN.md): Orte, Organisationen und Personen sind
+  erfunden und kommen aus dem Pool; Vornamen 45 % weiblich, 45 % männlich,
+  10 % offen, etwa 30 % international. Echt bleibt nur der erklärte
+  Gegenstand; zeigt er echte Orte, nennt die Serie sie mit E-Nummer in
+  `namen-ausnahmen.txt` (entschieden am 18. 12. 2026).
 
 ## 9 Prüfung
 
@@ -340,7 +345,7 @@ von Abschnitt 3, Verläufe und Unschärfe, Radien, Schriften,
 Untertitel-Freizone, ausgeschlossene Wörter, Gendern mit Sonderzeichen,
 Typografie, fehlende Kennzeichnungen, Sätze ab 20 Wörtern, Wortwahl nach
 `sprache.json`, Quellen ohne Faktentabelle, Einblendungen über Deckkraft,
-hochzählende Zahlen und in Standbildern Tinte über 8 % sowie schwarze Flächen
+hochzählende Zahlen, Namen nach `NAMEN.md` und in Standbildern Tinte über 8 % sowie schwarze Flächen
 dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,
 Hinweise sind zu prüfen und können mit einer Entscheidung der Serie bestehen.
 `--alle <wurzel> --berichte <ordner>` prüft alle Serien und schreibt je Serie

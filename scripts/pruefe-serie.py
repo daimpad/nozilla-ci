@@ -31,12 +31,16 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   zahl        hochzählende Zahlen (Zahlen stehen mit ihrem Wert, Hinweis)
   flaeche     Standbilder: Tinte über 8 % des Bildes, dunkle Flächen dicker
               als 14 px (braucht Pillow und numpy, sonst übersprungen)
+  namen       NAMEN.md: echte Städte ohne Ausnahme der Serie, Namen aus dem
+              Pool ohne Eintrag im Register oder einer anderen Serie
+              zugeordnet, mit --alle derselbe Name in zwei Serien (Hinweise)
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import urllib.request
 import sys
 from collections import deque
 from dataclasses import dataclass
@@ -88,6 +92,13 @@ SATZ_AB = SPRACHE["satz_hinweis_ab_woertern"] if SPRACHE else 20
 QUELLE = re.compile(r"\bQ-\d+[a-z]?\b")
 ZAHL_TEXT = re.compile(r"toLocaleString\(|Intl\.NumberFormat|\.toFixed\(")
 ANIMIERT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".html"}
+
+
+NAMEN_DATEI = Path(__file__).resolve().parent.parent / "project" / "namen" / "namen.json"
+NAMEN_URL = "https://raw.githubusercontent.com/daimpad/nozilla-ci/main/project/namen/namen.json"
+NAMEN_AUSNAHMEN = "namen-ausnahmen.txt"
+NAMENTEXT = re.compile(r"skript|script|drehbuch|sprechertext|storyboard|szen|inhalt|figur|ort|inventar", re.I)
+NAMEN_ENDUNGEN = {".md", ".txt", ".tsv", ".json"}
 
 
 @dataclass
@@ -292,6 +303,80 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
     return gesprochen
 
 
+# ---------------------------------------------------------------- Namen
+
+def namen_laden(pfad: Path | None = None) -> dict | None:
+    """Pool und Register aus nozilla-ci (NAMEN.md); neben dem Skript oder von main."""
+    try:
+        if pfad or NAMEN_DATEI.exists():
+            return json.loads((pfad or NAMEN_DATEI).read_text(encoding="utf-8"))
+        with urllib.request.urlopen(NAMEN_URL, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def wortmuster(namen) -> re.Pattern | None:
+    namen = sorted({n for n in namen if n}, key=len, reverse=True)
+    if not namen:
+        return None
+    return re.compile(r"(?<![\wÄÖÜäöüß-])(" + "|".join(map(re.escape, namen)) + r")(?![\wÄÖÜäöüß])")
+
+
+def pool_namen(namen: dict) -> list[str]:
+    """Vornamen, Orte und Organisationen des Pools; Nachnamen nur zusammen mit einem Vornamen."""
+    vor = [v["name"] for v in namen["vornamen"]]
+    nach = [n for x in namen["nachnamen"] for n in x["name"].split("/")]
+    return ([f"{v} {n}" for v in vor for n in nach] + vor
+            + [o["name"] for o in namen["orte"]] + [o["name"] for o in namen["organisationen"]])
+
+
+def pruefe_namen(ordner: Path, rel, befunde: list[Befund], namen: dict | None) -> set[str]:
+    """Hinweise nach NAMEN.md; gibt die benutzten Namen des Pools zurück."""
+    if namen is None:
+        befunde.append(Befund("Hinweis", "namen", "-", 0, "Pool aus NAMEN.md nicht erreichbar, Namen nicht geprüft"))
+        return set()
+    serie = ordner.name
+    ausnahmen: dict[str, str] = {}
+    datei = ordner / NAMEN_AUSNAHMEN
+    for nr, z in enumerate(zeilen(datei), 1):
+        name, _, grund = z.partition("#")
+        if not name.strip():
+            continue
+        ausnahmen[name.strip()] = grund.strip()
+        if not re.search(r"\bE-?\d+", grund):
+            befunde.append(Befund("Hinweis", "namen", NAMEN_AUSNAHMEN, nr, f"Ausnahme „{name.strip()}“ ohne E-Nummer"))
+    echt = wortmuster(o for o in namen["echte_orte"] if o not in ausnahmen)
+    pool = wortmuster(pool_namen(namen))
+    vor = {v["name"] for v in namen["vornamen"]}
+    vornamen_mit_nachname = {n: n.split(" ")[0] for n in pool_namen(namen) if n.split(" ")[0] in vor and " " in n}
+    belegt = namen.get("belegt", {})
+    benutzt: set[str] = set()
+    gemeldet: set[tuple[str, str]] = set()
+    for p in dateien(ordner, NAMEN_ENDUNGEN):
+        r = rel(p)
+        if p.name == NAMEN_AUSNAHMEN or not NAMENTEXT.search(r):
+            continue
+        for nr, z in enumerate(zeilen(p), 1):
+            for m in (echt.finditer(z) if echt else ()):
+                if (r, m.group(1)) not in gemeldet:
+                    gemeldet.add((r, m.group(1)))
+                    befunde.append(Befund("Hinweis", "namen", r, nr, f"echter Ort „{m.group(1)}“: erfundenen Ort aus NAMEN.md nehmen oder Ausnahme mit E-Nummer"))
+            for m in (pool.finditer(z) if pool else ()):
+                n = m.group(1)
+                if n in vornamen_mit_nachname:   # „Anna Koch“: das Register führt den Vornamen
+                    n = vornamen_mit_nachname[n]
+                benutzt.add(n)
+                if (r, n) in gemeldet:
+                    continue
+                gemeldet.add((r, n))
+                if belegt.get(n, serie) != serie:
+                    befunde.append(Befund("Hinweis", "namen", r, nr, f"„{n}“ gehört laut Register zu {belegt[n]}"))
+                elif n not in belegt:
+                    befunde.append(Befund("Hinweis", "namen", r, nr, f"„{n}“ im Register von NAMEN.md für {serie} eintragen"))
+    return benutzt
+
+
 def begriffsliste(ordner: Path) -> set[str]:
     """Freigegebene Begriffe: erste Spalte der Tabellen in begriffsliste*.md der Serie, klein geschrieben."""
     frei = set()
@@ -377,7 +462,7 @@ def pruefe_bilder(ordner: Path, rel, befunde: list[Befund]) -> int:
 
 # ---------------------------------------------------------------- Bericht
 
-def pruefe(ordner: Path):
+def pruefe(ordner: Path, namen: dict | None = None, benutzt: dict[str, set[str]] | None = None):
     ordner = ordner.resolve()
 
     def rel(p: Path) -> str:
@@ -386,6 +471,9 @@ def pruefe(ordner: Path):
     befunde: list[Befund] = []
     pruefe_code(ordner, rel, befunde)
     absaetze = pruefe_sprache(ordner, rel, befunde)
+    namen_der_serie = pruefe_namen(ordner, rel, befunde, namen if namen is not None else namen_laden())
+    if benutzt is not None:
+        benutzt[ordner.name] = namen_der_serie
     bilder = pruefe_bilder(ordner, rel, befunde)
     return befunde, absaetze, bilder
 
@@ -437,9 +525,11 @@ def selbsttest() -> int:
             "Wir arbeiten nahtlos mit allen Bürger*innen. Nozilla zeigt 3 Wege, wie Sie Daten teilen können, ganz einfach.\n\n"
             "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
             "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die in der Stadt wohnen "
-            "und dort jeden Tag arbeiten und leben. [Fakt Q-02]\n\n"
+            "und dort jeden Tag arbeiten und leben. [Fakt Q-02]\n"
+            "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n\n"
             # Ein fettes Stichwort am Anfang ist gesprochen, ein Etikett nicht.
             "**Kanten**, die passen.\n\n**Sprecher:**\n", encoding="utf-8")
+        (o / NAMEN_AUSNAHMEN).write_text("Hamburg  # E-07 der erklärte Gegenstand zeigt echte Orte\n", encoding="utf-8")
         # Faktentabelle kennt Q-01, nicht Q-02; die Begriffsliste gibt „Workflow“ frei.
         (o / "03_skript" / "faktenpruefung-clip.md").write_text(
             "| Aussage | Beleg | Abruf | Ergebnis |\n|---|---|---|---|\n| Daten [Fakt Q-01] | Q-01, S. 3 | 2026-12-18 | zutreffend |\n",
@@ -457,7 +547,18 @@ def selbsttest() -> int:
             mit_bild = True
         except ImportError:
             mit_bild = False
-        befunde, absaetze, _ = pruefe(o)
+        probe_namen = {"vornamen": [{"name": "Anna"}, {"name": "Kemal"}], "nachnamen": [{"name": "Koch"}],
+                       "orte": [{"name": "Weidenhagen"}], "organisationen": [],
+                       "belegt": {"Kemal": "andere-serie", "Anna": o.name},
+                       "echte_orte": ["Bonn", "Hamburg"]}
+        befunde, absaetze, _ = pruefe(o, probe_namen)
+    namen_texte = sorted(b.text for b in befunde if b.pruefung == "namen")
+    namen_soll = ["echter Ort „Bonn“: erfundenen Ort aus NAMEN.md nehmen oder Ausnahme mit E-Nummer",
+                  f"„Kemal“ gehört laut Register zu andere-serie",
+                  f"„Weidenhagen“ im Register von NAMEN.md für {o.name} eintragen"]
+    if namen_texte != sorted(namen_soll):
+        print("Selbsttest Namen fehlgeschlagen:", namen_texte)
+        return 1
     flaechen = [b.text for b in befunde if b.pruefung == "flaeche"]
     if mit_bild and (len(flaechen) != 1 or not flaechen[0].startswith("1 schwarze Fläche(n)") or "x 200, y 200" not in flaechen[0]):
         print("Selbsttest Standbild fehlgeschlagen:", flaechen)
@@ -466,7 +567,7 @@ def selbsttest() -> int:
                 ("Hinweis", "freizone"), ("Fehler", "sprache"), ("Hinweis", "sprache"),
                 ("Hinweis", "typografie"), ("Hinweis", "kennzeichnung"),
                 ("Hinweis", "einblendung"), ("Hinweis", "zahl"), ("Hinweis", "satz"),
-                ("Hinweis", "wortwahl"), ("Hinweis", "fakten")}
+                ("Hinweis", "wortwahl"), ("Hinweis", "fakten"), ("Hinweis", "namen")}
     gefunden = {(b.art, b.pruefung) for b in befunde}
     fehlt = erwartet - gefunden
     falsch = [b for b in befunde if "12px 12px 0" in b.text or "Zilla" in b.text or ".66" in b.text]
@@ -508,8 +609,17 @@ def main() -> int:
                    "Geprüft nach `nozilla-ci/VIDEO.md` mit `scripts/pruefe-serie.py`.", "",
                    "| Serie | Fehler | Hinweise | Absätze | Standbilder |", "|---|---|---|---|---|"]
         summe = 0
+        namen = namen_laden()
+        benutzt: dict[str, set[str]] = {}
+        ergebnisse = {s.name: pruefe(s, namen, benutzt) for s in serien}
         for s in serien:
-            befunde, absaetze, bilder = pruefe(s)
+            befunde = ergebnisse[s.name][0]
+            for n in sorted(benutzt[s.name]):
+                andere = [t for t, m in benutzt.items() if t != s.name and n in m]
+                if andere:
+                    befunde.append(Befund("Hinweis", "namen", "-", 0, f"„{n}“ kommt auch in {', '.join(andere)} vor (ein Name je Serie)"))
+        for s in serien:
+            befunde, absaetze, bilder = ergebnisse[s.name]
             f = sum(b.art == "Fehler" for b in befunde)
             summe += f
             tabelle.append(f"| [{s.name}]({s.name}.md) | {f} | {len(befunde) - f} | {absaetze} | {bilder} |")

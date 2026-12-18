@@ -73,6 +73,11 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
 - Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`); everything else is a hint
 
+**Names** ([`NAMEN.md`](./NAMEN.md), decided 18.12.2026)
+- Places, organisations and people are invented and come from the pool `project/namen/namen.json`; real is only the thing a film explains (with source). If that thing itself shows real places (e.g. a council portal), the series lists them with an E-number in `namen-ausnahmen.txt`
+- First names 45 % female, 45 % male, 10 % open; about 70 % long common in Germany, 30 % international; every name belongs to one series (`belegt`); series may use roles instead of names
+- New places: add to the pool and run `scripts/build-namen.py --geonames …` (checks against GeoNames DE/AT/CH/LU and OSM); `pruefe-serie.py` gives `namen` hints
+
 **Voice & Tone**
 - Speaker text rules live in [`SPRACHE.md`](./SPRACHE.md), word lists in `sprache.json` (decided 18.12.2026): a small case story carries the clip (problem, turn, solution, the summary closes the arc), the voice frames it and says „Sie“ only there; sentences mostly 8–15 words (hint from 20); two to four dry jokes from the matter per clip, at most one per part, never about people, audience, administration or politics, each must pass the strike test; every fact checked against its source by a separate session (`*faktenpruefung*.md`), a cold reader summarises before voicing; then one scene is voiced as a probe
 - Direct, honest, German language
