@@ -15,7 +15,10 @@ zweimal im Code: groß in `konzept/entwuerfe/sessel.py` (Sessel, Werkzeugrolle,
 Leinen los) und klein in `web/src/lib/szenen-bau.ts` (alle übrigen Szenen).
 Dieses Skript rechnet nach denselben Formeln. Ändert sich drüben etwas, wird es
 hier nachgetragen, nicht umgekehrt: Bei einem Unterschied gilt die Seite
-(Auftraggeber, 7. August 2026). Die Beschreibung steht in `FIGUR.md`.
+(Auftraggeber, 7. August 2026). Ausgenommen ist die Fassung „Schwung“
+(Auftraggeber, 18. Dezember 2026): Körper, gebogene Glieder, Fäustlinge und
+Schuhe gelten hier, die Seite wird nachgezogen. Die Beschreibung steht in
+`FIGUR.md`.
 
 Die Figur ist nie grün (Auftraggeber, 17. Dezember 2026). Ältere Skripte, die
 noch `gruen=True` übergeben, bekommen eine weiße Figur und einen Hinweis.
@@ -25,6 +28,7 @@ Aufruf:
     python3 scripts/build-figur.py           schreibt die Vorlagen
     python3 scripts/build-figur.py --check   prüft, ob sie aktuell sind
 """
+import functools
 import math
 import os
 import sys
@@ -39,13 +43,26 @@ PAPIER = "#FFFEE5"
 MONO = "'Space Mono', ui-monospace, monospace"
 
 # ── Maße im Grundmaß 1,0 (Bildpunkte) ───────────────────────────────────────
-RX = 18          # halbe Breite des Körpers
+# Fassung „Schwung“ (Auftraggeber, 18. Dezember 2026): gebogene Glieder, die
+# leicht zulaufen, Fäustlinge mit Daumen, Schuhe, ein etwas runderer Körper.
+RX = 17.5        # halbe Breite des Körpers an den Schultern
+RX_UNTEN = 17    # halbe Breite an der Unterkante
 HB = 44          # Höhe des Körpers
-RUND = 11        # Radius der Schulterrundung
-HR = 15          # Radius des Kopfes
+RUND = 12        # Radius der Schulterrundung
+UNTEN = 9        # Tiefe des Bogens unten: halbe Ellipse RX_UNTEN × UNTEN
+BAUCH = 1.2      # so weit wölben sich die Seiten nach außen
+HR = 15.5        # Radius des Kopfes
 UEBER = 3        # so weit sitzt der Kopf in den Körper hinein
-BEIN_B = 10      # Breite eines Beins, ohne Umriss
-ARM_B = 11       # Breite eines Arms, ohne Umriss
+BEIN_B = 10.5    # Breite eines Beins an der Hüfte, ohne Umriss
+BEIN_ENDE = 9    # Breite am Knöchel
+ARM_B = 10       # Breite eines Arms an der Schulter, ohne Umriss
+ARM_ENDE = 8.5   # Breite am Handgelenk
+SCHWUNG = 0.14   # ein gestrecktes Glied biegt sich um diesen Anteil seiner Länge
+FAUST = 5.0      # Radius des Fäustlings, ohne Umriss
+DAUMEN = 0.52    # Radius des Daumens im Verhältnis zum Fäustling
+SCHUH = (0.31, 0.23, 5.5, 0.17)  # halbe Länge, halbe Breite (Einheiten), Höhe (Bildpunkte), Versatz nach vorn
+SPANNE_ARM = 1.04   # Schultern und Hände liegen so viel weiter außen als in den Tabellen
+SPANNE_BEIN = 1.1   # Beine ebenso: zwischen den Schuhen bleibt Luft
 # Seitliche Lagen in Bildpunkten der Frontansicht, Vorlagen in Einheiten
 # (eine Einheit ist 24 · √2 Bildpunkte quer zum Blick). Seit der Blickrichtung
 # (Dezember 2026) liegen Schultern, Hände und Beine auf der Achse quer zum
@@ -102,6 +119,298 @@ def glied(punkte, breite, k):
             f'stroke-linecap="round" stroke-linejoin="round"/>'
             f'<path d="{d}" fill="none" stroke="{FL}" stroke-width="{f(breite * k)}" '
             f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+# ── Glieder der Fassung „Schwung“ (18. Dezember 2026) ────────────────────────
+# Arme und Beine sind keine geraden Röhren mehr: Ein gestrecktes Glied biegt
+# sich leicht (Ellbogen nach außen und hinten, Knie nach vorn), ein Glied mit
+# Gelenk läuft in weichen Bögen durch seine Punkte. Es läuft zum Ende hin leicht
+# zu und ist eine Fläche mit Umriss. Der Arm endet in einem Fäustling mit Daumen,
+# das Bein in einem Schuh, der als Körper auf dem Boden steht. `glied()` oben
+# bleibt die gerade Röhre für Tiere und Bänder.
+
+def _mitte(a, b, t=0.5):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def _quad_punkte(a, c, b, r):
+    """Punkte auf dem quadratischen Bogen a–c–b, so dicht, dass auch der Umriss
+    im Abstand r als Streckenzug höchstens 0,15 Bildpunkte vom Bogen abweicht
+    (jedes Stück dreht höchstens 12°)."""
+    def P(t):
+        u = 1 - t
+        return (u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1])
+
+    def W(t):
+        dx = 2 * (1 - t) * (c[0] - a[0]) + 2 * t * (b[0] - c[0])
+        dy = 2 * (1 - t) * (c[1] - a[1]) + 2 * t * (b[1] - c[1])
+        if abs(dx) + abs(dy) < 1e-9:
+            dx, dy = b[0] - a[0], b[1] - a[1]
+        return math.atan2(dy, dx)
+
+    out = []
+    stapel = [(1.0, P(1.0), W(1.0), 0.0, a, W(0.0), 0)]
+    while stapel:
+        t1, p1, w1, t0, p0, w0, tiefe = stapel.pop()
+        dw = abs((w1 - w0 + math.pi) % (2 * math.pi) - math.pi)
+        sehne = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        if tiefe < 10 and (dw > 0.21 or (sehne + r * dw) * dw / 8 > 0.15):
+            tm = (t0 + t1) / 2
+            pm, wm = P(tm), W(tm)
+            stapel.append((t1, p1, w1, tm, pm, wm, tiefe + 1))
+            stapel.append((tm, pm, wm, t0, p0, w0, tiefe + 1))
+        else:
+            out.append(p1)
+    return out
+
+
+def _linie(punkte, k, theta, arm, r=0.0):
+    """Die Mittellinie eines Glieds als Streckenzug (Bildpunkte); r ist der
+    größte Abstand des Umrisses von ihr."""
+    pts = []
+    for p in punkte:
+        if not pts or math.hypot(p[0] - pts[-1][0], p[1] - pts[-1][1]) > 1e-6:
+            pts.append((p[0], p[1]))
+    if len(pts) < 2:
+        return pts
+    d, _ = richtung(theta)
+    fx, fy = iso(d[0], d[1], 0, k)
+    fl = math.hypot(fx, fy) or 1
+    if len(pts) == 2:
+        a, b = pts
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        m = _mitte(a, b)
+        vor = (nx * fx + ny * fy) / fl           # wie weit die Senkrechte nach vorn zeigt
+        if arm:
+            aussen = 1 if nx * m[0] > 0 else -1  # vom Körper weg
+            off = SCHWUNG * L * (0.6 * aussen - 0.8 * vor)
+        else:
+            off = SCHWUNG * L * 0.9 * vor        # Knie nach vorn
+        pts = [a, (m[0] + nx * off, m[1] + ny * off), b]
+    stuetz = [pts[0]] + [_mitte(a, b) for a, b in zip(pts[1:-2], pts[2:-1])] + [pts[-1]]
+    linie = [pts[0]]
+    for i, c in enumerate(pts[1:-1]):
+        linie += _quad_punkte(stuetz[i], c, stuetz[i + 1], r)
+    return linie
+
+
+def _schnitt(a, b, c, d):
+    """Schnittpunkt der Strecken ab und cd oder None."""
+    rx, ry, sx, sy = b[0] - a[0], b[1] - a[1], d[0] - c[0], d[1] - c[1]
+    n = rx * sy - ry * sx
+    if abs(n) < 1e-12:
+        return None
+    t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / n
+    u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / n
+    if 1e-9 < t < 1 - 1e-9 and 1e-9 < u < 1 - 1e-9:
+        return (a[0] + t * rx, a[1] + t * ry)
+    return None
+
+
+def _flaeche(ring):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) / 2
+
+
+def _ohne_schlaufen(ring):
+    """Ein geschlossener Umriss ohne Schlaufen: An einem engen Ellbogen kreuzt
+    sich die innere Seite; die kleinere Schlaufe fällt weg, die Ecke bleibt."""
+    for _ in range(40):
+        n = len(ring)
+        kasten = []
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]
+            kasten.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1])))
+        treffer = None
+        for i in range(n):
+            ki = kasten[i]
+            for j in range(i + 2, n):
+                kj = kasten[j]
+                if kj[0] > ki[1] or kj[1] < ki[0] or kj[2] > ki[3] or kj[3] < ki[2]:
+                    continue
+                if i == 0 and j == n - 1:
+                    continue
+                x = _schnitt(ring[i], ring[(i + 1) % n], ring[j], ring[(j + 1) % n])
+                if x:
+                    treffer = (i, j, x)
+                    break
+            if treffer:
+                break
+        if not treffer:
+            return ring
+        i, j, x = treffer
+        innen = [x] + ring[i + 1:j + 1]
+        aussen = ring[:i + 1] + [x] + ring[j + 1:]
+        ring = aussen if abs(_flaeche(aussen)) >= abs(_flaeche(innen)) else innen
+    return ring
+
+
+def _schlank(ring, eps=0.08):
+    """Punkte weglassen, die weniger als eps von der Linie ihrer Nachbarn liegen."""
+    def dp(pts):
+        if len(pts) < 3:
+            return pts
+        a, b = pts[0], pts[-1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy)
+        weit = [abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L if L else math.hypot(p[0] - a[0], p[1] - a[1])
+                for p in pts[1:-1]]
+        i = max(range(len(weit)), key=weit.__getitem__)
+        if weit[i] < eps:
+            return [a, b]
+        return dp(pts[:i + 2])[:-1] + dp(pts[i + 1:])
+    if len(ring) < 4:
+        return ring
+    gegen = max(range(len(ring)), key=lambda i: math.hypot(ring[i][0] - ring[0][0], ring[i][1] - ring[0][1]))
+    return dp(ring[:gegen + 1])[:-1] + dp(ring[gegen:] + [ring[0]])[:-1]
+
+
+def _rohr(linie, r0, r1):
+    """Umriss einer Röhre, die von Radius r0 auf r1 zuläuft, mit runden Enden:
+    die Hülle aller Kreise entlang der Mittellinie (Radien bis zur Mitte des Umrisses)."""
+    s = [0.0]
+    for a, b in zip(linie, linie[1:]):
+        s.append(s[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    L = s[-1]
+    dr = (r1 - r0) / L
+    q = math.sqrt(max(0.0, 1 - dr * dr))
+    n = len(linie)
+    rechts, links, tang = [], [], []
+    for i, c in enumerate(linie):
+        a, b = linie[max(i - 1, 0)], linie[min(i + 1, n - 1)]
+        tl = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        tx, ty = (b[0] - a[0]) / tl, (b[1] - a[1]) / tl
+        r = r0 + (r1 - r0) * s[i] / L
+        rechts.append((c[0] + r * (ty * q - tx * dr), c[1] + r * (-tx * q - ty * dr)))
+        links.append((c[0] + r * (-ty * q - tx * dr), c[1] + r * (tx * q - ty * dr)))
+        tang.append((tx, ty))
+
+    def kappe(c, r, von, bis, t):
+        a0 = math.atan2(von[1] - c[1], von[0] - c[0])
+        a1 = math.atan2(bis[1] - c[1], bis[0] - c[0])
+        at = math.atan2(t[1], t[0])
+        plus = (a1 - a0) % (2 * math.pi)
+        weg = plus if (at - a0) % (2 * math.pi) <= plus else plus - 2 * math.pi
+        m = max(3, math.ceil(abs(weg) / (2 * math.acos(max(-1.0, 1 - 0.15 / max(r, 0.15))))))
+        return [(c[0] + r * math.cos(a0 + weg * i / m), c[1] + r * math.sin(a0 + weg * i / m))
+                for i in range(1, m)]
+
+    t_end = tang[-1]
+    t_anf = (-tang[0][0], -tang[0][1])
+    ring = (rechts + kappe(linie[-1], r1, rechts[-1], links[-1], t_end)
+            + links[::-1] + kappe(linie[0], r0, links[0], rechts[0], t_anf))
+    return _ohne_schlaufen(ring)
+
+
+def _faust(linie, k):
+    """Fäustling und Daumen am Ende eines Arms: zwei Kreise (Mitte, Radius bis
+    zur Mitte des Umrisses), der Daumen zur Körpermitte hin."""
+    e, v = linie[-1], linie[-2]
+    L = math.hypot(e[0] - v[0], e[1] - v[1]) or 1
+    ux, uy = (e[0] - v[0]) / L, (e[1] - v[1]) / L
+    r = FAUST * k + UMRISS / 2
+    nx, ny = -uy, ux
+    if nx * e[0] > 0:
+        nx, ny = -nx, -ny
+    daumen = (e[0] + nx * r * 0.95 - ux * r * 0.3, e[1] + ny * r * 0.95 - uy * r * 0.3, r * DAUMEN)
+    return [daumen, (e[0] + ux * r * 0.35, e[1] + uy * r * 0.35, r)]
+
+
+def _huelle(pts):
+    pts = sorted(set((round(x, 3), round(y, 3)) for x, y in pts))
+    kreuz = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    unten, oben = [], []
+    for p in pts:
+        while len(unten) >= 2 and kreuz(unten[-2], unten[-1], p) <= 0:
+            unten.pop()
+        unten.append(p)
+    for p in reversed(pts):
+        while len(oben) >= 2 and kreuz(oben[-2], oben[-1], p) <= 0:
+            oben.pop()
+        oben.append(p)
+    return unten[:-1] + oben[:-1]
+
+
+@functools.lru_cache(maxsize=None)
+def _schuh_form(k, theta):
+    a, b, h, vor = SCHUH
+    d, sv = richtung(theta)
+    fx, fy = iso(d[0], d[1], 0, k)
+    sx, sy = iso(sv[0], sv[1], 0, k)
+    pts = []
+    for i in range(32):
+        t = 2 * math.pi * i / 32
+        bb = b * (1 + 0.14 * math.cos(t))
+        gx = fx * vor + fx * a * math.cos(t) + sx * bb * math.sin(t)
+        gy = fy * vor + fy * a * math.cos(t) + sy * bb * math.sin(t) + 2 * k
+        pts += [(gx, gy), (gx, gy - h * k)]
+    return tuple(_schlank(_huelle(pts)))
+
+
+def _schuh(ende, k, theta):
+    """Der Schuh als Körper auf dem Boden: Grundriss eine Ellipse in der
+    Isometrie, vorn etwas breiter als an der Ferse, dazu die Höhe. Der Umriss
+    ist die Hülle; er sitzt in jeder der acht Richtungen richtig."""
+    return [(ende[0] + x, ende[1] + y) for x, y in _schuh_form(k, round(theta / 45) * 45 % 360)]
+
+
+def _arm_teile(punkte, k, theta):
+    linie = _linie(punkte, k, theta, True, (ARM_B * k + UMRISS) / 2)
+    if len(linie) < 2:
+        return [("kreis", (linie[0][0], linie[0][1], FAUST * k + UMRISS / 2))]
+    ring = _rohr(linie, (ARM_B * k + UMRISS) / 2, (ARM_ENDE * k + UMRISS) / 2)
+    return [("ring", ring)] + [("kreis", c) for c in _faust(linie, k)]
+
+
+def _bein_teile(punkte, k, theta):
+    linie = _linie(punkte, k, theta, False, (BEIN_B * k + UMRISS) / 2)
+    schuh = [("ring", _schuh(linie[-1], k, theta))]
+    if len(linie) < 2:
+        return schuh
+    bein = [("ring", _rohr(linie, (BEIN_B * k + UMRISS) / 2, (BEIN_ENDE * k + UMRISS) / 2))]
+    return bein + schuh          # der Schuh umschließt den Knöchel, auch von hinten
+
+
+def _zeichne(teile):
+    s = ""
+    rand = f'fill="{FL}" stroke="{INK}" stroke-width="{UMRISS}"'
+    for art, g in teile:
+        if art == "kreis":
+            s += f'<circle cx="{f(g[0])}" cy="{f(g[1])}" r="{f(g[2])}" {rand}/>'
+        else:
+            d = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in g) + " Z"
+            s += f'<path d="{d}" {rand} stroke-linejoin="round"/>'
+    return s
+
+
+def _rahmen_teile(teile):
+    """Rahmen (x0, y0, x1, y1) aller Teile mit dem halben Umriss."""
+    pts = []
+    for art, g in teile:
+        if art == "kreis":
+            pts += [(g[0] - g[2], g[1] - g[2]), (g[0] + g[2], g[1] + g[2])]
+        else:
+            pts += g
+    w = UMRISS / 2
+    return (min(p[0] for p in pts) - w, min(p[1] for p in pts) - w,
+            max(p[0] for p in pts) + w, max(p[1] for p in pts) + w)
+
+
+def arm(punkte, k, theta=0):
+    """Ein Arm durch seine Punkte (Schulter zuerst, Bildpunkte): gebogen,
+    zulaufend, mit Fäustling und Daumen."""
+    return _zeichne(_arm_teile(punkte, k, theta))
+
+
+def bein(punkte, k, theta=0):
+    """Ein Bein durch seine Punkte (Hüfte zuerst, Bildpunkte): gebogen,
+    zulaufend, mit Schuh."""
+    return _zeichne(_bein_teile(punkte, k, theta))
+
+
+def rahmen_glied(punkte, k, theta=0, ist_arm=True):
+    """Der Rahmen eines Arms oder Beins mit Fäustling oder Schuh."""
+    return _rahmen_teile((_arm_teile if ist_arm else _bein_teile)(punkte, k, theta))
 
 
 def _bogen(x0, y0, xm, ym, x1, y1, w):
@@ -183,16 +492,23 @@ def nie_gruen(gruen):
 
 
 def koerper(k, gruen=False):
-    """Der Körper mit runden Schultern; unten ein halber Ellipsenbogen. Gibt
-    das SVG und die Mitte des Kopfes zurück. Der Körper ist weiß; gruen gibt
-    es nur noch für ältere Aufrufe."""
+    """Der Körper mit runden Schultern und leicht gewölbten Seiten; unten ein
+    halber Ellipsenbogen (aus kubischen Bögen, damit jedes Werkzeug ihn lesen
+    kann). Gibt das SVG und die Mitte des Kopfes zurück. Der Körper ist weiß;
+    gruen gibt es nur noch für ältere Aufrufe."""
     nie_gruen(gruen)
     bx, by = iso(0, 0, HUEFTE, k)
-    rx, hb, rund = RX * k, HB * k, RUND * k
-    o = by - hb
-    d = (f"M{f(bx - rx)},{f(by)} L{f(bx - rx)},{f(o + rund)} Q{f(bx - rx)},{f(o)} {f(bx - rx + rund)},{f(o)} "
-         f"L{f(bx + rx - rund)},{f(o)} Q{f(bx + rx)},{f(o)} {f(bx + rx)},{f(o + rund)} L{f(bx + rx)},{f(by)} "
-         f"A{f(rx)} {f(rx / 2)} 0 0 1 {f(bx - rx)},{f(by)} Z")
+    rs, ru, rund, ry, bauch = RX * k, RX_UNTEN * k, RUND * k, UNTEN * k, BAUCH * k
+    o = by - HB * k
+    L = by - (o + rund)
+    c = 0.5523                      # Kreis aus kubischen Bögen
+    p = lambda x, y: f"{f(x)},{f(y)}"
+    d = (f"M{p(bx - ru, by)} C{p(bx - ru - bauch, by - 0.38 * L)} {p(bx - rs - bauch * 0.5, o + rund + 0.38 * L)} "
+         f"{p(bx - rs, o + rund)} Q{p(bx - rs, o)} {p(bx - rs + rund, o)} L{p(bx + rs - rund, o)} "
+         f"Q{p(bx + rs, o)} {p(bx + rs, o + rund)} C{p(bx + rs + bauch * 0.5, o + rund + 0.38 * L)} "
+         f"{p(bx + ru + bauch, by - 0.38 * L)} {p(bx + ru, by)} "
+         f"C{p(bx + ru, by + c * ry)} {p(bx + c * ru, by + ry)} {p(bx, by + ry)} "
+         f"C{p(bx - c * ru, by + ry)} {p(bx - ru, by + c * ry)} {p(bx - ru, by)} Z")
     svg = (f'<path d="{d}" fill="{FL}" stroke="{INK}" stroke-width="{UMRISS}" '
            f'stroke-linejoin="round"/>')
     return svg, (bx, o - HR * k + UEBER * k)
@@ -203,21 +519,22 @@ def _punkte(k, theta, haltung):
     Betrachter. seite: −1 links, 1 rechts (in der Frontansicht)."""
     d, sv = richtung(theta)
     q = 1 / (24 * S2)
-    def P(seite_px, vor, z):
+    def P(seite_px, vor, z, spanne=1.0):
+        seite_px *= spanne
         r = sv[0] * seite_px * q + d[0] * vor
         l = sv[1] * seite_px * q + d[1] * vor
         return iso(r, l, z, k), (r + l)
     # Im Profil stünden beide Füße hintereinander und zeigten zwei Sohlen
     # übereinander. Ein kleiner Schritt, der mit der Drehung wächst, trennt sie.
     schritt = SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
-    beine = [(P(sp, 0, 26)[1], [P(sp, 0, 26)[0], P(sp, v, 2)[0]])
+    beine = [(P(sp, 0, 26, SPANNE_BEIN)[1], [P(sp, 0, 26, SPANNE_BEIN)[0], P(sp, v, 2, SPANNE_BEIN)[0]])
              for sp, v in ((-BEIN_S, schritt), (BEIN_S, -schritt))]
     beine = [b for _, b in sorted(beine, key=lambda x: x[0])]   # das hintere zuerst
     arme = []
     for seite in (-1, 1):
-        sh, tiefe = P(seite * SCHULTER[0], 0, SCHULTER[1])
+        sh, tiefe = P(seite * SCHULTER[0], 0, SCHULTER[1], SPANNE_ARM)
         h = HAND_HOCH if haltung == "freude" else HAND
-        ha = P(seite * h[0], h[1], h[2])[0]
+        ha = P(seite * h[0], h[1], h[2], SPANNE_ARM)[0]
         arme.append((seite, tiefe, [sh, ha]))
     return beine, arme
 
@@ -400,7 +717,7 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0,
     beine, arme = _punkte(k, theta, haltung)
     hinten, vorn = "", ""
     for seite, tiefe, pts in arme:
-        g = glied(pts, ARM_B, k)
+        g = arm(pts, k, theta)
         if haltung == "freude":
             hinten += g
         elif tiefe > 0.02:
@@ -408,27 +725,27 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0,
         else:
             hinten += g
     m_hinten, m_koerper, m_kopf = merkmal(merkmal_name, k, theta) if merkmal_name else ("", "", "")
-    s = "".join(glied(b, BEIN_B, k) for b in beine) + hinten + m_hinten
+    s = "".join(bein(b, k, theta) for b in beine) + hinten + m_hinten
     kb, (hx, hy) = koerper(k, gruen)
     s += kb + m_koerper + kopf(hx, hy, HR * k)
     s += gesicht(hx, hy, HR * k, mimik, blick, gross=k >= 0.9, theta=theta)
     return s + m_kopf + vorn
 
 
+@functools.lru_cache(maxsize=None)
 def ausmass(k, haltung="stehend", theta=0):
-    """Der Rahmen einer Figur: Kreise um alle Punkte mit ihrer halben Breite."""
+    """Der Rahmen einer Figur: Glieder mit Fäustlingen und Schuhen, Körper und Kopf."""
     beine, arme = _punkte(k, theta, haltung)
-    pts = [(p, BEIN_B * k / 2 + UMRISS) for b in beine for p in b]
-    pts += [(p, ARM_B * k / 2 + UMRISS) for _, _, a in arme for p in a]
+    kasten = [rahmen_glied(b, k, theta, False) for b in beine]
+    kasten += [rahmen_glied(a, k, theta, True) for _, _, a in arme]
     bx, by = iso(0, 0, HUEFTE, k)
-    pts += [((bx - RX * k, by), UMRISS), ((bx + RX * k, by), UMRISS), ((bx, by + RX * k / 2), UMRISS)]
+    w = UMRISS / 2
+    rx = max(RX, RX_UNTEN + BAUCH) * k + w
     hy = by - HB * k - HR * k + UEBER * k
-    pts.append(((bx, hy), HR * k + UMRISS))
-    x0 = min(p[0] - r for p, r in pts)
-    x1 = max(p[0] + r for p, r in pts)
-    y0 = min(p[1] - r for p, r in pts)
-    y1 = max(p[1] + r for p, r in pts)
-    return x0, y0, x1, y1
+    kasten.append((bx - rx, by - HB * k - w, bx + rx, by + UNTEN * k + w))
+    kasten.append((bx - HR * k - w, hy - HR * k - w, bx + HR * k + w, hy + HR * k + w))
+    return (min(b[0] for b in kasten), min(b[1] for b in kasten),
+            max(b[2] for b in kasten), max(b[3] for b in kasten))
 
 
 def datei(inhalt, x0, y0, w, h, titel, rand=2):
@@ -581,11 +898,12 @@ def vorlage_konstruktion():
     # Links: Ankerpunkte, je mit einer Führungslinie zur Beschriftung
     lx = ox - 190
     anker = [
-        (arme[0][2][0], -262, "Schulter · seitlich ± 15 · z 57"),
-        ((bx - RX, o + RUND), -222, "Schulterrundung · Radius 11"),
-        (arme[0][2][1], -160, "Hand · seitlich ± 24 · vorn 0,05 · z 32"),
-        (min(beine, key=lambda b: b[0][0])[0], -124, "Hüfte · seitlich ± 8,5 · z 26"),
-        ((bx - RX, by), -88, "Unterkante · halbe Ellipse 18 × 9"),
+        (arme[0][2][0], -262, "Schulter · seitlich ± 15,6 · z 57"),
+        ((bx - RX, o + RUND), -222, "Schulterrundung · Radius 12"),
+        (arme[0][2][1], -160, "Hand · seitlich ± 25 · vorn 0,05 · z 32"),
+        (min(beine, key=lambda b: b[0][0])[0], -124, "Hüfte · seitlich ± 9,35 · z 26"),
+        ((bx - RX_UNTEN, by), -88, "Unterkante · halbe Ellipse 17 × 9"),
+        (min(beine, key=lambda b: b[0][0])[1], -40, "Schuh · 0,31 × 0,23 · Höhe 5,5"),
         ((0, 0), 0, "Fußpunkt · (0, 0, 0)"),
     ]
     for (x, y), ly, label in anker:
@@ -608,17 +926,17 @@ def vorlage_konstruktion():
     s += senkrecht(k2, Y(hy - HR), Y(hy + HR))
     s += text(k1 + 8, (Y(o) + Y(by)) / 2 + 4, "Körper 44 hoch", 10)
     s += text(k1 + 8, (Y(by) + Y(0)) / 2 + 4, "Unterkante z 24", 10)
-    s += text(k2 + 8, Y(hy) - 4, "Kopf · Radius 15", 10)
+    s += text(k2 + 8, Y(hy) - 4, "Kopf · Radius 15,5", 10)
     s += text(k2 + 8, Y(hy) + 12, "3 davon im Körper", 10, gewicht="400")
     # Unten: Breite des Körpers
     yb = oy + 102
     s += f'<path d="M{f(X(-RX))},{f(Y(by) + 6)} L{f(X(-RX))},{f(yb + 4)}" {fein} stroke-dasharray="2 3"/>'
     s += f'<path d="M{f(X(RX))},{f(Y(by) + 6)} L{f(X(RX))},{f(yb + 4)}" {fein} stroke-dasharray="2 3"/>'
     s += f'<path d="M{f(X(-RX))},{f(yb)} L{f(X(RX))},{f(yb)}" {fein}/>'
-    s += text(ox, yb + 18, "Körper 36 breit", 10, "middle")
+    s += text(ox, yb + 18, "Körper 35 breit", 10, "middle")
     s += text(30, 34, "HAUSFIGUR · KONSTRUKTION", 12)
     s += text(30, 52, "Grundmaß 1,0 · vierfach vergrößert · Maße in Bildpunkten", 10, gewicht="400")
-    s += text(30, 574, "Umriss 2,5 · Arm 11 · Bein 10 · Röhren mit runden Enden", 10, gewicht="400")
+    s += text(30, 574, "Umriss 2,5 · Arm 10 bis 8,5, gebogen · Bein 10,5 bis 9 · Fäustling Radius 5, Daumen 0,52 davon", 10, gewicht="400")
     s += text(30, 592, "Isometrie 2 : 1 · eine Einheit r = (24, 12) · l = (−24, 12) · z nach oben", 10, gewicht="400")
     return datei(s, 0, 0, 900, 610, "Hausfigur, Konstruktion mit allen Maßen", 0)
 

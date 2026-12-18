@@ -14,7 +14,7 @@ wie die Hausfigur (Hausregel 31). Umriss 2,5 mit runden Enden, Flächen weiß,
 Linien Tinte. Innen höchstens drei feine Linien (1,8), keine Schraffur und
 keine schwarze Fläche außer Auge, Schnabel und Nase. Grün trägt nur der Körper.
 
-Jedes Tier ist im Grundmaß der Hausfigur gezeichnet (Figur 1,0 ist 95 hoch).
+Jedes Tier ist im Grundmaß der Hausfigur gezeichnet (Figur 1,0 ist 96 hoch).
 Die Größen sind lesbar, nicht naturgetreu: Kleine Tiere sind größer, als sie
 wären, damit sie im Szenenmaß 0,72 noch Einzelheiten tragen.
 

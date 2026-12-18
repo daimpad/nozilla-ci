@@ -35,7 +35,9 @@ bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie zweimal:
 
 Beide rechnen mit denselben Formeln. Dieses Repository rechnet sie ein drittes
 Mal nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
-2026), und das Skript hier wird nachgezogen.
+2026), und das Skript hier wird nachgezogen. Ausgenommen ist die Fassung
+„Schwung“ (Auftraggeber, 18. Dezember 2026): Körper, gebogene Glieder,
+Fäustlinge und Schuhe gelten hier, die Webseite wird nachgezogen.
 
 ## Der Grundsatz: Menschen rund, Dinge eckig
 
@@ -48,8 +50,8 @@ ist kein Versehen, sondern eine Ausnahme mit Grund:
 * **Der Unterschied trägt Bedeutung.** Alles, was gebaut ist, steht eckig da:
   Platten, Tische, Server, Häuser. Alles, was lebt, ist rund. Man sieht auf
   einen Blick, wer handelt und was behandelt wird.
-* **Die Ausnahme ist eng.** Rund sind Körper, Kopf, Arme, Beine und Gesicht der
-  Figur, sonst nichts. Ein Tisch, an dem sie steht, bleibt eckig. Ein Knopf,
+* **Die Ausnahme ist eng.** Rund sind Körper, Kopf, Arme, Beine, Fäustlinge,
+  Schuhe und Gesicht der Figur, sonst nichts. Ein Tisch, an dem sie steht, bleibt eckig. Ein Knopf,
   eine Karte, ein Rahmen ebenfalls. Kanon-Regel 08 gilt weiter für alles, was
   kein Mensch ist.
 
@@ -83,16 +85,17 @@ sie vierfach vergrößert:
 
 | Teil | Wert |
 | --- | --- |
-| Breite | 36 (halbe Breite 18) |
+| Breite | 35 an den Schultern, 34 an der Unterkante |
+| Seiten | wölben sich um 1,2 nach außen (kubische Kurve) |
 | Höhe | 44 |
 | Unterkante | z 24 |
 | Oberkante | z 68 |
-| Schulterrundung | Radius 11, als Viertelbogen (quadratische Kurve) |
-| Unterkante | halbe Ellipse 18 × 9, nach unten gewölbt |
+| Schulterrundung | Radius 12, als Viertelbogen (quadratische Kurve) |
+| Unterkante | halbe Ellipse 17 × 9, nach unten gewölbt (zwei kubische Kurven) |
 
-Der Körper ist ein aufrechtes Rechteck mit zwei runden Schultern. Unten
-schließt er mit einem halben Ellipsenbogen, damit er wie ein Rumpf sitzt und
-nicht wie eine Kiste steht. Er hat keine Tiefe: Er ist eine Fläche, die zum
+Der Körper ist ein aufrechtes Rechteck mit zwei runden Schultern und leicht
+gewölbten Seiten. Unten schließt er mit einem halben Ellipsenbogen, damit er
+wie ein Rumpf sitzt und nicht wie eine Kiste steht. Er hat keine Tiefe: Er ist eine Fläche, die zum
 Betrachter schaut, wohin die Figur auch blickt.
 
 ### Kopf
@@ -100,8 +103,8 @@ Betrachter schaut, wohin die Figur auch blickt.
 | Teil | Wert |
 | --- | --- |
 | Form | Kreis |
-| Radius | 15 |
-| Mitte | über der Mitte des Körpers, 12 über seiner Oberkante (z 80) |
+| Radius | 15,5 |
+| Mitte | über der Mitte des Körpers, 12,5 über seiner Oberkante (z 80,5) |
 | Überschneidung | 3 Bildpunkte sitzt der Kopf in den Körper hinein |
 
 Die Überschneidung ist gewollt. Ohne sie schwebt der Kopf; mit mehr wird die
@@ -109,22 +112,42 @@ Figur gedrungen.
 
 ### Arme und Beine
 
-Arme und Beine sind **Röhren**: eine gerade Strecke mit runden Enden. Ihre Lage
-wird nicht auf den Achsen `r` und `l` angegeben, sondern **seitlich** und
-**vorn**, bezogen auf die Blickrichtung der Figur (siehe unten). Seitlich zählt
-in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
+Arme und Beine sind **gebogene Glieder** (Fassung „Schwung“, Auftraggeber,
+18. Dezember 2026). Sie laufen von Schulter oder Hüfte zum Ende hin leicht zu
+und haben runde Enden. Ein gestrecktes Glied biegt sich um 0,14 seiner Länge:
+der Ellbogen nach außen und hinten, das Knie nach vorn. Ein Glied mit Gelenk
+läuft in quadratischen Bögen durch die Mitten seiner Abschnitte. Der Arm endet
+in einem **Fäustling mit Daumen**, das Bein in einem **Schuh**.
+
+Die Lage wird nicht auf den Achsen `r` und `l` angegeben, sondern **seitlich**
+und **vorn**, bezogen auf die Blickrichtung der Figur (siehe unten). Seitlich
+zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 
 | Glied | von | nach | Breite |
 | --- | --- | --- | --- |
-| Bein | seitlich ± 8,5 · z 26 | seitlich ± 8,5 · vorn ± 0,07 · sin θ · z 2 | 10 |
-| Arm, hängend | seitlich ± 15 · z 57 | seitlich ± 24 · vorn 0,05 · z 32 | 11 |
-| Arm, hoch (Freude) | seitlich ± 15 · z 57 | seitlich ± 21 · vorn 0,3 · z 94 | 11 |
+| Bein | seitlich ± 8,5 · z 26 | seitlich ± 8,5 · vorn ± 0,07 · sin θ · z 2 | 10,5, am Knöchel 9 |
+| Arm, hängend | seitlich ± 15 · z 57 | seitlich ± 24 · vorn 0,05 · z 32 | 10, am Handgelenk 8,5 |
+| Arm, hoch (Freude) | seitlich ± 15 · z 57 | seitlich ± 21 · vorn 0,3 · z 94 | 10, am Handgelenk 8,5 |
+
+Die seitlichen Werte dieser Tabelle und des Baukastens werden gespreizt: bei
+Armen mit 1,04, bei Beinen mit 1,1 (`SPANNE_ARM`, `SPANNE_BEIN`). Die Beine
+stehen damit bei ± 9,35; von vorn liegen die Schuhe knapp nebeneinander.
+
+| Teil | Wert |
+| --- | --- |
+| Fäustling | Kreis, Radius 5 ohne Umriss, um 0,35 seines Radius über das Handgelenk hinaus |
+| Daumen | Kreis, 0,52 des Fäustlings, zur Körpermitte hin, hinter dem Fäustling |
+| Schuh | Grundriss eine Ellipse, halbe Länge 0,31, halbe Breite 0,23 Einheiten, vorn um 14 % breiter als an der Ferse; Höhe 5,5; 0,17 Einheiten vor dem Knöchel |
+
+Der Schuh ist ein flacher Körper auf dem Boden. Gezeichnet wird die Hülle von
+Sohle und Oberkante; so sitzt er in jeder der acht Richtungen richtig. Von
+hinten liegt er vor dem Bein, sonst dahinter.
 
 Der hängende Arm beginnt in der Schulterrundung und hängt neben dem Körper,
 nicht vor ihm: Die Hand liegt außerhalb der Körperkante (± 18). Von vorn liegen
 beide Arme hinter dem Körper, sodass er sie an der Schulter verdeckt; so
-kleben sie nicht an der Brust. Zwischen den Beinen bleibt Luft (Abstand 17,
-Breite mit Umriss 15). Im Profil macht die Figur einen kleinen Schritt
+kleben sie nicht an der Brust. Zwischen den Beinen bleibt Luft (Abstand 18,7,
+Breite mit Umriss höchstens 15,5). Im Profil macht die Figur einen kleinen Schritt
 (± 0,07 Einheiten, wächst mit sin θ), damit die Füße nicht als zwei Sohlen
 übereinander stehen.
 
@@ -215,7 +238,7 @@ genau das Gesicht der Mimik-Vorlagen.
 **Von hinten hat der Kopf kein Gesicht.** Kein Haar, kein Ohr, nur der Kreis.
 
 **Eine Draufsicht gibt es nicht.** Die Figur steht in derselben Isometrie wie
-jede Szene. Von oben wäre sie ein Kreis mit zwei Röhren und kein Mensch mehr.
+jede Szene. Von oben wäre sie ein Kreis mit zwei Armen und kein Mensch mehr.
 
 Die acht Richtungen, stehend und in Freude:
 [`figur-richtungen.svg`](project/assets/figur/figur-richtungen.svg); einzeln als
@@ -226,7 +249,7 @@ Die acht Richtungen, stehend und in Freude:
 | Was | Wert |
 | --- | --- |
 | Umriss von Körper und Kopf | 2,5, in jeder Größe gleich |
-| Röhre | zwei Striche übereinander: außen Breite · k + 5 in Tinte, innen Breite · k in der Fläche |
+| Glied, Fäustling, Daumen, Schuh | Fläche mit Umriss 2,5; das Glied ist die Hülle aller Kreise entlang seiner gebogenen Mittellinie |
 | Enden und Ecken | rund (`stroke-linecap: round`, `stroke-linejoin: round`) |
 | Mund, Brauen, geschlossene Augen | 1,8 |
 | Augen als Bögen, Mund bei „froh" | 2 |
@@ -235,9 +258,12 @@ Die acht Richtungen, stehend und in Freude:
 Der Umriss wächst nicht mit. Eine kleine Figur hat damit denselben Strich wie
 eine große und steht neben den Kanten der Szene (3) gleich kräftig da.
 
-Die Röhre ist kein Pfad mit Umriss, sondern ein dicker Strich in Tinte mit
-einem dünneren in der Fläche darüber. So bleiben die Enden rund, und die
-Glieder laufen ohne Naht in den Körper.
+Ein Glied ist ein Pfad mit Umriss. Seine Enden verdecken der Körper (Schulter,
+Hüfte), der Fäustling und der Schuh; so laufen die Glieder ohne Naht in den
+Körper. An einem engen Ellbogen bleibt innen eine Ecke, keine Schlaufe. Bis
+zum 18. Dezember 2026 waren Arme und Beine gerade Röhren aus zwei Strichen
+(`glied()` in `scripts/build-figur.py`); so zeichnen heute nur noch Tiere und
+die Bänder der Merkmale.
 
 Das Token `--nz-stroke-heavy` (4) gilt für Zeichen, nicht für die Figur. Die
 Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
@@ -246,7 +272,7 @@ Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
 
 | Teil | Hell | Dunkel |
 | --- | --- | --- |
-| Flächen (Körper, Kopf, Röhren innen) | Weiß (`--nz-surface`) | `--nz-surface` |
+| Flächen (Körper, Kopf, Glieder, Fäustlinge, Schuhe) | Weiß (`--nz-surface`) | `--nz-surface` |
 | Umriss, Augen, Mund | Tinte (`currentColor`) | `currentColor` |
 
 * **Die Figur ist nie grün** (Auftraggeber, 17. 12. 2026): Körper, Kopf und
@@ -476,7 +502,7 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
 * **Ein Merkmal je Figur**, innerhalb eines Ensembles jedes nur einmal.
   Figuren ohne Namen tragen keines.
 * **Merkmale sind Dinge:** eckig, Tinte und Weiß, nie grün. Bänder und Riemen
-  sind Röhren wie die Glieder, nur schmaler (3,5); Teilungen 1,8.
+  sind gerade Röhren, schmaler als die Glieder (3,5); Teilungen 1,8.
 * **Nichts, was Geschlecht oder Alter zeigt.** Keine Haare, keine Kleidung im
   Ganzen, kein Schmuck.
 * **In acht Richtungen:** Was hinter dem Körper liegt, verdeckt er. Die
@@ -517,9 +543,9 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
 * **Negative Gefühle trägt die Haltung.** Frustration, Enttäuschung,
   Besorgnis, Ärger und Überforderung haben ein mildes Gesicht und kein
   Zeichen.
-* **Keine Hände.** Zustimmung zeigt die Faust mit grünem Häkchen. Dinge stehen
-  neben der Figur, sie hält nichts; Präsentieren heißt, zum Ding daneben zu
-  weisen.
+* **Fäustlinge, keine Finger.** Die Hand ist ein Fäustling mit Daumen.
+  Zustimmung zeigt die Faust mit grünem Häkchen. Dinge stehen neben der Figur,
+  sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
 * **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm ohne Finger und mit
   schwingenden Armen im Schritt. Die Figur rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
@@ -548,7 +574,8 @@ den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 
 ## Was die Figur nicht hat
 
-* keine Hände und keine Finger; die Röhre endet rund
+* keine Finger: Die Hand ist ein Fäustling mit Daumen (seit 18. Dezember
+  2026; vorher endete die Röhre rund)
 * keine Haare, keine Kleidung, kein Geschlecht, kein Alter (ein Merkmal
   einer benannten Figur ist ein Ding, siehe oben)
 * keine Nase und keine Ohren

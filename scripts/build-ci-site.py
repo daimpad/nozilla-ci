@@ -749,13 +749,13 @@ def p_menschen():
         <div class="asset"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen" loading="lazy"/></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
-          <tr><td><b>Körper</b></td><td>36 × 44, Unterkante z 24 · Schultern rund 11 · unten halbe Ellipse 18 × 9</td></tr>
-          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15 · sitzt 3 in den Körper hinein</td></tr>
-          <tr><td><b>Beine</b></td><td>Röhren, Breite 12 · seitlich ± 4,1 von z 26 bis z 2</td></tr>
-          <tr><td><b>Arme</b></td><td>Röhren, Breite 11 · Schulter seitlich ± 13, z 58 · Hand seitlich ± 18, vorn 0,12, z 34 · hoch seitlich ± 21, vorn 0,3, z 94</td></tr>
-          <tr><td><b>Strich</b></td><td>Umriss 2,5 in jeder Größe · Röhre außen Breite · k + 5, innen Breite · k</td></tr>
+          <tr><td><b>Körper</b></td><td>35 × 44, Unterkante z 24 · Schultern rund 12 · Seiten leicht gewölbt · unten halbe Ellipse 17 × 9</td></tr>
+          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15,5 · sitzt 3 in den Körper hinein</td></tr>
+          <tr><td><b>Beine</b></td><td>gebogen, Breite 10,5 bis 9 · seitlich ± 9,35 von z 26 bis z 2 · Knie nach vorn · Schuh 0,31 × 0,23, Höhe 5,5</td></tr>
+          <tr><td><b>Arme</b></td><td>gebogen, Breite 10 bis 8,5 · Schulter seitlich ± 15,6, z 57 · Hand seitlich ± 25, vorn 0,05, z 32 · hoch seitlich ± 21,8, vorn 0,3, z 94 · Fäustling mit Daumen, Radius 5</td></tr>
+          <tr><td><b>Strich</b></td><td>Umriss 2,5 in jeder Größe · Glieder, Fäustlinge und Schuhe sind Flächen mit Umriss</td></tr>
           <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
-          <tr><td><b>Nicht</b></td><td>Hände, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
+          <tr><td><b>Nicht</b></td><td>Finger, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
         </tbody></table>
       </section>
       <section class="sec" id="buehne"><h2>Bühne.</h2>
