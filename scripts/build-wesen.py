@@ -54,6 +54,15 @@ def kreis(x, y, r, fill=FL, w=UMRISS):
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{fill}" stroke="{INK}" stroke-width="{f(w)}"/>'
 
 
+def kreis_pfad(x, y, r):
+    """Kreis als Pfad aus vier Bézierbögen (für mehrere Kreise in einer Fläche)."""
+    c = r * 0.5523
+    return (f"M{f(x - r)},{f(y)} C{f(x - r)},{f(y - c)} {f(x - c)},{f(y - r)} {f(x)},{f(y - r)} "
+            f"C{f(x + c)},{f(y - r)} {f(x + r)},{f(y - c)} {f(x + r)},{f(y)} "
+            f"C{f(x + r)},{f(y + c)} {f(x + c)},{f(y + r)} {f(x)},{f(y + r)} "
+            f"C{f(x - c)},{f(y + r)} {f(x - r)},{f(y + c)} {f(x - r)},{f(y)} Z")
+
+
 def pupille(x, y, r):
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{INK}"/>'
 
@@ -704,7 +713,7 @@ def sturer_bock(gruen=False):
 
 
 def gorilla(gruen=False):
-    """Imponiergehabe: Brust raus, trommelt mit beiden Fäusten darauf, Kinn hoch, Lider halb, Grinsen."""
+    """Imponiergehabe: Brust raus wie zwei Kokosnüsse, trommelt mit den Fäusten darauf, Kinn hoch, Lider halb, Grinsen."""
     s = ""
     # kurze, krumme Beine
     s += flaeche("M-36,0 C-42,-5 -38,-16 -24,-16 C-12,-16 -8,-6 -11,0 Z")
@@ -712,20 +721,19 @@ def gorilla(gruen=False):
     # Rumpf: breite Schultern, schmal zur Hüfte
     s += flaeche("M-48,-84 C-58,-62 -46,-30 -30,-16 C-18,-8 18,-8 30,-16 C46,-30 58,-62 48,-84 "
                  "C32,-96 -32,-96 -48,-84 Z")
-    # aufgeplusterte Brust: zwei Wölbungen, die grüne Stelle
-    s += flaeche("M0,-78 C-8,-84 -32,-84 -34,-66 C-36,-50 -22,-42 -9,-44 C-5,-45 -1,-47 0,-50 "
-                 "C1,-47 5,-45 9,-44 C22,-42 36,-50 34,-66 C32,-84 8,-84 0,-78 Z", SIG if gruen else FL)
-    # Arme: kräftig, Ellbogen weit draußen, Fäuste auf der Brust
+    # aufgeplusterte Brust: zwei Kokosnüsse, getrennt zu sehen, zusammen die grüne Stelle
+    s += flaeche(kreis_pfad(-16.6, -64, 16) + " " + kreis_pfad(16.6, -64, 16), SIG if gruen else FL)
+    # Arme: kräftig, Ellbogen weit draußen; Unterarm und Faust für sich, die Faust liegt unten an der Brust
     for sx in (-1, 1):
         p = lambda x, y: f"{sx * x},{y}"
-        s += flaeche(f"M{p(38, -90)} C{p(56, -95)} {p(73, -80)} {p(71, -62)} C{p(70, -49)} {p(62, -42)} {p(50, -42)} "
-                     f"C{p(42, -42)} {p(34, -46)} {p(26, -50)} L{p(26, -67)} C{p(34, -63)} {p(43, -62)} {p(47, -66)} "
-                     f"C{p(50, -71)} {p(47, -78)} {p(38, -82)} Z")
-    for sx in (-1, 1):
-        x = sx * 21
-        s += flaeche(f"M{x-12},-63 C{x-13},-73 {x-6},-76 {x},-76 C{x+6},-76 {x+13},-73 {x+12},-63 "
-                     f"C{x+12},-54 {x+6},-50 {x},-50 C{x-6},-50 {x-12},-54 {x-12},-63 Z")
-        s += linie(f"M{x-7},-66 Q{x},-70 {x+7},-66 M{x-8},-59 Q{x},-63 {x+8},-59", 1.8)
+        s += flaeche(f"M{p(38, -90)} C{p(56, -95)} {p(73, -80)} {p(71, -62)} C{p(70, -52)} {p(66, -46)} {p(60, -44)} "
+                     f"C{p(54, -50)} {p(50, -58)} {p(47, -66)} C{p(50, -71)} {p(47, -78)} {p(38, -82)} Z")
+        x = sx * 31
+        s += (flaeche(f"M{p(67, -56)} C{p(68, -47)} {p(62, -41)} {p(52, -41)} C{p(46, -41)} {p(40, -43)} {p(34, -46)} "
+                      f"L{p(34, -61)} C{p(42, -62)} {p(52, -64)} {p(60, -65)} Z")
+              + flaeche(f"M{x - 11},-53 C{x - 12},-62 {x - 6},-65 {x},-65 C{x + 6},-65 {x + 12},-62 {x + 11},-53 "
+                        f"C{x + 11},-45 {x + 6},-41 {x},-41 C{x - 6},-41 {x - 11},-45 {x - 11},-53 Z")
+              + linie(f"M{x - 6.5},-56 Q{x},-59.5 {x + 6.5},-56 M{x - 7.5},-50 Q{x},-53.5 {x + 7.5},-50", 1.8))
     # Kopf mit Scheitelkamm, kleine Ohren
     s += kreis(-33, -110, 6.5) + kreis(33, -110, 6.5)
     s += flaeche("M-32,-106 C-34,-128 -17,-147 0,-149 C17,-147 34,-128 32,-106 "
