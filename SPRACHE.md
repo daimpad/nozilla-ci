@@ -57,10 +57,14 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
   Text nicht geschrieben hat, ruft jede Quelle auf und füllt die Tabelle.
   `scripts/pruefe-serie.py` meldet jede Quellennummer des Sprechertextes, die
   in keiner Faktentabelle der Serie steht.
-* **Fachbegriffe.** Jede Serie führt eine `begriffsliste.md` (Tabelle,
-  erste Spalte der Begriff). Ein Fachbegriff wird beim ersten Vorkommen in
-  einem Satz erklärt und danach immer gleich benannt. Höchstens drei neue
-  Fachbegriffe je Teil. Vereinfachen darf weglassen, nie Falsches sagen.
+* **Fachbegriffe.** Der Film ist kein Lexikon: Ein Begriff erklärt sich
+  aus der Szene, in der er vorkommt, nicht aus einer Definition. Ein kurzer
+  erklärender Halbsatz steht nur dort, wo ein Kaltleser sonst nicht folgt,
+  und bleibt selten. Ein Ding heißt in der ganzen Serie gleich. Höchstens
+  drei neue Fachbegriffe je Teil. Vereinfachen darf weglassen, nie Falsches
+  sagen (entschieden 18. 12. 2026). Jede Serie führt dafür eine
+  `begriffsliste.md` im Repo (Tabelle, erste Spalte der Begriff); sie hält
+  die Benennung fest und erscheint nicht im Film.
 * **Aktualität.** Vor dem Veröffentlichen wird neu geprüft, wenn das
   Abrufdatum älter als sechs Monate ist. Kein „derzeit“, „zurzeit“ oder
   „neu“ ohne Jahr. „Aktuell“ als Eigenschaft von Daten bleibt erlaubt (Probe
@@ -95,7 +99,7 @@ Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
 |---|---|
 | Problem früh | Das Problem der Fallgeschichte steht in der ersten Szene nach der Leitfrage. |
 | Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
-| Begriffe eingeführt | Jeder Fachbegriff ist beim ersten Vorkommen erklärt und bleibt gleich; höchstens drei neue je Teil. |
+| Begriffe verständlich | Jeder Fachbegriff erschließt sich aus der Szene, ein erklärender Halbsatz nur, wo der Kaltleser sonst nicht folgt; keine Definitionen; ein Ding heißt immer gleich; höchstens drei neue je Teil. |
 | Rhythmus | Kurze und mittlere Sätze wechseln, keiner ohne Grund über 20 Wörtern, das Wichtige am Satzende. |
 | Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. Text und Bild am selben Moment zählen als eine Stelle. |
 | Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
