@@ -60,6 +60,7 @@
     "titelUndAbspann": "still-mit-signet-und-outro",
     "gesprocheneRahmenkarte": {"untertitel": "wie-in-jeder-szene", "vorDemErstenStichwort": "frage-zuerst", "leerHinweisBilder": 30},
     "wortmarke": "project/assets/nozilla-logo.svg",
+    "abspannWesen": "project/assets/wesen/wesen-echse-abspann.svg",
     "einblendungen": "ueber-der-szene"
   },
   "radius": 0

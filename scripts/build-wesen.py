@@ -7,6 +7,9 @@ Schreibt nach project/assets/wesen/:
     wesen-<name>-gruen.svg     dasselbe Wesen mit seiner grünen Stelle
     wesen-uebersicht.svg       alle Wesen mit Eigenschaft neben der Hausfigur
     wesen-gesichter.svg        jedes Wesen vor und nach dem Wechsel des Gesichts
+    wesen-echse-abspann.svg    die Echse für den Abspann jedes Films (VIDEO.md Abschnitt 6) in
+                               Bildpunkten des Films: im Maß der Figur in der Halbtotalen,
+                               in der Geometrie vergrößert, die Striche fest wie in Szenen
 
 Die Regeln stehen in `WESEN.md`. Kurz: Jedes Wesen verkörpert eine
 übersteigerte menschliche Eigenschaft und tritt nur mit Zweck auf, nie als
@@ -836,7 +839,27 @@ def alle():
             dateien[f"wesen-{key}-gruen.svg"] = vorlage(name, fn, gruen=True)
     dateien["wesen-uebersicht.svg"] = uebersicht()
     dateien["wesen-gesichter.svg"] = gesichter()
+    dateien["wesen-echse-abspann.svg"] = abspann()
     return dateien
+
+
+# Die Echse im Abspann: so groß wie die Figur in der Halbtotalen (Zoom 2, project/kamera/regeln.json)
+ABSPANN_ZOOM = 2
+
+
+def abspann():
+    """Die Echse für den Abspann in Bildpunkten des Films (1920 × 1080), ohne Grün (das Grün trägt
+    der Punkt der Wortmarke) und mit dem Gesicht der Vorlage. Die Unterkante des Bildes ist die
+    Linie, auf der sie steht, und aus der sie steigt. Gezeichnet wie in Szenen von
+    scripts/build-kamera.py (_wesen): Geometrie vergrößert, Striche fest."""
+    spec = importlib.util.spec_from_file_location("build_kamera", os.path.join(ROOT, "scripts", "build-kamera.py"))
+    kamera = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kamera)
+    svg, (x0, y0, x1, _), _ = kamera._wesen("echse", kamera.KF * ABSPANN_ZOOM)
+    # Die Füße stehen auf 0, die Zehen reichen mit ihrem Strich keine 2 Bildpunkte darunter
+    pad = UMRISS
+    x0, y0, x1, y1 = math.floor(x0 - pad), math.floor(y0 - pad), math.ceil(x1 + pad), math.ceil(pad)
+    return figur.datei(svg, x0, y0, x1 - x0, y1 - y0, "Echse im Abspann", 0)
 
 
 def pruefe_gesichter():

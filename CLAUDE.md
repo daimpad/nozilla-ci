@@ -35,7 +35,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Templates are generated: change `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
 **Fabelwesen** ([`WESEN.md`](./WESEN.md))
-- 23 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Geistesblitz-Vogel, Aktenschnecke …); house mascot for all series is the Echse
+- 23 animals and invented creatures, each embodying one exaggerated human trait (Yeti im Raum, Geistesblitz-Vogel, Aktenschnecke …); house mascot for all series is the Echse, whose fixed place is the outro (it does not count toward the one or two creatures per film)
 - Only with a purpose: a creature appears when it embodies a situation, feeling or trait the scene is about, sparingly, never as decoration (decided 17.12.2026)
 - A creature counts toward the three figures per picture; at most one creature per picture (decided 17.12.2026)
 - One to two creatures per film, none if no moment carries one (decided 17.12.2026)
@@ -65,7 +65,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Sounds only in speech pauses: a thing whose change carries a sound changes at the end of the sentence, the sound sets in in the pause, the next sentence waits until it has decayed by 30 dB
 - Between two scenes 1.7 s of silence: a scene stands still for 33 frames (1.1 s) after its last word, sound or event, the next voice starts at frame 18 at the earliest (decided 17.12.2026)
 - A new part opens with the chapter card: step number and subheading left on the type edge in one line; number opens, 9 still frames as on the frame cards, subheading rises, then 33 still frames: 72 frames (2.4 s), no subtitle, no progress bar, hard cuts (decided 17.12.2026)
-- Every film has the same frame: title, guiding question, parts, summary, outro; each series fixes the order of its parts. Frame cards bring one line per movement with 9 still frames between movements, the marker last, then 33 still frames; no subtitle, no progress bar. Title and outro are silent with signature and outro sound; the outro shows the wordmark `project/assets/nozilla-logo.svg` and „Gute digitale Dienste.“ (decided 17.12.2026)
+- Every film has the same frame: title, guiding question, parts, summary, outro; each series fixes the order of its parts. Frame cards bring one line per movement with 9 still frames between movements, the marker last, then 33 still frames; no subtitle, no progress bar. Title and outro are silent with signature and outro sound; the outro shows the wordmark `project/assets/nozilla-logo.svg` and „Gute digitale Dienste.“ (decided 17.12.2026); right of the claim the Echse (`project/assets/wesen/wesen-echse-abspann.svg`, figure size of a Halbtotale, no green) rises out of the claim's line as the last movement, its fixed place in every film
 - Leitfrage and summary may be spoken: a scene without stage with `karte` (`scripts/build-kamera.py`); each line rises with its cue word, 9 still frames between movements, the marker 9 frames after its line, the summary sheet opens with the cut, subtitles as in every scene; the voice text starts with the question or the first point, a card without a line for more than 1 s while speaking is a hint (decided 17.12.2026)
 
 **Checks** (VIDEO.md §9)

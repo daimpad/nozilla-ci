@@ -89,6 +89,7 @@ erwartet = {
     "Frage zuerst": {"frage-zuerst": "beginnt mit der Frage oder dem ersten Punkt"}[g["vorDemErstenStichwort"]],
     "Leere Karte": f"länger als {komma(round(g['leerHinweisBilder'] / 30, 1)).removesuffix(',0')} s ohne Zeile",
     "Wortmarke": f"[`{a['wortmarke']}`]({a['wortmarke']})",
+    "Echse im Abspann": f"[`{a['abspannWesen']}`]({a['abspannWesen']})",
     "Einblendungen": {"ueber-der-szene": "über der gezeichneten Szene, nicht in ihr"}[a["einblendungen"]],
     "Einblendung verdeckt nichts": {"ueber-der-szene": "verdecken sie keine Figur und kein Ding"}[a["einblendungen"]],
     "Marker der Einblendung": f"Ein Marker wächst {a['rahmenkartePauseBilder']} Bilder nach dem Erscheinen",
@@ -104,6 +105,8 @@ if a["rahmen"][0] != "titel" or a["rahmen"][-1] != "abspann" or "teile" not in a
     fehlt.append("ablauf.rahmen beginnt nicht mit dem Titel, endet nicht mit dem Abspann oder nennt die Teile nicht")
 if not (wurzel / a["wortmarke"]).is_file():
     fehlt.append(f"ablauf.wortmarke {a['wortmarke']} gibt es nicht")
+if not (wurzel / a["abspannWesen"]).is_file():
+    fehlt.append(f"ablauf.abspannWesen {a['abspannWesen']} gibt es nicht")
 if not w["bewegung"]["minMs"] <= t["erscheinenMs"] <= w["bewegung"]["maxMs"]:
     fehlt.append("text.erscheinenMs liegt außerhalb der Dauer einer Bewegung")
 if kamera["takt"]["vorlauf_bilder"] != a["vorlaufBilder"]:

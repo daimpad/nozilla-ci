@@ -205,7 +205,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Thema als Titel mit Satzpunkt. Der Abspann zeigt die Wortmarke aus
   [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg), darunter
   „Gute digitale Dienste.“ und bis zu drei Bezeichnungen (Adresse, nächster
-  Teil); das Grün trägt der Punkt der Wortmarke. Leitfrage und Zusammenfassung
+  Teil); das Grün trägt der Punkt der Wortmarke. Rechts neben dem Claim steht
+  die Echse, das Hausmaskottchen ([`WESEN.md`](WESEN.md),
+  [`project/assets/wesen/wesen-echse-abspann.svg`](project/assets/wesen/wesen-echse-abspann.svg)):
+  so groß wie die Figur in der Halbtotalen, ohne Grün, mit dem Gesicht der
+  Vorlage. Sie steigt als letzte Bewegung aus der Zeile des Claims auf,
+  darunter beschnitten wie ein Fabelwesen an der Bodenlinie, und ist das
+  einzige Wesen, das in jedem Film auftritt. Leitfrage und Zusammenfassung
   bleiben ohne Klang; spricht der Sprecher sie, steigt jede Zeile mit ihrem
   Stichwort. Die Zusammenfassung steht auf einem Blatt mit Schrittzahlen. In
   einer Langfassung aus mehreren Teilen entfallen Titel und Abspann der Teile,

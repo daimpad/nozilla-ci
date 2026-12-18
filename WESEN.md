@@ -9,7 +9,14 @@ Langsamkeit. Die Vorlagen liegen unter
 [`scripts/build-wesen.py`](scripts/build-wesen.py) erzeugt. Wer ein Wesen
 ändern oder ergänzen will, ändert das Skript.
 
-Hausmaskottchen für alle Serien ist die Echse.
+Hausmaskottchen für alle Serien ist die Echse. Ihr fester Platz ist der
+Abspann jedes Films: rechts neben „Gute digitale Dienste.“, so groß wie die
+Figur in der Halbtotalen, ohne Grün, als letzte Bewegung aus der Zeile des
+Claims aufsteigend ([`VIDEO.md`](VIDEO.md) Abschnitt 6,
+[`project/assets/wesen/wesen-echse-abspann.svg`](project/assets/wesen/wesen-echse-abspann.svg)).
+Dort ist ihr Zweck das Wiedererkennen über alle Serien; sie zählt nicht zu
+den ein bis zwei Wesen eines Films. In Szenen tritt sie auf wie jedes andere
+Wesen.
 
 ## Einsatz: mit Zweck, nie als Schmuck
 
