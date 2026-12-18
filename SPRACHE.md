@@ -53,8 +53,16 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
   Quellenverzeichnis der Serie.
 * **Faktentabelle.** Je Clip eine Datei `faktenpruefung-<clip>.md` mit einer
   Zeile je `[Fakt Q-…]`: Aussage, Beleg mit Fundstelle, Abrufdatum,
-  Ergebnis (zutreffend, nach Korrektur, gestrichen). Eine Sitzung, die den
-  Text nicht geschrieben hat, ruft jede Quelle auf und füllt die Tabelle.
+  Ergebnis (zutreffend, nach Korrektur, gestrichen, Eigenmaterial plausibel
+  oder offen). Eine Sitzung, die den Text nicht geschrieben hat, ruft jede
+  Quelle auf und füllt die Tabelle. Offen heißt: Quelle nicht erreichbar, mit
+  Grund.
+* **Eigenmaterial.** Beruht eine Aussage auf eigenem, nicht öffentlichem
+  Material (Workshop, Anleitung), gilt ein Auszug im Repo der Serie als Beleg
+  (Datei und Abschnitt als Fundstelle). Die Prüfsitzung gleicht die Aussage
+  mit dem Auszug ab und prüft gegen Fachliteratur oder Primärquellen, ob sie
+  stimmt; Ergebnis „Eigenmaterial, plausibel“ oder „nach Korrektur“. Ohne
+  Auszug bleibt die Zeile offen (entschieden 18. 12. 2026).
   `scripts/pruefe-serie.py` meldet jede Quellennummer des Sprechertextes, die
   in keiner Faktentabelle der Serie steht.
 * **Fachbegriffe.** Der Film ist kein Lexikon: Ein Begriff erklärt sich
