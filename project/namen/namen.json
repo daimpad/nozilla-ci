@@ -1236,6 +1236,12 @@
    "name": "Elterninitiative Kita Storchenkamp",
    "art": "initiative",
    "ort": "Storchenkamp"
+  },
+  {
+   "name": "Wiesenmosaik e. V.",
+   "art": "verein",
+   "ort": null,
+   "geprueft": "Websuche am 18.12.2026 ohne Treffer für eine Organisation; Registerportal der Länder nicht abgefragt"
   }
  ],
  "belegt": {
@@ -1250,7 +1256,8 @@
   "Robin": "ki-vorhaben-verstetigen",
   "Ruth": "daten-beschreiben-und-oeffnen",
   "Sabine": "daten-serie",
-  "Sascha": "ki-vorhaben-verstetigen"
+  "Sascha": "ki-vorhaben-verstetigen",
+  "Wiesenmosaik e. V.": "gemeinsame-datennutzung"
  },
  "pruefung": {
   "verzeichnisse": [

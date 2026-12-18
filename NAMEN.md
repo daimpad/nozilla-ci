@@ -37,6 +37,9 @@ stehen in [`project/namen/namen.json`](project/namen/namen.json).
 * Eine Serie wählt Namen oder nur Rollen. Wählt sie Namen, kommen sie aus dem
   Pool.
 * Vornamen: 45 % weiblich, 45 % männlich und 10 % geschlechtsoffen gelesen.
+  Das gilt auch, obwohl die Hausfigur kein Geschlecht hat: Das Bild bleibt
+  offen, die Namen tragen die Vielfalt. Nur geschlechtsoffene Namen sind eine
+  Abweichung mit E-Nummer (entschieden am 18. 12. 2026).
 * Herkunft der Vor- und Nachnamen: etwa 70 % in Deutschland lange verbreitet,
   etwa 30 % international (türkisch, polnisch, russisch, arabisch,
   italienisch, rumänisch, südosteuropäisch, griechisch). Das folgt dem Anteil
@@ -54,7 +57,9 @@ Der Pool hat 120 Vornamen (Geschlecht, Herkunft), 80 Nachnamen (Herkunft),
 40 Orte (20 Städte, 12 Ortsteile, 4 Gewässer, 4 Landschaften) und
 30 Organisationen (Vereine, Unternehmen, Behörden, Initiativen). Jede
 Organisation trägt einen Ort aus dem Pool im Namen und ist dadurch selbst
-erfunden. Straßen sind Allerweltsnamen (Lindenweg, Bahnhofstraße) und stehen
+erfunden. Eine Organisation aus dem Bestand einer Serie ohne solchen Ort kommt
+nur mit Prüfvermerk (`geprueft`: Suche, Datum, Ergebnis) in den Pool, etwa
+„Wiesenmosaik e. V.“. Straßen sind Allerweltsnamen (Lindenweg, Bahnhofstraße) und stehen
 immer in einem erfundenen Ort.
 
 **Geprüft:** Jeder Ort des Pools fehlt in GeoNames für Deutschland,

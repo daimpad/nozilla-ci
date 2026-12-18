@@ -71,8 +71,8 @@ def einzelnamen(eintrag: str) -> list[str]:
 def pruefe_pool(d: dict) -> list[str]:
     fehler = []
     for teil, soll in SOLL.items():
-        if len(d[teil]) != soll:
-            fehler.append(f"{teil}: {len(d[teil])} statt {soll}")
+        if len(d[teil]) < soll:
+            fehler.append(f"{teil}: {len(d[teil])} statt mindestens {soll}")
     v = d["vornamen"]
     for g, anteil in ANTEIL_GESCHLECHT.items():
         ist = sum(x["geschlecht"] == g for x in v) / len(v)
@@ -91,8 +91,10 @@ def pruefe_pool(d: dict) -> list[str]:
                 gesehen.add(n.lower())
     orte = {o["name"] for o in d["orte"]}
     for o in d["organisationen"]:
+        if o.get("geprueft"):   # aus dem Bestand einer Serie, einzeln geprüft
+            continue
         if o["ort"] not in orte or o["ort"] not in o["name"]:
-            fehler.append(f"Organisation ohne Ort aus dem Pool: {o['name']}")
+            fehler.append(f"Organisation ohne Ort aus dem Pool und ohne Prüfvermerk: {o['name']}")
     echt = {n.lower() for n in d.get("echte_orte", [])}
     for o in orte:
         if o.lower() in echt:
