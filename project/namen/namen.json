@@ -194,8 +194,7 @@
   {
    "name": "Ayşe",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Aische"
+   "herkunft": "int"
   },
   {
    "name": "Elif",
@@ -205,8 +204,7 @@
   {
    "name": "Zeynep",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Sejnep"
+   "herkunft": "int"
   },
   {
    "name": "Fatma",
@@ -216,14 +214,12 @@
   {
    "name": "Agnieszka",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Agnjeschka"
+   "herkunft": "int"
   },
   {
    "name": "Katarzyna",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Katarschüna"
+   "herkunft": "int"
   },
   {
    "name": "Olga",
@@ -238,8 +234,7 @@
   {
    "name": "Svetlana",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Swetlana"
+   "herkunft": "int"
   },
   {
    "name": "Fatima",
@@ -254,14 +249,12 @@
   {
    "name": "Leyla",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Leila"
+   "herkunft": "int"
   },
   {
    "name": "Giulia",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Dschulia"
+   "herkunft": "int"
   },
   {
    "name": "Elena",
@@ -276,8 +269,7 @@
   {
    "name": "Ioana",
    "geschlecht": "w",
-   "herkunft": "int",
-   "sprich": "Jo-ana"
+   "herkunft": "int"
   },
   {
    "name": "Lukas",
@@ -497,14 +489,12 @@
   {
    "name": "Piotr",
    "geschlecht": "m",
-   "herkunft": "int",
-   "sprich": "Pjotr"
+   "herkunft": "int"
   },
   {
    "name": "Tomasz",
    "geschlecht": "m",
-   "herkunft": "int",
-   "sprich": "Tomasch"
+   "herkunft": "int"
   },
   {
    "name": "Dmitri",
@@ -544,8 +534,7 @@
   {
    "name": "Andrei",
    "geschlecht": "m",
-   "herkunft": "int",
-   "sprich": "Andrej"
+   "herkunft": "int"
   },
   {
    "name": "Nikola",
@@ -575,8 +564,7 @@
   {
    "name": "Charlie",
    "geschlecht": "offen",
-   "herkunft": "de",
-   "sprich": "Tschalli"
+   "herkunft": "de"
   },
   {
    "name": "Toni",
@@ -606,8 +594,7 @@
   {
    "name": "Kaya",
    "geschlecht": "offen",
-   "herkunft": "int",
-   "sprich": "Kaja"
+   "herkunft": "int"
   },
   {
    "name": "Nuri",
@@ -842,13 +829,11 @@
   },
   {
    "name": "Yılmaz",
-   "herkunft": "int",
-   "sprich": "Jilmas"
+   "herkunft": "int"
   },
   {
    "name": "Aydın",
-   "herkunft": "int",
-   "sprich": "Aidenn"
+   "herkunft": "int"
   },
   {
    "name": "Demir",
@@ -856,18 +841,15 @@
   },
   {
    "name": "Şahin",
-   "herkunft": "int",
-   "sprich": "Schahin"
+   "herkunft": "int"
   },
   {
    "name": "Çelik",
-   "herkunft": "int",
-   "sprich": "Tschelik"
+   "herkunft": "int"
   },
   {
    "name": "Öztürk",
-   "herkunft": "int",
-   "sprich": "Öss-türk"
+   "herkunft": "int"
   },
   {
    "name": "Nowak",
@@ -879,13 +861,11 @@
   },
   {
    "name": "Wójcik",
-   "herkunft": "int",
-   "sprich": "Wuitschik"
+   "herkunft": "int"
   },
   {
    "name": "Kamiński/Kamińska",
-   "herkunft": "int",
-   "sprich": "Kaminski/Kaminska"
+   "herkunft": "int"
   },
   {
    "name": "Iwanow/Iwanowa",
@@ -901,8 +881,7 @@
   },
   {
    "name": "Khalil",
-   "herkunft": "int",
-   "sprich": "Chalil"
+   "herkunft": "int"
   },
   {
    "name": "Hassan",
@@ -926,28 +905,23 @@
   },
   {
    "name": "Hodžić",
-   "herkunft": "int",
-   "sprich": "Hodschitsch"
+   "herkunft": "int"
   },
   {
    "name": "Jovanović",
-   "herkunft": "int",
-   "sprich": "Jowanowitsch"
+   "herkunft": "int"
   },
   {
    "name": "Petrović",
-   "herkunft": "int",
-   "sprich": "Petrowitsch"
+   "herkunft": "int"
   },
   {
    "name": "Popescu",
-   "herkunft": "int",
-   "sprich": "Popesku"
+   "herkunft": "int"
   },
   {
    "name": "Papadopoulos",
-   "herkunft": "int",
-   "sprich": "Papadopulos"
+   "herkunft": "int"
   }
  ],
  "orte": [

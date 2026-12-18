@@ -112,15 +112,13 @@ Arbeitsschritt nach.
 
 ## 6 Aussprache
 
-Internationale Namen spricht die synthetische Stimme nicht immer richtig. Im
-Pool tragen sie eine deutsche Umschrift `sprich` (Ayşe → Aische, Tomasz →
-Tomasch, Jovanović → Jowanowitsch). `scripts/build-namen.py` schreibt daraus
-das Aussprachewörterbuch `project/namen/aussprache.pls` (W3C PLS, Alias), das
-sich bei ElevenLabs als Wörterbuch laden lässt. Ohne Wörterbuch steht im Text
-für die Vertonung die Umschrift, im Untertitel und im Bild die richtige
-Schreibung. Ein neuer internationaler Name kommt mit Hörprobe in den Pool;
-klingt die Umschrift falsch, wird sie in `namen.json` korrigiert
-(entschieden am 18. 12. 2026).
+Namen stehen auch im Text für die Vertonung in ihrer richtigen Schreibung
+(Ayşe, Tomasz, Jovanović). Die Hörprobe vom 18. 12. 2026 mit der Stimme der
+Serien (eleven_multilingual_v2, Sprache de, Tempo 0,90) klang so besser als mit
+deutscher Umschrift; Umschrift und Aussprachewörterbuch entfallen. Ein neuer
+internationaler Name kommt erst nach einer Hörprobe in den Pool. Spricht die
+Stimme einen Namen in einer Szene falsch, wird die Szene neu aufgenommen oder
+ein anderer Name aus dem Pool gewählt (entschieden am 18. 12. 2026).
 
 Quellen der Verzeichnisse: [GeoNames](https://www.geonames.org/) (CC BY 4.0),
 [OpenPLZ API Data](https://github.com/openpotato/openplzapi.data) aus

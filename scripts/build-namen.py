@@ -2,7 +2,6 @@
 """Pool erfundener Namen prüfen und echte Orte nachtragen (NAMEN.md).
 
 Aufruf:
-    python3 scripts/build-namen.py            (schreibt aussprache.pls)
     python3 scripts/build-namen.py --check
     python3 scripts/build-namen.py --geonames <ordner> [--osm <streets.csv>]
 
@@ -30,7 +29,6 @@ from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parent.parent
 DATEI = WURZEL / "project" / "namen" / "namen.json"
-PLS = WURZEL / "project" / "namen" / "aussprache.pls"
 LAENDER = ("DE", "AT", "CH", "LU")
 ECHT_AB = 10000
 # Städte, deren Name ein gewöhnliches Wort ist; sie würden jeden Text treffen.
@@ -68,23 +66,6 @@ def schreiben(d: dict) -> None:
 def einzelnamen(eintrag: str) -> list[str]:
     """„Kowalski/Kowalska“ sind zwei Formen eines Namens."""
     return [t.strip() for t in eintrag.split("/") if t.strip()]
-
-
-def aussprache(d: dict) -> str:
-    """Aussprachewörterbuch (W3C PLS, Alias) aus `sprich`; für ElevenLabs-Wörterbücher."""
-    from xml.sax.saxutils import escape
-    zeilen = ['<?xml version="1.0" encoding="UTF-8"?>',
-              '<!-- Erzeugt von scripts/build-namen.py aus project/namen/namen.json (sprich). Nicht von Hand ändern. -->',
-              '<lexicon version="1.0" xmlns="http://www.w3.org/2005/01/pronunciation-lexicon" alphabet="ipa" xml:lang="de-DE">']
-    for teil in ("vornamen", "nachnamen"):
-        for x in d[teil]:
-            if "sprich" not in x:
-                continue
-            for form, alias in zip(einzelnamen(x["name"]), einzelnamen(x["sprich"])):
-                if form != alias:
-                    zeilen.append(f"  <lexeme><grapheme>{escape(form)}</grapheme><alias>{escape(alias)}</alias></lexeme>")
-    zeilen.append("</lexicon>")
-    return "\n".join(zeilen) + "\n"
 
 
 def pruefe_pool(d: dict) -> list[str]:
@@ -186,16 +167,6 @@ def main() -> int:
         schreiben(d)
         print(f"✓ {len(d['orte'])} Orte gegen {anzahl} Namen geprüft, {len(echte)} echte Orte ab {ECHT_AB} Einwohnern")
     fehler = pruefe_pool(d)
-    for teil in ("vornamen", "nachnamen"):
-        for x in d[teil]:
-            if "sprich" in x and len(einzelnamen(x["sprich"])) != len(einzelnamen(x["name"])):
-                fehler.append(f"sprich passt nicht zu den Formen: {x['name']}")
-    pls = aussprache(d)
-    if a.check:
-        if not PLS.exists() or PLS.read_text(encoding="utf-8") != pls:
-            fehler.append("aussprache.pls ist nicht aktuell: build-namen.py ohne --check laufen lassen")
-    else:
-        PLS.write_text(pls, encoding="utf-8")
     for f in fehler:
         print("✗", f)
     if not fehler:
