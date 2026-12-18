@@ -34,7 +34,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 
 | Was | Tiere | Fabelwesen |
 | --- | --- | --- |
-| Ansicht | Seite, Blick nach rechts | von vorn |
+| Ansicht | gezeichnet von der Seite, Blick nach rechts | gezeichnet von vorn; auf dem Gerüst auch schräg und im Profil (Abschnitt Ansichten) |
 | Gesicht | ein Auge, kein Mund | zwei große Augen mit Pupille und zwei Glanzpunkten, Mund |
 | Proportionen | lesbar, nicht naturgetreu | übersteigert: Kopf so groß wie der Körper oder größer, kleine Gliedmaßen |
 | Mimik | keine traurigen oder bösen Gesichter | übersteigerte Gefühle, wenn sie die Eigenschaft tragen (Angst, Sorge, Trotz); nie böse oder verletzend |
@@ -47,7 +47,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | Feine Linien | 1,8 für Mund, Brauen und Lider |
 | Farben | Weiß und Tinte; eine grüne Stelle je Bild, am Wesen oder an dem, worum es geht (Blitz des Vogels, Licht des Glühwürmchens, Truhe des Drachen) |
 | Form | Lebewesen rund, Dinge eckig (Hausregel 31): Akten, Truhe, Aquarium, Helm und Blitz sind eckig |
-| Schwarze Flächen | nur Pupille, Nase und Schnabel |
+| Schwarze Flächen | nur Pupille, Nase und Schnabel; ausgenommen die Fassungen „flächig schwarz“ (Abschnitt Fassungen) |
 | Zeichen | höchstens eines je Wesen (Fragezeichen, Ausrufezeichen, Wolke, Z) |
 | Innere Linien | keine Bauch- oder Wangenlinien unter dem Gesicht: Sie lesen sich als zweiter Mund |
 | Teile | wenige und große; was im Szenenmaß nicht trägt, fällt weg |
@@ -86,6 +86,92 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 Jedes Wesen gibt es weiß (`wesen-<name>.svg`) und mit seiner grünen Stelle
 (`wesen-<name>-gruen.svg`), den Yeti nur weiß. Übersicht mit Eigenschaft neben
 der Hausfigur: [`wesen-uebersicht.svg`](project/assets/wesen/wesen-uebersicht.svg).
+
+## Fassungen (entschieden am 18. Dezember 2026)
+
+Eine Fassung ist eine Zeichnung in einem Stil. Der Auftraggeber hat sie auf
+Versuchsbögen ausgewählt und danach Teile ändern lassen. Die Vorlagen liegen
+unter [`project/assets/wesen/fassungen/`](project/assets/wesen/fassungen/) und
+werden von [`scripts/build-fassungen.py`](scripts/build-fassungen.py) erzeugt
+(Zeichnungen und Stilregeln in [`scripts/wesen/`](scripts/wesen/)). Register
+mit Stil, Datei und Prüfsumme:
+[`fassungen.json`](project/assets/wesen/fassungen.json), Übersicht mit den
+Tieren: [`wesen-fassungen.svg`](project/assets/wesen/wesen-fassungen.svg).
+
+| Stil | Wirkung |
+| --- | --- |
+| Bestand | Zeichnung aus `scripts/build-wesen.py`, Linie wie gezeichnet |
+| verfeinert | Glieder laufen spitz zu, Fell und Federn mit Zotteln und Spitzen, Finger, Zehen, Krallen; Linie wie gezeichnet |
+| Umriss allein | kräftige Silhouette, innen Flächen ohne Linien |
+| flächig schwarz | eine Fläche Tinte, Gesicht und Einzelheiten weiß; aus dem Bestand oder aus der verfeinerten Zeichnung |
+
+| Wesen | Fassungen |
+| --- | --- |
+| Yeti im Raum | Umriss allein, flächig |
+| Gorilla | flächig |
+| Geistesblitz-Vogel | Umriss allein, flächig |
+| Aktenschnecke | verfeinert |
+| Besserwisser-Eule | verfeinert, flächig |
+| Datenhamster | verfeinert, flächig |
+| Goldfisch | verfeinert |
+| Krake | Bestand, flächig |
+| Papagei | verfeinert, flächig |
+| Strauß | verfeinert |
+| Faultier | verfeinert |
+| Schatzdrache | verfeinert, flächig |
+| Hydra | verfeinert, verfeinert flächig |
+| Chamäleon | verfeinert, flächig |
+| Lemminge | Bestand, flächig |
+| Biber | verfeinert |
+| Pfau | verfeinert |
+| Angsthase | verfeinert, flächig |
+| Kugelfisch | verfeinert, flächig |
+| Bedenkenträger | verfeinert, flächig |
+| Erdmännchen | Bestand |
+| Sturer Bock | verfeinert (als Widder auf vier Beinen) |
+
+* Echse und Glühwürmchen haben keine Fassung, die Tiere stehen in
+  [`TIERE.md`](TIERE.md). Zusammen sind es 46 Fassungen von 22 Wesen und
+  9 Tieren.
+* Die Fassungen stehen ohne Grün und ohne Zeichen: Frage- und Ausrufezeichen,
+  der Blitz des Vogels, Zahn, Zunge und Zitterlinien fielen am 18. Dezember
+  weg, ebenso die Topfpflanze des Yeti.
+* „Flächig schwarz“ ist die entschiedene Ausnahme von der Regel, dass nur
+  Pupille, Nase und Schnabel schwarz sind.
+* Was sich je Fassung gegenüber den Vorlagen geändert hat, steht in
+  `GEAENDERT` in `scripts/wesen/fassungen.py`, die geänderten Zeichnungen in
+  `bestand_neu.py`, `verfeinert_neu.py` und `tiere_neu.py` daneben. Eine Form,
+  die wegfällt, trägt die Marke `data-weg` und bleibt in der Zeichnung, damit
+  die Nummern der Formen in den Modellen gleich bleiben.
+
+## Ansichten (entschieden am 18. Dezember 2026)
+
+Jede Fassung steht auf einem kleinen räumlichen Gerüst: Die Formen ihrer
+Zeichnung werden Körper, Platten, Bilder und Augen im Raum
+(`scripts/wesen/relief.py`, je Wesen und Tier ein Modell in
+`scripts/wesen/modelle.py`, gezeichnet von `scripts/wesen/geruest.py`). Die
+Stilregeln wirken in jeder Ansicht gleich. Bögen:
+[`wesen-ansichten-1.svg`](project/assets/wesen/wesen-ansichten-1.svg),
+[`wesen-ansichten-2.svg`](project/assets/wesen/wesen-ansichten-2.svg) und
+[`tiere-ansichten.svg`](project/assets/tiere/tiere-ansichten.svg), erzeugt von
+[`scripts/build-ansichten.py`](scripts/build-ansichten.py).
+
+* Fünf Ansichten: vorn (0°), schräg (±45°) und im Profil (±90°), gezählt wie
+  bei der Hausfigur, positiv nach rechts im Bild. Eine Rückansicht gibt es
+  nicht.
+* −45° und −90° sind gespiegelt. Einseitige Teile wechseln dabei die Seite
+  (Arm des Bedenkenträgers, Federfinger der Eule).
+* Die gezeichnete Ansicht bleibt, wie sie gezeichnet ist: von vorn bei den
+  Fabelwesen, im Profil bei den Tieren und den seitlich gezeichneten Wesen
+  (Aktenschnecke, Goldfisch, Strauß, Chamäleon).
+* Glubschaugen sind Kugeln: Sie bleiben rund, die Pupille folgt dem Blick.
+  Dinge, die zum Betrachter zeigen (Akten der Schnecke, Aquarium, Truhe),
+  drehen nicht mit und wandern mit ihrem Ort.
+* Der Strauß hat keine Vorderansicht (sein Kopf steckt im Boden), der Bogen
+  zeigt dort einen Hinweis.
+* Ein neues Wesen oder eine neue Fassung braucht ein Modell in
+  `scripts/wesen/modelle.py`; `python3 scripts/build-ansichten.py --nur
+  <schlüssel> --ziel <datei.svg>` zeichnet einen Arbeitsbogen.
 
 ## Ein neues Wesen
 
@@ -230,3 +316,8 @@ ein Fehler.
 ## Offen
 
 Welche Wesen eine Serie bevorzugt, legt ihre Stilrichtlinie fest.
+
+Fassungen und Ansichten stehen noch nicht in Szenen: `build-kamera.py`
+zeichnet ein Wesen aus seiner Vorlage in `build-wesen.py`, von vorn. Mit
+Loop, Handlung und Gang kommen Fassung, Ansicht und Drehen in die Szene; dann
+wird auch festgelegt, wo die grüne Stelle einer Fassung liegt.

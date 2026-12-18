@@ -21,10 +21,10 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 | Umriss | 2,5, runde Enden und Ecken, in jeder Größe |
 | Flächen | Weiß; Grün nur auf dem Körper, eine grüne Stelle je Bild |
 | Innere Linien | höchstens drei, Stärke 1,8 (Flügel, Ohr, Kieme) |
-| Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen |
+| Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen; ausgenommen die Fassungen „flächig schwarz“ |
 | Umriss | ein Pfad für Körper, Hals und Kopf, damit am Hals keine Naht entsteht |
 | Beine | gerade Röhren (`glied()` aus `scripts/build-figur.py`), vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
-| Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`) |
+| Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`); auf dem Gerüst auch von vorn und schräg (Abschnitt Fassungen und Ansichten) |
 | Mimik | ein Auge, kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
 | Größe | Grundmaß der Figur (Figur 1,0 ist 96 hoch). Kleine Tiere sind größer, als sie wären |
 | Stacheln, Federn, Fell | als runde Buckel im Umriss, nie als Bündel einzelner Striche |
@@ -39,6 +39,37 @@ brütend sitzt er mit dem Bauch auf dem Boden oder im Nest
 ([`DINGE.md`](DINGE.md), Nest). Übersicht neben der Hausfigur:
 [`tiere-uebersicht.svg`](project/assets/tiere/tiere-uebersicht.svg), dreifach
 zum Nachzeichnen: [`tiere-gross.svg`](project/assets/tiere/tiere-gross.svg).
+
+## Fassungen und Ansichten (entschieden am 18. Dezember 2026)
+
+Wie die Fabelwesen haben die Tiere Fassungen: eine Zeichnung in einem Stil,
+ausgewählt vom Auftraggeber. Stile, Regeln und Gerüst stehen in
+[`WESEN.md`](WESEN.md), Abschnitte Fassungen und Ansichten. Die Vorlagen
+liegen unter [`project/assets/tiere/fassungen/`](project/assets/tiere/fassungen/)
+und werden von [`scripts/build-fassungen.py`](scripts/build-fassungen.py)
+erzeugt, das Register mit Prüfsummen ist
+[`fassungen.json`](project/assets/wesen/fassungen.json).
+
+| Tier | Fassungen |
+| --- | --- |
+| Taube | flächig |
+| Spatz | flächig |
+| Hund | flächig |
+| Katze | Umriss allein, flächig |
+| Igel | flächig |
+| Fisch | flächig |
+| Biene | flächig |
+| Kiebitz | Bestand, flächig |
+| Kiebitz brütend | flächig |
+
+* Die Ente hat keine Fassung.
+* Auf dem Gerüst steht jedes Tier vorn (0°), schräg (±45°) und im Profil
+  (±90°); das Profil ist die gezeichnete Seitenansicht. Bogen:
+  [`tiere-ansichten.svg`](project/assets/tiere/tiere-ansichten.svg)
+  (`scripts/build-ansichten.py`).
+* Von vorn sind seitlich gezeichnete Tiere schmal (Fisch, Hund). Der Hund hat
+  von vorn ein Maul und trägt flächig bis 30° schwarze, weiter abstehende
+  Ohren ohne weißen Rand.
 
 ## Im Film
 
