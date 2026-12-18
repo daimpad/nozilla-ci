@@ -915,7 +915,18 @@ def bild_mit(z, a, ort):
     # Striche gleich stark halten: Strichstärke durch die mittlere Stauchung teilen (vector-effect
     # non-scaling-stroke hob auch den Maßstab des Bogens und des Films auf, die Striche wurden dünn)
     m = 1.0 / max(0.35, math.sqrt(sx * sy))
-    z = re.sub(r'stroke-width="([0-9.]+)"', lambda mm: f'stroke-width="{float(mm.group(1)) * m:.3f}"', z)
+
+    def fest(el):
+        # data-strich nennt die Stärke vor dem Ausgleich: build-kamera.py prüft und hält sie fest
+        e = el.group(0)
+        w = re.search(r'stroke-width="([0-9.]+)"', e)
+        if not w:
+            return e
+        neu = f'stroke-width="{float(w.group(1)) * m:.3f}"'
+        if "data-strich=" not in e:
+            neu = f'data-strich="{w.group(1)}" ' + neu
+        return e.replace(w.group(0), neu, 1)
+    z = re.sub(r"<[^>]+>", fest, z)
     t = f" rotate({f(w)})" if abs(w) > 0.05 else ""
     return (f'<g transform="translate({f(X)} {f(Y)}){t} scale({sx:.3f} {sy:.3f}) translate({f(-X)} {f(-Y)})">'
             f'{z}</g>')
