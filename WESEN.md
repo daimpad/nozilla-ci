@@ -9,7 +9,9 @@ Langsamkeit. Die Vorlagen liegen unter
 [`scripts/build-wesen.py`](scripts/build-wesen.py) erzeugt. Wer ein Wesen
 ändern oder ergänzen will, ändert das Skript.
 
-Hausmaskottchen für alle Serien ist die Echse.
+Ein Hausmaskottchen gibt es nicht: Auch die Echse tritt nur auf wie jedes
+andere Wesen, wenn ein Moment ihre Eigenschaft trägt (entschieden am
+18. Dezember 2026).
 
 ## Einsatz: mit Zweck, nie als Schmuck
 
@@ -56,8 +58,9 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 
 | Wesen | Eigenschaft | Bild |
 | --- | --- | --- |
-| Echse | Hausmaskottchen | schielt in zwei Richtungen, Zunge, wilder Schopf, Ringelschwanz |
+| Echse | Leichtsinn | schielt in zwei Richtungen, schaut nicht hin, wohin sie geht, Zunge, wilder Schopf, Ringelschwanz |
 | Yeti im Raum | das Unausgesprochene | riesig hinter einer viel zu kleinen Topfpflanze, schaut weg |
+| Gorilla | Imponiergehabe | breite Schultern, plustert die Brust auf und trommelt mit beiden Fäusten darauf, Lider halb, grinst; Trommelschläge als Zeichen |
 | Geistesblitz-Vogel | Idee, Einfall | klein und langbeinig, Augen weit auf, Federn stehen, Blitz über dem Kopf |
 | Aktenschnecke | Langsamkeit | gähnt unter einem schiefen Aktenturm, lange Spur |
 | Besserwisser-Eule | Besserwisserei | eckige Brille, Doktorhut, Lider halb, Federfinger erhoben |
@@ -103,7 +106,7 @@ vom Wesen ab; die Art des Auftritts trägt einen Teil des Witzes.
 
 | Auftritt | Was | Abgang | Wesen |
 | --- | --- | --- | --- |
-| Boden | steigt an der Bodenlinie auf, darunter beschnitten wie Text aus seiner Zeile; ganz unsichtbar genau am Anfang | sinkt dort wieder ab | Echse, Geistesblitz-Vogel, Aktenschnecke, Besserwisser-Eule, Datenhamster, Goldfisch, Krake, Strauß, Schatzdrache, Hydra, Chamäleon, Lemminge, Biber, Pfau, Angsthase, Bedenkenträger, Erdmännchen, Sturer Bock |
+| Boden | steigt an der Bodenlinie auf, darunter beschnitten wie Text aus seiner Zeile; ganz unsichtbar genau am Anfang | sinkt dort wieder ab | Echse, Gorilla, Geistesblitz-Vogel, Aktenschnecke, Besserwisser-Eule, Datenhamster, Goldfisch, Krake, Strauß, Schatzdrache, Hydra, Chamäleon, Lemminge, Biber, Pfau, Angsthase, Bedenkenträger, Erdmännchen, Sturer Bock |
 | Seite | fliegt, schwebt oder hangelt waagerecht vom Bildrand an seinen Platz | weiter zum anderen Rand hinaus | Glühwürmchen, Papagei, Kugelfisch, Faultier |
 | hart | steht mit einem Schnitt da, als Überraschung | harter Schnitt | Yeti im Raum |
 

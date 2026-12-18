@@ -703,6 +703,50 @@ def sturer_bock(gruen=False):
     return s, (-36, -80, 36, 2)
 
 
+def gorilla(gruen=False):
+    """Imponiergehabe: Brust raus, trommelt mit beiden Fäusten darauf, Kinn hoch, Lider halb, Grinsen."""
+    s = ""
+    # kurze, krumme Beine
+    s += flaeche("M-36,0 C-42,-5 -38,-16 -24,-16 C-12,-16 -8,-6 -11,0 Z")
+    s += flaeche("M11,0 C8,-6 12,-16 24,-16 C38,-16 42,-5 36,0 Z")
+    # Rumpf: breite Schultern, schmal zur Hüfte
+    s += flaeche("M-48,-84 C-58,-62 -46,-30 -30,-16 C-18,-8 18,-8 30,-16 C46,-30 58,-62 48,-84 "
+                 "C32,-96 -32,-96 -48,-84 Z")
+    # aufgeplusterte Brust: zwei Wölbungen, die grüne Stelle
+    s += flaeche("M0,-78 C-8,-84 -32,-84 -34,-66 C-36,-50 -22,-42 -9,-44 C-5,-45 -1,-47 0,-50 "
+                 "C1,-47 5,-45 9,-44 C22,-42 36,-50 34,-66 C32,-84 8,-84 0,-78 Z", SIG if gruen else FL)
+    # Arme: kräftig, Ellbogen weit draußen, Fäuste auf der Brust
+    for sx in (-1, 1):
+        p = lambda x, y: f"{sx * x},{y}"
+        s += flaeche(f"M{p(38, -90)} C{p(56, -95)} {p(73, -80)} {p(71, -62)} C{p(70, -49)} {p(62, -42)} {p(50, -42)} "
+                     f"C{p(42, -42)} {p(34, -46)} {p(26, -50)} L{p(26, -67)} C{p(34, -63)} {p(43, -62)} {p(47, -66)} "
+                     f"C{p(50, -71)} {p(47, -78)} {p(38, -82)} Z")
+    for sx in (-1, 1):
+        x = sx * 21
+        s += flaeche(f"M{x-12},-63 C{x-13},-73 {x-6},-76 {x},-76 C{x+6},-76 {x+13},-73 {x+12},-63 "
+                     f"C{x+12},-54 {x+6},-50 {x},-50 C{x-6},-50 {x-12},-54 {x-12},-63 Z")
+        s += linie(f"M{x-7},-66 Q{x},-70 {x+7},-66 M{x-8},-59 Q{x},-63 {x+8},-59", 1.8)
+    # Kopf mit Scheitelkamm, kleine Ohren
+    s += kreis(-33, -110, 6.5) + kreis(33, -110, 6.5)
+    s += flaeche("M-32,-106 C-34,-128 -17,-147 0,-149 C17,-147 34,-128 32,-106 "
+                 "C32,-90 18,-82 0,-82 C-18,-82 -32,-90 -32,-106 Z")
+    # Brauenwulst und Gesicht
+    s += flaeche("M-24,-114 C-26,-126 -14,-130 0,-125 C14,-130 26,-126 24,-114 "
+                 "C24,-104 16,-98 0,-100 C-16,-98 -24,-104 -24,-114 Z", FL, FEIN + 0.4)
+    s += glubsch(-10.5, -116, 8.5, 0, -0.15, 0.5) + glubsch(10.5, -116, 8.5, 0, -0.15, 0.5)
+    s += lid(-10.5, -116, 8.5, -0.05) + lid(10.5, -116, 8.5, -0.05)
+    # große Schnauze mit Nüstern
+    s += flaeche("M-19,-97 C-20,-106 -10,-108 0,-106 C10,-108 20,-106 19,-97 C19,-88 10,-84 0,-84 "
+                 "C-10,-84 -19,-88 -19,-97 Z")
+    s += f'<ellipse cx="-4.5" cy="-101" rx="2.4" ry="1.7" fill="{INK}"/><ellipse cx="4.5" cy="-101" rx="2.4" ry="1.7" fill="{INK}"/>'
+    s += wechsel(flaeche("M-13,-95 C-6,-91 6,-91 13,-95 C11,-88 5,-86.5 0,-86.5 C-5,-86.5 -11,-88 -13,-95 Z", FL, 2.0)
+                 + linie("M-6,-93.2 L-6,-88.5 M0,-92.6 L0,-87 M6,-93.2 L6,-88.5", 1.5), ruhig(0, -93, 7))
+    # Trommelschläge: kurze Striche außen neben den Ellbogen
+    for sx in (-1, 1):
+        s += zeichen(linie(f"M{sx*78},-74 L{sx*85},-79 M{sx*80},-62 L{sx*88},-62 M{sx*78},-50 L{sx*85},-45", 2.2))
+    return s, (-90, -151, 90, 2)
+
+
 def gluehwuermchen(gruen=False):
     """Lichtblick: großer leuchtender Po, kleines Gesicht, wenige Linien mit Luft."""
     s = ""
@@ -725,8 +769,9 @@ def gluehwuermchen(gruen=False):
 
 # Schlüssel, Name, Eigenschaft, Zeichnung, grüne Fassung
 WESEN = [
-    ("echse", "Echse", "Hausmaskottchen", echse, True),
+    ("echse", "Echse", "Leichtsinn", echse, True),
     ("yeti", "Yeti im Raum", "das Unausgesprochene", yeti, False),
+    ("gorilla", "Gorilla", "Imponiergehabe", gorilla, True),
     ("ideenvogel", "Geistesblitz-Vogel", "Idee, Einfall", ideenvogel, True),
     ("schnecke", "Aktenschnecke", "Langsamkeit", schnecke, True),
     ("eule", "Besserwisser-Eule", "Besserwisserei", eule, True),
