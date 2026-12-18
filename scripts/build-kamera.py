@@ -2712,7 +2712,7 @@ def selbsttest():
     erwarte("Über dem, was auf dem Ding steht", still(an="tisch"), "Einblendung l verdeckt Ding bildschirm")
     erwarte("Fahrt unter die Bezeichnung", einblendung(ort=[880, 320], ab=100), "Einblendung l verdeckt Ding bildschirm (ab Bild 186)")
     weg = json.load(open(os.path.join(QUELLE, "weg.json"), encoding="utf-8"))
-    erwarte("Figur geht unter die Bezeichnung", einblendung(ort=[860, 220], ab=0), "Einblendung l verdeckt Figur a (ab Bild 72)", weg)
+    erwarte("Figur geht unter die Bezeichnung", einblendung(ort=[860, 220], ab=0), "Einblendung l verdeckt Figur a (ab Bild 71)", weg)
     erwarte("Ding unbekannt", einblendung(an="kiste", ab=100), "kein Ding der Szene")
     erwarte("Zeile am Ding", einblendung(art="zeile", an="tisch", ab=100), "nur eine Bezeichnung oder ein Zeichen steht an einem Ding")
     erwarte("Am Ding vor der Fahrt", einblendung(an="tisch", ab=100), "die Kamera fährt danach")

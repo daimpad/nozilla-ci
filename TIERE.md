@@ -23,10 +23,10 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 | Innere Linien | höchstens drei, Stärke 1,8 (Flügel, Ohr, Kieme) |
 | Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen |
 | Umriss | ein Pfad für Körper, Hals und Kopf, damit am Hals keine Naht entsteht |
-| Beine | Röhren wie bei der Figur, vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
+| Beine | gerade Röhren (`glied()` aus `scripts/build-figur.py`), vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
 | Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`) |
 | Mimik | ein Auge, kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
-| Größe | Grundmaß der Figur (Figur 1,0 ist 95 hoch). Kleine Tiere sind größer, als sie wären |
+| Größe | Grundmaß der Figur (Figur 1,0 ist 96 hoch). Kleine Tiere sind größer, als sie wären |
 | Stacheln, Federn, Fell | als runde Buckel im Umriss, nie als Bündel einzelner Striche |
 
 ## Bestand

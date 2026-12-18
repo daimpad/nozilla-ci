@@ -304,9 +304,12 @@ def deckt_gesicht(pts, k, theta, hx, hy):
     return any(_abstand_strecke(p, a, b) < rad + 0.1 * hr for p in punkte for a, b in zip(pts, pts[1:]))
 
 
-def _P(k, theta, hebung=0.0):
+def _P(k, theta, hebung=0.0, spanne=1.0):
+    """Punkte der Tabellen (seitlich in Bildpunkten der Frontansicht, vorn in
+    Einheiten, z) im Bild; spanne spreizt die seitliche Lage (B.SPANNE_ARM,
+    B.SPANNE_BEIN)."""
     d, sv = B.richtung(theta)
-    q = 1 / (24 * S2)
+    q = 1 / (24 * S2) * spanne
 
     def P(seite, vor, z):
         r = sv[0] * seite * q + d[0] * vor
@@ -317,7 +320,7 @@ def _P(k, theta, hebung=0.0):
 
 def arm_punkte(k, theta, haltung, seite, hebung=0.0):
     """haltung: Name aus ARME oder eine Liste von Punkten (für Übergänge)."""
-    P = _P(k, theta, hebung)
+    P = _P(k, theta, hebung, B.SPANNE_ARM)
     pts = [SCHULTER] + (ARME[haltung][1] if isinstance(haltung, str) else list(haltung))
     pp = [P(seite * x, v, z) for x, v, z in pts]
     return [p for p, _ in pp], [t for _, t in pp]
@@ -329,7 +332,7 @@ def bein_punkte(k, theta, haltung, seite):
     "hebung": z, "hocker": bool, "vorn": bool}. Punkte wie in BEINE in
     Bodenlage, links mit negativem seitlichem Wert; "vorn": ein Bein, das
     deutlich vor dem Körper liegt, wird davor gezeichnet (wie beim Sitzen)."""
-    P = _P(k, theta)
+    P = _P(k, theta, 0.0, B.SPANNE_BEIN)
     if isinstance(haltung, dict):
         pts = haltung["rechts"] if seite > 0 else haltung["links"]
     elif haltung == "stehen":
@@ -456,7 +459,7 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
         pts, tf = bein_punkte(k, theta, beine, seite)
         beine_l.append((max(tf), pts))
     for tiefe, pts in sorted(beine_l, key=lambda x: x[0]):
-        g = glied(pts, BEIN_B, k)
+        g = B.bein(pts, k, theta)
         if (beine == "sitzen" or (frei and beine.get("vorn"))) and tiefe > 0.25:
             bein_v += g
         else:
@@ -474,7 +477,7 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
         verschoben = [(x, y - hebung * k) for x, y in pts]
         if lage == "vorn" and deckt_gesicht(verschoben, k, theta, hx0, hy0):
             lage = "zwischen"         # ein Arm verdeckt nie Augen oder Mund
-        g = glied(pts, ARM_B, k)
+        g = B.arm(pts, k, theta)
         lagen[lage].append((max(tf), g))
     # Hinter dem Körper in der Reihenfolge des Originals (links, dann rechts),
     # sonst nach Tiefe: der nähere Arm zuletzt.
