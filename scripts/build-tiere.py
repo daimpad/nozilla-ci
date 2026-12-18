@@ -419,6 +419,10 @@ def alle():
     return dateien
 
 
+# Im selben Ordner, aber von scripts/build-fassungen.py und scripts/build-ansichten.py erzeugt und geprüft
+ANDERE = {"fassungen", "tiere-ansichten.svg"}
+
+
 def main():
     dateien = alle()
     if "--check" in sys.argv:
@@ -430,7 +434,7 @@ def main():
                 fehler.append(f"fehlt: {name}")
             elif open(pfad, encoding="utf-8").read() != inhalt:
                 fehler.append(f"nicht aktuell: {name}")
-        for name in sorted(vorhanden - set(dateien)):
+        for name in sorted(vorhanden - set(dateien) - ANDERE):
             fehler.append(f"gehört zu keiner Vorlage: {name}")
         if fehler:
             print("✗ Vorlagen der Tiere:")

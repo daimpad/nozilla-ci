@@ -1,0 +1,478 @@
+{
+ "stand": "2026-12-18",
+ "regeln": "WESEN.md und TIERE.md, Abschnitt Fassungen",
+ "stile": {
+  "bestand": "Zeichnung des Bestands, Linie wie gezeichnet",
+  "verfeinert": "verfeinerte Zeichnung, Linie wie gezeichnet",
+  "umriss": "Umriss allein: kräftige Silhouette, innen Flächen ohne Linien",
+  "flaechig": "flächig schwarz: eine Fläche Tinte, Gesicht und Einzelheiten weiß",
+  "verfeinert-flaechig": "flächig schwarz aus der verfeinerten Zeichnung"
+ },
+ "ohne_fassung": [
+  "Echse",
+  "Glühwürmchen",
+  "Ente"
+ ],
+ "fassungen": [
+  {
+   "schluessel": "yeti",
+   "name": "Yeti im Raum",
+   "eigenschaft": "das Unausgesprochene",
+   "art": "wesen",
+   "stil": "umriss",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/yeti-umriss.svg",
+   "sha256": "794d4d0966cc303d49c1edfeb893709842d1aa1fe5cc5bd3b8e99c732cbb5454"
+  },
+  {
+   "schluessel": "yeti",
+   "name": "Yeti im Raum",
+   "eigenschaft": "das Unausgesprochene",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/yeti-flaechig.svg",
+   "sha256": "de8fe14ccd8a3d8db54d4526bc1760ec91a67f28a179d300ec9be929c7f5f5e6"
+  },
+  {
+   "schluessel": "gorilla",
+   "name": "Gorilla",
+   "eigenschaft": "Imponiergehabe",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/gorilla-flaechig.svg",
+   "sha256": "7eb8219f7afb4d67c965495cd981c77a41d6d3bdb3a4b9bb59bdb1814fee3d99"
+  },
+  {
+   "schluessel": "ideenvogel",
+   "name": "Geistesblitz-Vogel",
+   "eigenschaft": "Idee, Einfall",
+   "art": "wesen",
+   "stil": "umriss",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/ideenvogel-umriss.svg",
+   "sha256": "7b2851b7393035f1f373371453eb2c3711342a4145ff5ec91b60df3711c4e559"
+  },
+  {
+   "schluessel": "ideenvogel",
+   "name": "Geistesblitz-Vogel",
+   "eigenschaft": "Idee, Einfall",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/ideenvogel-flaechig.svg",
+   "sha256": "bbd1680724cca8f2c5c2bb58edea0c4e41431a0e0ede83ff0a3ce8c57ed959f6"
+  },
+  {
+   "schluessel": "schnecke",
+   "name": "Aktenschnecke",
+   "eigenschaft": "Langsamkeit",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/schnecke-verfeinert.svg",
+   "sha256": "e030bbe5e1bff4636631de472580d97fe79db7a3e8c9bec8de3350250f57e35c"
+  },
+  {
+   "schluessel": "eule",
+   "name": "Besserwisser-Eule",
+   "eigenschaft": "Besserwisserei",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/eule-verfeinert.svg",
+   "sha256": "b62c9138561ede65673cba8a63ac653db863e08f0c029bc225e2d00d7206a504"
+  },
+  {
+   "schluessel": "eule",
+   "name": "Besserwisser-Eule",
+   "eigenschaft": "Besserwisserei",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/eule-flaechig.svg",
+   "sha256": "020fd1acd3bf860aee882d571edd5f4ca3414c9ae6fad26594b945d41cf0decf"
+  },
+  {
+   "schluessel": "datenhamster",
+   "name": "Datenhamster",
+   "eigenschaft": "Daten horten",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/datenhamster-verfeinert.svg",
+   "sha256": "2b9a5894baa8c1b15668967245df6a5138fcf501c882ce3bbf9139ab572382c6"
+  },
+  {
+   "schluessel": "datenhamster",
+   "name": "Datenhamster",
+   "eigenschaft": "Daten horten",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/datenhamster-flaechig.svg",
+   "sha256": "32c3bbddc8367293a61f1c823a4c7385979cd900bf7bebc73b1c50cc97cda1a0"
+  },
+  {
+   "schluessel": "goldfisch",
+   "name": "Goldfisch",
+   "eigenschaft": "Vergesslichkeit",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/goldfisch-verfeinert.svg",
+   "sha256": "9d514d68b5fe3f10b4d2bc709948d6f723d54c981ae3475aea20ed111fccbbc1"
+  },
+  {
+   "schluessel": "krake",
+   "name": "Krake",
+   "eigenschaft": "Verzetteln",
+   "art": "wesen",
+   "stil": "bestand",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/krake-bestand.svg",
+   "sha256": "449446f70c651e2a08f2d27ffb55914720dcef2d5ff21cec4ed651a065f5edac"
+  },
+  {
+   "schluessel": "krake",
+   "name": "Krake",
+   "eigenschaft": "Verzetteln",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/krake-flaechig.svg",
+   "sha256": "9cab3be6f9542e791f412f6afee502af22ceec8a00092b423b1575c9d146e289"
+  },
+  {
+   "schluessel": "papagei",
+   "name": "Papagei",
+   "eigenschaft": "Nachplappern",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/papagei-verfeinert.svg",
+   "sha256": "858bdc7862a74ae9007a005470f36b2f082555f6e47147862a81c1b6cf67401a"
+  },
+  {
+   "schluessel": "papagei",
+   "name": "Papagei",
+   "eigenschaft": "Nachplappern",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/papagei-flaechig.svg",
+   "sha256": "89b8f9356b711e55b483c8fb6941ab06384e18694355ac84a002ea2a38ce40f9"
+  },
+  {
+   "schluessel": "strauss",
+   "name": "Strauß",
+   "eigenschaft": "Verdrängen",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/strauss-verfeinert.svg",
+   "sha256": "3c3ce520ebaab4251af85df8da1a478d9957a9dffadf03264ecbe1141a60ab36"
+  },
+  {
+   "schluessel": "faultier",
+   "name": "Faultier",
+   "eigenschaft": "Aufschieben",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/faultier-verfeinert.svg",
+   "sha256": "2b6d594c5c4c06a904a3f9219a4928f2336a67372fe1b66b70eb495ce9ffdfa6"
+  },
+  {
+   "schluessel": "schatzdrache",
+   "name": "Schatzdrache",
+   "eigenschaft": "Wissen horten",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/schatzdrache-verfeinert.svg",
+   "sha256": "71e0dbfb3ecb3acc1853a5a86f9640e40b4fb6bf81ed62df2d23c93c130dfce2"
+  },
+  {
+   "schluessel": "schatzdrache",
+   "name": "Schatzdrache",
+   "eigenschaft": "Wissen horten",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/schatzdrache-flaechig.svg",
+   "sha256": "617982a8218e43e385b65bc98409e2ec4bfb1550c004adac9627264544f22d20"
+  },
+  {
+   "schluessel": "hydra",
+   "name": "Hydra",
+   "eigenschaft": "nachwachsende Probleme",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/hydra-verfeinert.svg",
+   "sha256": "6fdbcb8a31c0c2226c7c2c435abf7c04b76a24ba2d1371d9d5e57575218c2623"
+  },
+  {
+   "schluessel": "hydra",
+   "name": "Hydra",
+   "eigenschaft": "nachwachsende Probleme",
+   "art": "wesen",
+   "stil": "verfeinert-flaechig",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/hydra-verfeinert-flaechig.svg",
+   "sha256": "e5696bb2d7244a50770512325c726d3b19de4450aabff84164deda08769f12ff"
+  },
+  {
+   "schluessel": "chamaeleon",
+   "name": "Chamäleon",
+   "eigenschaft": "Anpassung",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/chamaeleon-verfeinert.svg",
+   "sha256": "264a64472a549b2c90002c36f78bb82112e03dd36143a2fc0d809aee54d86104"
+  },
+  {
+   "schluessel": "chamaeleon",
+   "name": "Chamäleon",
+   "eigenschaft": "Anpassung",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/chamaeleon-flaechig.svg",
+   "sha256": "e7a26538fa163bd03633169b8436f662cdae2187f9b34b1e2db9aa25c0c03b88"
+  },
+  {
+   "schluessel": "lemminge",
+   "name": "Lemminge",
+   "eigenschaft": "Mitlaufen",
+   "art": "wesen",
+   "stil": "bestand",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/lemminge-bestand.svg",
+   "sha256": "022f441e17c9f177aadfceb15d5405102f123bf3cfcd867f4162d7fd97542a18"
+  },
+  {
+   "schluessel": "lemminge",
+   "name": "Lemminge",
+   "eigenschaft": "Mitlaufen",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/lemminge-flaechig.svg",
+   "sha256": "d0320f4abf140cd641500be79482c3b19bb6fe6ee5d540892654b95eb95adc96"
+  },
+  {
+   "schluessel": "biber",
+   "name": "Biber",
+   "eigenschaft": "Fleiß",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/biber-verfeinert.svg",
+   "sha256": "59b7fc997425164e81156d1e6d588cd93897e34d14ad7ab23744fa09bb00ac45"
+  },
+  {
+   "schluessel": "pfau",
+   "name": "Pfau",
+   "eigenschaft": "Selbstdarstellung",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/pfau-verfeinert.svg",
+   "sha256": "eca721cfff38e97f26209adc54f216e142888f08fef9ebfa4e3b57b548570039"
+  },
+  {
+   "schluessel": "angsthase",
+   "name": "Angsthase",
+   "eigenschaft": "Angst",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/angsthase-verfeinert.svg",
+   "sha256": "7e5ebb413d5fd80337f79a8bd880297d029d56a5cf5f69c60eed39fa9e2a1d1f"
+  },
+  {
+   "schluessel": "angsthase",
+   "name": "Angsthase",
+   "eigenschaft": "Angst",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/angsthase-flaechig.svg",
+   "sha256": "d395d68aca543fd99dd1dce01fc520553a7f5110f8218780ff8e566cca6e3f26"
+  },
+  {
+   "schluessel": "kugelfisch",
+   "name": "Kugelfisch",
+   "eigenschaft": "Wichtigtuerei",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/kugelfisch-verfeinert.svg",
+   "sha256": "236027b030b625eca79aad293fc31c239acd0937a19d108c1ede21c8a09be3cc"
+  },
+  {
+   "schluessel": "kugelfisch",
+   "name": "Kugelfisch",
+   "eigenschaft": "Wichtigtuerei",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/kugelfisch-flaechig.svg",
+   "sha256": "042d82b39f1a82406239d4f6f3be2f2a4694ba407ddecad5e0fec7605af9863a"
+  },
+  {
+   "schluessel": "bedenkentraeger",
+   "name": "Bedenkenträger",
+   "eigenschaft": "Bedenken",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/bedenkentraeger-verfeinert.svg",
+   "sha256": "2fc03f867c4fc6e06ec0dd4a926de40d3d11b7247b7bf943c99182422fe1be62"
+  },
+  {
+   "schluessel": "bedenkentraeger",
+   "name": "Bedenkenträger",
+   "eigenschaft": "Bedenken",
+   "art": "wesen",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/bedenkentraeger-flaechig.svg",
+   "sha256": "a9b5e9e6e4920d5f892a36fdde6f5e4a813c0bbb07495d944ffd93cf7d82f0ed"
+  },
+  {
+   "schluessel": "erdmaennchen",
+   "name": "Erdmännchen",
+   "eigenschaft": "Neugier",
+   "art": "wesen",
+   "stil": "bestand",
+   "zeichnung": "bestand",
+   "datei": "project/assets/wesen/fassungen/erdmaennchen-bestand.svg",
+   "sha256": "411b4dc2cb01bced8f3854064da60a80a505ce704a728e111d47122b7d044ea4"
+  },
+  {
+   "schluessel": "sturer-bock",
+   "name": "Sturer Bock",
+   "eigenschaft": "Sturheit",
+   "art": "wesen",
+   "stil": "verfeinert",
+   "zeichnung": "verfeinert",
+   "datei": "project/assets/wesen/fassungen/sturer-bock-verfeinert.svg",
+   "sha256": "180d31e445cf52d71c74ddaf28080ffc1f3aa4e4f4d3d865175099593ab70d97"
+  },
+  {
+   "schluessel": "tier:taube",
+   "name": "Taube",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/taube-flaechig.svg",
+   "sha256": "c6276a7cb53a2812a3cf4dd1dfdb01cd5e55f077cc1a11ffb46930fed52592f5"
+  },
+  {
+   "schluessel": "tier:spatz",
+   "name": "Spatz",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/spatz-flaechig.svg",
+   "sha256": "3966d7159141cfe1d1ab6d9b3dcaac39109712e8bce2ccb2360550733f450637"
+  },
+  {
+   "schluessel": "tier:hund",
+   "name": "Hund",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/hund-flaechig.svg",
+   "sha256": "e3c2516fe1041381982483d3a0a8baebea82e592e83decc84a412f0109ca8b58"
+  },
+  {
+   "schluessel": "tier:katze",
+   "name": "Katze",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "umriss",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/katze-umriss.svg",
+   "sha256": "5d5e11a63d4d623ae4c37272073bffa3bea0f8a41fb008de4ae7ee1bef94441f"
+  },
+  {
+   "schluessel": "tier:katze",
+   "name": "Katze",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/katze-flaechig.svg",
+   "sha256": "15d14ca829cc42dd15cb94c2dbbc77d3316226810c24029ed7a8fbc4e57f6cb9"
+  },
+  {
+   "schluessel": "tier:igel",
+   "name": "Igel",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/igel-flaechig.svg",
+   "sha256": "b23d2b7eb903d50a061efd06faa37bfbb9d10d193f5b6981013b30db157c6879"
+  },
+  {
+   "schluessel": "tier:fisch",
+   "name": "Fisch",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/fisch-flaechig.svg",
+   "sha256": "388c304abf757e7b00896db5129c987d13c98d71750f3280903d4683a756348f"
+  },
+  {
+   "schluessel": "tier:biene",
+   "name": "Biene",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/biene-flaechig.svg",
+   "sha256": "3c67393a060da76b04fe15076743655ec179884718fdfdbdce580aa259728afd"
+  },
+  {
+   "schluessel": "tier:kiebitz",
+   "name": "Kiebitz",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "bestand",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/kiebitz-bestand.svg",
+   "sha256": "9be37251b626449552c64c239e94c1ecad747a117eb8783ebacc001d5dea38e9"
+  },
+  {
+   "schluessel": "tier:kiebitz",
+   "name": "Kiebitz",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/kiebitz-flaechig.svg",
+   "sha256": "8f0d7e6f3e60bbf0fc9d2ddcff46706f4aa4c42bf617141560d5936aab74b328"
+  },
+  {
+   "schluessel": "tier:kiebitz-bruetend",
+   "name": "Kiebitz brütend",
+   "eigenschaft": "",
+   "art": "tier",
+   "stil": "flaechig",
+   "zeichnung": "bestand",
+   "datei": "project/assets/tiere/fassungen/kiebitz-bruetend-flaechig.svg",
+   "sha256": "fc0fc308162ceb8bb0aa303bef2851d6db51314ed4b9d9447576f015bf3e7b73"
+  }
+ ]
+}

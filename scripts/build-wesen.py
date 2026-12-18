@@ -1075,6 +1075,10 @@ def pruefe_regung(regung, zeichnungen, mit, name_von):
     return fehler
 
 
+# Im selben Ordner, aber von scripts/build-fassungen.py und scripts/build-ansichten.py erzeugt und geprüft
+ANDERE = {"fassungen", "fassungen.json", "wesen-fassungen.svg", "wesen-ansichten-1.svg", "wesen-ansichten-2.svg"}
+
+
 def main():
     dateien = alle()
     if "--check" in sys.argv:
@@ -1089,7 +1093,7 @@ def main():
                 fehler.append(f"fehlt: {name}")
             elif open(pfad, encoding="utf-8").read() != inhalt:
                 fehler.append(f"nicht aktuell: {name}")
-        for name in sorted(vorhanden - set(dateien)):
+        for name in sorted(vorhanden - set(dateien) - ANDERE):
             fehler.append(f"gehört zu keiner Vorlage: {name}")
         if fehler:
             print("✗ Vorlagen der Fabelwesen:")
