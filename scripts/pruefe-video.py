@@ -19,6 +19,8 @@ Fehler (verstößt sicher gegen VIDEO.md):
   gruen        mehr als eine grüne Stelle im Bild (3); was nur ein Strich trennt, etwa ein Zeichen
                auf dem Marker, ist eine Stelle
   klang        ein Klang samt Ausklang reicht in ein Wort (6; braucht --woerter und --klaenge)
+  untertitel   Untertitel im Bild: Sie liegen als Datei neben dem Film (2, entschieden am 18. 12. 2026);
+               erkannt wird ein weißer Kasten mit Schrift, mittig in der Untertitelzone, ohne Kante
 
 Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
   dauer        Bewegung kürzer als 400 oder länger als 600 ms, Fahrt nicht 1000 ms (6);
@@ -27,9 +29,8 @@ Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
   standbild    weniger Stand vor einem Schnitt als das Standbild am Ende einer Szene (1,1 s, Abschnitt 6;
                das Bild, in dem die letzte Bewegung ankommt, zählt mit)
   tinte        Tinte über 8 % des Bildes (4)
-  freizone     Bildinhalt im unteren Fünftel außerhalb des Untertitels (2)
+  freizone     Bildinhalt im unteren Fünftel, der kein Untertitel ist (2)
   rand         Bildinhalt im Sicherheitsrand (2)
-  untertitel   Untertitel blendet, statt hart zu wechseln (6)
 
 Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
   --woerter  [{"text": "Daten", "start": 0.6, "end": 1.01}, …] aus der Vertonung
@@ -90,12 +91,13 @@ KURZ_AB = DAUER[0] - 2       # kürzer gilt erst darunter (400 ms auf der Hausku
 KURZ_ZELLEN = 40             # erst ab dieser Größe ist das Ende der Kurve sichtbar
 RUHE_VOR_SCHNITT = ABLAUF["standbildAmEndeBilder"]   # 33 Bilder: Standbild am Ende einer Szene (VIDEO.md, Abschnitt 6)
 MISCH_FLAECHE = 1500         # Bildpunkte Zwischenton nach dem Ausdünnen um 2, ab denen eine Fläche zählt
-MISCH_ZONE = 200             # dasselbe in der Untertitelzone (Ausdünnen um 1)
 FREMD_AB = 200               # Bildpunkte fremder Farbe nach dem Ausdünnen um 1
 GRUEN_MIN = 30               # Bildpunkte einer grünen Stelle
 STRICH_FELDER = 2            # leere Felder (4 Bildpunkte), über die eine grüne Stelle zusammenhängt: Strich eines Zeichens
 TINTE_HOECHSTENS = 0.08      # VIDEO.md 4
 ZONE_AB, RAND_AB = 0.01, 0.02  # Anteil Inhalt in Freizone und Rand
+UNTERTITEL_MITTE = 24        # so weit (halbe Auflösung) darf die Mitte eines Untertitels neben der Bildmitte liegen
+UNTERTITEL_SCHRIFT = 20      # Bildpunkte Tinte, ab denen ein weißer Kasten Schrift trägt
 MINDEST_BILDER = 3           # so lange muss ein Zustand bestehen, damit er zählt (Tinte, Rand: 15)
 
 FARBEN = [(255, 254, 229), (255, 255, 255), (0, 0, 0), (0, 255, 156)]   # Papier, Weiß, Tinte, Grün
@@ -211,7 +213,11 @@ def stellen(maske, mindest: int) -> int:
 
 
 def untertitelkasten(zone):
-    """Längster weißer Streifen in der Untertitelzone als (x0, x1, y0, y1) oder None."""
+    """Untertitel in der Untertitelzone als (x0, x1, y0, y1) oder None.
+
+    Ein Untertitel ist der längste weiße Streifen, mittig im Bild, mit Schrift darin und ohne Kante aus Tinte
+    links und rechts. Ein Blatt, das in die Zone ragt, hat eine Kante und ist kein Untertitel (Hinweis freizone).
+    """
     weiss = zone == K_WEISS
     spalten = list(weiss.sum(0) > 6) + [False]
     best, start = (0, 0, 0), None
@@ -225,7 +231,15 @@ def untertitelkasten(zone):
         return None
     _, x0, x1 = best
     zeilen = [y for y in range(weiss.shape[0]) if weiss[y, x0:x1].mean() > 0.3]
-    return (x0, x1, zeilen[0], zeilen[-1] + 1) if zeilen else None
+    if not zeilen or abs((x0 + x1) / 2 - zone.shape[1] / 2) > UNTERTITEL_MITTE:
+        return None
+    y0, y1 = zeilen[0], zeilen[-1] + 1
+    if (zone[y0:y1, x0:x1] == K_TINTE).sum() < UNTERTITEL_SCHRIFT:
+        return None
+    kante = [(zone[y0:y1, x] == K_TINTE).mean() for x in (x0 - 1, x1) if 0 <= x < zone.shape[1]]
+    if kante and max(kante) > 0.5:
+        return None
+    return (x0, x1, y0, y1)
 
 
 def einzelbilder(video: Path):
@@ -286,8 +300,8 @@ def messen(video: Path, regung=None) -> dict:
 
     masken = regung_masken(regung)
     tafel = farbtafel()
-    reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "misch_zone", "fremd", "gruen_stellen",
-                              "tinte", "zone_inhalt", "rand")}
+    reihen = {k: [] for k in ("geaendert", "geaendert_dick", "misch", "fremd", "gruen_stellen",
+                              "tinte", "zone_inhalt", "untertitel", "rand")}
     zellen, dick, inhalt = [], [], []
     vorher = None
     for j, f in enumerate(einzelbilder(video)):
@@ -296,7 +310,6 @@ def messen(video: Path, regung=None) -> dict:
         haupt, zone = k[:ZONE], k[ZONE:]
         g = haupt == K_GRUEN
         reihen["misch"].append(int(ausduennen(haupt == K_MISCH, 2).sum()))
-        reihen["misch_zone"].append(int(ausduennen(zone == K_MISCH, 1).sum()))
         reihen["fremd"].append(int(ausduennen(haupt == K_FREMD, 1).sum()))
         reihen["gruen_stellen"].append(stellen(g, GRUEN_MIN) if g.sum() >= GRUEN_MIN else 0)
         reihen["tinte"].append(float((haupt == K_TINTE).mean()))
@@ -304,12 +317,13 @@ def messen(video: Path, regung=None) -> dict:
         if kasten := untertitelkasten(zone):
             x0, x1, y0, y1 = kasten
             frei[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4] = False
+        reihen["untertitel"].append(1 if kasten else 0)
         reihen["zone_inhalt"].append(float(frei.mean()))
         rand = (haupt[:RAND] != K_PAPIER).sum() + (haupt[RAND:, :RAND] != K_PAPIER).sum() + (haupt[RAND:, -RAND:] != K_PAPIER).sum()
         reihen["rand"].append(float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
         inhalt.append(np.packbits(raster(haupt != K_PAPIER, ZELLE) >= ZELLE_AB))
         if vorher is None:
-            for k in ("geaendert", "geaendert_dick", "geaendert_zone"):
+            for k in ("geaendert", "geaendert_dick"):
                 reihen[k].append(0)
             zellen.append(np.zeros((0, 2), int))
             dick.append(np.zeros((0, 2), int))
@@ -322,7 +336,6 @@ def messen(video: Path, regung=None) -> dict:
             d2[:-1, :-1] = d[:ZONE - 1, :-1] & d[1:ZONE, :-1] & d[:ZONE - 1, 1:] & d[1:ZONE, 1:]
             reihen["geaendert"].append(int(d[:ZONE].sum()))
             reihen["geaendert_dick"].append(int(d2.sum()))
-            reihen["geaendert_zone"].append(int(d[ZONE:].sum()))
             zellen.append(np.argwhere(raster(d[:ZONE], ZELLE) >= ZELLE_AB))
             dick.append(np.argwhere(raster(d2, ZELLE) > 0))
         vorher = f
@@ -521,9 +534,10 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
     zustand(r["zone_inhalt"], ZONE_AB, "Hinweis", "freizone",
             lambda v, d: f"Bildinhalt in der Untertitelzone ({anteil(v)}) für {s(d)} s")
     zustand(r["rand"], RAND_AB, "Hinweis", "rand", lambda v, d: f"Bildinhalt im Sicherheitsrand ({anteil(v)}) für {s(d)} s", mindest=15)
-    for a, b in laeufe(r["geaendert_zone"], BEWEGT_AB):
-        if b - a > 2 and max(r["misch_zone"][a:b]) > MISCH_ZONE:
-            neu("Hinweis", "untertitel", a, f"Untertitel blendet über {b - a} Bilder, statt hart zu wechseln")
+    if im_bild := [(a, b) for a, b in laeufe(r["untertitel"], 0) if b - a >= MINDEST_BILDER]:
+        dauer = sum(b - a for a, b in im_bild) / FPS
+        neu("Fehler", "untertitel", im_bild[0][0], f"Untertitel im Bild ({len(im_bild)}-mal, zusammen {s(dauer)} s): "
+            f"Untertitel gehören als Datei neben den Film (SRT, WebVTT), die Untertitelzone bleibt frei")
 
     takt = None
     if woerter:
@@ -679,14 +693,13 @@ def _blatt(d, x, y, w, h, zeilen=3):
         d.rectangle([x + 40, y + 50 + i * 60, x + w - 80 - i * 40, y + 68 + i * 60], fill=FARBEN[2])
 
 
-def _untertitel(im, breite=700, deck=1.0):
+def _untertitel(im, breite=700):
+    """Ein eingebrannter Untertitel wie früher im Studio: weißer Kasten ohne Kante, mittig in der Zone."""
     from PIL import Image, ImageDraw
 
     x0, y0 = (BREITE - breite) // 2, HOEHE - 150
     kasten = Image.new("RGB", (breite, 80), FARBEN[1])
     ImageDraw.Draw(kasten).rectangle([30, 30, breite - 30, 50], fill=FARBEN[2])
-    if deck < 1:
-        kasten = Image.blend(im.crop((x0, y0, x0 + breite, y0 + 80)), kasten, deck)
     im.paste(kasten, (x0, y0))
 
 
@@ -718,17 +731,18 @@ def _fehlerprobe(im, i):
             g = int(255 * (1 - x / 400))
             d.line([(300 + x, 200), (300 + x, 600)], fill=(g, g, g))
         d.rectangle([1000, 200, 1300, 500], fill=(220, 40, 40))
-    elif t < 7:                                        # Blatt in der Untertitelzone
+    elif t < 7:                                        # Blatt in der Untertitelzone, kein Untertitel
         _blatt(d, 300, 650, 700, 380, 3)
-    if t < 7:
+    elif t < 7.5:                                      # Untertitel im Bild, dann ein Blatt mitten in der Zone
         _untertitel(im)
-    elif t < 7.5:                                      # Untertitel blendet aus
-        _untertitel(im, deck=1 - (t - 7) / 0.5)
+    else:
+        _blatt(d, 610, 700, 700, 330, 3)
     return im
 
 
 def _saubere_probe(im, i):
-    """Vier Sekunden nach VIDEO.md: Bewegung und Marker auf der Hauskurve, harte Wechsel, Ruhe vor dem Schnitt."""
+    """Vier Sekunden nach VIDEO.md: Bewegung und Marker auf der Hauskurve, harte Wechsel, Ruhe vor dem Schnitt,
+    keine Untertitel im Bild."""
     from PIL import ImageDraw
 
     t, d = i / FPS, ImageDraw.Draw(im)
@@ -746,10 +760,8 @@ def _saubere_probe(im, i):
             d.rectangle([244, 206, 500, 230], fill=FARBEN[2])
             for kasten in ([520, 194, 600, 210], [520, 226, 600, 242], [520, 194, 536, 242]):
                 d.rectangle(kasten, fill=FARBEN[2])
-        _untertitel(im, 700 if t < 2.4 else 560)
     else:
         _blatt(d, 600, 200, 700, 400, 2)
-        _untertitel(im, 500)
     return im
 
 
@@ -817,13 +829,18 @@ def selbsttest() -> int:
         zeitleiste(f, o / "zeitleiste.png")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
                 ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
-                ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Hinweis", "untertitel", 7.0),
+                ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Fehler", "untertitel", 7.0),
+                ("Hinweis", "freizone", 7.5),                    # Blatt mitten in der Zone: Kante, kein Untertitel
                 ("Hinweis", "standbild", 3.0)]                    # weniger Stand als die 33 Bilder am Ende einer Szene
     for art, pruefung, zeit in erwartet:
         if not any(b.art == art and b.pruefung == pruefung and
                    (zeit is None or (b.bild is not None and abs(b.bild / FPS - zeit) <= 0.3)) for b in f["befunde"]):
             fehler.append(f"Fehlerprobe: {art} {pruefung} bei {zeit} s fehlt")
     doppelt = [b for b in f["befunde"] if b.pruefung == "zwischenton" and b.bild is not None and b.bild / FPS < 2]
+    blatt_als_untertitel = [b for b in f["befunde"] if b.pruefung == "untertitel" and (b.bild is None or b.bild / FPS < 6.9)]
+    if blatt_als_untertitel or sum(b.pruefung == "untertitel" for b in f["befunde"]) != 1:
+        fehler.append("Fehlerprobe: Untertitel im Bild nicht genau einmal bei 7 s gemeldet: "
+                      + "; ".join(f"{b.zeit} {b.text}" for b in f["befunde"] if b.pruefung == "untertitel"))
     if doppelt:
         fehler.append("Fehlerprobe: Überblendung zusätzlich als Zwischenton-Fläche gemeldet")
     if s["befunde"]:

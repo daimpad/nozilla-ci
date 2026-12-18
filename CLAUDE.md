@@ -52,6 +52,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
+- Subtitles never in the picture (decided 18.12.2026): every film is rendered without burned-in subtitles; they lie beside it as a file (SRT, WebVTT per language for the web), the free zone (lower fifth, 216 px) stays empty for the player
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn
 - Numbers stand with their real value and never count up; subtitles switch hard
 - Cards and keywords over a drawn scene are overlays (`einblendungen` in a scene of `project/kamera/`: label, card, line, step, rule); `scripts/build-kamera.py` times them like any movement, a marker grows 9 frames after the overlay; a scene without stage carries overlays only (decided 17.12.2026); `build-kamera.py` measures every overlay as the film draws it (`project/fonts/zeichenbreiten.json`: Space Mono, Zilla Slab, Inter): it lies fully in the free area, none covers another, none hides a figure or a thing while it stands (also after a camera move or when a figure walks under it), card titles and lines wrap like the film (a card is at most 760 px wide)
@@ -72,7 +73,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 
 **Checks** (VIDEO.md §9)
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
-- Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`); everything else is a hint
+- Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`), subtitles in the picture; everything else is a hint
 
 **Names** ([`NAMEN.md`](./NAMEN.md), decided 18.12.2026)
 - Places, organisations and people are invented and come from the pool `project/namen/namen.json`; real is only the thing a film explains (with source). If that thing itself shows real places (e.g. a council portal), the series lists them with an E-number in `namen-ausnahmen.txt`
