@@ -89,6 +89,13 @@ stehen. Probe mit Kiebitz:
 Nest (Ort mit Höhe z), ein zweiter kommt von oben und landet neben der Figur.
 Ein Wechsel der Pose (stehend zu brütend) ist noch nicht vorgesehen.
 
+Mit `"fassung"` steht ein Tier als Fassung auf seinem Gerüst. Es hat dann eine
+`"ansicht"` statt `"blick"`, lebt im Stand und kann handeln, sich drehen und
+gehen, ohne `gruen` (entschieden am 18. 12. 2026). Regeln und Probe stehen in
+[`WESEN.md`](WESEN.md), Abschnitt Fassung in einer Szene. Ohne Angabe steht
+ein Tier im Profil (90°), wie es gezeichnet ist. Der Kiebitz brütend bleibt
+stehen, Fisch und Biene schwimmen und fliegen in ihrer Gangart.
+
 ## Regung im Stand (entschieden am 18. Dezember 2026)
 
 Ein Tier, das steht, regt sich wie ein Fabelwesen ([`WESEN.md`](WESEN.md),

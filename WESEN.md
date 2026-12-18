@@ -313,11 +313,67 @@ ein Fehler.
   Vogel ab. `pruefe-video.py` fand keinen Hinweis (fünf Bewegungen, der
   Wechsel des Gesichts 15 Bilder lang).
 
+## Fassung in einer Szene (entschieden am 18. Dezember 2026)
+
+Mit `"fassung"` steht ein Wesen in einer Szene als Fassung auf seinem Gerüst,
+nicht als Vorlage von vorn. Es kann sich drehen, gehen und handeln
+([`scripts/wesen/gestalt.py`](scripts/wesen/gestalt.py), gezeichnet und geprüft
+von [`scripts/build-kamera.py`](scripts/build-kamera.py)). Ohne `"fassung"`
+bleibt alles wie im Abschnitt davor.
+
+* `"ansicht"`: 0, ±45 oder ±90. Ohne Angabe steht die gezeichnete Ansicht:
+  von vorn, seitlich gezeichnete Wesen im Profil (90).
+* Die Spur besteht aus `auftritt`, `handlung`, `drehen` (mit `"ansicht"`),
+  `gehen` (mit `"nach": [r, l]`) und `abgang`, in der Folge der Zeit. Der
+  Auftritt kommt zuerst, der Abgang zuletzt, jeder Schritt mit `ab` oder
+  `wort`.
+* Loop: Im Stand lebt die Fassung. Regung, Blinzeln und Blick zur Seite
+  ([`scripts/wesen/leben.py`](scripts/wesen/leben.py)) laufen jeweils ganz
+  und mit Abstand zu den eigenen Schritten. Atem und Blicke je Gruppe (Köpfe
+  der Hydra, Augen des Chamäleons) laufen immer. Das Leben ist keine Bewegung
+  nach [`VIDEO.md`](VIDEO.md), Abschnitt 6. `<szene>.bilder.json` nennt unter
+  `regung` je Stand einen Kasten der Art `leben`, den `pruefe-video.py
+  --regung` ausspart.
+* Handlung: Jedes Wesen hat eine eigene Handlung
+  ([`scripts/wesen/handlungen.py`](scripts/wesen/handlungen.py)). Sie besteht
+  aus ihren Bewegungen, 33 Bildern Stand und 15 Bildern zurück in die Ruhe;
+  was liegen bleibt (die Späne des Bibers), bleibt liegen. Der Loop setzt
+  währenddessen aus.
+* Drehen: 15 Bilder auf der Hauskurve in die neue Ansicht. Der Strauß hat
+  keine Vorderansicht: Er steht und dreht nur zwischen ±45 und ±90, auf
+  seiner Seite.
+* Gehen: in der Gangart des Wesens
+  ([`scripts/wesen/gang.py`](scripts/wesen/gang.py)), nur in Blickrichtung.
+  In ±90 geht es seitlich (r und l gleich weit gegenläufig), in ±45 schräg
+  (allein r oder allein l wächst), nie auf den Betrachter zu oder von ihm weg.
+  Die Länge des Wegs bestimmt die Zahl der Bilder, der Weg endet in der Ruhe
+  der Gangart. Schatzdrache und Strauß bleiben stehen; Goldfisch, Faultier und
+  Lemminge gehen nur mit dem, woran sie hängen. Diese Wesen gehen in Szenen
+  nicht.
+* Kein `gesicht` und kein `gruen`: Die Fassung bleibt ohne Grün. Das Grün
+  steht als Zeichen am Wesen (`zeichen` mit `an` und `gruen`) oder liegt auf
+  dem Ding, um das es geht.
+* Die Striche bleiben fest wie bei der Vorlage: Der Umriss bleibt 2,5, Röhren
+  werden breiter, feine Linien nehmen den nächsten Strich der Szene.
+* `build-kamera.py` prüft zusätzlich: Ein Weg bleibt auf der Platte und führt
+  nicht durch ein Ding. Eine Einblendung an einer Fassung kommt erst nach
+  ihrem letzten Weg, denn sie geht nicht mit. Es gilt eine Bewegung zur
+  selben Zeit und 33 Bilder Stand vor dem Abgang und am Ende.
+* Probe: [`project/kamera/fassung.json`](project/kamera/fassung.json),
+  Kontaktbogen
+  [`project/assets/kamera/kamera-fassung.svg`](project/assets/kamera/kamera-fassung.svg).
+  Der Datenhamster (verfeinert) steigt auf, lebt im Stand und stopft ein
+  Dokument in die Backe. Dann dreht er sich nach rechts, trippelt zur Katze
+  (Umriss allein, −45°) und dreht sich wieder nach vorn. Über ihm steht das
+  Zeichen Dokument und wird grün, dann sinkt die Katze ab. `pruefe-video.py
+  --regung` an den gerenderten Bildern (ohne Einblendung, stiller Ton) fand
+  neun Bewegungen, keine davon zugleich, und außer der Lautheit des stillen
+  Tons keinen Fehler. Hinweise gab es zur Länge des Wegs (1,5 s), zum Abgang
+  der Katze (8 Bilder sichtbar) und zur Bühne im Sicherheitsrand.
+
 ## Offen
 
 Welche Wesen eine Serie bevorzugt, legt ihre Stilrichtlinie fest.
 
-Fassungen und Ansichten stehen noch nicht in Szenen: `build-kamera.py`
-zeichnet ein Wesen aus seiner Vorlage in `build-wesen.py`, von vorn. Mit
-Loop, Handlung und Gang kommen Fassung, Ansicht und Drehen in die Szene; dann
-wird auch festgelegt, wo die grüne Stelle einer Fassung liegt.
+Eine Einblendung an einem Wesen steht bis zum Ende der Szene, auch wenn das
+Wesen vorher geht.
