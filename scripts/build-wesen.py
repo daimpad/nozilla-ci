@@ -919,10 +919,12 @@ REGUNG = {
 }
 
 
-# Wie ein Wesen in einer Szene auftritt (WESEN.md, Abschnitt Bewegung): boden steigt an der
-# Bodenlinie auf, seite kommt waagerecht vom Bildrand, hart steht mit einem Schnitt da
-SEITE = ("gluehwuermchen", "papagei", "kugelfisch", "faultier")
-AUFTRITT = {key: "hart" if key == "yeti" else "seite" if key in SEITE else "boden" for key, *_ in WESEN}
+# Wie ein Wesen in einer Szene auftritt (WESEN.md, Abschnitt Bewegung; entschieden am 18. 12. 2026):
+# boden steigt aus der weißen Fläche der Bühne auf, hart steht mit einem Schnitt da (nur der Yeti).
+# Von der Seite kommt keines mehr. Wo es passt, kommen Wesen, die fliegen oder hängen, von oben
+# (in der Szene „von“: „oben“).
+AUFTRITT = {key: "hart" if key == "yeti" else "boden" for key, *_ in WESEN}
+OBEN = ("ideenvogel", "eule", "papagei", "faultier", "gluehwuermchen")
 # Ohne Wechsel des Gesichts: Der Strauß hat den Kopf im Boden, beim Glühwürmchen trägt das Licht
 # die Eigenschaft. Alle anderen schauen vorher ruhig nach vorn (mit_gesicht, u = t = 0).
 OHNE_GESICHT = ("strauss", "gluehwuermchen")

@@ -1,9 +1,9 @@
 {
   "id": "kamera.szene.kiebitz",
   "name": "Kiebitze am Nest",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimentell",
-  "beschreibung": "Probe für den Kiebitz (TIERE.md): Einer brütet im Nest am Zaun (Ort mit Höhe z, ohne Auftritt). Ein zweiter fliegt von rechts herein und blickt dabei nach links (gespiegelt), die Figur staunt, sein Körper wird grün, das Stichwort steht über ihm. Nach 33 Bildern Stand fliegt er links hinaus. Zwei Tiere und eine Figur: höchstens drei.",
+  "beschreibung": "Probe für den Kiebitz (TIERE.md): Einer brütet im Nest am Zaun (Ort mit Höhe z, ohne Auftritt). Ein zweiter kommt von oben (von: oben, der Weg über seinem Platz ist frei) und landet rechts der Figur auf der Bühne; er blickt nach links (gespiegelt), zu Figur und Nest. Die Figur staunt, sein Körper wird grün, das Stichwort steht über ihm. Nach 33 Bildern Stand fliegt er nach oben davon. Zwei Tiere und eine Figur: höchstens drei.",
   "bilder": "auto",
   "buehne": {
     "platte": [
@@ -46,10 +46,11 @@
       "id": "kiebitz",
       "tier": "kiebitz",
       "ort": [
-        6.5,
-        0.7
+        6.3,
+        1.9
       ],
-      "von": "rechts",
+      "von": "oben",
+      "blick": "links",
       "spur": [
         {
           "schritt": "auftritt",
@@ -70,8 +71,8 @@
     {
       "id": "a",
       "ort": [
-        3.9,
-        0.75
+        3.4,
+        1.4
       ],
       "theta": 0,
       "spur": [

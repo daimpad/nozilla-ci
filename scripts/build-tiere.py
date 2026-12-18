@@ -303,6 +303,10 @@ TIERE = [
     ("kiebitz-bruetend", "Kiebitz brütend", kiebitz_bruetend),
 ]
 
+# Tiere, die in einer Szene von oben kommen können, wo es passt (TIERE.md, Im Film; entschieden am
+# 18. 12. 2026); alle anderen steigen aus dem Boden auf
+OBEN = ("taube", "spatz", "biene", "kiebitz")
+
 
 # Regung im Stand je Tier (Abschnitt Regung), Bilder bei 30 fps
 REGUNG = {
