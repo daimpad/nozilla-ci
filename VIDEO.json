@@ -60,7 +60,21 @@
     "titelUndAbspann": "still-mit-signet-und-outro",
     "gesprocheneRahmenkarte": {"untertitel": "wie-in-jeder-szene", "vorDemErstenStichwort": "frage-zuerst", "leerHinweisBilder": 30},
     "wortmarke": "project/assets/nozilla-logo.svg",
-    "einblendungen": "ueber-der-szene"
+    "einblendungen": "ueber-der-szene",
+    "uebergaenge": {
+      "hoechstensJeFilm": 3,
+      "hoechstensJeTeil": 1,
+      "schwarz": "nur-waehrend-des-uebergangs",
+      "arten": {
+        "zoom-durch": {"zweck": "hinein-in-ein-ding", "bilder": 69, "zoom": 4.5},
+        "uebersicht": {"zweck": "orte-in-beziehung", "bilder": 69},
+        "blende-eckig": {"zweck": "ergebnis-abschliessen", "bilder": 57, "fensterPx": 300},
+        "blende-rund": {"zweck": "ergebnis-auf-figur-oder-wesen", "bilder": 57, "fensterPx": 300},
+        "vorhang": {"zweck": "zeitsprung", "bilder": 39},
+        "wischen": {"zweck": "vergleich", "bilder": 24, "bandPx": 360},
+        "schieben": {"zweck": "station-zu-station", "bilder": 30, "stegPx": 64}
+      }
+    }
   },
   "radius": 0
 }

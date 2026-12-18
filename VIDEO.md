@@ -46,6 +46,8 @@ und [`FIGUR.md`](FIGUR.md).
   das Ding, um das es in der Einstellung geht ([`DINGE.md`](DINGE.md),
   Abschnitt Zustände).
 * Schrittzahlen weiß auf Schwarz (HR 27).
+* Schwarz als Fläche nur in Blende, Vorhang, Wischen und Schieben, solange
+  der Übergang läuft (Abschnitt 6, entschieden am 18. 12. 2026).
 * Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
   Gestaltungsmittel, Rundungen außer an der Hausfigur.
 
@@ -172,12 +174,34 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   wäre eine Zahl, die es nicht gibt. Untertitel wechseln hart.
 * Übergänge (entschieden am 17. 12. 2026): Liegt das nächste Motiv auf
   derselben Bühne, fährt die Kamera dorthin. Zu einer anderen Bühne wird hart
-  geschnitten. Ein neuer Teil beginnt mit der Kapitelkarte aus Schrittzahl und
+  geschnitten, ausgenommen die Übergänge mit Zweck (nächster Punkt). Ein neuer Teil beginnt mit der Kapitelkarte aus Schrittzahl und
   Zwischentitel. Während einer Fahrt bleibt das Grün beim alten Motiv, bis die
   Kamera steht.
 * Eine Fahrt dauert 1000 ms auf der Hauskurve (entschieden am 17. 12. 2026).
   Sie bewegt das ganze Bild; mit 500 ms legte die Hauskurve 80 % des Weges in
   den ersten 200 ms zurück, und der Wechsel wirkte gehetzt.
+* Übergänge mit Zweck (entschieden am 18. 12. 2026): Statt des harten
+  Schnitts zu einer anderen Bühne darf ein Übergang aus dem Zeichentrick
+  stehen, sparsam: höchstens 3 je Film und höchstens 1 je Teil. Jeder hat
+  einen festen Zweck und steht nur für ihn:
+
+  | Übergang | Zweck | Ablauf |
+  |---|---|---|
+  | Zoom durch das Motiv | hinein in ein Ding | Fahrt 4,5-fach ins Grün (30 Bilder), 9 Bilder Stand, Schnitt, die nächste Bühne fährt aus der Nähe auf (30) |
+  | Übersicht | zwei Orte oder Akteure in Beziehung | Fahrt hinaus, bis beide Bühnen als Blätter mit hartem Schatten nebeneinander liegen (30), 9 Stand, Fahrt hinein (30) |
+  | Blende, eckig | Gedanke endet auf seinem Ergebnis | Schwarz schließt sich als Quadrat auf das Grün (15), hält es 12 Bilder in einem Fenster von 300 px, schließt ganz (9), 6 Bilder Schwarz, öffnet sich am Ziel der nächsten Bühne (15) |
+  | Blende, rund | wie eckig, auf eine Figur oder ein Wesen | wie die eckige, als Kreis: rund, weil Menschen rund sind (HR 31) |
+  | Vorhang | Zeitsprung, vorher und nachher | zwei schwarze Hälften schließen sich zur Mitte (15), 9 Bilder Schwarz, öffnen sich über der nächsten Bühne (15) |
+  | Wischen | Vergleich, Gegenüberstellung | ein schwarzes Band von 360 px zieht von links über das Bild, dahinter steht die nächste Bühne (24) |
+  | Schieben | von Station zu Station in einem Ablauf | die Kamera schwenkt zur Nachbarbühne, ein schwarzer Steg von 64 px trennt beide (30) |
+
+  Alle laufen auf der Hauskurve, ohne Deckkraft und ohne Unschärfe; Striche
+  behalten ihre Stärke, das Raster wächst wie in jeder Fahrt. Schwarz ist
+  hier eine Fläche des Übergangs und steht nur, solange er läuft. Während
+  eines Übergangs spricht niemand und es erscheint nichts; das Grün bleibt
+  bei der alten Bühne, bis die neue steht. Musterbogen: Artifact
+  „Szenenübergänge“, Probe-Renderer in erklaervideos
+  `animationssystem/uebergaenge/`. Stand: experimentell.
 * Takt (entschieden am 17. 12. 2026): Eine Bewegung beginnt 4 Bilder vor ihrem
   Stichwort im Sprechertext und wartet, bis die vorige steht. Wortzeiten und
   Pausen kommen aus der Vertonung. In einer Szene unter `project/kamera/` nennt

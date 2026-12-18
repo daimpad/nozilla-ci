@@ -75,6 +75,7 @@ erwartet = {
     "Stimme ab": f"beginnt frühestens mit Bild {a['stimmeAbBilder']} ({komma(round(a['stimmeAbBilder'] / 30, 1))} s)",
     "Stille": f"Zwischen zwei Szenen ist es so "
               f"{komma(round((a['standbildAmEndeBilder'] + a['stimmeAbBilder']) / 30, 1))} s still",
+    "Übergänge je Film": f"höchstens {a['uebergaenge']['hoechstensJeFilm']} je Film und höchstens {a['uebergaenge']['hoechstensJeTeil']} je Teil",
     "Kapitelkarte": {"links-in-der-zeile": "stehen links an der Satzkante in einer Zeile"}[a["kapitelkarte"]],
     "Pause auf der Kapitelkarte": f"Nach {a['rahmenkartePauseBilder']} Bildern Stand wie auf den",
     "Länge der Kapitelkarte": f"steht die Karte {a['standbildAmEndeBilder']} Bilder wie jedes Szenenende: "
