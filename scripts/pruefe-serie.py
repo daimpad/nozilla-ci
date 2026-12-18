@@ -177,6 +177,11 @@ def pruefe_code(ordner: Path, rel, befunde: list[Befund]):
 
 # ---------------------------------------------------------------- Sprache
 
+# Ein gesprochener Absatz darf mit einem fetten Stichwort beginnen
+# („**Kanten**, die passen: …“); Regie (*…*) und Etiketten (**Sprecher:**) nicht.
+FETT_AM_ANFANG = re.compile(r"^\*\*[^*:]+\*\*\s*[^\s:*]")
+
+
 def gesprochene_absaetze(text_zeilen):
     """Gesprochene Absätze eines Sprechertextes.
 
@@ -204,7 +209,8 @@ def gesprochene_absaetze(text_zeilen):
             sprech = sprech and bool(s)
         else:
             sprech = (in_szene and s and "](" not in s
-                      and not s.startswith(("#", "|", "*", "_", "-", "<!--", "```", "["))
+                      and (not s.startswith(("#", "|", "*", "_", "-", "<!--", "```", "["))
+                           or FETT_AM_ANFANG.match(s))
                       and not re.match(r"^\d+\.\s", s))
         if sprech:
             if not absatz:
@@ -520,7 +526,9 @@ def selbsttest() -> int:
             "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
             "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die in der Stadt wohnen "
             "und dort jeden Tag arbeiten und leben. [Fakt Q-02]\n"
-            "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n", encoding="utf-8")
+            "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n\n"
+            # Ein fettes Stichwort am Anfang ist gesprochen, ein Etikett nicht.
+            "**Kanten**, die passen.\n\n**Sprecher:**\n", encoding="utf-8")
         (o / NAMEN_AUSNAHMEN).write_text("Hamburg  # E-07 der erklärte Gegenstand zeigt echte Orte\n", encoding="utf-8")
         # Faktentabelle kennt Q-01, nicht Q-02; die Begriffsliste gibt „Workflow“ frei.
         (o / "03_skript" / "faktenpruefung-clip.md").write_text(
@@ -564,7 +572,7 @@ def selbsttest() -> int:
     fehlt = erwartet - gefunden
     falsch = [b for b in befunde if "12px 12px 0" in b.text or "Zilla" in b.text or ".66" in b.text]
     texte = [b.text for b in befunde if b.pruefung == "kennzeichnung"]
-    if fehlt or falsch or absaetze != 2 or not texte or not texte[0].startswith("1 "):
+    if fehlt or falsch or absaetze != 3 or not texte or not texte[0].startswith("1 "):
         print("Selbsttest fehlgeschlagen:", fehlt, falsch, absaetze, texte)
         return 1
     wahl = sorted(b.text.split("„")[1].split("“")[0] for b in befunde if b.pruefung == "wortwahl")
