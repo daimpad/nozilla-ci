@@ -77,6 +77,9 @@ jobs:
       - name: Prüfskript für Serien — Selbsttest
         run: python3 scripts/pruefe-serie.py --selbsttest
 
+      - name: Namenspool — Quoten und Register (NAMEN.md)
+        run: python3 scripts/build-namen.py --check
+
       - name: Icon set — CI rules & Font-Awesome name check
         run: node scripts/build-icons.mjs --check
 

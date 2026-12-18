@@ -73,6 +73,11 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
 - Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`); everything else is a hint
 
+**Names** ([`NAMEN.md`](./NAMEN.md), decided 18.12.2026)
+- Places, organisations and people are invented and come from the pool `project/namen/namen.json`; real is only the thing a film explains (with source). If that thing itself shows real places (e.g. a council portal), the series lists them with an E-number in `namen-ausnahmen.txt`
+- First names 45 % female, 45 % male, 10 % open; about 70 % long common in Germany, 30 % international; every name belongs to one series (`belegt`); series may use roles instead of names
+- New places: add to the pool and run `scripts/build-namen.py --geonames …` (checks against GeoNames DE/AT/CH/LU and OSM); `pruefe-serie.py` gives `namen` hints
+
 **Voice & Tone**
 - Direct, honest, German language
 - Short verbs over long noun chains
