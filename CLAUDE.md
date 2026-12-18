@@ -74,6 +74,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`); everything else is a hint
 
 **Voice & Tone**
+- Speaker text rules live in [`SPRACHE.md`](./SPRACHE.md), word lists in `sprache.json` (decided 18.12.2026): a small case story carries the clip (problem, turn, solution, the summary closes the arc), the voice frames it and says „Sie“ only there; sentences mostly 8–15 words (hint from 20); two to four dry jokes from the matter per clip, at most one per part, never about people, audience, administration or politics, each must pass the strike test; every fact checked against its source by a separate session (`*faktenpruefung*.md`), a cold reader summarises before voicing; then one scene is voiced as a probe
 - Direct, honest, German language
 - Short verbs over long noun chains
 - No buzzwords: never "seamless", "disruptive", "synergy"

@@ -299,7 +299,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 ## 8 Sprechertext und Sprache
 
-* Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“.
+Erzählung, Witz, fachliche Prüfung und Prüfweg des Sprechertextes regelt
+[`SPRACHE.md`](SPRACHE.md), die Wortlisten stehen in
+[`sprache.json`](sprache.json) (entschieden am 18. 12. 2026). Kurz: Eine
+Fallgeschichte trägt den Clip (Problem, Wendung, Lösung), die Stimme ordnet
+ein; Sätze meist 8 bis 15 Wörter; zwei bis vier trockene Witzstellen aus der
+Sache, nie über Menschen; jeder Fakt wird in einer getrennten Sitzung gegen
+die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
+
+* Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“ nur
+  dort, wo die Stimme einordnet; die Fallgeschichte steht in der dritten
+  Person.
 * Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern.
 * Geschlechtergerecht mit neutralen Formen und Paarformen, ohne Sonderzeichen.
   Das gilt für Sprechertext, Untertitel und Text im Bild. Begleittexte auf der
@@ -327,7 +337,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 `scripts/pruefe-serie.py <serienordner>` misst je Serie: Farbwerte außerhalb
 von Abschnitt 3, Verläufe und Unschärfe, Radien, Schriften,
 Untertitel-Freizone, ausgeschlossene Wörter, Gendern mit Sonderzeichen,
-Typografie, fehlende Kennzeichnungen, Einblendungen über Deckkraft,
+Typografie, fehlende Kennzeichnungen, Sätze ab 20 Wörtern, Wortwahl nach
+`sprache.json`, Quellen ohne Faktentabelle, Einblendungen über Deckkraft,
 hochzählende Zahlen und in Standbildern Tinte über 8 % sowie schwarze Flächen
 dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,
 Hinweise sind zu prüfen und können mit einer Entscheidung der Serie bestehen.
