@@ -4,7 +4,8 @@ Ein Ort ist eine wiederkehrende Bühne: Platte mit Boden, Wänden oder Kulisse
 und festen Dingen. Eine Szene lädt ihn per Kennung, statt jedes Mal eine leere
 Platte mit Dingen neu zu bauen. Eine Stimmung legt sich über jeden Ort.
 Entschieden am 21. Dezember 2026 (Auftraggeber: „Orte als Bausatz“, nach dem
-Musterbogen ins CI übernommen).
+Musterbogen ins CI übernommen, dann „weitere Orte“: die häufigsten Orte aus
+dem Gesamtinventar der Serien).
 
 - Register: [`project/orte/orte.json`](project/orte/orte.json)
 - Zeichnung und Prüfung: `scripts/build-orte.py`, in Szenen `scripts/build-kamera.py`
@@ -35,15 +36,21 @@ Musterbogen ins CI übernommen).
   Stärke 0,25. Die linke Wand ist weiß, die rechte im Punktraster wie jede
   linke Seitenfläche. Fenster liegen vertieft in der Wand (Glas, Laibung,
   Brüstung), Türen haben eine Zarge von 3 px, zwei Füllungen und einen Drücker.
-- **Draußen**: Kulisse `huegel` mit zwei Hügelreihen auf den hinteren Ebenen
-  (hinten Punktraster, vorn weiß, gerade Strecken), rund sind nur die Kronen
-  der Bäume. Ein Bach ist eine Rinne in der Platte, das Wasser liegt 8 tiefer,
-  mit Strömungslinien. Ein Steg liegt bündig mit dem Ufer und ist begehbar.
-  Ein Feldweg ist ein weißes Band mit gestrichelten Rändern.
-- **Böden**: Dielen, Fliesen, Wiese; dazu ein Teppich im Raum.
+- **Draußen**: Eine Kulisse steht auf den hinteren Ebenen, zwei Reihen mit
+  geraden Strecken, hinten im Punktraster, vorn weiß:
+  - `huegel`: Hügel mit Bäumen, rund sind nur deren Kronen
+  - `berge`: höhere Berge um ein Tal
+  - `stadt`: Häuser, hinten mit flachen Dächern, vorn Giebel und Fenster
+  Ein Bach ist eine Rinne in der Platte, das Wasser liegt 8 tiefer, mit
+  Strömungslinien. Ein Steg liegt bündig mit dem Ufer und ist begehbar.
+  Ein Feldweg ist ein weißes Band mit gestrichelten Rändern, eine Straße
+  eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind weiße
+  Flächen mit Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
+- **Böden**: Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
+  Straße ausgespart), Wiese; dazu ein Teppich im Raum.
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
-    Sonne ohne Strahlen hinter die ferne Hügelreihe.
+    Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.
   - Regen: drinnen schräge Haarlinien im Glas. Draußen stehen gestufte Wolken
     wie die der Wetterstation, es regnet nur am Himmel über der Kulisse, und am
     Boden liegen Pfützen. Der Regen steht still, weil er eine Stimmung ist und
@@ -77,6 +84,12 @@ die Fehlerfälle.
 | `buero` | Büro | 8 × 7 | Dielen | Regal, Pinnwand, Tisch mit Bildschirm und Akten, Stuhl, Pflanze; zwei Fenster, Tür |
 | `sitzungsraum` | Sitzungsraum | 9 × 7 | Fliesen, Teppich | Tafel, drei Tische in einer Reihe mit Stühlen, Laptop, Akten, Pflanze; drei Fenster, Tür |
 | `bach` | Bach mit Messstelle | 10 × 8 | Wiese | Rinne, Steg, Feldweg, Pegellatte, Wetterstation, Zaun, zwei Bäume; Hügel als Kulisse, Pfützen bei Regen |
+| `beratung` | Beratungsraum | 7 × 6 | Dielen, Teppich | Tisch mit zwei Stühlen einander gegenüber, Laptop, Akten, Regal, Pflanze; ein Fenster, Tür |
+| `kursraum` | Kursraum | 9 × 8 | Dielen | Tafel, zwei Reihen Stühle von hinten (sie blicken zur Tafel), Regal, Pflanze; zwei Fenster und Tür in der rechten Wand |
+| `teekueche` | Teeküche | 6 × 6 | Fliesen | Küchenzeile, Kühlschrank, Tisch mit zwei Stühlen einander gegenüber, Pflanze; ein Fenster, Tür |
+| `keller` | Keller | 8 × 7 | Estrich | zwei Regale, gestapelte Kartons mit Akten, Werkzeugkiste, Schrank; ein Fenster hoch oben, Tür |
+| `strasse` | Straße mit drei Häusern | 11 × 8 | Pflaster | drei Häuser, Postfach, Bank, zwei Laternen, Straße mit Mittellinie, zwei Bäume; Stadt als Kulisse |
+| `tal` | Tal mit Feldern am Bach | 11 × 8 | Wiese | Hof, zwei Felder, Bach mit Steg, Traktor, Feldweg, Zaun, zwei Bäume; Berge als Kulisse |
 
 ## Neuer Ort
 
@@ -87,9 +100,11 @@ und committen.
 
 ## Offen
 
-- Alle Dinge schauen nach rechts vorn (+r). Stühle stehen deshalb nur auf
-  einer Seite des Tisches. Eine zweite Richtung der Dinge wäre eine eigene
-  Aufgabe.
+- Alle Dinge schauen nach rechts vorn (+r). Nur der Stuhl hat eine zweite
+  Fassung, den Stuhl von hinten (`stuhl-hinten`, blickt nach −r): So sitzen
+  zwei einander gegenüber oder eine Reihe blickt zur Tafel. Eine zweite
+  Richtung für alle Dinge wäre eine eigene Aufgabe.
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
-  rund 31 KB. Das liegt an Gras und Regen.
-- Als Kulisse gibt es nur `huegel`.
+  rund 31 KB. Das liegt an Gras, Pflaster und Regen.
+- Eine dunkle Stimmung für den Keller („Keller im Dunkeln“ im Gesamtinventar)
+  gibt es noch nicht.

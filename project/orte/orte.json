@@ -12,13 +12,20 @@
   },
   "stimmungen": {
     "tag": "Vorgabe: Glas der Fenster in Papier, draußen freier Himmel.",
-    "abend": "Glas der Fenster im Punktraster, die Sprossen weiß; draußen sinkt eine weiße Sonne ohne Strahlen hinter die ferne Hügelreihe.",
+    "abend": "Glas der Fenster im Punktraster, die Sprossen weiß; draußen sinkt eine weiße Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.",
     "regen": "Drinnen schräge Haarlinien im Glas; draußen Wolken wie die der Wetterstation, Regen nur am Himmel über der Kulisse, am Boden Pfützen."
   },
   "boeden": {
     "dielen": "Dielen entlang r, 0,5 breit, Stöße versetzt, Haarlinien 1,5",
     "fliesen": "Fugen auf jeder Einheit, Haarlinien 1,5",
-    "wiese": "Grasbüschel aus drei Haarlinien, nicht auf Weg und Wasser"
+    "wiese": "Grasbüschel aus drei Haarlinien, nicht auf Weg, Straße, Feld und Wasser",
+    "estrich": "Estrich in Feldern von 2 × 2, Fugen als Haarlinien",
+    "pflaster": "Pflaster in Reihen von 0,5, Stöße versetzt, nicht unter der Straße"
+  },
+  "kulissen": {
+    "huegel": "Zwei Hügelreihen, Bäume auf der nahen",
+    "berge": "Zwei höhere Bergreihen um ein Tal, Bäume auf der nahen",
+    "stadt": "Zwei Reihen Häuser, hinten flache Dächer, vorn Giebel und Fenster unter den flachen Dächern"
   },
   "orte": {
     "buero": {
@@ -89,6 +96,139 @@
         {"id": "station", "ding": "wetterstation", "ort": [6.6, 2.0, 0]}
       ],
       "figur": [7.0, 4.4]
+    },
+    "beratung": {
+      "name": "Beratungsraum",
+      "beschreibung": "Zwei Stühle an einem Tisch einander gegenüber, Laptop und Akten, Regal, Teppich, ein Fenster, Tür.",
+      "art": "raum",
+      "platte": [7, 6],
+      "boden": "dielen",
+      "teppich": [1.8, 1.5, 4.4, 2.9],
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 2.2, "bis": 4.4, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 3.9, "bis": 5.1, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "regal", "ding": "regal", "ort": [0.3, 0.5, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.0, 0]},
+        {"id": "laptop", "ding": "laptop", "ort": [3.4, 2.1, 24]},
+        {"id": "akten", "ding": "akten", "ort": [4.1, 2.3, 24]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [2.1, 2.15, 0]},
+        {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [5.1, 2.15, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [6.1, 0.35, 0]}
+      ],
+      "figur": [5.6, 4.5]
+    },
+    "kursraum": {
+      "name": "Kursraum",
+      "beschreibung": "Tafel an der linken Wand, zwei Reihen Stühle blicken zur Tafel, Regal, Pflanze, drei Öffnungen in der rechten Wand.",
+      "art": "raum",
+      "platte": [9, 8],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.6, "bis": 3.2, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 4.2, "bis": 5.8, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "rechts", "von": 7.0, "bis": 8.2, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "tafel", "ding": "tafel", "ort": [0.3, 2.7, 0]},
+        {"id": "regal", "ding": "regal", "ort": [0.3, 5.3, 0]},
+        {"id": "stuhl1", "ding": "stuhl-hinten", "ort": [3.2, 1.6, 0]},
+        {"id": "stuhl2", "ding": "stuhl-hinten", "ort": [3.2, 2.7, 0]},
+        {"id": "stuhl3", "ding": "stuhl-hinten", "ort": [3.2, 3.8, 0]},
+        {"id": "stuhl4", "ding": "stuhl-hinten", "ort": [3.2, 4.9, 0]},
+        {"id": "stuhl5", "ding": "stuhl-hinten", "ort": [4.6, 1.6, 0]},
+        {"id": "stuhl6", "ding": "stuhl-hinten", "ort": [4.6, 2.7, 0]},
+        {"id": "stuhl7", "ding": "stuhl-hinten", "ort": [4.6, 3.8, 0]},
+        {"id": "stuhl8", "ding": "stuhl-hinten", "ort": [4.6, 4.9, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [8.1, 0.35, 0]}
+      ],
+      "figur": [1.9, 4.9]
+    },
+    "teekueche": {
+      "name": "Teeküche",
+      "beschreibung": "Küchenzeile und Kühlschrank an der linken Wand, Tisch mit zwei Stühlen, Fliesen, ein Fenster, Tür.",
+      "art": "raum",
+      "platte": [6, 6],
+      "boden": "fliesen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 2.4, "bis": 4.2, "unten": 40, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 4.2, "bis": 5.4, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "theke", "ding": "theke", "ort": [0.3, 0.4, 0]},
+        {"id": "kuehlschrank", "ding": "kuehlschrank", "ort": [0.3, 3.0, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [2.7, 3.0, 0]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [1.8, 3.15, 0]},
+        {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [4.8, 3.15, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [5.1, 0.35, 0]}
+      ],
+      "figur": [4.4, 5.1]
+    },
+    "keller": {
+      "name": "Keller",
+      "beschreibung": "Ablage mit zwei Regalen, gestapelten Kartons, Werkzeugkiste und Schrank, Estrich, ein Fenster hoch oben, Tür.",
+      "art": "raum",
+      "platte": [8, 7],
+      "boden": "estrich",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 2.6, "bis": 4.2, "unten": 70, "oben": 88},
+        {"art": "tuer", "wand": "links", "von": 5.0, "bis": 6.2, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "regal1", "ding": "regal", "ort": [0.3, 0.5, 0]},
+        {"id": "regal2", "ding": "regal", "ort": [0.3, 2.7, 0]},
+        {"id": "karton1", "ding": "karton", "ort": [2.6, 0.4, 0]},
+        {"id": "karton2", "ding": "karton", "ort": [2.6, 0.4, 26]},
+        {"id": "karton3", "ding": "karton", "ort": [3.7, 0.4, 0]},
+        {"id": "akten", "ding": "akten", "ort": [3.75, 0.45, 26]},
+        {"id": "werkzeugkiste", "ding": "werkzeugkiste", "ort": [5.2, 0.4, 0]},
+        {"id": "schrank", "ding": "schrank", "ort": [6.9, 0.35, 0]}
+      ],
+      "figur": [5.4, 4.4]
+    },
+    "strasse": {
+      "name": "Straße mit drei Häusern",
+      "beschreibung": "Drei Häuser am Gehweg, Bank, zwei Laternen, Postfach, Straße mit Mittellinie, Bäume drüben, Häuser als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "strasse": {"r": 7.0, "von": 0, "bis": 8, "breite": 2.2},
+      "pfuetzen": [[9.2, 3.0, 1.0, 0.7], [3.3, 6.6, 1.0, 0.6]],
+      "dinge": [
+        {"id": "haus1", "ding": "haus", "ort": [1.0, 0.6, 0]},
+        {"id": "haus2", "ding": "haus", "ort": [1.0, 3.2, 0]},
+        {"id": "haus3", "ding": "haus", "ort": [1.0, 5.8, 0]},
+        {"id": "postfach", "ding": "postfach", "ort": [3.4, 0.5, 0]},
+        {"id": "laterne1", "ding": "laterne", "ort": [4.4, 1.4, 0]},
+        {"id": "bank", "ding": "bank", "ort": [3.4, 3.1, 0]},
+        {"id": "laterne2", "ding": "laterne", "ort": [4.4, 5.0, 0]},
+        {"id": "baum1", "ding": "baum", "ort": [9.0, 1.0, 0]},
+        {"id": "baum2", "ding": "baum", "ort": [9.0, 5.4, 0]}
+      ],
+      "figur": [3.8, 6.9]
+    },
+    "tal": {
+      "name": "Tal mit Feldern am Bach",
+      "beschreibung": "Hof, Felder auf beiden Seiten eines Bachs mit Steg, Traktor auf dem Feld, Feldweg, Zaun, Bäume, Berge als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "berge",
+      "rinne": [5.0, 6.2],
+      "steg": {"von": 4.5, "bis": 6.7, "l": 2.6, "breite": 0.8},
+      "weg": {"r": 9.8, "von": 0, "bis": 8, "breite": 0.9},
+      "felder": [[0.6, 4.2, 3.6, 3.2], [6.6, 3.8, 2.4, 3.6]],
+      "pfuetzen": [[2.9, 2.4, 1.0, 0.7], [9.45, 5.0, 0.7, 0.6]],
+      "dinge": [
+        {"id": "hof", "ding": "haus", "ort": [1.0, 0.6, 0]},
+        {"id": "baum1", "ding": "baum", "ort": [3.4, 0.6, 0]},
+        {"id": "baum2", "ding": "baum", "ort": [7.2, 1.0, 0]},
+        {"id": "traktor", "ding": "traktor", "ort": [7.4, 4.6, 0]},
+        {"id": "zaun", "ding": "zaun", "ort": [10.5, 0.6, 0]}
+      ],
+      "figur": [9.8, 4.0]
     }
   }
 }
