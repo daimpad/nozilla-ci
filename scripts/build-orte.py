@@ -12,6 +12,10 @@ Gezeichnet wird in derselben Isometrie wie die Bühne (FIGUR.md), mit festen
 Strichen (Kante 3, Linie 2, Haarlinie 1,5), nur in Papier, Weiß, Tinte und dem
 Punktraster. Orte tragen kein Grün: das Grün gehört dem Motiv der Szene.
 
+Der Boden und die linke Wand eines Raums sind Papier, damit weiße Dinge und die
+Figur sich ohne Schatten vom Grund abheben; weiß bleiben Wasser, Weg, Straße,
+Felder, Pfützen, Teppich und Steg (entschieden am 21. 12. 2026).
+
 Aufruf:
 
     python3 scripts/build-orte.py            schreibt die Vorlagen nach project/assets/orte/
@@ -49,6 +53,8 @@ INK, FL, PAPIER = D.INK, D.FL, D.PAPIER
 f = D.f
 RASTER = "url(#nz-raster)"
 KANTE, FEIN, HAAR = 3, 2, 1.5
+# Boden und linke Wand in Papier (entschieden am 21. 12. 2026): weiße Dinge heben sich ab
+BODEN = PAPIER
 
 REG = json.load(open(REGISTER, encoding="utf-8"))
 REGELN = REG["regeln"]
@@ -231,13 +237,13 @@ def pruefe_register():
 
 # ── Raum ────────────────────────────────────────────────────────────────────
 def raum(o, st, s):
-    """Zwei Rückwände auf der Platte: links (Ebene r = T, zeigt nach rechts, Weiß), rechts
+    """Zwei Rückwände auf der Platte: links (Ebene r = T, zeigt nach rechts, Papier wie der Boden), rechts
     (Ebene l = T, zeigt nach links, Punktraster wie jede linke Seitenfläche). Flächen ohne
     Umriss, darüber die Kanten; die Wandstärke zeigt sich oben als Kante."""
     a, b = o["platte"]
     T, H = WAND_T, WAND_H
     A = lambda r, l, z: ip(r, l, z, s)
-    out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], FL),
+    out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], BODEN),
            poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER),
            poly([A(0, b, 0), A(T, b, 0), A(T, b, H), A(0, b, H)], RASTER),
            poly([A(a, 0, 0), A(a, T, 0), A(a, T, H), A(a, 0, H)], FL),
@@ -554,10 +560,10 @@ def platte_mit_rinne(o, h, s):
     """Platte mit einer Rinne entlang l; das Wasser liegt TIEF unter der Deckfläche."""
     a, b = o["platte"]
     if "rinne" not in o:
-        return quader(s, 0, 0, -h, a, b, h)
+        return quader(s, 0, 0, -h, a, b, h, oben=BODEN)
     r1, r2 = o["rinne"]
-    return (quader(s, 0, 0, -h, r1, b, h) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF)
-            + quader(s, r2, 0, -h, a - r2, b, h))
+    return (quader(s, 0, 0, -h, r1, b, h, oben=BODEN) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF)
+            + quader(s, r2, 0, -h, a - r2, b, h, oben=BODEN))
 
 
 def stroemung(o, s):
@@ -595,7 +601,7 @@ def hinten(o, st, h, s):
     Stimmung. Koordinaten wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
     a, b = o["platte"]
     if o["art"] == "raum":
-        out = [quader(s, 0, 0, -h, a, b, h), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
+        out = [quader(s, 0, 0, -h, a, b, h, oben=BODEN), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
         if "teppich" in o:
             out.append(teppich(o["teppich"], s))
         out.append(raum(o, st, s))
@@ -700,7 +706,7 @@ def alle(bk, tmp):
         dateien[f"ort-{key}.svg"] = bogen(o["name"], zellen, len(STIMMUNGEN),
                                           f"\"ORT\": \"{key.upper()}\" · {o['beschreibung'].upper()}")
     dateien["orte-uebersicht.svg"] = bogen("Orte als Bausatz", uebersicht, 3,
-                                           "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · OHNE GRÜN")
+                                           "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · BODEN PAPIER · OHNE GRÜN")
     return dateien
 
 

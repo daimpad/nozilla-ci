@@ -33,8 +33,8 @@ dem Gesamtinventar der Serien).
 ## Bausteine
 
 - **Raum**: zwei Rückwände auf der Platte, Höhe 100 (die Figur ist etwa 70),
-  Stärke 0,25. Die linke Wand ist weiß, die rechte im Punktraster wie jede
-  linke Seitenfläche. Fenster liegen vertieft in der Wand (Glas, Laibung,
+  Stärke 0,25. Die linke Wand ist Papier wie der Boden, die rechte im
+  Punktraster wie jede linke Seitenfläche. Fenster liegen vertieft in der Wand (Glas, Laibung,
   Brüstung), Türen haben eine Zarge von 3 px, zwei Füllungen und einen Drücker.
 - **Draußen**: Eine Kulisse steht auf den hinteren Ebenen, zwei Reihen mit
   geraden Strecken, hinten im Punktraster, vorn weiß:
@@ -57,7 +57,11 @@ dem Gesamtinventar der Serien).
     keine Bewegung.
 
 Nur Papier, Weiß, Tinte und Punktraster, Striche fest (3, 2, 1,5), Ecken
-scharf. Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
+scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
+Figur heben sich so vom Grund ab, ohne Schlagschatten. Weiß bleiben Wasser, Weg,
+Straße, Felder, Pfützen, Teppich und Steg (entschieden am 21. 12. 2026 nach dem
+Vergleich von Bestand, Papierboden mit und ohne Schatten, lichtem Raster und
+blassen Tönen; die Töne hätten neue Farben ins CI gebracht). Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
 
 ## Prüfung
 
@@ -68,7 +72,7 @@ scharf. Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
 - Dinge stehen mit der ganzen Grundfläche auf dem Boden. Unter der
   Deckfläche (z < 0) stehen sie nur in der Rinne auf ihrem Grund (z −8),
   wie die Pegellatte.
-- Wesen und Tiere steigen aus dem Boden mit einer Rasterweite weißer Fläche bis
+- Wesen und Tiere steigen aus dem Boden mit einer Rasterweite freier Fläche bis
   zur Wand, zum Wasser und zur Kante (`BODEN_RAND`); eine Fassung geht nicht
   hindurch.
 

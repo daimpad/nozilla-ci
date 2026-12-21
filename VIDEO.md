@@ -42,6 +42,9 @@ und [`FIGUR.md`](FIGUR.md).
 * Grund Papier `#FFFEE5`, Flächen Weiß `#FFFFFF`, Tinte `#000000`, Grün
   `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
 * Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
+* Der Boden der Bühne und der Orte und die linke Wand eines Raums sind
+  Papier. Dinge und Figur bleiben weiß und heben sich so ohne Schatten vom
+  Grund ab (entschieden am 21. 12. 2026, [`ORTE.md`](ORTE.md)).
 * Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
   kein Text auf Grün (HR 3, 18). Die Hausfigur ist nie grün; das Grün trägt
   das Ding, um das es in der Einstellung geht ([`DINGE.md`](DINGE.md),
@@ -143,7 +146,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   andere.
 * Fabelwesen bewegen sich nach [`WESEN.md`](WESEN.md), Abschnitt Bewegung,
   ohne die Ausnahme der Figur. Fabelwesen und Tiere tauchen aus dem Boden auf,
-  wo genug weiße Fläche der Bühne um sie liegt, nie von der Seite; wo es
+  wo genug freie Fläche der Bühne um sie liegt, nie von der Seite; wo es
   passt, kommt, wer fliegt oder hängt, von oben; der Yeti steht hart da
   (entschieden am 18. 12. 2026). In einer Szene stehen sie unter `wesen` und
   `tiere` (`scripts/build-kamera.py`), im Maß der Figur mit festen Strichen.

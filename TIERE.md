@@ -75,12 +75,12 @@ erzeugt, das Register mit Prüfsummen ist
 
 In einer Szene unter `project/kamera/` steht ein Tier unter `tiere`
 (`scripts/build-kamera.py`, Probe `project/kamera/tiere.json`): Es taucht aus
-dem Boden auf, dort, wo genug weiße Fläche der Bühne um es liegt, kann grün
+dem Boden auf, dort, wo genug freie Fläche der Bühne um es liegt, kann grün
 werden und sinkt dort wieder ab, mit 33 Bildern Stand davor (entschieden am
 18. 12. 2026, ersetzt den Auftritt von der Seite). Taube, Spatz, Biene und
 Kiebitz (`OBEN` in `scripts/build-tiere.py`) können, wo es passt, mit
 `"von": "oben"` von oben kommen und nach oben davonfliegen, auch auf ein Ding.
-Die Regeln für die weiße Fläche um die Öffnung und den freien Weg von oben
+Die Regeln für die freie Fläche um die Öffnung und den freien Weg von oben
 stehen in [`WESEN.md`](WESEN.md), Abschnitt Bewegung. Ein Tier blickt nach
 rechts oder mit `"blick": "links"` gespiegelt nach links. Ein Tier zählt zu
 den drei Figuren je Bild; eine Bezeichnung oder ein Zeichen kann an ihm

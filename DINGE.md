@@ -52,6 +52,13 @@ breit (`LUECKE` in [`scripts/build-dinge.py`](scripts/build-dinge.py)).
 4. **Zeilen linksbündig:** Zeilen auf einer Fläche beginnen an derselben
    linken Kante und wachsen nach rechts (`zeilen_r`).
 
+## Auf dem Boden
+
+Im Film stehen die Dinge weiß auf einem Boden aus Papier, auf der leeren Bühne
+wie in den Orten ([`ORTE.md`](ORTE.md)). So trennt nicht nur die Linie ein
+weißes Ding vom Grund. Dinge werfen keinen Schlagschatten (entschieden am
+21. 12. 2026).
+
 ## Zustände
 
 Die Figur hält nichts (G-09). Sie zeigt auf ein Ding, und das Ding wechselt
