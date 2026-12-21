@@ -56,8 +56,8 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 
 **Orte** ([`ORTE.md`](./ORTE.md), decided 21.12.2026)
 - A place is a recurring stage (floor, walls or backdrop, fixed things), loaded in a scene of `project/kamera/` with `"ort": "buero"` and optional `"stimmung"` (`tag`, `abend`, `regen`); register `project/orte/orte.json`, drawn by `scripts/build-orte.py`, templates `project/assets/orte/`
-- Places: `buero`, `sitzungsraum`, `bach` (brook in a channel, footbridge, gauge, weather station, hills as backdrop); a scene gives the place's things only `zustand` and `spur` under their id, `ohne` drops them; `buehne` is set by the place
-- Rooms: two back walls (100 high, left white, right dot raster), recessed windows, doors with frame; outdoors: hills on the back planes, rain only in the sky above them and puddles on the ground (static), the evening sun is white without rays
+- Places: `buero`, `sitzungsraum`, `beratung`, `kursraum`, `teekueche`, `keller` (rooms), `bach`, `tal`, `strasse` (outdoors; backdrops `huegel`, `berge`, `stadt`); a scene gives the place's things only `zustand` and `spur` under their id, `ohne` drops them; `buehne` is set by the place
+- Rooms: two back walls (100 high, left white, right dot raster), recessed windows, doors with frame; outdoors: a backdrop on the back planes, channel, footbridge, path, street, fields; rain only in the sky above the backdrop and puddles on the ground (static), the evening sun is white without rays
 - Places carry no green and only paper, white, ink and raster; `build-kamera.py` keeps figures, things and creatures on the floor (not in a wall or the water; things below the deck only in the channel)
 
 **Text in Video** (VIDEO.md §5–6)

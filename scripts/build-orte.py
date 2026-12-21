@@ -65,15 +65,42 @@ S0 = json.load(open(os.path.join(CI, "project", "kamera", "regeln.json"), encodi
 # Wolken: wie die Wolke der Wetterstation (build-dinge.py), flach, eckig, drei Blöcke wie
 # Stufen; am Himmel g-mal so groß, hinter der Kulisse. (r, l, z, g) je Wolke
 WOLKE = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
-WOLKEN = [(-1.6, 2.6, 98, 2.5), (3.4, -2.2, 108, 2.1)]
-# Kulisse „huegel“: Höhen entlang der hinteren Kanten, als Anteil von links vorn (0) …
-# Ecke (1) und Ecke (0) … rechts vorn (1); hinten eine Reihe im Punktraster, davor eine weiße
-HUEGEL = {
-    "fern": {"links": [(0, 56), (0.17, 62), (0.37, 54), (0.57, 64), (0.8, 52), (1, 46)],
-             "rechts": [(0, 56), (0.16, 50), (0.32, 60), (0.5, 52), (0.68, 62), (0.86, 50), (1, 46)]},
-    "nah": {"links": [(0, 30), (0.2, 26), (0.43, 36), (0.66, 28), (0.91, 32), (1, 24)],
-            "rechts": [(0, 30), (0.2, 36), (0.38, 28), (0.58, 34), (0.78, 26), (1, 30)]},
-    "baeume": [("links", 0.43), ("rechts", 0.2), ("rechts", 0.58)],
+# Kulissen: Höhen entlang der hinteren Kanten, als Anteil von links vorn (0) … Ecke (1) und
+# Ecke (0) … rechts vorn (1); hinten eine Reihe im Punktraster, davor eine weiße. Gleiche
+# Anteile hintereinander sind senkrechte Kanten (Häuser). Je Kulisse: Bäume auf der nahen
+# Reihe, Fenster in ihren flachen Dächern, Wolken bei Regen, Ort der Sonne am Abend.
+KULISSEN = {
+    "huegel": {
+        "fern": {"links": [(0, 56), (0.17, 62), (0.37, 54), (0.57, 64), (0.8, 52), (1, 46)],
+                 "rechts": [(0, 56), (0.16, 50), (0.32, 60), (0.5, 52), (0.68, 62), (0.86, 50), (1, 46)]},
+        "nah": {"links": [(0, 30), (0.2, 26), (0.43, 36), (0.66, 28), (0.91, 32), (1, 24)],
+                "rechts": [(0, 30), (0.2, 36), (0.38, 28), (0.58, 34), (0.78, 26), (1, 30)]},
+        "baeume": [("links", 0.43), ("rechts", 0.2), ("rechts", 0.58)],
+        "wolken": [(-1.6, 2.6, 98, 2.5), (3.4, -2.2, 108, 2.1)],
+        "sonne": ("rechts", 0.84, 49),
+    },
+    "berge": {
+        "fern": {"links": [(0, 78), (0.2, 100), (0.4, 84), (0.62, 106), (0.84, 86), (1, 68)],
+                 "rechts": [(0, 78), (0.18, 94), (0.36, 76), (0.56, 104), (0.76, 82), (0.9, 90), (1, 66)]},
+        "nah": {"links": [(0, 42), (0.25, 34), (0.5, 50), (0.75, 38), (1, 32)],
+                "rechts": [(0, 42), (0.22, 52), (0.45, 36), (0.7, 46), (1, 34)]},
+        "baeume": [("links", 0.5), ("rechts", 0.22), ("rechts", 0.7)],
+        "wolken": [(-1.0, 2.0, 100, 2.0), (3.0, -1.6, 104, 1.8)],
+        "sonne": ("rechts", 0.36, 74),
+    },
+    "stadt": {
+        "fern": {"links": [(0, 66), (0.12, 66), (0.12, 84), (0.3, 84), (0.3, 62), (0.46, 62), (0.46, 92),
+                           (0.58, 92), (0.58, 70), (0.78, 70), (0.78, 80), (0.92, 80), (0.92, 58), (1, 58)],
+                 "rechts": [(0, 66), (0.1, 66), (0.1, 76), (0.26, 76), (0.26, 90), (0.38, 90), (0.38, 64),
+                            (0.56, 64), (0.56, 82), (0.72, 82), (0.72, 60), (0.88, 60), (0.88, 72), (1, 72)]},
+        "nah": {"links": [(0, 40), (0.08, 40), (0.16, 52), (0.24, 40), (0.24, 46), (0.42, 46), (0.42, 36),
+                          (0.5, 48), (0.58, 36), (0.58, 42), (0.8, 42), (0.8, 50), (0.9, 50), (0.9, 36), (1, 36)],
+                "rechts": [(0, 40), (0.14, 40), (0.14, 48), (0.3, 48), (0.3, 38), (0.38, 50), (0.46, 38),
+                           (0.46, 44), (0.66, 44), (0.66, 36), (0.74, 46), (0.82, 36), (0.82, 42), (1, 42)]},
+        "fenster": True,
+        "wolken": [(-1.2, 2.2, 94, 2.2), (3.2, -1.8, 100, 1.9)],
+        "sonne": ("rechts", 0.47, 64),
+    },
 }
 
 
@@ -150,7 +177,7 @@ def pruefe_register():
             fehler.append(f"{wer}: unbekannter Boden {o.get('boden')} ({', '.join(BOEDEN)})")
         a, b = o["platte"]
         erlaubt = {"name", "beschreibung", "art", "platte", "boden", "dinge", "figur"}
-        erlaubt |= {"oeffnungen", "teppich"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "pfuetzen"}
+        erlaubt |= {"oeffnungen", "teppich"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen"}
         for k in o:
             if k not in erlaubt:
                 fehler.append(f"{wer}: unbekanntes Feld „{k}“ für art {o['art']}")
@@ -169,8 +196,8 @@ def pruefe_register():
                     if y["wand"] == x["wand"] and x["von"] < y["bis"] + 0.3 and y["von"] < x["bis"] + 0.3:
                         fehler.append(f"{wer}: Öffnungen {m} und {n} liegen zu dicht (0,3 Wand dazwischen)")
         else:
-            if "kulisse" in o and o["kulisse"] != "huegel":
-                fehler.append(f"{wer}: unbekannte Kulisse {o['kulisse']} (huegel)")
+            if o.get("kulisse") not in KULISSEN or o.get("kulisse") not in REG.get("kulissen", {}):
+                fehler.append(f"{wer}: draußen braucht eine Kulisse ({', '.join(KULISSEN)})")
             if "rinne" in o:
                 r1, r2 = o["rinne"]
                 if not 1 <= r1 < r2 <= a - 1 or r2 - r1 < 1:
@@ -181,10 +208,16 @@ def pruefe_register():
                         fehler.append(f"{wer}: der Steg reicht über die Rinne, an beiden Ufern 0,2 auf")
             elif "steg" in o:
                 fehler.append(f"{wer}: ein Steg braucht eine Rinne")
-            if "weg" in o:
-                w = o["weg"]
-                if not (0 < w["r"] - w["breite"] / 2 and w["r"] + w["breite"] / 2 < a and 0 <= w["von"] < w["bis"] <= b):
-                    fehler.append(f"{wer}: der Weg liegt nicht auf der Platte")
+            for feldname in ("weg", "strasse"):
+                if feldname in o:
+                    w = o[feldname]
+                    if not (0 < w["r"] - w["breite"] / 2 and w["r"] + w["breite"] / 2 < a and 0 <= w["von"] < w["bis"] <= b):
+                        fehler.append(f"{wer}: {feldname} liegt nicht auf der Platte")
+            for n, (r0, l0, a0, b0) in enumerate(o.get("felder", [])):
+                if not (0 <= r0 and r0 + a0 <= a and 0 <= l0 and l0 + b0 <= b and min(a0, b0) >= 1):
+                    fehler.append(f"{wer}: Feld {n} liegt nicht auf der Platte oder ist kleiner als 1 × 1")
+                if "rinne" in o and r0 < o["rinne"][1] and o["rinne"][0] < r0 + a0:
+                    fehler.append(f"{wer}: Feld {n} liegt in der Rinne")
         ids = set()
         for x in o.get("dinge", []):
             if x["id"] in ids:
@@ -233,7 +266,7 @@ def oeffnung(x, n, st, s):
     if x["art"] == "fenster":
         drin = [poly(aussen, RASTER if st == "abend" else PAPIER)]
         if st == "regen":
-            drin.append(regen_im_glas(aussen, f"@@ids@@-rg{x['wand']}{n}"))
+            drin.append(regen_im_glas(aussen, f"@@ids@@-rg{x['wand']}{n}", s / S0))
         um, zm = (u0 + u1) / 2, (z0 + z1) / 2
         sprossen = [[Q(um, 0, z0), Q(um, 0, z1)], [Q(u0, 0, zm), Q(u1, 0, zm)]]
         # im Raster des Abends sind die Sprossen weiß: auf dem Punktraster steht keine Linie
@@ -263,17 +296,17 @@ def oeffnung(x, n, st, s):
     return "".join(out)
 
 
-def regen_im_glas(pts, cid):
-    """Schräge Haarlinien im Glas, beschnitten auf die Scheibe."""
+def regen_im_glas(pts, cid, m=1.0):
+    """Schräge Haarlinien im Glas, beschnitten auf die Scheibe; m: Maß der Welt (Fahrt)."""
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     rnd = random.Random(int(xs[0] * 7 + ys[0]))
-    striche, x = [], min(xs) - 40
-    while x < max(xs) + 40:
-        y = min(ys) - 30 + rnd.uniform(0, 26)
-        while y < max(ys) + 10:
-            striche.append(linie([(x, y), (x - 5, y + 14)], HAAR))
-            y += 30 + rnd.uniform(-4, 4)
-        x += 11
+    striche, x = [], min(xs) + 2 * m
+    while x < max(xs) + 6 * m:
+        y = min(ys) - 30 * m + rnd.uniform(0, 26) * m
+        while y < max(ys):
+            striche.append(linie([(x, y), (x - 5 * m, y + 14 * m)], HAAR))
+            y += (30 + rnd.uniform(-4, 4)) * m
+        x += 11 * m
     return (f'<clipPath id="{cid}"><polygon points="{P(pts)}"/></clipPath>'
             f'<g clip-path="url(#{cid})">{"".join(striche)}</g>')
 
@@ -304,6 +337,32 @@ def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None):
     elif art == "fliesen":
         out += [linie([A(r, l0), A(r, b)]) for r in range(1, int(a)) if r > r0]
         out += [linie([A(r0, l), A(a, l)]) for l in range(1, int(b)) if l > l0]
+    elif art == "estrich":
+        out += [linie([A(r, l0), A(r, b)]) for r in range(2, int(a), 2) if r > r0]
+        out += [linie([A(r0, l), A(a, l)]) for l in range(2, int(b), 2) if l > l0]
+    elif art == "pflaster":
+        rnd = random.Random(5)
+        k, l = 0, l0 + 0.5
+        while l < b - 0.05:
+            r, seg = r0, None
+            while r <= a + 1e-9:
+                ok = (frei is None or frei(r, l)) and r < a - 1e-9
+                if ok and seg is None:
+                    seg = r
+                if (not ok or r + 0.25 > a + 1e-9) and seg is not None:
+                    ende = min(r if not ok else a, a)
+                    out.append(linie([A(seg, l), A(ende, l)]))
+                    seg = None
+                r += 0.25
+            k += 1
+            l += 0.5
+        for k in range(int((b - l0) / 0.5)):
+            l = l0 + 0.5 * k
+            r = r0 + 0.5 * (k % 2) + 0.5 + rnd.uniform(-0.05, 0.05)
+            while r < a - 0.1:
+                if frei is None or frei(r, l + 0.25):
+                    out.append(linie([A(r, l), A(r, l + 0.5)]))
+                r += 1.0
     elif art == "wiese":
         rnd = random.Random(7)
         r = r0 + 0.35
@@ -334,6 +393,29 @@ def weg(w, s):
     return poly([e1[0], e1[1], e2[1], e2[0]], FL) + linie(e1, FEIN, dash=d) + linie(e2, FEIN, dash=d)
 
 
+def strasse(w, s):
+    """Straße entlang l: weißes Band, Bordsteinkanten durchgezogen, Mitte gestrichelt."""
+    r, b2 = w["r"], w["breite"] / 2
+    e1 = [ip(r - b2, w["bis"], 0, s), ip(r - b2, w["von"], 0, s)]
+    e2 = [ip(r + b2, w["bis"], 0, s), ip(r + b2, w["von"], 0, s)]
+    mitte = [ip(r, w["bis"], 0, s), ip(r, w["von"], 0, s)]
+    d = f"{f(22 * s / S0)} {f(16 * s / S0)}"
+    return (poly([e1[0], e1[1], e2[1], e2[0]], FL) + linie(e1, FEIN) + linie(e2, FEIN)
+            + linie(mitte, FEIN, dash=d))
+
+
+def feld(p, s):
+    """Acker: weiße Fläche mit Rand, Furchen als Haarlinien entlang l."""
+    r, l, a, b = p
+    A = lambda rr, ll: ip(rr, ll, 0, s)
+    out = [poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], FL, FEIN)]
+    rr = r + 0.3
+    while rr < r + a - 0.15:
+        out.append(linie([A(rr, l + 0.12), A(rr, l + b - 0.12)]))
+        rr += 0.3
+    return "".join(out)
+
+
 def pfuetze(p, s):
     """Pfütze: flache Fläche aus geraden Strecken, darin zwei kurze Linien."""
     r, l, a, b = p
@@ -347,7 +429,13 @@ def pfuetze(p, s):
 def huegel_reihe(o, reihe, seite):
     a, b = o["platte"]
     n = b if seite == "links" else a
-    return [(u * n, z) for u, z in HUEGEL[reihe][seite]]
+    return [(u * n, z) for u, z in KULISSEN[o["kulisse"]][reihe][seite]]
+
+
+def auf_reihe(pts, u):
+    """Höhe einer Reihe an der Stelle u (bei einer senkrechten Kante die obere)."""
+    return max(z0 + (z1 - z0) * (u - u0) / (u1 - u0) if u1 > u0 else max(z0, z1)
+               for (u0, z0), (u1, z1) in zip(pts, pts[1:]) if u0 <= u <= u1)
 
 
 def kante(seite, u, z, s):
@@ -355,10 +443,12 @@ def kante(seite, u, z, s):
 
 
 def kulisse(o, s):
-    """Hügel auf den beiden hinteren Ebenen der Platte, ohne Rahmen: hinten eine Reihe im
-    Punktraster, davor eine weiße, gerade Strecken (Landschaft lebt nicht), rund sind nur
-    die Kronen der Bäume darauf. Sie reicht bis zur Unterkante der Platte, damit hinter
-    einer Rinne Kulisse steht."""
+    """Hügel, Berge oder Häuser auf den beiden hinteren Ebenen der Platte, ohne Rahmen:
+    hinten eine Reihe im Punktraster, davor eine weiße, gerade Strecken (Landschaft lebt
+    nicht), rund sind nur die Kronen der Bäume darauf; Häuser haben Fenster unter ihren
+    flachen Dächern. Sie reicht bis zur Unterkante der Platte, damit hinter einer Rinne
+    Kulisse steht."""
+    k_ = KULISSEN[o["kulisse"]]
     out = []
     for reihe, fill in (("fern", RASTER), ("nah", FL)):
         for seite in ("links", "rechts"):
@@ -366,10 +456,12 @@ def kulisse(o, s):
             oben = [kante(seite, u, z, s) for u, z in pts]
             unten = [kante(seite, pts[-1][0], -12, s), kante(seite, 0, -12, s)]
             out.append(poly(oben + unten, fill) + linie(oben, FEIN))
-    for seite, u in HUEGEL["baeume"]:
+    if k_.get("fenster"):
+        out.append(fenster_der_kulisse(o, s))
+    for seite, u in k_.get("baeume", []):
         pts = huegel_reihe(o, "nah", seite)
         u *= pts[-1][0]
-        z = next(z0 + (z1 - z0) * (u - u0) / (u1 - u0) for (u0, z0), (u1, z1) in zip(pts, pts[1:]) if u0 <= u <= u1)
+        z = auf_reihe(pts, u)
         x, y = kante(seite, u, z - 2, s)
         k = 4.5 * s
         out.append(linie([(x, y), (x, y - 2.2 * k)], FEIN))
@@ -378,16 +470,39 @@ def kulisse(o, s):
     return "".join(out)
 
 
-SONNE = ("rechts", 0.84, 49, 20)   # Seite, Lage auf der Ebene, Höhe der Mitte, Halbmesser
+def fenster_der_kulisse(o, s):
+    """Fenster in den flachen Dächern der nahen Reihe: kleine weiße Rechtecke mit
+    Haarlinie, eine Reihe unter dem Dach, auf jeder Ebene im gleichen Abstand."""
+    out = []
+    for seite in ("links", "rechts"):
+        pts = huegel_reihe(o, "nah", seite)
+        for (u0, z0), (u1, z1) in zip(pts, pts[1:]):
+            if z0 != z1 or u1 - u0 < 0.9 or z0 < 30:
+                continue
+            n = int((u1 - u0 - 0.2) / 0.7)
+            rand = (u1 - u0 - n * 0.7 + 0.4) / 2
+            for k in range(n):
+                v = u0 + rand + 0.7 * k
+                za, zb = z0 - 18, z0 - 8
+                out.append(poly([kante(seite, v, za, s), kante(seite, v + 0.3, za, s),
+                                 kante(seite, v + 0.3, zb, s), kante(seite, v, zb, s)], FL, HAAR))
+    return "".join(out)
+
+
+SONNE_R = 20   # Halbmesser der Abendsonne
+
+
+def sonne_ort(o, s):
+    seite, u, z = KULISSEN[o["kulisse"]]["sonne"]
+    n = o["platte"][1] if seite == "links" else o["platte"][0]
+    return kante(seite, u * n, z, s)
 
 
 def sonne(o, s):
     """Abend draußen: eine weiße Sonne sinkt hinter die ferne Reihe (sie liegt davor im Bild,
-    die Hügel decken ihre untere Hälfte). Rund, weil sie kein Ding ist; ohne Strahlen."""
-    seite, u, z, r = SONNE
-    n = o["platte"][1] if seite == "links" else o["platte"][0]
-    x, y = kante(seite, u * n, z, s)
-    return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r * s)}" fill="{FL}" '
+    die Kulisse deckt ihre untere Hälfte). Rund, weil sie kein Ding ist; ohne Strahlen."""
+    x, y = sonne_ort(o, s)
+    return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(SONNE_R * s)}" fill="{FL}" '
             f'stroke="{INK}" stroke-width="{FEIN}"/>')
 
 
@@ -418,7 +533,7 @@ def wolken_regen(o, s):
             if min(x0, x1) <= x <= max(x0, x1) and x0 != x1:
                 return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
         return max(p[1] for p in hl)
-    for w in WOLKEN:
+    for w in KULISSEN[o["kulisse"]]["wolken"]:
         x, y, k = wolke_mass(w, s)
         wolken.append(poly([(x + px * k, y + py * k) for px, py in WOLKE], FL, FEIN))
         xx = x - 16 * k
@@ -487,20 +602,25 @@ def hinten(o, st, h, s):
     out = []
     if st == "regen":
         out.append(wolken_regen(o, s))
-    if st == "abend" and o.get("kulisse"):
+    if st == "abend":
         out.append(sonne(o, s))
-    if o.get("kulisse"):
-        out.append(kulisse(o, s))
+    out.append(kulisse(o, s))
     out.append(platte_mit_rinne(o, h, s))
 
     def frei(r, l):
         if "rinne" in o and o["rinne"][0] - 0.15 < r < o["rinne"][1] + 0.15:
             return False
-        w = o.get("weg")
-        return not (w and abs(r - w["r"]) < w["breite"] / 2 + 0.15 and w["von"] - 0.2 < l < w["bis"] + 0.2)
+        for w in (o.get("weg"), o.get("strasse")):
+            if w and abs(r - w["r"]) < w["breite"] / 2 + 0.15 and w["von"] - 0.2 < l < w["bis"] + 0.2:
+                return False
+        return not any(r0 - 0.15 < r < r0 + a0 + 0.15 and l0 - 0.2 < l < l0 + b0 + 0.2
+                       for r0, l0, a0, b0 in o.get("felder", []))
     out.append(boden(o["boden"], a, b, s, frei=frei))
+    out += [feld(p, s) for p in o.get("felder", [])]
     if "weg" in o:
         out.append(weg(o["weg"], s))
+    if "strasse" in o:
+        out.append(strasse(o["strasse"], s))
     if "rinne" in o:
         out.append(stroemung(o, s))
     if st == "regen":
@@ -520,13 +640,11 @@ def oberkante(o, st, s):
     """Oberster Bildpunkt des Orts (y) in Koordinaten der Bühne, für den Rahmen der Totale."""
     if o["art"] == "raum":
         return ip(0, 0, WAND_H, s)[1]
-    y = min(p[1] for p in himmel_linie(o, s)) if o.get("kulisse") else 0
+    y = min(p[1] for p in himmel_linie(o, s))
     if st == "regen":
-        y = min([y] + [wolke_mass(w, s)[1] - 13 * wolke_mass(w, s)[2] for w in WOLKEN])
-    if st == "abend" and o.get("kulisse"):
-        seite, u, z, r = SONNE
-        n = o["platte"][1] if seite == "links" else o["platte"][0]
-        y = min(y, kante(seite, u * n, z, s)[1] - r * s)
+        y = min([y] + [wolke_mass(w, s)[1] - 13 * wolke_mass(w, s)[2] for w in KULISSEN[o["kulisse"]]["wolken"]])
+    if st == "abend":
+        y = min(y, sonne_ort(o, s)[1] - SONNE_R * s)
     return y - 8
 
 

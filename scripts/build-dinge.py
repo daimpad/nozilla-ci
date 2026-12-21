@@ -166,6 +166,18 @@ def stuhl(regel=True):
     return s, (0.8, 0.8), 38
 
 
+def stuhl_hinten(regel=True):
+    """Stuhl von hinten: die Lehne steht vorn (+r), wer sitzt, blickt nach links hinten (−r),
+    etwa zur Tafel an der linken Wand oder über den Tisch zu einem Gegenüber."""
+    s = stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, 0.72, 0), (0.08, 0.72, 12))
+    s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
+    s += quader(0, 0, 12, 0.8, 0.8, 3, regel=regel)
+    s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
+    s += quader(0.68, 0, 12, 0.12, 0.8, 26, regel=regel, links=FL)
+    s += strecke([(0.8, 0.14, 30), (0.8, 0.66, 30)], FEIN)
+    return s, (0.8, 0.8), 38
+
+
 def laptop(regel=True):
     """Der Bildschirm zeigt nach rechts vorn, zur hellen Seite."""
     s = quader(0, 0, 0, 0.65, 0.9, 2, regel=regel)
@@ -360,6 +372,46 @@ def kuehlschrank(regel=True):
     s += strecke([(0.8, 0.38, 29), (0.8, 0.55, 29)], 1.5)
     s += flaeche_r(0.8, 0.47, 37, 0.08, 3, fill=INK, w=1)
     return s, (0.8, 0.85), 64
+
+
+def theke(regel=True):
+    """Küchenzeile an der linken Wand: Unterschränke mit Arbeitsplatte, Spüle und Kocher;
+    die Fronten zeigen nach rechts vorn."""
+    a, b, h = 0.7, 2.4, 30
+    s = quader(0, 0, 0, a, b, h - 3, regel=regel)
+    s += quader(0, 0, h - 3, a + 0.06, b, 3, regel=regel, links=INK)
+    for k in (0.8, 1.6):
+        s += strecke([(a, k, 3), (a, k, h - 7)], FEIN)
+    for l0 in (0.12, 0.92, 1.72):
+        s += strecke([(a, l0 + 0.1, h - 11), (a, l0 + 0.42, h - 11)], KANTE)
+    s += oben(0.12, 0.25, h, 0.44, 0.55, w=FEIN)
+    s += strecke([(0.08, 0.52, h), (0.08, 0.52, h + 10), (0.3, 0.52, h + 10)], FEIN)
+    s += quader(0.16, 1.75, h, 0.3, 0.3, 14, regel=regel)
+    s += strecke([(0.46, 1.9, h + 10), (0.56, 1.9, h + 6)], FEIN)
+    return s, (a, b), h + 14
+
+
+def laterne(regel=True):
+    """Straßenlaterne: Mast als schmaler Körper, Leuchte als flacher Kasten mit Glas."""
+    s = quader(0.44, 0.44, 0, 0.12, 0.12, 92, regel=regel)
+    s += quader(0.25, 0.25, 92, 0.5, 0.5, 4, regel=regel, links=INK)
+    s += quader(0.3, 0.3, 82, 0.4, 0.4, 10, regel=regel)
+    s += strecke([(0.7, 0.36, 85), (0.7, 0.64, 85)], FEIN)
+    return s, (1.0, 1.0), 96
+
+
+def bank(regel=True):
+    """Parkbank entlang l: Sitz und Lehne als Bretter mit Fugen, Lehne hinten (−r); wer
+    sitzt, blickt nach rechts vorn."""
+    s = ""
+    for l in (0.15, 1.65):
+        s += stab((0.55, l, 0), (0.55, l, 14)) + stab((0.08, l, 0), (0.08, l, 34))
+    s += quader(0, 0, 14, 0.66, 1.9, 3, regel=regel)
+    for r in (0.22, 0.44):
+        s += strecke([(r, 0.02, 17), (r, 1.88, 17)], 1.5)
+    s += quader(0.02, 0, 22, 0.08, 1.9, 13, regel=regel, links=FL)
+    s += strecke([(0.1, 0.02, 28.5), (0.1, 1.88, 28.5)], 1.5)
+    return s, (0.7, 1.9), 35
 
 
 def karton(regel=True):
@@ -623,6 +675,7 @@ def nest(regel=True, eier=3.0):
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
+    ("stuhl-hinten", "Stuhl von hinten", stuhl_hinten),
     ("laptop", "Laptop", laptop),
     ("bildschirm", "Bildschirm", bildschirm),
     ("akten", "Aktenstapel", akten),
@@ -655,6 +708,9 @@ DINGE = [
     ("postfach", "Postfach", postfach),
     ("nest", "Nest", nest),
     ("pegel", "Pegellatte", pegel),
+    ("theke", "Küchenzeile", theke),
+    ("laterne", "Laterne", laterne),
+    ("bank", "Bank", bank),
 ]
 
 
