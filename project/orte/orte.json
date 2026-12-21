@@ -1,0 +1,94 @@
+{
+  "id": "orte",
+  "name": "Orte als Bausatz",
+  "version": "1.0.0",
+  "status": "entschieden",
+  "beschreibung": "Wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und festen Dingen, in einer Szene per Kennung geladen (\"ort\": \"buero\"); eine Stimmung legt sich darüber (\"stimmung\": \"regen\"). Nur Papier, Weiß, Tinte und Punktraster, kein Grün: das Grün gehört dem Motiv der Szene. Regeln in ORTE.md, gezeichnet von scripts/build-orte.py, entschieden am 21. 12. 2026.",
+  "regeln": {
+    "wand_hoehe": 100,
+    "wand_staerke": 0.25,
+    "rinne_tiefe": 8,
+    "erklaerung": "Wandhöhe in Bildpunkten im Szenenmaß wie z (die Figur ist etwa 70 hoch), Wandstärke in Einheiten der Bühne; das Wasser einer Rinne liegt rinne_tiefe unter der Deckfläche."
+  },
+  "stimmungen": {
+    "tag": "Vorgabe: Glas der Fenster in Papier, draußen freier Himmel.",
+    "abend": "Glas der Fenster im Punktraster, die Sprossen weiß; draußen sinkt eine weiße Sonne ohne Strahlen hinter die ferne Hügelreihe.",
+    "regen": "Drinnen schräge Haarlinien im Glas; draußen Wolken wie die der Wetterstation, Regen nur am Himmel über der Kulisse, am Boden Pfützen."
+  },
+  "boeden": {
+    "dielen": "Dielen entlang r, 0,5 breit, Stöße versetzt, Haarlinien 1,5",
+    "fliesen": "Fugen auf jeder Einheit, Haarlinien 1,5",
+    "wiese": "Grasbüschel aus drei Haarlinien, nicht auf Weg und Wasser"
+  },
+  "orte": {
+    "buero": {
+      "name": "Büro",
+      "beschreibung": "Arbeitsplatz mit Tisch, Bildschirm und Stuhl, Regal und Pinnwand an der Wand, zwei Fenster, Tür.",
+      "art": "raum",
+      "platte": [8, 7],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.4, "bis": 3.2, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 4.6, "bis": 6.4, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 5.2, "bis": 6.4, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "regal", "ding": "regal", "ort": [0.3, 0.6, 0]},
+        {"id": "pinnwand", "ding": "pinnwand", "ort": [0.3, 3.0, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.6, 0]},
+        {"id": "bildschirm", "ding": "bildschirm", "ort": [3.1, 2.65, 24]},
+        {"id": "akten", "ding": "akten", "ort": [4.4, 2.75, 24]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [3.5, 4.0, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [7.0, 0.35, 0]}
+      ],
+      "figur": [5.6, 4.9]
+    },
+    "sitzungsraum": {
+      "name": "Sitzungsraum",
+      "beschreibung": "Langer Tisch mit drei Stühlen, Tafel an der Wand, Teppich auf Fliesen, drei Fenster, Tür.",
+      "art": "raum",
+      "platte": [9, 7],
+      "boden": "fliesen",
+      "teppich": [2.4, 0.9, 4.2, 4.8],
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.2, "bis": 2.8, "unten": 30, "oben": 84},
+        {"art": "fenster", "wand": "rechts", "von": 3.8, "bis": 5.4, "unten": 30, "oben": 84},
+        {"art": "fenster", "wand": "rechts", "von": 6.4, "bis": 8.0, "unten": 30, "oben": 84},
+        {"art": "tuer", "wand": "links", "von": 5.4, "bis": 6.6, "oben": 80}
+      ],
+      "dinge": [
+        {"id": "tafel", "ding": "tafel", "ort": [0.3, 1.2, 0]},
+        {"id": "tisch1", "ding": "tisch", "ort": [4.0, 1.5, 0]},
+        {"id": "tisch2", "ding": "tisch", "ort": [4.0, 2.6, 0]},
+        {"id": "tisch3", "ding": "tisch", "ort": [4.0, 3.7, 0]},
+        {"id": "stuhl1", "ding": "stuhl", "ort": [3.0, 1.65, 0]},
+        {"id": "stuhl2", "ding": "stuhl", "ort": [3.0, 2.75, 0]},
+        {"id": "stuhl3", "ding": "stuhl", "ort": [3.0, 3.85, 0]},
+        {"id": "laptop", "ding": "laptop", "ort": [4.3, 1.7, 24]},
+        {"id": "akten", "ding": "akten", "ort": [4.5, 3.95, 24]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [8.1, 0.4, 0]}
+      ],
+      "figur": [6.9, 3.4]
+    },
+    "bach": {
+      "name": "Bach mit Messstelle",
+      "beschreibung": "Wiese mit Bach in einer Rinne, Steg, Pegel im Wasser, Wetterstation am Feldweg, Zaun, Bäume, Hügel als Kulisse.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "rinne": [4.2, 6.0],
+      "steg": {"von": 3.7, "bis": 6.5, "l": 5.4, "breite": 0.8},
+      "weg": {"r": 7.8, "von": 3.4, "bis": 8, "breite": 0.9},
+      "pfuetzen": [[8.3, 1.6, 1.0, 0.7], [1.4, 6.6, 1.2, 0.8]],
+      "dinge": [
+        {"id": "baum1", "ding": "baum", "ort": [1.2, 1.4, 0]},
+        {"id": "baum2", "ding": "baum", "ort": [2.4, 4.8, 0]},
+        {"id": "zaun", "ding": "zaun", "ort": [9.4, 0.4, 0]},
+        {"id": "pegel", "ding": "pegel", "ort": [5.4, 2.8, -8]},
+        {"id": "station", "ding": "wetterstation", "ort": [6.6, 2.0, 0]}
+      ],
+      "figur": [7.0, 4.4]
+    }
+  }
+}

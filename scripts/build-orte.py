@@ -1,0 +1,632 @@
+#!/usr/bin/env python3
+"""Orte als Bausatz: wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und
+festen Dingen, dazu Stimmungen, die sich über jeden Ort legen (ORTE.md).
+
+Das Register steht in project/orte/orte.json. Eine Szene in project/kamera/
+lädt einen Ort mit "ort": "<kennung>" und auf Wunsch "stimmung": "<name>";
+scripts/build-kamera.py zeichnet ihn mit den Funktionen hier und prüft, dass
+Figuren, Dinge und Wesen auf dem Boden des Orts bleiben (nicht in Wand oder
+Wasser).
+
+Gezeichnet wird in derselben Isometrie wie die Bühne (FIGUR.md), mit festen
+Strichen (Kante 3, Linie 2, Haarlinie 1,5), nur in Papier, Weiß, Tinte und dem
+Punktraster. Orte tragen kein Grün: das Grün gehört dem Motiv der Szene.
+
+Aufruf:
+
+    python3 scripts/build-orte.py            schreibt die Vorlagen nach project/assets/orte/
+    python3 scripts/build-orte.py --check    prüft Register, jeden Ort in jeder Stimmung als
+                                             Szene (build-kamera.py) und die Vorlagen
+
+Vorlagen:
+
+    ort-<kennung>.svg     der Ort in der Totale, in jeder Stimmung nebeneinander
+    orte-uebersicht.svg   alle Orte am Tag
+"""
+import importlib.util
+import json
+import os
+import random
+import sys
+import tempfile
+
+CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REGISTER = os.path.join(CI, "project", "orte", "orte.json")
+OUT = os.path.join(CI, "project", "assets", "orte")
+
+
+def _lade(datei, name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(CI, "scripts", datei))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+# build-kamera.py setzt hier sein eigenes build-dinge ein (O.D = D), damit Maß und
+# Füllung der linken Flächen in Fahrten für Bühne und Ort dieselben sind
+D = _lade("build-dinge.py", "build_dinge_orte")
+INK, FL, PAPIER = D.INK, D.FL, D.PAPIER
+f = D.f
+RASTER = "url(#nz-raster)"
+KANTE, FEIN, HAAR = 3, 2, 1.5
+
+REG = json.load(open(REGISTER, encoding="utf-8"))
+REGELN = REG["regeln"]
+WAND_H = REGELN["wand_hoehe"]
+WAND_T = REGELN["wand_staerke"]
+TIEF = REGELN["rinne_tiefe"]
+STIMMUNGEN = list(REG["stimmungen"])
+BOEDEN = list(REG["boeden"])
+ORTE = REG["orte"]
+# Maß der Bühne in der Totale (project/kamera/regeln.json): Regen und Schritte wachsen in
+# einer Fahrt mit der Welt
+S0 = json.load(open(os.path.join(CI, "project", "kamera", "regeln.json"), encoding="utf-8"))["mass"]["buehne"]
+
+# Wolken: wie die Wolke der Wetterstation (build-dinge.py), flach, eckig, drei Blöcke wie
+# Stufen; am Himmel g-mal so groß, hinter der Kulisse. (r, l, z, g) je Wolke
+WOLKE = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
+WOLKEN = [(-1.6, 2.6, 98, 2.5), (3.4, -2.2, 108, 2.1)]
+# Kulisse „huegel“: Höhen entlang der hinteren Kanten, als Anteil von links vorn (0) …
+# Ecke (1) und Ecke (0) … rechts vorn (1); hinten eine Reihe im Punktraster, davor eine weiße
+HUEGEL = {
+    "fern": {"links": [(0, 56), (0.17, 62), (0.37, 54), (0.57, 64), (0.8, 52), (1, 46)],
+             "rechts": [(0, 56), (0.16, 50), (0.32, 60), (0.5, 52), (0.68, 62), (0.86, 50), (1, 46)]},
+    "nah": {"links": [(0, 30), (0.2, 26), (0.43, 36), (0.66, 28), (0.91, 32), (1, 24)],
+            "rechts": [(0, 30), (0.2, 36), (0.38, 28), (0.58, 34), (0.78, 26), (1, 30)]},
+    "baeume": [("links", 0.43), ("rechts", 0.2), ("rechts", 0.58)],
+}
+
+
+def ip(r, l, z, s):
+    """Bühne: Einheit (24, 12) im Szenenmaß, mal s; z in Bildpunkten im Szenenmaß."""
+    return (s * 24 * (r - l), s * (12 * (r + l) - z))
+
+
+def P(ps):
+    return " ".join(f"{f(x)},{f(y)}" for x, y in ps)
+
+
+def poly(ps, fill="none", w=None, farbe=INK):
+    st = f' stroke="{farbe}" stroke-width="{f(w)}" stroke-linejoin="miter"' if w else ""
+    return f'<polygon points="{P(ps)}" fill="{fill}"{st}/>'
+
+
+def linie(ps, w=HAAR, dash=None, cap="butt", farbe=INK):
+    d = "M" + " L".join(P([p]) for p in ps)
+    da = f' stroke-dasharray="{dash}"' if dash else ""
+    return (f'<path d="{d}" fill="none" stroke="{farbe}" stroke-width="{f(w)}" stroke-linecap="{cap}" '
+            f'stroke-linejoin="miter"{da}/>')
+
+
+def quader(s, *a, **k):
+    alt, D.SK = D.SK, s
+    try:
+        return D.quader(*a, **k)
+    finally:
+        D.SK = alt
+
+
+# ── Register ────────────────────────────────────────────────────────────────
+def boden_flaechen(o):
+    """Wo Figuren gehen und Dinge stehen: Rechtecke (r0, l0, r1, l1) auf der Deckfläche.
+    Im Raum ohne die Wände, draußen ohne die Rinne, dafür mit dem Steg."""
+    a, b = o["platte"]
+    if o["art"] == "raum":
+        return [(WAND_T, WAND_T, a, b)]
+    if "rinne" not in o:
+        return [(0, 0, a, b)]
+    r1, r2 = o["rinne"]
+    fl = [(0, 0, r1, b), (r2, 0, a, b)]
+    if "steg" in o:
+        st = o["steg"]
+        fl.append((st["von"], st["l"], st["bis"], st["l"] + st["breite"]))
+    return fl
+
+
+def boden_kante(o, p):
+    """Abstand eines Punkts (r, l) zur nächsten Kante des Bodens: positiv auf dem Boden."""
+    return max(min(p[0] - r0, r1 - p[0], p[1] - l0, l1 - p[1]) for r0, l0, r1, l1 in boden_flaechen(o))
+
+
+def wasser(o, flaeche):
+    """Liegt die Grundfläche (r0, l0, r1, l1) ganz in der Rinne?"""
+    if "rinne" not in o:
+        return False
+    r1, r2 = o["rinne"]
+    return r1 <= flaeche[0] + 1e-9 and flaeche[2] <= r2 + 1e-9
+
+
+def pruefe_register():
+    fehler = []
+    dinge = {k for k, _, _ in D.DINGE}
+    for key, o in ORTE.items():
+        wer = f"ort {key}"
+        if not key.replace("-", "").isalnum() or key != key.lower():
+            fehler.append(f"{wer}: Kennung nur aus Kleinbuchstaben, Ziffern und Bindestrich")
+        if o.get("art") not in ("raum", "draussen"):
+            fehler.append(f"{wer}: art ist raum oder draussen")
+            continue
+        if o.get("boden") not in BOEDEN:
+            fehler.append(f"{wer}: unbekannter Boden {o.get('boden')} ({', '.join(BOEDEN)})")
+        a, b = o["platte"]
+        erlaubt = {"name", "beschreibung", "art", "platte", "boden", "dinge", "figur"}
+        erlaubt |= {"oeffnungen", "teppich"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "pfuetzen"}
+        for k in o:
+            if k not in erlaubt:
+                fehler.append(f"{wer}: unbekanntes Feld „{k}“ für art {o['art']}")
+        if o["art"] == "raum":
+            for n, x in enumerate(o.get("oeffnungen", [])):
+                laenge = a if x["wand"] == "rechts" else b
+                if x["art"] not in ("fenster", "tuer") or x["wand"] not in ("links", "rechts"):
+                    fehler.append(f"{wer}: Öffnung {n}: art fenster oder tuer, wand links oder rechts")
+                if not WAND_T + 0.2 <= x["von"] < x["bis"] <= laenge - 0.2:
+                    fehler.append(f"{wer}: Öffnung {n} liegt nicht in der Wand ({WAND_T + 0.2:g} bis {laenge - 0.2:g})")
+                if x["oben"] > WAND_H - 10 or x.get("unten", 0) < 0 or x.get("unten", 0) >= x["oben"]:
+                    fehler.append(f"{wer}: Öffnung {n}: unten < oben ≤ {WAND_H - 10}")
+                if x["art"] == "tuer" and x.get("unten", 0) != 0:
+                    fehler.append(f"{wer}: Öffnung {n}: eine Tür steht auf dem Boden (unten 0)")
+                for m, y in enumerate(o.get("oeffnungen", [])[:n]):
+                    if y["wand"] == x["wand"] and x["von"] < y["bis"] + 0.3 and y["von"] < x["bis"] + 0.3:
+                        fehler.append(f"{wer}: Öffnungen {m} und {n} liegen zu dicht (0,3 Wand dazwischen)")
+        else:
+            if "kulisse" in o and o["kulisse"] != "huegel":
+                fehler.append(f"{wer}: unbekannte Kulisse {o['kulisse']} (huegel)")
+            if "rinne" in o:
+                r1, r2 = o["rinne"]
+                if not 1 <= r1 < r2 <= a - 1 or r2 - r1 < 1:
+                    fehler.append(f"{wer}: Rinne von 1 bis {a - 1:g}, mindestens 1 breit")
+                if "steg" in o:
+                    st = o["steg"]
+                    if not (st["von"] < r1 - 0.2 and st["bis"] > r2 + 0.2 and 0 < st["l"] < b - st["breite"]):
+                        fehler.append(f"{wer}: der Steg reicht über die Rinne, an beiden Ufern 0,2 auf")
+            elif "steg" in o:
+                fehler.append(f"{wer}: ein Steg braucht eine Rinne")
+            if "weg" in o:
+                w = o["weg"]
+                if not (0 < w["r"] - w["breite"] / 2 and w["r"] + w["breite"] / 2 < a and 0 <= w["von"] < w["bis"] <= b):
+                    fehler.append(f"{wer}: der Weg liegt nicht auf der Platte")
+        ids = set()
+        for x in o.get("dinge", []):
+            if x["id"] in ids:
+                fehler.append(f"{wer}: Ding {x['id']} doppelt")
+            ids.add(x["id"])
+            if x["ding"] not in dinge:
+                fehler.append(f"{wer}: unbekanntes Ding {x['ding']}")
+    return fehler
+
+
+# ── Raum ────────────────────────────────────────────────────────────────────
+def raum(o, st, s):
+    """Zwei Rückwände auf der Platte: links (Ebene r = T, zeigt nach rechts, Weiß), rechts
+    (Ebene l = T, zeigt nach links, Punktraster wie jede linke Seitenfläche). Flächen ohne
+    Umriss, darüber die Kanten; die Wandstärke zeigt sich oben als Kante."""
+    a, b = o["platte"]
+    T, H = WAND_T, WAND_H
+    A = lambda r, l, z: ip(r, l, z, s)
+    out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], FL),
+           poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER),
+           poly([A(0, b, 0), A(T, b, 0), A(T, b, H), A(0, b, H)], RASTER),
+           poly([A(a, 0, 0), A(a, T, 0), A(a, T, H), A(a, 0, H)], FL),
+           poly([A(0, 0, H), A(a, 0, H), A(a, T, H), A(T, T, H), A(T, b, H), A(0, b, H)], FL)]
+    for n, x in enumerate(o.get("oeffnungen", [])):
+        out.append(oeffnung(x, n, st, s))
+    um = [A(0, 0, H), A(a, 0, H), A(a, 0, 0), A(a, T, 0), A(T, T, 0), A(T, b, 0), A(0, b, 0), A(0, b, H)]
+    out.append(poly(um, "none", KANTE))
+    out.append(linie([A(a, T, 0), A(a, T, H), A(T, T, H), A(T, b, H), A(T, b, 0)], KANTE))
+    out.append(linie([A(T, T, H), A(T, T, 0)], KANTE))
+    return "".join(out)
+
+
+def oeffnung(x, n, st, s):
+    """Fenster mit Laibung und Brüstung, auf die innere Öffnung beschnitten: in der
+    gerasterten Wand ist das Fenster ein Loch, auf dem Raster selbst steht keine Linie.
+    Tür: Blatt in der inneren Ebene, Zarge als Kante, zwei Füllungen, Drücker."""
+    T = WAND_T
+    u0, u1, z0, z1 = x["von"], x["bis"], x.get("unten", 0), x["oben"]
+    if x["wand"] == "rechts":           # Ebene l: u läuft entlang r; t: 0 außen … T innen
+        Q = lambda u, t, z: ip(u, t, z, s)
+    else:                               # Ebene r: u läuft entlang l
+        Q = lambda u, t, z: ip(t, u, z, s)
+    aussen = [Q(u0, 0, z0), Q(u1, 0, z0), Q(u1, 0, z1), Q(u0, 0, z1)]
+    innen = [Q(u0, T, z0), Q(u1, T, z0), Q(u1, T, z1), Q(u0, T, z1)]
+    out = []
+    if x["art"] == "fenster":
+        drin = [poly(aussen, RASTER if st == "abend" else PAPIER)]
+        if st == "regen":
+            drin.append(regen_im_glas(aussen, f"@@ids@@-rg{x['wand']}{n}"))
+        um, zm = (u0 + u1) / 2, (z0 + z1) / 2
+        sprossen = [[Q(um, 0, z0), Q(um, 0, z1)], [Q(u0, 0, zm), Q(u1, 0, zm)]]
+        # im Raster des Abends sind die Sprossen weiß: auf dem Punktraster steht keine Linie
+        drin += [linie(p, KANTE if st == "abend" else FEIN, farbe=FL if st == "abend" else INK) for p in sprossen]
+        if st != "abend":
+            drin.append(poly(aussen, "none", FEIN))
+        if x["wand"] == "rechts":       # sichtbar: die Seite bei u0 (zeigt nach rechts, weiß)
+            seite = [Q(u0, 0, z0), Q(u0, T, z0), Q(u0, T, z1), Q(u0, 0, z1)]
+            drin.append(poly(seite, FL, FEIN))
+        else:                           # sichtbar: die Seite bei u1 (zeigt nach links, Raster)
+            seite = [Q(u1, 0, z0), Q(u1, T, z0), Q(u1, T, z1), Q(u1, 0, z1)]
+            drin.append(poly(seite, RASTER) + poly(seite, "none", FEIN))
+        drin.append(poly([Q(u0, 0, z0), Q(u1, 0, z0), Q(u1, T, z0), Q(u0, T, z0)], FL, FEIN))
+        cid = f"@@ids@@-oe{x['wand']}{n}"
+        out.append(f'<clipPath id="{cid}"><polygon points="{P(innen)}"/></clipPath>'
+                   f'<g clip-path="url(#{cid})">{"".join(drin)}</g>')
+        out.append(poly(innen, "none", KANTE))
+    else:
+        out.append(poly(innen, FL))
+        rand = 0.12
+        fl = lambda u, z: Q(u, T, z)
+        for za, zb in ((8, 0.46 * z1), (0.54 * z1, z1 - 8)):
+            out.append(poly([fl(u0 + rand, za), fl(u1 - rand, za), fl(u1 - rand, zb), fl(u0 + rand, zb)], "none", HAAR))
+        gu, dg = (u1 - 0.16, -0.14) if x["wand"] == "rechts" else (u0 + 0.16, 0.14)
+        out.append(linie([fl(gu, 0.5 * z1), fl(gu + dg, 0.5 * z1)], KANTE, cap="square"))
+        out.append(linie([Q(u0, T, 0), Q(u0, T, z1), Q(u1, T, z1), Q(u1, T, 0)], KANTE))
+    return "".join(out)
+
+
+def regen_im_glas(pts, cid):
+    """Schräge Haarlinien im Glas, beschnitten auf die Scheibe."""
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    rnd = random.Random(int(xs[0] * 7 + ys[0]))
+    striche, x = [], min(xs) - 40
+    while x < max(xs) + 40:
+        y = min(ys) - 30 + rnd.uniform(0, 26)
+        while y < max(ys) + 10:
+            striche.append(linie([(x, y), (x - 5, y + 14)], HAAR))
+            y += 30 + rnd.uniform(-4, 4)
+        x += 11
+    return (f'<clipPath id="{cid}"><polygon points="{P(pts)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{"".join(striche)}</g>')
+
+
+def teppich(t, s):
+    """Ein Teppich: flaches weißes Blatt mit Rand, innen eine Haarlinie."""
+    r, l, a, b = t
+    A = lambda rr, ll: ip(rr, ll, 0, s)
+    i = 0.22
+    return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], FL, FEIN)
+            + poly([A(r + i, l + i), A(r + a - i, l + i), A(r + a - i, l + b - i), A(r + i, l + b - i)], "none", HAAR))
+
+
+# ── Böden ───────────────────────────────────────────────────────────────────
+def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None):
+    """Muster auf der Deckfläche statt der Bodenpunkte; r0, l0: wo die Wände stehen."""
+    A = lambda r, l: ip(r, l, 0, s)
+    out = []
+    if art == "dielen":
+        n = int(round((b - l0) / 0.5))
+        for k in range(1, n):
+            out.append(linie([A(r0, l0 + 0.5 * k), A(a, l0 + 0.5 * k)]))
+        for k in range(n):
+            l, r = l0 + 0.5 * k, r0 + (k % 4) * 0.5 + 0.6
+            while r < a - 0.2:
+                out.append(linie([A(r, l), A(r, l + 0.5)]))
+                r += 2.0
+    elif art == "fliesen":
+        out += [linie([A(r, l0), A(r, b)]) for r in range(1, int(a)) if r > r0]
+        out += [linie([A(r0, l), A(a, l)]) for l in range(1, int(b)) if l > l0]
+    elif art == "wiese":
+        rnd = random.Random(7)
+        r = r0 + 0.35
+        while r < a - 0.2:
+            l = l0 + 0.3 + rnd.uniform(0, 0.4)
+            while l < b - 0.2:
+                rr = r + rnd.uniform(-0.15, 0.15)
+                if frei is None or frei(rr, l):
+                    out.append(bueschel(*A(rr, l), rnd, s / S0))
+                l += 1.1 + rnd.uniform(-0.2, 0.3)
+            r += 0.85
+    return "".join(out)
+
+
+def bueschel(x, y, rnd, m=1.0):
+    """Ein Grasbüschel: drei kurze Haarlinien aus einem Punkt; m: Maß der Welt (Fahrt)."""
+    h = (9 + rnd.uniform(-1.5, 2)) * m
+    return linie([(x - 4 * m, y - h * 0.75), (x - m, y), (x + 0.5 * m, y - h), (x + 1.5 * m, y),
+                  (x + 5 * m, y - h * 0.7)])
+
+
+def weg(w, s):
+    """Feldweg entlang l: weißes Band, Ränder gestrichelt."""
+    r, b2 = w["r"], w["breite"] / 2
+    e1 = [ip(r - b2, w["bis"], 0, s), ip(r - b2, w["von"], 0, s)]
+    e2 = [ip(r + b2, w["bis"], 0, s), ip(r + b2, w["von"], 0, s)]
+    d = f"{f(10 * s / S0)} {f(8 * s / S0)}"
+    return poly([e1[0], e1[1], e2[1], e2[0]], FL) + linie(e1, FEIN, dash=d) + linie(e2, FEIN, dash=d)
+
+
+def pfuetze(p, s):
+    """Pfütze: flache Fläche aus geraden Strecken, darin zwei kurze Linien."""
+    r, l, a, b = p
+    A = lambda u, v: ip(r + u * a, l + v * b, 0, s)
+    rand = [(0.15, 0.0), (0.6, 0.05), (0.95, 0.3), (1.0, 0.7), (0.7, 1.0), (0.3, 0.95), (0.0, 0.65), (0.0, 0.25)]
+    return (poly([A(u, v) for u, v in rand], FL, HAAR)
+            + linie([A(0.3, 0.4), A(0.55, 0.4)]) + linie([A(0.45, 0.62), A(0.75, 0.62)]))
+
+
+# ── Draußen ─────────────────────────────────────────────────────────────────
+def huegel_reihe(o, reihe, seite):
+    a, b = o["platte"]
+    n = b if seite == "links" else a
+    return [(u * n, z) for u, z in HUEGEL[reihe][seite]]
+
+
+def kante(seite, u, z, s):
+    return ip(0, u, z, s) if seite == "links" else ip(u, 0, z, s)
+
+
+def kulisse(o, s):
+    """Hügel auf den beiden hinteren Ebenen der Platte, ohne Rahmen: hinten eine Reihe im
+    Punktraster, davor eine weiße, gerade Strecken (Landschaft lebt nicht), rund sind nur
+    die Kronen der Bäume darauf. Sie reicht bis zur Unterkante der Platte, damit hinter
+    einer Rinne Kulisse steht."""
+    out = []
+    for reihe, fill in (("fern", RASTER), ("nah", FL)):
+        for seite in ("links", "rechts"):
+            pts = huegel_reihe(o, reihe, seite)
+            oben = [kante(seite, u, z, s) for u, z in pts]
+            unten = [kante(seite, pts[-1][0], -12, s), kante(seite, 0, -12, s)]
+            out.append(poly(oben + unten, fill) + linie(oben, FEIN))
+    for seite, u in HUEGEL["baeume"]:
+        pts = huegel_reihe(o, "nah", seite)
+        u *= pts[-1][0]
+        z = next(z0 + (z1 - z0) * (u - u0) / (u1 - u0) for (u0, z0), (u1, z1) in zip(pts, pts[1:]) if u0 <= u <= u1)
+        x, y = kante(seite, u, z - 2, s)
+        k = 4.5 * s
+        out.append(linie([(x, y), (x, y - 2.2 * k)], FEIN))
+        out.append(f'<ellipse cx="{f(x)}" cy="{f(y - 3.3 * k)}" rx="{f(1.5 * k)}" ry="{f(1.7 * k)}" '
+                   f'fill="{FL}" stroke="{INK}" stroke-width="{FEIN}"/>')
+    return "".join(out)
+
+
+SONNE = ("rechts", 0.84, 49, 20)   # Seite, Lage auf der Ebene, Höhe der Mitte, Halbmesser
+
+
+def sonne(o, s):
+    """Abend draußen: eine weiße Sonne sinkt hinter die ferne Reihe (sie liegt davor im Bild,
+    die Hügel decken ihre untere Hälfte). Rund, weil sie kein Ding ist; ohne Strahlen."""
+    seite, u, z, r = SONNE
+    n = o["platte"][1] if seite == "links" else o["platte"][0]
+    x, y = kante(seite, u * n, z, s)
+    return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r * s)}" fill="{FL}" '
+            f'stroke="{INK}" stroke-width="{FEIN}"/>')
+
+
+def himmel_linie(o, s):
+    """Oberkante der fernen Reihe von links vorn über die Ecke nach rechts vorn."""
+    links = [kante("links", u, z, s) for u, z in reversed(huegel_reihe(o, "fern", "links"))]
+    rechts = [kante("rechts", u, z, s) for u, z in huegel_reihe(o, "fern", "rechts")][1:]
+    return links + rechts
+
+
+def wolke_mass(w, s):
+    r, l, z, g = w
+    x, y = ip(r, l, z, s)
+    return x, y, s * g
+
+
+def wolken_regen(o, s):
+    """Wolken und Regen am Himmel: schräge Haarlinien unter den Wolken, nur über der Kulisse;
+    am Boden zeigen Pfützen den Regen. Der Regen steht still (eine Stimmung, keine Bewegung)."""
+    rnd = random.Random(3)
+    striche, wolken = [], []
+    hl = himmel_linie(o, s)
+    m = s / S0                 # Regen gehört zur Welt: in einer Fahrt wächst er mit
+
+    def grat(x):
+        """y der fernen Reihe unter x; Striche darunter verdeckt die Kulisse."""
+        for (x0, y0), (x1, y1) in zip(hl, hl[1:]):
+            if min(x0, x1) <= x <= max(x0, x1) and x0 != x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return max(p[1] for p in hl)
+    for w in WOLKEN:
+        x, y, k = wolke_mass(w, s)
+        wolken.append(poly([(x + px * k, y + py * k) for px, py in WOLKE], FL, FEIN))
+        xx = x - 16 * k
+        while xx < x + 18 * k:
+            yy = y + 4 * k + (8 + rnd.uniform(0, 24)) * m
+            while yy < grat(xx - 6 * m):
+                striche.append(linie([(xx, yy), (xx - 6 * m, yy + 16 * m)]))
+                yy += (34 + rnd.uniform(-6, 6)) * m
+            xx += (14 + rnd.uniform(-3, 3)) * m
+    himmel = [(-9000, -9000), (9000, -9000), (9000, hl[-1][1])] + hl[::-1] + [(-9000, hl[0][1])]
+    cid = "@@ids@@-himmel"
+    return (f'<clipPath id="{cid}"><polygon points="{P(himmel)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{"".join(striche)}</g>' + "".join(wolken))
+
+
+def platte_mit_rinne(o, h, s):
+    """Platte mit einer Rinne entlang l; das Wasser liegt TIEF unter der Deckfläche."""
+    a, b = o["platte"]
+    if "rinne" not in o:
+        return quader(s, 0, 0, -h, a, b, h)
+    r1, r2 = o["rinne"]
+    return (quader(s, 0, 0, -h, r1, b, h) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF)
+            + quader(s, r2, 0, -h, a - r2, b, h))
+
+
+def stroemung(o, s):
+    """Strömung: kurze Haarlinien entlang l, versetzt."""
+    r1, r2 = o["rinne"]
+    b = o["platte"][1]
+    rnd = random.Random(11)
+    out, r, k = [], r1 + 0.3, 0
+    while r < r2 - 0.2:
+        l = 0.3 + (k % 2) * 0.6 + rnd.uniform(0, 0.2)
+        while l < b - 0.4:
+            out.append(linie([ip(r, l, -TIEF, s), ip(r, l + 0.55, -TIEF, s)]))
+            l += 1.3
+        r += 0.42
+        k += 1
+    return "".join(out)
+
+
+def steg(st, s):
+    """Steg über die Rinne, bündig mit dem Ufer: Bohlen als flacher Quader, Geländer hinten."""
+    r0, r1, l, br = st["von"], st["bis"], st["l"], st["breite"]
+    out = [quader(s, r0, l, -4, r1 - r0, br, 4)]
+    for k in range(1, int((r1 - r0) / 0.3)):
+        r = r0 + 0.3 * k
+        out.append(linie([ip(r, l, 0, s), ip(r, l + br, 0, s)]))
+    for r in (r0 + 0.1, (r0 + r1) / 2, r1 - 0.1):
+        out.append(linie([ip(r, l + 0.06, 0, s), ip(r, l + 0.06, 26, s)], KANTE, cap="square"))
+    out.append(linie([ip(r0 + 0.1, l + 0.06, 26, s), ip(r1 - 0.1, l + 0.06, 26, s)], KANTE, cap="square"))
+    return "".join(out)
+
+
+# ── Für build-kamera.py ─────────────────────────────────────────────────────
+def hinten(o, st, h, s):
+    """Alles, was hinter Dingen, Figuren und Wesen liegt: Platte, Boden, Wände oder Kulisse,
+    Stimmung. Koordinaten wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
+    a, b = o["platte"]
+    if o["art"] == "raum":
+        out = [quader(s, 0, 0, -h, a, b, h), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
+        if "teppich" in o:
+            out.append(teppich(o["teppich"], s))
+        out.append(raum(o, st, s))
+        return "".join(out)
+    out = []
+    if st == "regen":
+        out.append(wolken_regen(o, s))
+    if st == "abend" and o.get("kulisse"):
+        out.append(sonne(o, s))
+    if o.get("kulisse"):
+        out.append(kulisse(o, s))
+    out.append(platte_mit_rinne(o, h, s))
+
+    def frei(r, l):
+        if "rinne" in o and o["rinne"][0] - 0.15 < r < o["rinne"][1] + 0.15:
+            return False
+        w = o.get("weg")
+        return not (w and abs(r - w["r"]) < w["breite"] / 2 + 0.15 and w["von"] - 0.2 < l < w["bis"] + 0.2)
+    out.append(boden(o["boden"], a, b, s, frei=frei))
+    if "weg" in o:
+        out.append(weg(o["weg"], s))
+    if "rinne" in o:
+        out.append(stroemung(o, s))
+    if st == "regen":
+        out += [pfuetze(p, s) for p in o.get("pfuetzen", [])]
+    return "".join(out)
+
+
+def davor(o, s):
+    """Teile des Orts, die in der Tiefe zwischen Dingen und Figuren stehen: (tiefe, svg)."""
+    if "steg" not in o:
+        return []
+    st = o["steg"]
+    return [(st["von"] + st["l"], steg(st, s))]
+
+
+def oberkante(o, st, s):
+    """Oberster Bildpunkt des Orts (y) in Koordinaten der Bühne, für den Rahmen der Totale."""
+    if o["art"] == "raum":
+        return ip(0, 0, WAND_H, s)[1]
+    y = min(p[1] for p in himmel_linie(o, s)) if o.get("kulisse") else 0
+    if st == "regen":
+        y = min([y] + [wolke_mass(w, s)[1] - 13 * wolke_mass(w, s)[2] for w in WOLKEN])
+    if st == "abend" and o.get("kulisse"):
+        seite, u, z, r = SONNE
+        n = o["platte"][1] if seite == "links" else o["platte"][0]
+        y = min(y, kante(seite, u * n, z, s)[1] - r * s)
+    return y - 8
+
+
+# ── Vorlagen ────────────────────────────────────────────────────────────────
+def szene(key, stimmung="tag"):
+    """Eine Szene, die nur den Ort zeigt: ein Bild, die Figur zum Maßstab, Totale."""
+    o = ORTE[key]
+    d = {"id": f"ort.{key}", "name": o["name"], "version": REG["version"], "status": "vorlage",
+         "beschreibung": o["beschreibung"], "bilder": 1, "ort": key, "stimmung": stimmung,
+         "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]}
+    if "figur" in o:
+        d["figuren"] = [{"id": "figur", "ort": o["figur"], "theta": 0, "spur": []}]
+    return d
+
+
+AUSSCHNITT = (266, 94, 1388, 780)   # um die Bühne in der Totale, 16 : 9; die Bilder sind 1920 × 1080
+
+
+def zelle(bk, key, stimmung, tmp):
+    p = os.path.join(tmp, f"{key}-{stimmung}.json")
+    json.dump(szene(key, stimmung), open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    sz = bk.Szene(p)
+    return sz, sz.bild(0, ids=f"{key}-{stimmung}")
+
+
+def bogen(titel, zellen, spalten, unterzeile):
+    sw, sh, gap, kopf, lab = 640, 360, 20, 84, 30
+    zeilen = (len(zellen) + spalten - 1) // spalten
+    w = spalten * sw + (spalten + 1) * gap
+    h = kopf + zeilen * (sh + lab + gap) + gap
+    out = [f'<rect width="{w}" height="{h}" fill="{PAPIER}"/>',
+           f'<text x="{gap}" y="42" font-family="Zilla Slab, serif" font-weight="700" font-size="30" fill="{INK}">{titel}</text>',
+           D.figur.text(gap, 68, unterzeile, 11)]
+    x0, y0, aw, ah = AUSSCHNITT
+    for n, (etikett, inner) in enumerate(zellen):
+        zl, sp = divmod(n, spalten)
+        x, y = gap + sp * (sw + gap), kopf + zl * (sh + lab + gap)
+        out.append(D.figur.text(x, y + 20, etikett, 11))
+        out.append(f'<svg x="{x}" y="{y + lab}" width="{sw}" height="{sh}" viewBox="{x0} {y0} {aw} {ah}">{inner}</svg>')
+        out.append(f'<rect x="{x}" y="{y + lab}" width="{sw}" height="{sh}" fill="none" stroke="{INK}" stroke-width="2"/>')
+    return D.figur.datei("".join(out), 0, 0, w, h, titel, 0)
+
+
+def alle(bk, tmp):
+    dateien, uebersicht = {}, []
+    for key, o in ORTE.items():
+        zellen = []
+        for st in STIMMUNGEN:
+            _, inner = zelle(bk, key, st, tmp)
+            zellen.append((f"ORT {key.upper()} · {st.upper()}", inner))
+        uebersicht.append(zellen[0])
+        dateien[f"ort-{key}.svg"] = bogen(o["name"], zellen, len(STIMMUNGEN),
+                                          f"\"ORT\": \"{key.upper()}\" · {o['beschreibung'].upper()}")
+    dateien["orte-uebersicht.svg"] = bogen("Orte als Bausatz", uebersicht, 3,
+                                           "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · OHNE GRÜN")
+    return dateien
+
+
+def main():
+    fehler = pruefe_register()
+    bk = _lade("build-kamera.py", "build_kamera_orte")
+    tmp = tempfile.mkdtemp()
+    # Jeder Ort in jeder Stimmung ist eine gültige Szene: Figur und Dinge auf dem Boden
+    for key in ORTE:
+        for st in STIMMUNGEN:
+            p = os.path.join(tmp, f"{key}-{st}.json")
+            json.dump(szene(key, st), open(p, "w", encoding="utf-8"), ensure_ascii=False)
+            try:
+                f_, _ = bk.pruefe(bk.Szene(p))
+            except ValueError as x:
+                f_ = [str(x)]
+            fehler += [f"ort {key} · {st}: {x}" for x in f_]
+    dateien = alle(bk, tmp)
+    if "--check" in sys.argv:
+        vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
+        for name, inhalt in dateien.items():
+            pfad = os.path.join(OUT, name)
+            if not os.path.exists(pfad):
+                fehler.append(f"fehlt: {name}")
+            elif open(pfad, encoding="utf-8").read() != inhalt:
+                fehler.append(f"nicht aktuell: {name}")
+        fehler += [f"gehört zu keinem Ort: {n}" for n in sorted(vorhanden - set(dateien))]
+        if fehler:
+            print("✗ Orte:")
+            for x in fehler:
+                print("  " + x)
+            print("  'python3 scripts/build-orte.py' ausführen und committen.")
+            sys.exit(1)
+        print(f"✓ {len(ORTE)} Orte in {len(STIMMUNGEN)} Stimmungen geprüft, {len(dateien)} Vorlagen aktuell")
+        return
+    os.makedirs(OUT, exist_ok=True)
+    for name, inhalt in dateien.items():
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
+            fh.write(inhalt)
+    print(f"{len(dateien)} Vorlagen geschrieben nach project/assets/orte/")
+    for x in fehler:
+        print("✗ " + x)
+    if fehler:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

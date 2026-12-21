@@ -260,7 +260,8 @@ def haus(regel=True):
 
 
 def baum(regel=True):
-    s = stab((0.5, 0.5, 0), (0.5, 0.5, 26), 5)
+    """Stamm als schmaler Körper (eckig), Krone rund, weil sie lebt."""
+    s = quader(0.4, 0.4, 0, 0.2, 0.2, 30, regel=regel)
     x, y = ip(0.5, 0.5, 40)
     s += rund(x, y, 22 * SK, 20 * SK)
     s += (f'<path d="M{f(x - 10 * SK)},{f(y + 6 * SK)} Q{f(x - 4 * SK)},{f(y - 6 * SK)} {f(x + 8 * SK)},{f(y - 10 * SK)}" '
@@ -557,6 +558,19 @@ def wetterstation(regel=True):
     return s, (0.6, 0.6), 100
 
 
+def pegel(regel=True):
+    """Pegellatte: ein schmales Brett, die breite weiße Seite zeigt nach rechts vorn,
+    darauf die Skala als feine Striche (2), jeder zweite lang. Steht im Wasser einer
+    Rinne (ORTE.md) oder am Ufer; die schmale linke Seite ist Tinte."""
+    a, b, h = 0.08, 0.4, 56
+    s = quader(0, 0, 0, a, b, h, regel=regel, links=INK)
+    for k in range(1, 10):
+        z = k * 5.6
+        lang = b - 0.08 if k % 2 == 0 else b / 2
+        s += strecke([(a, 0.04, z), (a, 0.04 + lang, z)], FEIN)
+    return s, (a, b), h
+
+
 def zaun(regel=True):
     """Weidezaun entlang l: fünf Pfosten und zwei Latten, alles dünn und
     deshalb Linie. Der Pfostenkopf ist ein kleines Quadrat."""
@@ -640,6 +654,7 @@ DINGE = [
     ("zaun", "Zaun", zaun),
     ("postfach", "Postfach", postfach),
     ("nest", "Nest", nest),
+    ("pegel", "Pegellatte", pegel),
 ]
 
 

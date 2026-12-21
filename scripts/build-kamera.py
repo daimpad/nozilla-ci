@@ -35,6 +35,20 @@ Schema einer Szene:
                 Bildpunkte im Szenenmaß; die Deckfläche liegt auf Höhe 0.
                 Ohne Bühne ist die Szene eine Fläche nur mit Einblendungen,
                 ohne Figuren, Dinge und Kamera
+    ort         Kennung eines Orts aus project/orte/orte.json (ORTE.md), optional:
+                Bühne mit Boden, Wänden oder Kulisse und festen Dingen,
+                gezeichnet von scripts/build-orte.py. Die Platte kommt aus dem
+                Ort („buehne“ entfällt oder nennt dieselbe Platte), seine Dinge
+                stehen mit ihren Kennungen in der Szene. Ein Eintrag unter
+                „dinge“ mit der Kennung eines Dings des Orts und ohne „ding“
+                und „ort“ gibt ihm Zustand und Spur; „ohne“: [kennung, …] lässt
+                Dinge des Orts weg. Figuren, Dinge und Wesen bleiben auf dem
+                Boden des Orts: nicht in einer Wand, nicht im Wasser einer
+                Rinne (außer Dingen, die darin stehen, z = −rinne_tiefe); der
+                Steg trägt. Entschieden am 21. 12. 2026.
+    stimmung    tag (Vorgabe), abend oder regen, nur mit „ort“: legt sich über
+                den Ort (Glas der Fenster, Wolken und Regen, Pfützen); der
+                Regen steht still, er ist eine Stimmung und keine Bewegung
     dinge       [{id, ding, ort: [r, l, z], zustand?, spur?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
@@ -233,6 +247,8 @@ BW = _lade("build-bewegung.py", "build_bewegung")
 D = _lade("build-dinge.py", "build_dinge")
 WS = _lade("build-wesen.py", "build_wesen")
 TI = _lade("build-tiere.py", "build_tiere")
+O = _lade("build-orte.py", "build_orte")
+O.D = D   # Orte zeichnen mit demselben Maß und derselben Füllung linker Flächen wie die Bühne
 sys.path.insert(0, os.path.join(CI, "scripts", "wesen"))
 import gestalt as GE  # noqa: E402  Fassungen auf dem Gerüst (Loop, Handlung, Drehen, Gehen)
 A, B, f = BW.A, BW.B, BW.f
@@ -883,6 +899,7 @@ class Szene:
         self.d = json.load(open(pfad, encoding="utf-8"))
         self.name = os.path.splitext(os.path.basename(pfad))[0]
         self.n = self.d["bilder"]
+        self.ort = self._ort_vorbereiten()
         self.bew = {b.name: b for b in BW.bewegungen()}
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
@@ -2152,6 +2169,56 @@ class Szene:
         r, l = wo
         return r + l + (0.5 if zz else 0), svg
 
+    # ── Ort (ORTE.md) ──────────────────────────────────────────────────────
+    def _ort_vorbereiten(self):
+        """Lädt den Ort: Platte, Stimmung, Dinge des Orts mit Zustand und Spur aus der Szene."""
+        d = self.d
+        if "ort" not in d:
+            if "stimmung" in d or "ohne" in d:
+                raise ValueError("„stimmung“ und „ohne“ gibt es nur mit „ort“ (ORTE.md)")
+            return None
+        key = d["ort"]
+        if key not in O.ORTE:
+            raise ValueError(f"unbekannter Ort „{key}“ ({', '.join(O.ORTE)}; project/orte/orte.json)")
+        o = O.ORTE[key]
+        st = d.get("stimmung", "tag")
+        if st not in O.STIMMUNGEN:
+            raise ValueError(f"unbekannte Stimmung „{st}“ ({', '.join(O.STIMMUNGEN)})")
+        platte = {"platte": list(o["platte"]), "hoehe": 12}
+        if "buehne" in d and d["buehne"] != platte:
+            raise ValueError(f"Ort {key} hat die Platte {o['platte']} (Höhe 12); „buehne“ entfällt oder nennt sie")
+        d["buehne"] = platte
+        eigene = {x["id"]: x for x in o.get("dinge", [])}
+        ohne = d.get("ohne", [])
+        for k in ohne:
+            if k not in eigene:
+                raise ValueError(f"ohne: {k} ist kein Ding des Orts {key} ({', '.join(eigene)})")
+        dinge = {k: dict(x) for k, x in eigene.items() if k not in ohne}
+        weitere = []
+        for x in d.get("dinge", []):
+            if x["id"] in eigene:
+                if "ding" in x or "ort" in x:
+                    raise ValueError(f"{x['id']}: Ding des Orts {key}; ohne „ding“ und „ort“ gibt die Szene "
+                                     f"ihm nur Zustand und Spur, ein eigenes Ding braucht eine andere Kennung")
+                if x["id"] in ohne:
+                    raise ValueError(f"{x['id']}: steht unter „ohne“")
+                fremd = set(x) - {"id", "zustand", "spur"}
+                if fremd:
+                    raise ValueError(f"{x['id']}: unbekanntes Feld „{sorted(fremd)[0]}“ für ein Ding des Orts")
+                dinge[x["id"]].update(x)
+            else:
+                weitere.append(x)
+        d["dinge"] = list(dinge.values()) + weitere
+        return {"key": key, "o": o, "stimmung": st}
+
+    def boden_kante(self, p):
+        """Abstand eines Punkts (r, l) zur nächsten Kante des Bodens, positiv auf dem Boden:
+        ohne Ort die Platte, mit Ort ohne Wände und Rinne, mit dem Steg."""
+        if self.ort:
+            return O.boden_kante(self.ort["o"], p)
+        a, b = self.d["buehne"]["platte"]
+        return min(p[0], a - p[0], p[1], b - p[1])
+
     # ── Rahmen der Motive ──────────────────────────────────────────────────
     def rahmen(self, motiv, von, bis):
         """Rahmen eines Motivs über die Bilder von … bis, in Bildpunkten der Totale."""
@@ -2159,7 +2226,10 @@ class Szene:
             a, b = self.d["buehne"]["platte"]
             h = self.d["buehne"]["hoehe"]
             xs = [ip(r, l, 0, S0)[0] for r, l in ((0, 0), (a, 0), (0, b), (a, b))]
-            return min(xs), ip(0, 0, 0, S0)[1], max(xs), ip(a, b, -h, S0)[1]
+            y0 = ip(0, 0, 0, S0)[1]
+            if self.ort:
+                y0 = min(y0, O.oberkante(self.ort["o"], self.ort["stimmung"], S0))
+            return min(xs), y0, max(xs), ip(a, b, -h, S0)[1]
         if motiv in self.wesen:
             if "_gestalt" in self.wesen[motiv]:
                 rs = [self.wesen_rahmen(motiv, i) for i in range(von, min(bis, self.n))
@@ -2326,16 +2396,22 @@ class Szene:
             return ""
         a, b = self.d["buehne"]["platte"]
         h = self.d["buehne"]["hoehe"]
-        alt, D.SK = D.SK, s
-        try:
-            pl = D.quader(0, 0, -h, a, b, h)
-        finally:
-            D.SK = alt
-        for r in range(1, a):
-            for l in range(1, b):
-                x, y = ip(r, l, 0, s)
-                pl += f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(D.PUNKT_R)}" fill="{B.INK}"/>'
-        teile.append((-1e9, pl))
+        if self.ort:
+            # Ort (ORTE.md): Platte, Boden, Wände oder Kulisse und Stimmung hinter allem,
+            # der Steg in der Tiefe zwischen Dingen und Figuren
+            teile.append((-1e9, O.hinten(self.ort["o"], self.ort["stimmung"], h, s)))
+            teile += O.davor(self.ort["o"], s)
+        else:
+            alt, D.SK = D.SK, s
+            try:
+                pl = D.quader(0, 0, -h, a, b, h)
+            finally:
+                D.SK = alt
+            for r in range(1, a):
+                for l in range(1, b):
+                    x, y = ip(r, l, 0, s)
+                    pl += f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(D.PUNKT_R)}" fill="{B.INK}"/>'
+            teile.append((-1e9, pl))
         sichtbar = [fid for fid in self.figuren
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
         for did, x in self.dinge.items():
@@ -2490,7 +2566,7 @@ def _abstand_flaeche(s, fl):
 def _pruefe_oeffnung(sz, wid, x, wer, art, zz, wo, oe, schritte, a, b, fehler):
     """Prüfung 6h für eine Öffnung: Auftritt und Abgang an einem Ort (wo, Strecke oe unter den Füßen)."""
     fassung = "_gestalt" in x
-    kante = min(min(p[0], a - p[0], p[1], b - p[1]) for p in oe)
+    kante = min(sz.boden_kante(p) for p in oe)
     if art == "oben":
         if not zz and kante < 0:
             fehler.append(f"{wer} kommt von oben und landet neben der Platte; es steht auf der Platte "
@@ -2674,13 +2750,29 @@ def pruefe(sz):
             if frontal is None and math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1e-6 \
                     and round(t["theta"]) % 360 not in GEHRICHTUNGEN:
                 frontal = i
-            if draussen is None and not (0 <= p1[0] <= a and 0 <= p1[1] <= b):
+            if draussen is None and sz.boden_kante(p1) < -1e-9:
                 draussen = i
         if frontal is not None:
             fehler.append(f"Figur {fid} geht frontal oder von hinten (Bild {frontal}); "
                           f"erlaubt sind {', '.join(f'{r}°' for r in GEHRICHTUNGEN)}")
         if draussen is not None:
-            fehler.append(f"Figur {fid} verlässt die Bühne (Bild {draussen})")
+            p = sz.fussort(fid, draussen)
+            wo = (" in eine Wand oder ins Wasser" if sz.ort and 0 <= p[0] <= a and 0 <= p[1] <= b else "")
+            fehler.append(f"Figur {fid} verlässt die Bühne{wo} (Bild {draussen})")
+    # 6j Dinge stehen auf dem Boden des Orts: nicht in einer Wand, im Wasser nur auf seinem Grund
+    if sz.ort:
+        o = sz.ort["o"]
+        for did, x in sz.dinge.items():
+            zz = x["ort"][2]
+            fl = sz.ding_flaeche(did)
+            if zz < 0:
+                if not (O.wasser(o, fl) and abs(zz + O.TIEF) < 1e-9):
+                    fehler.append(f"Ding {did} steht unter der Deckfläche (z {zz:g}); nur in der Rinne, "
+                                  f"auf z −{O.TIEF:g}")
+            elif zz == 0 and min(sz.boden_kante(p) for p in ((fl[0], fl[1]), (fl[2], fl[1]), (fl[0], fl[3]),
+                                                           (fl[2], fl[3]))) < -1e-9:
+                fehler.append(f"Ding {did} steht nicht auf dem Boden des Orts {sz.ort['key']} (Wand, Wasser "
+                              f"oder Kante); Grundfläche {', '.join(f'{v:g}' for v in fl)}")
 
     # 6c Einblendungen liegen in der freien Fläche; eine Bezeichnung am Ding bleibt, wo
     # das Ding beim Erscheinen steht, die Kamera fährt danach nicht mehr
@@ -2813,7 +2905,7 @@ def pruefe(sz):
                 draussen, durch = None, {}
                 for i in range(e["ab"], min(e["ab"] + e["_bilder"], sz.n)):
                     oe = sz.oeffnung(wid, i)
-                    if draussen is None and min(min(p[0], a - p[0], p[1], b - p[1]) for p in oe) < 0:
+                    if draussen is None and min(sz.boden_kante(p) for p in oe) < 0:
                         draussen = i
                     for did in sz.dinge:
                         if did not in durch and _abstand_flaeche(oe, sz.ding_flaeche(did)) < 1e-6:
@@ -3726,12 +3818,56 @@ def selbsttest():
     erwarte("Zeichen an einer Fassung, die danach geht", zc(0, ab=150), "das danach geht; sie geht nicht mit", fas)
     erwarte("Fassung und Tier zugleich", lambda d: d["tiere"][0]["spur"][1].update(ab=220), "zugleich", fas)
 
+    # Orte (ORTE.md): Proben ort-buero.json und ort-bach.json und Abwandlungen
+    buero = json.load(open(os.path.join(QUELLE, "ort-buero.json"), encoding="utf-8"))
+    bach = json.load(open(os.path.join(QUELLE, "ort-bach.json"), encoding="utf-8"))
+    for name, d0 in (("ort-buero.json", buero), ("ort-bach.json", bach)):
+        if pruefe(szene(lambda d: None, d0))[0]:
+            falsch.append(f"{name}: {pruefe(szene(lambda d: None, d0))[0]}")
+    sz = szene(lambda d: None, buero)
+    bs = sz.dinge.get("bildschirm", {})
+    if "pflanze" in sz.dinge or bs.get("ding") != "bildschirm" or bs.get("zustand") != "an" \
+            or [e["zustand"] for e in bs.get("spur", [])] != ["erledigt"] or sz.d["buehne"]["platte"] != [8, 7]:
+        falsch.append("Ort buero: Dinge des Orts, „ohne“ oder Zustand und Spur aus der Szene falsch übernommen")
+    if sz.bild(0).count(B.SIG) or sz.bild(sz.n - 1).count(B.SIG) != 1:
+        falsch.append("Ort buero: Grün nicht nur am Motiv (der Ort trägt kein Grün)")
+
+    def fig(**felder):
+        def aendern(d):
+            d["figuren"][0].update(felder)
+        return aendern
+
+    def neu_ding(x):
+        return lambda d: d.setdefault("dinge", []).append(x)
+    erwarte("Ort unbekannt", lambda d: d.update(ort="keller-nass"), "unbekannter Ort", buero)
+    erwarte("Stimmung unbekannt", lambda d: d.update(stimmung="nacht"), "unbekannte Stimmung", buero)
+    erwarte("Stimmung ohne Ort", lambda d: d.update(stimmung="regen"), "nur mit „ort“")
+    erwarte("Bühne passt nicht zum Ort", lambda d: d.update(buehne={"platte": [9, 7], "hoehe": 12}),
+            "„buehne“ entfällt oder nennt sie", buero)
+    erwarte("Ding des Orts neu gesetzt", lambda d: d["dinge"][0].update(ort=[3.1, 2.65, 24]),
+            "ohne „ding“ und „ort“", buero)
+    erwarte("Ding des Orts mit fremdem Feld", lambda d: d["dinge"][0].update(von="oben"), "unbekanntes Feld", buero)
+    erwarte("Ohne unbekanntes Ding", lambda d: d.update(ohne=["sofa"]), "kein Ding des Orts", buero)
+    erwarte("Ohne und Spur", lambda d: d.update(ohne=["bildschirm"]), "steht unter „ohne“", buero)
+    erwarte("Figur in der Wand", fig(ort=[0.1, 3.1]), "in eine Wand oder ins Wasser", buero)
+    erwarte("Figur geht ins Wasser", lambda d: d["figuren"][0].update(ort=[2.6, 3.0]),
+            "in eine Wand oder ins Wasser", bach)
+    erwarte("Ding in der Wand", neu_ding({"id": "kiste", "ding": "akten", "ort": [0.05, 4.0, 0]}),
+            "steht nicht auf dem Boden des Orts buero", buero)
+    erwarte("Ding im Wasser", neu_ding({"id": "kiste", "ding": "akten", "ort": [4.8, 1.0, 0]}),
+            "steht nicht auf dem Boden des Orts bach", bach)
+    erwarte("Ding unter dem Ufer", neu_ding({"id": "latte", "ding": "pegel", "ort": [2.0, 1.0, -8]}),
+            "nur in der Rinne", bach)
+    erwarte("Wesen steigt am Ufer auf", lambda d: d.__setitem__("wesen", [
+        {"id": "w", "wesen": "gorilla", "ort": [6.2, 1.2], "spur": [{"schritt": "auftritt", "ab": 200}]}]),
+        "die Öffnung an seinen Füßen liegt", bach)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
-          f"Fassungen mit Loop, Handlung und Gang und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Fassungen mit Loop, Handlung und Gang, Orte und {len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():
