@@ -8,10 +8,12 @@ Schreibt nach project/assets/dinge/:
     dinge-flaechen.svg       die Regeln gegen schwarze Massen, vorher und nachher
     dinge-zustaende.svg      Zustände der Dinge (project/dinge/zustaende.json)
 
-Die Regeln stehen in `DINGE.md`. Kurz: Dinge sind eckig (Kanten 3, Gehrung).
-Die linke Seitenfläche ist Tinte, wenn sie niedrig ist (bis 12 Bildpunkte),
-sonst trägt sie das Punktraster der Bühne. Was schmaler als 9 Bildpunkte ist,
-wird eine Linie und kein Körper. Ein Stapel zeigt höchstens drei Lagen.
+Die Regeln stehen in `DINGE.md`. Kurz: Dinge sind eckig (Kanten 3, Gehrung),
+nur Räder sind rund. Die linke Seitenfläche ist Tinte, wenn sie niedrig ist (bis
+12 Bildpunkte), sonst trägt sie das Punktraster der Bühne. Was schmaler als 9
+Bildpunkte ist, wird eine Linie und kein Körper. Ein Stapel zeigt höchstens drei
+Lagen. Zwei Linien laufen im Videomaß nie dichter als 4 Bildpunkte Lücke
+nebeneinander: keine Doppellinien.
 
 Zustände: Einige Dinge nehmen Werte an (Zeilen, Marker, Karten, Lagen,
 Häkchen). Ihre Vorgaben ergeben genau die Vorlage; die benannten Zustände und
@@ -76,9 +78,21 @@ def links_fuellung(h, regel=True):
     return INK if h * m <= DUNKEL_BIS else "url(#nz-raster)"
 
 
-def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=KANTE):
+LUECKE = 4           # kleinste helle Lücke zwischen zwei Linien im Bild (Bildpunkte)
+
+
+def _schmal(px, kante):
+    """Ist eine Fläche im Bild so schmal, dass ihre Kanten zu einer Doppellinie werden?"""
+    return px < kante + LUECKE
+
+
+def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=KANTE, schmal=True):
     """Ein Quader mit der hinteren unteren Ecke bei (r, l, z), a entlang r,
-    b entlang l, h hoch. Flächen ohne Kontur, danach Umriss und Y-Kanten."""
+    b entlang l, h hoch. Flächen ohne Kontur, danach Umriss und Y-Kanten.
+
+    Keine Doppellinien (21. 12. 2026): Ist eine helle Fläche im Bild schmaler als
+    Kante plus LUECKE, bleibt sie weiß und die Kante zu ihr entfällt; der Körper
+    zeigt dort nur seinen Umriss. Eine schmale Fläche in Tinte bleibt ein Band."""
     if links is None:
         links = links_fuellung(h, regel)
     A = lambda dr, dl, dz: ip(r + dr, l + dl, z + dz)
@@ -87,12 +101,33 @@ def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=K
     of = [A(0, 0, h), A(a, 0, h), A(a, b, h), A(0, b, h)]
     um = [A(0, 0, h), A(a, 0, h), A(a, 0, 0), A(a, b, 0), A(0, b, 0), A(0, b, h)]
     v = A(a, b, h)
-    y = f"M{P([A(0, b, h)])} L{P([v])} L{P([A(a, 0, h)])} M{P([v])} L{P([A(a, b, 0)])}"
-    return (f'<polygon points="{P(lf)}" fill="{links}"/>'
-            f'<polygon points="{P(rf)}" fill="{rechts}"/>'
-            f'<polygon points="{P(of)}" fill="{oben}"/>'
-            f'<polygon points="{P(um)}" fill="none" stroke="{INK}" stroke-width="{f(kante)}" stroke-linejoin="miter"/>'
-            f'<path d="{y}" fill="none" stroke="{INK}" stroke-width="{f(kante)}"/>')
+    kanten = [(A(0, b, h), "r"), (A(a, 0, h), "l"), (A(a, b, 0), "z")]
+    if schmal and regel:
+        k = SK
+        q = 24 / math.hypot(24, 12)
+        hell = lambda fill: fill != INK
+        # schmal: oben in r (a) und in l (b), rechts in l (b) und z (h), links in r (a) und z (h)
+        oben_a, oben_b = _schmal(21.47 * a * k, kante), _schmal(21.47 * b * k, kante)
+        rechts_b, rechts_h = _schmal(24 * b * k, kante), _schmal(q * h * k, kante)
+        links_a, links_h = _schmal(24 * a * k, kante), _schmal(q * h * k, kante)
+        weg = set()
+        if hell(oben) and oben_b or hell(links) and links_h:
+            weg.add("r")
+        if hell(oben) and oben_a or hell(rechts) and rechts_h:
+            weg.add("l")
+        if hell(rechts) and rechts_b or hell(links) and links_a:
+            weg.add("z")
+        if (links_a or links_h) and links != INK:
+            links = FL
+        kanten = [x for x in kanten if x[1] not in weg]
+    y = "".join(f"M{P([v])} L{P([e])} " for e, _ in kanten).strip()
+    s = (f'<polygon points="{P(lf)}" fill="{links}"/>'
+         f'<polygon points="{P(rf)}" fill="{rechts}"/>'
+         f'<polygon points="{P(of)}" fill="{oben}"/>'
+         f'<polygon points="{P(um)}" fill="none" stroke="{INK}" stroke-width="{f(kante)}" stroke-linejoin="miter"/>')
+    if y:
+        s += f'<path d="{y}" fill="none" stroke="{INK}" stroke-width="{f(kante)}"/>'
+    return s
 
 
 def stab(p0, p1, w=KANTE):
@@ -136,31 +171,105 @@ def anteil(wert, i):
 
 
 def zeilen_r(r, l0, zeilen, wert, w=2):
-    """Zeilen auf einer Fläche r = konst., jede wächst von links nach rechts."""
+    """Zeilen auf einer Fläche r = konst., linksbündig ab l0 (links im Bild liegt das
+    größere l), jede wächst von links nach rechts."""
     s = ""
     for i, (z, b) in enumerate(zeilen):
         a = anteil(wert, i)
         if a > 0.005:
-            s += strecke([(r, l0, z), (r, l0 + b * a, z)], w)
+            s += strecke([(r, l0, z), (r, l0 - b * a, z)], w)
     return s
 
 
 # ── Die Dinge. Ursprung (0, 0, 0) ist die hintere untere Ecke der Grundfläche.
 #    Rückgabe: SVG, Grundfläche in Einheiten (a, b) und Höhe in Bildpunkten.
+#
+#    Keine Doppellinien (21. 12. 2026, DINGE.md): Felder, Fächer und Linien auf einer
+#    Fläche halten zur Kante und zueinander mindestens 0,15 Einheiten entlang l oder r
+#    (wo Platz ist 0,18) und 5 Bildpunkte in der Höhe, oder sie liegen genau auf der Kante. Dünne Bretter
+#    (Tafel, Lehne, Leinwand) haben keine Tiefe und zeigen nur ihren Umriss.
+UNIT_Z = 29.4        # Bildpunkte Höhe, die eine Einheit entlang r oder l im Raum misst
+KAPPA = 0.5523       # Bézier-Näherung eines Viertelkreises
+
+
+def brett(r, l, z, b, h, fill=FL, w=KANTE):
+    """Ein Brett ohne Tiefe auf der Fläche r = konst.: nur der Umriss, keine Doppellinie."""
+    return flaeche_r(r, l, z, b, h, fill=fill, w=w)
+
+
+def punkt_r(r, l, z, b, h):
+    """Ein kleines Feld in Tinte ohne Kontur (Leuchte, Griffloch, Taste) auf r = konst."""
+    pts = [ip(r, l, z), ip(r, l + b, z), ip(r, l + b, z + h), ip(r, l, z + h)]
+    return f'<polygon points="{P(pts)}" fill="{INK}"/>'
+
+
+def _kreis_d(r, l, z, R, rueck=False):
+    """Pfad eines Kreises vom Radius R (Bildpunkte in der Höhe) auf der Fläche r = konst.;
+    in der Isometrie eine Ellipse, aus vier Bézierbögen."""
+    rho = R / UNIT_Z
+    cx, cy = ip(r, l, z)
+    ux, uy = (p - q for p, q in zip(ip(r, l + rho, z), (cx, cy)))
+    vx, vy = (p - q for p, q in zip(ip(r, l, z + R), (cx, cy)))
+    pts = [(ux, uy), (vx, vy), (-ux, -uy), (-vx, -vy)]
+    if rueck:
+        pts = pts[::-1]
+    d = f"M{f(cx + pts[0][0])},{f(cy + pts[0][1])}"
+    for i in range(4):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % 4]
+        d += (f" C{f(cx + ax + KAPPA * bx)},{f(cy + ay + KAPPA * by)} "
+              f"{f(cx + bx + KAPPA * ax)},{f(cy + by + KAPPA * ay)} {f(cx + bx)},{f(cy + by)}")
+    return d + " Z"
+
+
+def kreis_r(r, l, z, R, w=KANTE, fill=FL):
+    """Ein Kreis auf der Fläche r = konst. mit Kontur; w = 0 ohne Kontur."""
+    rand = f' stroke="{INK}" stroke-width="{f(w)}"' if w else ""
+    return f'<path d="{_kreis_d(r, l, z, R)}" fill="{fill}"{rand}/>'
+
+
+def rad_r(r, l, z, R, speichen=0):
+    """Rad auf der Fläche r = konst., rund wie ein Kreis im Raum (Auftraggeber,
+    21. 12. 2026): der Reifen ein Ring in Tinte, die Felge weiß, die Nabe in Tinte, ohne
+    Konturen, damit keine Doppellinien entstehen; ein großes Rad zeigt dazu die Felge.
+    Mit Speichen (Fahrrad) ist der Reifen schmal und die Speichen laufen von der Nabe
+    zum Reifen."""
+    innen = 0.86 if speichen else 0.8
+    s = (f'<path d="{_kreis_d(r, l, z, R)} {_kreis_d(r, l, z, R * innen, rueck=True)}" '
+         f'fill="{INK}" fill-rule="evenodd"/>')
+    s += kreis_r(r, l, z, R * innen, w=0)
+    if not speichen and R >= 14:
+        s += kreis_r(r, l, z, R * 0.5, w=1.5)
+    rho = R / UNIT_Z
+    for k in range(2 * speichen):
+        t = math.pi * k / speichen
+        c, si = math.cos(t), math.sin(t)
+        s += strecke([(r, l + 0.3 * rho * c, z + 0.3 * R * si),
+                      (r, l + innen * rho * c, z + innen * R * si)], 1.5)
+    s += kreis_r(r, l, z, max(1.8, R * 0.22), w=0, fill=INK)
+    return s
+
 
 def tisch(regel=True):
+    """Tisch: Platte mit Kante in Tinte, Zarge auf der hellen Seite, vier Beine."""
     s = ""
     for r, l in ((0.1, 1.0), (0.1, 0.1), (1.9, 0.1)):
-        s += stab((r, l, 0), (r, l, 20))
-    s += quader(0, 0, 20, 2, 1.1, 4, regel=regel)
-    s += stab((1.9, 1.0, 0), (1.9, 1.0, 20))
+        s += stab((r, l, 0), (r, l, 19))
+    s += quader(0, 0, 19, 2, 1.1, 5, regel=regel)
+    s += brett(2, 0.05, 13, 1.0, 6, w=FEIN)
+    s += stab((1.9, 1.0, 0), (1.9, 1.0, 13))
     return s, (2, 1.1), 24
 
 
+def _lehne(r, regel):
+    """Lehne als Brett mit Griffloch."""
+    return brett(r, 0, 15, 0.8, 23) + brett(r, 0.22, 28, 0.36, 5, w=FEIN)
+
+
 def stuhl(regel=True):
+    """Stuhl: Sitz mit Kante in Tinte, Lehne als Brett mit Griffloch, Beine als Linien."""
     s = stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, 0.72, 0), (0.08, 0.72, 12))
     s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
-    s += quader(0, 0, 12, 0.12, 0.8, 26, regel=regel, links=FL)
+    s += _lehne(0, regel)
     s += quader(0, 0, 12, 0.8, 0.8, 3, regel=regel)
     s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
     return s, (0.8, 0.8), 38
@@ -173,19 +282,18 @@ def stuhl_hinten(regel=True):
     s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
     s += quader(0, 0, 12, 0.8, 0.8, 3, regel=regel)
     s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
-    s += quader(0.68, 0, 12, 0.12, 0.8, 26, regel=regel, links=FL)
-    s += strecke([(0.8, 0.14, 30), (0.8, 0.66, 30)], FEIN)
+    s += _lehne(0.8, regel)
     return s, (0.8, 0.8), 38
 
 
 def laptop(regel=True):
-    """Der Bildschirm zeigt nach rechts vorn, zur hellen Seite."""
+    """Der Bildschirm zeigt nach rechts vorn, zur hellen Seite; auf dem Unterteil die Tastatur."""
     s = quader(0, 0, 0, 0.65, 0.9, 2, regel=regel)
-    deckel = [ip(0, 0, 2), ip(0, 0.9, 2), ip(-0.12, 0.9, 17), ip(-0.12, 0, 17)]
+    deckel = [ip(0, 0, 2), ip(0, 0.9, 2), ip(-0.12, 0.9, 18), ip(-0.12, 0, 18)]
     s += f'<polygon points="{P(deckel)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
-    inn = [ip(-0.02, 0.12, 4.5), ip(-0.02, 0.78, 4.5), ip(-0.105, 0.78, 15), ip(-0.105, 0.12, 15)]
+    inn = [ip(-0.035, 0.16, 6.5), ip(-0.035, 0.74, 6.5), ip(-0.09, 0.74, 14), ip(-0.09, 0.16, 14)]
     s += f'<polygon points="{P(inn)}" fill="{FL}" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
-    s += oben(0.12, 0.12, 2, 0.3, 0.66, w=1.5)
+    s += oben(0.18, 0.18, 2, 0.28, 0.54, w=1.5)
     return s, (0.65, 0.9), 18
 
 
@@ -193,16 +301,15 @@ def bildschirm(regel=True, zeilen=3.0, haken=0.0, gruen=False):
     """zeilen: 0 (aus) bis 3; haken: 0 bis 1, ein Feld schiebt sich von links
     über die Zeilen, das Häkchen erscheint am Ende (wie ein Zeichen der Figur).
     Das Feld ist grün, wenn das Ding das Grün tragen darf, sonst weiß."""
-    s = quader(0.2, 0.25, 0, 0.3, 0.5, 2, regel=regel)
-    s += stab((0.35, 0.5, 2), (0.35, 0.5, 10))
+    s = quader(0.15, 0.3, 0, 0.35, 0.4, 3, regel=regel)
+    s += stab((0.33, 0.5, 3), (0.33, 0.5, 10))
     s += quader(0.25, 0, 10, 0.1, 1.0, 22, regel=regel)
-    s += flaeche_r(0.35, 0.1, 13, 0.8, 16, w=FEIN)
-    s += zeilen_r(0.35, 0.2, ((24, 0.4), (20, 0.55), (16, 0.3)), zeilen)
+    s += zeilen_r(0.35, 0.8, ((26, 0.45), (21, 0.6), (16, 0.35)), zeilen)
     if haken > 0.005:
-        b = 0.46 * haken
-        s += flaeche_r(0.35, 0.73 - b, 15, b, 12, fill=SIG if gruen else FL, w=FEIN)
+        b = 0.62 * haken
+        s += flaeche_r(0.35, 0.82 - b, 15, b, 12, fill=SIG if gruen else FL, w=FEIN)
         if haken >= 0.85:
-            s += strecke([(0.35, 0.62, 21.5), (0.35, 0.52, 18), (0.35, 0.36, 25)], KANTE)
+            s += strecke([(0.35, 0.68, 21.5), (0.35, 0.58, 17.5), (0.35, 0.4, 25)], KANTE)
     return s, (0.6, 1.0), 32
 
 
@@ -215,49 +322,56 @@ def akten(regel=True, lagen=3.0):
     for z in (5, 10):
         if z < h - 0.5:
             s += strecke([(0, 0.55, z), (0.75, 0.55, z), (0.75, 0, z)], 1.5)
-    s += oben(0.15, 0.12, h, 0.45, 0.3, w=1.5)
+    s += oben(0.22, 0.18, h, 0.32, 0.19, w=1.5)
     return s, (0.75, 0.55), h
 
 
 def regal(regel=True):
-    """Ein Regal mit drei Böden, offen zur hellen rechten Seite. Die Ordner
-    zeigen ihre Rücken mit je einem Schild; die Rückwand bleibt hell."""
-    s = quader(0, 0, 0, 0.1, 2.0, 54, regel=regel, links=FL)
+    """Regal mit drei Böden, offen zur hellen rechten Seite: Rückwand und Seiten als
+    Bretter, Böden als Flächen. Je Boden eine Reihe Ordner mit Rückenschildern, bündig
+    mit der Vorderkante; im mittleren Fach ist Platz frei."""
+    s = brett(0, 0, 0, 2.06, 54)
+    pts = [ip(0, 2.06, 0), ip(0.6, 2.06, 0), ip(0.6, 2.06, 54), ip(0, 2.06, 54)]
     for z in (0, 18, 36):
-        s += quader(0.1, 0, z, 0.5, 2.0, 2, regel=regel)
-        # Drei Ordner je Boden mit Luft dazwischen; Teile in einem Ding
-        # zeichnen mit 2 statt 3, sonst laufen die Kanten zu Schwarz zusammen.
-        for i, l in enumerate((0.2, 0.8, 1.4)):
-            if regel:
-                s += quader(0.12, l, z + 2, 0.4, 0.42, 13, regel=regel, links=FL, kante=FEIN)
-                s += flaeche_r(0.52, l + 0.12, z + 5, 0.18, 5, w=1.5)
-            else:
-                for j in range(3):
-                    s += quader(0.12, l + j * 0.16, z + 2, 0.4, 0.14, 13, regel=regel)
-    s += quader(0.1, 0, 52, 0.5, 2.0, 2, regel=regel)
-    s += quader(0.1, 2.0, 0, 0.5, 0.06, 54, regel=regel)
+        s += oben(0, 0, z, 0.6, 2.06, w=KANTE)
+        reihe = 1.4 if z == 18 else 1.75
+        s += quader(0.12, 0.15, z, 0.48, reihe, 13, regel=regel, links=FL, kante=FEIN)
+        k = 0.15
+        while k + 0.35 <= 0.15 + reihe + 1e-9:
+            if k > 0.16:
+                s += strecke([(0.6, k, z), (0.6, k, z + 13)], 1.5)
+            s += strecke([(0.6, k + 0.1, z + 8), (0.6, k + 0.25, z + 8)], FEIN)
+            k += 0.35
+    s += oben(0, 0, 54, 0.6, 2.06, w=KANTE)
+    s += f'<polygon points="{P(pts)}" fill="url(#nz-raster)" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    s += stab((0.6, 0, 0), (0.6, 0, 54))
     return s, (0.6, 2.06), 54
 
 
 def schrank(regel=True):
+    """Schrank mit Sockel, zwei Türen, Griffen und Schlüsselloch."""
     s = quader(0, 0, 0, 0.7, 1.2, 50, regel=regel)
-    s += strecke([(0.7, 0.6, 4), (0.7, 0.6, 46)], FEIN)
-    s += strecke([(0.7, 0.5, 24), (0.7, 0.5, 30)], KANTE)
-    s += strecke([(0.7, 0.7, 24), (0.7, 0.7, 30)], KANTE)
+    s += strecke([(0.7, 0, 5), (0.7, 1.2, 5)], FEIN)
+    s += strecke([(0.7, 0.6, 5), (0.7, 0.6, 50)], FEIN)
+    s += strecke([(0.7, 0.42, 24), (0.7, 0.42, 31)], KANTE)
+    s += strecke([(0.7, 0.78, 24), (0.7, 0.78, 31)], KANTE)
+    s += punkt_r(0.7, 0.4, 17, 0.04, 3)
     return s, (0.7, 1.2), 50
 
 
 def server(regel=True):
+    """Serverschrank mit drei Einschüben, je Lüftung und Leuchte (Tinte, nie grün)."""
     s = quader(0, 0, 0, 0.8, 0.8, 48, regel=regel)
-    for z in (8, 18, 28, 38):
-        s += flaeche_r(0.8, 0.08, z, 0.64, 7, w=FEIN)
-        s += strecke([(0.8, 0.5, z + 3.5), (0.8, 0.62, z + 3.5)], 2)
+    for z in (6, 20, 34):
+        s += flaeche_r(0.8, 0.18, z, 0.44, 8, w=FEIN)
+        s += strecke([(0.8, 0.5, z + 4), (0.8, 0.3, z + 4)], 1.5)
+        s += punkt_r(0.8, 0.54, z + 2.5, 0.05, 3)
     return s, (0.8, 0.8), 48
 
 
 def haus(regel=True):
-    """Satteldach mit First entlang l. Fenster und Tür auf den hellen Flächen,
-    nie auf dem Raster."""
+    """Satteldach mit First entlang l. Fenster mit Kreuz und Tür mit Klinke auf den
+    hellen Flächen, nie auf dem Raster."""
     s = quader(0, 0, 0, 1.6, 2.0, 36, regel=regel)
     A = ip
     dach_l = [A(0, 0, 36), A(0.8, 0, 58), A(0.8, 2.0, 58), A(0, 2.0, 36)]
@@ -266,8 +380,11 @@ def haus(regel=True):
     for pts, fill in ((dach_l, FL), (giebel, "url(#nz-raster)"), (dach_r, FL)):
         s += f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
     s += flaeche_r(1.6, 0.8, 0, 0.4, 22, w=FEIN)
-    s += flaeche_r(1.6, 0.2, 14, 0.4, 12, w=FEIN)
-    s += flaeche_r(1.6, 1.4, 14, 0.4, 12, w=FEIN)
+    s += strecke([(1.6, 0.88, 11), (1.6, 0.94, 11)], KANTE)
+    for l in (0.2, 1.4):
+        s += flaeche_r(1.6, l, 14, 0.4, 12, w=FEIN)
+        s += strecke([(1.6, l + 0.2, 14), (1.6, l + 0.2, 26)], 1.5)
+        s += strecke([(1.6, l, 20), (1.6, l + 0.4, 20)], 1.5)
     return s, (1.6, 2.0), 58
 
 
@@ -278,10 +395,13 @@ def baum(regel=True):
     s += rund(x, y, 22 * SK, 20 * SK)
     s += (f'<path d="M{f(x - 10 * SK)},{f(y + 6 * SK)} Q{f(x - 4 * SK)},{f(y - 6 * SK)} {f(x + 8 * SK)},{f(y - 10 * SK)}" '
           f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
+    s += (f'<path d="M{f(x + 4 * SK)},{f(y + 12 * SK)} Q{f(x + 9 * SK)},{f(y + 6 * SK)} {f(x + 13 * SK)},{f(y + 4 * SK)}" '
+          f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
     return s, (1.0, 1.0), 62
 
 
 def pflanze(regel=True):
+    """Pflanze im eckigen Topf mit Rand; die Blätter sind rund, weil sie leben."""
     s = ""
     x, y = ip(0.3, 0.3, 22)
     for dx, dy, rx, ry in ((-7, -2, 6, 9), (7, -3, 6, 9), (0, -9, 6, 10)):
@@ -289,23 +409,33 @@ def pflanze(regel=True):
         s += rund(x + dx, y + dy, rx, ry)
         s += (f'<path d="M{f(x + dx)},{f(y + dy + ry - 2 * SK)} L{f(x + dx)},{f(y + dy - ry + 3 * SK)}" '
               f'stroke="{INK}" stroke-width="1.5" stroke-linecap="round"/>')
-    s += quader(0, 0, 0, 0.6, 0.6, 14, regel=regel)
+    s += quader(0.04, 0.04, 0, 0.52, 0.52, 10, regel=regel)
+    s += quader(0, 0, 10, 0.6, 0.6, 5, regel=regel)
     return s, (0.6, 0.6), 36
 
 
+def _staender(r, l0, l1, regel):
+    """Zwei Beine mit Fuß quer zum Brett, für Tafel, Pinnwand und Kalender."""
+    s = ""
+    for l in (l0, l1):
+        s += stab((r, l, 0), (r, l, 14)) + stab((r - 0.1, l, 0), (r + 0.18, l, 0))
+    return s
+
+
 def tafel(regel=True, zeilen=3.0, marker=0.0, gruen=False):
-    """zeilen: 0 bis 3 geschriebene Zeilen; marker: 0 bis 1, wie weit die
-    mittlere Zeile markiert ist, grün hinter der Zeile oder als Rahmen in Tinte."""
-    s = stab((0.2, 0.1, 0), (0.2, 0.1, 14)) + stab((0.2, 1.7, 0), (0.2, 1.7, 14))
-    s += quader(0.1, 0, 14, 0.1, 1.8, 34, regel=regel)
-    s += flaeche_r(0.2, 0.12, 17, 1.56, 28, w=FEIN)
+    """Tafel auf zwei Beinen mit Ablage. zeilen: 0 bis 3 geschriebene Zeilen; marker: 0
+    bis 1, wie weit die mittlere Zeile markiert ist, grün hinter der Zeile oder als
+    Rahmen in Tinte."""
+    s = _staender(0.12, 0.1, 1.7, regel)
+    s += brett(0.12, 0, 14, 1.8, 34)
+    s += oben(0.12, 0.12, 14, 0.18, 1.56, w=FEIN)
     if marker > 0.005 and gruen:
         b = 1.08 * marker
-        pts = [ip(0.2, 0.26, 28.5), ip(0.2, 0.26 + b, 28.5), ip(0.2, 0.26 + b, 35.5), ip(0.2, 0.26, 35.5)]
+        pts = [ip(0.12, 1.54 - b, 29.5), ip(0.12, 1.54, 29.5), ip(0.12, 1.54, 36.5), ip(0.12, 1.54 - b, 36.5)]
         s += f'<polygon points="{P(pts)}" fill="{SIG}"/>'
-    s += zeilen_r(0.2, 0.3, ((38, 0.8), (32, 1.0), (26, 0.6)), zeilen)
+    s += zeilen_r(0.12, 1.5, ((40, 0.8), (33, 1.0), (26, 0.6)), zeilen)
     if marker > 0.005 and not gruen:
-        s += flaeche_r(0.2, 0.24, 28.5, 1.12 * marker, 7, fill="none", w=FEIN)
+        s += flaeche_r(0.12, 1.56 - 1.12 * marker, 29.5, 1.12 * marker, 7, fill="none", w=FEIN)
     return s, (0.3, 1.8), 48
 
 
@@ -314,23 +444,22 @@ def tafel(regel=True, zeilen=3.0, marker=0.0, gruen=False):
 
 def mappe(regel=True):
     """Berichtsmappe, aufrecht auf der Kante. Rücken zur hellen rechten Seite,
-    darauf ein Titelfeld und das Gummiband als zwei Linien."""
+    darauf ein Titelfeld mit Zeile und das Gummiband."""
     s = quader(0, 0, 0, 0.14, 0.85, 26, regel=regel, links=FL)
-    s += flaeche_r(0.14, 0.2, 13, 0.45, 8, w=FEIN)
-    s += strecke([(0.14, 0.3, 17), (0.14, 0.55, 17)], 1.5)
-    for l in (0.08, 0.77):
-        s += strecke([(0.14, l, 1), (0.14, l, 25)], 1.5)
+    s += flaeche_r(0.14, 0.18, 12, 0.36, 9, w=FEIN)
+    s += strecke([(0.14, 0.26, 16.5), (0.14, 0.46, 16.5)], 1.5)
+    s += strecke([(0.14, 0.69, 0), (0.14, 0.69, 26)], 1.5)
     return s, (0.14, 0.85), 26
 
 
 def klemmbrett(regel=True):
     """Klemmbrett mit Messbogen, aufrecht. Die Klemme sitzt oben und steht
-    etwas vor; der Bogen zeigt einen Kopf und drei Zeilen."""
+    über die Kante; der Bogen zeigt einen Kopf und zwei Zeilen."""
     s = quader(0, 0, 0, 0.08, 0.75, 30, regel=regel, links=FL)
-    s += flaeche_r(0.08, 0.08, 2, 0.59, 23, w=FEIN)
-    s += strecke([(0.08, 0.16, 20), (0.08, 0.42, 20)], FEIN)
-    for z, b in ((14, 0.48), (10, 0.36), (6, 0.44)):
-        s += strecke([(0.08, 0.16, z), (0.08, 0.16 + b, z)], 1.5)
+    s += flaeche_r(0.08, 0.18, 5, 0.39, 17, w=FEIN)
+    s += strecke([(0.08, 0.5, 17.5), (0.08, 0.3, 17.5)], FEIN)
+    for z, b in ((13, 0.26), (9, 0.2)):
+        s += strecke([(0.08, 0.5, z), (0.08, 0.5 - b, z)], 1.5)
     s += quader(0.0, 0.25, 26, 0.14, 0.25, 6, regel=regel, links=FL, kante=FEIN)
     return s, (0.14, 0.75), 32
 
@@ -339,64 +468,72 @@ def koffer(regel=True):
     """Messkoffer: flacher Kasten mit Griff oben, Deckelfuge, zwei
     Verschlüssen und einem Schild auf der langen hellen Seite."""
     s = quader(0, 0, 0, 0.45, 1.0, 20, regel=regel)
-    s += strecke([(0.45, 0, 13), (0.45, 1.0, 13)], FEIN)
-    for l in (0.15, 0.79):
-        s += flaeche_r(0.45, l, 10, 0.06, 6, w=1.5)
-    s += flaeche_r(0.45, 0.36, 3, 0.28, 6, w=1.5)
+    s += strecke([(0.45, 0, 14), (0.45, 1.0, 14)], FEIN)
+    for l in (0.2, 0.8):
+        s += strecke([(0.45, l, 11), (0.45, l, 17)], KANTE)
+    s += flaeche_r(0.45, 0.36, 5, 0.28, 4, w=1.5)
     s += stab((0.22, 0.35, 20), (0.22, 0.35, 26), 2) + stab((0.22, 0.65, 20), (0.22, 0.65, 26), 2)
     s += stab((0.22, 0.35, 26), (0.22, 0.65, 26), 2)
     return s, (0.45, 1.0), 26
 
 
 def pinnwand(regel=True):
-    """Pinnwand auf zwei Beinen. Die Zettel liegen mit Luft nebeneinander,
-    jeder mit einer Zeile; einer steht auf dem Kopf zur Seite versetzt."""
-    s = stab((0.2, 0.1, 0), (0.2, 0.1, 14)) + stab((0.2, 1.7, 0), (0.2, 1.7, 14))
-    s += quader(0.1, 0, 14, 0.1, 1.8, 36, regel=regel)
-    for l, z, b, h in ((0.15, 34, 0.45, 12), (0.7, 36, 0.4, 10), (1.2, 32, 0.45, 14),
-                       (0.25, 19, 0.5, 11), (0.9, 18, 0.55, 12)):
-        s += flaeche_r(0.2, l, z, b, h, w=1.5)
-        s += strecke([(0.2, l + 0.08, z + h - 4), (0.2, l + b - 0.1, z + h - 4)], 1.5)
+    """Pinnwand auf zwei Beinen. Die Zettel liegen mit Luft nebeneinander, jeder mit
+    einer Zeile und einer Nadel in Tinte."""
+    s = _staender(0.12, 0.1, 1.7, regel)
+    s += brett(0.12, 0, 14, 1.8, 36)
+    for l, z, b, h in ((0.18, 34, 0.4, 11), (0.78, 35, 0.38, 10), (1.36, 34, 0.26, 10),
+                       (0.3, 19, 0.5, 10), (1.0, 20, 0.5, 9)):
+        s += flaeche_r(0.12, l, z, b, h, w=1.5)
+        s += strecke([(0.12, l + b - 0.08, z + h - 5), (0.12, l + 0.1, z + h - 5)], 1.5)
+        s += punkt_r(0.12, l + b / 2 - 0.025, z + h - 1.5, 0.05, 3)
     return s, (0.3, 1.8), 50
 
 
 def kuehlschrank(regel=True):
-    """Kühlschrank mit Gefrierfach, Griffen und einem Zettel an der Tür
-    (gestrichelt wie in der Küche des Jugendtreffs)."""
+    """Kühlschrank mit Sockel, Gefrierfach, Griffen und einem Zettel an der Tür,
+    gehalten von einem Magneten."""
     s = quader(0, 0, 0, 0.8, 0.85, 64, regel=regel)
+    s += strecke([(0.8, 0, 5), (0.8, 0.85, 5)], FEIN)
     s += strecke([(0.8, 0, 46), (0.8, 0.85, 46)], FEIN)
-    s += strecke([(0.8, 0.12, 49), (0.8, 0.12, 60)], KANTE)
-    s += strecke([(0.8, 0.12, 28), (0.8, 0.12, 42)], KANTE)
-    s += flaeche_r(0.8, 0.32, 24, 0.38, 14, w=1.5)
-    s += strecke([(0.8, 0.38, 33), (0.8, 0.62, 33)], 1.5)
-    s += strecke([(0.8, 0.38, 29), (0.8, 0.55, 29)], 1.5)
-    s += flaeche_r(0.8, 0.47, 37, 0.08, 3, fill=INK, w=1)
+    s += strecke([(0.8, 0.18, 50), (0.8, 0.18, 60)], KANTE)
+    s += strecke([(0.8, 0.18, 28), (0.8, 0.18, 42)], KANTE)
+    s += flaeche_r(0.8, 0.36, 21, 0.34, 15, w=1.5)
+    s += strecke([(0.8, 0.62, 31), (0.8, 0.42, 31)], 1.5)
+    s += strecke([(0.8, 0.62, 26), (0.8, 0.48, 26)], 1.5)
+    s += punkt_r(0.8, 0.5, 34.5, 0.06, 3)
     return s, (0.8, 0.85), 64
 
 
 def theke(regel=True):
-    """Küchenzeile an der linken Wand: Unterschränke mit Arbeitsplatte, Spüle und Kocher;
-    die Fronten zeigen nach rechts vorn."""
+    """Küchenzeile an der linken Wand: Unterschränke mit Arbeitsplatte, Spüle mit Hahn
+    und Wasserkocher; die Fronten zeigen nach rechts vorn."""
     a, b, h = 0.7, 2.4, 30
-    s = quader(0, 0, 0, a, b, h - 3, regel=regel)
-    s += quader(0, 0, h - 3, a + 0.06, b, 3, regel=regel, links=INK)
+    s = quader(0, 0, 0, a, b, h - 5, regel=regel)
+    s += quader(0, 0, h - 5, a, b, 5, regel=regel)
+    s += strecke([(a, 0, 5), (a, b, 5)], FEIN)
     for k in (0.8, 1.6):
-        s += strecke([(a, k, 3), (a, k, h - 7)], FEIN)
-    for l0 in (0.12, 0.92, 1.72):
-        s += strecke([(a, l0 + 0.1, h - 11), (a, l0 + 0.42, h - 11)], KANTE)
-    s += oben(0.12, 0.25, h, 0.44, 0.55, w=FEIN)
+        s += strecke([(a, k, 5), (a, k, h - 5)], FEIN)
+    for l0 in (0.0, 0.8, 1.6):
+        s += strecke([(a, l0 + 0.22, h - 11), (a, l0 + 0.58, h - 11)], KANTE)
+    s += oben(0.2, 0.25, h, 0.3, 0.55, fill="url(#nz-raster)", w=FEIN)
     s += strecke([(0.08, 0.52, h), (0.08, 0.52, h + 10), (0.3, 0.52, h + 10)], FEIN)
-    s += quader(0.16, 1.75, h, 0.3, 0.3, 14, regel=regel)
-    s += strecke([(0.46, 1.9, h + 10), (0.56, 1.9, h + 6)], FEIN)
+    s += quader(0.2, 1.75, h, 0.3, 0.3, 14, regel=regel)
+    s += strecke([(0.5, 1.9, h + 10), (0.6, 1.9, h + 6)], FEIN)
     return s, (a, b), h + 14
 
 
 def laterne(regel=True):
-    """Straßenlaterne: Mast als schmaler Körper, Leuchte als flacher Kasten mit Glas."""
-    s = quader(0.44, 0.44, 0, 0.12, 0.12, 92, regel=regel)
-    s += quader(0.25, 0.25, 92, 0.5, 0.5, 4, regel=regel, links=INK)
-    s += quader(0.3, 0.3, 82, 0.4, 0.4, 10, regel=regel)
-    s += strecke([(0.7, 0.36, 85), (0.7, 0.64, 85)], FEIN)
+    """Straßenlaterne: Fuß, Mast als Linie (er ist dünn), Leuchte mit Glas und Sprosse,
+    darüber ein spitzes Dach."""
+    s = quader(0.35, 0.35, 0, 0.3, 0.3, 6, regel=regel)
+    s += stab((0.5, 0.5, 6), (0.5, 0.5, 82))
+    s += quader(0.3, 0.3, 82, 0.4, 0.4, 8, regel=regel)
+    s += strecke([(0.7, 0.5, 82), (0.7, 0.5, 90)], 1.5)
+    spitze = ip(0.5, 0.5, 96)
+    for pts, fill in (([ip(0.3, 0.7, 90), ip(0.7, 0.7, 90), spitze], links_fuellung(6, regel)),
+                      ([ip(0.7, 0.3, 90), ip(0.7, 0.7, 90), spitze], FL)):
+        s += f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
     return s, (1.0, 1.0), 96
 
 
@@ -409,8 +546,8 @@ def bank(regel=True):
     s += quader(0, 0, 14, 0.66, 1.9, 3, regel=regel)
     for r in (0.22, 0.44):
         s += strecke([(r, 0.02, 17), (r, 1.88, 17)], 1.5)
-    s += quader(0.02, 0, 22, 0.08, 1.9, 13, regel=regel, links=FL)
-    s += strecke([(0.1, 0.02, 28.5), (0.1, 1.88, 28.5)], 1.5)
+    s += brett(0.03, 0, 23, 1.9, 12)
+    s += strecke([(0.03, 0, 29), (0.03, 1.9, 29)], 1.5)
     return s, (0.7, 1.9), 35
 
 
@@ -420,36 +557,33 @@ def bank(regel=True):
 def _zeiger(r, l, z, laenge, phi, w):
     """Ein Zeiger auf einer Fläche r = konst. vom Punkt (l, z), Winkel phi im
     Uhrzeigersinn von oben; die rechte Seite des Zifferblatts liegt bei kleinerem l."""
-    ul = laenge / math.hypot(24, 12)
+    ul = laenge / UNIT_Z
     return strecke([(r, l, z), (r, l - ul * math.sin(phi), z + laenge * math.cos(phi))], w)
 
 
 def uhr(regel=True, zeit=10.0):
-    """Wanduhr, eckig: flacher Kasten mit Zifferblatt nach rechts vorn, vier Striche
-    für 12, 3, 6, 9 und zwei Zeiger. Hängt an der linken Wand eines Raums (z um 60).
+    """Wanduhr, eckig: Brett mit Zifferblatt nach rechts vorn, vier Striche für 12, 3,
+    6, 9 und zwei Zeiger. Hängt an der linken Wand eines Raums (z um 60).
     zeit: 0 bis 12 Stunden; im Wechsel läuft der große Zeiger einmal je Stunde herum."""
     a, b, h = 0.1, 0.8, 22
     s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
-    s += flaeche_r(a, 0.07, 2.5, 0.66, 17, w=FEIN)
     lc, zc = 0.4, 11
     for k in range(4):
         phi = k * math.pi / 2
-        u = 1 / math.hypot(24, 12)
-        s += strecke([(a, lc - 6 * u * math.sin(phi), zc + 6 * math.cos(phi)),
-                      (a, lc - 8 * u * math.sin(phi), zc + 8 * math.cos(phi))], 1.5)
-    s += _zeiger(a, lc, zc, 4.5, zeit / 12 * 2 * math.pi, KANTE)
-    s += _zeiger(a, lc, zc, 7, (zeit % 1) * 2 * math.pi, FEIN)
+        s += strecke([(a, lc - 5.5 / UNIT_Z * math.sin(phi), zc + 5.5 * math.cos(phi)),
+                      (a, lc - 7.5 / UNIT_Z * math.sin(phi), zc + 7.5 * math.cos(phi))], 1.5)
+    s += _zeiger(a, lc, zc, 4, zeit / 12 * 2 * math.pi, KANTE)
+    s += _zeiger(a, lc, zc, 6.5, (zeit % 1) * 2 * math.pi, FEIN)
     return s, (a, b), h
 
 
 def drucker(regel=True, blatt=0.0, gruen=False):
-    """Drucker: Kasten mit Papierfach vorn und Bedienfeld, oben der Schlitz. blatt: 0 bis 1,
-    ein Blatt steigt aus dem Schlitz (wie der Brief im Postfach); grün als Motiv."""
+    """Drucker: Kasten mit Papierfach unten vorn, oben der Schlitz. blatt: 0 bis 1, ein Blatt
+    steigt aus dem Schlitz (wie der Brief im Postfach); grün als Motiv."""
     a, b, h = 0.8, 1.0, 18
     s = quader(0, 0, 0, a, b, h, regel=regel)
-    s += flaeche_r(a, 0.15, 3, 0.7, 6, w=FEIN)
-    s += strecke([(a, 0.4, 6), (a, 0.6, 6)], KANTE)
-    s += flaeche_r(a, 0.12, 11.5, 0.24, 4, w=1.5)
+    s += flaeche_r(a, 0.18, 0, 0.64, 9, w=FEIN)
+    s += strecke([(a, 0.42, 4.5), (a, 0.58, 4.5)], KANTE)
     s += strecke([(0.45, 0.25, h), (0.45, 0.75, h)], FEIN)
     if blatt > 0.005:
         hb = 14 * blatt
@@ -463,14 +597,14 @@ def drucker(regel=True, blatt=0.0, gruen=False):
 
 def projektor(regel=True):
     """Beamer von hinten auf dem Tisch (z = 24): das Objektiv zeigt nach −r, zur Leinwand
-    an der linken Wand, und ragt hinten heraus; die helle Seite zeigt Lüftung und Buchsen."""
-    s = quader(0, 0.45, 2, 0.24, 0.25, 6, regel=regel, kante=FEIN)
-    s += quader(0.2, 0, 0, 0.6, 0.8, 9, regel=regel)
-    for l in (0.12, 0.2, 0.28):
-        s += strecke([(0.8, l, 2), (0.8, l, 7)], 1.5)
-    s += flaeche_r(0.8, 0.5, 3, 0.1, 3, w=1.5) + flaeche_r(0.8, 0.64, 3, 0.1, 3, w=1.5)
-    s += oben(0.3, 0.5, 9, 0.14, 0.2, w=1.5)
-    return s, (0.8, 0.8), 9
+    an der linken Wand, und ragt hinten heraus; die helle Seite zeigt Lüftung und Buchse."""
+    s = quader(0, 0.25, 2, 0.2, 0.3, 7, regel=regel, kante=FEIN)
+    s += quader(0.2, 0, 0, 0.6, 0.8, 11, regel=regel)
+    for l in (0.18, 0.36):
+        s += strecke([(0.8, l, 3), (0.8, l, 8)], 1.5)
+    s += punkt_r(0.8, 0.55, 4, 0.1, 3)
+    s += oben(0.38, 0.42, 11, 0.2, 0.18, w=1.5)
+    return s, (0.8, 0.8), 11
 
 
 def leinwand(regel=True, zeilen=3.0):
@@ -480,56 +614,56 @@ def leinwand(regel=True, zeilen=3.0):
     for p in ((0.0, 0.6), (0.02, 1.3), (0.4, 0.95)):
         s += stab((0.16, 0.95, 14), (p[0], p[1], 0), FEIN)
     s += stab((0.16, 0.95, 14), (0.16, 0.95, 24))
-    pts = [ip(0.16, 0.06, 24), ip(0.16, 1.84, 24), ip(0.16, 1.84, 62), ip(0.16, 0.06, 62)]
-    s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
-    s += zeilen_r(0.16, 0.3, ((53, 0.9), (46, 1.1), (39, 0.7)), zeilen)
-    s += quader(0.08, 0, 62, 0.14, 1.9, 5, regel=regel)
+    s += brett(0.16, 0.06, 24, 1.78, 38)
+    s += zeilen_r(0.16, 1.54, ((53, 0.9), (46, 1.1), (39, 0.7)), zeilen)
+    s += quader(0.02, 0, 62, 0.14, 1.9, 5, regel=regel)
     return s, (0.4, 1.9), 67
 
 
 def messgeraet(regel=True):
-    """Messgerät: kleiner aufrechter Kasten mit Anzeige und zwei Tasten, ohne Linse
-    und ohne Mikrofonöffnung. Steht auf dem Tisch (z = 24) oder in der Hand eines Bilds."""
-    a, b, h = 0.25, 0.45, 22
+    """Messgerät: aufrechter Kasten mit Anzeige und zwei Tasten, ohne Linse und ohne
+    Mikrofonöffnung. Steht auf dem Tisch (z = 24)."""
+    a, b, h = 0.25, 0.5, 24
     s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
-    s += flaeche_r(a, 0.06, 12, 0.33, 7, w=FEIN)
-    s += strecke([(a, 0.12, 15.5), (a, 0.3, 15.5)], KANTE)
-    s += flaeche_r(a, 0.08, 4, 0.1, 4, w=1.5) + flaeche_r(a, 0.26, 4, 0.1, 4, w=1.5)
+    s += flaeche_r(a, 0.15, 12, 0.2, 8, w=FEIN)
+    s += strecke([(a, 0.2, 16), (a, 0.3, 16)], KANTE)
+    s += punkt_r(a, 0.17, 5, 0.05, 3) + punkt_r(a, 0.28, 5, 0.05, 3)
     return s, (a, b), h
 
 
 def papierkorb(regel=True):
-    """Papierkorb, offen: oben die Öffnung mit Rand, ein Blatt ragt heraus."""
+    """Papierkorb aus Draht, offen: innen im Raster, Stäbe als feine Linien, ein Blatt
+    ragt heraus."""
     a, b, h = 0.5, 0.5, 16
-    s = quader(0, 0, 0, a, b, h, regel=regel)
-    s += oben(0.06, 0.06, h, 0.38, 0.38, w=FEIN)
+    s = quader(0, 0, 0, a, b, h, oben="url(#nz-raster)", regel=regel)
+    for l in (0.17, 0.33):
+        s += strecke([(a, l, 0), (a, l, h)], 1.5)
     pts = [ip(0.22, 0.14, h), ip(0.22, 0.34, h), ip(0.16, 0.38, h + 9), ip(0.16, 0.18, h + 9)]
     s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
     return s, (a, b), h + 9
 
 
 def tasse(regel=True):
-    """Kaffeetasse, eckig wie das Zeichen, der Henkel steht nach links hinaus. Steht auf dem
-    Tisch (z = 24)."""
-    s = quader(0, 0, 0, 0.36, 0.36, 11, regel=regel, links=FL)
-    s += oben(0.06, 0.06, 11, 0.24, 0.24, w=1.5)
+    """Kaffeetasse, eckig wie das Zeichen, innen Kaffee im Raster, der Henkel steht nach
+    links hinaus. Steht auf dem Tisch (z = 24)."""
+    s = quader(0, 0, 0, 0.36, 0.36, 11, oben="url(#nz-raster)", regel=regel, links=FL)
     s += strecke([(0.1, 0.36, 9.5), (0.1, 0.62, 9.5), (0.1, 0.62, 2.5), (0.1, 0.36, 2.5)], FEIN)
     return s, (0.36, 0.62), 11
 
 
 def glas(regel=True, etikett=1.0, gruen=False):
     """Einmachglas mit Deckel. etikett: 0 bis 1, das Etikett wächst von links über die
-    helle Seite, die Zeilen stehen, wenn es klebt; grün als Motiv. Ein Glas ohne
+    helle Seite, die Zeile steht, wenn es klebt; grün als Motiv. Ein Glas ohne
     Etikett steht für Daten ohne Beschreibung."""
-    a, b, h = 0.4, 0.4, 18
+    a, b, h = 0.5, 0.5, 19
     s = quader(0, 0, 0, a, b, h, regel=regel)
-    s += quader(0.03, 0.03, h, 0.34, 0.34, 4, regel=regel, links=FL, kante=FEIN)
+    s += quader(0, 0, h, a, b, 5, regel=regel, links=FL)
     if etikett > 0.005:
-        w = 0.26 * etikett
-        s += flaeche_r(a, 0.33 - w, 5, w, 8, fill=SIG if gruen else FL, w=FEIN)
+        w = 0.16 * etikett
+        s += flaeche_r(a, 0.33 - w, 5, w, 9, fill=SIG if gruen else FL, w=FEIN)
         if etikett >= 0.85:
-            s += strecke([(a, 0.28, 10), (a, 0.12, 10)], 1.5)
-    return s, (a, b), h + 4
+            s += strecke([(a, 0.29, 9.5), (a, 0.21, 9.5)], 1.5)
+    return s, (a, b), h + 5
 
 
 def namensschild(regel=True):
@@ -547,64 +681,59 @@ def namensschild(regel=True):
 
 def mikrofon(regel=True):
     """Mikrofon am Ständer neben der Figur (sie hält nichts): Dreibein, Stange, kurzer
-    Galgen nach rechts vorn, der Kopf eckig."""
+    Galgen nach rechts vorn, der Kopf eckig mit Gitter."""
     s = ""
     for p in ((0.0, 0.3), (0.45, 0.05), (0.45, 0.55)):
         s += stab((0.3, 0.3, 8), (p[0], p[1], 0), FEIN)
     s += stab((0.3, 0.3, 0), (0.3, 0.3, 50))
     s += stab((0.3, 0.3, 50), (0.5, 0.3, 54), FEIN)
     s += quader(0.46, 0.2, 50, 0.22, 0.2, 11, regel=regel, links=FL, kante=FEIN)
-    s += strecke([(0.68, 0.24, 57), (0.68, 0.36, 57)], 1.5) + strecke([(0.68, 0.24, 54), (0.68, 0.36, 54)], 1.5)
+    s += strecke([(0.68, 0.2, 55.5), (0.68, 0.4, 55.5)], 1.5)
     return s, (0.68, 0.6), 61
 
 
 def buch(regel=True):
-    """Buch, geschlossen und liegend: die Seiten zeigen nach rechts vorn zwischen
-    den Deckeln, oben das Titelfeld, das Lesezeichen hängt heraus."""
-    a, b, h = 0.75, 0.55, 7
+    """Buch, geschlossen und liegend: der Schnitt zeigt nach rechts vorn, oben das
+    Titelfeld, das Lesezeichen hängt über den Schnitt."""
+    a, b, h = 0.75, 0.55, 9
     s = quader(0, 0, 0, a, b, h, regel=regel)
-    for z in (1.5, 5.5):
-        s += strecke([(a, 0.04, z), (a, b - 0.02, z)], 1.5)
-    s += oben(0.2, 0.12, h, 0.3, 0.3, w=1.5)
-    s += strecke([(a, 0.12, 5.5), (a, 0.12, -1)], FEIN)
+    s += oben(0.22, 0.18, h, 0.3, 0.19, w=1.5)
+    s += strecke([(a, 0.24, h), (a, 0.24, 2)], FEIN)
     return s, (a, b), h
 
 
 def werkbank(regel=True):
     """Werkbank: starke Platte auf vier Beinen, Ablage darunter, Schraubstock vorn
     rechts und eine Werkzeugwand hinten mit Hammer und Schraubendreher."""
-    wand = [ip(0.06, 0, 22), ip(0.06, 2.0, 22), ip(0.06, 2.0, 52), ip(0.06, 0, 52)]
-    s = f'<polygon points="{P(wand)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
-    s += strecke([(0.06, 1.55, 30), (0.06, 1.55, 46)], FEIN)
-    s += flaeche_r(0.06, 1.42, 44, 0.26, 5, w=1.5)
-    s += strecke([(0.06, 0.9, 30), (0.06, 0.9, 46)], FEIN)
-    s += flaeche_r(0.06, 0.86, 46, 0.08, 4, w=1.5)
-    s += stab((0.06, 0.4, 32), (0.06, 0.4, 47), FEIN)
+    s = brett(0.06, 0, 22, 2.0, 30)
+    s += strecke([(0.06, 1.55, 31), (0.06, 1.55, 42)], FEIN)
+    s += flaeche_r(0.06, 1.42, 42, 0.26, 5, w=1.5)
+    s += strecke([(0.06, 0.9, 31), (0.06, 0.9, 40)], FEIN) + strecke([(0.06, 0.9, 40), (0.06, 0.9, 46)], KANTE)
+    s += stab((0.06, 0.4, 31), (0.06, 0.4, 46), FEIN)
     for r, l in ((0.12, 1.9), (0.12, 0.1)):
         s += stab((r, l, 0), (r, l, 22))
     s += quader(0.12, 0.1, 6, 0.66, 1.8, 2, regel=regel)
     s += stab((0.78, 1.9, 0), (0.78, 1.9, 22))
     s += quader(0.06, 0, 22, 0.84, 2.0, 5, regel=regel)
     s += stab((0.78, 0.1, 0), (0.78, 0.1, 22))
-    s += quader(0.62, 0.18, 27, 0.26, 0.3, 6, regel=regel, kante=FEIN)
-    s += stab((0.88, 0.33, 29), (0.95, 0.33, 29), FEIN) + strecke([(0.95, 0.24, 29), (0.95, 0.42, 29)], FEIN)
+    s += quader(0.64, 0.18, 27, 0.26, 0.3, 6, regel=regel, kante=FEIN)
+    s += stab((0.9, 0.33, 29.5), (0.95, 0.33, 29.5), FEIN) + strecke([(0.95, 0.24, 29.5), (0.95, 0.42, 29.5)], FEIN)
     return s, (0.95, 2.0), 52
 
 
 def fahrrad(regel=True):
-    """Fahrrad entlang l (Lenker vorn links unten), Räder achteckig wie beim Traktor,
-    der Rahmen als Linien auf der Fläche r = 0,15."""
+    """Fahrrad entlang l (Lenker vorn links unten), runde Räder mit Speichen, der Rahmen
+    als Linien auf der Fläche r = 0,15."""
     r, k = 0.15, 1.3
     L = lambda l: 0.05 + k * (l - 0.04)
     hv, hh = L(0.45), L(1.55)
-    s = _vieleck_r(r, hv, 11 * k, 0.41 * k, 11 * k) + _vieleck_r(r, hh, 11 * k, 0.41 * k, 11 * k)
-    for lw in (hv, hh):
-        s += _vieleck_r(r, lw, 11 * k, 0.07 * k, 2 * k, w=1.5)
+    s = rad_r(r, hv, 11 * k, 11 * k, speichen=3) + rad_r(r, hh, 11 * k, 11 * k, speichen=3)
     S, H = (1.22, 29), (0.62, 31)
     for p0, p1 in (((1.55, 11), (1.05, 11)), ((1.05, 11), S), (S, (1.55, 11)),
                    ((1.2, 25), (0.6, 26)), ((1.05, 11), (0.6, 24)), ((0.6, 24), (0.45, 11)), ((0.6, 24), H)):
         s += stab((r, L(p0[0]), p0[1] * k), (r, L(p1[0]), p1[1] * k), FEIN)
-    s += quader(0.04, L(1.12), S[1] * k, 0.22, 0.3, 4, regel=regel, kante=1.5)
+    s += kreis_r(r, L(1.05), 11 * k, 3.2, w=0, fill=INK)
+    s += oben(0.04, L(1.2), S[1] * k + 2, 0.22, 0.34, w=FEIN)
     s += stab((0.0, L(H[0]), H[1] * k), (0.3, L(H[0]), H[1] * k), FEIN)
     return s, (0.3, L(1.96) + 0.05), 34 * k + 4
 
@@ -612,50 +741,50 @@ def fahrrad(regel=True):
 def bus(regel=True):
     """Kleinbus der Ferienfahrt, ohne Herstellermerkmal: lang entlang l, die Fahrt geht
     nach links unten (+l). Fenster und Tür auf der hellen Seite, die Scheibe schräg,
-    Räder achteckig. Höher als die Figur, damit sie einsteigen kann."""
+    runde Räder. Höher als die Figur, damit sie einsteigen kann."""
     a, z0, oben_z = 1.1, 10, 66
     s = quader(0.05, 0.05, z0, a - 0.05, 2.75, oben_z - z0, regel=regel)
     s += quader(0.05, 2.8, z0, a - 0.05, 0.5, 22, regel=regel)
-    scheibe = [ip(0.05, 2.8, oben_z), ip(a, 2.8, oben_z), ip(a, 3.15, z0 + 22), ip(0.05, 3.15, z0 + 22)]
-    seite = [ip(a, 2.8, oben_z), ip(a, 3.15, z0 + 22), ip(a, 2.8, z0 + 22)]
+    scheibe = [ip(0.05, 2.8, oben_z), ip(a, 2.8, oben_z), ip(a, 3.05, z0 + 22), ip(0.05, 3.05, z0 + 22)]
+    seite = [ip(a, 2.8, oben_z), ip(a, 3.05, z0 + 22), ip(a, 2.8, z0 + 22)]
     for pts in (scheibe, seite):
         s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
-    for l in (0.2, 0.75, 1.3):
-        s += flaeche_r(a, l, 40, 0.43, 18, w=FEIN)
-    s += flaeche_r(a, 1.95, 14, 0.5, 46, w=FEIN)
-    s += flaeche_r(a, 2.03, 40, 0.34, 15, w=1.5)
-    s += strecke([(a, 2.03, 30), (a, 2.15, 30)], KANTE)
-    s += strecke([(a, 0.05, 22), (a, 1.95, 22)], 1.5) + strecke([(a, 2.45, 22), (a, 3.3, 22)], 1.5)
-    for lw in (0.55, 2.75):
-        s += _vieleck_r(a, lw, 10, 0.37, 10)
-        s += _vieleck_r(a, lw, 10, 0.12, 3.5, w=FEIN)
+    for l in (0.25, 0.83, 1.41):
+        s += flaeche_r(a, l, 38, 0.42, 20, w=FEIN)
+    s += flaeche_r(a, 2.0, z0, 0.45, 50, w=FEIN)
+    s += flaeche_r(a, 2.15, 38, 0.17, 17, w=1.5)
+    s += strecke([(a, 2.16, 30), (a, 2.28, 30)], KANTE)
+    s += strecke([(a, 0.05, 28), (a, 2.0, 28)], 1.5) + strecke([(a, 2.45, 28), (a, 2.8, 28)], 1.5)
+    for lw in (0.6, 2.65):
+        s += rad_r(a, lw, 10, 10)
     return s, (a, 3.3), oben_z
 
 
 def karton(regel=True):
-    """Umzugskarton, zugeklebt: Klebeband über die Deckelfuge und die helle
-    Seite herab, dazu das Griffloch."""
+    """Umzugskarton, zugeklebt: Klebeband über die Deckelfuge und die helle Seite herab,
+    das Griffloch und eine Zeile für die Aufschrift."""
     s = quader(0, 0, 0, 0.9, 0.7, 26, regel=regel)
     s += strecke([(0, 0.35, 26), (0.9, 0.35, 26), (0.9, 0.35, 17)], FEIN)
-    s += flaeche_r(0.9, 0.22, 7, 0.26, 4, w=FEIN)
+    s += punkt_r(0.9, 0.24, 19, 0.06, 4)
+    s += strecke([(0.9, 0.12, 8), (0.9, 0.52, 8)], 1.5)
     return s, (0.9, 0.7), 26
 
 
 def ordner(regel=True):
-    """Ein Ordner, aufrecht, Rücken zur hellen Seite: Rückenschild und
-    Griffloch (eckig, Dinge sind eckig)."""
+    """Ein Ordner, aufrecht, Rücken zur hellen Seite: Rückenschild als Band mit Zeile,
+    darunter das Griffloch in Tinte."""
     s = quader(0, 0, 0, 0.6, 0.24, 32, regel=regel, links=FL)
-    s += flaeche_r(0.6, 0.05, 15, 0.14, 13, w=1.5)
-    s += strecke([(0.6, 0.08, 23), (0.6, 0.16, 23)], 1.5)
-    s += flaeche_r(0.6, 0.08, 5, 0.08, 6, w=1.5)
+    s += strecke([(0.6, 0, 26), (0.6, 0.24, 26)], 1.5) + strecke([(0.6, 0, 16), (0.6, 0.24, 16)], 1.5)
+    s += strecke([(0.6, 0.06, 21), (0.6, 0.18, 21)], 1.5)
+    s += punkt_r(0.6, 0.09, 6, 0.06, 4)
     return s, (0.6, 0.24), 32
 
 
 def tasche(regel=True):
-    """Aktentasche: Körper mit Klappe, Schloss und Griff."""
+    """Aktentasche: Körper mit Klappe, Schloss an der Klappe und Griff."""
     s = quader(0, 0, 0, 0.28, 0.95, 20, regel=regel, links=FL)
     s += strecke([(0.28, 0, 13), (0.28, 0.95, 13)], FEIN)
-    s += flaeche_r(0.28, 0.4, 9, 0.15, 6, w=1.5)
+    s += flaeche_r(0.28, 0.4, 8, 0.15, 5, w=1.5)
     s += stab((0.14, 0.3, 20), (0.14, 0.3, 25), 2) + stab((0.14, 0.65, 20), (0.14, 0.65, 25), 2)
     s += stab((0.14, 0.3, 25), (0.14, 0.65, 25), 2)
     return s, (0.28, 0.95), 25
@@ -666,66 +795,67 @@ def werkzeugkiste(regel=True):
     Schraubendreher, der oben aus dem Fach ragt."""
     s = quader(0, 0, 0, 0.5, 1.0, 15, regel=regel)
     s += strecke([(0.5, 0, 10), (0.5, 1.0, 10)], FEIN)
-    s += flaeche_r(0.5, 0.43, 5, 0.14, 3, w=1.5)
+    s += punkt_r(0.5, 0.46, 6, 0.08, 4)
     s += stab((0.25, 0.15, 15), (0.25, 0.15, 25), 2) + stab((0.25, 0.85, 15), (0.25, 0.85, 25), 2)
     s += stab((0.25, 0.15, 25), (0.25, 0.85, 25), 2)
-    s += stab((0.12, 0.35, 15), (0.12, 0.6, 21), 2)
-    s += quader(0.08, 0.58, 20, 0.08, 0.12, 4, regel=regel, links=FL, kante=1.5)
+    s += stab((0.15, 0.3, 15), (0.15, 0.35, 21), FEIN) + stab((0.15, 0.35, 21), (0.15, 0.38, 25), KANTE)
     return s, (0.5, 1.0), 25
 
 
 def fernglas(regel=True):
-    """Fernglas auf einem Dreibein, beide Rohre eckig, Blick nach rechts vorn."""
+    """Fernglas auf einem Dreibein, beide Rohre eckig mit Luft dazwischen, Blick nach
+    rechts vorn."""
     s = ""
     for p in ((0.1, 0.5), (0.5, 0.1), (0.55, 0.6)):
-        s += stab((p[0], p[1], 0), (0.4, 0.4, 26), 2)
-    s += stab((0.4, 0.4, 26), (0.4, 0.4, 30), 3)
-    s += quader(0.1, 0.18, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
-    s += quader(0.1, 0.44, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
-    s += quader(0.25, 0.36, 33, 0.2, 0.08, 4, regel=regel, links=FL, kante=1.5)
+        s += stab((p[0], p[1], 0), (0.4, 0.31, 26), 2)
+    s += stab((0.4, 0.31, 26), (0.4, 0.31, 30), 3)
+    s += quader(0.1, 0.03, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.25, 0.21, 34, 0.2, 0.2, 5, regel=regel, links=FL, kante=1.5)
+    s += quader(0.1, 0.41, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
     return s, (0.7, 0.62), 39
 
 
 def pult(regel=True):
-    """Rednerpult: Korpus mit Schild vorn, überstehende Auflage, Mikrofon am
-    Schwanenhals zur Rednerseite."""
-    s = quader(0, 0.05, 0, 0.6, 0.7, 38, regel=regel)
-    s += quader(-0.08, 0, 38, 0.76, 0.8, 4, regel=regel)
-    s += flaeche_r(0.6, 0.22, 14, 0.36, 14, w=FEIN)
-    s += strecke([(0.6, 0.3, 23), (0.6, 0.5, 23)], 1.5)
+    """Rednerpult: Sockel, schlanker Korpus mit Zeile vorn, Auflage mit Überstand,
+    Mikrofon am Schwanenhals zur Rednerseite."""
+    s = quader(0, 0, 0, 0.76, 0.85, 5, regel=regel)
+    s += quader(0.2, 0.2, 5, 0.36, 0.45, 32, regel=regel)
+    s += strecke([(0.56, 0.55, 27), (0.56, 0.3, 27)], 1.5)
+    s += quader(0, 0, 37, 0.76, 0.85, 5, regel=regel)
     s += stab((0.1, 0.4, 42), (0.1, 0.4, 48), 2) + stab((0.1, 0.4, 48), (0.3, 0.4, 56), 2)
-    s += quader(0.28, 0.35, 55, 0.1, 0.1, 5, regel=regel, links=FL, kante=1.5)
+    s += quader(0.28, 0.35, 55, 0.12, 0.12, 5, regel=regel, links=FL, kante=1.5)
     return s, (0.76, 0.85), 60
 
 
 def telefon(regel=True):
-    """Tischtelefon auf einem Beistelltisch: Hörer quer auf der Gabel,
-    Tastenfeld vorn, die Schnur als Linie über die Tischkante."""
+    """Tischtelefon auf einem Beistelltisch: Hörer quer auf der Gabel, bündig mit dem
+    Gehäuse, die Schnur als Linie über die Tischkante."""
     s = ""
     for r, l in ((0.08, 0.62), (0.08, 0.08), (0.62, 0.08)):
         s += stab((r, l, 0), (r, l, 24))
     s += quader(0, 0, 24, 0.7, 0.7, 3, regel=regel)
     s += stab((0.62, 0.62, 0), (0.62, 0.62, 24))
-    s += quader(0.12, 0.12, 27, 0.48, 0.46, 6, regel=regel, links=FL, kante=FEIN)
-    s += quader(0.14, 0.08, 33, 0.14, 0.54, 4, regel=regel, links=FL, kante=FEIN)
-    s += oben(0.36, 0.2, 33, 0.18, 0.3, w=1.5)
-    s += strecke([(0.6, 0.5, 29), (0.7, 0.55, 26), (0.72, 0.6, 18)], 1.5)
+    s += quader(0.08, 0.08, 27, 0.44, 0.44, 5, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.08, 0.08, 32, 0.18, 0.44, 5, regel=regel, links=FL, kante=FEIN)
+    s += oben(0.33, 0.2, 32, 0.12, 0.2, fill=INK, w=0)
+    s += strecke([(0.52, 0.4, 29), (0.7, 0.5, 27), (0.72, 0.6, 18)], 1.5)
     return s, (0.7, 0.7), 37
 
 
 def kalender(regel=True):
-    """Wandkalender auf dem Ständer: Ringe oben, Raster der Tage, ein Tag
+    """Wandkalender auf dem Ständer: Ringe oben, Kopf, Raster der Tage, ein Tag
     angekreuzt (die grüne Stelle eines Bildes kann dort liegen)."""
-    s = stab((0.2, 0.2, 0), (0.2, 0.2, 14)) + stab((0.2, 1.2, 0), (0.2, 1.2, 14))
-    s += quader(0.1, 0, 14, 0.1, 1.4, 38, regel=regel)
-    s += flaeche_r(0.2, 0.1, 16, 1.2, 26, w=FEIN)
-    for l in (0.4, 0.7, 1.0):
-        s += strecke([(0.2, l, 16), (0.2, l, 37)], 1.5)
-    for z in (23, 30, 37):
-        s += strecke([(0.2, 0.1, z), (0.2, 1.3, z)], 1.5)
-    s += strecke([(0.2, 0.75, 31), (0.2, 0.95, 36)], 2) + strecke([(0.2, 0.75, 36), (0.2, 0.95, 31)], 2)
+    s = _staender(0.12, 0.2, 1.2, regel)
+    s += brett(0.12, 0, 14, 1.4, 38)
+    s += flaeche_r(0.12, 0.18, 19, 1.04, 22, w=FEIN)
+    s += strecke([(0.12, 1.0, 46), (0.12, 0.4, 46)], KANTE)
+    for l in (0.44, 0.7, 0.96):
+        s += strecke([(0.12, l, 19), (0.12, l, 41)], 1.5)
+    for z in (26.33, 33.67):
+        s += strecke([(0.12, 0.18, z), (0.12, 1.22, z)], 1.5)
+    s += strecke([(0.12, 0.74, 28), (0.12, 0.92, 32)], FEIN) + strecke([(0.12, 0.74, 32), (0.12, 0.92, 28)], FEIN)
     for l in (0.3, 0.7, 1.1):
-        s += stab((0.2, l, 50), (0.2, l, 55), 2)
+        s += stab((0.12, l, 49), (0.12, l, 55), 2)
     return s, (0.3, 1.4), 55
 
 
@@ -737,18 +867,17 @@ def waage(regel=True):
     s += stab((0.55, -0.15, 46), (0.55, 1.25, 46), 3)
     for l in (-0.15, 1.25):
         s += stab((0.55, l, 46), (0.45, l + 0.1, 26), 1.5) + stab((0.55, l, 46), (0.65, l - 0.1, 26), 1.5)
-        s += quader(0.4, l - 0.15, 24, 0.3, 0.3, 2, regel=regel)
-    s += quader(0.5, 0.5, 46, 0.1, 0.1, 4, regel=regel, links=FL, kante=FEIN)
+        s += quader(0.4, l - 0.15, 21, 0.3, 0.3, 5, regel=regel)
+    s += quader(0.5, 0.5, 45, 0.1, 0.1, 5, regel=regel, links=FL, kante=FEIN)
     return s, (1.0, 1.4), 50
 
 
 def karteikasten(regel=True, karten=1.0, gezogen=0.0):
-    """Karteikasten, offen: Karten ragen oben heraus, je eine mit Reiter;
-    vorn ein Schildhalter und der Griff. karten: 0 bis 1, wie weit die Karten
+    """Karteikasten, offen: innen im Raster, Karten ragen oben heraus, je eine mit
+    Reiter; vorn eine Zeile für die Aufschrift und der Griff. karten: 0 bis 1, wie weit die Karten
     aus dem Kasten ragen (0 leer); gezogen: 0 bis 1, die mittlere Karte steigt."""
-    s = quader(0, 0, 0, 0.7, 0.7, 18, regel=regel)
-    s += oben(0.06, 0.06, 18, 0.58, 0.58, w=1.5)
-    for i, r in enumerate((0.16, 0.3, 0.44)):
+    s = quader(0, 0, 0, 0.7, 0.7, 18, oben="url(#nz-raster)", regel=regel)
+    for i, r in enumerate((0.16, 0.33, 0.5)):
         hoch = 12 * karten + (16 * gezogen if i == 1 else 0)   # Karte 8 und Reiter 4 über dem Rand
         if hoch < 0.05:
             continue
@@ -757,11 +886,11 @@ def karteikasten(regel=True, karten=1.0, gezogen=0.0):
         if kz > 18:
             pts = [ip(r, 0.1, 18), ip(r, 0.6, 18), ip(r, 0.6, kz), ip(r, 0.1, kz)]
             s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
-        tl = 0.14 + 0.15 * i
-        reiter = [ip(r, tl, kz), ip(r, tl + 0.14, kz), ip(r, tl + 0.14, oben_z), ip(r, tl, oben_z)]
+        tl = 0.12 + 0.17 * i
+        reiter = [ip(r, tl, kz), ip(r, tl + 0.15, kz), ip(r, tl + 0.15, oben_z), ip(r, tl, oben_z)]
         s += f'<polygon points="{P(reiter)}" fill="{FL}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>'
-    s += flaeche_r(0.7, 0.2, 8, 0.3, 6, w=1.5)
-    s += strecke([(0.7, 0.28, 4), (0.7, 0.42, 4)], KANTE)
+    s += strecke([(0.7, 0.45, 11), (0.7, 0.25, 11)], 1.5)
+    s += strecke([(0.7, 0.27, 5), (0.7, 0.43, 5)], KANTE)
     return s, (0.7, 0.7), 30 + 16 * gezogen
 
 
@@ -772,37 +901,27 @@ def feldbuch(regel=True, zeilen=3.0):
     """Feldbuch, aufgeschlagen und flach liegend, mit Stift daneben. Die
     rechte Seite trägt Zeilen; zeilen: 0 bis 3, jede wird von links nach
     rechts geschrieben. Steht meist auf einem Tisch (z = 24)."""
-    s = quader(0, 0, 0, 1.1, 0.8, 3, regel=regel)
-    s += strecke([(0.55, 0, 3), (0.55, 0.8, 3)], FEIN)
-    for i, (l, b) in enumerate(((0.16, 0.4), (0.34, 0.32), (0.52, 0.36))):
+    s = quader(0, 0, 0, 1.05, 0.8, 3, regel=regel)
+    s += strecke([(0.525, 0, 3), (0.525, 0.8, 3)], FEIN)
+    for i, (l, b) in enumerate(((0.18, 0.36), (0.36, 0.28), (0.54, 0.32))):
         a = anteil(zeilen, i)
         if a > 0.005:
-            s += strecke([(0.66, l, 3), (0.66 + b * a, l, 3)], 1.5)
-    s += stab((1.25, 0.15, 0), (1.25, 0.65, 0), 2)
+            s += strecke([(0.64, l, 3), (0.64 + b * a, l, 3)], 1.5)
+    s += stab((1.13, 0.12, 0), (1.25, 0.62, 0), 2)
     return s, (1.25, 0.8), 3
-
-
-def _vieleck_r(r, l, z, rl, rz, n=8, fill=FL, w=KANTE):
-    """Ein eckiges Rad auf einer Fläche r = konst.: Vieleck mit n Ecken um (l, z),
-    rl Einheiten entlang l, rz Bildpunkte hoch. Dinge sind eckig, auch Räder."""
-    pts = [ip(r, l + rl * math.cos(math.pi * (2 * k + 1) / n), z + rz * math.sin(math.pi * (2 * k + 1) / n))
-           for k in range(n)]
-    return f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{f(w)}" stroke-linejoin="miter"/>'
 
 
 def traktor(regel=True):
     """Traktor in Fahrtrichtung l (Haube vorn links unten), die lange Seite zur
-    hellen rechten Seite. Kabine mit Fenster, Haube mit Auspuff, ein großes
-    Hinterrad und ein kleines Vorderrad, beide achteckig mit Nabe."""
+    hellen rechten Seite. Kabine mit Fenster, Haube mit Lüftung und Auspuff, ein
+    großes Hinterrad mit Felge und ein kleines Vorderrad, beide rund."""
     s = quader(0.05, 0.05, 10, 0.7, 0.8, 34, regel=regel)
-    s += flaeche_r(0.75, 0.15, 28, 0.6, 12, w=FEIN)
-    s += quader(0.15, 0.85, 10, 0.5, 1.05, 14, regel=regel)
-    s += strecke([(0.65, 1.15, 14), (0.65, 1.15, 20)], 1.5) + strecke([(0.65, 1.35, 14), (0.65, 1.35, 20)], 1.5)
-    s += stab((0.4, 1.2, 24), (0.4, 1.2, 34), 3)
-    s += _vieleck_r(0.8, 0.45, 15, 0.56, 15)
-    s += _vieleck_r(0.8, 0.45, 15, 0.16, 4.5, w=FEIN)
-    s += _vieleck_r(0.75, 1.62, 8, 0.3, 8)
-    s += _vieleck_r(0.75, 1.62, 8, 0.1, 2.8, w=FEIN)
+    s += flaeche_r(0.75, 0.23, 27, 0.44, 11, w=FEIN)
+    s += quader(0.2, 0.85, 10, 0.35, 1.05, 14, regel=regel)
+    s += strecke([(0.55, 1.2, 15), (0.55, 1.2, 19)], 1.5) + strecke([(0.55, 1.4, 15), (0.55, 1.4, 19)], 1.5)
+    s += stab((0.37, 1.2, 24), (0.37, 1.2, 34), 3)
+    s += rad_r(0.8, 0.45, 15, 15)
+    s += rad_r(0.75, 1.62, 8, 8)
     return s, (0.8, 1.92), 44
 
 
@@ -812,8 +931,8 @@ def wetterstation(regel=True):
     Ding und deshalb eckig: drei Blöcke wie Stufen, ohne Tiefe, mit Tropfen."""
     s = stab((0.3, 0.3, 0), (0.3, 0.3, 66), KANTE)
     s += quader(0.05, 0.05, 30, 0.5, 0.5, 18, regel=regel)
-    for z in (35, 40, 45):
-        s += strecke([(0.55, 0.12, z), (0.55, 0.48, z)], 1.5)
+    for z in (34.5, 39, 43.5):
+        s += strecke([(0.55, 0.05, z), (0.55, 0.55, z)], 1.5)
     for (r, l) in ((0.0, 0.3), (0.55, 0.05), (0.55, 0.55)):
         s += stab((0.3, 0.3, 66), (r, l, 66), 2)
         s += quader(r - 0.05, l - 0.05, 64, 0.1, 0.1, 5, regel=regel, links=FL, kante=1.5)
@@ -831,19 +950,19 @@ def wetterstation(regel=True):
 def pegel(regel=True):
     """Pegellatte: ein schmales Brett, die breite weiße Seite zeigt nach rechts vorn,
     darauf die Skala als feine Striche (2), jeder zweite lang. Steht im Wasser einer
-    Rinne (ORTE.md) oder am Ufer; die schmale linke Seite ist Tinte."""
+    Rinne (ORTE.md) oder am Ufer."""
     a, b, h = 0.08, 0.4, 56
     s = quader(0, 0, 0, a, b, h, regel=regel, links=INK)
     for k in range(1, 10):
         z = k * 5.6
-        lang = b - 0.08 if k % 2 == 0 else b / 2
-        s += strecke([(a, 0.04, z), (a, 0.04 + lang, z)], FEIN)
+        lang = b - 0.12 if k % 2 == 0 else b / 2
+        s += strecke([(a, 0, z), (a, lang, z)], FEIN)
     return s, (a, b), h
 
 
 def zaun(regel=True):
     """Weidezaun entlang l: fünf Pfosten und zwei Latten, alles dünn und
-    deshalb Linie. Der Pfostenkopf ist ein kleines Quadrat."""
+    deshalb Linie."""
     s = ""
     for i in range(5):
         l = 0.1 + i * 0.6
@@ -855,40 +974,40 @@ def zaun(regel=True):
 
 def postfach(regel=True, brief=0.0, gruen=False):
     """Postfachanlage: Kasten auf zwei Beinen, auf der hellen Seite zwei mal
-    zwei Fächer mit Luft dazwischen, jedes mit Nummernschild.
-    brief: 0 bis 1, ein Brief steigt aus dem Schlitz des oberen rechten
-    Fachs; grün, wenn das Postfach Motiv der Einstellung ist."""
+    zwei Fächer mit gemeinsamen Linien, jedes mit Namenszeile, oben der Schlitz.
+    brief: 0 bis 1, ein Brief steigt aus dem Schlitz; grün, wenn das Postfach
+    Motiv der Einstellung ist."""
     s = stab((0.3, 0.15, 0), (0.3, 0.15, 12)) + stab((0.3, 0.85, 0), (0.3, 0.85, 12))
     s += quader(0, 0, 12, 0.6, 1.0, 40, regel=regel)
-    for l in (0.12, 0.56):
-        for z in (16, 33):
-            s += flaeche_r(0.6, l, z, 0.32, 14, w=FEIN)
-            s += flaeche_r(0.6, l + 0.09, z + 8, 0.14, 3, w=1.5)
-    s += strecke([(0.6, 0.6, 49.5), (0.6, 0.84, 49.5)], FEIN)
+    s += flaeche_r(0.6, 0.18, 17, 0.64, 30, w=FEIN)
+    s += strecke([(0.6, 0.5, 17), (0.6, 0.5, 47)], FEIN) + strecke([(0.6, 0.18, 32), (0.6, 0.82, 32)], FEIN)
+    for l in (0.26, 0.58):
+        for z in (27, 42):
+            s += strecke([(0.6, l + 0.16, z), (0.6, l, z)], 1.5)
+    s += strecke([(0.3, 0.6, 52), (0.3, 0.84, 52)], FEIN)
     if brief > 0.005:
         h = 10 * brief
-        pts = [ip(0.6, 0.62, 49.5), ip(0.6, 0.82, 49.5), ip(0.6, 0.82, 49.5 + h), ip(0.6, 0.62, 49.5 + h)]
+        pts = [ip(0.3, 0.62, 52), ip(0.3, 0.82, 52), ip(0.3, 0.82, 52 + h), ip(0.3, 0.62, 52 + h)]
         s += (f'<polygon points="{P(pts)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
               f'stroke-width="{f(FEIN)}" stroke-linejoin="miter"/>')
-    return s, (0.6, 1.0), 52 + 7.5 * brief
+    return s, (0.6, 1.0), 52 + 10 * brief
 
 
 def nest(regel=True, eier=3.0):
-    """Bodennest: flacher eckiger Ring aus Halmen (zwei feine Linien auf der
-    hellen Seite), in der Mulde ovale Eier. Eier sind rund: In ihnen wächst
+    """Bodennest: flacher eckiger Ring aus Halmen (schräge feine Striche auf der hellen
+    Seite), die Mulde im Raster, darin ovale Eier. Eier sind rund: In ihnen wächst
     Leben (entschieden am 17. 12. 2026). eier: 0 bis 3."""
     s = quader(0, 0, 0, 0.9, 0.9, 8, regel=regel)
-    s += oben(0.15, 0.15, 8, 0.6, 0.6, w=FEIN)
-    for z in (3, 5.5):
-        s += strecke([(0.9, 0.08, z), (0.9, 0.5, z)], 1.5)
-    for i, (r, l) in enumerate(((0.36, 0.38), (0.56, 0.42), (0.4, 0.6))):
+    s += oben(0.2, 0.2, 8, 0.5, 0.5, fill="url(#nz-raster)", w=FEIN)
+    for l in (0.12, 0.45):
+        s += strecke([(0.9, l, 2.5), (0.9, l + 0.22, 5.5)], 1.5)
+    for i, (r, l) in enumerate(((0.38, 0.4), (0.56, 0.44), (0.42, 0.6))):
         a = anteil(eier, i)
         if a > 0.005:
             x, y = ip(r, l, 8)
             rx, ry = 3.6 * SK * a, 4.8 * SK * a
             s += rund(x, y - ry + 1.5 * SK * a, rx, ry)
     return s, (0.9, 0.9), 20
-
 
 DINGE = [
     ("tisch", "Tisch", tisch),

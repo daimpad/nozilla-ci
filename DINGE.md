@@ -28,6 +28,30 @@ Regeln verhindern das (Auftraggeber, 14. Dezember 2026). Vorher und nachher:
 Grenze für ein ganzes Bild: Tinte als Fläche bedeckt höchstens 8 % des
 Bildes außerhalb von Text (Prüfung folgt im Prüfskript).
 
+## Keine Doppellinien
+
+Zwei Linien, die dicht nebeneinander laufen, verschmelzen im Video zu einer
+dicken Doppellinie (Auftraggeber, 21. Dezember 2026). Gemessen wird im
+Videomaß 2: Die helle Lücke zwischen zwei Linien ist mindestens 4 Bildpunkte
+breit (`LUECKE` in [`scripts/build-dinge.py`](scripts/build-dinge.py)).
+
+1. **Schmale Fläche ohne Kante:** Ist eine helle Fläche eines Körpers im Bild
+   schmaler als Kante plus Lücke, bleibt sie weiß und die Kante zu ihr
+   entfällt (`quader`). Eine schmale Fläche in Tinte bleibt ein Band. Bühne
+   und Orte zeichnen ihre Platten und Wände ohne diese Regel.
+2. **Abstand oder bündig:** Felder, Fächer, Fenster und Linien auf einer
+   Fläche halten zur Kante und zueinander mindestens 0,15 Einheiten entlang
+   l oder r (wo Platz ist 0,18) und 5 Bildpunkte in der Höhe, oder sie liegen
+   genau auf der Kante. Ein knapper Überstand (Deckel, Arbeitsplatte, Hörer,
+   Schraubstock) wird bündig; eine Platte über einem schmaleren Körper steht
+   weit genug über.
+3. **Bretter ohne Tiefe:** Tafel, Pinnwand, Kalender, Leinwand, Lehnen und
+   Werkzeugwand zeigen nur ihren Umriss (`brett`). Fächer eines Gitters
+   teilen sich ihre Linien (Postfach, Kalender). Ein dünner Mast wird Linie
+   (Laterne).
+4. **Zeilen linksbündig:** Zeilen auf einer Fläche beginnen an derselben
+   linken Kante und wachsen nach rechts (`zeilen_r`).
+
 ## Zustände
 
 Die Figur hält nichts (G-09). Sie zeigt auf ein Ding, und das Ding wechselt
@@ -61,7 +85,10 @@ Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere
 Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig. Eier sind
 rund, weil in ihnen Leben wächst; das Nest bleibt eckig (Auftraggeber,
 17. Dezember 2026). Die Wolke der Wetterstation ist ein Ding und deshalb
-eckig, gestuft wie drei Blöcke.
+eckig, gestuft wie drei Blöcke. Räder sind rund wie ein Kreis im Raum, in der
+Isometrie eine Ellipse (Auftraggeber, 21. Dezember 2026): der Reifen ein Ring
+in Tinte, die Felge weiß, die Nabe in Tinte, ein großes Rad mit Felgenlinie,
+das Fahrrad mit schmalem Reifen und Speichen (`rad_r`).
 
 ## Bestand
 
@@ -71,7 +98,7 @@ Dinge benannter Figuren (siehe Merkmale in [`FIGUR.md`](FIGUR.md)): Mappe,
 Klemmbrett, Messkoffer, Pinnwand, Kühlschrank, Umzugskarton, Ordner,
 Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
 Kalender, Waage, Karteikasten. Seit 17. Dezember 2026 für Feld und Hof:
-Feldbuch (aufgeschlagen, Zeilen als Zustand), Traktor (Räder achteckig),
+Feldbuch (aufgeschlagen, Zeilen als Zustand), Traktor,
 Wetterstation mit Wolke, Zaun, Postfach (ein Brief steigt als Zustand, grün
 als Motiv) und Nest (ovale Eier als Zustand). Seit 21. Dezember 2026 für den
 Ort „bach“ ([`ORTE.md`](ORTE.md)): Pegellatte (steht in der Rinne auf z −8). Der
@@ -89,7 +116,7 @@ Tafel), Messgerät mit Anzeige, Papierkorb, Tasse, Einmachglas (das Etikett
 wächst als Zustand, grün als Motiv; ein Glas ohne Etikett steht für Daten
 ohne Beschreibung), Namensschild als Aufsteller, Mikrofon am Ständer (die
 Figur hält es nicht), Buch, Werkbank mit Werkzeugwand, Fahrrad und Kleinbus
-(Räder achteckig, der Bus höher als die Figur). Tasse, Glas, Beamer,
+(der Bus höher als die Figur). Tasse, Glas, Beamer,
 Namensschild, Messgerät und Buch stehen meist auf einem Tisch (z = 24).
 Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
 Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein
