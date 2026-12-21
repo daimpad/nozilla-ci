@@ -46,9 +46,10 @@ Schema einer Szene:
                 Boden des Orts: nicht in einer Wand, nicht im Wasser einer
                 Rinne (außer Dingen, die darin stehen, z = −rinne_tiefe); der
                 Steg trägt. Entschieden am 21. 12. 2026.
-    stimmung    tag (Vorgabe), abend oder regen, nur mit „ort“: legt sich über
-                den Ort (Glas der Fenster, Wolken und Regen, Pfützen); der
-                Regen steht still, er ist eine Stimmung und keine Bewegung
+    stimmung    tag (Vorgabe), abend, regen, nacht, schnee oder nebel, nur mit
+                „ort“: legt sich über den Ort (Glas der Fenster, Himmel, Kulisse,
+                Gras und Pfützen); Regen und Schnee stehen still, sie sind eine
+                Stimmung und keine Bewegung
     dinge       [{id, ding, ort: [r, l, z], zustand?, spur?, blick?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
@@ -3858,7 +3859,7 @@ def selbsttest():
     def neu_ding(x):
         return lambda d: d.setdefault("dinge", []).append(x)
     erwarte("Ort unbekannt", lambda d: d.update(ort="keller-nass"), "unbekannter Ort", buero)
-    erwarte("Stimmung unbekannt", lambda d: d.update(stimmung="nacht"), "unbekannte Stimmung", buero)
+    erwarte("Stimmung unbekannt", lambda d: d.update(stimmung="gewitter"), "unbekannte Stimmung", buero)
     erwarte("Stimmung ohne Ort", lambda d: d.update(stimmung="regen"), "nur mit „ort“")
     erwarte("Bühne passt nicht zum Ort", lambda d: d.update(buehne={"platte": [9, 7], "hoehe": 12}),
             "„buehne“ entfällt oder nennt sie", buero)
