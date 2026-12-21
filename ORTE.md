@@ -43,9 +43,9 @@ dem Gesamtinventar der Serien).
   - `stadt`: Häuser, hinten mit flachen Dächern, vorn Giebel und Fenster
   Ein Bach ist eine Rinne in der Platte, das Wasser liegt 8 tiefer, mit
   Strömungslinien. Ein Steg liegt bündig mit dem Ufer und ist begehbar.
-  Ein Feldweg ist ein weißes Band mit gestrichelten Rändern, eine Straße
-  eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind weiße
-  Flächen mit Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
+  Ein Feldweg ist ein Band mit gestrichelten Rändern, eine Straße
+  eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind Flächen mit
+  Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
 - **Böden**: Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
   Straße ausgespart), Wiese; dazu ein Teppich im Raum.
 - **Stimmungen**:
@@ -58,8 +58,9 @@ dem Gesamtinventar der Serien).
 
 Nur Papier, Weiß, Tinte und Punktraster, Striche fest (3, 2, 1,5), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
-Figur heben sich so vom Grund ab, ohne Schlagschatten. Weiß bleiben Wasser, Weg,
-Straße, Felder, Pfützen, Teppich und Steg (entschieden am 21. 12. 2026 nach dem
+Figur heben sich so vom Grund ab, ohne Schlagschatten. Auch was flach auf dem
+Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen, Teppich und Steg;
+sie trennt nur ihre Linie (entschieden am 21. 12. 2026 nach dem
 Vergleich von Bestand, Papierboden mit und ohne Schatten, lichtem Raster und
 blassen Tönen; die Töne hätten neue Farben ins CI gebracht). Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
 
