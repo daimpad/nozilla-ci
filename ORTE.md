@@ -27,7 +27,8 @@ dem Gesamtinventar der Serien).
 - `stimmung`: `tag` (Vorgabe), `abend`, `regen`. Nur mit `ort`.
 - Die Dinge des Orts stehen in der Szene mit ihrer Kennung. Ein Eintrag mit
   derselben Kennung gibt ihnen nur `zustand` und `spur`, ohne `ding` und `ort`.
-  `ohne` lässt Dinge des Orts weg. Weitere Dinge kommen mit eigener Kennung dazu.
+  `ohne` lässt Dinge des Orts weg. Weitere Dinge kommen mit eigener Kennung dazu,
+  auch nach links vorn mit `"blick": "links"` (DINGE.md, „Zwei Blickrichtungen“).
 - Grün gehört dem Motiv der Szene, nie dem Ort.
 
 ## Bausteine
@@ -105,10 +106,10 @@ und committen.
 
 ## Offen
 
-- Alle Dinge schauen nach rechts vorn (+r). Nur der Stuhl hat eine zweite
-  Fassung, den Stuhl von hinten (`stuhl-hinten`, blickt nach −r): So sitzen
-  zwei einander gegenüber oder eine Reihe blickt zur Tafel. Eine zweite
-  Richtung für alle Dinge wäre eine eigene Aufgabe.
+- Die Orte stellen ihre Dinge noch so wie vor der zweiten Blickrichtung
+  (DINGE.md, „Zwei Blickrichtungen“): Ein Ding des Orts kann in
+  `orte.json` `"blick": "links"` tragen, etwa ein Schrank an der rechten Wand
+  oder Stühle an den Stirnseiten des Sitzungstischs; geändert ist noch keiner.
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
 - Eine dunkle Stimmung für den Keller („Keller im Dunkeln“ im Gesamtinventar)

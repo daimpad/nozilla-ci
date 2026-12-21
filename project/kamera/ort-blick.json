@@ -1,0 +1,32 @@
+{
+  "id": "kamera.szene.ort-blick",
+  "name": "Dinge in zwei Blickrichtungen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für die zweite Blickrichtung der Dinge (DINGE.md, „Zwei Blickrichtungen“). Das Büro ohne seine Möbel: ein Tisch mit Stühlen an allen vier Seiten, an den Stirnseiten Stuhl und Stuhl von hinten, an den Längsseiten dieselben mit „blick“: „links“. Schrank und Uhr stehen nach links vorn an der rechten Wand, der Bildschirm blickt zur vorderen Längsseite. Ein gespiegeltes Ding ist ein Spiegelbild, Zeilen und Häkchen laufen weiter von links nach rechts. Die Kamera fährt aus der Totale in die Halbtotale auf Figur und Bildschirm, dort erscheint das grüne Feld mit Häkchen.",
+  "bilder": 150,
+  "ort": "buero",
+  "ohne": ["pinnwand", "tisch", "bildschirm", "akten", "stuhl", "pflanze"],
+  "dinge": [
+    {"id": "tisch2", "ding": "tisch", "ort": [3.0, 2.6, 0]},
+    {"id": "stuhl-a", "ding": "stuhl", "ort": [2.1, 2.75, 0]},
+    {"id": "stuhl-b", "ding": "stuhl-hinten", "ort": [5.1, 2.75, 0]},
+    {"id": "stuhl-c", "ding": "stuhl", "ort": [3.2, 1.7, 0], "blick": "links"},
+    {"id": "stuhl-d", "ding": "stuhl", "ort": [4.2, 1.7, 0], "blick": "links"},
+    {"id": "stuhl-e", "ding": "stuhl-hinten", "ort": [3.2, 3.8, 0], "blick": "links"},
+    {"id": "stuhl-f", "ding": "stuhl-hinten", "ort": [4.2, 3.8, 0], "blick": "links"},
+    {"id": "schirm", "ding": "bildschirm", "ort": [3.3, 3.0, 24], "blick": "links", "zustand": "an",
+     "spur": [{"zustand": "erledigt", "ab": 90}]},
+    {"id": "akten2", "ding": "akten", "ort": [4.5, 2.75, 24]},
+    {"id": "schrank", "ding": "schrank", "ort": [3.3, 0.3, 0], "blick": "links"},
+    {"id": "uhr", "ding": "uhr", "ort": [6.7, 0.3, 58], "blick": "links"},
+    {"id": "pflanze2", "ding": "pflanze", "ort": [7.1, 1.3, 0]}
+  ],
+  "figuren": [
+    {"id": "a", "ort": [6.7, 3.7], "theta": 0, "spur": []}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
+    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "schirm"], "fahrt": 30}
+  ]
+}

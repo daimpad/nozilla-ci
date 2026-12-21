@@ -49,11 +49,14 @@ Schema einer Szene:
     stimmung    tag (Vorgabe), abend oder regen, nur mit „ort“: legt sich über
                 den Ort (Glas der Fenster, Wolken und Regen, Pfützen); der
                 Regen steht still, er ist eine Stimmung und keine Bewegung
-    dinge       [{id, ding, ort: [r, l, z], zustand?, spur?}]: Ding aus
+    dinge       [{id, ding, ort: [r, l, z], zustand?, spur?, blick?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
                 spur: [{zustand, ab}]: ab Bild „ab“ wechselt das Ding auf der
-                Hauskurve in den Zustand (15 Bilder, 500 ms)
+                Hauskurve in den Zustand (15 Bilder, 500 ms). blick: rechts
+                (Vorgabe, nach rechts vorn) oder links: das Ding blickt nach
+                links vorn als Spiegelbild, Grundfläche (b, a) (DINGE.md, „Zwei
+                Blickrichtungen“, entschieden am 21. 12. 2026)
     figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur}]; die Figur ist nie grün
                 spur: [{bewegung, ab, bis?, schleifen?}]; eine Bewegung hält am
                 Ende ihre letzte Pose, eine Schleife läuft „schleifen“-mal, bis
@@ -642,15 +645,21 @@ def ip(r, l, z, s):
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
 
 
-def _ding(key, s, werte=None, gruen=False):
-    """SVG ohne Raster-Definition, Grundfläche (a, b), Höhe im Szenenmaß."""
-    if werte:
-        return D.ding_zustand(key, werte, s, gruen)
+def _ding(key, s, werte=None, gruen=False, spiegel=False):
+    """SVG ohne Raster-Definition, Grundfläche (a, b), Höhe im Szenenmaß. spiegel: das Ding
+    blickt nach links vorn ("blick": "links", DINGE.md), die Grundfläche ist dann (b, a)."""
+    if werte or spiegel:
+        return D.ding_zustand(key, werte, s, gruen, spiegel)
     alt, D.SK = D.SK, s
     try:
         return DINGFN[key]()
     finally:
         D.SK = alt
+
+
+def _links(x):
+    """Blickt das Ding x der Szene nach links vorn?"""
+    return x.get("blick") == "links"
 
 
 _WESEN_ZEICHNUNG = {}
@@ -930,6 +939,8 @@ class Szene:
             if "gruen" in x:
                 raise ValueError(f"{x['id']}: Die Figur ist nie grün (FIGUR.md, Farbe)")
         for x in self.dinge.values():
+            if "blick" in x and x["blick"] not in BLICKE:
+                raise ValueError(f"{x['id']}: Blick „{x['blick']}“ ({', '.join(BLICKE)})")
             namen = [x["zustand"]] if "zustand" in x else []
             namen += [e["zustand"] for e in x.get("spur", [])]
             if namen and x["ding"] not in D.ZUSTAENDE["dinge"]:
@@ -1607,9 +1618,9 @@ class Szene:
         und Flächen im Bild, so breit wie sein Strich nach außen."""
         x = self.dinge[did]
         werte = self.ding_werte(did, i)[0]
-        schluessel = (x["ding"], json.dumps(werte, sort_keys=True))
+        schluessel = (x["ding"], json.dumps(werte, sort_keys=True), _links(x))
         if schluessel not in self._umrisse:
-            svg = _ding(x["ding"], S0, werte)[0]
+            svg = _ding(x["ding"], S0, werte, spiegel=_links(x))[0]
             self._umrisse[schluessel] = _huelle(_umrisspunkte(svg))
         px, py = ip(*x["ort"], S0)
         return [(ANKER[0] + z * (px + a - c[0]), ANKER[1] + z * (py + b - c[1])) for a, b in self._umrisse[schluessel]]
@@ -2107,8 +2118,8 @@ class Szene:
     def ding_flaeche(self, did):
         """Grundfläche des Dings auf der Bühne (r0, l0, r1, l1), über alle seine Zustände."""
         x = self.dinge[did]
-        da = max(_ding(x["ding"], S0, w)[1][0] for w in self.ding_zustaende(did))
-        db = max(_ding(x["ding"], S0, w)[1][1] for w in self.ding_zustaende(did))
+        da = max(_ding(x["ding"], S0, w, spiegel=_links(x))[1][0] for w in self.ding_zustaende(did))
+        db = max(_ding(x["ding"], S0, w, spiegel=_links(x))[1][1] for w in self.ding_zustaende(did))
         r, l = x["ort"][:2]
         return r, l, r + da, l + db
 
@@ -2241,7 +2252,7 @@ class Szene:
             rs = [self.figur_rahmen(motiv, i) for i in range(von, bis, 2)]
             return min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)
         x = self.dinge[motiv]
-        rs = [_ding_rahmen(x["ding"], w) for w in self.ding_zustaende(motiv)]
+        rs = [_ding_rahmen(x["ding"], w, _links(x)) for w in self.ding_zustaende(motiv)]
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[2] for r in rs), max(r[3] for r in rs)
         px, py = ip(*x["ort"], S0)
@@ -2417,7 +2428,7 @@ class Szene:
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
         for did, x in self.dinge.items():
             werte, _ = self.ding_werte(did, i)
-            svg, (da, db), _ = _ding(x["ding"], s, werte, did in gruen)
+            svg, (da, db), _ = _ding(x["ding"], s, werte, did in gruen, _links(x))
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
             tiefe = r + da / 2 + l + db / 2 + (0.5 if zz else 0)
@@ -2511,9 +2522,9 @@ def _hat_marker(x):
     return any("*" in t for t in _texte(x)) or (x["art"] == "zeichen" and x.get("gruen", False))
 
 
-def _ding_rahmen(key, werte=None):
+def _ding_rahmen(key, werte=None, spiegel=False):
     """Rahmen eines Dings im Videomaß, ohne den Rand der Vorlage."""
-    svg, (a, b), h = _ding(key, S0, werte)
+    svg, (a, b), h = _ding(key, S0, werte, spiegel=spiegel)
     pts = [ip(r, l, zz, S0) for r in (0, a) for l in (0, b) for zz in (0, h)]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs) - 12, min(ys) - 12, max(xs) + 12, max(ys) + 6
@@ -3859,6 +3870,19 @@ def selbsttest():
             "steht nicht auf dem Boden des Orts bach", bach)
     erwarte("Ding unter dem Ufer", neu_ding({"id": "latte", "ding": "pegel", "ort": [2.0, 1.0, -8]}),
             "nur in der Rinne", bach)
+    # Zwei Blickrichtungen (DINGE.md): ein Ding nach links vorn ist ein Spiegelbild mit Grundfläche (b, a)
+    blick = json.load(open(os.path.join(QUELLE, "ort-blick.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, blick)
+    if pruefe(sz)[0]:
+        falsch.append(f"ort-blick.json: {pruefe(sz)[0]}")
+    if sz.ding_flaeche("schrank") != (3.3, 0.3, 4.5, 1.0) or sz.ding_flaeche("tisch2") != (3.0, 2.6, 5.0, 3.7):
+        falsch.append("ort-blick: Grundfläche eines Dings nach links vorn nicht (b, a)")
+    if sz.bild(sz.n - 1).count(B.SIG) != 1:
+        falsch.append("ort-blick: Grün nicht genau einmal am gespiegelten Bildschirm")
+    erwarte("Blick eines Dings unbekannt", neu_ding({"id": "kiste", "ding": "akten", "ort": [5.0, 5.0, 0],
+                                                    "blick": "hinten"}), "Blick „hinten“", buero)
+    erwarte("Gespiegeltes Ding über dem Rand", neu_ding({"id": "kiste", "ding": "schrank", "ort": [7.0, 3.0, 0],
+                                                      "blick": "links"}), "steht nicht auf dem Boden", buero)
     erwarte("Wesen steigt am Ufer auf", lambda d: d.__setitem__("wesen", [
         {"id": "w", "wesen": "gorilla", "ort": [6.2, 1.2], "spur": [{"schritt": "auftritt", "ab": 200}]}]),
         "die Öffnung an seinen Füßen liegt", bach)
@@ -3868,7 +3892,7 @@ def selbsttest():
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
-          f"Fassungen mit Loop, Handlung und Gang, Orte und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn und {len(faelle)} Fehlerfälle wie erwartet")
 
 
 def main():
