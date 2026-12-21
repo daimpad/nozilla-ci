@@ -190,7 +190,7 @@ eine Bewegung zur selben Zeit, 9 Bilder Stand zwischen zwei Bewegungen, kein
 Stauchen, Federn oder Wackeln, keine Deckkraft.
 
 Auftritt (entschieden am 18. Dezember 2026, ersetzt den Auftritt von der
-Seite): Ein Wesen taucht aus dem Boden auf, dort, wo genug weiße Fläche der
+Seite): Ein Wesen taucht aus dem Boden auf, dort, wo genug freie Fläche der
 Bühne um es liegt, damit es glaubhaft wirkt. Von der Seite kommt keines. Wo es
 passt, kommt ein Wesen, das fliegt oder hängt, von oben.
 
@@ -201,7 +201,7 @@ passt, kommt ein Wesen, das fliegt oder hängt, von oben.
 | hart | steht mit einem Schnitt da, als Überraschung | harter Schnitt | Yeti im Raum |
 
 Wo ein Wesen aus dem Boden steigt, liegt um die Öffnung an seinen Füßen eine
-Rasterweite weiße Fläche (`BODEN_RAND` in `scripts/build-kamera.py`): bis zur
+Rasterweite freie Fläche (`BODEN_RAND` in `scripts/build-kamera.py`): bis zur
 Kante der Platte, zu jedem Ding und zu den Füßen aller, die währenddessen
 stehen. Aus dem Boden steigt es nur auf der Platte, nicht auf einem Ding. Wer
 von oben kommt, hat über seinem Platz einen freien Weg: Keine Figur, kein Ding
@@ -298,7 +298,7 @@ ein Fehler.
   Fläche, die Kanten stehen.
 * Das Gesicht zeichnet `build-wesen.py` (`mit_gesicht`), die Szene gibt nur
   die Zeit im Wechsel: 15 Bilder, auch beim Yeti, der hart auftritt.
-* `build-kamera.py` prüft: weiße Fläche um die Öffnung (eine Rasterweite zur
+* `build-kamera.py` prüft: freie Fläche um die Öffnung (eine Rasterweite zur
   Kante, zu Dingen und zu Füßen) oder einen freien Weg von oben,
   höchstens ein Wesen je Bild, mit den Figuren
   höchstens drei, eine Bewegung zur selben Zeit, Gesicht und Grün erst, wenn

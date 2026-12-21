@@ -453,7 +453,8 @@ Beispiel: [`figur-buehne.svg`](project/assets/figur/figur-buehne.svg).
 | Einheit | r = (24, 12), l = (− 24, 12) |
 | Kanten | 3 Bildpunkte, Gehrung (`stroke-linejoin: miter`), eckig |
 | linke Seitenfläche | Tinte |
-| rechte Seitenfläche, Deckfläche | Weiß (`--nz-surface`) |
+| rechte Seitenfläche | Weiß (`--nz-surface`) |
+| Deckfläche | im Film Papier wie der Boden der Orte (`scripts/build-kamera.py`, entschieden am 21. 12. 2026), auf den Vorlagen dieser Datei Weiß |
 | Umriss | ein Sechseck um den ganzen Quader, darin ein Y für die inneren Kanten |
 | grüne Stelle | höchstens eine je Bild, nie an der Figur |
 | Text | keiner |

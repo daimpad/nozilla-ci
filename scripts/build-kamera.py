@@ -286,7 +286,7 @@ def kommt_von_oben(key):
 
 
 # Aus dem Boden steigt ein Wesen durch eine Öffnung so breit wie es selbst, an seinen Füßen. Damit
-# das glaubhaft wirkt, liegt um die Öffnung weiße Fläche der Bühne: BODEN_RAND Bühneneinheiten
+# das glaubhaft wirkt, liegt um die Öffnung freie Fläche der Bühne: BODEN_RAND Bühneneinheiten
 # (eine Rasterweite) bis zur Kante der Platte, zu jedem Ding und zu den Füßen von Figuren, Wesen
 # und Tieren, die dann stehen (entschieden am 18. 12. 2026)
 BODEN_RAND = 1.0
@@ -2404,7 +2404,8 @@ class Szene:
         else:
             alt, D.SK = D.SK, s
             try:
-                pl = D.quader(0, 0, -h, a, b, h, schmal=False)
+                # Deckfläche in Papier wie der Boden der Orte (entschieden am 21. 12. 2026)
+                pl = D.quader(0, 0, -h, a, b, h, oben=D.PAPIER, schmal=False)
             finally:
                 D.SK = alt
             for r in range(1, a):
@@ -2597,13 +2598,13 @@ def _pruefe_oeffnung(sz, wid, x, wer, art, zz, wo, oe, schritte, a, b, fehler):
     ort = f"[{', '.join(f'{v:g}' for v in wo)}]"
     if kante < BODEN_RAND:
         fehler.append(f"{wer} steigt bei {ort} aus dem Boden, die Öffnung an seinen Füßen liegt {kante:.2f} "
-                      f"von der Kante der Platte; nötig sind {BODEN_RAND:g} (eine Rasterweite weiße Fläche "
+                      f"von der Kante der Platte; nötig sind {BODEN_RAND:g} (eine Rasterweite freie Fläche "
                       f"ringsum), weiter in die Platte hinein")
     for did in sz.dinge:
         d_ = _abstand_flaeche(oe, sz.ding_flaeche(did))
         if d_ < BODEN_RAND:
             fehler.append(f"{wer} steigt bei {ort} aus dem Boden, {d_:.2f} vom Ding {did}; nötig sind "
-                          f"{BODEN_RAND:g} weiße Fläche ringsum")
+                          f"{BODEN_RAND:g} freie Fläche ringsum")
     nah = {}
     for e in schritte:
         for i in range(e["ab"], min(e["ab"] + WECHSEL_BILDER, sz.n)):
@@ -2619,7 +2620,7 @@ def _pruefe_oeffnung(sz, wid, x, wer, art, zz, wo, oe, schritte, a, b, fehler):
                         nah[ander] = (sz._art(ander), i, d_)
     for wer2, (art2, i, d_) in nah.items():
         fehler.append(f"{wer} steigt bei {ort} aus dem Boden, in Bild {i} {d_:.2f} von den Füßen von "
-                      f"{art2} {wer2}; nötig sind {BODEN_RAND:g} weiße Fläche ringsum")
+                      f"{art2} {wer2}; nötig sind {BODEN_RAND:g} freie Fläche ringsum")
 
 
 def pruefe(sz):
@@ -2871,7 +2872,7 @@ def pruefe(sz):
                 fehler.append(f"{sz._art(wid)} {wid}: {b['schritt']} beginnt in Bild {b['ab']}, bevor "
                               f"{a['schritt']} steht (Bild {steht})")
     # 6h Auftritt aus dem Boden (WESEN.md, TIERE.md; entschieden am 18. 12. 2026): Wesen und Tiere
-    # steigen dort auf, wo weiße Fläche der Bühne ist. Die Öffnung an ihren Füßen liegt auf der Platte
+    # steigen dort auf, wo freie Fläche der Bühne ist. Die Öffnung an ihren Füßen liegt auf der Platte
     # (z 0), mit BODEN_RAND bis zur Kante, zu jedem Ding und zu den Füßen aller, die während des
     # Auftritts oder Abgangs stehen; wer von oben kommt, landet auf der Platte oder auf einem Ding
     if "buehne" in sz.d:
@@ -3646,7 +3647,7 @@ def selbsttest():
         falsch.append(f"Yeti: Wechsel des Gesichts ist keine Bewegung von 15 Bildern {pruefe(sz)[0]}")
     erwarte("Wesen unbekannt", ws(wesen="einhorn"), "unbekanntes Fabelwesen", wes)
     erwarte("Wesen Feld unbekannt", ws(farbe="gruen"), "unbekanntes Feld „farbe“", wes)
-    # Auftritt aus dem Boden, nur wo weiße Fläche ist; von oben nur, wer fliegt oder hängt (entschieden
+    # Auftritt aus dem Boden, nur wo freie Fläche ist; von oben nur, wer fliegt oder hängt (entschieden
     # am 18. 12. 2026)
     erwarte("Wesen von der Seite", ws(von="links"), "kommen nicht von der Seite", wes)
     erwarte("Wesen von hinten", ws(von="hinten"), "„von“ ist unten", wes)
