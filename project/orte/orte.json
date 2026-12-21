@@ -16,7 +16,8 @@
     "regen": "Drinnen schräge Haarlinien im Glas; draußen Wolken wie die der Wetterstation, Regen nur am Himmel über der Kulisse, am Boden Pfützen.",
     "nacht": "Glas der Fenster in Tinte mit weißen Sternpunkten, die Sprossen weiß; draußen Himmel im lichten Punktraster, ein weißer Mond über der Kulisse, beide Reihen der Kulisse im Punktraster, Fenster der Stadt weiß (Licht an).",
     "schnee": "Drinnen Flocken als Kreuze aus Haarlinien im Glas; draußen dieselben Wolken wie beim Regen, Flocken nur darunter bis zum Grat, eine weiße Kappe auf der fernen Reihe, kein Gras.",
-    "nebel": "Glas der Fenster im lichten Punktraster; draußen die ferne Reihe nur im lichten Raster ohne Umriss, die nahe weiß und gestrichelt umrissen, ohne Bäume und Fenster."
+    "nebel": "Glas der Fenster im lichten Punktraster; draußen die ferne Reihe nur im lichten Raster ohne Umriss, die nahe weiß und gestrichelt umrissen, ohne Bäume und Fenster.",
+    "dunkel": "Nur in Räumen, Licht aus: Boden, beide Wände und Türblatt im Punktraster, das Muster des Bodens verschwindet, vom Teppich bleibt eine weiße Linie; die Fenster bleiben hell, ihr Licht fällt als Fleck in Papier auf den Boden."
   },
   "boeden": {
     "dielen": "Dielen entlang r, 0,5 breit, Stöße versetzt, Haarlinien 1,5",

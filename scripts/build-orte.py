@@ -12,9 +12,10 @@ Gezeichnet wird in derselben Isometrie wie die Bühne (FIGUR.md), mit festen
 Strichen (Kante 3, Linie 2, Haarlinie 1,5), nur in Papier, Weiß, Tinte und dem
 Punktraster. Orte tragen kein Grün: das Grün gehört dem Motiv der Szene.
 
-Stimmungen: Tag (Vorgabe), Abend, Regen, Nacht, Schnee, Nebel. Sie ändern nur
-Glas, Himmel und Kulisse, Gras und Pfützen; Dinge, Figuren und Wesen bleiben,
-wie sie sind (Nacht, Schnee und Nebel entschieden am 21. 12. 2026).
+Stimmungen: Tag (Vorgabe), Abend, Regen, Nacht, Schnee, Nebel und, nur in
+Räumen, dunkel (Licht aus). Sie ändern nur Glas, Himmel und Kulisse, Gras und
+Pfützen, im Dunkeln Boden, Wände und Tür; Dinge, Figuren und Wesen bleiben,
+wie sie sind (Nacht, Schnee, Nebel und dunkel entschieden am 21. 12. 2026).
 
 Der Boden und alles, was flach auf ihm liegt (Wasser, Weg, Straße, Felder,
 Pfützen, Teppich, Steg), und die linke Wand eines Raums sind Papier, damit
@@ -69,6 +70,9 @@ WAND_H = REGELN["wand_hoehe"]
 WAND_T = REGELN["wand_staerke"]
 TIEF = REGELN["rinne_tiefe"]
 STIMMUNGEN = list(REG["stimmungen"])
+NUR_RAUM = ("dunkel",)      # Stimmungen, die es nur in Räumen gibt
+LICHT_FALL = 22             # Licht durch ein Fenster bei „dunkel“: so viele Bildpunkte Höhe je Einheit in den Raum
+LICHT_SCHRAEG = -0.2        # dabei so viel entlang der Wand je Einheit in den Raum (Licht von rechts oben)
 BOEDEN = list(REG["boeden"])
 ORTE = REG["orte"]
 # Maß der Bühne in der Totale (project/kamera/regeln.json): Regen und Schritte wachsen in
@@ -252,7 +256,7 @@ def raum(o, st, s):
     a, b = o["platte"]
     T, H = WAND_T, WAND_H
     A = lambda r, l, z: ip(r, l, z, s)
-    out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], BODEN),
+    out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], RASTER if st == "dunkel" else BODEN),
            poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER),
            poly([A(0, b, 0), A(T, b, 0), A(T, b, H), A(0, b, H)], RASTER),
            poly([A(a, 0, 0), A(a, T, 0), A(a, T, H), A(a, 0, H)], FL),
@@ -296,23 +300,28 @@ def oeffnung(x, n, st, s):
                    f'<g clip-path="url(#{cid})">{"".join(drin)}</g>')
         out.append(poly(innen, "none", KANTE))
     else:
-        out.append(poly(innen, FL))
+        # im Dunkeln liegt das Türblatt im Raster; darauf steht keine Linie: Füllungen und Drücker weiß
+        dunkel = st == "dunkel"
+        strich = FL if dunkel else INK
+        out.append(poly(innen, RASTER if dunkel else FL))
         rand = 0.12
         fl = lambda u, z: Q(u, T, z)
         for za, zb in ((8, 0.46 * z1), (0.54 * z1, z1 - 8)):
-            out.append(poly([fl(u0 + rand, za), fl(u1 - rand, za), fl(u1 - rand, zb), fl(u0 + rand, zb)], "none", HAAR))
+            out.append(poly([fl(u0 + rand, za), fl(u1 - rand, za), fl(u1 - rand, zb), fl(u0 + rand, zb)], "none", HAAR,
+                            farbe=strich))
         gu, dg = (u1 - 0.16, -0.14) if x["wand"] == "rechts" else (u0 + 0.16, 0.14)
-        out.append(linie([fl(gu, 0.5 * z1), fl(gu + dg, 0.5 * z1)], KANTE, cap="square"))
+        out.append(linie([fl(gu, 0.5 * z1), fl(gu + dg, 0.5 * z1)], KANTE, cap="square", farbe=strich))
         out.append(linie([Q(u0, T, 0), Q(u0, T, z1), Q(u1, T, z1), Q(u1, T, 0)], KANTE))
     return "".join(out)
 
 
-DUNKEL = ("abend", "nacht")   # Glas im Punktraster oder in Tinte: die Sprossen sind weiß, ohne Umriss
+SPROSSEN_WEISS = ("abend", "nacht")   # Glas im Punktraster oder in Tinte: die Sprossen sind weiß, ohne Umriss
 
 
 def glas(aussen, sprossen, st, kenn, n, m):
     """Glas eines Fensters in der Stimmung: Tag Papier; Abend Punktraster; Regen schräge
-    Haarlinien; Nacht Tinte mit weißen Sternpunkten; Schnee Flocken; Nebel lichtes Raster.
+    Haarlinien; Nacht Tinte mit weißen Sternpunkten; Schnee Flocken; Nebel lichtes Raster;
+    dunkel Papier wie am Tag (Licht aus, draußen ist es hell).
     Auf Raster und Tinte steht keine Linie: dort sind die Sprossen weiß."""
     fuellung = {"abend": RASTER, "nacht": INK, "nebel": LICHT}.get(st, PAPIER)
     drin = [poly(aussen, fuellung)]
@@ -322,7 +331,7 @@ def glas(aussen, sprossen, st, kenn, n, m):
         drin.append(streu(aussen, f"@@ids@@-ng{kenn}", lambda x, y: stern(x, y, m), 34 * m, n + 5))
     if st == "schnee":
         drin.append(streu(aussen, f"@@ids@@-sg{kenn}", lambda x, y: flocke(x, y, m), 22 * m, n + 9))
-    hell = st not in DUNKEL
+    hell = st not in SPROSSEN_WEISS
     drin += [linie(p, FEIN if hell else KANTE, farbe=INK if hell else FL) for p in sprossen]
     if hell:
         drin.append(poly(aussen, "none", FEIN))
@@ -373,7 +382,31 @@ def regen_im_glas(pts, cid, m=1.0):
             f'<g clip-path="url(#{cid})">{"".join(striche)}</g>')
 
 
-def teppich(t, s):
+def lichtflecke(o, s):
+    """Licht aus („dunkel“): das Licht jedes Fensters fällt als Fleck in Papier auf den Boden im
+    Raster, ohne Umriss. Jede Ecke des Fensters fällt entlang des Lichts auf z = 0 (LICHT_FALL,
+    LICHT_SCHRAEG); beschnitten auf den Boden zwischen den Wänden. Dinge und Figuren stehen darüber."""
+    a, b = o["platte"]
+    T = WAND_T
+    out = []
+    for x in o.get("oeffnungen", []):
+        if x["art"] != "fenster":
+            continue
+        u0, u1, z0, z1 = x["von"], x["bis"], x.get("unten", 0), x["oben"]
+
+        def auf(u, z):
+            t = z / LICHT_FALL
+            if x["wand"] == "rechts":
+                return ip(u + LICHT_SCHRAEG * t, T + t, 0, s)
+            return ip(T + t, u + LICHT_SCHRAEG * t, 0, s)
+        out.append(poly([auf(u0, z0), auf(u1, z0), auf(u1, z1), auf(u0, z1)], PAPIER))
+    boden = [ip(T, T, 0, s), ip(a, T, 0, s), ip(a, b, 0, s), ip(T, b, 0, s)]
+    cid = "@@ids@@-lichtfleck"
+    return (f'<clipPath id="{cid}"><polygon points="{P(boden)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{"".join(out)}</g>')
+
+
+def teppich(t, s, st="tag"):
     """Ein Teppich: flaches Blatt im lichten Punktraster (weiß, Punkte im doppelten Abstand),
     mit Rand, innen eine Haarlinie. So trennt er sich als Zone vom Papierboden, ohne dass
     das Punktraster der dunklen Seiten seine Bedeutung verliert (entschieden am 21. 12. 2026,
@@ -381,6 +414,9 @@ def teppich(t, s):
     r, l, a, b = t
     A = lambda rr, ll: ip(rr, ll, 0, s)
     i = 0.22
+    if st == "dunkel":          # im Raster des Bodens bleibt vom Teppich nur die innere Linie, weiß
+        return poly([A(r + i, l + i), A(r + a - i, l + i), A(r + a - i, l + b - i), A(r + i, l + b - i)], "none", HAAR,
+                    farbe=FL)
     return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], LICHT, FEIN)
             + poly([A(r + i, l + i), A(r + a - i, l + i), A(r + a - i, l + b - i), A(r + i, l + b - i)], "none", HAAR))
 
@@ -719,9 +755,14 @@ def hinten(o, st, h, s):
     Stimmung. Koordinaten wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
     a, b = o["platte"]
     if o["art"] == "raum":
-        out = [quader(s, 0, 0, -h, a, b, h, oben=BODEN), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
+        if st == "dunkel":      # Licht aus: Boden im Raster, sein Muster sieht man nicht
+            out = [quader(s, 0, 0, -h, a, b, h, oben=RASTER)]
+        else:
+            out = [quader(s, 0, 0, -h, a, b, h, oben=BODEN), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
         if "teppich" in o:
-            out.append(teppich(o["teppich"], s))
+            out.append(teppich(o["teppich"], s, st))
+        if st == "dunkel":
+            out.append(lichtflecke(o, s))
         out.append(raum(o, st, s))
         return "".join(out)
     out = []
@@ -781,6 +822,11 @@ def oberkante(o, st, s):
 
 
 # ── Vorlagen ────────────────────────────────────────────────────────────────
+def stimmungen(o):
+    """Die Stimmungen, die es für einen Ort gibt: „dunkel“ nur in Räumen."""
+    return [st for st in STIMMUNGEN if o["art"] == "raum" or st not in NUR_RAUM]
+
+
 def szene(key, stimmung="tag"):
     """Eine Szene, die nur den Ort zeigt: ein Bild, die Figur zum Maßstab, Totale."""
     o = ORTE[key]
@@ -824,7 +870,7 @@ def alle(bk, tmp):
     dateien, uebersicht = {}, []
     for key, o in ORTE.items():
         zellen = []
-        for st in STIMMUNGEN:
+        for st in stimmungen(o):
             _, inner = zelle(bk, key, st, tmp)
             zellen.append((f"ORT {key.upper()} · {st.upper()}", inner))
         uebersicht.append(zellen[0])
@@ -840,8 +886,8 @@ def main():
     bk = _lade("build-kamera.py", "build_kamera_orte")
     tmp = tempfile.mkdtemp()
     # Jeder Ort in jeder Stimmung ist eine gültige Szene: Figur und Dinge auf dem Boden
-    for key in ORTE:
-        for st in STIMMUNGEN:
+    for key, o in ORTE.items():
+        for st in stimmungen(o):
             p = os.path.join(tmp, f"{key}-{st}.json")
             json.dump(szene(key, st), open(p, "w", encoding="utf-8"), ensure_ascii=False)
             try:
@@ -865,7 +911,7 @@ def main():
                 print("  " + x)
             print("  'python3 scripts/build-orte.py' ausführen und committen.")
             sys.exit(1)
-        print(f"✓ {len(ORTE)} Orte in {len(STIMMUNGEN)} Stimmungen geprüft, {len(dateien)} Vorlagen aktuell")
+        print(f"✓ {len(ORTE)} Orte in bis zu {len(STIMMUNGEN)} Stimmungen geprüft, {len(dateien)} Vorlagen aktuell")
         return
     os.makedirs(OUT, exist_ok=True)
     for name, inhalt in dateien.items():
