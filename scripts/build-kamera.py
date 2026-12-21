@@ -2404,7 +2404,7 @@ class Szene:
         else:
             alt, D.SK = D.SK, s
             try:
-                pl = D.quader(0, 0, -h, a, b, h)
+                pl = D.quader(0, 0, -h, a, b, h, schmal=False)
             finally:
                 D.SK = alt
             for r in range(1, a):

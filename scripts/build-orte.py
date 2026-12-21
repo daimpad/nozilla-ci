@@ -127,6 +127,7 @@ def linie(ps, w=HAAR, dash=None, cap="butt", farbe=INK):
 
 def quader(s, *a, **k):
     alt, D.SK = D.SK, s
+    k.setdefault("schmal", False)
     try:
         return D.quader(*a, **k)
     finally:
