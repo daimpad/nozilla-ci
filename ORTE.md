@@ -31,6 +31,14 @@ dem Gesamtinventar der Serien).
   auch nach links vorn mit `"blick": "links"` (DINGE.md, „Zwei Blickrichtungen“).
 - Grün gehört dem Motiv der Szene, nie dem Ort.
 
+Auch die Dinge eines Orts stehen in beiden Blickrichtungen (`"blick": "links"`
+in `orte.json`, entschieden am 21. 12. 2026): Was an der linken Wand steht,
+blickt nach rechts vorn in den Raum, was an der rechten Wand steht, nach links
+vorn. Stühle stehen an allen Seiten eines Tischs und blicken zu ihm: auf der
+Seite zur linken Wand ein Stuhl, gegenüber ein Stuhl von hinten; auf der Seite
+zur rechten Wand ein gespiegelter Stuhl, gegenüber ein gespiegelter Stuhl von
+hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
+
 ## Bausteine
 
 - **Raum**: zwei Rückwände auf der Platte, Höhe 100 (die Figur ist etwa 70),
@@ -95,13 +103,13 @@ die Fehlerfälle.
 
 | Kennung | Ort | Platte | Boden | Feste Dinge |
 |---|---|---|---|---|
-| `buero` | Büro | 8 × 7 | Dielen | Regal, Pinnwand, Tisch mit Bildschirm und Akten, Stuhl, Pflanze; zwei Fenster, Tür |
-| `sitzungsraum` | Sitzungsraum | 9 × 7 | Fliesen, Teppich | Tafel, drei Tische in einer Reihe mit Stühlen, Laptop, Akten, Pflanze; drei Fenster, Tür |
+| `buero` | Büro | 8 × 7 | Dielen | Regal, Pinnwand, Tisch mit Akten und Bildschirm zur vorderen Längsseite, davor ein Stuhl von hinten, Pflanze; zwei Fenster, Tür |
+| `sitzungsraum` | Sitzungsraum | 9 × 7 | Fliesen, Teppich | Tafel, drei Tische in einer Reihe mit Stühlen an allen vier Seiten, Laptop, Akten, Pflanze; drei Fenster, Tür |
 | `bach` | Bach mit Messstelle | 10 × 8 | Wiese | Rinne, Steg, Feldweg, Pegellatte, Wetterstation, Zaun, zwei Bäume; Hügel als Kulisse, Pfützen bei Regen |
 | `beratung` | Beratungsraum | 7 × 6 | Dielen, Teppich | Tisch mit zwei Stühlen einander gegenüber, Laptop, Akten, Regal, Pflanze; ein Fenster, Tür |
 | `kursraum` | Kursraum | 9 × 8 | Dielen | Tafel, zwei Reihen Stühle von hinten (sie blicken zur Tafel), Regal, Pflanze; zwei Fenster und Tür in der rechten Wand |
-| `teekueche` | Teeküche | 6 × 6 | Fliesen | Küchenzeile, Kühlschrank, Tisch mit zwei Stühlen einander gegenüber, Pflanze; ein Fenster, Tür |
-| `keller` | Keller | 8 × 7 | Estrich | zwei Regale, gestapelte Kartons mit Akten, Werkzeugkiste, Schrank; ein Fenster hoch oben, Tür |
+| `teekueche` | Teeküche | 6 × 6 | Fliesen | Küchenzeile, Kühlschrank, Tisch mit zwei Stühlen einander gegenüber und einem an der hinteren Stirnseite, Pflanze; ein Fenster, Tür |
+| `keller` | Keller | 8 × 7 | Estrich | zwei Regale, gestapelte Kartons mit Akten, Werkzeugkiste und Schrank an der rechten Wand, in den Raum gewandt; ein Fenster hoch oben, Tür |
 | `strasse` | Straße mit drei Häusern | 11 × 8 | Pflaster | drei Häuser, Postfach, Bank, zwei Laternen, Straße mit Mittellinie, zwei Bäume; Stadt als Kulisse |
 | `tal` | Tal mit Feldern am Bach | 11 × 8 | Wiese | Hof, zwei Felder, Bach mit Steg, Traktor, Feldweg, Zaun, zwei Bäume; Berge als Kulisse |
 
@@ -114,10 +122,6 @@ und committen.
 
 ## Offen
 
-- Die Orte stellen ihre Dinge noch so wie vor der zweiten Blickrichtung
-  (DINGE.md, „Zwei Blickrichtungen“): Ein Ding des Orts kann in
-  `orte.json` `"blick": "links"` tragen, etwa ein Schrank an der rechten Wand
-  oder Stühle an den Stirnseiten des Sitzungstischs; geändert ist noch keiner.
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
 - Eine dunkle Stimmung für den Keller („Keller im Dunkeln“ im Gesamtinventar)

@@ -30,7 +30,7 @@
   "orte": {
     "buero": {
       "name": "Büro",
-      "beschreibung": "Arbeitsplatz mit Tisch, Bildschirm und Stuhl, Regal und Pinnwand an der Wand, zwei Fenster, Tür.",
+      "beschreibung": "Arbeitsplatz mit Tisch, Bildschirm zur vorderen Längsseite und Stuhl davor, Regal und Pinnwand an der Wand, zwei Fenster, Tür.",
       "art": "raum",
       "platte": [8, 7],
       "boden": "dielen",
@@ -43,20 +43,20 @@
         {"id": "regal", "ding": "regal", "ort": [0.3, 0.6, 0]},
         {"id": "pinnwand", "ding": "pinnwand", "ort": [0.3, 3.0, 0]},
         {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.6, 0]},
-        {"id": "bildschirm", "ding": "bildschirm", "ort": [3.1, 2.65, 24]},
+        {"id": "bildschirm", "ding": "bildschirm", "ort": [3.2, 2.7, 24], "blick": "links"},
         {"id": "akten", "ding": "akten", "ort": [4.4, 2.75, 24]},
-        {"id": "stuhl", "ding": "stuhl", "ort": [3.5, 4.0, 0]},
+        {"id": "stuhl", "ding": "stuhl-hinten", "ort": [3.3, 3.9, 0], "blick": "links"},
         {"id": "pflanze", "ding": "pflanze", "ort": [7.0, 0.35, 0]}
       ],
-      "figur": [5.6, 4.9]
+      "figur": [6.8, 3.6]
     },
     "sitzungsraum": {
       "name": "Sitzungsraum",
-      "beschreibung": "Langer Tisch mit drei Stühlen, Tafel an der Wand, Teppich auf Fliesen, drei Fenster, Tür.",
+      "beschreibung": "Langer Tisch mit Stühlen an allen Seiten, Tafel an der Wand, Teppich auf Fliesen, drei Fenster, Tür.",
       "art": "raum",
       "platte": [9, 7],
       "boden": "fliesen",
-      "teppich": [2.4, 0.9, 4.2, 4.8],
+      "teppich": [2.6, 0.6, 4.8, 5.8],
       "oeffnungen": [
         {"art": "fenster", "wand": "rechts", "von": 1.2, "bis": 2.8, "unten": 30, "oben": 84},
         {"art": "fenster", "wand": "rechts", "von": 3.8, "bis": 5.4, "unten": 30, "oben": 84},
@@ -65,17 +65,22 @@
       ],
       "dinge": [
         {"id": "tafel", "ding": "tafel", "ort": [0.3, 1.2, 0]},
-        {"id": "tisch1", "ding": "tisch", "ort": [4.0, 1.5, 0]},
-        {"id": "tisch2", "ding": "tisch", "ort": [4.0, 2.6, 0]},
-        {"id": "tisch3", "ding": "tisch", "ort": [4.0, 3.7, 0]},
-        {"id": "stuhl1", "ding": "stuhl", "ort": [3.0, 1.65, 0]},
-        {"id": "stuhl2", "ding": "stuhl", "ort": [3.0, 2.75, 0]},
-        {"id": "stuhl3", "ding": "stuhl", "ort": [3.0, 3.85, 0]},
-        {"id": "laptop", "ding": "laptop", "ort": [4.3, 1.7, 24]},
-        {"id": "akten", "ding": "akten", "ort": [4.5, 3.95, 24]},
+        {"id": "tisch1", "ding": "tisch", "ort": [4.0, 1.8, 0]},
+        {"id": "tisch2", "ding": "tisch", "ort": [4.0, 2.9, 0]},
+        {"id": "tisch3", "ding": "tisch", "ort": [4.0, 4.0, 0]},
+        {"id": "stuhl1", "ding": "stuhl", "ort": [3.0, 1.95, 0]},
+        {"id": "stuhl2", "ding": "stuhl", "ort": [3.0, 3.05, 0]},
+        {"id": "stuhl3", "ding": "stuhl", "ort": [3.0, 4.15, 0]},
+        {"id": "stuhl4", "ding": "stuhl-hinten", "ort": [6.2, 1.95, 0]},
+        {"id": "stuhl5", "ding": "stuhl-hinten", "ort": [6.2, 3.05, 0]},
+        {"id": "stuhl6", "ding": "stuhl-hinten", "ort": [6.2, 4.15, 0]},
+        {"id": "stuhl7", "ding": "stuhl", "ort": [4.6, 0.9, 0], "blick": "links"},
+        {"id": "stuhl8", "ding": "stuhl-hinten", "ort": [4.6, 5.2, 0], "blick": "links"},
+        {"id": "laptop", "ding": "laptop", "ort": [5.25, 2.0, 24]},
+        {"id": "akten", "ding": "akten", "ort": [4.5, 4.25, 24]},
         {"id": "pflanze", "ding": "pflanze", "ort": [8.1, 0.4, 0]}
       ],
-      "figur": [6.9, 3.4]
+      "figur": [1.2, 4.8]
     },
     "bach": {
       "name": "Bach mit Messstelle",
@@ -147,7 +152,7 @@
     },
     "teekueche": {
       "name": "Teeküche",
-      "beschreibung": "Küchenzeile und Kühlschrank an der linken Wand, Tisch mit zwei Stühlen, Fliesen, ein Fenster, Tür.",
+      "beschreibung": "Küchenzeile und Kühlschrank an der linken Wand, Tisch mit drei Stühlen, Fliesen, ein Fenster, Tür.",
       "art": "raum",
       "platte": [6, 6],
       "boden": "fliesen",
@@ -161,6 +166,7 @@
         {"id": "tisch", "ding": "tisch", "ort": [2.7, 3.0, 0]},
         {"id": "stuhl", "ding": "stuhl", "ort": [1.8, 3.15, 0]},
         {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [4.8, 3.15, 0]},
+        {"id": "stirnseite", "ding": "stuhl", "ort": [3.3, 2.1, 0], "blick": "links"},
         {"id": "pflanze", "ding": "pflanze", "ort": [5.1, 0.35, 0]}
       ],
       "figur": [4.4, 5.1]
@@ -178,12 +184,12 @@
       "dinge": [
         {"id": "regal1", "ding": "regal", "ort": [0.3, 0.5, 0]},
         {"id": "regal2", "ding": "regal", "ort": [0.3, 2.7, 0]},
-        {"id": "karton1", "ding": "karton", "ort": [2.6, 0.4, 0]},
-        {"id": "karton2", "ding": "karton", "ort": [2.6, 0.4, 26]},
-        {"id": "karton3", "ding": "karton", "ort": [3.7, 0.4, 0]},
-        {"id": "akten", "ding": "akten", "ort": [3.75, 0.45, 26]},
-        {"id": "werkzeugkiste", "ding": "werkzeugkiste", "ort": [5.2, 0.4, 0]},
-        {"id": "schrank", "ding": "schrank", "ort": [6.9, 0.35, 0]}
+        {"id": "karton1", "ding": "karton", "ort": [2.6, 0.4, 0], "blick": "links"},
+        {"id": "karton2", "ding": "karton", "ort": [2.6, 0.4, 26], "blick": "links"},
+        {"id": "karton3", "ding": "karton", "ort": [3.7, 0.4, 0], "blick": "links"},
+        {"id": "akten", "ding": "akten", "ort": [3.78, 0.47, 26], "blick": "links"},
+        {"id": "werkzeugkiste", "ding": "werkzeugkiste", "ort": [5.2, 0.45, 0], "blick": "links"},
+        {"id": "schrank", "ding": "schrank", "ort": [6.6, 0.35, 0], "blick": "links"}
       ],
       "figur": [5.4, 4.4]
     },
