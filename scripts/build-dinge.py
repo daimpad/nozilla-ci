@@ -414,6 +414,224 @@ def bank(regel=True):
     return s, (0.7, 1.9), 35
 
 
+# ── Dinge aus dem Gesamtinventar der Serien (21. 12. 2026): was in mehreren Serien
+#    vorkommt und noch fehlte. Allgemeine Vorlagen, keiner Serie zugeordnet.
+
+def _zeiger(r, l, z, laenge, phi, w):
+    """Ein Zeiger auf einer Fläche r = konst. vom Punkt (l, z), Winkel phi im
+    Uhrzeigersinn von oben; die rechte Seite des Zifferblatts liegt bei kleinerem l."""
+    ul = laenge / math.hypot(24, 12)
+    return strecke([(r, l, z), (r, l - ul * math.sin(phi), z + laenge * math.cos(phi))], w)
+
+
+def uhr(regel=True, zeit=10.0):
+    """Wanduhr, eckig: flacher Kasten mit Zifferblatt nach rechts vorn, vier Striche
+    für 12, 3, 6, 9 und zwei Zeiger. Hängt an der linken Wand eines Raums (z um 60).
+    zeit: 0 bis 12 Stunden; im Wechsel läuft der große Zeiger einmal je Stunde herum."""
+    a, b, h = 0.1, 0.8, 22
+    s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
+    s += flaeche_r(a, 0.07, 2.5, 0.66, 17, w=FEIN)
+    lc, zc = 0.4, 11
+    for k in range(4):
+        phi = k * math.pi / 2
+        u = 1 / math.hypot(24, 12)
+        s += strecke([(a, lc - 6 * u * math.sin(phi), zc + 6 * math.cos(phi)),
+                      (a, lc - 8 * u * math.sin(phi), zc + 8 * math.cos(phi))], 1.5)
+    s += _zeiger(a, lc, zc, 4.5, zeit / 12 * 2 * math.pi, KANTE)
+    s += _zeiger(a, lc, zc, 7, (zeit % 1) * 2 * math.pi, FEIN)
+    return s, (a, b), h
+
+
+def drucker(regel=True, blatt=0.0, gruen=False):
+    """Drucker: Kasten mit Papierfach vorn und Bedienfeld, oben der Schlitz. blatt: 0 bis 1,
+    ein Blatt steigt aus dem Schlitz (wie der Brief im Postfach); grün als Motiv."""
+    a, b, h = 0.8, 1.0, 18
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += flaeche_r(a, 0.15, 3, 0.7, 6, w=FEIN)
+    s += strecke([(a, 0.4, 6), (a, 0.6, 6)], KANTE)
+    s += flaeche_r(a, 0.12, 11.5, 0.24, 4, w=1.5)
+    s += strecke([(0.45, 0.25, h), (0.45, 0.75, h)], FEIN)
+    if blatt > 0.005:
+        hb = 14 * blatt
+        pts = [ip(0.45, 0.3, h), ip(0.45, 0.7, h), ip(0.45, 0.7, h + hb), ip(0.45, 0.3, h + hb)]
+        s += (f'<polygon points="{P(pts)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+              f'stroke-width="{f(FEIN)}" stroke-linejoin="miter"/>')
+        if hb > 8:
+            s += strecke([(0.45, 0.62, h + hb - 4), (0.45, 0.4, h + hb - 4)], 1.5)
+    return s, (a, b), h + 14 * blatt
+
+
+def projektor(regel=True):
+    """Beamer von hinten auf dem Tisch (z = 24): das Objektiv zeigt nach −r, zur Leinwand
+    an der linken Wand, und ragt hinten heraus; die helle Seite zeigt Lüftung und Buchsen."""
+    s = quader(0, 0.45, 2, 0.24, 0.25, 6, regel=regel, kante=FEIN)
+    s += quader(0.2, 0, 0, 0.6, 0.8, 9, regel=regel)
+    for l in (0.12, 0.2, 0.28):
+        s += strecke([(0.8, l, 2), (0.8, l, 7)], 1.5)
+    s += flaeche_r(0.8, 0.5, 3, 0.1, 3, w=1.5) + flaeche_r(0.8, 0.64, 3, 0.1, 3, w=1.5)
+    s += oben(0.3, 0.5, 9, 0.14, 0.2, w=1.5)
+    return s, (0.8, 0.8), 9
+
+
+def leinwand(regel=True, zeilen=3.0):
+    """Leinwand auf dem Dreibein, die Fläche zeigt nach rechts vorn; oben der Kasten,
+    in den sie sich rollt. zeilen: 0 bis 3, das Bild des Beamers wie auf der Tafel."""
+    s = ""
+    for p in ((0.0, 0.6), (0.02, 1.3), (0.4, 0.95)):
+        s += stab((0.16, 0.95, 14), (p[0], p[1], 0), FEIN)
+    s += stab((0.16, 0.95, 14), (0.16, 0.95, 24))
+    pts = [ip(0.16, 0.06, 24), ip(0.16, 1.84, 24), ip(0.16, 1.84, 62), ip(0.16, 0.06, 62)]
+    s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    s += zeilen_r(0.16, 0.3, ((53, 0.9), (46, 1.1), (39, 0.7)), zeilen)
+    s += quader(0.08, 0, 62, 0.14, 1.9, 5, regel=regel)
+    return s, (0.4, 1.9), 67
+
+
+def messgeraet(regel=True):
+    """Messgerät: kleiner aufrechter Kasten mit Anzeige und zwei Tasten, ohne Linse
+    und ohne Mikrofonöffnung. Steht auf dem Tisch (z = 24) oder in der Hand eines Bilds."""
+    a, b, h = 0.25, 0.45, 22
+    s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
+    s += flaeche_r(a, 0.06, 12, 0.33, 7, w=FEIN)
+    s += strecke([(a, 0.12, 15.5), (a, 0.3, 15.5)], KANTE)
+    s += flaeche_r(a, 0.08, 4, 0.1, 4, w=1.5) + flaeche_r(a, 0.26, 4, 0.1, 4, w=1.5)
+    return s, (a, b), h
+
+
+def papierkorb(regel=True):
+    """Papierkorb, offen: oben die Öffnung mit Rand, ein Blatt ragt heraus."""
+    a, b, h = 0.5, 0.5, 16
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += oben(0.06, 0.06, h, 0.38, 0.38, w=FEIN)
+    pts = [ip(0.22, 0.14, h), ip(0.22, 0.34, h), ip(0.16, 0.38, h + 9), ip(0.16, 0.18, h + 9)]
+    s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
+    return s, (a, b), h + 9
+
+
+def tasse(regel=True):
+    """Kaffeetasse, eckig wie das Zeichen, der Henkel steht nach links hinaus. Steht auf dem
+    Tisch (z = 24)."""
+    s = quader(0, 0, 0, 0.36, 0.36, 11, regel=regel, links=FL)
+    s += oben(0.06, 0.06, 11, 0.24, 0.24, w=1.5)
+    s += strecke([(0.1, 0.36, 9.5), (0.1, 0.62, 9.5), (0.1, 0.62, 2.5), (0.1, 0.36, 2.5)], FEIN)
+    return s, (0.36, 0.62), 11
+
+
+def glas(regel=True, etikett=1.0, gruen=False):
+    """Einmachglas mit Deckel. etikett: 0 bis 1, das Etikett wächst von links über die
+    helle Seite, die Zeilen stehen, wenn es klebt; grün als Motiv. Ein Glas ohne
+    Etikett steht für Daten ohne Beschreibung."""
+    a, b, h = 0.4, 0.4, 18
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += quader(0.03, 0.03, h, 0.34, 0.34, 4, regel=regel, links=FL, kante=FEIN)
+    if etikett > 0.005:
+        w = 0.26 * etikett
+        s += flaeche_r(a, 0.33 - w, 5, w, 8, fill=SIG if gruen else FL, w=FEIN)
+        if etikett >= 0.85:
+            s += strecke([(a, 0.28, 10), (a, 0.12, 10)], 1.5)
+    return s, (a, b), h + 4
+
+
+def namensschild(regel=True):
+    """Namensschild auf dem Tisch (z = 24): ein gefalteter Aufsteller, die Seite mit
+    der Zeile zeigt nach rechts vorn."""
+    hinten = [ip(0.1, 0, 9), ip(0.1, 0.6, 9), ip(0, 0.6, 0), ip(0, 0, 0)]
+    vorn = [ip(0.1, 0, 9), ip(0.1, 0.6, 9), ip(0.2, 0.6, 0), ip(0.2, 0, 0)]
+    seite = [ip(0, 0.6, 0), ip(0.2, 0.6, 0), ip(0.1, 0.6, 9)]
+    s = ""
+    for pts, fill in ((hinten, FL), (seite, INK), (vorn, FL)):
+        s += f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
+    s += strecke([(0.15, 0.45, 4.5), (0.15, 0.15, 4.5)], 1.5)
+    return s, (0.2, 0.6), 9
+
+
+def mikrofon(regel=True):
+    """Mikrofon am Ständer neben der Figur (sie hält nichts): Dreibein, Stange, kurzer
+    Galgen nach rechts vorn, der Kopf eckig."""
+    s = ""
+    for p in ((0.0, 0.3), (0.45, 0.05), (0.45, 0.55)):
+        s += stab((0.3, 0.3, 8), (p[0], p[1], 0), FEIN)
+    s += stab((0.3, 0.3, 0), (0.3, 0.3, 50))
+    s += stab((0.3, 0.3, 50), (0.5, 0.3, 54), FEIN)
+    s += quader(0.46, 0.2, 50, 0.22, 0.2, 11, regel=regel, links=FL, kante=FEIN)
+    s += strecke([(0.68, 0.24, 57), (0.68, 0.36, 57)], 1.5) + strecke([(0.68, 0.24, 54), (0.68, 0.36, 54)], 1.5)
+    return s, (0.68, 0.6), 61
+
+
+def buch(regel=True):
+    """Buch, geschlossen und liegend: die Seiten zeigen nach rechts vorn zwischen
+    den Deckeln, oben das Titelfeld, das Lesezeichen hängt heraus."""
+    a, b, h = 0.75, 0.55, 7
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    for z in (1.5, 5.5):
+        s += strecke([(a, 0.04, z), (a, b - 0.02, z)], 1.5)
+    s += oben(0.2, 0.12, h, 0.3, 0.3, w=1.5)
+    s += strecke([(a, 0.12, 5.5), (a, 0.12, -1)], FEIN)
+    return s, (a, b), h
+
+
+def werkbank(regel=True):
+    """Werkbank: starke Platte auf vier Beinen, Ablage darunter, Schraubstock vorn
+    rechts und eine Werkzeugwand hinten mit Hammer und Schraubendreher."""
+    wand = [ip(0.06, 0, 22), ip(0.06, 2.0, 22), ip(0.06, 2.0, 52), ip(0.06, 0, 52)]
+    s = f'<polygon points="{P(wand)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    s += strecke([(0.06, 1.55, 30), (0.06, 1.55, 46)], FEIN)
+    s += flaeche_r(0.06, 1.42, 44, 0.26, 5, w=1.5)
+    s += strecke([(0.06, 0.9, 30), (0.06, 0.9, 46)], FEIN)
+    s += flaeche_r(0.06, 0.86, 46, 0.08, 4, w=1.5)
+    s += stab((0.06, 0.4, 32), (0.06, 0.4, 47), FEIN)
+    for r, l in ((0.12, 1.9), (0.12, 0.1)):
+        s += stab((r, l, 0), (r, l, 22))
+    s += quader(0.12, 0.1, 6, 0.66, 1.8, 2, regel=regel)
+    s += stab((0.78, 1.9, 0), (0.78, 1.9, 22))
+    s += quader(0.06, 0, 22, 0.84, 2.0, 5, regel=regel)
+    s += stab((0.78, 0.1, 0), (0.78, 0.1, 22))
+    s += quader(0.62, 0.18, 27, 0.26, 0.3, 6, regel=regel, kante=FEIN)
+    s += stab((0.88, 0.33, 29), (0.95, 0.33, 29), FEIN) + strecke([(0.95, 0.24, 29), (0.95, 0.42, 29)], FEIN)
+    return s, (0.95, 2.0), 52
+
+
+def fahrrad(regel=True):
+    """Fahrrad entlang l (Lenker vorn links unten), Räder achteckig wie beim Traktor,
+    der Rahmen als Linien auf der Fläche r = 0,15."""
+    r, k = 0.15, 1.3
+    L = lambda l: 0.05 + k * (l - 0.04)
+    hv, hh = L(0.45), L(1.55)
+    s = _vieleck_r(r, hv, 11 * k, 0.41 * k, 11 * k) + _vieleck_r(r, hh, 11 * k, 0.41 * k, 11 * k)
+    for lw in (hv, hh):
+        s += _vieleck_r(r, lw, 11 * k, 0.07 * k, 2 * k, w=1.5)
+    S, H = (1.22, 29), (0.62, 31)
+    for p0, p1 in (((1.55, 11), (1.05, 11)), ((1.05, 11), S), (S, (1.55, 11)),
+                   ((1.2, 25), (0.6, 26)), ((1.05, 11), (0.6, 24)), ((0.6, 24), (0.45, 11)), ((0.6, 24), H)):
+        s += stab((r, L(p0[0]), p0[1] * k), (r, L(p1[0]), p1[1] * k), FEIN)
+    s += quader(0.04, L(1.12), S[1] * k, 0.22, 0.3, 4, regel=regel, kante=1.5)
+    s += stab((0.0, L(H[0]), H[1] * k), (0.3, L(H[0]), H[1] * k), FEIN)
+    return s, (0.3, L(1.96) + 0.05), 34 * k + 4
+
+
+def bus(regel=True):
+    """Kleinbus der Ferienfahrt, ohne Herstellermerkmal: lang entlang l, die Fahrt geht
+    nach links unten (+l). Fenster und Tür auf der hellen Seite, die Scheibe schräg,
+    Räder achteckig. Höher als die Figur, damit sie einsteigen kann."""
+    a, z0, oben_z = 1.1, 10, 66
+    s = quader(0.05, 0.05, z0, a - 0.05, 2.75, oben_z - z0, regel=regel)
+    s += quader(0.05, 2.8, z0, a - 0.05, 0.5, 22, regel=regel)
+    scheibe = [ip(0.05, 2.8, oben_z), ip(a, 2.8, oben_z), ip(a, 3.15, z0 + 22), ip(0.05, 3.15, z0 + 22)]
+    seite = [ip(a, 2.8, oben_z), ip(a, 3.15, z0 + 22), ip(a, 2.8, z0 + 22)]
+    for pts in (scheibe, seite):
+        s += f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    for l in (0.2, 0.75, 1.3):
+        s += flaeche_r(a, l, 40, 0.43, 18, w=FEIN)
+    s += flaeche_r(a, 1.95, 14, 0.5, 46, w=FEIN)
+    s += flaeche_r(a, 2.03, 40, 0.34, 15, w=1.5)
+    s += strecke([(a, 2.03, 30), (a, 2.15, 30)], KANTE)
+    s += strecke([(a, 0.05, 22), (a, 1.95, 22)], 1.5) + strecke([(a, 2.45, 22), (a, 3.3, 22)], 1.5)
+    for lw in (0.55, 2.75):
+        s += _vieleck_r(a, lw, 10, 0.37, 10)
+        s += _vieleck_r(a, lw, 10, 0.12, 3.5, w=FEIN)
+    return s, (a, 3.3), oben_z
+
+
 def karton(regel=True):
     """Umzugskarton, zugeklebt: Klebeband über die Deckelfuge und die helle
     Seite herab, dazu das Griffloch."""
@@ -711,6 +929,20 @@ DINGE = [
     ("theke", "Küchenzeile", theke),
     ("laterne", "Laterne", laterne),
     ("bank", "Bank", bank),
+    ("uhr", "Wanduhr", uhr),
+    ("drucker", "Drucker", drucker),
+    ("projektor", "Beamer", projektor),
+    ("leinwand", "Leinwand", leinwand),
+    ("messgeraet", "Messgerät", messgeraet),
+    ("papierkorb", "Papierkorb", papierkorb),
+    ("tasse", "Tasse", tasse),
+    ("glas", "Einmachglas", glas),
+    ("namensschild", "Namensschild", namensschild),
+    ("mikrofon", "Mikrofon", mikrofon),
+    ("buch", "Buch", buch),
+    ("werkbank", "Werkbank", werkbank),
+    ("fahrrad", "Fahrrad", fahrrad),
+    ("bus", "Kleinbus", bus),
 ]
 
 

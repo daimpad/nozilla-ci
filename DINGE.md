@@ -79,6 +79,21 @@ Stamm des Baums ist seitdem ein schmaler Körper statt eines Strichs von 5 px.
 Seit 21. Dezember 2026 außerdem für weitere Orte: Stuhl von hinten (die Lehne
 steht vorn, wer sitzt, blickt nach −r: zwei Stühle einander gegenüber, eine
 Stuhlreihe vor der Tafel), Küchenzeile, Laterne und Bank.
+Seit 21. Dezember 2026 außerdem, was im Gesamtinventar der Serien
+(erklaervideos, `master-visual-inventory/`) in mehreren Serien vorkommt und
+noch fehlte: Wanduhr (hängt an der linken Wand, Zeiger als Zustand: im
+Wechsel läuft der große Zeiger je Stunde einmal herum), Drucker (ein Blatt
+steigt als Zustand, grün als Motiv), Beamer (von hinten, das Objektiv zeigt
+nach −r zur Leinwand), Leinwand auf dem Dreibein (Zeilen als Zustand wie die
+Tafel), Messgerät mit Anzeige, Papierkorb, Tasse, Einmachglas (das Etikett
+wächst als Zustand, grün als Motiv; ein Glas ohne Etikett steht für Daten
+ohne Beschreibung), Namensschild als Aufsteller, Mikrofon am Ständer (die
+Figur hält es nicht), Buch, Werkbank mit Werkzeugwand, Fahrrad und Kleinbus
+(Räder achteckig, der Bus höher als die Figur). Tasse, Glas, Beamer,
+Namensschild, Messgerät und Buch stehen meist auf einem Tisch (z = 24).
+Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
+Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein
+Stempelabdruck ist eine Einblendung.
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in

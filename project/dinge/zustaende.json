@@ -89,6 +89,43 @@
         "zwei-eier": {"eier": 2},
         "drei-eier": {"eier": 3}
       }
+    },
+    "uhr": {
+      "werte": {"zeit": [0, 12]},
+      "grund": "zehn",
+      "zustaende": {
+        "neun": {"zeit": 9},
+        "zehn": {"zeit": 10},
+        "zwoelf": {"zeit": 12}
+      }
+    },
+    "drucker": {
+      "werte": {"blatt": [0, 1]},
+      "gruen": "blatt",
+      "grund": "bereit",
+      "zustaende": {
+        "bereit": {"blatt": 0},
+        "gedruckt": {"blatt": 1}
+      }
+    },
+    "leinwand": {
+      "werte": {"zeilen": [0, 3]},
+      "grund": "beschrieben",
+      "zustaende": {
+        "leer": {"zeilen": 0},
+        "eine-zeile": {"zeilen": 1},
+        "zwei-zeilen": {"zeilen": 2},
+        "beschrieben": {"zeilen": 3}
+      }
+    },
+    "glas": {
+      "werte": {"etikett": [0, 1]},
+      "gruen": "etikett",
+      "grund": "mit-etikett",
+      "zustaende": {
+        "ohne-etikett": {"etikett": 0},
+        "mit-etikett": {"etikett": 1}
+      }
     }
   }
 }
