@@ -24,8 +24,8 @@ dem Gesamtinventar der Serien).
 ```
 
 - `ort` setzt die Platte; `buehne` entfällt oder nennt genau diese Platte.
-- `stimmung`: `tag` (Vorgabe), `abend`, `regen`, `nacht`, `schnee`, `nebel`.
-  Nur mit `ort`.
+- `stimmung`: `tag` (Vorgabe), `abend`, `regen`, `nacht`, `schnee`, `nebel`,
+  in Räumen auch `dunkel`. Nur mit `ort`.
 - Die Dinge des Orts stehen in der Szene mit ihrer Kennung. Ein Eintrag mit
   derselben Kennung gibt ihnen nur `zustand` und `spur`, ohne `ding` und `ort`.
   `ohne` lässt Dinge des Orts weg. Weitere Dinge kommen mit eigener Kennung dazu,
@@ -76,6 +76,18 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   - Nebel: Glas im lichten Punktraster. Draußen steht die ferne Reihe nur im
     lichten Raster, ohne Umriss; die nahe ist weiß und gestrichelt umrissen,
     Bäume und Fenster der Kulisse verschwinden.
+
+  - Dunkel (nur in Räumen, Licht aus): Boden, beide Wände und Türblatt liegen
+    im Punktraster, das Muster des Bodens verschwindet, vom Teppich bleibt die
+    innere Linie in Weiß; auf dem Raster stehen Füllungen und Drücker der Tür
+    weiß. Die Fenster bleiben hell, draußen ist es Tag: Ihr Licht fällt als
+    Fleck in Papier auf den Boden, ohne Umriss, von rechts oben
+    (`LICHT_FALL` 22 Bildpunkte Höhe je Einheit in den Raum, `LICHT_SCHRAEG`
+    −0,2 entlang der Wand). Dinge und Figuren stehen darüber, wie sie sind.
+    Entschieden am 21. 12. 2026 nach einem Musterbogen mit Keller, Büro und
+    Sitzungsraum in drei Fassungen (Raum im Raster, mit Lichtfleck, Dinge im
+    lichten Raster); gewählt wurde der Lichtfleck. Für einen Ort draußen meldet
+    `build-kamera.py` einen Fehler.
 
   Nacht, Schnee und Nebel ändern nur Glas, Himmel, Kulisse und Gras; Dinge,
   Figuren und Wesen bleiben, wie sie sind. Die Tinte deckt auch nachts unter
@@ -142,5 +154,5 @@ und committen.
 
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
-- Eine dunkle Stimmung für den Keller („Keller im Dunkeln“ im Gesamtinventar)
-  gibt es noch nicht: Die Nacht färbt nur das Glas, nicht den Raum.
+- Licht an und aus als harter Wechsel in einer Szene (Lichtschalter im
+  Gesamtinventar): Die Stimmung gilt bisher für die ganze Szene.
