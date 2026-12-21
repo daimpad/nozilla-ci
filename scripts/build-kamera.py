@@ -52,6 +52,18 @@ Schema einer Szene:
                 und Tür im Raster, Licht der Fenster als Fleck auf dem Boden);
                 Regen und Schnee stehen still, sie sind eine Stimmung und keine
                 Bewegung
+    licht       [{licht: aus | an, ab | wort, klang?}], optional, nur in Räumen und nicht
+                mit der Stimmung dunkel: das Licht geht hart aus (Stimmung dunkel)
+                und wieder an (die Stimmung der Szene), in 0 Bildern; der erste
+                Eintrag schaltet aus, dann wechseln sie sich ab. Ein Wechsel ist
+                eine Bewegung (nicht während einer Fahrt, nicht zugleich mit einer
+                anderen); die Prüfung fertiger Videos liest ihn als Schnitt, weniger
+                als 33 Bilder Stand davor sind ein Hinweis. Mit klang wechselt das
+                Licht mit dem Ende des Satzes, und der Klang setzt dort ein
+                (entschieden am 21. 12. 2026)
+    schalter    true, optional, nur in Räumen: zeigt den Lichtschalter des Orts
+                neben der Tür (orte.json, „schalter“); die Wippe steht oben, wenn
+                das Licht an ist, und springt mit der Lichtspur
     dinge       [{id, ding, ort: [r, l, z], zustand?, spur?, blick?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
@@ -217,7 +229,8 @@ Schema einer Szene:
                 Klang begleitet den Wechsel und braucht n Bilder, bis er 30 dB
                 leiser ist. Das Ding wechselt dann mit dem Ende des Satzes, der
                 Klang setzt in der Pause danach ein, und der nächste Satz
-                wartet n Bilder länger. Welcher Klang es ist, legt die
+                wartet n Bilder länger. Ebenso in der Lichtspur: {licht, wort,
+                klang: n}; das Licht wechselt hart mit dem Ende des Satzes. Welcher Klang es ist, legt die
                 Klangbibliothek der Serie fest.
 
 Grün (entschieden am 17. 12. 2026): Die Figur ist nie grün. Das Grün trägt
@@ -962,9 +975,27 @@ class Szene:
         self._pruefe_folge()
         if self.d["bilder"] == "auto":
             self.n = self._ende() + STANDBILD
+        self._pruefe_licht()
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
         self.einstellungen = [self._einstellung(k, ks[j + 1]["bild"] if j + 1 < len(ks) else self.n)
                               for j, k in enumerate(ks)]
+
+    # ── Licht (ORTE.md, Licht an und aus) ─────────────────────────────────
+    def _pruefe_licht(self):
+        ab = [e.get("ab") for e in self.d.get("licht", [])]
+        for n, a in enumerate(ab):
+            if type(a) is not int or not 0 <= a < self.n:
+                raise ValueError(f"licht: Wechsel {n} braucht ab (Bild 0 bis {self.n - 1}) oder wort")
+            if n and a <= ab[n - 1]:
+                raise ValueError(f"licht: Wechsel {n} in Bild {a}, nicht nach Wechsel {n - 1} (Bild {ab[n - 1]})")
+
+    def stimmung(self, i):
+        """Stimmung des Orts in Bild i: dunkel, solange die Lichtspur das Licht aus hat."""
+        aus = False
+        for e in self.d.get("licht", []):
+            if i >= e["ab"]:
+                aus = e["licht"] == "aus"
+        return "dunkel" if aus else self.ort["stimmung"]
 
     # ── Takt ───────────────────────────────────────────────────────────────
     def _spuren(self):
@@ -980,6 +1011,8 @@ class Szene:
                 yield "wesen", wid, e
         for k in self.d["kamera"][1:]:
             yield "kamera", None, k
+        for e in self.d.get("licht", []):
+            yield "licht", "licht", e
         for eid, x in self.einblendungen.items():
             yield "einblendung", eid, x
             for s in x.get("schritte", []):
@@ -1451,6 +1484,8 @@ class Szene:
                 return e["_bilder"]
             # ein harter Auftritt oder Abgang ist ein Schnitt: ein Bild
             return 1 if e["_hart"] else WECHSEL_BILDER
+        if art == "licht":
+            return 1        # hart: das Licht wechselt in einem Bild
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -1465,8 +1500,8 @@ class Szene:
                 continue
             if ("ab" if art != "kamera" else "bild") in e:
                 raise ValueError(f"{ref or 'kamera'}: entweder ab/bild oder wort")
-            if "klang" in e and art != "ding":
-                raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen")
+            if "klang" in e and art not in ("ding", "licht"):
+                raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen und des Lichts")
             cues.append((art, ref, e))
         frei, t = 0, st["ab"]
         if self.karte is not None and self.karte["art"] == "zusammenfassung":
@@ -1492,8 +1527,10 @@ class Szene:
             zeitpunkt = lambda c: ende if "klang" in c[2] else zeiten[c[2]["wort"][1]][0]
             for art, ref, e in sorted(hier, key=zeitpunkt):
                 if "klang" in e:
-                    start = max(ende - ANKUNFT, frei)
-                    naechster = max(naechster, start + ANKUNFT + e["klang"] + SATZPAUSE)
+                    # ein Ding steht nach ANKUNFT Bildern, das Licht wechselt hart: beide mit dem Satzende
+                    ank = 0 if art == "licht" else ANKUNFT
+                    start = max(ende - ank, frei)
+                    naechster = max(naechster, start + ank + e["klang"] + SATZPAUSE)
                 else:
                     start = max(zeiten[e["wort"][1]][0] - VORLAUF, frei)
                 e["bild" if art == "kamera" else "ab"] = start
@@ -1521,7 +1558,7 @@ class Szene:
             ab = e.get("bild" if art == "kamera" else "ab", 0)
             ende.append(ab + self._dauer(art, e))
             if "klang" in e:
-                ende.append(ab + ANKUNFT + e["klang"])
+                ende.append(ab + (0 if art == "licht" else ANKUNFT) + e["klang"])
         return max(ende)
 
     # ── Figuren ────────────────────────────────────────────────────────────
@@ -2190,6 +2227,8 @@ class Szene:
         if "ort" not in d:
             if "stimmung" in d or "ohne" in d:
                 raise ValueError("„stimmung“ und „ohne“ gibt es nur mit „ort“ (ORTE.md)")
+            if "licht" in d or "schalter" in d:
+                raise ValueError("„licht“ und „schalter“ gibt es nur in einem Raum (ORTE.md, Licht an und aus)")
             return None
         key = d["ort"]
         if key not in O.ORTE:
@@ -2200,6 +2239,23 @@ class Szene:
             raise ValueError(f"unbekannte Stimmung „{st}“ ({', '.join(O.STIMMUNGEN)})")
         if st not in O.stimmungen(o):
             raise ValueError(f"Stimmung „{st}“ gibt es nur in Räumen, {key} liegt draußen (ORTE.md)")
+        if ("licht" in d or "schalter" in d) and o["art"] != "raum":
+            raise ValueError(f"„licht“ und „schalter“ gibt es nur in Räumen, {key} liegt draußen (ORTE.md)")
+        if d.get("schalter", True) is not True:
+            raise ValueError("schalter: true zeigt den Lichtschalter des Orts, sonst entfällt das Feld")
+        if "licht" in d:
+            if st == "dunkel":
+                raise ValueError("licht: Die Stimmung der Szene ist das Licht an, aus ist „dunkel“; "
+                                 "eine Szene, die dunkel beginnt, schaltet in Bild 0 aus")
+            if not isinstance(d["licht"], list) or not d["licht"]:
+                raise ValueError("licht: eine Liste von Wechseln [{licht: aus | an, ab | wort}]")
+            for n, e in enumerate(d["licht"]):
+                fremd = set(e) - {"licht", "ab", "wort", "klang"}
+                if fremd:
+                    raise ValueError(f"licht: Wechsel {n}: unbekanntes Feld „{sorted(fremd)[0]}“")
+                if e.get("licht") != ("aus" if n % 2 == 0 else "an"):
+                    raise ValueError(f"licht: Wechsel {n} schaltet {'aus' if n % 2 == 0 else 'an'}; "
+                                     f"der erste schaltet aus, dann wechseln sie sich ab")
         platte = {"platte": list(o["platte"]), "hoehe": 12}
         if "buehne" in d and d["buehne"] != platte:
             raise ValueError(f"Ort {key} hat die Platte {o['platte']} (Höhe 12); „buehne“ entfällt oder nennt sie")
@@ -2415,7 +2471,7 @@ class Szene:
         if self.ort:
             # Ort (ORTE.md): Platte, Boden, Wände oder Kulisse und Stimmung hinter allem,
             # der Steg in der Tiefe zwischen Dingen und Figuren
-            teile.append((-1e9, O.hinten(self.ort["o"], self.ort["stimmung"], h, s)))
+            teile.append((-1e9, O.hinten(self.ort["o"], self.stimmung(i), h, s, self.d.get("schalter", False))))
             teile += O.davor(self.ort["o"], s)
         else:
             alt, D.SK = D.SK, s
@@ -2745,19 +2801,33 @@ def pruefe(sz):
         bewegt[wid] = {i for i in range(1, sz.n) if sz.wesen_lage(wid, i) != sz.wesen_lage(wid, i - 1)}
     for eid in sz.einblendungen:
         bewegt[eid] = sz.einblendung_bewegt(eid)
+    licht = object()    # die Lichtspur: eigener Schlüssel, keine Kennung kann ihn treffen
+    if "licht" in sz.d:
+        bewegt[licht] = {i for i in range(1, sz.n) if sz.stimmung(i) != sz.stimmung(i - 1)}
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
     art = lambda x: ("Figur" if x in sz.figuren else "Ding" if x in sz.dinge
                      else sz._art(x) if x in sz.wesen else "Einblendung")
+    wer = lambda x, gross=True: ("Das Licht" if gross else "das Licht") if x is licht else f"{art(x)} {x}"
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
-            fehler.append(f"{art(fid)} {fid} bewegt sich während einer Fahrt (Bild {zugleich[0]})")
+            fehler.append(f"{wer(fid)} {'wechselt' if fid is licht else 'bewegt sich'} während einer Fahrt "
+                          f"(Bild {zugleich[0]})")
     ids = list(bewegt)
     for n, a in enumerate(ids):
         for b in ids[n + 1:]:
             zugleich = sorted(bewegt[a] & bewegt[b])
             if zugleich:
-                fehler.append(f"{art(a)} {a} und {art(b)} {b} bewegen sich zugleich (Bild {zugleich[0]})")
+                fehler.append(f"{wer(a)} und {wer(b, False)} bewegen sich zugleich (Bild {zugleich[0]})")
+    if "licht" in sz.d:
+        # hart wie ein Schnitt: Die Prüfung fertiger Videos will davor das Standbild eines Szenenendes
+        mess["licht"] = len(sz.d["licht"])
+        for e in sz.d["licht"]:
+            k = e["ab"]
+            j = max((i for i in range(1, k) if bilder[i] != bilder[i - 1]), default=0)
+            if k and k - j < STANDBILD:
+                hinweise.append(f"Das Licht wechselt in Bild {k} nach {k - j} Bildern Stand; die Prüfung fertiger "
+                                f"Videos liest den Wechsel als Schnitt und erwartet davor {STANDBILD} Bilder Stand")
     mess["wechsel"] = sum(len(x.get("spur", [])) for x in sz.dinge.values())
 
     # 6b Wege: Die Figur geht quer und schräg, nie frontal oder von hinten
@@ -2980,6 +3050,11 @@ def pruefe(sz):
                 ueber = [w for w in sz.stimme if w["ab"] < an + e["klang"] and w["bis"] > an]
                 if ueber:
                     fehler.append(f"Klang von {did} ab Bild {an} liegt über dem Wort „{ueber[0]['text']}“")
+        for e in sz.d.get("licht", []):
+            if "klang" in e:
+                ueber = [w for w in sz.stimme if w["ab"] < e["ab"] + e["klang"] and w["bis"] > e["ab"]]
+                if ueber:
+                    fehler.append(f"Klang des Lichts ab Bild {e['ab']} liegt über dem Wort „{ueber[0]['text']}“")
 
     # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand läuft weiter und zählt
     # nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt Regung)
@@ -3010,8 +3085,8 @@ def pruefe(sz):
 # ── Kontaktbogen ───────────────────────────────────────────────────────────
 def zellen(sz):
     """Bilder für den Kontaktbogen: Anfang und Ende jeder Einstellung, Mitte jeder
-    Fahrt und jeder Figurbewegung, das letzte Bild."""
-    i_s = {0, sz.n - 1}
+    Fahrt und jeder Figurbewegung, jeder Wechsel des Lichts, das letzte Bild."""
+    i_s = {0, sz.n - 1} | {e["ab"] for e in sz.d.get("licht", [])}
     for e in sz.einstellungen:
         i_s.add(e["bild"])
         if e["fahrt"]:
@@ -3081,6 +3156,9 @@ def bilder_json(sz):
         for e in x.get("spur", []):
             ereig.append({"bild": e["ab"] + ANKUNFT, "ding": did, "zustand": f"{x['ding']}.{e['zustand']}",
                           "name": "zustand", **({"klang": e["klang"]} if "klang" in e else {})})
+    for e in sz.d.get("licht", []):
+        ereig.append({"bild": e["ab"], "licht": e["licht"], "name": "licht",
+                      **({"klang": e["klang"]} if "klang" in e else {})})
     for wid, x in sz.wesen.items():
         for e in x.get("spur", []):
             wer = ({"tier": wid, "art": x["tier"], "blick": x["_blick"]} if wid in sz.tiere
@@ -3898,13 +3976,54 @@ def selbsttest():
     erwarte("Wesen steigt am Ufer auf", lambda d: d.__setitem__("wesen", [
         {"id": "w", "wesen": "gorilla", "ort": [6.2, 1.2], "spur": [{"schritt": "auftritt", "ab": 200}]}]),
         "die Öffnung an seinen Füßen liegt", bach)
+    # Licht an und aus (ORTE.md): Probe licht.json, hart mit dem Satzende, Klang in der Pause, Schalter
+    licht = json.load(open(os.path.join(QUELLE, "licht.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, licht)
+    fehler, mess = pruefe(sz)
+    if fehler or mess.get("hinweise"):
+        falsch.append(f"licht.json: {fehler} {mess.get('hinweise')}")
+    aus, an = (e["ab"] for e in sz.d["licht"])
+    if (aus, an) != (sz.saetze[1]["bis"], sz.saetze[3]["bis"]) or sz.saetze[1]["gedehnt"] != 9 \
+            or [sz.stimmung(i) for i in (aus - 1, aus, an - 1, an)] != ["tag", "dunkel", "dunkel", "tag"]:
+        falsch.append(f"licht.json: Licht wechselt nicht hart mit dem Satzende ({aus}, {an}, {sz.saetze})")
+    if "lichtfleck" not in sz.bild(aus) or "lichtfleck" in sz.bild(aus - 1) or sz.bild(an) != sz.bild(aus - 1):
+        falsch.append("licht.json: Bild nach dem Wechsel nicht dunkel oder nach dem Einschalten nicht wie vorher")
+    ereig = [x for x in bilder_json(sz)["ereignisse"] if x["name"] == "licht"]
+    if ereig != [{"bild": aus, "licht": "aus", "name": "licht", "klang": 9},
+                 {"bild": an, "licht": "an", "name": "licht", "klang": 9}]:
+        falsch.append(f"licht.json: Ereignisse des Lichts {ereig}")
+    ohne_stimme = lambda d: (d.pop("stimme"), d["figuren"][0].update(spur=[]), d.update(bilder=200))
+    def licht_ab(*ab):
+        return lambda d: (ohne_stimme(d), d.update(licht=[{"licht": "aus" if n % 2 == 0 else "an", "ab": a}
+                                                          for n, a in enumerate(ab)]))
+    if pruefe(szene(licht_ab(40, 120), licht))[1].get("hinweise"):
+        falsch.append("Licht mit genug Stand davor: Hinweis gemeldet")
+    knapp = pruefe(szene(licht_ab(40, 60), licht))[1].get("hinweise", [])
+    if not any("nach 20 Bildern Stand" in h for h in knapp):
+        falsch.append(f"Licht nach 20 Bildern Stand ohne Hinweis: {knapp}")
+    erwarte("Licht draußen", lambda d: d.update(licht=[{"licht": "aus", "ab": 10}]), "nur in Räumen", bach)
+    erwarte("Schalter draußen", lambda d: d.update(schalter=True), "nur in Räumen", bach)
+    erwarte("Licht ohne Ort", lambda d: d.update(licht=[{"licht": "aus", "ab": 10}]), "nur in einem Raum")
+    erwarte("Licht in der Stimmung dunkel", lambda d: d.update(stimmung="dunkel"), "aus ist „dunkel“", licht)
+    erwarte("Licht beginnt mit an", lambda d: d["licht"][0].update(licht="an"), "der erste schaltet aus", licht)
+    erwarte("Licht mit fremdem Feld", lambda d: d["licht"][0].update(dauer=15), "unbekanntes Feld „dauer“", licht)
+    erwarte("Licht außer der Reihe", licht_ab(120, 40), "nicht nach Wechsel 0", licht)
+    erwarte("Licht nach dem Ende", licht_ab(40, 250), "Bild 0 bis 199", licht)
+    erwarte("Licht während einer Fahrt", lambda d: (licht_ab(40, 120)(d), d["kamera"].append(
+        {"bild": 110, "stufe": "totale", "motive": ["buehne"], "fahrt": 30})), "wechselt während einer Fahrt", licht)
+    erwarte("Licht zugleich mit einer Bewegung", lambda d: (licht_ab(40, 120)(d), d["figuren"][0].update(
+        spur=[{"bewegung": "zeigen", "ab": 30}])), "bewegen sich zugleich", licht)
+    erwarte("Klang des Lichts im Satz", lambda d: d["licht"].__setitem__(1, {"licht": "an", "ab": 280, "klang": 9}),
+            "Klang des Lichts ab Bild 280 liegt über dem Wort", licht)
+    erwarte("Schalter nicht true", lambda d: d.update(schalter="links"), "schalter: true", licht)
 
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
-          f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn und {len(faelle)} Fehlerfälle wie erwartet")
+          f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus und {len(faelle)} "
+          f"Fehlerfälle wie erwartet")
 
 
 def main():

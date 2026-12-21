@@ -322,7 +322,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
   Messstelle, Tal, Straße), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
   oder Nebel, in Räumen auch dunkel (Licht aus); ein Ort trägt kein Grün
-  (entschieden am 21. 12. 2026).
+  (entschieden am 21. 12. 2026). In einem Raum geht das Licht hart aus und
+  wieder an, auf Wunsch mit dem Lichtschalter neben der Tür; die Prüfung liest
+  den Wechsel als Schnitt (ORTE.md, „Licht an und aus“, entschieden am
+  21. 12. 2026).
 * Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
   Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
   (Abschnitt 6; entschieden am 17. 12. 2026).

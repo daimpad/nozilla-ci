@@ -1,0 +1,31 @@
+{
+  "id": "kamera.szene.licht",
+  "name": "Licht aus und wieder an",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für die Lichtspur (ORTE.md, Licht an und aus). Keller am Tag mit dem Lichtschalter neben der Tür („schalter“). Die Figur steht rechts vom Schalter und zeigt auf ihn. Mit dem Ende des zweiten Satzes geht das Licht hart aus: Der Raum liegt im Raster, das Fenster wirft seinen Fleck auf den Boden, die Wippe springt nach unten, der Klang setzt in der Pause ein. Mit dem Ende des vierten Satzes geht es ebenso wieder an, danach senkt die Figur den Arm. Ohne Grün: Kein Ding ist Motiv.",
+  "bilder": "auto",
+  "ort": "keller",
+  "schalter": true,
+  "stimme": {
+    "ab": 18,
+    "saetze": [
+      {"text": "Neben der Tür sitzt der Schalter.", "woerter": [10, 6, 12, 12, 6, 21]},
+      {"text": "Ein Klick, und es wird dunkel.", "woerter": [7, 14, 7, 7, 10, 21]},
+      {"text": "Nur das Fenster wirft noch Licht.", "woerter": [10, 6, 14, 10, 10, 21]},
+      {"text": "Ein zweiter Klick, und es ist hell.", "woerter": [7, 14, 14, 7, 7, 7, 21]},
+      {"text": "Die Hand sinkt.", "woerter": [7, 12, 21]}
+    ]
+  },
+  "licht": [
+    {"licht": "aus", "wort": [1, 5], "klang": 9},
+    {"licht": "an", "wort": [3, 6], "klang": 9}
+  ],
+  "figuren": [
+    {"id": "a", "ort": [1.25, 6.55], "theta": 0,
+     "spur": [{"bewegung": "zeigen", "wort": [0, 5]}, {"bewegung": "zeigen-ende", "wort": [4, 2]}]}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "halbtotale", "motive": ["a", "karton1"]}
+  ]
+}

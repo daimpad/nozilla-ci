@@ -16,6 +16,9 @@ Stimmungen: Tag (Vorgabe), Abend, Regen, Nacht, Schnee, Nebel und, nur in
 Räumen, dunkel (Licht aus). Sie ändern nur Glas, Himmel und Kulisse, Gras und
 Pfützen, im Dunkeln Boden, Wände und Tür; Dinge, Figuren und Wesen bleiben,
 wie sie sind (Nacht, Schnee, Nebel und dunkel entschieden am 21. 12. 2026).
+Jeder Raum hat einen Lichtschalter neben der Tür („schalter“ im Register); eine
+Szene zeigt ihn nur auf Wunsch, er folgt ihrer Lichtspur (entschieden am
+21. 12. 2026).
 
 Der Boden und alles, was flach auf ihm liegt (Wasser, Weg, Straße, Felder,
 Pfützen, Teppich, Steg), und die linke Wand eines Raums sind Papier, damit
@@ -73,6 +76,10 @@ STIMMUNGEN = list(REG["stimmungen"])
 NUR_RAUM = ("dunkel",)      # Stimmungen, die es nur in Räumen gibt
 LICHT_FALL = 22             # Licht durch ein Fenster bei „dunkel“: so viele Bildpunkte Höhe je Einheit in den Raum
 LICHT_SCHRAEG = -0.2        # dabei so viel entlang der Wand je Einheit in den Raum (Licht von rechts oben)
+SCHALTER_B = 0.35           # Lichtschalter: Breite der Platte entlang der Wand (Einheiten)
+SCHALTER_H = 16             # Höhe der Platte (Bildpunkte im Szenenmaß)
+SCHALTER_RAND = (0.1, 3)    # Wippe: Abstand zum Rand der Platte entlang der Wand (Einheiten) und in der Höhe
+SCHALTER_TUER = (0.1, 0.5)  # Abstand der Platte zur Tür daneben (Einheiten)
 BOEDEN = list(REG["boeden"])
 ORTE = REG["orte"]
 # Maß der Bühne in der Totale (project/kamera/regeln.json): Regen und Schritte wachsen in
@@ -195,7 +202,7 @@ def pruefe_register():
             fehler.append(f"{wer}: unbekannter Boden {o.get('boden')} ({', '.join(BOEDEN)})")
         a, b = o["platte"]
         erlaubt = {"name", "beschreibung", "art", "platte", "boden", "dinge", "figur"}
-        erlaubt |= {"oeffnungen", "teppich"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen"}
+        erlaubt |= {"oeffnungen", "teppich", "schalter"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen"}
         for k in o:
             if k not in erlaubt:
                 fehler.append(f"{wer}: unbekanntes Feld „{k}“ für art {o['art']}")
@@ -213,6 +220,7 @@ def pruefe_register():
                 for m, y in enumerate(o.get("oeffnungen", [])[:n]):
                     if y["wand"] == x["wand"] and x["von"] < y["bis"] + 0.3 and y["von"] < x["bis"] + 0.3:
                         fehler.append(f"{wer}: Öffnungen {m} und {n} liegen zu dicht (0,3 Wand dazwischen)")
+            fehler += pruefe_schalter(wer, o)
         else:
             if o.get("kulisse") not in KULISSEN or o.get("kulisse") not in REG.get("kulissen", {}):
                 fehler.append(f"{wer}: draußen braucht eine Kulisse ({', '.join(KULISSEN)})")
@@ -245,6 +253,32 @@ def pruefe_register():
                 fehler.append(f"{wer}: unbekanntes Ding {x['ding']}")
             if x.get("blick", "rechts") not in ("rechts", "links"):
                 fehler.append(f"{wer}: Ding {x['id']} mit Blick „{x['blick']}“ (rechts, links)")
+    return fehler
+
+
+def pruefe_schalter(wer, o):
+    """Jeder Raum hat einen Lichtschalter neben einer Tür, in der Wand und über keiner Öffnung."""
+    x = o.get("schalter")
+    if not isinstance(x, dict) or set(x) != {"wand", "von", "unten"} or x["wand"] not in ("links", "rechts"):
+        return [f"{wer}: schalter ist {{wand: links oder rechts, von, unten}} (Lichtschalter neben der Tür)"]
+    a, b = o["platte"]
+    laenge = a if x["wand"] == "rechts" else b
+    u0, u1, z0, z1 = x["von"], x["von"] + SCHALTER_B, x["unten"], x["unten"] + SCHALTER_H
+    g = lambda v: f"{v:g}".replace(".", ",")
+    fehler = []
+    if not (WAND_T + 0.1 <= u0 and u1 <= laenge - 0.1 and 0 < z0 and z1 <= WAND_H - 10):
+        fehler.append(f"{wer}: der Schalter liegt nicht in der Wand")
+    neben = False
+    for x2 in o.get("oeffnungen", []):
+        if x2["wand"] != x["wand"]:
+            continue
+        abstand = round(max(x2["von"] - u1, u0 - x2["bis"]), 6)
+        if abstand < SCHALTER_TUER[0] and z0 < x2["oben"] and x2.get("unten", 0) < z1:
+            fehler.append(f"{wer}: der Schalter liegt über einer Öffnung (mindestens {g(SCHALTER_TUER[0])} Wand dazwischen)")
+        if x2["art"] == "tuer" and SCHALTER_TUER[0] <= abstand <= SCHALTER_TUER[1]:
+            neben = True
+    if not neben:
+        fehler.append(f"{wer}: der Schalter sitzt neben einer Tür ({g(SCHALTER_TUER[0])} bis {g(SCHALTER_TUER[1])} daneben)")
     return fehler
 
 
@@ -404,6 +438,23 @@ def lichtflecke(o, s):
     cid = "@@ids@@-lichtfleck"
     return (f'<clipPath id="{cid}"><polygon points="{P(boden)}"/></clipPath>'
             f'<g clip-path="url(#{cid})">{"".join(out)}</g>')
+
+
+def schalter(o, s, an):
+    """Lichtschalter neben der Tür, wahlweise in einer Szene („schalter“, ORTE.md): Platte in Weiß
+    mit Linie, die Wippe ein Quadrat in Tinte ohne Umriss, oben heißt Licht an, unten aus. Er liegt
+    auf der inneren Ebene der Wand und bleibt im Dunkeln weiß wie die Dinge."""
+    x, T = o["schalter"], WAND_T
+    if x["wand"] == "rechts":           # Ebene l = T, u läuft entlang r
+        Q = lambda u, z: ip(u, T, z, s)
+    else:                               # Ebene r = T, u läuft entlang l
+        Q = lambda u, z: ip(T, u, z, s)
+    u0, u1, z0, z1 = x["von"], x["von"] + SCHALTER_B, x["unten"], x["unten"] + SCHALTER_H
+    du, dz = SCHALTER_RAND
+    zm = (z0 + z1) / 2
+    w0, w1 = (zm + 1, z1 - dz) if an else (z0 + dz, zm - 1)
+    return (poly([Q(u0, z0), Q(u1, z0), Q(u1, z1), Q(u0, z1)], FL, FEIN)
+            + poly([Q(u0 + du, w0), Q(u1 - du, w0), Q(u1 - du, w1), Q(u0 + du, w1)], INK))
 
 
 def teppich(t, s, st="tag"):
@@ -750,9 +801,10 @@ def steg(st, s):
 
 
 # ── Für build-kamera.py ─────────────────────────────────────────────────────
-def hinten(o, st, h, s):
+def hinten(o, st, h, s, mit_schalter=False):
     """Alles, was hinter Dingen, Figuren und Wesen liegt: Platte, Boden, Wände oder Kulisse,
-    Stimmung. Koordinaten wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
+    Stimmung, in einem Raum auf Wunsch der Lichtschalter (an, außer bei „dunkel“). Koordinaten
+    wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
     a, b = o["platte"]
     if o["art"] == "raum":
         if st == "dunkel":      # Licht aus: Boden im Raster, sein Muster sieht man nicht
@@ -764,6 +816,8 @@ def hinten(o, st, h, s):
         if st == "dunkel":
             out.append(lichtflecke(o, s))
         out.append(raum(o, st, s))
+        if mit_schalter:
+            out.append(schalter(o, s, st != "dunkel"))
         return "".join(out)
     out = []
     if st == "regen":
