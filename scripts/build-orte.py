@@ -12,9 +12,10 @@ Gezeichnet wird in derselben Isometrie wie die Bühne (FIGUR.md), mit festen
 Strichen (Kante 3, Linie 2, Haarlinie 1,5), nur in Papier, Weiß, Tinte und dem
 Punktraster. Orte tragen kein Grün: das Grün gehört dem Motiv der Szene.
 
-Der Boden und die linke Wand eines Raums sind Papier, damit weiße Dinge und die
-Figur sich ohne Schatten vom Grund abheben; weiß bleiben Wasser, Weg, Straße,
-Felder, Pfützen, Teppich und Steg (entschieden am 21. 12. 2026).
+Der Boden und alles, was flach auf ihm liegt (Wasser, Weg, Straße, Felder,
+Pfützen, Teppich, Steg), und die linke Wand eines Raums sind Papier, damit
+weiße Dinge und die Figur sich ohne Schatten vom Grund abheben (entschieden am
+21. 12. 2026).
 
 Aufruf:
 
@@ -53,7 +54,8 @@ INK, FL, PAPIER = D.INK, D.FL, D.PAPIER
 f = D.f
 RASTER = "url(#nz-raster)"
 KANTE, FEIN, HAAR = 3, 2, 1.5
-# Boden und linke Wand in Papier (entschieden am 21. 12. 2026): weiße Dinge heben sich ab
+# Boden, was flach auf ihm liegt, und linke Wand in Papier (entschieden am 21. 12. 2026):
+# weiße Dinge heben sich ab
 BODEN = PAPIER
 
 REG = json.load(open(REGISTER, encoding="utf-8"))
@@ -319,11 +321,11 @@ def regen_im_glas(pts, cid, m=1.0):
 
 
 def teppich(t, s):
-    """Ein Teppich: flaches weißes Blatt mit Rand, innen eine Haarlinie."""
+    """Ein Teppich: flaches Blatt in Papier wie der Boden, mit Rand, innen eine Haarlinie."""
     r, l, a, b = t
     A = lambda rr, ll: ip(rr, ll, 0, s)
     i = 0.22
-    return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], FL, FEIN)
+    return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], BODEN, FEIN)
             + poly([A(r + i, l + i), A(r + a - i, l + i), A(r + a - i, l + b - i), A(r + i, l + b - i)], "none", HAAR))
 
 
@@ -392,30 +394,30 @@ def bueschel(x, y, rnd, m=1.0):
 
 
 def weg(w, s):
-    """Feldweg entlang l: weißes Band, Ränder gestrichelt."""
+    """Feldweg entlang l: Band in Papier, Ränder gestrichelt."""
     r, b2 = w["r"], w["breite"] / 2
     e1 = [ip(r - b2, w["bis"], 0, s), ip(r - b2, w["von"], 0, s)]
     e2 = [ip(r + b2, w["bis"], 0, s), ip(r + b2, w["von"], 0, s)]
     d = f"{f(10 * s / S0)} {f(8 * s / S0)}"
-    return poly([e1[0], e1[1], e2[1], e2[0]], FL) + linie(e1, FEIN, dash=d) + linie(e2, FEIN, dash=d)
+    return poly([e1[0], e1[1], e2[1], e2[0]], BODEN) + linie(e1, FEIN, dash=d) + linie(e2, FEIN, dash=d)
 
 
 def strasse(w, s):
-    """Straße entlang l: weißes Band, Bordsteinkanten durchgezogen, Mitte gestrichelt."""
+    """Straße entlang l: Band in Papier, Bordsteinkanten durchgezogen, Mitte gestrichelt."""
     r, b2 = w["r"], w["breite"] / 2
     e1 = [ip(r - b2, w["bis"], 0, s), ip(r - b2, w["von"], 0, s)]
     e2 = [ip(r + b2, w["bis"], 0, s), ip(r + b2, w["von"], 0, s)]
     mitte = [ip(r, w["bis"], 0, s), ip(r, w["von"], 0, s)]
     d = f"{f(22 * s / S0)} {f(16 * s / S0)}"
-    return (poly([e1[0], e1[1], e2[1], e2[0]], FL) + linie(e1, FEIN) + linie(e2, FEIN)
+    return (poly([e1[0], e1[1], e2[1], e2[0]], BODEN) + linie(e1, FEIN) + linie(e2, FEIN)
             + linie(mitte, FEIN, dash=d))
 
 
 def feld(p, s):
-    """Acker: weiße Fläche mit Rand, Furchen als Haarlinien entlang l."""
+    """Acker: Fläche in Papier mit Rand, Furchen als Haarlinien entlang l."""
     r, l, a, b = p
     A = lambda rr, ll: ip(rr, ll, 0, s)
-    out = [poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], FL, FEIN)]
+    out = [poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], BODEN, FEIN)]
     rr = r + 0.3
     while rr < r + a - 0.15:
         out.append(linie([A(rr, l + 0.12), A(rr, l + b - 0.12)]))
@@ -428,7 +430,7 @@ def pfuetze(p, s):
     r, l, a, b = p
     A = lambda u, v: ip(r + u * a, l + v * b, 0, s)
     rand = [(0.15, 0.0), (0.6, 0.05), (0.95, 0.3), (1.0, 0.7), (0.7, 1.0), (0.3, 0.95), (0.0, 0.65), (0.0, 0.25)]
-    return (poly([A(u, v) for u, v in rand], FL, HAAR)
+    return (poly([A(u, v) for u, v in rand], BODEN, HAAR)
             + linie([A(0.3, 0.4), A(0.55, 0.4)]) + linie([A(0.45, 0.62), A(0.75, 0.62)]))
 
 
@@ -557,12 +559,12 @@ def wolken_regen(o, s):
 
 
 def platte_mit_rinne(o, h, s):
-    """Platte mit einer Rinne entlang l; das Wasser liegt TIEF unter der Deckfläche."""
+    """Platte mit einer Rinne entlang l; das Wasser liegt TIEF unter der Deckfläche, in Papier wie sie."""
     a, b = o["platte"]
     if "rinne" not in o:
         return quader(s, 0, 0, -h, a, b, h, oben=BODEN)
     r1, r2 = o["rinne"]
-    return (quader(s, 0, 0, -h, r1, b, h, oben=BODEN) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF)
+    return (quader(s, 0, 0, -h, r1, b, h, oben=BODEN) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF, oben=BODEN)
             + quader(s, r2, 0, -h, a - r2, b, h, oben=BODEN))
 
 
@@ -585,7 +587,7 @@ def stroemung(o, s):
 def steg(st, s):
     """Steg über die Rinne, bündig mit dem Ufer: Bohlen als flacher Quader, Geländer hinten."""
     r0, r1, l, br = st["von"], st["bis"], st["l"], st["breite"]
-    out = [quader(s, r0, l, -4, r1 - r0, br, 4)]
+    out = [quader(s, r0, l, -4, r1 - r0, br, 4, oben=BODEN)]
     for k in range(1, int((r1 - r0) / 0.3)):
         r = r0 + 0.3 * k
         out.append(linie([ip(r, l, 0, s), ip(r, l + br, 0, s)]))

@@ -42,8 +42,8 @@ und [`FIGUR.md`](FIGUR.md).
 * Grund Papier `#FFFEE5`, Flächen Weiß `#FFFFFF`, Tinte `#000000`, Grün
   `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
 * Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
-* Der Boden der Bühne und der Orte und die linke Wand eines Raums sind
-  Papier. Dinge und Figur bleiben weiß und heben sich so ohne Schatten vom
+* Der Boden der Bühne und der Orte, was flach auf ihm liegt (Wasser, Weg,
+  Feld, Teppich), und die linke Wand eines Raums sind Papier. Dinge und Figur bleiben weiß und heben sich so ohne Schatten vom
   Grund ab (entschieden am 21. 12. 2026, [`ORTE.md`](ORTE.md)).
 * Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
   kein Text auf Grün (HR 3, 18). Die Hausfigur ist nie grün; das Grün trägt
