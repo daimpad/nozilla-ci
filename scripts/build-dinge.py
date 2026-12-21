@@ -272,13 +272,15 @@ def rad_r(r, l, z, R, speichen=0):
 
 
 def tisch(regel=True):
-    """Tisch: Platte mit Kante in Tinte, Zarge auf der hellen Seite, vier Beine."""
+    """Tisch: Platte mit Kante in Tinte, vier Beine eingerückt, unten an den kurzen
+    Seiten je ein Steg zwischen den Beinen (verfeinert am 21. 12. 2026: die Zarge an
+    nur einer Seite las sich als zweite Platte)."""
     s = ""
-    for r, l in ((0.1, 1.0), (0.1, 0.1), (1.9, 0.1)):
+    for r, l in ((0.12, 0.98), (0.12, 0.12), (1.88, 0.12)):
         s += stab((r, l, 0), (r, l, 19))
+    s += stab((0.12, 0.12, 5), (0.12, 0.98, 5), FEIN) + stab((1.88, 0.12, 5), (1.88, 0.98, 5), FEIN)
     s += quader(0, 0, 19, 2, 1.1, 5, regel=regel)
-    s += brett(2, 0.05, 13, 1.0, 6, w=FEIN)
-    s += stab((1.9, 1.0, 0), (1.9, 1.0, 13))
+    s += stab((1.88, 0.98, 0), (1.88, 0.98, 19))
     return s, (2, 1.1), 24
 
 
@@ -832,17 +834,28 @@ def werkzeugkiste(regel=True):
     return s, (0.5, 1.0), 25
 
 
+def _rohr(l, z, regel):
+    """Ein Rohr des Fernglases entlang r: Okular hinten schmal, Gehäuse, vorn das
+    Objektiv rund wie ein Rad (Fassung in Tinte, Glas weiß)."""
+    s = quader(0.02, l + 0.07, z + 2, 0.2, 0.22, 9, regel=regel, links=FL, kante=FEIN)
+    s += quader(0.22, l, z, 0.72, 0.36, 13, regel=regel, links=FL, kante=FEIN)
+    s += kreis_r(0.94, l + 0.18, z + 6.5, 5.2, w=0, fill=INK)
+    s += kreis_r(0.94, l + 0.18, z + 6.5, 3.4, w=0)
+    return s
+
+
 def fernglas(regel=True):
-    """Fernglas auf einem Dreibein, beide Rohre eckig mit Luft dazwischen, Blick nach
-    rechts vorn."""
+    """Fernglas auf einem Dreibein, Blick nach rechts vorn: zwei Rohre mit Okular
+    hinten und rundem Objektiv vorn, dazwischen die Brücke in Tinte (neu gezeichnet am
+    21. 12. 2026, vorher zwei Kästen ohne Linsen)."""
     s = ""
-    for p in ((0.1, 0.5), (0.5, 0.1), (0.55, 0.6)):
-        s += stab((p[0], p[1], 0), (0.4, 0.31, 26), 2)
-    s += stab((0.4, 0.31, 26), (0.4, 0.31, 30), 3)
-    s += quader(0.1, 0.03, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
-    s += quader(0.25, 0.21, 34, 0.2, 0.2, 5, regel=regel, links=FL, kante=1.5)
-    s += quader(0.1, 0.41, 30, 0.6, 0.18, 9, regel=regel, links=FL, kante=FEIN)
-    return s, (0.7, 0.62), 39
+    for p in ((0.15, 0.7), (0.75, 0.15), (0.8, 0.8)):
+        s += stab((p[0], p[1], 0), (0.5, 0.42, 36), 2)
+    s += stab((0.5, 0.42, 36), (0.5, 0.42, 42), 3)
+    s += _rohr(0.0, 42, regel)
+    s += quader(0.4, 0.36, 45, 0.3, 0.12, 8, regel=regel, links=INK, kante=1.5)
+    s += _rohr(0.48, 42, regel)
+    return s, (0.94, 0.84), 55
 
 
 def pult(regel=True):
@@ -943,9 +956,11 @@ def feldbuch(regel=True, zeilen=3.0):
 
 def traktor(regel=True):
     """Traktor in Fahrtrichtung l (Haube vorn links unten), die lange Seite zur
-    hellen rechten Seite. Kabine mit Fenster, Haube mit Lüftung und Auspuff, ein
-    großes Hinterrad mit Felge und ein kleines Vorderrad, beide rund."""
-    s = quader(0.05, 0.05, 10, 0.7, 0.8, 34, regel=regel)
+    hellen rechten Seite. Kabine mit Fenster, Haube mit Lüftung und Auspuff, je Seite
+    ein großes Hinterrad mit Felge und ein kleines Vorderrad, alle rund; die Räder der
+    fernen Seite stehen hinter dem Körper, das vordere schaut unter der Haube hervor."""
+    s = rad_r(0.0, 0.45, 15, 15) + rad_r(0.0, 1.62, 8, 8)
+    s += quader(0.05, 0.05, 10, 0.7, 0.8, 34, regel=regel)
     s += flaeche_r(0.75, 0.23, 27, 0.44, 11, w=FEIN)
     s += quader(0.2, 0.85, 10, 0.35, 1.05, 14, regel=regel)
     s += strecke([(0.55, 1.2, 15), (0.55, 1.2, 19)], 1.5) + strecke([(0.55, 1.4, 15), (0.55, 1.4, 19)], 1.5)
@@ -956,25 +971,21 @@ def traktor(regel=True):
 
 
 def wetterstation(regel=True):
-    """Wetterstation: Mast mit Wetterhütte (Lamellen als feine Linien),
-    Windmesser mit drei Schalen oben, darüber eine Wolke. Die Wolke ist ein
-    Ding und deshalb eckig: drei Blöcke wie Stufen, ohne Tiefe, mit Tropfen."""
-    s = stab((0.3, 0.3, 0), (0.3, 0.3, 66), KANTE)
-    s += quader(0.05, 0.05, 30, 0.5, 0.5, 18, regel=regel)
-    for z in (34.5, 39, 43.5):
-        s += strecke([(0.55, 0.05, z), (0.55, 0.55, z)], 1.5)
-    for (r, l) in ((0.0, 0.3), (0.55, 0.05), (0.55, 0.55)):
-        s += stab((0.3, 0.3, 66), (r, l, 66), 2)
-        s += quader(r - 0.05, l - 0.05, 64, 0.1, 0.1, 5, regel=regel, links=FL, kante=1.5)
-    x, y = ip(0.3, 0.3, 86)
-    k = SK
-    pts = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
-    d = " ".join(f"{f(x + px * k)},{f(y + py * k)}" for px, py in pts)
-    s += f'<polygon points="{d}" fill="{FL}" stroke="{INK}" stroke-width="{f(FEIN)}" stroke-linejoin="miter"/>'
-    for dx in (-10, 0, 10):
-        s += (f'<path d="M{f(x + dx * k)},{f(y + 8 * k)} L{f(x + (dx - 1.5) * k)},{f(y + 13 * k)}" '
-              f'stroke="{INK}" stroke-width="1.5"/>')
-    return s, (0.6, 0.6), 100
+    """Wetterstation: Mast, Wetterhütte mit Lamellen auf der hellen Seite und Dach mit
+    Überstand, oben die Windfahne als Pfeil entlang r, Spitze vorn, Fahne hinten
+    (verfeinert am 21. 12. 2026: ohne Wolke und Schalenkreuz, die klein wie ein Molekül
+    wirkten; Wolken bringt die Stimmung, ORTE.md)."""
+    s = stab((0.4, 0.3, 0), (0.4, 0.3, 74), KANTE)
+    s += quader(0.48, 0.1, 30, 0.42, 0.42, 20, regel=regel)
+    for z in (35, 40, 45):
+        s += strecke([(0.9, 0.15, z), (0.9, 0.47, z)], 1.5)
+    s += quader(0.43, 0.05, 50, 0.52, 0.52, 3, regel=regel, links=INK, kante=FEIN)
+    s += flaeche_l(0.0, 0.3, 74, 0.24, 11, w=FEIN)
+    s += stab((0.0, 0.3, 79.5), (0.82, 0.3, 79.5), 2)
+    a, b, c = ip(1.0, 0.3, 79.5), ip(0.8, 0.3, 85.5), ip(0.8, 0.3, 73.5)
+    s += f'<polygon points="{P([a, b, c])}" fill="{INK}"/>'
+    s += stab((0.4, 0.3, 74), (0.4, 0.3, 79.5), 2)
+    return s, (1.0, 0.62), 86
 
 
 def pegel(regel=True):

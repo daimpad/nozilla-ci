@@ -113,11 +113,13 @@ Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere
 ([`TIERE.md`](TIERE.md)) und Pflanzen, also die Krone eines Baums und die
 Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig. Eier sind
 rund, weil in ihnen Leben wächst; das Nest bleibt eckig (Auftraggeber,
-17. Dezember 2026). Die Wolke der Wetterstation ist ein Ding und deshalb
-eckig, gestuft wie drei Blöcke. Räder sind rund wie ein Kreis im Raum, in der
+17. Dezember 2026). Wolken (Stimmung Regen, [`ORTE.md`](ORTE.md)) sind
+eckig, gestuft wie Blöcke. Räder sind rund wie ein Kreis im Raum, in der
 Isometrie eine Ellipse (Auftraggeber, 21. Dezember 2026): der Reifen ein Ring
 in Tinte, die Felge weiß, die Nabe in Tinte, ein großes Rad mit Felgenlinie,
-das Fahrrad mit schmalem Reifen und Speichen (`rad_r`).
+das Fahrrad mit schmalem Reifen und Speichen (`rad_r`). Ebenso rund sind die
+Objektive des Fernglases: Fassung in Tinte, Glas weiß (21. Dezember 2026, nach
+der Anmerkung des Auftraggebers, zwei Kästen ohne Linsen seien kein Fernglas).
 
 ## Bestand
 
@@ -128,13 +130,20 @@ Klemmbrett, Messkoffer, Pinnwand, Kühlschrank, Umzugskarton, Ordner,
 Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
 Kalender, Waage, Karteikasten. Seit 17. Dezember 2026 für Feld und Hof:
 Feldbuch (aufgeschlagen, Zeilen als Zustand), Traktor,
-Wetterstation mit Wolke, Zaun, Postfach (ein Brief steigt als Zustand, grün
+Wetterstation, Zaun, Postfach (ein Brief steigt als Zustand, grün
 als Motiv) und Nest (ovale Eier als Zustand). Seit 21. Dezember 2026 für den
 Ort „bach“ ([`ORTE.md`](ORTE.md)): Pegellatte (steht in der Rinne auf z −8). Der
 Stamm des Baums ist seitdem ein schmaler Körper statt eines Strichs von 5 px.
 Seit 21. Dezember 2026 außerdem für weitere Orte: Stuhl von hinten (die Lehne
 steht vorn, wer sitzt, blickt nach −r: zwei Stühle einander gegenüber, eine
 Stuhlreihe vor der Tafel), Küchenzeile, Laterne und Bank.
+Am 21. Dezember 2026 nach Anmerkungen des Auftraggebers verfeinert: Tisch (Beine
+eingerückt, Stege an den kurzen Seiten statt einer Zarge an nur einer Seite,
+die sich als zweite Platte las), Traktor (auch die Räder der fernen Seite, das
+vordere schaut unter der Haube hervor), Fernglas (zwei Rohre mit Okular hinten,
+runden Objektiven vorn und Brücke), Wetterstation (Hütte mit Lamellen und Dach,
+oben eine Windfahne; Wolke und Schalenkreuz entfallen, Wolken bringt die
+Stimmung).
 Seit 21. Dezember 2026 außerdem, was im Gesamtinventar der Serien
 (erklaervideos, `master-visual-inventory/`) in mehreren Serien vorkommt und
 noch fehlte: Wanduhr (hängt an der linken Wand, Zeiger als Zustand: im
