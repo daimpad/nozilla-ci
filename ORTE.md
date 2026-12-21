@@ -48,7 +48,7 @@ dem Gesamtinventar der Serien).
   eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind Flächen mit
   Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
 - **Böden**: Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
-  Straße ausgespart), Wiese; dazu ein Teppich im Raum.
+  Straße ausgespart), Wiese; dazu ein Teppich im Raum, im lichten Punktraster.
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
     Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.
@@ -60,10 +60,18 @@ dem Gesamtinventar der Serien).
 Nur Papier, Weiß, Tinte und Punktraster, Striche fest (3, 2, 1,5), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
 Figur heben sich so vom Grund ab, ohne Schlagschatten. Auch was flach auf dem
-Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen, Teppich und Steg;
+Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen und Steg;
 sie trennt nur ihre Linie (entschieden am 21. 12. 2026 nach dem
 Vergleich von Bestand, Papierboden mit und ohne Schatten, lichtem Raster und
 blassen Tönen; die Töne hätten neue Farben ins CI gebracht). Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
+
+Nur der Teppich trägt ein Raster als Material: das lichte Punktraster, jeder
+zweite Punkt des Punktrasters (Abstand 12 px, Punkt 1,3 px). Es trennt eine
+Zone des Bodens, ohne mit der dunklen Seite der Dinge verwechselt zu werden,
+und wächst in einer Fahrt mit wie das Punktraster (`LICHT` in
+`scripts/build-orte.py`, Muster `licht` in `scripts/build-kamera.py`;
+entschieden am 21. 12. 2026 nach einem Musterbogen mit Maserung, lichtem
+Raster auf Möbeln und Teppich; nur der Teppich kam ins CI).
 
 ## Prüfung
 
