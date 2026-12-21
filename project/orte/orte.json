@@ -43,6 +43,7 @@
         {"art": "fenster", "wand": "rechts", "von": 4.6, "bis": 6.4, "unten": 34, "oben": 82},
         {"art": "tuer", "wand": "links", "von": 5.2, "bis": 6.4, "oben": 80}
       ],
+      "schalter": {"wand": "links", "von": 6.5, "unten": 36},
       "dinge": [
         {"id": "regal", "ding": "regal", "ort": [0.3, 0.6, 0]},
         {"id": "pinnwand", "ding": "pinnwand", "ort": [0.3, 3.0, 0]},
@@ -67,6 +68,7 @@
         {"art": "fenster", "wand": "rechts", "von": 6.4, "bis": 8.0, "unten": 30, "oben": 84},
         {"art": "tuer", "wand": "links", "von": 5.4, "bis": 6.6, "oben": 80}
       ],
+      "schalter": {"wand": "links", "von": 4.9, "unten": 36},
       "dinge": [
         {"id": "tafel", "ding": "tafel", "ort": [0.3, 1.2, 0]},
         {"id": "tisch1", "ding": "tisch", "ort": [4.0, 1.8, 0]},
@@ -117,6 +119,7 @@
         {"art": "fenster", "wand": "rechts", "von": 2.2, "bis": 4.4, "unten": 34, "oben": 82},
         {"art": "tuer", "wand": "links", "von": 3.9, "bis": 5.1, "oben": 80}
       ],
+      "schalter": {"wand": "links", "von": 5.3, "unten": 36},
       "dinge": [
         {"id": "regal", "ding": "regal", "ort": [0.3, 0.5, 0]},
         {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.0, 0]},
@@ -139,6 +142,7 @@
         {"art": "fenster", "wand": "rechts", "von": 4.2, "bis": 5.8, "unten": 34, "oben": 82},
         {"art": "tuer", "wand": "rechts", "von": 7.0, "bis": 8.2, "oben": 80}
       ],
+      "schalter": {"wand": "rechts", "von": 6.45, "unten": 36},
       "dinge": [
         {"id": "tafel", "ding": "tafel", "ort": [0.3, 2.7, 0]},
         {"id": "regal", "ding": "regal", "ort": [0.3, 5.3, 0]},
@@ -164,6 +168,7 @@
         {"art": "fenster", "wand": "rechts", "von": 2.4, "bis": 4.2, "unten": 40, "oben": 82},
         {"art": "tuer", "wand": "links", "von": 4.2, "bis": 5.4, "oben": 80}
       ],
+      "schalter": {"wand": "links", "von": 5.55, "unten": 36},
       "dinge": [
         {"id": "theke", "ding": "theke", "ort": [0.3, 0.4, 0]},
         {"id": "kuehlschrank", "ding": "kuehlschrank", "ort": [0.3, 3.0, 0]},
@@ -185,6 +190,7 @@
         {"art": "fenster", "wand": "rechts", "von": 2.6, "bis": 4.2, "unten": 70, "oben": 88},
         {"art": "tuer", "wand": "links", "von": 5.0, "bis": 6.2, "oben": 80}
       ],
+      "schalter": {"wand": "links", "von": 6.45, "unten": 36},
       "dinge": [
         {"id": "regal1", "ding": "regal", "ort": [0.3, 0.5, 0]},
         {"id": "regal2", "ding": "regal", "ort": [0.3, 2.7, 0]},

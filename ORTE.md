@@ -31,6 +31,9 @@ dem Gesamtinventar der Serien).
   `ohne` lässt Dinge des Orts weg. Weitere Dinge kommen mit eigener Kennung dazu,
   auch nach links vorn mit `"blick": "links"` (DINGE.md, „Zwei Blickrichtungen“).
 - Grün gehört dem Motiv der Szene, nie dem Ort.
+- `licht` (nur in Räumen) schaltet das Licht in der Szene hart aus und wieder an,
+  `schalter` zeigt den Lichtschalter neben der Tür (Abschnitt „Licht an und
+  aus“).
 
 Auch die Dinge eines Orts stehen in beiden Blickrichtungen (`"blick": "links"`
 in `orte.json`, entschieden am 21. 12. 2026): Was an der linken Wand steht,
@@ -39,6 +42,35 @@ vorn. Stühle stehen an allen Seiten eines Tischs und blicken zu ihm: auf der
 Seite zur linken Wand ein Stuhl, gegenüber ein Stuhl von hinten; auf der Seite
 zur rechten Wand ein gespiegelter Stuhl, gegenüber ein gespiegelter Stuhl von
 hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
+
+### Licht an und aus
+
+```json
+"ort": "keller",
+"schalter": true,
+"licht": [{"licht": "aus", "wort": [1, 5], "klang": 9}, {"licht": "an", "ab": 335}]
+```
+
+- Aus ist die Stimmung `dunkel`, an die Stimmung der Szene (sie ist deshalb nie
+  `dunkel`). Der erste Wechsel schaltet aus, dann wechseln sie sich ab; eine
+  Szene, die dunkel beginnt, schaltet in Bild 0 aus.
+- Der Wechsel ist hart, in 0 Bildern, ohne Zwischenbild. Er ist eine Bewegung:
+  nicht während einer Fahrt, nicht zugleich mit einer anderen. Ein Stichwort
+  (`wort`) setzt ihn 4 Bilder vor das Wort wie jede Bewegung; mit `klang`
+  wechselt das Licht mit dem Ende des Satzes, der Klang (in der Klangbibliothek
+  etwa Ein- und Ausschalten) setzt dort ein, und der nächste Satz wartet, bis er
+  ausgeklungen ist.
+- Die Prüfung fertiger Videos liest den Wechsel als Schnitt. Stehen davor
+  weniger als 33 Bilder still, meldet `build-kamera.py` einen Hinweis.
+- Jeder Raum hat einen Lichtschalter neben der Tür (`schalter` in `orte.json`:
+  Wand, Beginn entlang der Wand, Unterkante). Eine Szene zeigt ihn nur mit
+  `"schalter": true`: eine weiße Platte mit Linie, die Wippe ein Quadrat in
+  Tinte, oben heißt an, unten aus; sie springt mit der Lichtspur. Er bleibt im
+  Dunkeln weiß wie die Dinge. Soll die Figur das Licht schalten, steht sie
+  rechts vom Schalter und zeigt auf ihn (Bewegung `zeigen`).
+- Probe `project/kamera/licht.json` (Keller, Vorlage `kamera-licht.svg`).
+  Entschieden am 21. 12. 2026 nach einer Probe mit und ohne Schalter: der
+  Schalter wahlweise.
 
 ## Bausteine
 
@@ -125,7 +157,7 @@ Raster auf Möbeln und Teppich; nur der Teppich kam ins CI).
   hindurch.
 
 `build-orte.py --check` prüft das Register (Felder, Öffnungen in der Wand,
-Rinne, Steg, Weg, Dinge) und jeden Ort in jeder Stimmung als Szene. Außerdem
+Lichtschalter neben einer Tür, Rinne, Steg, Weg, Dinge) und jeden Ort in jeder Stimmung als Szene. Außerdem
 prüft es, dass die Vorlagen aktuell sind. `build-kamera.py --selbsttest` prüft
 die Fehlerfälle.
 
@@ -154,5 +186,5 @@ und committen.
 
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
-- Licht an und aus als harter Wechsel in einer Szene (Lichtschalter im
-  Gesamtinventar): Die Stimmung gilt bisher für die ganze Szene.
+- Andere Stimmungen wechseln nicht in einer Szene; die Lichtspur schaltet nur
+  zwischen der Stimmung der Szene und `dunkel`.
