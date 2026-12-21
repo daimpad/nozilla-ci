@@ -419,7 +419,7 @@ Szene gebunden und gilt nicht für eine neue.
 Im Film gelten die Werte aus [`VIDEO.md`](VIDEO.md). Dort ist auch ein Wechsel
 des Ausdrucks eine Bewegung, gerechnet mit `zwischen()` aus dem Baukasten
 [Ausdruck und Gestik](#ausdruck-und-gestik). Längere Bewegungen (Auftritt,
-Gehen, Drehen, Wenden, Hinsetzen, Staunen, Zeigen …) sind Posenfolgen in
+Gehen, Drehen, Wenden, Hinsetzen, Staunen, Zeigen, Freude, Ungeduld …) sind Posenfolgen in
 [`project/bewegung/`](project/bewegung/); `scripts/build-bewegung.py` zeichnet
 jedes Bild mit `figur()` und prüft Fußkontakt, Anschlüsse und die Grenze von
 5 % für Stauchen und Nachschwingen. Kontaktbögen unter

@@ -1,0 +1,45 @@
+{
+  "id": "bewegung.figur.ungeduld",
+  "name": "Ungeduld",
+  "kategorie": "emotionale_bewegung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Aus dem ruhigen Stand in die Ungeduld: Der Blick geht nach unten zur Seite, ein Arm hebt die Uhr, der Fuß setzt zum Tippen an, die Striche am Fuß kommen zuletzt. Endet in der Vorlage Ungeduld. Negative Gefühle nur gemäßigt (G-07): Das Gesicht bleibt mild.",
+  "bilder": 18,
+  "endpose": "ungeduld",
+  "grund": {
+    "pose": "stehen"
+  },
+  "schluessel": [
+    {
+      "bild": 3,
+      "blick": 0.5,
+      "blick_y": 0.6
+    },
+    {
+      "bild": 6,
+      "augen": "halb",
+      "brauen": "gerade",
+      "mund": "gerade",
+      "kurven": {
+        "augen": "hart",
+        "brauen": "hart",
+        "mund": "hart"
+      }
+    },
+    {
+      "bild": 16,
+      "pose": "ungeduld",
+      "kurve": "nachschwingen",
+      "kurven": {
+        "zeichen_": "hart"
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "bild": 16,
+      "name": "ungeduld"
+    }
+  ]
+}

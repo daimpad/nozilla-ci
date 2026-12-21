@@ -9,7 +9,8 @@
     "17.12.2026 entschieden: Die Figur zeigt halb zugewandt (45°) auf ein Ding links daneben (Geste zeigen-ding, Bewegung zeigen).",
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert das Ding in Tinte; im Detail ohne Figur trägt das Ding das Grün.",
     "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart.",
-    "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße."
+    "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße.",
+    "21.12.2026 vorgeschlagen: Filmklappe, Vorhang und Bauklötze für Vorspann und Abspann der Erklärfilme; der Bildschirm bekommt einen Ladebalken (balken). Zur Freigabe."
   ],
   "wechsel": {
     "kurve": "haus",
@@ -52,13 +53,16 @@
       }
     },
     "bildschirm": {
-      "werte": {"zeilen": [0, 3], "haken": [0, 1]},
+      "werte": {"zeilen": [0, 3], "haken": [0, 1], "balken": [0, 1]},
       "gruen": "haken",
       "grund": "an",
       "zustaende": {
-        "aus": {"zeilen": 0, "haken": 0},
-        "an": {"zeilen": 3, "haken": 0},
-        "erledigt": {"zeilen": 3, "haken": 1}
+        "aus": {"zeilen": 0, "haken": 0, "balken": 0},
+        "an": {"zeilen": 3, "haken": 0, "balken": 0},
+        "erledigt": {"zeilen": 3, "haken": 1, "balken": 0},
+        "fast": {"zeilen": 0, "haken": 0, "balken": 0.9},
+        "geladen": {"zeilen": 0, "haken": 1, "balken": 1},
+        "update": {"zeilen": 0, "haken": 0, "balken": 0.3}
       }
     },
     "feldbuch": {
@@ -125,6 +129,35 @@
       "zustaende": {
         "ohne-etikett": {"etikett": 0},
         "mit-etikett": {"etikett": 1}
+      }
+    },
+    "klappe": {
+      "werte": {"klappe": [0, 1], "zeilen": [0, 3]},
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"klappe": 0, "zeilen": 3},
+        "auf": {"klappe": 1, "zeilen": 3}
+      }
+    },
+    "vorhang": {
+      "werte": {"offen": [0, 1]},
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0},
+        "klemmt": {"offen": 0.4},
+        "auf": {"offen": 1}
+      }
+    },
+    "kloetze": {
+      "werte": {"kloetze": [0, 4]},
+      "gruen": "kloetze",
+      "grund": "drei",
+      "zustaende": {
+        "leer": {"kloetze": 0},
+        "einer": {"kloetze": 1},
+        "zwei": {"kloetze": 2},
+        "drei": {"kloetze": 3},
+        "vier": {"kloetze": 4}
       }
     }
   }

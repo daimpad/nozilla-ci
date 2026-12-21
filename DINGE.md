@@ -159,6 +159,13 @@ Namensschild, Messgerät und Buch stehen meist auf einem Tisch (z = 24).
 Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
 Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein
 Stempelabdruck ist eine Einblendung.
+Vorgeschlagen am 21. Dezember 2026 für Vorspann und Abspann der Erklärfilme
+(erklaervideos, `_gemeinsam/vorspann-abspann/`), zur Freigabe: Filmklappe (die
+obere Leiste hebt sich gerade als Zustand, sie dreht nicht), Vorhang (ein
+Bühnenportal, die Bahnen schieben sich als Zustand zur Seite; wer dahinter
+steht, steht in r vor der Mitte des Dings) und Bauklötze (vier Klötze wachsen
+als Zustand nacheinander, der letzte trägt die Signatur, grün als Motiv). Der
+Bildschirm bekommt einen Ladebalken als Zustand, ohne Zahl.
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in

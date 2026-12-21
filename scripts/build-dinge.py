@@ -321,14 +321,26 @@ def laptop(regel=True):
     return s, (0.65, 0.9), 18
 
 
-def bildschirm(regel=True, zeilen=3.0, haken=0.0, gruen=False):
+def bildschirm(regel=True, zeilen=3.0, haken=0.0, balken=0.0, gruen=False):
     """zeilen: 0 (aus) bis 3; haken: 0 bis 1, ein Feld schiebt sich von links
     über die Zeilen, das Häkchen erscheint am Ende (wie ein Zeichen der Figur).
-    Das Feld ist grün, wenn das Ding das Grün tragen darf, sonst weiß."""
+    Das Feld ist grün, wenn das Ding das Grün tragen darf, sonst weiß.
+    balken: 0 bis 1, ein Ladebalken in der Mitte, der Rahmen fein, die Füllung
+    in Tinte wächst von links; nur ohne Zeilen, sonst liegen sie übereinander.
+    Eine Zahl dazu gibt es nicht (VIDEO.md: Zahlen zählen nie hoch)."""
     s = quader(0.15, 0.3, 0, 0.35, 0.4, 3, regel=regel)
     s += stab((0.33, 0.5, 3), (0.33, 0.5, 10))
     s += quader(0.25, 0, 10, 0.1, 1.0, 22, regel=regel)
     s += zeilen_r(0.35, 0.8, ((26, 0.45), (21, 0.6), (16, 0.35)), zeilen, feld=(0, 1.0))
+    if balken > 0.005:
+        # Rahmen 0,64 breit und 7 hoch; die Füllung hält 0,1 Einheiten und 2 Bildpunkte
+        # Abstand zum Rahmen, damit keine Doppellinie entsteht
+        lo = min(sl(0.82, 0, 1.0), sl(0.18, 0, 1.0))
+        s += flaeche_r(0.35, lo, 17.5, 0.64, 7, w=FEIN)
+        b = 0.48 * min(1.0, balken)
+        if b > 0.01:
+            f0 = min(sl(0.74 - b, 0, 1.0), sl(0.74, 0, 1.0))
+            s += punkt_r(0.35, f0, 19.5, b, 3)
     if haken > 0.005:
         b = 0.62 * haken
         lo = min(sl(0.82 - b, 0, 1.0), sl(0.82, 0, 1.0))
@@ -1050,6 +1062,87 @@ def nest(regel=True, eier=3.0):
             s += rund(x, y - ry + 1.5 * SK * a, rx, ry)
     return s, (0.9, 0.9), 20
 
+
+# ── Dinge für Vorspann und Abspann der Erklärfilme (21. 12. 2026). Jedes hat einen
+#    Zustand, der die Pointe trägt; der Wechsel läuft auf der Hauskurve in 500 ms.
+
+def _streifen(r, l0, l1, z, h, schraeg, w=0.16, abstand=0.38):
+    """Schräge Streifen in Tinte auf einer Leiste der Fläche r = konst., zwischen l0 und
+    l1 (l0 < l1), von z bis z + h. Ein Streifen ist ein Band, kein Umriss; an den Enden
+    der Leiste wird er beschnitten. schraeg: Versatz entlang l von unten nach oben."""
+    s = ""
+    l = l0 + 0.12
+    while l + w <= l1 - 0.06:
+        a0, a1 = l, l + w
+        b0, b1 = max(l0, min(l1, a0 - schraeg)), max(l0, min(l1, a1 - schraeg))
+        pts = [ip(r, a0, z), ip(r, a1, z), ip(r, b1, z + h), ip(r, b0, z + h)]
+        s += f'<polygon points="{P(pts)}" fill="{INK}"/>'
+        l += abstand
+    return s
+
+
+def klappe(regel=True, klappe=0.0, zeilen=3.0):
+    """Filmklappe auf zwei Beinen: das Brett mit drei Zeilen, darüber zwei Leisten
+    mit schrägen Streifen. klappe: 0 (zu, die Leisten liegen bündig) bis 1 (auf,
+    die obere Leiste 10 Bildpunkte gehoben). Die Leiste hebt sich gerade und dreht
+    nicht: In der Isometrie dreht sich nichts (DINGE.md). zeilen: 0 bis 3."""
+    s = _staender(0.12, 0.2, 1.4, regel)
+    s += brett(0.12, 0, 14, 1.6, 26)
+    s += zeilen_r(0.12, 1.36, ((33, 0.9), (26, 1.12), (19, 0.66)), zeilen, feld=(0, 1.6))
+    s += brett(0.12, 0, 40, 1.6, 6)
+    s += _streifen(0.12, 0, 1.6, 40, 6, 0.12)
+    z = 46 + 10 * klappe
+    s += brett(0.12, 0, z, 1.6, 6)
+    s += _streifen(0.12, 0, 1.6, z, 6, -0.12)
+    return s, (0.3, 1.6), 52 + 10 * klappe
+
+
+def vorhang(regel=True, offen=0.0):
+    """Bühnenportal: zwei Pfosten, ein Balken, dazwischen zwei Vorhangbahnen mit
+    Falten, gut eine Figur hoch. offen: 0 (zu, die Bahnen treffen sich in der Mitte) bis 1 (auf, beide
+    zur Seite gerafft). Wer dahinter steht, steht bei r 0,1: Das Ding misst 0,5 in r,
+    die Bahnen hängen an der Vorderkante, so zeichnet die Kamera es nach der Figur.
+    Die Bahnen schieben sich entlang l und drehen nicht."""
+    s = quader(0.3, 0, 0, 0.2, 0.2, 80, regel=regel)
+    s += quader(0.3, 2.2, 0, 0.2, 0.2, 80, regel=regel)
+    breit = 1.0 * (1 - 0.7 * max(0.0, min(1.0, offen)))
+    for l0 in (2.2 - breit, 0.2):
+        s += brett(0.5, l0, 0, breit, 80)
+        n = int(breit / 0.25)
+        for i in range(1, n + 1):
+            l = l0 + breit * i / (n + 1)
+            s += strecke([(0.5, l, 4), (0.5, l, 76)], FEIN)
+    s += quader(0.3, 0, 80, 0.2, 2.4, 6, regel=regel)
+    return s, (0.5, 2.4), 86
+
+
+def kloetze(regel=True, kloetze=3.0, gruen=False):
+    """Bauklötze: zwei Würfel nebeneinander, ein Brett quer darüber, obenauf ein
+    Würfel, der späte Klotz. kloetze: 0 bis 4, jeder Klotz wächst aus seiner
+    Grundfläche nach oben, einer nach dem anderen. Der späte Klotz trägt unten rechts
+    auf seiner hellen Seite die Signatur, grün, wenn das Ding Motiv der Einstellung
+    ist, sonst als Rahmen in Tinte."""
+    s = ""
+    h = 18
+    for i, l in ((0, 0.0), (1, 0.75)):
+        a = anteil(kloetze, i)
+        if a > 0.005:
+            s += quader(0, l, 0, 0.6, 0.6, h * a, regel=regel)
+    a = anteil(kloetze, 2)
+    if a > 0.005:
+        s += quader(0, 0, h, 0.6, 1.35, 8 * a, regel=regel)
+    a = anteil(kloetze, 3)
+    if a > 0.005:
+        s += quader(0, 0.375, h + 8, 0.6, 0.6, h * a, regel=regel)
+        if a >= 0.85:
+            # Die Signatur unten rechts auf der hellen Seite, wie in den Zeichen: grün als
+            # die eine grüne Stelle, sonst ein Rahmen in Tinte. Keine grüne Fläche (VIDEO.md).
+            l0 = min(sl(0.47, 0.375, 0.975), sl(0.67, 0.375, 0.975))
+            pts = [ip(0.6, l0, h + 11), ip(0.6, l0 + 0.2, h + 11), ip(0.6, l0 + 0.2, h + 16), ip(0.6, l0, h + 16)]
+            s += (f'<polygon points="{P(pts)}" fill="{SIG}"/>' if gruen else
+                  f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{f(FEIN)}"/>')
+    return s, (0.6, 1.35), 44
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -1103,6 +1196,9 @@ DINGE = [
     ("werkbank", "Werkbank", werkbank),
     ("fahrrad", "Fahrrad", fahrrad),
     ("bus", "Kleinbus", bus),
+    ("klappe", "Filmklappe", klappe),
+    ("vorhang", "Vorhang", vorhang),
+    ("kloetze", "Bauklötze", kloetze),
 ]
 
 
