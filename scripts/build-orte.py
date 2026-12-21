@@ -70,7 +70,7 @@ ORTE = REG["orte"]
 # einer Fahrt mit der Welt
 S0 = json.load(open(os.path.join(CI, "project", "kamera", "regeln.json"), encoding="utf-8"))["mass"]["buehne"]
 
-# Wolken: wie die Wolke der Wetterstation (build-dinge.py), flach, eckig, drei Blöcke wie
+# Wolken: flach, eckig, drei Blöcke wie
 # Stufen; am Himmel g-mal so groß, hinter der Kulisse. (r, l, z, g) je Wolke
 WOLKE = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
 # Kulissen: Höhen entlang der hinteren Kanten, als Anteil von links vorn (0) … Ecke (1) und

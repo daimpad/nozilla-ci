@@ -52,8 +52,8 @@ dem Gesamtinventar der Serien).
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
     Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.
-  - Regen: drinnen schräge Haarlinien im Glas. Draußen stehen gestufte Wolken
-    wie die der Wetterstation, es regnet nur am Himmel über der Kulisse, und am
+  - Regen: drinnen schräge Haarlinien im Glas. Draußen stehen gestufte, eckige
+    Wolken, es regnet nur am Himmel über der Kulisse, und am
     Boden liegen Pfützen. Der Regen steht still, weil er eine Stimmung ist und
     keine Bewegung.
 

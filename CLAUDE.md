@@ -24,7 +24,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 
 **People (Hausfigur)**
 - People are always the house figure, see [`FIGUR.md`](./FIGUR.md) and `project/assets/figur/`
-- **Menschen rund, Dinge eckig**: the figure is the only round form (house rule 31); everything else keeps radius 0, except wheels: round circles in space with an ink tyre ring (`rad_r`, decided 21.12.2026)
+- **Menschen rund, Dinge eckig**: the figure is the only round form (house rule 31); everything else keeps radius 0, except wheels: round circles in space with an ink tyre ring (`rad_r`, decided 21.12.2026), and likewise the objective lenses of the binoculars
 - **No double lines** (DINGE.md, decided 21.12.2026): at video scale 2 two lines keep at least 4 px light gap (`LUECKE`); narrow light faces drop their edge, details keep 0.15–0.18 units and 5 px from edges or sit flush, thin boards are outlines (`brett`), lines are left-aligned
 - **Two directions for things** (DINGE.md, decided 21.12.2026): a thing faces right-front (+r) or, with `"blick": "links"` in a scene of `project/kamera/` or a place, left-front (+l) as a mirror image (each face keeps its fill, the dark side lies right; lines, check marks and clock hands still run left to right); footprint becomes (b, a); probe `project/kamera/ort-blick.json`, sheet `dinge-links.svg`
 - Outline 2.5px at every size, scene edges 3px, isometric 2:1 (r = 24,12 · l = −24,12)
