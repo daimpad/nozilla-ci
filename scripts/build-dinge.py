@@ -5,6 +5,7 @@ Schreibt nach project/assets/dinge/:
 
     ding-<name>.svg          jeder Gegenstand im Szenenmaß, freigestellt
     dinge-uebersicht.svg     alle Gegenstände mit Hausfigur 0,72 zum Größenvergleich
+    dinge-links.svg          dieselben nach links vorn („blick“: „links“, ein Spiegelbild)
     dinge-flaechen.svg       die Regeln gegen schwarze Massen, vorher und nachher
     dinge-zustaende.svg      Zustände der Dinge (project/dinge/zustaende.json)
 
@@ -55,6 +56,8 @@ MASS = 0.72          # Szenenmaß: Dinge stehen neben der Figur 0,72
 SK = 1.0             # Vergrößerung der Geometrie (im_mass); Striche und Raster bleiben
 SK_FUELLUNG = None   # Maß, nach dem links_fuellung entscheidet; None: SK (die Kamera
                      # setzt in Fahrten das Maß der weiteren Einstellung, build-kamera.py)
+SPIEGEL = False      # zweite Blickrichtung: das Ding blickt nach links vorn, ein Spiegelbild
+                     # (entschieden am 21. 12. 2026, DINGE.md „Zwei Blickrichtungen“)
 
 DEFS = (f'<defs><pattern id="nz-raster" width="{RASTER}" height="{RASTER}" patternUnits="userSpaceOnUse">'
         f'<rect width="{RASTER}" height="{RASTER}" fill="{FL}"/>'
@@ -62,8 +65,17 @@ DEFS = (f'<defs><pattern id="nz-raster" width="{RASTER}" height="{RASTER}" patte
 
 
 def ip(r, l, z=0.0):
-    """Isometrie 2 : 1, eine Einheit r = (24, 12), l = (−24, 12), z nach oben."""
-    return (SK * 24 * (r - l), SK * (12 * (r + l) - z))
+    """Isometrie 2 : 1, eine Einheit r = (24, 12), l = (−24, 12), z nach oben.
+    Gespiegelt (SPIEGEL) liegt r links und l rechts: das Ding zeigt nach links vorn."""
+    x = SK * 24 * (r - l)
+    return (-x if SPIEGEL else x, SK * (12 * (r + l) - z))
+
+
+def sl(l, l0, l1):
+    """Ein l auf einer Fläche r = konst. zwischen l0 und l1, das im Bild seine Seite behält:
+    gespiegelt an der Mitte der Fläche, wenn das Ding gespiegelt ist. Für das, was eine
+    Leserichtung hat (Häkchen, Zeiger, Zeilen, ein Feld, das von links kommt)."""
+    return l0 + l1 - l if SPIEGEL else l
 
 
 def P(ps):
@@ -89,6 +101,8 @@ def _schmal(px, kante):
 def quader(r, l, z, a, b, h, oben=FL, rechts=FL, links=None, regel=True, kante=KANTE, schmal=True):
     """Ein Quader mit der hinteren unteren Ecke bei (r, l, z), a entlang r,
     b entlang l, h hoch. Flächen ohne Kontur, danach Umriss und Y-Kanten.
+    links ist die Fläche l = b, rechts die Fläche r = a; gespiegelt (SPIEGEL)
+    behält jede Fläche ihre Füllung, das Ding ist ein Spiegelbild.
 
     Keine Doppellinien (21. 12. 2026): Ist eine helle Fläche im Bild schmaler als
     Kante plus LUECKE, bleibt sie weiß und die Kante zu ihr entfällt; der Körper
@@ -170,14 +184,22 @@ def anteil(wert, i):
     return max(0.0, min(1.0, wert - i))
 
 
-def zeilen_r(r, l0, zeilen, wert, w=2):
+def zeilen_r(r, l0, zeilen, wert, w=2, feld=None):
     """Zeilen auf einer Fläche r = konst., linksbündig ab l0 (links im Bild liegt das
-    größere l), jede wächst von links nach rechts."""
+    größere l), jede wächst von links nach rechts. Gespiegelt liegt links das kleinere
+    l: die Zeilen beginnen am Spiegelbild von l0 in der Fläche feld = (l0, l1) und
+    wachsen zum größeren l, damit sie weiter von links nach rechts laufen."""
     s = ""
+    if SPIEGEL:
+        f0, f1 = feld or (l0 - max(b for _, b in zeilen), l0)
+        start = sl(l0, f0, f1)
     for i, (z, b) in enumerate(zeilen):
         a = anteil(wert, i)
         if a > 0.005:
-            s += strecke([(r, l0, z), (r, l0 - b * a, z)], w)
+            if SPIEGEL:
+                s += strecke([(r, start, z), (r, start + b * a, z)], w)
+            else:
+                s += strecke([(r, l0, z), (r, l0 - b * a, z)], w)
     return s
 
 
@@ -304,12 +326,14 @@ def bildschirm(regel=True, zeilen=3.0, haken=0.0, gruen=False):
     s = quader(0.15, 0.3, 0, 0.35, 0.4, 3, regel=regel)
     s += stab((0.33, 0.5, 3), (0.33, 0.5, 10))
     s += quader(0.25, 0, 10, 0.1, 1.0, 22, regel=regel)
-    s += zeilen_r(0.35, 0.8, ((26, 0.45), (21, 0.6), (16, 0.35)), zeilen)
+    s += zeilen_r(0.35, 0.8, ((26, 0.45), (21, 0.6), (16, 0.35)), zeilen, feld=(0, 1.0))
     if haken > 0.005:
         b = 0.62 * haken
-        s += flaeche_r(0.35, 0.82 - b, 15, b, 12, fill=SIG if gruen else FL, w=FEIN)
+        lo = min(sl(0.82 - b, 0, 1.0), sl(0.82, 0, 1.0))
+        s += flaeche_r(0.35, lo, 15, b, 12, fill=SIG if gruen else FL, w=FEIN)
         if haken >= 0.85:
-            s += strecke([(0.35, 0.68, 21.5), (0.35, 0.58, 17.5), (0.35, 0.4, 25)], KANTE)
+            s += strecke([(0.35, sl(0.68, 0, 1.0), 21.5), (0.35, sl(0.58, 0, 1.0), 17.5),
+                          (0.35, sl(0.4, 0, 1.0), 25)], KANTE)
     return s, (0.6, 1.0), 32
 
 
@@ -431,11 +455,14 @@ def tafel(regel=True, zeilen=3.0, marker=0.0, gruen=False):
     s += oben(0.12, 0.12, 14, 0.18, 1.56, w=FEIN)
     if marker > 0.005 and gruen:
         b = 1.08 * marker
-        pts = [ip(0.12, 1.54 - b, 29.5), ip(0.12, 1.54, 29.5), ip(0.12, 1.54, 36.5), ip(0.12, 1.54 - b, 36.5)]
+        l0, l1 = sl(1.54 - b, 0, 1.8), sl(1.54, 0, 1.8)
+        pts = [ip(0.12, l0, 29.5), ip(0.12, l1, 29.5), ip(0.12, l1, 36.5), ip(0.12, l0, 36.5)]
         s += f'<polygon points="{P(pts)}" fill="{SIG}"/>'
-    s += zeilen_r(0.12, 1.5, ((40, 0.8), (33, 1.0), (26, 0.6)), zeilen)
+    s += zeilen_r(0.12, 1.5, ((40, 0.8), (33, 1.0), (26, 0.6)), zeilen, feld=(0, 1.8))
     if marker > 0.005 and not gruen:
-        s += flaeche_r(0.12, 1.56 - 1.12 * marker, 29.5, 1.12 * marker, 7, fill="none", w=FEIN)
+        b = 1.12 * marker
+        lo = min(sl(1.56 - b, 0, 1.8), sl(1.56, 0, 1.8))
+        s += flaeche_r(0.12, lo, 29.5, b, 7, fill="none", w=FEIN)
     return s, (0.3, 1.8), 48
 
 
@@ -457,9 +484,10 @@ def klemmbrett(regel=True):
     über die Kante; der Bogen zeigt einen Kopf und zwei Zeilen."""
     s = quader(0, 0, 0, 0.08, 0.75, 30, regel=regel, links=FL)
     s += flaeche_r(0.08, 0.18, 5, 0.39, 17, w=FEIN)
-    s += strecke([(0.08, 0.5, 17.5), (0.08, 0.3, 17.5)], FEIN)
+    z_ = lambda l: sl(l, 0.18, 0.57)        # Zeilen bleiben gespiegelt linksbündig
+    s += strecke([(0.08, z_(0.5), 17.5), (0.08, z_(0.3), 17.5)], FEIN)
     for z, b in ((13, 0.26), (9, 0.2)):
-        s += strecke([(0.08, 0.5, z), (0.08, 0.5 - b, z)], 1.5)
+        s += strecke([(0.08, z_(0.5), z), (0.08, z_(0.5 - b), z)], 1.5)
     s += quader(0.0, 0.25, 26, 0.14, 0.25, 6, regel=regel, links=FL, kante=FEIN)
     return s, (0.14, 0.75), 32
 
@@ -499,8 +527,9 @@ def kuehlschrank(regel=True):
     s += strecke([(0.8, 0.18, 50), (0.8, 0.18, 60)], KANTE)
     s += strecke([(0.8, 0.18, 28), (0.8, 0.18, 42)], KANTE)
     s += flaeche_r(0.8, 0.36, 21, 0.34, 15, w=1.5)
-    s += strecke([(0.8, 0.62, 31), (0.8, 0.42, 31)], 1.5)
-    s += strecke([(0.8, 0.62, 26), (0.8, 0.48, 26)], 1.5)
+    z_ = lambda l: sl(l, 0.36, 0.7)         # Zeilen des Zettels bleiben linksbündig
+    s += strecke([(0.8, z_(0.62), 31), (0.8, z_(0.42), 31)], 1.5)
+    s += strecke([(0.8, z_(0.62), 26), (0.8, z_(0.48), 26)], 1.5)
     s += punkt_r(0.8, 0.5, 34.5, 0.06, 3)
     return s, (0.8, 0.85), 64
 
@@ -557,7 +586,7 @@ def bank(regel=True):
 def _zeiger(r, l, z, laenge, phi, w):
     """Ein Zeiger auf einer Fläche r = konst. vom Punkt (l, z), Winkel phi im
     Uhrzeigersinn von oben; die rechte Seite des Zifferblatts liegt bei kleinerem l."""
-    ul = laenge / UNIT_Z
+    ul = (-1 if SPIEGEL else 1) * laenge / UNIT_Z      # gespiegelt liegt rechts das größere l
     return strecke([(r, l, z), (r, l - ul * math.sin(phi), z + laenge * math.cos(phi))], w)
 
 
@@ -615,7 +644,7 @@ def leinwand(regel=True, zeilen=3.0):
         s += stab((0.16, 0.95, 14), (p[0], p[1], 0), FEIN)
     s += stab((0.16, 0.95, 14), (0.16, 0.95, 24))
     s += brett(0.16, 0.06, 24, 1.78, 38)
-    s += zeilen_r(0.16, 1.54, ((53, 0.9), (46, 1.1), (39, 0.7)), zeilen)
+    s += zeilen_r(0.16, 1.54, ((53, 0.9), (46, 1.1), (39, 0.7)), zeilen, feld=(0.06, 1.84))
     s += quader(0.02, 0, 62, 0.14, 1.9, 5, regel=regel)
     return s, (0.4, 1.9), 67
 
@@ -660,9 +689,10 @@ def glas(regel=True, etikett=1.0, gruen=False):
     s += quader(0, 0, h, a, b, 5, regel=regel, links=FL)
     if etikett > 0.005:
         w = 0.16 * etikett
-        s += flaeche_r(a, 0.33 - w, 5, w, 9, fill=SIG if gruen else FL, w=FEIN)
+        lo = min(sl(0.33 - w, 0, b), sl(0.33, 0, b))      # wächst auch gespiegelt von links
+        s += flaeche_r(a, lo, 5, w, 9, fill=SIG if gruen else FL, w=FEIN)
         if etikett >= 0.85:
-            s += strecke([(a, 0.29, 9.5), (a, 0.21, 9.5)], 1.5)
+            s += strecke([(a, sl(0.29, 0, b), 9.5), (a, sl(0.21, 0, b), 9.5)], 1.5)
     return s, (a, b), h + 5
 
 
@@ -906,7 +936,7 @@ def feldbuch(regel=True, zeilen=3.0):
     for i, (l, b) in enumerate(((0.18, 0.36), (0.36, 0.28), (0.54, 0.32))):
         a = anteil(zeilen, i)
         if a > 0.005:
-            s += strecke([(0.64, l, 3), (0.64 + b * a, l, 3)], 1.5)
+            s += strecke([(sl(0.64, 0.525, 1.05), l, 3), (sl(0.64 + b * a, 0.525, 1.05), l, 3)], 1.5)
     s += stab((1.13, 0.12, 0), (1.25, 0.62, 0), 2)
     return s, (1.25, 0.8), 3
 
@@ -1065,20 +1095,21 @@ DINGE = [
 ]
 
 
-def im_mass(key, s=2.0):
+def im_mass(key, s=2.0, spiegel=False):
     """Ein Ding in der Geometrie um s vergrößert, für das Video s = 2 (VIDEO.md).
     Kanten, Linien und Punktraster bleiben wie im Szenenmaß, Tinte füllt eine linke
     Seitenfläche nur bis DUNKEL_BIS Bildpunkte im Bild. Ein Ding als Bild zu
     vergrößern verdoppelt dagegen alle Striche. Gibt SVG samt Raster, Grundfläche
     (a, b) und Höhe im Bild zurück; Ursprung wie bei den Vorlagen."""
-    global SK
+    global SK, SPIEGEL
     fn = {k: fn for k, _, fn in DINGE}[key]
     alt, SK = SK, s
+    alt_sp, SPIEGEL = SPIEGEL, spiegel
     try:
         svg, ab, h = fn()
     finally:
-        SK = alt
-    return DEFS + svg, ab, h * s
+        SK, SPIEGEL = alt, alt_sp
+    return DEFS + svg, (ab[::-1] if spiegel else ab), h * s
 
 
 # ── Zustände ────────────────────────────────────────────────────────────────
@@ -1101,21 +1132,24 @@ def traegt_gruen(key, werte):
     return bool(teil) and werte.get(teil, 0) > 0.005
 
 
-def ding_zustand(key, werte=None, s=None, gruen=False):
+def ding_zustand(key, werte=None, s=None, gruen=False, spiegel=False):
     """Ein Ding mit Werten, in der Geometrie um s vergrößert (wie im_mass, ohne
     Raster-Definition). gruen: das Ding trägt das Grün (es ist Motiv der
-    Einstellung). Gibt SVG, Grundfläche (a, b) und Höhe im Szenenmaß zurück."""
-    global SK
+    Einstellung). spiegel: das Ding zeigt nach links vorn, die Grundfläche ist
+    dann (b, a). Gibt SVG, Grundfläche (a, b) und Höhe im Szenenmaß zurück."""
+    global SK, SPIEGEL
     kw = dict(werte or {})
     if ZUSTAENDE["dinge"].get(key, {}).get("gruen"):
         kw["gruen"] = gruen
-    alt = SK
+    alt, alt_sp = SK, SPIEGEL
     if s is not None:
         SK = s
+    SPIEGEL = spiegel
     try:
-        return FN[key](**kw)
+        svg, ab, h = FN[key](**kw)
     finally:
-        SK = alt
+        SK, SPIEGEL = alt, alt_sp
+    return svg, (ab[::-1] if spiegel else ab), h
 
 
 def pruefe_zustaende():
@@ -1184,18 +1218,30 @@ def vorlage(key, titel, fn):
     return figur.datei(DEFS + s, x0, y0, x1 - x0, y1 - y0, f"{titel}, Szenenmaß", 0)
 
 
-def uebersicht():
-    """Alle Dinge in zwei Reihen, jeweils mit der Hausfigur 0,72 daneben."""
+def uebersicht(spiegel=False):
+    """Alle Dinge in zwei Reihen, jeweils mit der Hausfigur 0,72 daneben; gespiegelt
+    blicken die Dinge nach links vorn und die Figur steht links von ihnen."""
+    global SPIEGEL
     w, zeile = 1320, 190
     reihen = (len(DINGE) + 5) // 6
     s = f'<rect x="0" y="0" width="{w}" height="{reihen * zeile + 60}" fill="{PAPIER}"/>'
-    s += figur.text(20, 26, "DINGE · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72", 11)
+    s += figur.text(20, 26, "DINGE · NACH LINKS VORN („blick“: „links“) · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72"
+                    if spiegel else "DINGE · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72", 11)
     for i, (key, titel, fn) in enumerate(DINGE):
-        t, (a, b), h = fn()
+        alt, SPIEGEL = SPIEGEL, spiegel
+        try:
+            t, (a, b), h = fn()
+        finally:
+            SPIEGEL = alt
         cx, cy = 70 + (i % 6) * 210, 60 + (i // 6) * zeile + 130
+        if spiegel:
+            cx += 70
         s += f'<g transform="translate({f(cx)} {f(cy - 12 * (a + b))})">{t}</g>'
-        s += f'<g transform="translate({f(cx + 24 * a + 34)} {f(cy)})">{figur.figur(MASS, theta=315)}</g>'
-        s += figur.text(cx + 20, cy + 40, titel.upper(), 9, "middle")
+        fx = cx - 24 * a - 34 if spiegel else cx + 24 * a + 34
+        s += f'<g transform="translate({f(fx)} {f(cy)})">{figur.figur(MASS, theta=45 if spiegel else 315)}</g>'
+        s += figur.text(cx - 20 if spiegel else cx + 20, cy + 40, titel.upper(), 9, "middle")
+    if spiegel:
+        return figur.datei(DEFS + s, 0, 0, w, reihen * zeile + 60, "Alle Dinge nach links vorn mit der Hausfigur", 0)
     return figur.datei(DEFS + s, 0, 0, w, reihen * zeile + 60, "Alle Dinge mit der Hausfigur", 0)
 
 
@@ -1225,6 +1271,7 @@ def flaechen():
 def alle():
     dateien = {f"ding-{key}.svg": vorlage(key, titel, fn) for key, titel, fn in DINGE}
     dateien["dinge-uebersicht.svg"] = uebersicht()
+    dateien["dinge-links.svg"] = uebersicht(spiegel=True)
     dateien["dinge-flaechen.svg"] = flaechen()
     dateien["dinge-zustaende.svg"] = zustaende_bogen()
     return dateien

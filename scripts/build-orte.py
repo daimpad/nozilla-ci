@@ -234,6 +234,8 @@ def pruefe_register():
             ids.add(x["id"])
             if x["ding"] not in dinge:
                 fehler.append(f"{wer}: unbekanntes Ding {x['ding']}")
+            if x.get("blick", "rechts") not in ("rechts", "links"):
+                fehler.append(f"{wer}: Ding {x['id']} mit Blick „{x['blick']}“ (rechts, links)")
     return fehler
 
 

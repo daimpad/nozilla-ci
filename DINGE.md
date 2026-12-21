@@ -17,13 +17,15 @@ Regeln verhindern das (Auftraggeber, 14. Dezember 2026). Vorher und nachher:
 1. **Linke Seitenfläche:** Tinte nur bis 12 Bildpunkte Höhe (Plattenkanten,
    Tischplatten). Darüber trägt sie das Punktraster der Bühne (Radius 1,3,
    Abstand 6). Die Lichtrichtung bleibt: links dunkel, rechts und oben hell.
+   Ein Ding, das nach links vorn blickt, ist ein Spiegelbild und trägt die
+   dunkle Seite rechts (siehe „Zwei Blickrichtungen“).
 2. **Dünnes wird Linie:** Was schmaler als 9 Bildpunkte ist (Beine, Stangen,
    Ständer), wird eine Linie in Kantenstärke und kein Körper.
 3. **Stapel:** ein Körper mit höchstens drei Lagen als feinen Linien (1,5).
 4. **Teile in einem Ding** (Ordner, Schubladen, Fenster) zeichnen mit 2 statt
    3 und halten zueinander mindestens eine Teilbreite Luft. Auf dem
    Punktraster steht nichts; Türen, Fenster und Bildschirme liegen auf der
-   hellen rechten Seite.
+   hellen rechten Seite, beim Spiegelbild auf der hellen linken.
 
 Grenze für ein ganzes Bild: Tinte als Fläche bedeckt höchstens 8 % des
 Bildes außerhalb von Text (Prüfung folgt im Prüfskript).
@@ -58,6 +60,26 @@ Im Film stehen die Dinge weiß auf einem Boden aus Papier, auf der leeren Bühne
 wie in den Orten ([`ORTE.md`](ORTE.md)). So trennt nicht nur die Linie ein
 weißes Ding vom Grund. Dinge werfen keinen Schlagschatten (entschieden am
 21. 12. 2026).
+
+## Zwei Blickrichtungen
+
+Jedes Ding blickt nach rechts vorn (+r) oder, mit `"blick": "links"` in einer
+Szene von `project/kamera/` oder einem Ort, nach links vorn (+l). So stehen
+Stühle an allen vier Seiten eines Tisches (Stuhl und Stuhl von hinten in
+beiden Richtungen), Schrank, Regal, Uhr oder Tafel an der rechten Wand eines
+Raums, ein Bildschirm blickt zu wem, der an der Längsseite sitzt. Übersicht:
+[`dinge-links.svg`](project/assets/dinge/dinge-links.svg), Probe:
+[`project/kamera/ort-blick.json`](project/kamera/ort-blick.json).
+
+Ein Ding nach links vorn ist ein **Spiegelbild** (entschieden am
+21. 12. 2026): Jede Fläche behält ihre Füllung, Türen, Fenster, Fächer und
+Zeilen bleiben auf den hellen Flächen, die dunkle Seite liegt rechts. Die
+andere Möglichkeit, das Licht für alle Dinge rechts zu lassen, hätte die
+Vorderseite vieler Dinge ins Raster gelegt (Regel 4 oben) und jedes Ding
+umgebaut. Was eine Leserichtung hat, läuft auch gespiegelt von links nach
+rechts: Zeilen, Häkchen, Etikett, Zettel und der Uhrzeiger im Uhrzeigersinn
+(`sl` in [`scripts/build-dinge.py`](scripts/build-dinge.py)). Die
+Grundfläche eines gespiegelten Dings ist (b, a) statt (a, b).
 
 ## Zustände
 
