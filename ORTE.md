@@ -10,7 +10,7 @@ dem Gesamtinventar der Serien).
 - Register: [`project/orte/orte.json`](project/orte/orte.json)
 - Zeichnung und Prüfung: `scripts/build-orte.py`, in Szenen `scripts/build-kamera.py`
 - Vorlagen: [`orte-uebersicht.svg`](project/assets/orte/orte-uebersicht.svg) und
-  `ort-<kennung>.svg` (jede Stimmung nebeneinander) in `project/assets/orte/`
+  `ort-<kennung>.svg` (jede Stimmung, drei Spalten) in `project/assets/orte/`
 - Proben: `project/kamera/ort-buero.json` (Abend, Fahrt, Zustand eines Dings des
   Orts), `project/kamera/ort-bach.json` (Regen, Gang über den Steg)
 
@@ -24,7 +24,8 @@ dem Gesamtinventar der Serien).
 ```
 
 - `ort` setzt die Platte; `buehne` entfällt oder nennt genau diese Platte.
-- `stimmung`: `tag` (Vorgabe), `abend`, `regen`. Nur mit `ort`.
+- `stimmung`: `tag` (Vorgabe), `abend`, `regen`, `nacht`, `schnee`, `nebel`.
+  Nur mit `ort`.
 - Die Dinge des Orts stehen in der Szene mit ihrer Kennung. Ein Eintrag mit
   derselben Kennung gibt ihnen nur `zustand` und `spur`, ohne `ding` und `ort`.
   `ohne` lässt Dinge des Orts weg. Weitere Dinge kommen mit eigener Kennung dazu,
@@ -64,6 +65,23 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
     Wolken, es regnet nur am Himmel über der Kulisse, und am
     Boden liegen Pfützen. Der Regen steht still, weil er eine Stimmung ist und
     keine Bewegung.
+  - Nacht: Glas in Tinte mit weißen Sternpunkten und weißen Sprossen. Draußen
+    steht der Himmel über der Kulisse im lichten Punktraster, seitlich so breit
+    wie die Platte; ein weißer Mond steht frei über der Kulisse, an der Stelle
+    der Abendsonne. Beide Reihen der Kulisse liegen im Punktraster, die Fenster
+    der Stadt sind weiß: Dort brennt Licht.
+  - Schnee: im Glas Flocken als Kreuze aus Haarlinien. Draußen dieselben Wolken
+    wie beim Regen, Flocken nur darunter bis zum Grat, eine weiße Kappe auf der
+    fernen Reihe, kein Gras. Der Schnee steht still wie der Regen.
+  - Nebel: Glas im lichten Punktraster. Draußen steht die ferne Reihe nur im
+    lichten Raster, ohne Umriss; die nahe ist weiß und gestrichelt umrissen,
+    Bäume und Fenster der Kulisse verschwinden.
+
+  Nacht, Schnee und Nebel ändern nur Glas, Himmel, Kulisse und Gras; Dinge,
+  Figuren und Wesen bleiben, wie sie sind. Die Tinte deckt auch nachts unter
+  2 % des Bildes (entschieden am 21. 12. 2026 nach einem Musterbogen mit Büro,
+  Tal und Straße in allen drei Stimmungen; Sterne am Himmel draußen wirkten wie
+  Schmutz und blieben weg).
 
 Nur Papier, Weiß, Tinte und Punktraster, Striche fest (3, 2, 1,5), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
@@ -125,4 +143,4 @@ und committen.
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
 - Eine dunkle Stimmung für den Keller („Keller im Dunkeln“ im Gesamtinventar)
-  gibt es noch nicht.
+  gibt es noch nicht: Die Nacht färbt nur das Glas, nicht den Raum.

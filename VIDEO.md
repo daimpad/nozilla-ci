@@ -320,8 +320,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Wiederkehrende Bühnen als Orte nach [`ORTE.md`](ORTE.md) (Büro,
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
-  Messstelle, Tal, Straße), mit Stimmung Tag, Abend oder Regen; ein Ort trägt
-  kein Grün (entschieden am 21. 12. 2026).
+  Messstelle, Tal, Straße), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
+  oder Nebel; ein Ort trägt kein Grün (entschieden am 21. 12. 2026).
 * Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
   Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
   (Abschnitt 6; entschieden am 17. 12. 2026).

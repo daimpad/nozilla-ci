@@ -12,6 +12,10 @@ Gezeichnet wird in derselben Isometrie wie die Bühne (FIGUR.md), mit festen
 Strichen (Kante 3, Linie 2, Haarlinie 1,5), nur in Papier, Weiß, Tinte und dem
 Punktraster. Orte tragen kein Grün: das Grün gehört dem Motiv der Szene.
 
+Stimmungen: Tag (Vorgabe), Abend, Regen, Nacht, Schnee, Nebel. Sie ändern nur
+Glas, Himmel und Kulisse, Gras und Pfützen; Dinge, Figuren und Wesen bleiben,
+wie sie sind (Nacht, Schnee und Nebel entschieden am 21. 12. 2026).
+
 Der Boden und alles, was flach auf ihm liegt (Wasser, Weg, Straße, Felder,
 Pfützen, Teppich, Steg), und die linke Wand eines Raums sind Papier, damit
 weiße Dinge und die Figur sich ohne Schatten vom Grund abheben (entschieden am
@@ -25,7 +29,7 @@ Aufruf:
 
 Vorlagen:
 
-    ort-<kennung>.svg     der Ort in der Totale, in jeder Stimmung nebeneinander
+    ort-<kennung>.svg     der Ort in der Totale, in jeder Stimmung (drei Spalten)
     orte-uebersicht.svg   alle Orte am Tag
 """
 import importlib.util
@@ -276,15 +280,10 @@ def oeffnung(x, n, st, s):
     innen = [Q(u0, T, z0), Q(u1, T, z0), Q(u1, T, z1), Q(u0, T, z1)]
     out = []
     if x["art"] == "fenster":
-        drin = [poly(aussen, RASTER if st == "abend" else PAPIER)]
-        if st == "regen":
-            drin.append(regen_im_glas(aussen, f"@@ids@@-rg{x['wand']}{n}", s / S0))
+        m = s / S0
         um, zm = (u0 + u1) / 2, (z0 + z1) / 2
         sprossen = [[Q(um, 0, z0), Q(um, 0, z1)], [Q(u0, 0, zm), Q(u1, 0, zm)]]
-        # im Raster des Abends sind die Sprossen weiß: auf dem Punktraster steht keine Linie
-        drin += [linie(p, KANTE if st == "abend" else FEIN, farbe=FL if st == "abend" else INK) for p in sprossen]
-        if st != "abend":
-            drin.append(poly(aussen, "none", FEIN))
+        drin = glas(aussen, sprossen, st, f"{x['wand']}{n}", n, m)
         if x["wand"] == "rechts":       # sichtbar: die Seite bei u0 (zeigt nach rechts, weiß)
             seite = [Q(u0, 0, z0), Q(u0, T, z0), Q(u0, T, z1), Q(u0, 0, z1)]
             drin.append(poly(seite, FL, FEIN))
@@ -306,6 +305,57 @@ def oeffnung(x, n, st, s):
         out.append(linie([fl(gu, 0.5 * z1), fl(gu + dg, 0.5 * z1)], KANTE, cap="square"))
         out.append(linie([Q(u0, T, 0), Q(u0, T, z1), Q(u1, T, z1), Q(u1, T, 0)], KANTE))
     return "".join(out)
+
+
+DUNKEL = ("abend", "nacht")   # Glas im Punktraster oder in Tinte: die Sprossen sind weiß, ohne Umriss
+
+
+def glas(aussen, sprossen, st, kenn, n, m):
+    """Glas eines Fensters in der Stimmung: Tag Papier; Abend Punktraster; Regen schräge
+    Haarlinien; Nacht Tinte mit weißen Sternpunkten; Schnee Flocken; Nebel lichtes Raster.
+    Auf Raster und Tinte steht keine Linie: dort sind die Sprossen weiß."""
+    fuellung = {"abend": RASTER, "nacht": INK, "nebel": LICHT}.get(st, PAPIER)
+    drin = [poly(aussen, fuellung)]
+    if st == "regen":
+        drin.append(regen_im_glas(aussen, f"@@ids@@-rg{kenn}", m))
+    if st == "nacht":
+        drin.append(streu(aussen, f"@@ids@@-ng{kenn}", lambda x, y: stern(x, y, m), 34 * m, n + 5))
+    if st == "schnee":
+        drin.append(streu(aussen, f"@@ids@@-sg{kenn}", lambda x, y: flocke(x, y, m), 22 * m, n + 9))
+    hell = st not in DUNKEL
+    drin += [linie(p, FEIN if hell else KANTE, farbe=INK if hell else FL) for p in sprossen]
+    if hell:
+        drin.append(poly(aussen, "none", FEIN))
+    return drin
+
+
+def stern(x, y, m):
+    """Sternpunkt im Glas der Nacht: ein weißes Quadrat von 5 px."""
+    a = 2.5 * m
+    return f'<rect x="{f(x - a)}" y="{f(y - a)}" width="{f(2 * a)}" height="{f(2 * a)}" fill="{FL}"/>'
+
+
+def flocke(x, y, m):
+    """Schneeflocke: ein Kreuz aus Haarlinien, 5 px breit."""
+    a = 2.6 * m
+    return linie([(x - a, y), (x + a, y)]) + linie([(x, y - a), (x, y + a)])
+
+
+def streu(pts, cid, zeichen, abstand, seed):
+    """Zeichen locker verteilt in einem Vieleck, etwa im Abstand `abstand`, jede zweite Zeile
+    versetzt; die Lage ist zufällig, aber fest (seed), und wird auf das Vieleck beschnitten."""
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    rnd = random.Random(seed)
+    out, y, k = [], min(ys) + abstand / 2, 0
+    while y < max(ys):
+        x = min(xs) + (k % 2) * abstand / 2 + rnd.uniform(0, abstand / 3)
+        while x < max(xs):
+            out.append(zeichen(x + rnd.uniform(-abstand / 4, abstand / 4), y + rnd.uniform(-abstand / 4, abstand / 4)))
+            x += abstand
+        y += abstand * 0.8
+        k += 1
+    return (f'<clipPath id="{cid}"><polygon points="{P(pts)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{"".join(out)}</g>')
 
 
 def regen_im_glas(pts, cid, m=1.0):
@@ -457,20 +507,36 @@ def kante(seite, u, z, s):
     return ip(0, u, z, s) if seite == "links" else ip(u, 0, z, s)
 
 
-def kulisse(o, s):
+def kulisse(o, s, st="tag"):
     """Hügel, Berge oder Häuser auf den beiden hinteren Ebenen der Platte, ohne Rahmen:
     hinten eine Reihe im Punktraster, davor eine weiße, gerade Strecken (Landschaft lebt
     nicht), rund sind nur die Kronen der Bäume darauf; Häuser haben Fenster unter ihren
     flachen Dächern. Sie reicht bis zur Unterkante der Platte, damit hinter einer Rinne
-    Kulisse steht."""
+    Kulisse steht. Nachts liegen beide Reihen im Punktraster und die Fenster leuchten weiß;
+    im Schnee trägt die ferne Reihe eine weiße Kappe; im Nebel steht die ferne Reihe nur im
+    lichten Raster ohne Umriss, die nahe ist gestrichelt umrissen, Bäume und Fenster
+    verschwinden."""
     k_ = KULISSEN[o["kulisse"]]
+    m = s / S0
     out = []
     for reihe, fill in (("fern", RASTER), ("nah", FL)):
+        if st == "nacht":
+            fill = RASTER
+        if st == "nebel" and reihe == "fern":
+            fill = LICHT
         for seite in ("links", "rechts"):
             pts = huegel_reihe(o, reihe, seite)
             oben = [kante(seite, u, z, s) for u, z in pts]
             unten = [kante(seite, pts[-1][0], -12, s), kante(seite, 0, -12, s)]
-            out.append(poly(oben + unten, fill) + linie(oben, FEIN))
+            out.append(poly(oben + unten, fill))
+            if st == "schnee" and reihe == "fern":
+                out.append(poly(oben + [kante(seite, u, z - SCHNEE_KAPPE, s) for u, z in reversed(pts)], FL))
+            if st != "nebel":
+                out.append(linie(oben, FEIN))
+            elif reihe == "nah":
+                out.append(linie(oben, FEIN, dash=f"{f(14 * m)} {f(10 * m)}"))
+    if st == "nebel":
+        return "".join(out)
     if k_.get("fenster"):
         out.append(fenster_der_kulisse(o, s))
     for seite, u in k_.get("baeume", []):
@@ -504,13 +570,29 @@ def fenster_der_kulisse(o, s):
     return "".join(out)
 
 
-SONNE_R = 20   # Halbmesser der Abendsonne
+SONNE_R = 20         # Halbmesser der Abendsonne
+MOND_R = 13          # Halbmesser des Monds
+MOND_HOCH = 34       # der Mond steht so viel höher als die Abendsonne, ganz über der Kulisse
+SCHNEE_KAPPE = 9     # Tiefe der weißen Kappe auf der fernen Reihe
 
 
-def sonne_ort(o, s):
+def sonne_ort(o, s, hoch=0):
     seite, u, z = KULISSEN[o["kulisse"]]["sonne"]
     n = o["platte"][1] if seite == "links" else o["platte"][0]
-    return kante(seite, u * n, z, s)
+    return kante(seite, u * n, z + hoch, s)
+
+
+def mond(o, s):
+    """Nacht draußen: ein weißer Mond an der Stelle der Abendsonne, höher, ganz frei."""
+    x, y = sonne_ort(o, s, MOND_HOCH)
+    return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(MOND_R * s)}" fill="{FL}" '
+            f'stroke="{INK}" stroke-width="{FEIN}"/>')
+
+
+def himmel_nacht(o, s):
+    """Nachthimmel im lichten Punktraster über der Kulisse, seitlich so breit wie die Platte."""
+    hl = himmel_linie(o, s)
+    return poly([(hl[0][0], -9000), (hl[-1][0], -9000)] + hl[::-1], LICHT)
 
 
 def sonne(o, s):
@@ -534,34 +616,62 @@ def wolke_mass(w, s):
     return x, y, s * g
 
 
+def grat(hl, x):
+    """y der fernen Reihe unter x; was darunter am Himmel stünde, verdeckt die Kulisse."""
+    for (x0, y0), (x1, y1) in zip(hl, hl[1:]):
+        if min(x0, x1) <= x <= max(x0, x1) and x0 != x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return max(p[1] for p in hl)
+
+
+def am_himmel(hl, cid, inhalt):
+    """Beschneidet auf den Himmel über der fernen Reihe."""
+    himmel = [(-9000, -9000), (9000, -9000), (9000, hl[-1][1])] + hl[::-1] + [(-9000, hl[0][1])]
+    return (f'<clipPath id="{cid}"><polygon points="{P(himmel)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{inhalt}</g>')
+
+
+def wolken(o, s):
+    return [poly([(x + px * k, y + py * k) for px, py in WOLKE], FL, FEIN)
+            for x, y, k in (wolke_mass(w, s) for w in KULISSEN[o["kulisse"]]["wolken"])]
+
+
 def wolken_regen(o, s):
     """Wolken und Regen am Himmel: schräge Haarlinien unter den Wolken, nur über der Kulisse;
     am Boden zeigen Pfützen den Regen. Der Regen steht still (eine Stimmung, keine Bewegung)."""
     rnd = random.Random(3)
-    striche, wolken = [], []
+    striche = []
     hl = himmel_linie(o, s)
     m = s / S0                 # Regen gehört zur Welt: in einer Fahrt wächst er mit
-
-    def grat(x):
-        """y der fernen Reihe unter x; Striche darunter verdeckt die Kulisse."""
-        for (x0, y0), (x1, y1) in zip(hl, hl[1:]):
-            if min(x0, x1) <= x <= max(x0, x1) and x0 != x1:
-                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-        return max(p[1] for p in hl)
     for w in KULISSEN[o["kulisse"]]["wolken"]:
         x, y, k = wolke_mass(w, s)
-        wolken.append(poly([(x + px * k, y + py * k) for px, py in WOLKE], FL, FEIN))
         xx = x - 16 * k
         while xx < x + 18 * k:
             yy = y + 4 * k + (8 + rnd.uniform(0, 24)) * m
-            while yy < grat(xx - 6 * m):
+            while yy < grat(hl, xx - 6 * m):
                 striche.append(linie([(xx, yy), (xx - 6 * m, yy + 16 * m)]))
                 yy += (34 + rnd.uniform(-6, 6)) * m
             xx += (14 + rnd.uniform(-3, 3)) * m
-    himmel = [(-9000, -9000), (9000, -9000), (9000, hl[-1][1])] + hl[::-1] + [(-9000, hl[0][1])]
-    cid = "@@ids@@-himmel"
-    return (f'<clipPath id="{cid}"><polygon points="{P(himmel)}"/></clipPath>'
-            f'<g clip-path="url(#{cid})">{"".join(striche)}</g>' + "".join(wolken))
+    return am_himmel(hl, "@@ids@@-himmel", "".join(striche)) + "".join(wolken(o, s))
+
+
+def wolken_schnee(o, s):
+    """Schnee wie Regen: dieselben Wolken, darunter Flocken bis zum Grat der fernen Reihe.
+    Am Boden wächst kein Gras mehr; der Schnee steht still wie der Regen."""
+    rnd = random.Random(3)
+    flocken = []
+    hl = himmel_linie(o, s)
+    m = s / S0
+    for w in KULISSEN[o["kulisse"]]["wolken"]:
+        x, y, k = wolke_mass(w, s)
+        xx = x - 17 * k
+        while xx < x + 19 * k:
+            yy = y + 4 * k + (10 + rnd.uniform(0, 20)) * m
+            while yy < grat(hl, xx) - 4 * m:
+                flocken.append(flocke(xx + rnd.uniform(-3, 3) * m, yy, m))
+                yy += (24 + rnd.uniform(-5, 5)) * m
+            xx += (15 + rnd.uniform(-3, 3)) * m
+    return am_himmel(hl, "@@ids@@-schnee", "".join(flocken)) + "".join(wolken(o, s))
 
 
 def platte_mit_rinne(o, h, s):
@@ -617,9 +727,13 @@ def hinten(o, st, h, s):
     out = []
     if st == "regen":
         out.append(wolken_regen(o, s))
+    if st == "schnee":
+        out.append(wolken_schnee(o, s))
     if st == "abend":
         out.append(sonne(o, s))
-    out.append(kulisse(o, s))
+    if st == "nacht":
+        out += [himmel_nacht(o, s), mond(o, s)]
+    out.append(kulisse(o, s, st))
     out.append(platte_mit_rinne(o, h, s))
 
     def frei(r, l):
@@ -630,7 +744,8 @@ def hinten(o, st, h, s):
                 return False
         return not any(r0 - 0.15 < r < r0 + a0 + 0.15 and l0 - 0.2 < l < l0 + b0 + 0.2
                        for r0, l0, a0, b0 in o.get("felder", []))
-    out.append(boden(o["boden"], a, b, s, frei=frei))
+    if not (st == "schnee" and o["boden"] == "wiese"):      # Schnee deckt das Gras zu
+        out.append(boden(o["boden"], a, b, s, frei=frei))
     out += [feld(p, s) for p in o.get("felder", [])]
     if "weg" in o:
         out.append(weg(o["weg"], s))
@@ -656,10 +771,12 @@ def oberkante(o, st, s):
     if o["art"] == "raum":
         return ip(0, 0, WAND_H, s)[1]
     y = min(p[1] for p in himmel_linie(o, s))
-    if st == "regen":
+    if st in ("regen", "schnee"):
         y = min([y] + [wolke_mass(w, s)[1] - 13 * wolke_mass(w, s)[2] for w in KULISSEN[o["kulisse"]]["wolken"]])
     if st == "abend":
         y = min(y, sonne_ort(o, s)[1] - SONNE_R * s)
+    if st == "nacht":
+        y = min(y, sonne_ort(o, s, MOND_HOCH)[1] - MOND_R * s)
     return y - 8
 
 
@@ -711,7 +828,7 @@ def alle(bk, tmp):
             _, inner = zelle(bk, key, st, tmp)
             zellen.append((f"ORT {key.upper()} · {st.upper()}", inner))
         uebersicht.append(zellen[0])
-        dateien[f"ort-{key}.svg"] = bogen(o["name"], zellen, len(STIMMUNGEN),
+        dateien[f"ort-{key}.svg"] = bogen(o["name"], zellen, 3,
                                           f"\"ORT\": \"{key.upper()}\" · {o['beschreibung'].upper()}")
     dateien["orte-uebersicht.svg"] = bogen("Orte als Bausatz", uebersicht, 3,
                                            "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · BODEN PAPIER · TEPPICH LICHTES RASTER · OHNE GRÜN")
