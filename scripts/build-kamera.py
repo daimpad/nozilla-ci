@@ -2450,10 +2450,16 @@ class Szene:
     def bild(self, i, ids="b"):
         """Ein ganzes Bild 1920 × 1080: Papier, Welt bis zur Untertitelkante."""
         w = D.RASTER * self.ansicht(i)[0] / self.raster_zoom(i)
-        raster = (f'<defs><pattern id="{ids}-raster" x="{f(-w / 2)}" y="{f(-w / 2)}" width="{f(w)}" '
-                  f'height="{f(w)}" patternUnits="userSpaceOnUse"><rect width="{f(w)}" height="{f(w)}" fill="{B.FL}"/>'
-                  f'<circle cx="{f(w / 2)}" cy="{f(w / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern></defs>')
-        welt = self.welt(i).replace("url(#nz-raster)", f"url(#{ids}-raster)").replace("@@ids@@", ids)
+        welt = self.welt(i)
+        # lichtes Raster (Teppich, ORTE.md): doppelter Abstand, jeder zweite Punkt des Punktrasters
+        muster = [("raster", w)] + ([("licht", 2 * w)] if "url(#nz-licht)" in welt else [])
+        raster = "<defs>" + "".join(
+            f'<pattern id="{ids}-{name}" x="{f(-v / 2)}" y="{f(-v / 2)}" width="{f(v)}" '
+            f'height="{f(v)}" patternUnits="userSpaceOnUse"><rect width="{f(v)}" height="{f(v)}" fill="{B.FL}"/>'
+            f'<circle cx="{f(v / 2)}" cy="{f(v / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern>'
+            for name, v in muster) + "</defs>"
+        welt = (welt.replace("url(#nz-raster)", f"url(#{ids}-raster)")
+                .replace("url(#nz-licht)", f"url(#{ids}-licht)").replace("@@ids@@", ids))
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
 

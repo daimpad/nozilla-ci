@@ -43,8 +43,9 @@ und [`FIGUR.md`](FIGUR.md).
   `#00FF9C`. Gedämpfter Text nur als Tinte mit 66 % Deckkraft.
 * Fließtext steht auf Weiß, nie auf Papier (HR 1, 2). Weiß dominiert (HR 7).
 * Der Boden der Bühne und der Orte, was flach auf ihm liegt (Wasser, Weg,
-  Feld, Teppich), und die linke Wand eines Raums sind Papier. Dinge und Figur bleiben weiß und heben sich so ohne Schatten vom
-  Grund ab (entschieden am 21. 12. 2026, [`ORTE.md`](ORTE.md)).
+  Feld), und die linke Wand eines Raums sind Papier. Dinge und Figur bleiben weiß und heben sich so ohne Schatten vom
+  Grund ab. Ein Teppich trägt das lichte Punktraster: jeder zweite Punkt des
+  Punktrasters, Abstand 12 px (entschieden am 21. 12. 2026, [`ORTE.md`](ORTE.md)).
 * Grün nur als Marker: höchstens eine grüne Stelle je Bild, keine Fläche,
   kein Text auf Grün (HR 3, 18). Die Hausfigur ist nie grün; das Grün trägt
   das Ding, um das es in der Einstellung geht ([`DINGE.md`](DINGE.md),
@@ -71,7 +72,8 @@ und [`FIGUR.md`](FIGUR.md).
   Linie, Stapel zeigen höchstens drei Lagen, Tinte als Fläche höchstens 8 %
   des Bildes ([`DINGE.md`](DINGE.md)).
 * In einer Kamerafahrt wächst das Punktraster mit der Fläche, damit es nicht
-  über sie gleitet; sein Abstand liegt dabei zwischen 6 und 12 px. Beim
+  über sie gleitet; sein Abstand liegt dabei zwischen 6 und 12 px, beim
+  lichten Raster des Teppichs doppelt so weit. Beim
   Hineinfahren kommen am Halt die Punkte dazwischen dazu, beim Herausfahren
   fallen sie mit dem ersten Bild weg; ob eine Seitenfläche Tinte oder Raster
   trägt, wechselt im selben Bild (entschieden am 17. 12. 2026).

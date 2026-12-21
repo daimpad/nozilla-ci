@@ -53,6 +53,7 @@ D = _lade("build-dinge.py", "build_dinge_orte")
 INK, FL, PAPIER = D.INK, D.FL, D.PAPIER
 f = D.f
 RASTER = "url(#nz-raster)"
+LICHT = "url(#nz-licht)"     # lichtes Punktraster, doppelter Abstand: Teppich (21. 12. 2026)
 KANTE, FEIN, HAAR = 3, 2, 1.5
 # Boden, was flach auf ihm liegt, und linke Wand in Papier (entschieden am 21. 12. 2026):
 # weiße Dinge heben sich ab
@@ -323,11 +324,14 @@ def regen_im_glas(pts, cid, m=1.0):
 
 
 def teppich(t, s):
-    """Ein Teppich: flaches Blatt in Papier wie der Boden, mit Rand, innen eine Haarlinie."""
+    """Ein Teppich: flaches Blatt im lichten Punktraster (weiß, Punkte im doppelten Abstand),
+    mit Rand, innen eine Haarlinie. So trennt er sich als Zone vom Papierboden, ohne dass
+    das Punktraster der dunklen Seiten seine Bedeutung verliert (entschieden am 21. 12. 2026,
+    Musterbogen Raster als Material)."""
     r, l, a, b = t
     A = lambda rr, ll: ip(rr, ll, 0, s)
     i = 0.22
-    return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], BODEN, FEIN)
+    return (poly([A(r, l), A(r + a, l), A(r + a, l + b), A(r, l + b)], LICHT, FEIN)
             + poly([A(r + i, l + i), A(r + a - i, l + i), A(r + a - i, l + b - i), A(r + i, l + b - i)], "none", HAAR))
 
 
@@ -710,7 +714,7 @@ def alle(bk, tmp):
         dateien[f"ort-{key}.svg"] = bogen(o["name"], zellen, len(STIMMUNGEN),
                                           f"\"ORT\": \"{key.upper()}\" · {o['beschreibung'].upper()}")
     dateien["orte-uebersicht.svg"] = bogen("Orte als Bausatz", uebersicht, 3,
-                                           "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · BODEN PAPIER · OHNE GRÜN")
+                                           "ALLE ORTE AM TAG · TOTALE · NUR PAPIER, WEISS, TINTE, PUNKTRASTER · BODEN PAPIER · TEPPICH LICHTES RASTER · OHNE GRÜN")
     return dateien
 
 
