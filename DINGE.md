@@ -73,7 +73,10 @@ Aktentasche, Werkzeugkiste, Fernglas auf Stativ, Rednerpult, Telefon,
 Kalender, Waage, Karteikasten. Seit 17. Dezember 2026 für Feld und Hof:
 Feldbuch (aufgeschlagen, Zeilen als Zustand), Traktor (Räder achteckig),
 Wetterstation mit Wolke, Zaun, Postfach (ein Brief steigt als Zustand, grün
-als Motiv) und Nest (ovale Eier als Zustand). Alle als `ding-<name>.svg`, im Szenenmaß neben
+als Motiv) und Nest (ovale Eier als Zustand). Seit 21. Dezember 2026 für den
+Ort „bach“ ([`ORTE.md`](ORTE.md)): Pegellatte (steht in der Rinne auf z −8). Der
+Stamm des Baums ist seitdem ein schmaler Körper statt eines Strichs von 5 px.
+Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in
 ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`

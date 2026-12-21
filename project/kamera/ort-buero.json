@@ -1,0 +1,21 @@
+{
+  "id": "kamera.szene.ort-buero",
+  "name": "Ort Büro am Abend",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für Orte (ORTE.md). Die Szene lädt den Ort „buero“ in der Stimmung „abend“: Dielen, zwei Wände mit Fenstern und Tür, Regal, Pinnwand, Tisch mit Bildschirm und Akten, Stuhl. Die Pflanze bleibt weg („ohne“). Der Bildschirm des Orts bekommt Zustand und Spur aus der Szene. Die Kamera fährt aus der Totale in die Halbtotale auf Figur und Bildschirm, dort erscheint das grüne Feld mit Häkchen: Grün gehört dem Motiv, nicht dem Ort.",
+  "bilder": 150,
+  "ort": "buero",
+  "stimmung": "abend",
+  "ohne": ["pflanze"],
+  "dinge": [
+    {"id": "bildschirm", "zustand": "an", "spur": [{"zustand": "erledigt", "ab": 90}]}
+  ],
+  "figuren": [
+    {"id": "a", "ort": [5.2, 3.1], "theta": 0, "spur": []}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
+    {"bild": 45, "stufe": "halbtotale", "motive": ["a", "bildschirm"], "fahrt": 30}
+  ]
+}

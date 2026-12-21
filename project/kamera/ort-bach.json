@@ -1,0 +1,20 @@
+{
+  "id": "kamera.szene.ort-bach",
+  "name": "Ort Bach mit Messstelle im Regen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für Orte (ORTE.md). Die Szene lädt den Ort „bach“ in der Stimmung „regen“: Wiese mit Rinne, Steg, Pegellatte, Wetterstation, Hügel als Kulisse, Wolken mit Regen am Himmel, Pfützen. Die Figur dreht sich halb nach rechts, geht über den Steg ans andere Ufer, hält an und dreht sich zurück. Die Kamera fährt in die Halbtotale auf Figur und Pegel. Der Ort trägt kein Grün.",
+  "bilder": 260,
+  "ort": "bach",
+  "stimmung": "regen",
+  "figuren": [
+    {"id": "a", "ort": [2.6, 5.8], "theta": 0,
+     "spur": [{"bewegung": "drehen-halb", "ab": 15}, {"bewegung": "losgehen", "ab": 31},
+              {"bewegung": "gehen", "ab": 41, "schleifen": 5}, {"bewegung": "anhalten", "ab": 161},
+              {"bewegung": "drehen-halb-links", "ab": 171}]}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
+    {"bild": 195, "stufe": "halbtotale", "motive": ["a", "pegel"], "fahrt": 30}
+  ]
+}

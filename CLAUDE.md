@@ -54,6 +54,12 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Animals are round like the figure; a pose is its own entry (`kiebitz`, `kiebitz-bruetend`); change `scripts/build-tiere.py`
 - Probe with lapwings: `project/kamera/kiebitz.json` (one broods in the nest, `ort` with height z)
 
+**Orte** ([`ORTE.md`](./ORTE.md), decided 21.12.2026)
+- A place is a recurring stage (floor, walls or backdrop, fixed things), loaded in a scene of `project/kamera/` with `"ort": "buero"` and optional `"stimmung"` (`tag`, `abend`, `regen`); register `project/orte/orte.json`, drawn by `scripts/build-orte.py`, templates `project/assets/orte/`
+- Places: `buero`, `sitzungsraum`, `bach` (brook in a channel, footbridge, gauge, weather station, hills as backdrop); a scene gives the place's things only `zustand` and `spur` under their id, `ohne` drops them; `buehne` is set by the place
+- Rooms: two back walls (100 high, left white, right dot raster), recessed windows, doors with frame; outdoors: hills on the back planes, rain only in the sky above them and puddles on the ground (static), the evening sun is white without rays
+- Places carry no green and only paper, white, ink and raster; `build-kamera.py` keeps figures, things and creatures on the floor (not in a wall or the water; things below the deck only in the channel)
+
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Subtitles never in the picture (decided 18.12.2026): every film is rendered without burned-in subtitles; they lie beside it as a file (SRT, WebVTT per language for the web), the free zone (lower fifth, 216 px) stays empty for the player
