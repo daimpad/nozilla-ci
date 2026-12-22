@@ -1,0 +1,135 @@
+{
+  "id": "kamera.szene.leben",
+  "name": "Leben im Hintergrund: Bildschirm und Uhr",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für das Leben im Hintergrund (DINGE.md). Büro am Tag mit Wanduhr. Der Bildschirm schreibt alle 3 s seine letzte Zeile neu, die Uhr tickt jede Sekunde. Beides ruht, solange sich etwas bewegt und während der Kernaussage (Satz 2, „kern“): Die Figur zeigt, die Bezeichnung erscheint und ihr Marker wächst. Danach leben Bildschirm und Uhr weiter. Ohne Grün an den Geräten: Was lebt, ist nie Motiv.",
+  "bilder": "auto",
+  "ort": "buero",
+  "ohne": [
+    "pflanze"
+  ],
+  "stimme": {
+    "ab": 18,
+    "saetze": [
+      {
+        "text": "Im Büro läuft der Bildschirm leise mit.",
+        "woerter": [
+          8,
+          10,
+          12,
+          10,
+          14,
+          10,
+          21
+        ]
+      },
+      {
+        "text": "An der Wand tickt die Uhr.",
+        "woerter": [
+          8,
+          8,
+          10,
+          12,
+          8,
+          21
+        ]
+      },
+      {
+        "text": "Jetzt kommt die Kernaussage.",
+        "woerter": [
+          10,
+          12,
+          8,
+          26
+        ]
+      },
+      {
+        "text": "Dann lebt das Büro weiter.",
+        "woerter": [
+          10,
+          10,
+          8,
+          10,
+          24
+        ]
+      }
+    ]
+  },
+  "kern": [
+    2
+  ],
+  "dinge": [
+    {
+      "id": "uhr",
+      "ding": "uhr",
+      "ort": [
+        0.25,
+        4.25,
+        52
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.0,
+        3.3
+      ],
+      "theta": 0,
+      "spur": [
+        {
+          "bewegung": "zeigen",
+          "wort": [
+            2,
+            0
+          ]
+        },
+        {
+          "bewegung": "zeigen-ende",
+          "wort": [
+            3,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "einblendungen": [
+    {
+      "id": "kern",
+      "art": "bezeichnung",
+      "text": "*Kernaussage*",
+      "ort": [
+        120,
+        120
+      ],
+      "wort": [
+        2,
+        3
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "bildschirm",
+        "uhr"
+      ]
+    }
+  ],
+  "leben": [
+    {
+      "id": "bildschirm",
+      "lauf": "zeile"
+    },
+    {
+      "id": "uhr",
+      "lauf": "sekunde"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "kamera.szene.leben-keller",
+  "name": "Leben im Hintergrund: Waschmaschine und Server",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für das Leben im Hintergrund (DINGE.md). Keller am Tag mit Waschmaschine und Server an der linken Wand. Die Trommel dreht alle 3,2 s eine halbe Umdrehung hin, hält und dreht zurück; die Leuchten des Servers gehen von oben nach unten kurz aus. Die Figur zeigt einmal; solange sie sich bewegt, ruht beides.",
+  "bilder": 330,
+  "ort": "keller",
+  "ohne": [
+    "regal2",
+    "werkzeugkiste"
+  ],
+  "dinge": [
+    {
+      "id": "waschmaschine",
+      "ding": "waschmaschine",
+      "ort": [
+        0.3,
+        2.7,
+        0
+      ]
+    },
+    {
+      "id": "server",
+      "ding": "server",
+      "ort": [
+        0.3,
+        3.8,
+        0
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.3,
+        3.0
+      ],
+      "theta": 0,
+      "spur": [
+        {
+          "bewegung": "zeigen",
+          "ab": 150
+        },
+        {
+          "bewegung": "zeigen-ende",
+          "ab": 220
+        }
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "waschmaschine",
+        "server",
+        "a"
+      ]
+    }
+  ],
+  "leben": [
+    {
+      "id": "waschmaschine",
+      "lauf": "trommel"
+    },
+    {
+      "id": "server",
+      "lauf": "lampen"
+    }
+  ]
+}

@@ -137,7 +137,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung. Ausgenommen sind die
-  Figur (nächster Punkt) und die Regung im Stand der Wesen und Tiere (unten).
+  Figur (nächster Punkt), die Regung im Stand der Wesen und Tiere und das
+  Leben im Hintergrund (unten).
 * Ausnahme nur für die Hausfigur (entschieden am 16. 12. 2026): mildes
   Stauchen und Nachschwingen, höchstens 5 Prozent. Bewegungen der Figur sind
   Posenfolgen in [`project/bewegung/`](project/bewegung/), mit Kurven und
@@ -163,6 +164,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Stand; `scripts/build-kamera.py` legt sie in die Szene und nennt ihre
   Kästen in der Bilddatei, `scripts/pruefe-video.py --regung` spart sie in der
   Bewegungsmessung aus.
+* Leben im Hintergrund (entschieden am 21. 12. 2026), nur auf Wunsch je Szene
+  und höchstens zwei: Geräte leben leise in Schlägen (Bildschirm, Wanduhr,
+  Server, Waschmaschine), draußen weht der Wind in leichten Böen, die
+  nacheinander durch das Bild ziehen (Bäume, Gras, Fahne). Ein Schlag oder eine
+  Böe liegt nur, wo sonst nichts läuft, und nie in der Kernaussage der Szene;
+  Läufe in [`DINGE.md`](DINGE.md), Wind in [`ORTE.md`](ORTE.md).
+  `scripts/build-kamera.py` legt sie und nennt ihre Kästen wie die der Regung.
 * Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
   vergrößert, Striche bleiben (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
   jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und
