@@ -64,6 +64,18 @@ Schema einer Szene:
     schalter    true, optional, nur in Räumen: zeigt den Lichtschalter des Orts
                 neben der Tür (orte.json, „schalter“); die Wippe steht oben, wenn
                 das Licht an ist, und springt mit der Lichtspur
+    leben       [{id, lauf} | {wind: "boeen"}], optional, höchstens 2 (der Wind zählt
+                als eins): Leben im Hintergrund (DINGE.md und ORTE.md, entschieden
+                am 21. 12. 2026), nur auf Wunsch je Szene. Ein Gerät der Szene lebt
+                leise in Schlägen (Läufe LAEUFE in build-dinge.py: zeile, cursor,
+                sekunde, lampen, trommel), der Wind kommt draußen in Böen (nicht
+                bei nacht, nebel, im Raum). Ein Ding, das lebt, hat keine Spur. Ein
+                Schlag liegt nur, wo in der Szene nichts anderes läuft (Figur,
+                Ding, Wesen, Fahrt, Licht, Einblendung) und keine Kernaussage,
+                Abstand 6 Bilder; eine Böe zieht in 60 Bildern von links nach
+                rechts. Die Kästen stehen unter „regung“ in der Bilddatei
+    kern        [satz | [ab, bis]], optional: Kernaussage, in der nichts im
+                Hintergrund lebt; ein Satz der Stimme (Nummer ab 0) oder Bilder
     dinge       [{id, ding, ort: [r, l, z], zustand?, spur?, blick?}]: Ding aus
                 build-dinge.py, z in Bildpunkten im Szenenmaß (24 = auf dem
                 Tisch). zustand: Zustand ab Bild 0 (project/dinge/zustaende.json);
@@ -247,6 +259,7 @@ import importlib.util
 import json
 import math
 import os
+import random
 import re
 import sys
 
@@ -326,6 +339,33 @@ GEHEN = {90: "waagerecht nach rechts (r wächst, l fällt gleich viel)",
 # Bewegungen (Auftritt, Gesicht, Grün, Abgang); der erste Stoß kommt REGUNG_ERST Bilder nach dem
 # Auftritt, jedes weitere Wesen der Szene REGUNG_VERSATZ Bilder später, damit sie nicht im Gleichtakt gehen
 REGUNG_RAND, REGUNG_ERST, REGUNG_VERSATZ = 6, 12, 17
+# Leben im Hintergrund (DINGE.md und ORTE.md, entschieden am 21. 12. 2026): Geräte leben in
+# Schlägen (build-dinge.py, LAEUFE), draußen zieht Wind in Böen. Nur auf Wunsch je Szene
+# („leben“), höchstens LEBEN_HOECHSTENS zugleich (der Wind zählt als eins), und nur, solange
+# sonst nichts geschieht: Ein Schlag oder eine Böe liegt ganz außerhalb jeder Bewegung, Fahrt,
+# Einblendung und Kernaussage („kern“), mit LEBEN_RAND Bildern Abstand. Der erste Schlag kommt
+# wie bei der Regung REGUNG_ERST Bilder nach dem Anfang, jedes weitere Leben REGUNG_VERSATZ später.
+LEBEN_HOECHSTENS, LEBEN_RAND = 2, 6
+# Böen leicht, ungleich und nacheinander (Auftraggeber, 21. 12. 2026): Jede Stelle neigt sich
+# auf der Hauskurve, hält und richtet sich langsamer wieder auf (BOE, Bilder); die Böe zieht in
+# BOE_QUER Bildern von links nach rechts durchs Bild, jede Stelle bis BOE_STREU Bilder früher
+# oder später und etwas stärker oder schwächer als ihre Nachbarn. Jede Böe hat ihre Stärke
+# (BOE_STAERKE), der Abstand zur nächsten wechselt (WIND), manchmal folgt eine Nachböe.
+BOE = (24, 12, 36)
+BOE_QUER = 60
+BOE_STREU = 6
+BOE_STAERKE = (0.45, 1.0)
+NACHBOE = (0.5, 45, 0.45)   # Anteil der Böen mit Nachböe, ihr Abstand (Bilder), ihre Stärke im Verhältnis
+# Stärke des Winds und Abstand von Böe zu Böe (Bilder, von … bis) je Stimmung; nachts und im
+# Nebel ist es still
+WIND = {"tag": (1.0, 100, 190), "abend": (0.7, 130, 220), "regen": (1.35, 80, 140), "schnee": (0.6, 130, 220)}
+
+
+def zufall(*xs):
+    """Fester Wert 0 … 1 für eine Stelle aus ihren Koordinaten: dieselbe Stelle ist in jedem Bild
+    und in jedem Lauf gleich früh und gleich stark im Wind."""
+    v = math.sin(sum(x * k for x, k in zip(xs, (12.9898, 78.233, 37.719))) + 0.5) * 43758.5453
+    return v - math.floor(v)
 
 
 def regung_von(key):
@@ -976,6 +1016,7 @@ class Szene:
         if self.d["bilder"] == "auto":
             self.n = self._ende() + STANDBILD
         self._pruefe_licht()
+        self._pruefe_leben()
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
         self.einstellungen = [self._einstellung(k, ks[j + 1]["bild"] if j + 1 < len(ks) else self.n)
                               for j, k in enumerate(ks)]
@@ -988,6 +1029,190 @@ class Szene:
                 raise ValueError(f"licht: Wechsel {n} braucht ab (Bild 0 bis {self.n - 1}) oder wort")
             if n and a <= ab[n - 1]:
                 raise ValueError(f"licht: Wechsel {n} in Bild {a}, nicht nach Wechsel {n - 1} (Bild {ab[n - 1]})")
+
+    # ── Leben im Hintergrund (DINGE.md, ORTE.md; entschieden am 21. 12. 2026) ──
+    def _pruefe_leben(self):
+        d = self.d
+        leben = d.get("leben", [])
+        if not isinstance(leben, list):
+            raise ValueError("leben: eine Liste [{id, lauf} oder {wind: boeen}]")
+        if len(leben) > LEBEN_HOECHSTENS:
+            raise ValueError(f"leben: höchstens {LEBEN_HOECHSTENS} Dinge leben im Hintergrund, der Wind zählt "
+                             f"als eins (DINGE.md, Leben im Hintergrund)")
+        gesehen = set()
+        for n, e in enumerate(leben):
+            if not isinstance(e, dict):
+                raise ValueError(f"leben: Eintrag {n} ist {{id, lauf}} oder {{wind: boeen}}")
+            if "wind" in e:
+                fremd, wer = set(e) - {"wind"}, "wind"
+                if e["wind"] != "boeen":
+                    raise ValueError(f"leben: Wind „{e['wind']}“ gibt es nicht; der Wind kommt in Böen („boeen“)")
+                if not self.ort or self.ort["o"]["art"] == "raum":
+                    raise ValueError("leben: Wind gibt es nur draußen, an einem Ort ohne Wände (ORTE.md, Wind)")
+                if self.ort["stimmung"] not in WIND:
+                    raise ValueError(f"leben: Bei {self.ort['stimmung']} weht kein Wind ({', '.join(WIND)})")
+            else:
+                fremd, wer = set(e) - {"id", "lauf"}, e.get("id")
+                if wer not in self.dinge:
+                    raise ValueError(f"leben: unbekanntes Ding „{wer}“")
+                if e.get("lauf") not in D.LAEUFE:
+                    raise ValueError(f"leben: {wer}: unbekannter Lauf „{e.get('lauf')}“ ({', '.join(D.LAEUFE)})")
+                key, L = self.dinge[wer]["ding"], D.LAEUFE[e["lauf"]]
+                if key not in L["dinge"]:
+                    raise ValueError(f"leben: {wer} ist {key}, der Lauf „{e['lauf']}“ gehört zu {', '.join(L['dinge'])}")
+                if self.dinge[wer].get("spur"):
+                    raise ValueError(f"leben: {wer} hat eine Spur; was lebt, steht im Hintergrund und wechselt nicht")
+            if fremd:
+                raise ValueError(f"leben: Eintrag {n}: unbekanntes Feld „{sorted(fremd)[0]}“")
+            if wer in gesehen:
+                raise ValueError(f"leben: {wer} lebt schon")
+            gesehen.add(wer)
+        kern = d.get("kern", [])
+        if not isinstance(kern, list):
+            raise ValueError("kern: eine Liste von Sätzen (Nummer ab 0) oder Bildern [ab, bis]")
+        for n, k in enumerate(kern):
+            if type(k) is int:
+                if not self.saetze:
+                    raise ValueError(f"kern: Satz {k} braucht eine Stimme; ohne sie nennt kern Bilder [ab, bis]")
+                if not 0 <= k < len(self.saetze):
+                    raise ValueError(f"kern: Satz {k} gibt es nicht (0 bis {len(self.saetze) - 1})")
+            elif not (isinstance(k, list) and len(k) == 2 and all(type(v) is int for v in k)
+                      and 0 <= k[0] < k[1] <= self.n):
+                raise ValueError(f"kern: Eintrag {n} ist ein Satz (Nummer ab 0) oder Bilder [ab, bis] "
+                                 f"mit 0 ≤ ab < bis ≤ {self.n}")
+
+    def kern_bilder(self):
+        """Kernaussagen als Bilder [ab, bis): ein Satz vom ersten bis zum letzten Wort."""
+        return [(self.saetze[k]["ab"], self.saetze[k]["bis"]) if type(k) is int else tuple(k)
+                for k in self.d.get("kern", [])]
+
+    def leben_plan(self):
+        """{"dinge": {id: (lauf, [Bild, …])}, "boeen": [(Bild, Stärke), …], "belegt": Bilder}: wann
+        jedes Gerät einen Schlag tut und wann eine Böe beginnt. Nur, solange sonst nichts
+        geschieht: ganz außerhalb jeder Bewegung, Fahrt, Einblendung und Kernaussage, mit
+        LEBEN_RAND Bildern Abstand."""
+        if "_leben_plan" in self.__dict__:
+            return self._leben_plan
+        belegt = set()
+        for art, ref, e in self._spuren():
+            a, n = e.get("bild" if art == "kamera" else "ab"), self._dauer(art, e)
+            if a is not None and n:
+                belegt.update(range(a - LEBEN_RAND, a + n + LEBEN_RAND))
+        for a, b in self.kern_bilder():
+            belegt.update(range(a - LEBEN_RAND, b + LEBEN_RAND))
+        plan = {"dinge": {}, "boeen": [], "belegt": belegt}
+        for k, e in enumerate(self.d.get("leben", [])):
+            erst = REGUNG_ERST + REGUNG_VERSATZ * k
+            if "wind" in e:
+                plan["boeen"] = self._lege_boeen(belegt, erst)
+            else:
+                L = D.LAEUFE[e["lauf"]]
+                plan["dinge"][e["id"]] = (e["lauf"], self._lege(belegt, L["bilder"], L["takt"], erst))
+        self._leben_plan = plan
+        return plan
+
+    def _lege(self, belegt, laenge, takt, t):
+        ab = []
+        while t + laenge <= self.n:
+            weg = [j for j in range(t, t + laenge) if j in belegt]
+            if weg:
+                t = max(weg) + 1
+                continue
+            ab.append(t)
+            t += takt
+        return ab
+
+    @staticmethod
+    def boe_bilder(nach):
+        """So lange ist eine Böe (mit Nachböe) im Bild, vom ersten bis zum letzten Halm."""
+        return 2 * BOE_STREU + BOE_QUER + sum(BOE) + (NACHBOE[1] if nach else 0)
+
+    def _lege_boeen(self, belegt, t):
+        """Böen als (Bild, Stärke), ungleich stark und ungleich weit auseinander, manchmal mit
+        einer schwächeren Nachböe. Der Zufall ist fest je Szene (Kennung): Dieselbe Szene weht
+        in jedem Lauf gleich."""
+        rnd = random.Random(self.d.get("id", self.name))
+        _, lo, hi = WIND[self.ort["stimmung"]]
+        aus = []
+        while True:
+            staerke, nach = rnd.uniform(*BOE_STAERKE), rnd.random() < NACHBOE[0]
+            laenge = self.boe_bilder(nach)
+            if t + laenge > self.n:
+                return aus
+            weg = [j for j in range(t, t + laenge) if j in belegt]
+            if weg:
+                t = max(weg) + 1
+                continue
+            aus.append((t + BOE_STREU, round(staerke, 3)))
+            if nach:
+                aus.append((t + BOE_STREU + NACHBOE[1], round(staerke * NACHBOE[2], 3)))
+            t += rnd.randint(lo, hi)
+
+    def leben_an(self):
+        return bool(self.d.get("leben")) and self.__dict__.get("regung_an", True)
+
+    def wind(self, u, i, k=0.5):
+        """Stärke der Böe (0 bis gut 1, mal Stärke des Winds) an einer Stelle u (0 links bis 1
+        rechts im Bild) in Bild i; k (0 bis 1, zufall) macht die Stelle etwas früher oder
+        später und stärker oder schwächer."""
+        boeen = self.leben_plan()["boeen"] if self.leben_an() else []
+        if not boeen:
+            return 0.0
+        spaet = u * BOE_QUER + (2 * k - 1) * BOE_STREU
+        mal = 0.85 + 0.3 * zufall(k, 3.1)
+        return WIND[self.ort["stimmung"]][0] * mal * sum(st * D.stoss(i - g - spaet, *BOE, HAUS) for g, st in boeen)
+
+    def welle(self, u, i):
+        """Wie weit die Welle einer Fahne an der Stelle u bis Bild i gewandert ist (Bogenmaß):
+        je Böe um ihre Stärke mal eine halbe Länge, langsam auf der Hauskurve."""
+        boeen = self.leben_plan()["boeen"] if self.leben_an() else []
+        lang = sum(BOE)
+        return math.pi * sum(st * HAUS(min(max((i - g - u * BOE_QUER) / lang, 0.0), 1.0)) for g, st in boeen)
+
+    def _wind_u(self, xs):
+        """Stelle u (0 links bis 1 rechts) eines Punkts mit x im Szenenmaß (ip mit s = 1)."""
+        a, b = self.d["buehne"]["platte"]
+        return min(max((xs / 24 + b) / (a + b), 0.0), 1.0)
+
+    def leben_werte(self, did, i, werte):
+        """Werte des Dings did in Bild i mit seinem Leben (Lauf oder Wind) oder werte."""
+        if not self.leben_an():
+            return werte
+        plan, x = self.leben_plan(), self.dinge[did]
+        if did in plan["dinge"]:
+            lauf, schlaege = plan["dinge"][did]
+            L = D.LAEUFE[lauf]["bilder"]
+            c = next((i - t for t in schlaege if t <= i < t + L), None)
+            return D.lauf_werte(lauf, c, sum(1 for t in schlaege if t <= i), werte, HAUS)
+        if plan["boeen"] and x["ding"] in ("baum", "fahne"):
+            r, l, _ = x["ort"]
+            u = self._wind_u(24 * (r - l))
+            w = self.wind(u, i, zufall(r, l))
+            if x["ding"] == "baum":
+                return dict(werte or {}, wind=w)
+            return dict(werte or {}, wehen=min(1.0, w), welle=self.welle(u, i))
+        return werte
+
+    def leben_kaesten(self):
+        """Wo das Leben im Hintergrund das Bild ändert: je Schlag der Rahmen des Geräts und
+        8 Bildpunkte ringsum, je Böe die ganze freie Fläche (Gras, Bäume und Fahne ziehen mit),
+        Bilder von … bis (ausschließlich). Für die Prüfung fertiger Videos wie die Regung."""
+        if not self.d.get("leben"):
+            return []
+        plan, aus = self.leben_plan(), []
+        for did, (lauf, schlaege) in plan["dinge"].items():
+            L = max(D.LAEUFE[lauf]["bilder"], 1)
+            for t in schlaege:
+                ks = [im_bild(self.rahmen(did, j, j + 1), *self.ansicht(j)[:2]) for j in range(t, t + L)]
+                k = [min(q[0] for q in ks) - 8, min(q[1] for q in ks) - 8, max(q[2] for q in ks) + 8,
+                     max(q[3] for q in ks) + 8]
+                aus.append({"wer": did, "art": lauf, "von": t, "bis": t + L,
+                            "kasten": [round(max(0, k[0])), round(max(0, k[1])), round(min(W, k[2])),
+                                       round(min(ZONE, k[3]))]})
+        for g, _ in plan["boeen"]:
+            aus.append({"wer": "wind", "art": "boe", "von": max(0, g - BOE_STREU),
+                        "bis": min(self.n, g + BOE_STREU + BOE_QUER + sum(BOE)), "kasten": [0, 0, W, ZONE]})
+        return sorted(aus, key=lambda x: (x["von"], x["wer"]))
 
     def stimmung(self, i):
         """Stimmung des Orts in Bild i: dunkel, solange die Lichtspur das Licht aus hat."""
@@ -2471,7 +2696,12 @@ class Szene:
         if self.ort:
             # Ort (ORTE.md): Platte, Boden, Wände oder Kulisse und Stimmung hinter allem,
             # der Steg in der Tiefe zwischen Dingen und Figuren
-            teile.append((-1e9, O.hinten(self.ort["o"], self.stimmung(i), h, s, self.d.get("schalter", False))))
+            wind = None
+            if self.leben_an() and self.leben_plan()["boeen"]:
+                def wind(x, y):
+                    return self.wind(self._wind_u(x / s), i, zufall(x / s, y / s))
+            teile.append((-1e9, O.hinten(self.ort["o"], self.stimmung(i), h, s, self.d.get("schalter", False),
+                                         wind)))
             teile += O.davor(self.ort["o"], s)
         else:
             alt, D.SK = D.SK, s
@@ -2489,6 +2719,7 @@ class Szene:
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
         for did, x in self.dinge.items():
             werte, _ = self.ding_werte(did, i)
+            werte = self.leben_werte(did, i, werte)
             svg, (da, db), _ = _ding(x["ding"], s, werte, did in gruen, _links(x))
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
@@ -2706,6 +2937,21 @@ def pruefe(sz):
     fehler, mess, hinweise = [], {}, []
     bilder = [sz.bild(i) for i in range(sz.n)]
     ans = [sz.ansicht(i) for i in range(sz.n)]
+    # Regung und Leben im Hintergrund zählen nicht als Bewegung: Stand und Standbild werden
+    # an den Bildern ohne sie gemessen (VIDEO.md Abschnitt 6)
+    ruhig = {}
+
+    def ohne_regung(von=0, bis=sz.n):
+        if not (sz.wesen or sz.d.get("leben")):
+            return bilder[von:bis]
+        sz.regung_an = False
+        try:
+            for i in range(von, bis):
+                if i not in ruhig:
+                    ruhig[i] = sz.bild(i)
+        finally:
+            sz.regung_an = True
+        return [ruhig[i] for i in range(von, bis)]
 
     # 1 Striche bleiben gleich
     fremd = set()
@@ -2824,7 +3070,8 @@ def pruefe(sz):
         mess["licht"] = len(sz.d["licht"])
         for e in sz.d["licht"]:
             k = e["ab"]
-            j = max((i for i in range(1, k) if bilder[i] != bilder[i - 1]), default=0)
+            vorher = ohne_regung(0, k)
+            j = max((i for i in range(1, k) if vorher[i] != vorher[i - 1]), default=0)
             if k and k - j < STANDBILD:
                 hinweise.append(f"Das Licht wechselt in Bild {k} nach {k - j} Bildern Stand; die Prüfung fertiger "
                                 f"Videos liest den Wechsel als Schnitt und erwartet davor {STANDBILD} Bilder Stand")
@@ -3056,16 +3303,11 @@ def pruefe(sz):
                 if ueber:
                     fehler.append(f"Klang des Lichts ab Bild {e['ab']} liegt über dem Wort „{ueber[0]['text']}“")
 
-    # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand läuft weiter und zählt
-    # nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt Regung)
+    # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand und das Leben im
+    # Hintergrund laufen weiter und zählen nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt
+    # Regung, DINGE.md Abschnitt Leben im Hintergrund)
     m = REGELN["grenzen"]["standbild_am_ende_bilder"]
-    ende = bilder[-m:]
-    if sz.wesen:
-        sz.regung_an = False
-        try:
-            ende = [sz.bild(i) for i in range(sz.n - m, sz.n)]
-        finally:
-            sz.regung_an = True
+    ende = ohne_regung(sz.n - m, sz.n)
     if len(set(ende)) != 1:
         fehler.append(f"die letzten {m} Bilder sind kein Standbild")
     regung = sz.regung_kaesten() if sz.wesen else []
@@ -3074,6 +3316,19 @@ def pruefe(sz):
                          f"{sum(1 for x in regung if x['art'] == 'blinzeln')} × Blinzeln" + (
                              f", {sum(1 for x in regung if x['art'] == 'leben')} × Leben im Stand"
                              if any(x["art"] == "leben" for x in regung) else "")
+    if sz.d.get("leben"):
+        plan = sz.leben_plan()
+        teile = [f"{did} {lauf} {len(t)}×" for did, (lauf, t) in plan["dinge"].items()]
+        if any("wind" in e for e in sz.d["leben"]):
+            teile.append(f"{len(plan['boeen'])} Böen und Nachböen")
+        mess["leben"] = ", ".join(teile)
+        # Leben ohne einen einzigen Schlag: Die Szene ist zu voll oder zu kurz dafür
+        leer = [did for did, (_, t) in plan["dinge"].items() if not t]
+        if any("wind" in e for e in sz.d["leben"]) and not plan["boeen"]:
+            leer.append("wind")
+        if leer:
+            hinweise.append(f"leben: {', '.join(leer)} kommt nicht zum Zug; sonst geschieht immer etwas "
+                            f"oder die Szene ist zu kurz")
 
     mess["dauer_s"] = round(sz.n / FPS, 2)
     mess["kb_je_bild"] = round(max(len(b) for b in bilder) / 1024, 1)
@@ -3085,8 +3340,18 @@ def pruefe(sz):
 # ── Kontaktbogen ───────────────────────────────────────────────────────────
 def zellen(sz):
     """Bilder für den Kontaktbogen: Anfang und Ende jeder Einstellung, Mitte jeder
-    Fahrt und jeder Figurbewegung, jeder Wechsel des Lichts, das letzte Bild."""
+    Fahrt und jeder Figurbewegung, jeder Wechsel des Lichts, das letzte Bild; vom Leben im
+    Hintergrund die Mitte des ersten Schlags jedes Geräts und die erste Böe, wenn sie die
+    Mitte des Bilds erreicht."""
     i_s = {0, sz.n - 1} | {e["ab"] for e in sz.d.get("licht", [])}
+    if sz.d.get("leben"):
+        plan = sz.leben_plan()
+        for lauf, t in plan["dinge"].values():
+            if t:
+                i_s.add(t[0] + D.LAEUFE[lauf]["bilder"] // 2)
+        if plan["boeen"]:
+            g = plan["boeen"][0][0]
+            i_s |= {g + BOE_QUER // 2 + BOE[0] + BOE[1] // 2, g + BOE_QUER + BOE[0] + BOE[1] // 2}
     for e in sz.einstellungen:
         i_s.add(e["bild"])
         if e["fahrt"]:
@@ -3176,6 +3441,9 @@ def bilder_json(sz):
                     mehr["nach"] = e["nach"]
             ereig.append({"bild": e["ab"], **wer, "name": e["schritt"], "auftritt": auftritt(x["_key"], x.get("von")),
                           **mehr})
+    # Regung im Stand und Leben im Hintergrund: Kästen, die pruefe-video.py --regung ausspart
+    kaesten = sorted((sz.regung_kaesten() if sz.wesen else []) + sz.leben_kaesten(),
+                     key=lambda x: (x["von"], x["wer"]))
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
@@ -3187,7 +3455,7 @@ def bilder_json(sz):
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
         "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
         **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
-        **({"regung": sz.regung_kaesten()} if sz.wesen else {}),
+        **({"regung": kaesten} if kaesten else {}),
     }
 
 
@@ -4017,12 +4285,78 @@ def selbsttest():
             "Klang des Lichts ab Bild 280 liegt über dem Wort", licht)
     erwarte("Schalter nicht true", lambda d: d.update(schalter="links"), "schalter: true", licht)
 
+    # Leben im Hintergrund (DINGE.md und ORTE.md, entschieden am 21. 12. 2026)
+    lbn = json.load(open(os.path.join(QUELLE, "leben.json"), encoding="utf-8"))
+    wnd = json.load(open(os.path.join(QUELLE, "wind.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, lbn)
+    plan = sz.leben_plan()
+    for did, (lauf, schlaege) in plan["dinge"].items():
+        L = D.LAEUFE[lauf]["bilder"]
+        if not schlaege or any(j in plan["belegt"] for t in schlaege for j in range(t, t + L)):
+            falsch.append(f"leben.json: {did} ohne Schlag oder mit einem Schlag in einer Bewegung, "
+                          f"Einblendung oder Kernaussage")
+    a, b = sz.kern_bilder()[0]
+    if (a, b) != (sz.saetze[2]["ab"], sz.saetze[2]["bis"]) or not set(range(a, b)) <= plan["belegt"]:
+        falsch.append("leben.json: Die Kernaussage (Satz 2) hält das Leben nicht an")
+    t = plan["dinge"]["bildschirm"][1][0]
+    if sz.leben_werte("bildschirm", t + 3, None) != {"zeilen": 2.0} or sz.leben_werte("bildschirm", t - 1, None) != {}:
+        falsch.append("leben.json: Der Bildschirm schreibt seine letzte Zeile nicht im Schlag neu")
+    sek = [sz.leben_werte("uhr", i, None)["sekunde"] for i in (0, 30, 60)]
+    if sek != [D.SEKUNDE_AB, D.SEKUNDE_AB + 1, D.SEKUNDE_AB + 2]:
+        falsch.append(f"leben.json: Sekundenzeiger {sek}")
+    ohne = szene(lambda d: d.pop("leben"), lbn)
+    sz.regung_an = False
+    still = all(sz.bild(i) == ohne.bild(i) for i in range(0, sz.n, 9))
+    sz.regung_an = True
+    if not still or sz.bild(t + 3) == ohne.bild(t + 3):
+        falsch.append("leben.json: ohne Leben nicht dieselben Bilder wie ohne das Feld, oder mit Leben keine anderen")
+    kaesten = sz.leben_kaesten()
+    if len(kaesten) != sum(len(x) for _, x in plan["dinge"].values()) or \
+            not all(0 <= k[0] < k[2] <= W and 0 <= k[1] < k[3] <= ZONE for k in (x["kasten"] for x in kaesten)):
+        falsch.append(f"leben.json: Kästen für die Prüfung fertiger Videos {kaesten[:2]}")
+    sw = szene(lambda d: None, wnd)
+    boeen = sw.leben_plan()["boeen"]
+    if boeen != szene(lambda d: None, wnd).leben_plan()["boeen"] or \
+            boeen == szene(lambda d: d.update(id="kamera.szene.anders"), wnd).leben_plan()["boeen"]:
+        falsch.append("wind.json: Die Böen sind nicht fest je Szene")
+    g = boeen[0][0]
+    voll = g + BOE[0] + BOE[1] // 2
+    if not (sw.wind(0.0, voll) > 0.3 > sw.wind(1.0, voll) and sw.wind(0.5, g - 1) == 0.0):
+        falsch.append("wind.json: Die Böe zieht nicht von links nach rechts")
+    if len({round(st, 3) for _, st in boeen}) < 3:
+        falsch.append(f"wind.json: Die Böen sind gleich stark {boeen}")
+    leer = pruefe(szene(lambda d: d.update(kern=[[0, 540]]), wnd))[1].get("hinweise", [])
+    if not any("wind kommt nicht zum Zug" in h for h in leer):
+        falsch.append(f"wind.json: Wind ohne Böe ohne Hinweis: {leer}")
+    k = szene(lambda d: d.update(kern=[[100, 300]]), wnd)
+    if any(x["von"] < 300 + LEBEN_RAND and x["bis"] > 100 - LEBEN_RAND for x in k.leben_kaesten()):
+        falsch.append("wind.json: Eine Böe weht in der Kernaussage")
+    erwarte("Leben zu viel", lambda d: d["leben"].append({"id": "akten", "lauf": "zeile"}),
+            f"höchstens {LEBEN_HOECHSTENS} Dinge", lbn)
+    erwarte("Leben doppelt", lambda d: d["leben"].__setitem__(1, {"id": "bildschirm", "lauf": "cursor"}),
+            "bildschirm lebt schon", lbn)
+    erwarte("Lauf passt nicht zum Ding", lambda d: d["leben"][1].update(lauf="trommel"),
+            "uhr ist uhr, der Lauf „trommel“ gehört zu waschmaschine", lbn)
+    erwarte("Lauf unbekannt", lambda d: d["leben"][1].update(lauf="blinken"), "unbekannter Lauf „blinken“", lbn)
+    erwarte("Leben an unbekanntem Ding", lambda d: d["leben"][1].update(id="drucker"),
+            "unbekanntes Ding „drucker“", lbn)
+    erwarte("Leben mit Spur", lambda d: d["dinge"].append({"id": "bildschirm", "spur": [{"zustand": "aus", "ab": 300}]}),
+            "bildschirm hat eine Spur", lbn)
+    erwarte("Leben mit fremdem Feld", lambda d: d["leben"][0].update(takt=60), "unbekanntes Feld „takt“", lbn)
+    erwarte("Wind drinnen", lambda d: d["leben"].__setitem__(1, {"wind": "boeen"}), "Wind gibt es nur draußen", lbn)
+    erwarte("Wind bei Nacht", lambda d: d.update(stimmung="nacht"), "Bei nacht weht kein Wind", wnd)
+    erwarte("Wind stetig", lambda d: d["leben"][0].update(wind="stetig"), "kommt in Böen", wnd)
+    erwarte("Kern ohne Stimme", lambda d: d.update(kern=[1]), "Satz 1 braucht eine Stimme", wnd)
+    erwarte("Kern nach dem Ende", lambda d: d.update(kern=[[500, 600]]), "0 ≤ ab < bis ≤ 540", wnd)
+    erwarte("Kern Satz fehlt", lambda d: d.update(kern=[7]), "Satz 7 gibt es nicht", lbn)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
-          f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus und {len(faelle)} "
+          f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
+          f"Hintergrund und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 

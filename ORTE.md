@@ -34,6 +34,8 @@ dem Gesamtinventar der Serien).
 - `licht` (nur in Räumen) schaltet das Licht in der Szene hart aus und wieder an,
   `schalter` zeigt den Lichtschalter neben der Tür (Abschnitt „Licht an und
   aus“).
+- `leben` lässt Geräte des Orts leise leben und draußen den Wind in Böen wehen
+  (Abschnitt „Wind“, [`DINGE.md`](DINGE.md), „Leben im Hintergrund“).
 
 Auch die Dinge eines Orts stehen in beiden Blickrichtungen (`"blick": "links"`
 in `orte.json`, entschieden am 21. 12. 2026): Was an der linken Wand steht,
@@ -71,6 +73,32 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
 - Probe `project/kamera/licht.json` (Keller, Vorlage `kamera-licht.svg`).
   Entschieden am 21. 12. 2026 nach einer Probe mit und ohne Schalter: der
   Schalter wahlweise.
+
+### Wind
+
+```json
+"ort": "tal",
+"leben": [{"wind": "boeen"}],
+"kern": [2]
+```
+
+- Der Wind kommt in Böen, nie stetig (Auftraggeber, 21. Dezember 2026:
+  leichte Bewegung, ungleichmäßig und nacheinander). Eine Böe zieht in 60
+  Bildern von links nach rechts durch das Bild; an jeder Stelle neigt sie sich
+  in 24 Bildern auf der Hauskurve, hält 12 und richtet sich in 36 wieder auf.
+  Jede Stelle setzt um bis zu 6 Bilder versetzt ein und ist etwas stärker oder
+  schwächer (0,85 bis 1,15, fest aus ihrer Lage).
+- Böen kommen mit wechselnder Stärke (0,45 bis 1) und ungleichem Abstand, am
+  Tag 100 bis 190 Bilder, bei Regen stärker und dichter (80 bis 140), am Abend
+  und bei Schnee schwächer (130 bis 220); etwa jede zweite Böe hat eine Nachböe
+  45 Bilder später mit 0,45 der Stärke. Bei Nacht und Nebel und im Raum weht kein
+  Wind. Die Folge ist je Szene fest (aus ihrer Kennung).
+- Bei voller Böe neigt sich eine Krone um 2,5°, ein Kulissenbaum ebenso, Gras
+  um 2,5 px; die Fahne weht aus und ihre Welle läuft je Böe eine halbe Länge
+  weiter. Regen und Schnee stehen weiter still.
+- Eine Böe beginnt nur, wo sie bis zum Ende ohne andere Bewegung und ohne
+  Kernaussage bleibt. Probe `project/kamera/wind.json` (Tal mit Fahne, Vorlage
+  `kamera-wind.svg`).
 
 ## Bausteine
 
@@ -155,6 +183,11 @@ Raster auf Möbeln und Teppich; nur der Teppich kam ins CI).
 - Wesen und Tiere steigen aus dem Boden mit einer Rasterweite freier Fläche bis
   zur Wand, zum Wasser und zur Kante (`BODEN_RAND`); eine Fassung geht nicht
   hindurch.
+- Leben im Hintergrund: höchstens zwei, Wind nur draußen und nicht bei Nacht und
+  Nebel, ein Lauf nur am passenden Gerät, ein Ding, das lebt, ohne Spur. Bekommt
+  ein Leben keinen Schlag, ist das ein Hinweis. Die Prüfung der Szene misst ohne
+  Leben; die Kästen jedes Schlags und jeder Böe stehen in der Bilddatei unter
+  `regung`, `pruefe-video.py --regung` spart sie aus.
 
 `build-orte.py --check` prüft das Register (Felder, Öffnungen in der Wand,
 Lichtschalter neben einer Tür, Rinne, Steg, Weg, Dinge) und jeden Ort in jeder Stimmung als Szene. Außerdem

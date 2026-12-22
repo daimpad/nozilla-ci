@@ -8,6 +8,7 @@ Schreibt nach project/assets/dinge/:
     dinge-links.svg          dieselben nach links vorn („blick“: „links“, ein Spiegelbild)
     dinge-flaechen.svg       die Regeln gegen schwarze Massen, vorher und nachher
     dinge-zustaende.svg      Zustände der Dinge (project/dinge/zustaende.json)
+    dinge-leben.svg          Leben im Hintergrund: Läufe der Geräte, Baum und Fahne im Wind
 
 Die Regeln stehen in `DINGE.md`. Kurz: Dinge sind eckig (Kanten 3, Gehrung),
 nur Räder sind rund. Die linke Seitenfläche ist Tinte, wenn sie niedrig ist (bis
@@ -22,6 +23,11 @@ die Regeln für Wechsel stehen in project/dinge/zustaende.json. Werte sind
 Zahlen, damit ein Wechsel auf der Hauskurve dazwischen laufen kann
 (`zwischen_werte`). Die Figur ist nie grün; das Grün trägt das Ding, um das
 es in der Einstellung geht, andere reagieren in Tinte (17. 12. 2026).
+
+Leben im Hintergrund (21. 12. 2026): Einige Geräte leben leise in Schlägen
+(LAEUFE, lauf_werte), Baum und Fahne bewegen sich im Wind (wind, wehen, welle).
+Ohne diese Werte ergeben sie genau die Vorlage; wann ein Schlag oder eine Böe
+liegt, entscheidet build-kamera.py.
 
 Aufruf:
 
@@ -321,17 +327,21 @@ def laptop(regel=True):
     return s, (0.65, 0.9), 18
 
 
-def bildschirm(regel=True, zeilen=3.0, haken=0.0, balken=0.0, gruen=False):
+def bildschirm(regel=True, zeilen=3.0, haken=0.0, balken=0.0, gruen=False, cursor=False):
     """zeilen: 0 (aus) bis 3; haken: 0 bis 1, ein Feld schiebt sich von links
     über die Zeilen, das Häkchen erscheint am Ende (wie ein Zeichen der Figur).
     Das Feld ist grün, wenn das Ding das Grün tragen darf, sonst weiß.
     balken: 0 bis 1, ein Ladebalken in der Mitte, der Rahmen fein, die Füllung
     in Tinte wächst von links; nur ohne Zeilen, sonst liegen sie übereinander.
-    Eine Zahl dazu gibt es nicht (VIDEO.md: Zahlen zählen nie hoch)."""
+    Eine Zahl dazu gibt es nicht (VIDEO.md: Zahlen zählen nie hoch).
+    cursor: ein Schreibstrich nach der letzten Zeile (Lauf „cursor“)."""
     s = quader(0.15, 0.3, 0, 0.35, 0.4, 3, regel=regel)
     s += stab((0.33, 0.5, 3), (0.33, 0.5, 10))
     s += quader(0.25, 0, 10, 0.1, 1.0, 22, regel=regel)
     s += zeilen_r(0.35, 0.8, ((26, 0.45), (21, 0.6), (16, 0.35)), zeilen, feld=(0, 1.0))
+    if cursor:
+        # nach der letzten Zeile (z 16, endet bei l 0,45) mit 0,09 Abstand, 5 hoch
+        s += punkt_r(0.35, min(sl(0.24, 0, 1.0), sl(0.36, 0, 1.0)), 13.5, 0.12, 5)
     if balken > 0.005:
         # Rahmen 0,64 breit und 7 hoch; die Füllung hält 0,1 Einheiten und 2 Bildpunkte
         # Abstand zum Rahmen, damit keine Doppellinie entsteht
@@ -397,13 +407,15 @@ def schrank(regel=True):
     return s, (0.7, 1.2), 50
 
 
-def server(regel=True):
-    """Serverschrank mit drei Einschüben, je Lüftung und Leuchte (Tinte, nie grün)."""
+def server(regel=True, aus=()):
+    """Serverschrank mit drei Einschüben, je Lüftung und Leuchte (Tinte, nie grün).
+    aus: Höhen z der Einschübe (6, 20, 34), deren Leuchte gerade aus ist (Lauf „lampen“)."""
     s = quader(0, 0, 0, 0.8, 0.8, 48, regel=regel)
     for z in (6, 20, 34):
         s += flaeche_r(0.8, 0.18, z, 0.44, 8, w=FEIN)
         s += strecke([(0.8, 0.5, z + 4), (0.8, 0.3, z + 4)], 1.5)
-        s += punkt_r(0.8, 0.54, z + 2.5, 0.05, 3)
+        if z not in aus:
+            s += punkt_r(0.8, 0.54, z + 2.5, 0.05, 3)
     return s, (0.8, 0.8), 48
 
 
@@ -426,16 +438,21 @@ def haus(regel=True):
     return s, (1.6, 2.0), 58
 
 
-def baum(regel=True):
-    """Stamm als schmaler Körper (eckig), Krone rund, weil sie lebt."""
+def baum(regel=True, wind=0.0):
+    """Stamm als schmaler Körper (eckig), Krone rund, weil sie lebt. wind: 0 bis gut 1,
+    die Krone neigt sich um den Fuß des Stamms nach rechts, bei 1 um WIND_GRAD."""
     s = quader(0.4, 0.4, 0, 0.2, 0.2, 30, regel=regel)
     x, y = ip(0.5, 0.5, 40)
-    s += rund(x, y, 22 * SK, 20 * SK)
-    s += (f'<path d="M{f(x - 10 * SK)},{f(y + 6 * SK)} Q{f(x - 4 * SK)},{f(y - 6 * SK)} {f(x + 8 * SK)},{f(y - 10 * SK)}" '
+    k = rund(x, y, 22 * SK, 20 * SK)
+    k += (f'<path d="M{f(x - 10 * SK)},{f(y + 6 * SK)} Q{f(x - 4 * SK)},{f(y - 6 * SK)} {f(x + 8 * SK)},{f(y - 10 * SK)}" '
           f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
-    s += (f'<path d="M{f(x + 4 * SK)},{f(y + 12 * SK)} Q{f(x + 9 * SK)},{f(y + 6 * SK)} {f(x + 13 * SK)},{f(y + 4 * SK)}" '
+    k += (f'<path d="M{f(x + 4 * SK)},{f(y + 12 * SK)} Q{f(x + 9 * SK)},{f(y + 6 * SK)} {f(x + 13 * SK)},{f(y + 4 * SK)}" '
           f'fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
-    return s, (1.0, 1.0), 62
+    grad = WIND_GRAD * wind
+    if abs(grad) > 1e-4:
+        bx, by = ip(0.5, 0.5, 0)
+        k = f'<g transform="rotate({f(grad)} {f(bx)} {f(by)})">{k}</g>'
+    return s + k, (1.0, 1.0), 62
 
 
 def pflanze(regel=True):
@@ -604,10 +621,11 @@ def _zeiger(r, l, z, laenge, phi, w):
     return strecke([(r, l, z), (r, l - ul * math.sin(phi), z + laenge * math.cos(phi))], w)
 
 
-def uhr(regel=True, zeit=10.0):
+def uhr(regel=True, zeit=10.0, sekunde=None):
     """Wanduhr, eckig: Brett mit Zifferblatt nach rechts vorn, vier Striche für 12, 3,
     6, 9 und zwei Zeiger. Hängt an der linken Wand eines Raums (z um 60).
-    zeit: 0 bis 12 Stunden; im Wechsel läuft der große Zeiger einmal je Stunde herum."""
+    zeit: 0 bis 12 Stunden; im Wechsel läuft der große Zeiger einmal je Stunde herum.
+    sekunde: 0 bis 59, ein dünner Sekundenzeiger (Lauf „sekunde“); ohne ihn keiner."""
     a, b, h = 0.1, 0.8, 22
     s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
     lc, zc = 0.4, 11
@@ -617,6 +635,8 @@ def uhr(regel=True, zeit=10.0):
                       (a, lc - 7.5 / UNIT_Z * math.sin(phi), zc + 7.5 * math.cos(phi))], 1.5)
     s += _zeiger(a, lc, zc, 4, zeit / 12 * 2 * math.pi, KANTE)
     s += _zeiger(a, lc, zc, 6.5, (zeit % 1) * 2 * math.pi, FEIN)
+    if sekunde is not None:
+        s += _zeiger(a, lc, zc, 7, sekunde / 60 * 2 * math.pi, 1.5)
     return s, (a, b), h
 
 
@@ -1143,6 +1163,55 @@ def kloetze(regel=True, kloetze=3.0, gruen=False):
                   f'<polygon points="{P(pts)}" fill="{FL}" stroke="{INK}" stroke-width="{f(FEIN)}"/>')
     return s, (0.6, 1.35), 44
 
+
+def waschmaschine(regel=True, drehung=0.0):
+    """Waschmaschine, Front nach rechts vorn: Bedienleiste mit Knopf und Anzeige über einer
+    Fuge, das Bullauge rund wie ein Rad (Ring in Tinte ohne Kontur, Glas weiß), darin drei
+    Rippen der Trommel. drehung: Winkel der Trommel im Bogenmaß (Lauf „trommel“)."""
+    a, b, h = 0.85, 0.9, 38
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += strecke([(a, 0, 29), (a, b, 29)], FEIN)
+    s += punkt_r(a, min(sl(0.18, 0, b), sl(0.3, 0, b)), 31.5, 0.12, 3)
+    s += punkt_r(a, min(sl(0.45, 0, b), sl(0.75, 0, b)), 32, 0.3, 2.5)
+    lc, zc = sl(0.45, 0, b), 15
+    s += (f'<path d="{_kreis_d(a, lc, zc, 8.6)} {_kreis_d(a, lc, zc, 6.4, rueck=True)}" '
+          f'fill="{INK}" fill-rule="evenodd"/>')
+    s += kreis_r(a, lc, zc, 6.4, w=0)
+    for k in range(3):
+        t = drehung + k * 2 * math.pi / 3
+        c, si = math.cos(t), math.sin(t)
+        s += strecke([(a, lc + 1.5 / UNIT_Z * c, zc + 1.5 * si),
+                      (a, lc + 3.8 / UNIT_Z * c, zc + 3.8 * si)], 1.5)
+    return s, (a, b), h
+
+
+def fahne(regel=True, wehen=0.0, welle=0.0):
+    """Fahne am Mast, weht nach rechts (zum kleineren l): vier Bahnen, die sich zur Seite r
+    biegen; was sich zur dunklen Seite dreht, liegt im Punktraster, die Falten sind
+    Haarlinien. Ohne Wind hängt das freie Ende etwas. wehen: 0 bis 1 hebt das freie Ende
+    und vergrößert die Welle, welle (Bogenmaß) schiebt sie weiter."""
+    s = quader(0.2, 0.2, 0, 0.2, 0.2, 4, regel=regel)
+    s += stab((0.3, 0.3, 4), (0.3, 0.3, 88))
+    n, lang, oben_z, hoch = 4, 1.0, 86, 18
+    amp = 0.04 + 0.07 * wehen
+    haengt = 6 * (1 - wehen)
+    sp = []
+    for k in range(n + 1):
+        u = k / n
+        sp.append((0.3 + amp * u * math.sin(welle - 1.4 * k), 0.3 - lang * u, -haengt * u ** 1.5))
+    for k in range(n):
+        (r0, l0, d0), (r1, l1, d1) = sp[k], sp[k + 1]
+        pts = [ip(r0, l0, oben_z + d0), ip(r1, l1, oben_z + d1),
+               ip(r1, l1, oben_z - hoch + d1), ip(r0, l0, oben_z - hoch + d0)]
+        s += f'<polygon points="{P(pts)}" fill="{"url(#nz-raster)" if r1 - r0 > 0.006 else FL}"/>'
+    for k in range(1, n):
+        r, l, d = sp[k]
+        s += strecke([(r, l, oben_z + d), (r, l, oben_z - hoch + d)], 1.5)
+    um = [ip(r, l, oben_z + d) for r, l, d in sp] + [ip(r, l, oben_z - hoch + d) for r, l, d in reversed(sp)]
+    s += f'<polygon points="{P(um)}" fill="none" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
+    return s, (0.6, 0.6), 90
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -1199,7 +1268,64 @@ DINGE = [
     ("klappe", "Filmklappe", klappe),
     ("vorhang", "Vorhang", vorhang),
     ("kloetze", "Bauklötze", kloetze),
+    ("waschmaschine", "Waschmaschine", waschmaschine),
+    ("fahne", "Fahne", fahne),
 ]
+
+
+# ── Leben im Hintergrund (entschieden am 21. 12. 2026, DINGE.md) ────────────
+# Ein Gerät lebt leise in Schlägen, dazwischen Ruhe; nur Tinte und Weiß, nie grün. Je Lauf
+# die Dinge, die ihn kennen, die Länge eines Schlags und der Abstand von Schlag zu Schlag
+# (Bilder bei 30 fps). Wann ein Schlag liegt, entscheidet build-kamera.py: nur solange
+# sonst nichts geschieht.
+LAEUFE = {
+    "zeile": {"dinge": ("bildschirm",), "bilder": 27, "takt": 90,
+              "text": "die letzte Zeile geht hart weg und schreibt sich in 15 Bildern neu"},
+    "cursor": {"dinge": ("bildschirm",), "bilder": 15, "takt": 30,
+               "text": "der Schreibstrich nach der letzten Zeile ist 15 Bilder aus"},
+    "sekunde": {"dinge": ("uhr",), "bilder": 1, "takt": 30,
+                "text": "der Sekundenzeiger springt jede Sekunde hart um 6°"},
+    "lampen": {"dinge": ("server",), "bilder": 22, "takt": 54,
+               "text": "die Leuchten gehen von oben nach unten kurz aus"},
+    "trommel": {"dinge": ("waschmaschine",), "bilder": 60, "takt": 96,
+                "text": "die Trommel dreht eine halbe Umdrehung, hält und dreht zurück"},
+}
+SEKUNDE_AB = 20      # vor dem ersten Schlag steht der Sekundenzeiger auf 20, nicht auf dem Minutenzeiger
+WIND_GRAD = 2.5      # so weit neigt sich eine Krone bei voller Böe (Grad), Baum und Kulisse
+
+
+def stoss(c, hin, halten, zurueck, kurve):
+    """0 … 1 … 0: hin auf der Kurve, halten, zurück auf der Kurve; außerhalb 0."""
+    if c < 0 or c >= hin + halten + zurueck:
+        return 0.0
+    if c < hin:
+        return kurve(c / hin)
+    if c < hin + halten:
+        return 1.0
+    return 1.0 - kurve((c - hin - halten) / zurueck)
+
+
+def lauf_werte(lauf, c, n, werte, kurve):
+    """Werte eines lebenden Dings in einem Bild: c ist das Bild im laufenden Schlag oder None,
+    n die Zahl der Schläge, die bis dahin begonnen haben, werte die Werte aus Zustand und Spur
+    (oder None), kurve die Hauskurve."""
+    w = dict(werte or {})
+    if lauf == "zeile":
+        if c is not None:
+            neu = 2.0 if c < 12 else 2.0 + kurve(min((c - 12) / 15, 1.0))
+            w["zeilen"] = min(w.get("zeilen", 3.0), neu)
+    elif lauf == "cursor":
+        w["cursor"] = (c is None and w.get("zeilen", 3.0) >= 3 and w.get("haken", 0.0) < 0.005
+                       and w.get("balken", 0.0) < 0.005)
+    elif lauf == "sekunde":
+        w["sekunde"] = (SEKUNDE_AB + n) % 60
+    elif lauf == "lampen":
+        w["aus"] = tuple(z for k, z in enumerate((34, 20, 6)) if c is not None and 8 * k <= c < 8 * k + 5)
+    elif lauf == "trommel":
+        w["drehung"] = math.pi * stoss(c, 24, 12, 24, kurve) if c is not None else 0.0
+    else:
+        raise ValueError(f"unbekannter Lauf „{lauf}“ ({', '.join(LAEUFE)})")
+    return w
 
 
 def im_mass(key, s=2.0, spiegel=False):
@@ -1312,6 +1438,52 @@ def zustaende_bogen():
     return figur.datei(DEFS + s, 0, 0, breite, hoehe, "Zustände der Dinge", 0)
 
 
+def _hauskurve(t):
+    """Hauskurve cubic-bezier(.2, 0, 0, 1) für den Bogen (build-bewegung.py rechnet dieselbe)."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        u = (lo + hi) / 2
+        x = 3 * (1 - u) ** 2 * u * 0.2 + u ** 3
+        lo, hi = (u, hi) if x < t else (lo, u)
+    u = (lo + hi) / 2
+    return 3 * (1 - u) * u ** 2 + u ** 3
+
+
+def leben_bogen():
+    """Leben im Hintergrund im Videomaß 2: je Lauf vier Bilder aus einem Schlag, dazu Baum
+    und Fahne bei Windstille, halber und voller Böe und in der stärksten Böe (Regen)."""
+    m = 2.0
+    zellen_breite, zeile = 210, 290
+    reihen = []
+    for lauf, L in LAEUFE.items():
+        key = L["dinge"][0]
+        bilder = {"zeile": (None, 3, 18, 22), "cursor": (None, 3, 10, None), "sekunde": (None, None, None, None),
+                  "lampen": (2, 10, 18, None), "trommel": (0, 18, 30, 50)}[lauf]
+        zellen = []
+        for k, c in enumerate(bilder):
+            n = k if lauf == "sekunde" else 1
+            zellen.append((f"{'ruhe' if c is None else f'bild {c}'}" if lauf != "sekunde" else f"{SEKUNDE_AB + n} s",
+                           lauf_werte(lauf, c, n, None, _hauskurve)))
+        reihen.append((key, f"{lauf} · {L['text']}", zellen))
+    reihen.append(("baum", "wind · die krone neigt sich um den fuß des stamms",
+                   [(f"wind {v}", {"wind": v}) for v in (0, 0.5, 1.0, 1.35)]))
+    reihen.append(("fahne", "wind · das freie ende hebt sich, die welle wandert",
+                   [(f"wind {v}", {"wehen": min(1.0, v), "welle": math.pi * v}) for v in (0, 0.5, 1.0, 1.35)]))
+    breite = 60 + 4 * zellen_breite + 80
+    hoehe = 50 + len(reihen) * zeile
+    s = f'<rect x="0" y="0" width="{f(breite)}" height="{f(hoehe)}" fill="{PAPIER}"/>'
+    s += figur.text(20, 26, "DINGE · LEBEN IM HINTERGRUND · VIDEOMASS 2 · NUR AUF WUNSCH JE SZENE", 11)
+    for j, (key, titel, zellen) in enumerate(reihen):
+        y = 50 + j * zeile + 245
+        s += figur.text(20, y - 225, titel.upper(), 10)
+        for i, (name, werte) in enumerate(zellen):
+            svg, (a, b), h = ding_zustand(key, werte, s=m)
+            cx = 150 + i * zellen_breite
+            s += f'<g transform="translate({f(cx + 12 * m * (b - a))} {f(y - 12 * m * (a + b))})">{svg}</g>'
+            s += figur.text(cx, y + 30, name.upper(), 9, "middle")
+    return figur.datei(DEFS + s, 0, 0, breite, hoehe, "Leben im Hintergrund", 0)
+
+
 def rahmen(a, b, h):
     pts = [ip(0, 0, h), ip(a, 0, 0), ip(0, b, 0), ip(a, b, 0), ip(0, 0, 0), ip(a, 0, h), ip(0, b, h)]
     pts += [ip(-0.2, -0.2, h + 26)]
@@ -1381,6 +1553,7 @@ def alle():
     dateien["dinge-links.svg"] = uebersicht(spiegel=True)
     dateien["dinge-flaechen.svg"] = flaechen()
     dateien["dinge-zustaende.svg"] = zustaende_bogen()
+    dateien["dinge-leben.svg"] = leben_bogen()
     return dateien
 
 

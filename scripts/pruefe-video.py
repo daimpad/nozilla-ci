@@ -38,7 +38,8 @@ Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
              ausklang_s ist die Zeit, bis der Klang 30 dB leiser ist als beim
              Einsatz (Klangbibliothek der Serien).
   --regung   [{"start": 2.4, "ende": 3.1, "kasten": [x0, y0, x1, y1]}, …]: wo sich Fabelwesen und
-             Tiere im Stand regen (VIDEO.md Abschnitt 6, Ausnahme „Regung im Stand“), Kasten in
+             Tiere im Stand regen oder Dinge im Hintergrund leben (VIDEO.md Abschnitt 6, Ausnahmen
+             „Regung im Stand“ und „Leben im Hintergrund“: Geräte in Schlägen, Wind in Böen), Kasten in
              Bildpunkten des Films. Die Bewegungsmessung spart den Kasten in dieser Zeit aus (und
              REGUNG_NACHLAUF Bilder danach, solange der Kodierer nachbessert); was sich sonst darin
              bewegt, misst sie dann nicht. Auch die Bilddatei einer Szene von build-kamera.py
@@ -576,7 +577,7 @@ def bericht(e: dict) -> str:
         z.append(f"- Dauer der Bewegungen im Median: {statistics.median(e['dauern']) * 1000 / FPS:.0f} ms, "
                  f"{sum(KURZ_AB <= d <= DAUER[1] + 1 for d in e['dauern'])} von {len(e['dauern'])} im Rahmen")
     if e.get("regung"):
-        z.append(f"- Regung im Stand: {e['regung']} Kästen von Wesen und Tieren in der Bewegungsmessung ausgespart")
+        z.append(f"- Regung im Stand und Leben im Hintergrund: {e['regung']} Kästen in der Bewegungsmessung ausgespart")
     if e["takt"] and e["takt"]["versatz"]:
         v = e["takt"]["versatz"]
         z.append(f"- Takt: {sum(0 <= x <= 2 * ABLAUF['vorlaufBilder'] for x in v)} von {len(v)} Bewegungen beginnen "

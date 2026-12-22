@@ -80,6 +80,7 @@ SCHALTER_B = 0.35           # Lichtschalter: Breite der Platte entlang der Wand 
 SCHALTER_H = 16             # Höhe der Platte (Bildpunkte im Szenenmaß)
 SCHALTER_RAND = (0.1, 3)    # Wippe: Abstand zum Rand der Platte entlang der Wand (Einheiten) und in der Höhe
 SCHALTER_TUER = (0.1, 0.5)  # Abstand der Platte zur Tür daneben (Einheiten)
+WIND_GRAS = 2.5             # so weit neigen sich die Spitzen des Grases bei voller Böe (Bildpunkte im Szenenmaß)
 BOEDEN = list(REG["boeden"])
 ORTE = REG["orte"]
 # Maß der Bühne in der Totale (project/kamera/regeln.json): Regen und Schritte wachsen in
@@ -473,8 +474,9 @@ def teppich(t, s, st="tag"):
 
 
 # ── Böden ───────────────────────────────────────────────────────────────────
-def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None):
-    """Muster auf der Deckfläche statt der Bodenpunkte; r0, l0: wo die Wände stehen."""
+def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None, wind=None):
+    """Muster auf der Deckfläche statt der Bodenpunkte; r0, l0: wo die Wände stehen; wind
+    (build-kamera.py): Stärke der Böe an einem Punkt (x, y) im Bild, das Gras neigt sich."""
     A = lambda r, l: ip(r, l, 0, s)
     out = []
     if art == "dielen":
@@ -523,17 +525,22 @@ def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None):
             while l < b - 0.2:
                 rr = r + rnd.uniform(-0.15, 0.15)
                 if frei is None or frei(rr, l):
-                    out.append(bueschel(*A(rr, l), rnd, s / S0))
+                    out.append(bueschel(*A(rr, l), rnd, s / S0, wind))
                 l += 1.1 + rnd.uniform(-0.2, 0.3)
             r += 0.85
     return "".join(out)
 
 
-def bueschel(x, y, rnd, m=1.0):
-    """Ein Grasbüschel: drei kurze Haarlinien aus einem Punkt; m: Maß der Welt (Fahrt)."""
+def bueschel(x, y, rnd, m=1.0, wind=None):
+    """Ein Grasbüschel: drei kurze Haarlinien aus einem Punkt; m: Maß der Welt (Fahrt).
+    Im Wind neigen sich die drei Spitzen nach rechts, bei voller Böe um WIND_GRAS · m."""
     h = (9 + rnd.uniform(-1.5, 2)) * m
-    return linie([(x - 4 * m, y - h * 0.75), (x - m, y), (x + 0.5 * m, y - h), (x + 1.5 * m, y),
-                  (x + 5 * m, y - h * 0.7)])
+    if wind is None:
+        return linie([(x - 4 * m, y - h * 0.75), (x - m, y), (x + 0.5 * m, y - h), (x + 1.5 * m, y),
+                      (x + 5 * m, y - h * 0.7)])
+    dx = WIND_GRAS * m * wind(x, y)
+    return linie([(x - 4 * m + dx, y - h * 0.75), (x - m, y), (x + 0.5 * m + dx, y - h), (x + 1.5 * m, y),
+                  (x + 5 * m + dx, y - h * 0.7)])
 
 
 def weg(w, s):
@@ -594,7 +601,7 @@ def kante(seite, u, z, s):
     return ip(0, u, z, s) if seite == "links" else ip(u, 0, z, s)
 
 
-def kulisse(o, s, st="tag"):
+def kulisse(o, s, st="tag", wind=None):
     """Hügel, Berge oder Häuser auf den beiden hinteren Ebenen der Platte, ohne Rahmen:
     hinten eine Reihe im Punktraster, davor eine weiße, gerade Strecken (Landschaft lebt
     nicht), rund sind nur die Kronen der Bäume darauf; Häuser haben Fenster unter ihren
@@ -602,7 +609,7 @@ def kulisse(o, s, st="tag"):
     Kulisse steht. Nachts liegen beide Reihen im Punktraster und die Fenster leuchten weiß;
     im Schnee trägt die ferne Reihe eine weiße Kappe; im Nebel steht die ferne Reihe nur im
     lichten Raster ohne Umriss, die nahe ist gestrichelt umrissen, Bäume und Fenster
-    verschwinden."""
+    verschwinden. Im Wind (build-kamera.py) neigen sich die Bäume um ihren Fuß."""
     k_ = KULISSEN[o["kulisse"]]
     m = s / S0
     out = []
@@ -632,9 +639,11 @@ def kulisse(o, s, st="tag"):
         z = auf_reihe(pts, u)
         x, y = kante(seite, u, z - 2, s)
         k = 4.5 * s
-        out.append(linie([(x, y), (x, y - 2.2 * k)], FEIN))
-        out.append(f'<ellipse cx="{f(x)}" cy="{f(y - 3.3 * k)}" rx="{f(1.5 * k)}" ry="{f(1.7 * k)}" '
-                   f'fill="{FL}" stroke="{INK}" stroke-width="{FEIN}"/>')
+        baum = (linie([(x, y), (x, y - 2.2 * k)], FEIN)
+                + f'<ellipse cx="{f(x)}" cy="{f(y - 3.3 * k)}" rx="{f(1.5 * k)}" ry="{f(1.7 * k)}" '
+                  f'fill="{FL}" stroke="{INK}" stroke-width="{FEIN}"/>')
+        grad = D.WIND_GRAD * wind(x, y) if wind else 0.0
+        out.append(f'<g transform="rotate({f(grad)} {f(x)} {f(y)})">{baum}</g>' if abs(grad) > 1e-4 else baum)
     return "".join(out)
 
 
@@ -801,10 +810,12 @@ def steg(st, s):
 
 
 # ── Für build-kamera.py ─────────────────────────────────────────────────────
-def hinten(o, st, h, s, mit_schalter=False):
+def hinten(o, st, h, s, mit_schalter=False, wind=None):
     """Alles, was hinter Dingen, Figuren und Wesen liegt: Platte, Boden, Wände oder Kulisse,
     Stimmung, in einem Raum auf Wunsch der Lichtschalter (an, außer bei „dunkel“). Koordinaten
-    wie die Bühne in build-kamera.py (Ursprung: hintere Ecke)."""
+    wie die Bühne in build-kamera.py (Ursprung: hintere Ecke). wind: draußen die Stärke der
+    Böe an einem Punkt (x, y) im Bild (build-kamera.py, Leben im Hintergrund); Gras und
+    Bäume der Kulisse neigen sich."""
     a, b = o["platte"]
     if o["art"] == "raum":
         if st == "dunkel":      # Licht aus: Boden im Raster, sein Muster sieht man nicht
@@ -828,7 +839,7 @@ def hinten(o, st, h, s, mit_schalter=False):
         out.append(sonne(o, s))
     if st == "nacht":
         out += [himmel_nacht(o, s), mond(o, s)]
-    out.append(kulisse(o, s, st))
+    out.append(kulisse(o, s, st, wind))
     out.append(platte_mit_rinne(o, h, s))
 
     def frei(r, l):
@@ -840,7 +851,7 @@ def hinten(o, st, h, s, mit_schalter=False):
         return not any(r0 - 0.15 < r < r0 + a0 + 0.15 and l0 - 0.2 < l < l0 + b0 + 0.2
                        for r0, l0, a0, b0 in o.get("felder", []))
     if not (st == "schnee" and o["boden"] == "wiese"):      # Schnee deckt das Gras zu
-        out.append(boden(o["boden"], a, b, s, frei=frei))
+        out.append(boden(o["boden"], a, b, s, frei=frei, wind=wind))
     out += [feld(p, s) for p in o.get("felder", [])]
     if "weg" in o:
         out.append(weg(o["weg"], s))

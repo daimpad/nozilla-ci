@@ -107,6 +107,31 @@ Ein Kasten öffnet sich nicht mit einem Deckel: Ohne Drehung lässt sich ein
 Deckel in der Isometrie nicht auf der Hauskurve öffnen. Der Karteikasten ist
 deshalb leer oder gefüllt.
 
+## Leben im Hintergrund
+
+Einige Dinge leben leise, damit eine Szene nicht starr wirkt (Auftraggeber,
+21. Dezember 2026). Nur auf Wunsch je Szene (`leben` in einer Szene von
+[`project/kamera/`](project/kamera/)), höchstens zwei, der Wind zählt als eins.
+Geräte leben in Schlägen, dazwischen Ruhe, nur in Tinte und Weiß, nie grün:
+
+| Lauf | Ding | Schlag | Takt |
+|---|---|---|---|
+| `zeile` | Bildschirm | die letzte Zeile geht hart weg und schreibt sich in 15 Bildern neu | 3 s |
+| `cursor` | Bildschirm | der Schreibstrich nach der letzten Zeile ist 15 Bilder aus | 1 s |
+| `sekunde` | Wanduhr | der Sekundenzeiger springt hart um 6° | 1 s |
+| `lampen` | Server | die Leuchten gehen von oben nach unten kurz aus | 1,8 s |
+| `trommel` | Waschmaschine | die Trommel dreht eine halbe Umdrehung, hält und dreht zurück | 3,2 s |
+
+Draußen bewegt der Wind Kronen, Kulissenbäume, Gras und die Fahne
+([`ORTE.md`](ORTE.md), „Wind“). Ein Schlag ist keine Bewegung im Sinn von
+[`VIDEO.md`](VIDEO.md) Abschnitt 6, er liegt aber nur, wo sonst nichts läuft:
+nicht neben einer Bewegung der Figur, eines Dings oder Wesens, einer Fahrt,
+einem Lichtwechsel oder einer Einblendung und nicht in der Kernaussage
+(`kern`), mit 6 Bildern Abstand. Ein Ding, das lebt, wechselt keinen Zustand.
+Bogen: [`dinge-leben.svg`](project/assets/dinge/dinge-leben.svg), Proben
+`project/kamera/leben.json` (Büro, Kernaussage), `leben-keller.json`
+(Waschmaschine und Server) und `wind.json` (Tal mit Fahne).
+
 ## Was rund ist
 
 Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere
@@ -120,6 +145,8 @@ in Tinte, die Felge weiß, die Nabe in Tinte, ein großes Rad mit Felgenlinie,
 das Fahrrad mit schmalem Reifen und Speichen (`rad_r`). Ebenso rund sind die
 Objektive des Fernglases: Fassung in Tinte, Glas weiß (21. Dezember 2026, nach
 der Anmerkung des Auftraggebers, zwei Kästen ohne Linsen seien kein Fernglas).
+Rund ist auch das Bullauge der Waschmaschine, ein Ring in Tinte wie ein Reifen,
+mit drei Rippen der Trommel (21. Dezember 2026).
 
 ## Bestand
 
@@ -154,7 +181,10 @@ Tafel), Messgerät mit Anzeige, Papierkorb, Tasse, Einmachglas (das Etikett
 wächst als Zustand, grün als Motiv; ein Glas ohne Etikett steht für Daten
 ohne Beschreibung), Namensschild als Aufsteller, Mikrofon am Ständer (die
 Figur hält es nicht), Buch, Werkbank mit Werkzeugwand, Fahrrad und Kleinbus
-(der Bus höher als die Figur). Tasse, Glas, Beamer,
+(der Bus höher als die Figur). Seit 22. Dezember 2026 für das Leben im
+Hintergrund: Waschmaschine (Trommel als Lauf) und Fahne am Mast (vier Bahnen,
+die zur dunklen Seite gedrehten im Punktraster; sie hängt bei Ruhe und weht in
+einer Böe). Tasse, Glas, Beamer,
 Namensschild, Messgerät und Buch stehen meist auf einem Tisch (z = 24).
 Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
 Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein

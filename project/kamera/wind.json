@@ -1,0 +1,57 @@
+{
+  "id": "kamera.szene.wind",
+  "name": "Wind in Böen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für den Wind (ORTE.md, Wind). Tal am Tag mit einer Fahne. Leichte Böen ziehen ungleich stark und ungleich oft von links nach rechts durchs Bild: Gras, Bäume der Kulisse, die beiden Bäume des Orts und die Fahne neigen sich nacheinander, jede Stelle etwas früher oder später; zweimal folgt eine schwächere Nachböe. Solange die Figur zeigt, ist es still, und bis zum Ende kommt keine Böe mehr ganz ins Bild.",
+  "bilder": 540,
+  "ort": "tal",
+  "dinge": [
+    {
+      "id": "fahne",
+      "ding": "fahne",
+      "ort": [
+        6.8,
+        2.4,
+        0
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.4,
+        3.6
+      ],
+      "theta": 0,
+      "spur": [
+        {
+          "bewegung": "zeigen",
+          "ab": 400
+        },
+        {
+          "bewegung": "zeigen-ende",
+          "ab": 450
+        }
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "baum1",
+        "baum2",
+        "fahne",
+        "a"
+      ]
+    }
+  ],
+  "leben": [
+    {
+      "wind": "boeen"
+    }
+  ]
+}
