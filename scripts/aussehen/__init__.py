@@ -191,6 +191,7 @@ def _schichten(schl, namen):
     innen = U(Point(), *form["linien"]).intersection(tinte)  # innere Linien auf Tinte stehen weiß
     hell = [Form(innen, "none", 1.8, farbe=WEISS, hart=True)] if not innen.is_empty else []
     davor = [f for t in teile if t.get("davor") for f in flach([t["davor"](K)])]
+    kleid = [f if f.strich else Form(f.g.difference(K.hals), f.fuell, f.strich, f.hart, f.farbe, f.rund) for f in kleid]
     return (
         form,
         _verbinden([am_kopf(f) for z, _, f in roh if z < 0]),

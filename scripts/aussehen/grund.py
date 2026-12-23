@@ -132,7 +132,7 @@ class Form:
         if 0 < w < 1.3:  # kein Haarstrich: die Fläche selbst wird so viel breiter
             g, w = g.buffer(w / 2 / k), 0
         elif w:
-            w = min(STRICHE, key=lambda x: abs(x - w))
+            w = 2 if w < 1.9 else min(STRICHE, key=lambda x: abs(x - max(w, 2.3)))  # nichts feiner als 2
         if g.is_empty:
             return ""
         if s.hart:
@@ -440,7 +440,16 @@ class Koerper:
         # frei: Arme vor dem Körper unterhalb der Achsel; hoch: erhobene Unterarme vor dem Körper;
         # fern: was von den Armen dahinter übersteht
         vorn = [a for a in s.arme.values() if a["vorn"]]
-        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 4]).buffer(1.2)
+        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 16]).buffer(1.2)
+        s.hals = Point().buffer(0)
+        s.gehoben = U(
+            Point(),
+            *[
+                a["ganz"] if a["vorn"] else a["ganz"].difference(s.leib)
+                for a in s.arme.values()
+                if a["xy"][2][1] < a["xy"][0][1] + 8
+            ],
+        )
         s.frei = U(Point(), *[U(a["ganz"].difference(Point(*a["xy"][0]).buffer(9.5)), a["vorarm"]) for a in vorn])
         s.fern = U(Point(), *[a["ganz"].buffer(0.8).difference(s.leib) for a in s.arme.values() if not a["vorn"]])
 
@@ -520,7 +529,12 @@ class Koerper:
             if bis < 0.85:  # der Unterarm vor dem Oberarm trägt keinen kurzen Ärmel
                 g = g.difference(U(LineString(a["lin"][m - 1 :]).buffer(5.2, cap_style="flat"), a["hand"]))
             if bis > 0.85:
-                g = g.difference(a["hand"].difference(LineString(a["lin"]).buffer(3.4)))
+                (x0, y0), (x1, y1) = a["lin"][m - 2], a["lin"][m - 1]
+                q = math.dist((x0, y0), (x1, y1)) or 1
+                weit = LineString([(x1, y1), (x1 + (x1 - x0) / q * 30, y1 + (y1 - y0) / q * 30)])
+                g = g.difference(
+                    U(a["hand"].difference(LineString(a["lin"]).buffer(3.4)), weit.buffer(20, cap_style="flat"))
+                )
             t.append(s.nur(h, g))
         return U(*t).intersection(s.S)
 
@@ -536,10 +550,12 @@ class Koerper:
                 s.nur(
                     h,
                     LineString([(x1 - uy * 7.5, y1 + ux * 7.5), (x1 + uy * 7.5, y1 - ux * 7.5)]).intersection(
-                        a["ganz"].buffer(-0.2)
+                        KO._schlauch(a["lin"], KO.ARM_R).buffer(0.6).intersection(a["ganz"].buffer(-0.2))
                     ),
                 )
             )
+        if bis < 0.85:  # am verkürzten Unterarm läge der kurze Ärmel auf der Hand
+            t = [g for g, a in zip(t, s.arme.values()) if g.intersection(a["hand"]).length < 0.5 * g.length]
         return U(*[Point()] + [g for g in t if g.length > 4.5]).intersection(s.S)
 
     def haende(s):
@@ -567,11 +583,11 @@ class Koerper:
         """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei."""
         h = lambda p, a: seit + (vorn if cs(p) > 0 else hinten) * cs(p) ** 2
         p = s._ring(h)
-        g = (
-            Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
-            .buffer(0)
-            .intersection(s.S.buffer(-0.7).difference(s.frei.buffer(1.2)))
-        )
+        g = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
+        # am erhobenen Arm läuft das Muster bis an die Schulter
+        g = g.buffer(0).intersection(s.S).difference(U(s.frei.buffer(0.2), s.gehoben))
+        s.hals = s.hals.union(g)  # hier trägt der Stoff kein Muster, auch nicht am Rand (_schichten)
+        g = g.intersection(s.S.buffer(-0.7))
         out = [Form(g, WEISS, 0, hart=True)]
         if linie:
             q = [p] + ([[(x, y - band) for x, y in p]] if band else [])
@@ -583,7 +599,7 @@ class Koerper:
             )
         return out
 
-    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=1.0, streifen=()):
+    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=0.3, streifen=()):
         """Kragen, Schal: ein Ring um den Hals, leicht von oben gesehen; seine Streifen folgen dem Hals."""
 
         def kante(t):
@@ -595,9 +611,10 @@ class Koerper:
             return [(c + b * sn(a), y - s.heb + durchhang * cs(a)) for a in range(-90, 91, 6)]
 
         f = lambda a, b: Polygon(kante(a) + kante(b)[::-1]).buffer(0)
-        ganz = f(0, 1).buffer(-1.6).buffer(2.2).difference(s.hoch)
+        eng = s.leib.buffer(weit)  # der Kragen liegt am Hals an und steht nirgends ab
+        ganz = f(0, 1).intersection(eng).buffer(-1.8).buffer(1.8).difference(s.hoch)
         return [
-            *s.halsausschnitt(5, seit=y1, linie=False),
+            *s.halsausschnitt(1.5, 1.5, seit=y1 - 1.5, linie=False),
             Form(ganz, m, 0),
             *[Form(f(a, b).intersection(ganz), INK, 0, hart=True) for a, b in streifen],
             Form(ganz, "none", w),
@@ -648,6 +665,25 @@ class Koerper:
                             zug = []
             if not teile:
                 continue
+            if abs(sn(th)) > 0.5:
+                # Von der Seite liefe eine Zeichnung als zweite Linie am Umriss entlang: Sie endet davor
+                profil = abs(cs(th)) < 0.1
+                eng, spitz = s.S.buffer(-2.2 if profil else -1.5), 0.7
+                if f.fuell == INK and not f.strich:  # Knöpfe stehen ganz im Bild oder gar nicht
+                    teile = [t for t in teile if t.area > 14 or eng.contains(t)]
+                elif f.strich:
+                    teile = [t.intersection(eng) for t in teile]
+                    if f.fuell != "none":
+                        teile = [t.buffer(-spitz).buffer(spitz) for t in teile]
+                        teile = [max(getattr(t, "geoms", [t]), key=lambda q: q.area) for t in teile if t.area]
+                        teile = [t for t in teile if t.area > 14]  # kein Rest eines Kragens
+                    elif profil:
+                        teile = [U(Point(), *[q for q in getattr(t, "geoms", [t]) if q.length > 9]) for t in teile]
+                elif f.fuell == WEISS and profil:
+                    teile = [t.buffer(1.4) for t in teile]
+                teile = [t for t in teile if t.length > 0]
+                if not teile:
+                    continue
             g = U(*teile).intersection(sicht)
             if f.fuell != "none" and f.strich:
                 out += [

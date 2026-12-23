@@ -484,7 +484,7 @@ def senkel(K, ys, b=3, **t):
 
 
 z("Turnschuhe", "schuhe", lambda K: [schuhe(K, -8, WEISS), naht(K, 2.4, -8), *senkel(K, (-5.4, -2.6), w=1.7)])
-z("Halbschuhe, Socken", "schuhe", lambda K: [socken(K, -13, -4, STREIF), schuhe(K, -4), naht(K, -13, w=1.8)])
+z("Halbschuhe, Socken", "schuhe", lambda K: [socken(K, -13, -3.4, STREIF), schuhe(K, -4), naht(K, -13, w=1.8)])
 z("Stiefel", "schuhe", lambda K: [schuhe(K, -15), *senkel(K, (-11, -7.6, -4.2), w=1.6, farbe=WEISS)])
 z("Gummistiefel", "schuhe", lambda K: [schuhe(K, -17, WEISS), naht(K, -17, w=2.5), naht(K, -14, w=1.8), naht(K, 2.6)])
 z("Schnürschuhe hoch", "schuhe", lambda K: [schuhe(K, -11, RASTER), naht(K, -11, w=2.5)])

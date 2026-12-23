@@ -97,6 +97,30 @@ def _linie(x0, y0, x1, y1, w, kappe="round"):
             f'stroke-linecap="{kappe}" fill="none"/>')
 
 
+def _zahnluecke(mx, Y, B_, hr, seite, strich):
+    """Offenes Lachen mit zwei weißen Zähnen, einer Lücke dazwischen und der Zunge. Die Zähne hängen
+    an der geschwungenen Oberlippe, sind oben schmaler und unten rund. Zur abgewandten Seite
+    (seite, Sinus der Drehung) rückt alles zusammen wie auf einer Rundung."""
+    w, y0, bogen, y1, hoch = 0.5, 0.12, 0.09, 1.24, 0.27
+    X = lambda u: mx + B_(u) * (1 - 0.3 * seite * u / w)
+    lippe = lambda u: Y(y0 + bogen * (1 - (u / w) ** 2))
+    P = lambda *p: " ".join(f"{f(a)},{f(b)}" for a, b in p)
+    auf = lambda u: lippe(u) - strich / 2      # der Zahn deckt den Strich der Oberlippe, kein Schwarz darüber
+    s = (f'<path d="M{P((X(-w), Y(y0)))} Q{P((X(0), Y(y0 + 2 * bogen)), (X(w), Y(y0)))} '
+         f'Q{P((X(0), Y(y1)), (X(-w), Y(y0)))} Z" fill="{INK}" stroke="{INK}" stroke-width="{f(strich)}" '
+         f'stroke-linejoin="round"/>'
+         f'<path d="M{P((X(-0.15), Y(0.64)))} Q{P((X(0), Y(0.52)), (X(0.15), Y(0.64)))} '
+         f'Q{P((X(0), Y(0.73)), (X(-0.15), Y(0.64)))} Z" fill="{FL}"/>')
+    for a, b in ((-0.27, -0.05), (0.05, 0.27)):
+        m, oa, ob = (a + b) / 2, a + 0.03, b - 0.03
+        u = lippe(m) + hoch * hr
+        e = u - 0.13 * hr
+        s += (f'<path d="M{P((X(oa), auf(oa)))} L{P((X(a), e))} Q{P((X(a), u), (X(m), u))} '
+              f'Q{P((X(b), u), (X(b), e))} L{P((X(ob), auf(ob)))} '
+              f'Q{P((X(m), 2 * auf(m) - (auf(oa) + auf(ob)) / 2), (X(oa), auf(oa)))} Z" fill="{FL}"/>')
+    return s
+
+
 def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
             theta=0, gross=True, augen_r=None):
     """Wie gesicht() in build-figur.py, aber aus Teilen. blick_y: −1 oben bis
@@ -187,13 +211,7 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
     elif mund == "keiner":                     # ein Bart verdeckt ihn
         pass
     elif mund == "zahnluecke":                 # nur über aussehen: offener Mund, zwei weiße Zähne
-        w, y0, y1 = 0.5, 0.2, 1.1
-        s += (f'<path d="M{f(mx - B_(w))},{f(Y(y0))} L{f(mx + B_(w))},{f(Y(y0))} Q{f(mx)},{f(Y(y1))} '
-              f'{f(mx - B_(w))},{f(Y(y0))} Z" fill="{INK}" stroke="{INK}" stroke-width="{f(w_froh)}" '
-              f'stroke-linejoin="round"/>')
-        for x in (-0.31, 0.07):
-            s += (f'<rect x="{f(mx + B_(x))}" y="{f(Y(y0))}" width="{f(B_(0.24))}" height="{f(0.25 * hr)}" '
-                  f'fill="{FL}"/>')
+        s += _zahnluecke(mx, Y, B_, hr, math.sin(t), w_froh)
     elif mund == "gerade":
         s += _linie(mx - B_(0.24), Y(0.44), mx + B_(0.24), Y(0.44), w_mund)
     elif mund == "schief":
@@ -235,7 +253,7 @@ ARME = {
     "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
     "offen":         ("gestreckt, nach außen unten", [(36, 0.22, 39)]),
     "faust":         ("Unterarm senkrecht vor der Brust", [(24, 0.1, 42), (25, 0.32, 59)]),
-    "daumen":        ("Unterarm hoch, Faust, Daumen hoch", [(27, 0.05, 47), (35, 0.08, 61)]),
+    "daumen":        ("Unterarm vor dem Körper, Daumen hoch", [(27, 0, 42), (11, 0.35, 50)]),
     "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (39, 0.1, 57)]),
     "kinn":          ("Hand am Kinn",                [(28, 0, 50), (9, 0.25, 65)]),
     "verschraenkt":  ("vor der Brust verschränkt",   [(16, 0.2, 44), (-5, 0.36, 47)]),
@@ -264,13 +282,13 @@ ARME = {
 # Körper, damit er weder absteht noch vor dem Bauch liegt; die Hand zeigt den Daumen nicht.
 ARME_FERN = {
     "zeigen_vorn": [(32, 0.62, 57)],
-    "daumen": [(24, 0.15, 46), (31, 0.5, 60)],
+    "daumen": [(20, 0, 41), (26, 0.6, 52)],
     "kinn": [(27, 0, 46), (10, 0.3, 60)],
     "schwingen_vor": [(24, 0.02, 45), (23.5, 0.1, 32)],
     "schwingen_zurueck": [(24.5, -0.02, 45), (25, -0.04, 32)],
 }
-# Im Profil läge die Hand am Kinn vor dem Kopf und verschwände: Sie steht weiter vorn
-ARME_PROFIL = {"kinn": [(23, 0.3, 41), (4.5, 0.5, 60)]}
+# Im Profil läge die Hand am Kinn vor dem Kopf und die Faust vor dem Rumpf: Sie stehen weiter vorn
+ARME_PROFIL = {"kinn": [(23, 0.3, 41), (4.5, 0.5, 60)], "daumen": [(20, -0.1, 41), (18, 0.7, 48)]}
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
 # (nach dem Körper, vor dem Kopf) und vorn (nach dem Gesicht).
 ARM_LAGE = {"kopf": "zwischen", "hinterkopf": "zwischen", "ohr": "zwischen", "gestik": "vorn",
@@ -352,8 +370,12 @@ def _armform(h, theta, seite):
         h = ARME_FERN[name]
         if name.startswith("schwingen"):
             hand = "abgewandt"
+        elif name == "daumen":
+            hand = "daumen-fern"
     elif name in ARME_PROFIL and abs(math.cos(t)) < 0.1:
         h = ARME_PROFIL[name]
+        if name == "daumen":
+            hand = "daumen-fern"
     for x, v, z in (ARME[h][1] if isinstance(h, str) else h):
         if name in AM_KOPF:
             pts.append((x, v, z + 1 + KO.KOPF_Z - KOPF_Z))

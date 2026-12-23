@@ -140,7 +140,7 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
 | Breite des Arms | 11,2 an der Schulter, 7,4 am Handgelenk |
 | Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |
-| Schritt im Stand | vorn ± 0,17 · sin θ, im Profil ist er am größten |
+| Schritt im Stand | schräg und im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück, schräg stehen die Füße bei ± 10 seitlich; so liegt schräg Luft zwischen den Schuhen, im Profil steht der nahe Schuh vorn. Links ist das Spiegelbild von rechts |
 | Schuh | Grundriss eine Ellipse, halbe Länge 0,30, halbe Breite 0,21 Einheiten, vorn breiter als an der Ferse; Höhe 5,2; 0,15 Einheiten vor dem Knöchel |
 
 Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
@@ -157,14 +157,15 @@ nicht als Meldung.
 
 **Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
 durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-9,8 breit, der Daumen rund 5. Es gibt acht Formen (`HAND` in `kontur.py`):
+9,8 breit, der Daumen rund 5. Es gibt neun Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
 | locker | hängend, ruhend |
 | offen | Freude, Winken, Erklären, Präsentieren; der Daumen steht weiter ab |
 | zeigen | Zeigen, Melden; der Ballen ist schmaler und länger |
-| daumen | Zustimmung: runde Faust am schräg erhobenen Unterarm, Daumen senkrecht nach oben |
+| daumen | Zustimmung: Der Oberarm fällt am Körper herab, der Unterarm liegt quer vor dem Körper, runde Faust, Daumen senkrecht nach oben |
+| daumen-fern | dieselbe Zustimmung mit dem abgewandten Arm und im Profil: Der Unterarm geht vom Körper weg |
 | kinn | Nachdenken: Hand am Kinn, Ellbogen außen |
 | faust | Faust, verschränkte Arme |
 | huefte | Hand an der Hüfte; der Daumen liegt hinten und ist nicht zu sehen |
@@ -543,13 +544,18 @@ Die 123 Namen stehen nach Gruppen in
   Serie behalten ihre Teile in jeder Folge.
 * **Nur Weiß, Tinte und Muster aus Tinte** (Punktraster, feines Raster,
   Streifen, Karo), nie grün. Das Muster endet am Kragen und am Ärmel; Hals und
-  Hände bleiben frei. Punktraster wachsen in einer Fahrt wie die der Dinge,
+  Hände bleiben frei. Am erhobenen Arm läuft es bis an die Schulter.
+  Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt wie die der Dinge,
   Streifen und Karo vergrößern sich mit der Figur.
 * **Keine Nase und keine Ohren**, auch nichts, was daran hängt (Ohrringe,
   Hörgeräte).
 * **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
   graues Haar sagen nichts über Beruf, Können oder Herkunft der Figur, und das
   Bild macht darüber keinen Witz. In einer Gruppe mischen sich die Merkmale.
+* **Keine zweite Linie am Umriss.** Kragen, Knopfleiste und Knöpfe enden von der
+  Seite gesehen, bevor sie am Umriss entlanglaufen (Bauch).
+* **Keine Linie unter 2 px**, auch nicht an Brille, Falten und Nähten: In der
+  Nahaufnahme wirken feinere Linien dünn neben dem Umriss.
 * **Schwarze Flächen sparsam.** Schwarzes Haar und schwarze Kleidung zählen zur
   Tinte im Bild, die im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
