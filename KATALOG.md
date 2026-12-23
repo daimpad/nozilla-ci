@@ -134,6 +134,15 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `absperrung` Absperrung
 - `stuhlstapel` Stuhlstapel
 - `garderobe` Garderobe
+- `blatt` Blatt: `leer`, `ausgefuellt`, `unterschrieben` (grün: unterschrift)
+- `aushang` Aushang: `leer`, `zwei-zeilen`, `liste`, `markiert`, `abgehakt` (grün: marker)
+- `wandkarte` Wandkarte: `leer`, `orte`, `verbunden`, `markiert` (grün: marker)
+- `truhe` Truhe: `zu`, `offen`, `gehoben` (grün: inhalt)
+- `tresor` Tresor: `zu`, `offen`, `gefuellt` (grün: inhalt)
+- `tuerschild` Türschild: `leer`, `beschriftet`
+- `ortsschild` Ortsschild: `leer`, `beschriftet`, `markiert` (grün: marker)
+- `wegweiser` Wegweiser: `leer`, `ein-arm`, `zwei-arme`, `drei-arme`, `markiert` (grün: marker)
+- `kartenstapel` Kartenstapel: `stapel`, `eine-karte`, `zwei-karten`, `ausgelegt`, `markiert` (grün: marker)
 
 ## Figur (`figuren`, FIGUR.md)
 

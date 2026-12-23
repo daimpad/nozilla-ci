@@ -10,7 +10,8 @@
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert das Ding in Tinte; im Detail ohne Figur trägt das Ding das Grün.",
     "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart.",
     "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße.",
-    "21.12.2026 vorgeschlagen: Filmklappe, Vorhang und Bauklötze für Vorspann und Abspann der Erklärfilme; der Bildschirm bekommt einen Ladebalken (balken). Zur Freigabe."
+    "21.12.2026 vorgeschlagen: Filmklappe, Vorhang und Bauklötze für Vorspann und Abspann der Erklärfilme; der Bildschirm bekommt einen Ladebalken (balken). Zur Freigabe.",
+    "23.12.2026 entschieden: Blatt, Aushang, Wandkarte, Truhe, Tresor, Türschild, Ortsschild, Wegweiser und Kartenstapel; Deckel und Tür drehen sich um ihre Kante."
   ],
   "wechsel": {
     "kurve": "haus",
@@ -158,6 +159,101 @@
         "zwei": {"kloetze": 2},
         "drei": {"kloetze": 3},
         "vier": {"kloetze": 4}
+      }
+    },
+    "blatt": {
+      "werte": {"zeilen": [0, 2], "unterschrift": [0, 1]},
+      "gruen": "unterschrift",
+      "grund": "leer",
+      "zustaende": {
+        "leer": {"zeilen": 0, "unterschrift": 0},
+        "ausgefuellt": {"zeilen": 2, "unterschrift": 0},
+        "unterschrieben": {"zeilen": 2, "unterschrift": 1}
+      }
+    },
+    "aushang": {
+      "werte": {"zeilen": [0, 3], "haken": [0, 3], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "liste",
+      "zustaende": {
+        "leer": {"zeilen": 0, "haken": 0, "marker": 0},
+        "zwei-zeilen": {"zeilen": 2, "haken": 0, "marker": 0},
+        "liste": {"zeilen": 3, "haken": 0, "marker": 0},
+        "markiert": {"zeilen": 3, "haken": 0, "marker": 1},
+        "abgehakt": {"zeilen": 3, "haken": 3, "marker": 0}
+      }
+    },
+    "wandkarte": {
+      "werte": {"orte": [0, 3], "weg": [0, 1], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "orte",
+      "zustaende": {
+        "leer": {"orte": 0, "weg": 0, "marker": 0},
+        "orte": {"orte": 3, "weg": 0, "marker": 0},
+        "verbunden": {"orte": 3, "weg": 1, "marker": 0},
+        "markiert": {"orte": 3, "weg": 0, "marker": 1}
+      }
+    },
+    "truhe": {
+      "werte": {"offen": [0, 1], "inhalt": [0, 1]},
+      "gruen": "inhalt",
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0, "inhalt": 0},
+        "offen": {"offen": 1, "inhalt": 0},
+        "gehoben": {"offen": 1, "inhalt": 1}
+      }
+    },
+    "tresor": {
+      "werte": {"offen": [0, 1], "inhalt": [0, 1]},
+      "gruen": "inhalt",
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0, "inhalt": 0},
+        "offen": {"offen": 1, "inhalt": 0},
+        "gefuellt": {"offen": 1, "inhalt": 1}
+      }
+    },
+    "tuerschild": {
+      "werte": {"zeilen": [0, 2]},
+      "grund": "beschriftet",
+      "zustaende": {
+        "leer": {"zeilen": 0},
+        "beschriftet": {"zeilen": 2}
+      }
+    },
+    "ortsschild": {
+      "werte": {"zeilen": [0, 2], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "beschriftet",
+      "zustaende": {
+        "leer": {"zeilen": 0, "marker": 0},
+        "beschriftet": {"zeilen": 2, "marker": 0},
+        "markiert": {"zeilen": 2, "marker": 1}
+      }
+    },
+    "wegweiser": {
+      "werte": {"arme": [0, 3], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "drei-arme",
+      "zustaende": {
+        "leer": {"arme": 0, "marker": 0},
+        "ein-arm": {"arme": 1, "marker": 0},
+        "zwei-arme": {"arme": 2, "marker": 0},
+        "drei-arme": {"arme": 3, "marker": 0},
+        "markiert": {"arme": 3, "marker": 1}
+      }
+    },
+    "kartenstapel": {
+      "werte": {"gelegt": [0, 3], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "stapel",
+      "zustaende": {
+        "stapel": {"gelegt": 0, "marker": 0},
+        "eine-karte": {"gelegt": 1, "marker": 0},
+        "zwei-karten": {"gelegt": 2, "marker": 0},
+        "ausgelegt": {"gelegt": 3, "marker": 0},
+        "markiert": {"gelegt": 3, "marker": 1}
       }
     }
   }

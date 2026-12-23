@@ -103,9 +103,15 @@ Entschieden am 17. 12. 2026:
    bleibt es bei einer grünen Stelle je Bild. Während einer Kamerafahrt
    bleibt das Grün beim alten Motiv und wechselt, wenn die Kamera steht.
 
-Ein Kasten öffnet sich nicht mit einem Deckel: Ohne Drehung lässt sich ein
-Deckel in der Isometrie nicht auf der Hauskurve öffnen. Der Karteikasten ist
-deshalb leer oder gefüllt.
+Deckel und Türen drehen sich um ihre Kante (entschieden am 23. 12. 2026): Der
+Deckel der Truhe klappt um 100° nach hinten, die Tür des Tresors schwingt um
+95° nach vorn. Die Drehung wird im Raum gerechnet und erst dann in die
+Isometrie gelegt (`_drehkoerper` in
+[`scripts/build-dinge.py`](scripts/build-dinge.py)); der Wechsel läuft wie jeder
+andere in 500 ms auf der Hauskurve. Wer davor steht, lässt der Tür Platz: Offen
+reicht sie 0,72 Einheiten in den Raum. Der Karteikasten hat keinen Deckel, er
+bleibt leer oder gefüllt. Probe:
+[`project/kamera/deckel.json`](project/kamera/deckel.json).
 
 ## Leben im Hintergrund
 
@@ -203,6 +209,17 @@ Schalterplatz, Aufrufanzeige (hängt an der linken Wand), Absperrung,
 Stuhlstapel und Garderobe; dazu Miniaturen für die Übersicht: Wohnhaus,
 Wohnblock, Hochhaus und Stadtbaum. Miniaturen stehen nur unter ihresgleichen,
 nicht neben Dingen im Maß der Figur.
+Seit 23. Dezember 2026 aus der Lückenliste der Motivbibliothek, was in
+mindestens fünf Serien vorkommt und fehlte (freigegeben nach Musterbogen): Blatt
+(Formular mit Stift: leer, ausgefüllt, unterschrieben), Aushang (Liste mit Klemme:
+Zeilen, Marker, Häkchen), Wandkarte (Orte, Verbindung, eckige Nadel), Truhe und
+Tresor (zu, offen, mit Inhalt), Türschild, Ortsschild, Wegweiser (bis zu drei Arme)
+und Kartenstapel (Karten gleiten vom Stapel in eine Reihe). Blatt und
+Kartenstapel liegen auf einem Tisch (z = 24); Aushang (z um 38), Wandkarte (z um
+34) und Türschild (z um 50) hängen an der Wand, an der linken bei r 0,27, an der
+rechten gespiegelt. Ihr Inhalt ist nur angedeutet: Was man lesen soll, ist eine
+Einblendung ([`VIDEO.md`](VIDEO.md) Abschnitt 5). Eine Zeile, die stärker ist als
+eine Kante, ist ein Band in Tinte und kein dicker Strich.
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg),
 die beiden Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).
