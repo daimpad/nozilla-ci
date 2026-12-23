@@ -144,15 +144,36 @@ BEINLAGEN = {
 }
 
 
+SCHWUNG = {"haengend", "schwingen_vor", "schwingen_zurueck"}
+
+
+def _schraeg(d, von, nach):
+    """Beine, die für die Richtung `von` gerechnet sind, in der Richtung `nach`: Schräg stehen
+    die Füße breiter, und in 45°, 225° und 270° tauschen die Beine (build-figur.py, bein_tausch)."""
+    d = dict(d)
+    if B.bein_tausch(von) != B.bein_tausch(nach):
+        d["links"], d["rechts"] = ([(-x, v, z) for x, v, z in d[s_]] for s_ in ("rechts", "links"))
+    f_ = B.fuss_seite(nach) / B.fuss_seite(von)
+    for s_ in ("links", "rechts"):
+        x, v, z = d[s_][-1]
+        d[s_] = list(d[s_][:-1]) + [(x * f_, v, z)]
+    return d
+
+
+def _schwingt(arm):
+    """Hängt oder schwingt der Arm, auch zwischen zwei solchen Haltungen?"""
+    return arm in SCHWUNG if isinstance(arm, str) else arm[0] == "zwischen" and all(map(_schwingt, arm[1:3]))
+
+
 def beine_dict(beine, theta):
     """Jede Beinlage als Dict mit Punkten in Bodenlage."""
     if isinstance(beine, dict):
         d = dict(beine)
     elif beine in BEINLAGEN:
         d = {k: (list(v) if isinstance(v, list) else v) for k, v in BEINLAGEN[beine].items()}
+        d = _schraeg(d, 90, theta)
     elif beine == "stehen":
-        s = B.SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
-        d = dict(links=_gerade(-S, s), rechts=_gerade(S, -s), hebung=0)
+        d = dict(zip(("links", "rechts"), map(list, B.beine_stehend(theta))), hebung=0)
     else:
         pts, heb = A.BEINE[beine][1], A.BEINE[beine][2]
         links = A.BEIN_HINTEN.get(beine) or (_gerade(-S, 0) if beine == "tippen" else [(-x, v, z) for x, v, z in pts])
@@ -398,6 +419,10 @@ def gedreht(t, theta):
     u = dict(t)
     u["theta"] = theta
     u["ort"] = drehe_ort(t["ort"], phi)
+    if isinstance(t["beine"], dict):
+        u["beine"] = _schraeg(t["beine"], t["theta"], theta)
+    if B.bein_tausch(t["theta"]) != B.bein_tausch(theta) and _schwingt(t["arm_l"]) and _schwingt(t["arm_r"]):
+        u["arm_l"], u["arm_r"] = t["arm_r"], t["arm_l"]      # Arme schwingen gegen die Beine
     return u
 
 

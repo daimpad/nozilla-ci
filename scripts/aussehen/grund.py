@@ -132,7 +132,7 @@ class Form:
         if 0 < w < 1.3:  # kein Haarstrich: die Fläche selbst wird so viel breiter
             g, w = g.buffer(w / 2 / k), 0
         elif w:
-            w = min(STRICHE, key=lambda x: abs(x - w))
+            w = 2 if w < 1.9 else min(STRICHE, key=lambda x: abs(x - max(w, 2.3)))  # nichts feiner als 2
         if g.is_empty:
             return ""
         if s.hart:
@@ -440,7 +440,16 @@ class Koerper:
         # frei: Arme vor dem Körper unterhalb der Achsel; hoch: erhobene Unterarme vor dem Körper;
         # fern: was von den Armen dahinter übersteht
         vorn = [a for a in s.arme.values() if a["vorn"]]
-        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 4]).buffer(1.2)
+        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 8]).buffer(1.2)
+        s.hals = Point().buffer(0)
+        s.gehoben = U(
+            Point(),
+            *[
+                a["ganz"] if a["vorn"] else a["ganz"].difference(s.leib)
+                for a in s.arme.values()
+                if a["xy"][2][1] < a["xy"][0][1] + 8
+            ],
+        )
         s.frei = U(Point(), *[U(a["ganz"].difference(Point(*a["xy"][0]).buffer(9.5)), a["vorarm"]) for a in vorn])
         s.fern = U(Point(), *[a["ganz"].buffer(0.8).difference(s.leib) for a in s.arme.values() if not a["vorn"]])
 
@@ -567,11 +576,11 @@ class Koerper:
         """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei."""
         h = lambda p, a: seit + (vorn if cs(p) > 0 else hinten) * cs(p) ** 2
         p = s._ring(h)
-        g = (
-            Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
-            .buffer(0)
-            .intersection(s.S.buffer(-0.7).difference(s.frei.buffer(1.2)))
-        )
+        g = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
+        # am erhobenen Arm läuft das Muster bis an die Schulter
+        g = g.buffer(0).intersection(s.S).difference(U(s.frei.buffer(1.2), s.gehoben))
+        s.hals = s.hals.union(g)  # hier trägt der Stoff kein Muster, auch nicht am Rand (_schichten)
+        g = g.intersection(s.S.buffer(-0.7))
         out = [Form(g, WEISS, 0, hart=True)]
         if linie:
             q = [p] + ([[(x, y - band) for x, y in p]] if band else [])
@@ -583,7 +592,7 @@ class Koerper:
             )
         return out
 
-    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=1.0, streifen=()):
+    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=0.3, streifen=()):
         """Kragen, Schal: ein Ring um den Hals, leicht von oben gesehen; seine Streifen folgen dem Hals."""
 
         def kante(t):
@@ -595,9 +604,10 @@ class Koerper:
             return [(c + b * sn(a), y - s.heb + durchhang * cs(a)) for a in range(-90, 91, 6)]
 
         f = lambda a, b: Polygon(kante(a) + kante(b)[::-1]).buffer(0)
-        ganz = f(0, 1).buffer(-1.6).buffer(2.2).difference(s.hoch)
+        eng = s.leib.buffer(weit)  # der Kragen liegt am Hals an und steht nirgends ab
+        ganz = f(0, 1).intersection(eng).buffer(-1.8).buffer(1.8).difference(s.hoch)
         return [
-            *s.halsausschnitt(5, seit=y1, linie=False),
+            *s.halsausschnitt(1.5, 1.5, seit=y1 - 1.5, linie=False),
             Form(ganz, m, 0),
             *[Form(f(a, b).intersection(ganz), INK, 0, hart=True) for a, b in streifen],
             Form(ganz, "none", w),

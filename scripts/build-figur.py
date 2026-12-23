@@ -60,7 +60,8 @@ SCHUH = (0.30, 0.21, 5.2, 0.15)  # halbe Länge, halbe Breite (Einheiten), Höhe
 # (eine Einheit ist 24 · √2 Bildpunkte quer zum Blick). Schultern, Hände und
 # Beine liegen auf der Achse quer zum Blick.
 BEIN_S = 8.5                     # Beine bei ± 8,5 seitlich: dazwischen bleibt Luft
-SCHRITT = 0.17                   # im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück
+FUSS_SCHRAEG = 10                # Füße in den schrägen Richtungen
+SCHRITT = 0.17                   # schräg und im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück
 RICHTUNGEN = [(0, "vorn"), (45, "vorn rechts"), (90, "Profil rechts"), (135, "hinten rechts"),
               (180, "Rücken"), (225, "hinten links"), (270, "Profil links"), (315, "vorn links")]
 UMRISS = 2.5     # Strich um Körper, Kopf, Arme und Beine, in jeder Größe
@@ -253,11 +254,24 @@ def haengend(theta, seite):
     return KO.arm([(20.6, -0.05, 45.5), (23.2 if ct > 0.9 else 21.8, vor, 32)], lage="haengend")
 
 
+def bein_tausch(theta):
+    """In 45°, 225° und 270° steht das andere Bein vorn als sonst. So liegt schräg immer Luft
+    zwischen den Schuhen, im Profil steht der nahe Schuh vorn, und links ist das Spiegelbild von
+    rechts."""
+    return round(theta / 45) * 45 % 360 in (45, 225, 270)
+
+
+def fuss_seite(theta):
+    """Seitliche Lage der Füße: schräg etwas breiter, weil die Achse verkürzt ist."""
+    return FUSS_SCHRAEG if round(theta / 45) % 2 else BEIN_S
+
+
 def beine_stehend(theta):
     """Im Profil stünden beide Füße hintereinander und zeigten zwei Sohlen
     übereinander. Ein kleiner Schritt, der mit der Drehung wächst, trennt sie."""
-    v = SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
-    return tuple(((x, 0, KO.HUEFTE), (x, w, 2)) for x, w in ((-BEIN_S, v), (BEIN_S, -v)))
+    v = SCHRITT * (1 if round(theta / 45) % 4 else 0) * (-1 if bein_tausch(theta) else 1)
+    b = fuss_seite(theta)
+    return tuple(((x * BEIN_S, 0, KO.HUEFTE), (x * b, w, 2)) for x, w in ((-1, v), (1, -v)))
 
 
 def _lage(haltung, xy, tiefen, kopf, theta):
