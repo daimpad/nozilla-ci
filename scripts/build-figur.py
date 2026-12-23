@@ -247,8 +247,8 @@ def haengend(theta, seite):
     st, ct = math.sin(t), math.cos(t)
     if abs(ct) < 0.1:
         return KO.arm([(20.6, -0.14, 45.5), (21.8, -0.05, 32)], lage="haengend")
-    if ct > 0.1 and seite * st > 0.1:         # der abgewandte Arm hängt am Körper, sonst griffe er nach vorn
-        return KO.arm([(18.9, -0.02, 45.5), (17.4, 0, 32)], lage="haengend")
+    if ct > 0.1 and seite * st > 0.1:         # der abgewandte Arm hängt hinter dem Körper und steht wenig über
+        return KO.arm([(24, 0, 45), (24, 0, 32)], "abgewandt", "haengend")
     vor = -0.13 if ct > 0.1 and seite * st < -0.1 else 0.09
     return KO.arm([(20.6, -0.05, 45.5), (23.2 if ct > 0.9 else 21.8, vor, 32)], lage="haengend")
 
@@ -266,7 +266,7 @@ def _lage(haltung, xy, tiefen, kopf, theta):
     if haltung != "haengend":
         return "hinten"
     if math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
-        return "vorn"
+        return "hinten" if tiefen[0] < -0.02 else "vorn"      # der abgewandte Arm hinter dem Körper
     return "vorn" if tiefen[0] > 0.02 and max(tiefen[1:]) > -0.05 else "hinten"
 
 
@@ -442,18 +442,30 @@ def _merkmal_kontur(name, k, theta, form):
         klappe = KO.LineString([(7, -30.5), (21, -30.5)]).difference(arme)
         return "", (flaechen(riemen.difference(arme)) + flaechen(beutel.difference(arme))
                     + "".join(linie(g.coords) for g in getattr(klappe, "geoms", [klappe]) if g.length > 1)), ""
-    # Rucksack: ein Quader am Rücken in der Isometrie der Dinge, mit Klappe und Vortasche
+    # Rucksack: Sack, überstehende Klappe mit Lasche, aufgesetzte Tasche und Griff,
+    # jeder Teil ein Quader in der Isometrie der Dinge
     d, sv = richtung(theta)
     P = lambda x, v, z: KO.punkt(theta, x, v / KO.EINHEIT, z)[0]
-    X, V0, V1, Z0, Z1, ZK = 11.5, -12, -23, 35, 62, 53
-    sack = vieleck([P(-X, V0, Z1), P(X, V0, Z1), P(X, V1, Z1), P(-X, V1, Z1)])
-    seiten = [((e * X, V0), (e * X, V1)) for e in (-1, 1) if e * sum(sv) > 0.1]
-    if sum(d) < -0.1:
-        seiten.append(((-X, V1), (X, V1)))
-    for a, b in seiten:
-        sack += vieleck([P(*a, Z0), P(*b, Z0), P(*b, Z1), P(*a, Z1)]) + linie([P(*a, ZK), P(*b, ZK)])
-        if a[1] == b[1]:
-            sack += linie([P(-6.5, V1, Z0 + 1), P(-6.5, V1, 46), P(6.5, V1, 46), P(6.5, V1, Z0 + 1)])
+
+    def quader(x, v0, v1, z0, z1, oben=True):
+        g = vieleck([P(-x, v0, z1), P(x, v0, z1), P(x, v1, z1), P(-x, v1, z1)])
+        waende = [((e * x, v0), (e * x, v1)) for e in (-1, 1) if e * sum(sv) > 0.1]
+        if sum(d) < -0.1:
+            waende.append(((-x, v1), (x, v1)))
+        elif sum(d) > 0.1:
+            waende.append(((-x, v0), (x, v0)))
+        return (g if oben else "") + "".join(vieleck([P(*a, z0), P(*b, z0), P(*b, z1), P(*a, z1)]) for a, b in waende)
+
+    griff = (f'<path d="{pfad([P(-3.6, -15, 63), P(-3.6, -15, 66.4), P(3.6, -15, 66.4), P(3.6, -15, 63)])}" '
+             f'fill="none" stroke="{INK}" stroke-width="{f(UMRISS)}" stroke-linejoin="miter"/>')
+    beutel = quader(11, -12, -20.5, 35, 58)
+    klappe = quader(12, -11.5, -21.5, 53, 63)
+    tasche = quader(6.6, -20.5, -24.6, 39.5, 48.5, ct > -0.9)
+    if sum(d) < -0.1:                         # von hinten: die Lasche hält die Klappe über der Tasche
+        lasche = vieleck([P(-1.9, -21.5, 50), P(1.9, -21.5, 50), P(1.9, -21.5, 56.5), P(-1.9, -21.5, 56.5)])
+        sack = beutel + tasche + klappe + lasche + griff
+    else:
+        sack = beutel + klappe + griff
     if ct < -0.2:
         return "", sack, ""
     # Träger: gleich breite Bänder über die Schulter, vor der Brust, unter den Arm.
@@ -461,14 +473,17 @@ def _merkmal_kontur(name, k, theta, form):
     if abs(st) < 0.1:
         bahnen = [[(e * x, -z) for x, z in ((16.5, 74), (10.8, 63), (7.8, 54), (9.2, 46.5), (20, 40))] for e in (-1, 1)]
     elif abs(ct) < 0.1:
-        bahnen = [[(q * x, -z) for x, z in ((-17, 70), (-7, 64.5), (2, 59), (5, 51.5), (2, 45), (-7, 38))]]
+        bahnen = [[(q * x, -z) for x, z in ((-17, 70), (-7, 66.5), (3, 62.5), (8.4, 55), (8, 47.5), (3, 41.5), (-7, 37))]]
     else:
-        bahnen = [[(q * x, -z) for x, z in ((-20, 69), (-9, 61.5), (-2.5, 55), (-0.5, 48.5), (-4, 42), (-12, 37))]]
+        bahnen = [[(q * x, -z) for x, z in ((-20, 69), (-8, 64), (0.5, 58), (3, 50), (0, 43), (-9, 38.5), (-20, 38))]]
     traeger = [streifen(p) for p in bahnen]
-    if abs(st) > 0.1 and ct > 0.1:            # der abgewandte Träger läuft um die Rundung aus dem Bild
-        rand = [(q * x, -z) for x, z in KO.kurve([(18, 72), (12.4, 63), (10.2, 55), (11.4, 48), (18, 41)], 10)]
-        traeger.append(KO.Polygon(rand + [(q * 30, -41), (q * 30, -72)]))
-    return sack, flaechen(KO.unary_union(traeger).difference(arme.buffer(0.2)).intersection(umriss)), ""
+    # Schräg liegt der abgewandte Träger hinter der Rundung. Der nahe endet am Rand des Arms, unter dem er hindurchläuft.
+    if abs(st) > 0.1:
+        arme = form["arme_ganz"].intersection(KO.Polygon([(-60, -58), (60, -58), (60, 20), (-60, 20)]))
+    band = KO.unary_union(traeger).difference(arme.buffer(0.2)).intersection(umriss)
+    if abs(st) > 0.1:                         # hinter dem Arm taucht kein Rest wieder auf
+        band = min(getattr(band, "geoms", [band]), key=lambda g: g.bounds[1])
+    return sack, flaechen(band), ""
 
 
 def merkmal(name, k, theta, form):
