@@ -1,0 +1,44 @@
+{
+  "id": "motiv.kurs",
+  "name": "Kurs mit Tafel",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person erklärt im Kursraum an der Tafel, eine zweite hört vorn rechts zu.",
+  "bilder": 90,
+  "ort": "kursraum",
+  "dinge": [
+    {
+      "id": "tafel",
+      "zustand": "beschrieben"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        1.6,
+        4.6
+      ],
+      "theta": 0
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.8,
+        6.2
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tafel"
+      ]
+    }
+  ]
+}

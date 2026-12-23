@@ -1,0 +1,46 @@
+{
+  "id": "motiv.sitzung",
+  "name": "Sitzung zu dritt",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Drei Personen im Sitzungsraum: eine vorn bei der Tafel, zwei am Tisch.",
+  "bilder": 90,
+  "ort": "sitzungsraum",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        1.6,
+        3.2
+      ],
+      "theta": 0
+    },
+    {
+      "id": "b",
+      "ort": [
+        2.8,
+        5.6
+      ],
+      "theta": 315
+    },
+    {
+      "id": "c",
+      "ort": [
+        7.4,
+        4.4
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

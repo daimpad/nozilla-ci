@@ -1,0 +1,38 @@
+{
+  "id": "motiv.beratung-zu-zweit",
+  "name": "Beratung zu zweit",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen sich im Beratungsraum am Tisch gegenüber: wer berät links, wer Rat sucht rechts.",
+  "bilder": 90,
+  "ort": "beratung",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.0,
+        4.0
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.0,
+        3.6
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ]
+    }
+  ]
+}

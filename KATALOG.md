@@ -20,6 +20,22 @@ Dinge eines Orts tragen ihre Kennung aus dem Ort und bekommen nur `zustand` und 
 Jedes weitere Ding nennt `ding` und `ort`. Ohne `ort` der Szene gilt die leere Bühne (`buehne`).
 Vollständige Proben: `project/kamera/ort-buero.json`, `project/kamera/aussehen.json`.
 
+## Motive (`project/motive/`)
+
+Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne Einblendungen.
+Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).
+Übersicht: `project/assets/motive/motive-uebersicht.svg`.
+
+- `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person steht im Büro neben ihrem Tisch, der Bildschirm ist an.
+- `bach` Messen am Bach: Ort `bach`, 1 Figur. Eine Person steht draußen an der Messstelle am Bach.
+- `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen stehen sich im Beratungsraum am Tisch gegenüber: wer berät links, wer Rat sucht rechts.
+- `keller` Suche im Keller: Ort `keller`, 1 Figur. Eine Person steht im Keller vor Regalen und Kartons.
+- `kurs` Kurs mit Tafel: Ort `kursraum`, 2 Figuren. Eine Person erklärt im Kursraum an der Tafel, eine zweite hört vorn rechts zu.
+- `sitzung` Sitzung zu dritt: Ort `sitzungsraum`, 3 Figuren. Drei Personen im Sitzungsraum: eine vorn bei der Tafel, zwei am Tisch.
+- `strasse` Begegnung auf der Straße: Ort `strasse`, 2 Figuren. Zwei Personen begegnen sich draußen vor den Häusern.
+- `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal bei den Feldern.
+- `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen stehen in der Teeküche und reden nebenbei.
+
 ## Orte (`ort`, ORTE.md)
 
 - `buero` Büro (Raum): `regal`, `pinnwand`, `tisch`, `bildschirm`, `akten`, `stuhl`, `pflanze`

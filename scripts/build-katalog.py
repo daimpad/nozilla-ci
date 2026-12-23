@@ -91,6 +91,8 @@ def sammle():
         "stufen": list(regeln["stufen"]),
         "uebergaenge": [(k, e["zweck"]) for k, e in video["ablauf"]["uebergaenge"]["arten"].items()],
         "zeichen": sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(CI, "project", "assets", "icon-*.svg"))),
+        "motive": [(os.path.basename(q)[:-5], lies("project", "motive", os.path.basename(q)))
+                   for q in sorted(glob.glob(os.path.join(CI, "project", "motive", "*.json")))],
         "zeichen_nz": len(glob.glob(os.path.join(CI, "project", "assets", "icons", "nz-*.svg"))),
     }
 
@@ -131,6 +133,15 @@ def text(k):
           "Dinge eines Orts tragen ihre Kennung aus dem Ort und bekommen nur `zustand` und `spur`.",
           "Jedes weitere Ding nennt `ding` und `ort`. Ohne `ort` der Szene gilt die leere Bühne (`buehne`).",
           "Vollständige Proben: `project/kamera/ort-buero.json`, `project/kamera/aussehen.json`.", ""]
+
+    z += ["## Motive (`project/motive/`)", "",
+          "Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne Einblendungen.",
+          "Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).",
+          "Übersicht: `project/assets/motive/motive-uebersicht.svg`.", ""]
+    for name, m in k["motive"]:
+        n = len(m["figuren"])
+        z.append(f"- `{name}` {m['name']}: Ort `{m['ort']}`, {n} {'Figur' if n == 1 else 'Figuren'}. {m['beschreibung']}")
+    z.append("")
 
     o = k["orte"]
     z += ["## Orte (`ort`, ORTE.md)", ""]

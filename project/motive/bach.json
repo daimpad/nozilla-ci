@@ -1,0 +1,30 @@
+{
+  "id": "motiv.bach",
+  "name": "Messen am Bach",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht draußen an der Messstelle am Bach.",
+  "bilder": 90,
+  "ort": "bach",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        8.0,
+        4.4
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "pegel",
+        "station"
+      ]
+    }
+  ]
+}

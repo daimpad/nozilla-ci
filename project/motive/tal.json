@@ -1,0 +1,29 @@
+{
+  "id": "motiv.tal",
+  "name": "Blick ins Tal",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht draußen im Tal bei den Feldern.",
+  "bilder": 90,
+  "ort": "tal",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.8,
+        3.2
+      ],
+      "theta": 0
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "traktor"
+      ]
+    }
+  ]
+}

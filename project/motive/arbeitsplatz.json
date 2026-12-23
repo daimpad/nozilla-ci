@@ -1,0 +1,35 @@
+{
+  "id": "motiv.arbeitsplatz",
+  "name": "Am Arbeitsplatz",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht im Büro neben ihrem Tisch, der Bildschirm ist an.",
+  "bilder": 90,
+  "ort": "buero",
+  "dinge": [
+    {
+      "id": "bildschirm",
+      "zustand": "an"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.2,
+        3.1
+      ],
+      "theta": 0
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "bildschirm"
+      ]
+    }
+  ]
+}

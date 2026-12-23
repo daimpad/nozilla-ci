@@ -1,0 +1,30 @@
+{
+  "id": "motiv.keller",
+  "name": "Suche im Keller",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht im Keller vor Regalen und Kartons.",
+  "bilder": 90,
+  "ort": "keller",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.2,
+        2.6
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "regal2",
+        "karton3"
+      ]
+    }
+  ]
+}
