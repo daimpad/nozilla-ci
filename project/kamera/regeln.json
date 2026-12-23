@@ -9,7 +9,7 @@
     "16.12.2026 entschieden: Ausnahme vom strengen Bewegungsstil nur für die Figur; Flächen, Text und Kamera bleiben bei VIDEO.md Abschnitt 6.",
     "16.12.2026 entschieden: nächster Baustein Kamera und Bildgrößen, Figur in größerem Maß neu gezeichnet statt skaliert.",
     "16.12.2026 entschieden: Die Figur wird nie angeschnitten; Stufen Totale, Halbtotale, Halbnah, eine Nah nur für Dinge (Detail).",
-    "16.12.2026 entschieden: Striche bleiben in jeder Bildgröße fest wie VIDEO.md Abschnitt 4.",
+    "23.12.2026 entschieden: Striche wachsen in der Nahaufnahme gemeinsam mit, Figur, Dinge, Wesen und Orte im selben Verhältnis (strich_nah); ersetzt die feste Strichstärke in jeder Bildgröße vom 16.12.2026.",
     "17.12.2026 entschieden: Grün nach Bildgröße. Steht eine grüne Figur im Bild, reagiert ein Ding in Tinte; im Detail ohne Figur trägt das gezeigte Ding das Grün.",
     "17.12.2026 entschieden: Die Figur ist nie grün. Damit trägt das Ding das Grün, um das es in der Einstellung geht (ein Motiv), höchstens eine Stelle je Bild; die Regel davor ist damit ersetzt.",
     "17.12.2026 entschieden: Ein Ding wechselt seinen Zustand auf der Hauskurve in 500 ms; der Wechsel zählt als Bewegung (einer zugleich, nicht während einer Fahrt).",
@@ -47,7 +47,11 @@
     "zoom": "logarithmisch um den Punkt, der in beiden Einstellungen an derselben Stelle im Bild steht; dadurch läuft jeder Punkt auf einer Geraden"
   },
   "striche": [1.5, 1.8, 2, 2.5, 3],
-  "striche_erklaerung": "Linien unter 9 px Breite sind Striche und bleiben in jeder Bildgröße gleich. Breitere Pfade sind gezeichnete Glieder der Figur und wachsen mit.",
+  "striche_erklaerung": "Linien unter 9 px Breite sind Striche; das Maß gilt in der Totale, näher heran wachsen sie nach strich_nah. Breitere Pfade sind gezeichnete Glieder der Figur und wachsen mit.",
+  "strich_nah": {
+    "faktor": {"1": 1, "4": 1.6},
+    "erklaerung": "Näher heran werden alle Striche der Bühne im selben Verhältnis kräftiger, logarithmisch zwischen den Zooms: Totale 1, Halbtotale 1,26, Halbnah und Detail 1,6 (Umriss 2,5 wird 4 px). Einblendungen, Raster und Text bleiben fest."
+  },
   "takt": {
     "vorlauf_bilder": 4,
     "satzpause_bilder": 9,

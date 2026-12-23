@@ -105,7 +105,7 @@ def _zahnluecke(mx, Y, B_, hr, seite, strich):
     X = lambda u: mx + B_(u) * (1 - 0.3 * seite * u / w)
     lippe = lambda u: Y(y0 + bogen * (1 - (u / w) ** 2))
     P = lambda *p: " ".join(f"{f(a)},{f(b)}" for a, b in p)
-    auf = lambda u: lippe(u) - strich / 2      # der Zahn deckt den Strich der Oberlippe, kein Schwarz darüber
+    auf = lambda u: lippe(u) - 0.9 * strich    # der Zahn deckt den Strich der Oberlippe, auch wenn er in der Nähe wächst
     s = (f'<path d="M{P((X(-w), Y(y0)))} Q{P((X(0), Y(y0 + 2 * bogen)), (X(w), Y(y0)))} '
          f'Q{P((X(0), Y(y1)), (X(-w), Y(y0)))} Z" fill="{INK}" stroke="{INK}" stroke-width="{f(strich)}" '
          f'stroke-linejoin="round"/>'

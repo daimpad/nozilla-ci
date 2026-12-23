@@ -155,7 +155,7 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   Tal und Straße in allen drei Stimmungen; Sterne am Himmel draußen wirkten wie
   Schmutz und blieben weg).
 
-Nur Papier, Weiß, Tinte und Punktraster, Striche fest (3, 2, 1,5), Ecken
+Nur Papier, Weiß, Tinte und Punktraster, Striche 3, 2 und 1,5 (näher heran kräftiger wie alle), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
 Figur heben sich so vom Grund ab, ohne Schlagschatten. Auch was flach auf dem
 Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen und Steg;
