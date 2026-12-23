@@ -1,0 +1,43 @@
+{
+  "id": "kamera.szene.deckel",
+  "name": "Deckel und Tür",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für Deckel und Türen, die sich um ihre Kante drehen (DINGE.md, „Zustände“). Im Keller öffnet sich erst der Tresor, dann die gespiegelte Truhe an der rechten Wand; zuletzt steigt ein Blatt aus der Truhe, grün als Motiv.",
+  "bilder": 150,
+  "ort": "keller",
+  "ohne": ["karton1", "karton2", "karton3", "akten", "regal2"],
+  "dinge": [
+    {
+      "id": "tresor",
+      "ding": "tresor",
+      "ort": [0.35, 2.95, 0],
+      "zustand": "zu",
+      "spur": [
+        {"zustand": "offen", "ab": 20}
+      ]
+    },
+    {
+      "id": "truhe",
+      "ding": "truhe",
+      "ort": [2.7, 0.6, 0],
+      "blick": "links",
+      "zustand": "zu",
+      "spur": [
+        {"zustand": "offen", "ab": 50},
+        {"zustand": "gehoben", "ab": 80}
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [4.5, 4.3],
+      "theta": 0,
+      "spur": []
+    }
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "halbtotale", "motive": ["a", "truhe", "tresor"]}
+  ]
+}
