@@ -291,7 +291,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   wenn eine Figur unter sie geht. Ein Marker wächst 9 Bilder nach dem Erscheinen in einer zweiten
   Bewegung; trägt ein Ding das Grün, steht in der Einblendung kein Marker.
   Eine Bezeichnung an einem Ding fährt nicht mit, nach ihr fährt die Kamera
-  in dieser Szene nicht mehr. Eine Zeile ist ein Zwischentitel, wahlweise mit
+  in dieser Szene nicht mehr. Eine Bezeichnung kann auch an einer Figur
+  stehen, als Name oder Rolle über ihrem Kopf (entschieden am 23. Dezember
+  2026): Die Figur steht oder sitzt dann schon und bleibt bis zum Ende der
+  Szene an ihrem Platz; ein Zeichen steht nicht an einer Figur. Eine Zeile ist ein Zwischentitel, wahlweise mit
   Schrittzahl wie auf der Kapitelkarte; Listen und Text stehen auf einer Karte
   (Abschnitt 5). Eine Szene ohne Bühne ist eine Fläche nur mit Einblendungen.
 * Tabelle und Balkenbild sind Einblendungen (entschieden am 17. 12. 2026). Das

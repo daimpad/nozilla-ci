@@ -57,6 +57,16 @@ Gerüst so breit wie ein Vogel von vorn (`breite` 0,8 bis 0,9 in `vogel()`,
 Fassung trägt bis 30° eine kleine Schnabelspitze als Linie. Vorher war die
 Vorderansicht ein schwarzes Oval.
 
+Hund, Igel und Fisch (nachgebessert am 23. Dezember 2026): Der Hund hat Beine
+wie die Katze statt gerader Röhren. Leib und Beine sind eine Form mit Keule
+oder Schulter, Gelenk, Lauf und Pfote (`hund_leib` in
+`scripts/wesen/modelle_probe.py`, auf dem Gerüst `relief.VerbundZ`); das
+Gelenk knickt, wenn sich das Bein im Trab hebt. Der Igel ist von vorn breit
+und flach mit runden Buckeln über Rücken und Seiten, sein Gesicht hat einen
+Rand und einen Mund. Der Fisch ist von vorn voller und trägt Maul,
+Brustflossen und die Rückenflosse als Spitze. Was ein Tier nur von vorn
+zeigt, steht bis 30° (`nur_vorn` in `scripts/wesen/modelle.py`).
+
 | Tier | Fassungen |
 | --- | --- |
 | Taube | flächig |
@@ -74,7 +84,7 @@ Vorderansicht ein schwarzes Oval.
   (±90°); das Profil ist die gezeichnete Seitenansicht. Bogen:
   [`tiere-ansichten.svg`](project/assets/tiere/tiere-ansichten.svg)
   (`scripts/build-ansichten.py`).
-* Von vorn sind seitlich gezeichnete Tiere schmal (Fisch, Hund). Der Hund hat
+* Von vorn sind seitlich gezeichnete Tiere schmaler als im Profil (Fisch, Hund). Der Hund hat
   von vorn ein Maul und trägt flächig bis 30° schwarze, weiter abstehende
   Ohren ohne weißen Rand.
 

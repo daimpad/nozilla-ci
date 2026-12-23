@@ -569,8 +569,13 @@ Die 123 Namen stehen nach Gruppen in
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
   Schritte, die Füße rutschen nicht.
 
-Grenze: Die Beinprothese ist auf die Beinform gezeichnet, ihr Umriss bleibt der
-eines Beins. Fuß und Hand einer Prothese stehen im feinen Raster, nicht in Tinte. Bögen aller Teile, Personen und Haltungen liegen unter
+Die Beinprothese hat einen eigenen Umriss (entschieden am 23. Dezember 2026):
+Unter dem Knie ist das Bein ein dünnes Rohr, das hart auf dem Fuß sitzt, am
+Rand des Schafts steht ein Band in Tinte. Das Rohr gehört zur einen Kontur der
+Figur (`bein_radien` und `PROTHESE` in `scripts/kontur.py`) und macht Gehen,
+Sitzen und Hüpfen mit; zwischen seinen Linien bleiben im Maß 2 mehr als 4 px
+Licht. Die Armprothese bleibt auf den Arm gezeichnet, ihre Hand steht im
+feinen Raster, nicht in Tinte. Bögen aller Teile, Personen und Haltungen liegen unter
 `project/assets/figur/aussehen/`, die Probeszene ist
 `project/kamera/aussehen.json`. Im Skript:
 `figur(..., aussehen=("afro", "runde-brille", "rollkragen"))`; ein neues Teil

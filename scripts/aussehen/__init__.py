@@ -108,10 +108,15 @@ def mund(namen, mund):
     return ersatz.get(mund, mund)
 
 
+def _masse(namen):
+    """Maße aller Teile, die die Form der Figur selbst ändern (Statur, Beinprothese)."""
+    return {n: v for t in _ordnung(namen) for n, v in t.get("masse", {}).items()}
+
+
 @contextlib.contextmanager
 def masse(namen):
-    """Die Maße der Statur gelten in kontur.py, solange die Figur gezeichnet wird."""
-    neu = _statur(tuple(namen)).get("masse", {})
+    """Die Maße der Statur und einer Prothese gelten in kontur.py, solange die Figur gezeichnet wird."""
+    neu = _masse(tuple(namen))
     alt = {n: getattr(KO, n) for n in neu}
     try:
         for n, v in neu.items():
@@ -163,7 +168,7 @@ def _schichten(schl, namen):
     """Form der Figur und ihre Schichten im Grundmaß: (hinten, Kleid, davor, Kopf)."""
     teile = _ordnung(namen)
     statur = _statur(namen)
-    form = KO.form.__wrapped__(*schl) if statur.get("masse") else KO.form(*schl)
+    form = KO.form.__wrapped__(*schl) if _masse(namen) else KO.form(*schl)
     K = Koerper(schl, form)
     # Erhobene Hände vor dem Kopf (am Kinn, am Ohr) liegen auch vor Haar und Bart
     kopf_ = [p for t in teile for p in t.get("kopf", ())]

@@ -6,6 +6,7 @@ import math
 from relief import buckel_stil, zacken_stil, zerlege
 from geruest import ellipse_d
 import geruest as G
+import modelle_probe as W
 f = G.f
 
 MODELLE = {}
@@ -661,30 +662,26 @@ def kiebitz_bruetend(R):
 
 @modell("tier:hund", seite=True)
 def hund(R):
-    # Beine: ferne Seite (zuerst gezeichnet) rechts, nahe links; Ohren hängen an beiden Kopfseiten
-    R.bild([0, 1], x=6, plus=-3)
-    R.bild([2, 3], x=6, plus=-3)
-    R.bild([4, 5], x=-6, plus=-2)
-    R.bild([6, 7], x=-6, plus=-2)
-    R.platte(8, x=0, plus=-1)
-    # Anmerkung 13:45: von vorn breiterer Kopf, Ohren als Lappen, die an der Kopfseite nach außen hängen
-    # (vorher zwei unveränderte Bilder: von vorn wie eine Brille)
-    kopf = lambda z: min(1.0, max(0.0, (z - 20) / 5, 0.0)) * min(1.0, max(0.0, (45 - z) / 6))
-    leib = R.volumen_seite(9, breiten_=lambda z, h: h * (0.55 + 0.35 * kopf(z)))
+    R.platte(0, x=0, plus=-1)
+    # Anmerkung 23.12.: Beine mit Keule, Gelenk und Pfote, eine Form mit dem Leib (modelle_probe.hund_beine);
+    # Anmerkung 13:45: von vorn breiterer Kopf (hund_breite), Ohren als Lappen, die an der Kopfseite nach außen
+    # hängen (vorher zwei unveränderte Bilder: von vorn wie eine Brille)
+    leib = R.verbund(2, 1, W.HUND_LEIB, W.hund_beine(), breiten_=W.hund_breite,
+                     schlitz=0.8 if R.stil == "flaechig" else 0.0)
     # Anmerkung 14:09: schräg lag das ferne Ohr vor dem Gesicht (Drehpunkt vor der Mitte des Leibs) → hinter den Leib
-    ohren = R.platte(10, dreh="oben", x=-8, kipp=-0.3, neig=-0.35, plus=2, paar=True, paar_hinter=leib)
+    ohren = R.platte(3, dreh="oben", x=-8, kipp=-0.3, neig=-0.35, plus=2, paar=True, paar_hinter=leib)
     if R.stil == "flaechig":
         # Anmerkung 17:14 (flächig, von vorn): die Ohren stehen weiter ab und sind schwarz. Bis HUND_OHR_GRAD
         # hängen sie stärker nach außen und tragen keinen weißen Rand (Silhouette mit dem Kopf); schräg und im
         # Profil bleiben sie wie gezeichnet
         for t in [R.T[-1], R.T[-2]]:
             t.zeichne = ohr_von_vorn(t)
-    R.bild(11, plus=5)
-    punktauge(R, leib, 12)
-    R.auf_seite(leib, [13])
+    R.bild(4, plus=5)
+    punktauge(R, leib, 5)
+    R.auf_seite(leib, [6])
     # Anmerkung 16:18: von vorn fehlte der Mund. Unter der Nase ein Hundemaul (senkrechter Strich, zwei Bögen)
     # und der Rand der Schnauze; nur von vorn bis 30°, schräg und im Profil trägt die Zeichnung ihren Mund selbst
-    nz = R[11].mitte
+    nz = R[4].mitte
 
     def maul(X, Y, a):
         g = abs(a.grad)
@@ -699,23 +696,86 @@ def hund(R):
     R.T.append(G.Bild((0.0, nz[1], nz[0] - 1.5), maul, plus=6, box=lambda a: (-7, -1, 7, 8)))
 
 
+VORN_GRAD = 30.0      # bis zu diesem Winkel trägt ein Tier, was es nur von vorn zeigt (wie das Maul des Hundes)
+
+
+def nur_vorn(R, ort, zeichne, box, plus=6):
+    """Bild, das nur von vorn steht (bis VORN_GRAD): zeichne(w, Y) → svg, w(dx) ist die Stelle dx neben der Mitte,
+    in der Drehung schmaler."""
+    def mach(X, Y, a):
+        g = abs(a.grad)
+        if g > VORN_GRAD:
+            return ""
+        q = math.cos(math.radians(g))
+        return zeichne(lambda dx: X + dx * q, Y)
+    R.T.append(G.Bild(ort, mach, plus=plus, box=lambda a: box))
+
+
+def igel_stil(U, a):
+    """Umriss des Igels: von vorn (bis VORN_GRAD) runde Buckel über Rücken und Seiten wie in der Seitenzeichnung,
+    der Bauch glatt; sonst der Umriss, wie er gezeichnet ist (Anmerkung 23.12.: von vorn war er ein Oval)."""
+    if abs(a.grad) > VORN_GRAD:
+        return G.glatt(U)
+    xs, ys = [p[0] for p in U], [p[1] for p in U]
+    cx, rx = (min(xs) + max(xs)) / 2, (max(xs) - min(xs)) / 2
+    yu, ry = max(ys) - 3.5, max(ys) - 3.5 - min(ys)
+    pt = lambda w, r=1.0: (cx + rx * r * math.cos(w), yu - ry * r * math.sin(w))   # noqa: E731
+    n, w0, w1 = 9, math.radians(192), math.radians(-12)
+    x, y = pt(w0)
+    d = f"M{f(x)},{f(y)} "
+    for i in range(n):
+        mx, my = pt(w0 + (w1 - w0) * (i + 0.5) / n, 1.17)
+        x, y = pt(w0 + (w1 - w0) * (i + 1) / n)
+        d += f"Q{f(mx)},{f(my)} {f(x)},{f(y)} "
+    return d + f"C{f(cx + rx * 0.8)},{f(max(ys) + 0.6)} {f(cx - rx * 0.8)},{f(max(ys) + 0.6)} {f(pt(w0)[0])},{f(pt(w0)[1])} Z"
+
+
 @modell("tier:igel", seite=True)
 def igel(R):
-    R.bild([0, 1], x=-5, plus=-2, paar=True)
-    R.bild([2, 3], x=-5, plus=-2, paar=True)
-    leib = R.volumen_seite(4, breite=0.9)
+    R.bild([0, 1], x=-6.5, plus=-2, paar=True)
+    R.bild([2, 3], x=-6.5, plus=-2, paar=True)
+    # Anmerkung 23.12.: von vorn breit und flach mit Buckeln statt eines Ovals, das Gesicht mit Rand
+    leib = R.volumen_seite(4, breite=1.12, stil=igel_stil)
     R.auf_seite(leib, [5, 6, 7])
-    punktauge(R, leib, 9)
+    punktauge(R, leib, 9, f=0.6)
     R.bild(8, plus=5)
+    nz = R[8].mitte
+
+    def gesicht(w, Y):
+        # Rand des Gesichts unter den Stacheln (in der Seitenzeichnung die Linie hinter dem Auge), darunter der Mund
+        rand = (f"M{f(w(-7.6))},{f(Y + 1.4)} C{f(w(-7.4))},{f(Y - 8.5)} {f(w(-3.2))},{f(Y - 11.2)} {f(w(0))},{f(Y - 11.2)} "
+                f"C{f(w(3.2))},{f(Y - 11.2)} {f(w(7.4))},{f(Y - 8.5)} {f(w(7.6))},{f(Y + 1.4)}")
+        mund = f"M{f(w(-2.2))},{f(Y + 1.9)} Q{f(w(0))},{f(Y + 3.6)} {f(w(2.2))},{f(Y + 1.9)}"
+        return R.ns.linie(rand, 1.6) + R.ns.linie(mund, 1.4)
+    nur_vorn(R, (0.0, nz[1], nz[0] - 1.5), gesicht, (-8, -12, 8, 4))
 
 
 @modell("tier:fisch", seite=True)
 def fisch(R):
     R.platte(0, x=0, plus=-1)                            # Schwanzflosse: von vorn ein Strich
     R.platte(1, x=0, plus=-1)                            # Rückenflosse
-    leib = R.volumen_seite(2, breite=0.4)
+    # Anmerkung 23.12.: von vorn voller (vorher 0,4: ein schmales Oval) mit Maul und Brustflossen
+    leib = R.volumen_seite(2, breite=0.56)
     R.auf_seite(leib, [3, 4, 6])
     punktauge(R, leib, 5)
+    haut = R.mach(R[2])
+    spitze = R[2].box[2]
+
+    def brustflossen(w, Y):
+        return "".join(haut(f"M{f(w(sx * 4.6))},{f(Y - 2.6)} C{f(w(sx * 9))},{f(Y - 3.4)} {f(w(sx * 11.2))},{f(Y + 0.2)} "
+                            f"{f(w(sx * 10.8))},{f(Y + 3.0)} C{f(w(sx * 9.0))},{f(Y + 3)} {f(w(sx * 6.4))},{f(Y + 2.6)} "
+                            f"{f(w(sx * 4.2))},{f(Y + 2.4)} Z") for sx in (-1, 1))
+
+    def maul(w, Y):
+        return R.ns.linie(f"M{f(w(-2.1))},{f(Y)} C{f(w(-2.1))},{f(Y - 2.6)} {f(w(2.1))},{f(Y - 2.6)} {f(w(2.1))},{f(Y)} "
+                          f"C{f(w(2.1))},{f(Y + 2.6)} {f(w(-2.1))},{f(Y + 2.6)} {f(w(-2.1))},{f(Y)} Z", 1.5)
+    def rueckenflosse(w, Y):
+        # die Platte der Rückenflosse ist von vorn ein Strich: darum eine schmale Spitze
+        return haut(f"M{f(w(-2.9))},{f(Y)} C{f(w(-1.9))},{f(Y - 4.5)} {f(w(-0.9))},{f(Y - 7.6)} {f(w(0))},{f(Y - 8.6)} "
+                    f"C{f(w(0.9))},{f(Y - 7.6)} {f(w(1.9))},{f(Y - 4.5)} {f(w(2.9))},{f(Y)} Z")
+    nur_vorn(R, (0.0, -30.6, -2.0), rueckenflosse, (-3, -9, 3, 0), plus=-0.5)
+    nur_vorn(R, (0.0, -16.5, 2.0), brustflossen, (-13, -4, 13, 4), plus=-0.5)
+    nur_vorn(R, (0.0, -15.2, spitze - 1.5), maul, (-3, -3, 3, 3))
 
 
 @modell("tier:biene", seite=True)

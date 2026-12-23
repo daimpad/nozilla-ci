@@ -38,6 +38,8 @@ KOPF_Z = 81.5                     # Höhe der Kopfmitte
 KOPF_VOR = 1.6                    # im Profil sitzt der Kopf so weit vor dem Rumpf
 HUEFTE = 26                       # hier setzen die Beine an
 BEIN_R = (6.8, 5.6, 5.0)          # Radius eines Beins von der Hüfte zum Knöchel
+PROTHESE = None                   # Nummer des Beins (0 links, 1 rechts im Bild), das eine Prothese ist
+PROTHESE_ROHR = 2.4               # Radius ihres Rohrs unter dem Schaft: im Maß 2 bleiben 4 px Licht zwischen den Linien
 SCHULTER = (11.6, 57.5)           # seitlich, Höhe
 KNOCHEN = (15.6, 13.8)            # Oberarm und Unterarm
 KNOCHEN_HUEFTE = (18.6, 16.4)     # Hand an der Hüfte: länger, damit der Arm frei steht
@@ -103,6 +105,15 @@ def kurve(pts, n=8):
                                     + (3 * b - a - 3 * c + d) * t ** 3)
                              for a, b, c, d in zip(p0, p1, p2, p3)))
     return out + [pts[-1]]
+
+
+def bein_radien(n):
+    """Radien des Beins n von der Hüfte zum Knöchel. Eine Beinprothese hat einen eigenen Umriss: oben der Schaft
+    wie ein Bein, darunter mit einem Absatz ein dünnes Rohr bis zum Fuß."""
+    if n != PROTHESE:
+        return BEIN_R
+    r = PROTHESE_ROHR
+    return (BEIN_R[0], BEIN_R[1], BEIN_R[1], BEIN_R[1], r, r, r, r, r)
 
 
 def kreis(x, y, r):
@@ -334,13 +345,14 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     rumpf = _oeffnen(Polygon(links + rechts[::-1]).buffer(0), 4)
     # Beine
     bs = []
-    for pts in beine:
+    for n, pts in enumerate(beine):
         pp = [punkt(theta, *p) for p in pts]
         xy = [p for p, _ in pp]
         lin = _dicht(linie(tuple(xy), theta))
         fuss = lin[-1]
-        g = _schlauch(lin, BEIN_R).union(Polygon([(fuss[0] + x, fuss[1] + y) for x, y in schuh(theta)]))
-        g = g.union(_schliessen(g, 4).intersection(kreis(fuss[0], fuss[1] - 3, 9)))
+        g = _schlauch(lin, bein_radien(n)).union(Polygon([(fuss[0] + x, fuss[1] + y) for x, y in schuh(theta)]))
+        if n != PROTHESE:                 # das Rohr der Prothese sitzt hart auf dem Fuß, ohne Kehle
+            g = g.union(_schliessen(g, 4).intersection(kreis(fuss[0], fuss[1] - 3, 9)))
         bs.append(dict(form=g, tiefe=max(t for _, t in pp), gelenk=kreis(*xy[0], 8.5), start=xy[0]))
     bs.sort(key=lambda b: b["tiefe"])
     if profil:                            # vom hinteren Bein bleibt kein Splitter stehen

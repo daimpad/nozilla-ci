@@ -206,18 +206,19 @@ def armprothese(K):
 
 
 def beinprothese(K):
-    b = lambda oben, unten: K.bein_ende(1, oben).difference(K.bein_ende(1, unten))  # noqa: E731
-    return [
-        F(b(-20, -6), WEISS, 0, hart=True),
-        F(b(-20, -17), INK, 0, hart=True),
-        F(b(-12.6, -10.4), INK, 0, hart=True),
-        F(K.bein_ende(1, -6), FEIN, 0, hart=True),
-        F(K.bein_ende(1, 1.2), INK, 0, hart=True),
-    ]
+    # Die Form des Beins ist die Prothese selbst (kontur.bein_radien: Schaft, Absatz, Rohr): Hier stehen nur der
+    # Rand des Schafts und das Gelenk über dem Fuß (entschieden am 23. 12. 2026, vorher auf das Bein gezeichnet)
+    def band(oben, unten):
+        g = K.bein_ende(1, oben).difference(K.bein_ende(1, unten))
+        # Splitter am Rand (ein verdecktes Bein im Profil, im Sitzen) sind kein Band
+        ganz = lambda t: t.geom_type == "Polygon" and t.area > 4 and t.area > 0.7 * t.convex_hull.area  # noqa: E731
+        return U(Point(), *[t for t in getattr(g, "geoms", [g]) if ganz(t)])
+
+    return [F(band(-17.6, -15.6), INK, 0, hart=True)]
 
 
 z("Armprothese", "prothese", kleid=armprothese)
-z("Beinprothese", "prothese", kleid=beinprothese)
+z("Beinprothese", "prothese", kleid=beinprothese, masse=dict(PROTHESE=1))
 
 # Zähne: offener Mund mit zwei weißen Zähnen (gezeichnet in build-ausdruck.py), nur wo die Figur lacht
 TEILE["Zahnlücke"] = dict(gruppe="zaehne", mund="zahnluecke")
