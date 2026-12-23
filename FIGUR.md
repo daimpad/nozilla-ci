@@ -148,14 +148,16 @@ Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Lieg
 ein Ziel außer Reichweite, gibt es die Richtung an, und der Arm streckt sich.
 Um den Ellbogen läuft der Arm weich. Der hängende Arm hängt neben dem Körper,
 das Handgelenk bei seitlich ± 23 und z 32. Schräg von vorn (45°, 315°) hängt
-der abgewandte Arm dicht am Körper (17,4), sonst griffe er nach vorn; beim
-Gehen schwingt er dort nur wenig zurück. Der erhobene Arm (Freude) geht
+der abgewandte Arm hinter dem Körper, sein Rand steht gleichmäßig über: Er
+steht nicht ab und liegt nicht vor dem Bauch (entschieden am 23. 12. 2026).
+Beim Gehen schwingt er dort nur wenig. Streckt er sich nach vorn, geht er halb
+zur Seite, sonst wäre er stark verkürzt (`ARME_FERN` in `build-ausdruck.py`). Der erhobene Arm (Freude) geht
 schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
 nicht als Meldung.
 
 **Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
 durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-9,8 breit, der Daumen rund 5. Es gibt sechs Formen (`HAND` in `kontur.py`):
+9,8 breit, der Daumen rund 5. Es gibt sieben Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
@@ -165,6 +167,7 @@ durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
 | daumen | Zustimmung: Faust, Daumen nach oben |
 | faust | Faust, verschränkte Arme |
 | huefte | Hand an der Hüfte; der Daumen liegt hinten und ist nicht zu sehen |
+| abgewandt | abgewandter Arm, schräg von vorn; der Daumen zeigt weg und ist nicht zu sehen |
 
 Der Daumen sitzt waagerecht oben, am hängenden Arm zum Bauch und am erhobenen
 zum Kopf. Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit

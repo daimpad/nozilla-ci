@@ -54,6 +54,8 @@ HAND = {
     "faust": (((-3, 0), (2.4, 0), (5.4, 0)), ((-4, .8), (0, 3.6), (2.8, 5.4), (5.2, 5.6)), (3.8, 4.9, 4.2)),
     # an der Hüfte liegt der Daumen hinten: er bleibt im Ballen
     "huefte": (((-3, 0), (2.5, .2), (6.6, .4)), ((-4, 0), (-1, .4), (1.5, .6), (3.5, .6)), (3.8, 4.9, 4.2)),
+    # abgewandter Arm: der Daumen zeigt vom Betrachter weg und bleibt im Ballen
+    "abgewandt": (((-3, 0), (2.5, 0), (7.0, 0)), ((-4, 0), (-1, .2), (1.5, .3), (3.5, .3)), (3.8, 4.7, 4.0)),
 }
 DAUMEN_R = (2.6, 2.6, 2.4, 2.2)
 
@@ -311,7 +313,8 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     die weit vor dem Körper liegen, decken ihn (Sitzen).
 
     Gibt ein Dict zurück: flaeche (Polygon), linien (innere Linien), kopf
-    (Mitte), dreh_um, haende {−1, 1}, arme (Fläche der Arme vor dem Körper)."""
+    (Mitte), dreh_um, haende {−1, 1}, arme (Fläche der Arme vor dem Körper,
+    ohne die Schulter) und arme_ganz (mit ihr)."""
     st, ct = _winkel(theta)
     profil = abs(ct) < .1
     huefte = HUEFTE + hebung
@@ -432,7 +435,9 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     flach = [x for g in innen for x in _teile(g)]
     linien = [g for g in _linien(unary_union(flach)) if g.length > (8.5 if g.centroid.y < -22 else 4)] if flach else []
     vorn_arme = unary_union([a["form"].difference(kreis(*a["start"], 9.5)) for a in lagen["vorn"]] or [Point()])
-    return dict(flaeche=S, linien=linien, kopf=(kx, ky), dreh_um=dreh_um, haende=haende, arme=vorn_arme)
+    ganz_arme = unary_union([a["form"] for a in lagen["vorn"]] or [Point()])
+    return dict(flaeche=S, linien=linien, kopf=(kx, ky), dreh_um=dreh_um, haende=haende, arme=vorn_arme,
+                arme_ganz=ganz_arme)
 
 
 def _zahl(n):

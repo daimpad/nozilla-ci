@@ -223,7 +223,7 @@ ARME = {
     "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
     "offen":         ("gestreckt, nach außen unten", [(36, 0.22, 39)]),
     "faust":         ("Unterarm senkrecht vor der Brust", [(24, 0.1, 42), (25, 0.32, 59)]),
-    "daumen":        ("Faust vor dem Körper, Daumen hoch", [(23, 0.05, 44), (35, 0.2, 52)]),
+    "daumen":        ("Faust vor dem Körper, Daumen hoch", [(27, 0.05, 49), (40, 0.15, 55)]),
     "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (39, 0.1, 57)]),
     "kinn":          ("Hand am Kinn",                [(23, 0.3, 41), (4.5, 0.5, 60)]),
     "verschraenkt":  ("vor der Brust verschränkt",   [(16, 0.2, 44), (-5, 0.36, 47)]),
@@ -246,6 +246,15 @@ ARME = {
     "knie":          ("Hand auf dem Knie",           [(17, 0.38, 27)]),
     "schwingen_vor": ("beim Gehen vorn",             [(20, 0.29, 32)]),
     "schwingen_zurueck": ("beim Gehen hinten",       [(20, -0.27, 32)]),
+}
+# Der abgewandte Arm in der schrägen Vorderansicht: Nach vorn gestreckt wäre er
+# stark verkürzt, deshalb geht er halb zur Seite. Hängend liegt er hinter dem
+# Körper, damit er weder absteht noch vor dem Bauch liegt; die Hand zeigt den Daumen nicht.
+ARME_FERN = {
+    "zeigen_vorn": [(32, 0.62, 57)],
+    "daumen": [(22, 0.24, 49), (32, 0.5, 54)],
+    "schwingen_vor": [(24, 0.02, 45), (23.5, 0.1, 32)],
+    "schwingen_zurueck": [(24.5, -0.02, 45), (25, -0.04, 32)],
 }
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
 # (nach dem Körper, vor dem Kopf) und vorn (nach dem Gesicht).
@@ -322,12 +331,12 @@ def _armform(h, theta, seite):
     if h == "haengend":
         return B.haengend(theta, seite)
     name = h if isinstance(h, str) else None
-    pts = []
+    pts, hand = [], ARM_HAND.get(name, "locker")
     t = math.radians(round(theta / 45) * 45)
-    if name and name.startswith("schwingen") and math.cos(t) > 0.1 and seite * math.sin(t) > 0.1:
-        # schräg von vorn schwingt der abgewandte Arm dicht am Körper und nach hinten nur wenig: sonst griffe er
-        # weit nach vorn und läge zurück quer über dem Bauch
-        h = [(16, v, z) if v > 0 else (19.2, -0.05, z) for _, v, z in ARME[h][1]]
+    if name in ARME_FERN and math.cos(t) > 0.1 and seite * math.sin(t) > 0.1:
+        h = ARME_FERN[name]
+        if name.startswith("schwingen"):
+            hand = "abgewandt"
     for x, v, z in (ARME[h][1] if isinstance(h, str) else h):
         if name in AM_KOPF:
             pts.append((x, v, z + 1))
@@ -335,13 +344,15 @@ def _armform(h, theta, seite):
             sx, sz = KO.SCHULTER
             pts.append((sx + x - SCHULTER[0] if x > SCHULTER[0] else x - (SCHULTER[0] - sx) * max(x, 0) / SCHULTER[0],
                         v, z - SCHULTER[2] + sz))
-    return KO.arm(pts, ARM_HAND.get(name, "locker"), name or "frei",
+    return KO.arm(pts, hand, name or "frei",
                   KO.KNOCHEN_HUEFTE if name == "hueften" else KO.KNOCHEN)
 
 
 def _lage(name, xy, tf, kopf, theta):
     """Die Lage eines Arms für kontur.form()."""
     if name in ("kinn", "haengend", "locker", "ohr", "hueften", "schwingen_vor", "schwingen_zurueck") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
+        if name in ("haengend", "schwingen_vor", "schwingen_zurueck") and tf[0] < -0.02:
+            return "hinten"           # der abgewandte Arm liegt hinter dem Körper
         return "vorn"
     lage = arm_lage(name, tf)
     if lage == "vorn" and deckt_gesicht(xy, 1, theta, *kopf):
