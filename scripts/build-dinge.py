@@ -255,13 +255,17 @@ def kreis_r(r, l, z, R, w=KANTE, fill=FL):
     return f'<path d="{_kreis_d(r, l, z, R)}" fill="{fill}"{rand}/>'
 
 
+GROSS = 1.0        # Faktor, um den ein Sinnbild gerade vergrößert gezeichnet wird (_im_mass_der_figur)
+
+
 def rad_r(r, l, z, R, speichen=0):
     """Rad auf der Fläche r = konst., rund wie ein Kreis im Raum (Auftraggeber,
     21. 12. 2026): der Reifen ein Ring in Tinte, die Felge weiß, die Nabe in Tinte, ohne
     Konturen, damit keine Doppellinien entstehen; ein großes Rad zeigt dazu die Felge.
     Mit Speichen (Fahrrad) ist der Reifen schmal und die Speichen laufen von der Nabe
     zum Reifen."""
-    innen = 0.86 if speichen else 0.8
+    # im Maß der Figur (GROSS) behalten Reifen und Nabe die Stärke des Sinnbilds: keine große Fläche in Tinte
+    innen = 1 - (0.14 if speichen else 0.2) / GROSS
     s = (f'<path d="{_kreis_d(r, l, z, R)} {_kreis_d(r, l, z, R * innen, rueck=True)}" '
          f'fill="{INK}" fill-rule="evenodd"/>')
     s += kreis_r(r, l, z, R * innen, w=0)
@@ -273,7 +277,7 @@ def rad_r(r, l, z, R, speichen=0):
         c, si = math.cos(t), math.sin(t)
         s += strecke([(r, l + 0.3 * rho * c, z + 0.3 * R * si),
                       (r, l + innen * rho * c, z + innen * R * si)], 1.5)
-    s += kreis_r(r, l, z, max(1.8, R * 0.22), w=0, fill=INK)
+    s += kreis_r(r, l, z, max(1.8, R * 0.22 / GROSS), w=0, fill=INK)
     return s
 
 
@@ -594,17 +598,17 @@ def theke(regel=True):
 
 
 def laterne(regel=True):
-    """Straßenlaterne: Fuß, Mast als Linie (er ist dünn), Leuchte mit Glas und Sprosse,
-    darüber ein spitzes Dach."""
-    s = quader(0.35, 0.35, 0, 0.3, 0.3, 6, regel=regel)
-    s += stab((0.5, 0.5, 6), (0.5, 0.5, 82))
-    s += quader(0.3, 0.3, 82, 0.4, 0.4, 8, regel=regel)
-    s += strecke([(0.7, 0.5, 82), (0.7, 0.5, 90)], 1.5)
-    spitze = ip(0.5, 0.5, 96)
-    for pts, fill in (([ip(0.3, 0.7, 90), ip(0.7, 0.7, 90), spitze], links_fuellung(6, regel)),
-                      ([ip(0.7, 0.3, 90), ip(0.7, 0.7, 90), spitze], FL)):
+    """Straßenlaterne: Sockel, ein Pfosten als Körper (kein Haarstrich: er trägt die Leuchte
+    sichtbar), Leuchte mit Glas und Sprosse, darüber ein spitzes Dach."""
+    s = quader(0.3, 0.3, 0, 0.4, 0.4, 8, regel=regel)
+    s += quader(0.4, 0.4, 8, 0.2, 0.2, 72, regel=regel)
+    s += quader(0.28, 0.28, 80, 0.44, 0.44, 13, regel=regel)
+    s += strecke([(0.72, 0.5, 80), (0.72, 0.5, 93)], 1.5)
+    spitze = ip(0.5, 0.5, 102)
+    for pts, fill in (([ip(0.24, 0.76, 93), ip(0.76, 0.76, 93), spitze], links_fuellung(20, regel)),
+                      ([ip(0.76, 0.24, 93), ip(0.76, 0.76, 93), spitze], FL)):
         s += f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
-    return s, (1.0, 1.0), 96
+    return s, (1.0, 1.0), 102
 
 
 def bank(regel=True):
@@ -1278,6 +1282,56 @@ def haus_gross(regel=True):
     return s, (a + 0.5, b), h + 40
 
 
+def hauszeile(regel=True):
+    """Drei Häuser in einer Zeile im Maß der Figur: ein Dach, je Haus eine Tür mit Stufe und
+    ein Fenster, die Häuser trennt eine Haarlinie auf der hellen Wand."""
+    a, b, h, n = 2.2, 7.2, 96, 3
+    e = b / n
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += satteldach(a, b, h, 36)
+    for i in range(n):
+        l = i * e
+        if i:
+            s += strecke([(a, l, 0), (a, l, h)], 1.5)
+        s += fenster(a, l + 0.3, 36, 0.8, 38)
+        s += tuer(a, l + 1.35, 4, 0.8, 72)
+        s += quader(a, l + 1.25, 0, 0.4, 1.0, 4, regel=regel)
+    return s, (a + 0.4, b), h + 36
+
+
+def hof(regel=True):
+    """Hofgebäude im Maß der Figur: Scheune mit Satteldach, einem hohen zweiflügeligen Tor mit
+    Querriegeln und einer Luke im Giebelfeld darüber, daneben ein Fenster."""
+    a, b, h = 2.6, 3.4, 84
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += satteldach(a, b, h, 40, 2)
+    s += flaeche_r(a, 1.3, 0, 1.7, 66, w=KANTE)
+    s += strecke([(a, 2.15, 0), (a, 2.15, 66)], FEIN)
+    for l0 in (1.3, 2.15):
+        s += strecke([(a, l0 + 0.08, 18), (a, l0 + 0.77, 18)], 1.5)
+        s += strecke([(a, l0 + 0.08, 48), (a, l0 + 0.77, 48)], 1.5)
+    s += fenster(a, 0.3, 34, 0.7, 26)
+    return s, (a, b), h + 40
+
+
+def _im_mass_der_figur(fn, k):
+    """Ein Sinnbild (im kleinen Maß gezeichnet) k-fach größer, die Striche bleiben fest: so steht
+    es im Maß der Figur neben ihr, wie ein Fabelwesen in der Geometrie vergrößert."""
+    def gross(regel=True, **kw):
+        global SK, GROSS
+        alt, SK, GROSS = SK, SK * k, k
+        try:
+            s, (a, b), h = fn(regel, **kw)
+        finally:
+            SK, GROSS = alt, 1.0
+        return s, (round(a * k, 3), round(b * k, 3)), h * k
+    gross.__doc__ = fn.__doc__
+    return gross
+
+
+traktor_gross = _im_mass_der_figur(traktor, 1.9)
+
+
 def rathaus(regel=True):
     """Rathaus im Maß der Figur: Stufen vor dem Eingang in der Mitte, hohe Fenster zu
     beiden Seiten, Satteldach und ein eckiger Uhrturm auf dem First."""
@@ -1843,6 +1897,9 @@ DINGE = [
     ("fahne", "Fahne", fahne),
     ("haus-gross", "Haus mit Eingang", haus_gross),
     ("rathaus", "Rathaus", rathaus),
+    ("hauszeile", "Häuserzeile", hauszeile),
+    ("hof", "Hofgebäude", hof),
+    ("traktor-gross", "Traktor im Maß der Figur", traktor_gross),
     ("wohnhaus", "Wohnhaus, klein", wohnhaus),
     ("wohnblock", "Wohnblock, klein", wohnblock),
     ("hochhaus", "Hochhaus, klein", hochhaus),
@@ -2103,7 +2160,12 @@ def vorlage(key, titel, fn):
     return figur.datei(DEFS + s, x0, y0, x1 - x0, y1 - y0, f"{titel}, Szenenmaß", 0)
 
 
-BAUTEN = ("haus-gross", "rathaus")      # im Maß der Figur, zu groß für die Übersicht: eigener Bogen
+# Sinnbilder (DINGE.md, „Maßstab“): im kleinen Maß gezeichnet, kleiner als die Figur. Sie stehen für
+# die Sache (ein Haus, ein Baum), nicht als Bau neben einer Person; dafür gibt es das Gegenstück.
+SINNBILDER = {"haus": "haus-gross, hauszeile, hof", "baum": "baum-gross", "traktor": "traktor-gross"}
+MINIATUREN = ("wohnhaus", "wohnblock", "hochhaus", "baum-klein")     # nur in der Übersicht quartier
+
+BAUTEN = ("haus-gross", "rathaus", "hauszeile", "hof")      # im Maß der Figur, zu groß für die Übersicht: eigener Bogen
 
 
 def bauten_bogen():

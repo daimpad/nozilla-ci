@@ -15,7 +15,7 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
 ```json
 {"bilder": 330,
  "ort": "beratung",
- "figuren": [{"id": "a", "ort": [2.5, 2.55], "theta": 45, "spur": [{"bewegung": "hinsetzen", "auf": "stuhl", "wort": [0, 5]}, {"geste": "erklaeren", "wort": [1, 1]}, {"mimik": "froh", "wort": [1, 6]}]},
+ "figuren": [{"id": "a", "ort": [2.36, 2.6], "theta": 45, "spur": [{"bewegung": "hinsetzen", "auf": "stuhl", "wort": [0, 5]}, {"geste": "erklaeren", "wort": [1, 1]}, {"mimik": "froh", "wort": [1, 6]}]},
    {"id": "b", "sitzt": "gegenueber", "spur": [{"ausdruck": "zuhoeren", "wort": [2, 2]}, {"geste": "daumen-hoch", "wort": [2, 5]}]}],
  "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]},
    {"wort": [0, 0], "stufe": "halbtotale", "motive": ["a", "b", "tisch"], "fahrt": 30}],
@@ -77,7 +77,7 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `kursraum` Kursraum (Raum): `tafel`, `regal`, `stuhl1`, `stuhl2`, `stuhl3`, `stuhl4`, `stuhl5`, `stuhl6`, `stuhl7`, `stuhl8`, `pflanze`
 - `teekueche` Teeküche (Raum): `theke`, `kuehlschrank`, `tisch`, `stuhl`, `gegenueber`, `stirnseite`, `pflanze`
 - `keller` Keller (Raum): `regal1`, `regal2`, `karton1`, `karton2`, `karton3`, `akten`, `werkzeugkiste`, `schrank`
-- `strasse` Straße mit drei Häusern (draußen): `haus1`, `haus2`, `haus3`, `postfach`, `laterne1`, `bank`, `laterne2`, `baum1`, `baum2`
+- `strasse` Straße mit drei Häusern (draußen): `haeuser`, `postfach`, `laterne1`, `bank`, `laterne2`, `baum1`, `baum2`
 - `tal` Tal mit Feldern am Bach (draußen): `hof`, `baum1`, `baum2`, `traktor`, `zaun`
 - `vereinsraum` Vereinsraum (Raum): `theke`, `tasse`, `garderobe`, `stapel1`, `stapel2`, `stuhl1`, `stuhl2`, `stuhl3`, `stuhl4`, `stuhl5`, `stuhl6`, `stuhl7`, `stuhl8`
 - `vorplatz` Haus mit Vorplatz (draußen): `haus`, `fahrrad`, `baum`, `bank`, `laterne`
@@ -101,8 +101,8 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `regal` Regal mit Ordnern
 - `schrank` Schrank
 - `server` Server; Leben `lampen`
-- `haus` Haus
-- `baum` Baum
+- `haus` Haus (Sinnbild, kleiner als die Figur; neben Personen: haus-gross, hauszeile, hof)
+- `baum` Baum (Sinnbild, kleiner als die Figur; neben Personen: baum-gross)
 - `pflanze` Pflanze
 - `tafel` Tafel: `leer`, `eine-zeile`, `zwei-zeilen`, `beschrieben`, `markiert` (grün: marker)
 - `mappe` Berichtsmappe
@@ -121,7 +121,7 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `waage` Waage
 - `karteikasten` Karteikasten: `leer`, `gefuellt`, `gezogen`
 - `feldbuch` Feldbuch: `leer`, `eine-zeile`, `zwei-zeilen`, `beschrieben`
-- `traktor` Traktor
+- `traktor` Traktor (Sinnbild, kleiner als die Figur; neben Personen: traktor-gross)
 - `wetterstation` Wetterstation
 - `zaun` Zaun
 - `postfach` Postfach: `leer`, `post` (grün: brief)
@@ -151,10 +151,13 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `fahne` Fahne
 - `haus-gross` Haus mit Eingang
 - `rathaus` Rathaus
-- `wohnhaus` Wohnhaus, klein
-- `wohnblock` Wohnblock, klein
-- `hochhaus` Hochhaus, klein
-- `baum-klein` Stadtbaum, klein
+- `hauszeile` Häuserzeile
+- `hof` Hofgebäude
+- `traktor-gross` Traktor im Maß der Figur
+- `wohnhaus` Wohnhaus, klein (Miniatur, nur in der Übersicht `quartier`)
+- `wohnblock` Wohnblock, klein (Miniatur, nur in der Übersicht `quartier`)
+- `hochhaus` Hochhaus, klein (Miniatur, nur in der Übersicht `quartier`)
+- `baum-klein` Stadtbaum, klein (Miniatur, nur in der Übersicht `quartier`)
 - `baum-gross` Großer Baum
 - `tresen` Schalterplatz
 - `aufrufanzeige` Aufrufanzeige

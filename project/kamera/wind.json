@@ -21,8 +21,8 @@
     {
       "id": "a",
       "ort": [
-        4.4,
-        3.6
+        3.6,
+        3.8
       ],
       "theta": 0,
       "spur": [
@@ -42,7 +42,6 @@
       "bild": 0,
       "stufe": "halbtotale",
       "motive": [
-        "baum1",
         "baum2",
         "fahne",
         "a"

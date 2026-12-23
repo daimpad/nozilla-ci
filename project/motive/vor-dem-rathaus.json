@@ -29,10 +29,9 @@
   "kamera": [
     {
       "bild": 0,
-      "stufe": "halbtotale",
+      "stufe": "totale",
       "motive": [
-        "a",
-        "b"
+        "buehne"
       ]
     }
   ]

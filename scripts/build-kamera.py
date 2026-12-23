@@ -728,6 +728,7 @@ FIGUR_FELDER = {"id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdru
 SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf"}
 HALTUNG_FELDER = ("ausdruck", "geste", "mimik")
 SITZ_HEBUNG = 0.0                   # Figureinheiten, um die der Stuhl höher ist als der Hocker
+SITZ_TIEFE = 0.14                   # Bodeneinheiten von der Mitte des Sitzes zur Lehne
 SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
 NUR_VORLAGE = {"geste": {"sitzen": "Sitzen braucht einen Stuhl: „sitzt“: Kennung des Stuhls an der Figur, "
                                    "oder die Bewegung hinsetzen mit „auf“",
@@ -1951,7 +1952,10 @@ class Szene:
         # die Sitzpose ruht 0,05 Bodeneinheiten hinter ihrem Ursprung (hinsetzen.json, „hocker“)
         o = BW.drehe_ort((0.05, 0.05), (theta - 90) % 360)
         k = self.figur_mass(fid) / S0
-        return [x["ort"][0] + a / 2 + o[0] * k, x["ort"][1] + b / 2 + o[1] * k], theta
+        # wer sitzt, lehnt an: SITZ_TIEFE von der Mitte des Sitzes zur Lehne hin
+        vor = {45: (1, 0), 225: (-1, 0), 315: (0, 1), 135: (0, -1)}[theta]
+        return [round(x["ort"][0] + a / 2 + o[0] * k - SITZ_TIEFE * vor[0], 3),
+                round(x["ort"][1] + b / 2 + o[1] * k - SITZ_TIEFE * vor[1], 3)], theta
 
     def sitz(self, fid, i):
         """Kennung des Stuhls, auf dem die Figur in Bild i sitzt, sich setzt oder von dem sie

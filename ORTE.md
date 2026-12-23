@@ -209,13 +209,13 @@ die Fehlerfälle.
 |---|---|---|---|---|
 | `buero` | Büro | 8 × 7 | Dielen | Regal, Pinnwand, Tisch mit Akten und Bildschirm zur vorderen Längsseite, davor ein Stuhl von hinten, Pflanze; zwei Fenster, Tür |
 | `sitzungsraum` | Sitzungsraum | 9 × 7 | Fliesen, Teppich | Tafel, drei Tische in einer Reihe mit Stühlen an allen vier Seiten, Laptop, Akten, Pflanze; drei Fenster, Tür |
-| `bach` | Bach mit Messstelle | 10 × 8 | Wiese | Rinne, Steg, Feldweg, Pegellatte, Wetterstation, Zaun, zwei Bäume; Hügel als Kulisse, Pfützen bei Regen |
+| `bach` | Bach mit Messstelle | 10 × 8 | Wiese | Rinne, Steg, Feldweg, Pegellatte, Wetterstation, Zaun, zwei große Bäume; Hügel als Kulisse, Pfützen bei Regen |
 | `beratung` | Beratungsraum | 7 × 6 | Dielen, Teppich | Tisch mit zwei Stühlen einander gegenüber, Laptop, Akten, Regal, Pflanze; ein Fenster, Tür |
 | `kursraum` | Kursraum | 9 × 8 | Dielen | Tafel, zwei Reihen Stühle von hinten (sie blicken zur Tafel), Regal, Pflanze; zwei Fenster und Tür in der rechten Wand |
 | `teekueche` | Teeküche | 6 × 6 | Fliesen | Küchenzeile, Kühlschrank, Tisch mit zwei Stühlen einander gegenüber und einem an der hinteren Stirnseite, Pflanze; ein Fenster, Tür |
 | `keller` | Keller | 8 × 7 | Estrich | zwei Regale, gestapelte Kartons mit Akten, Werkzeugkiste und Schrank an der rechten Wand, in den Raum gewandt; ein Fenster hoch oben, Tür |
-| `strasse` | Straße mit drei Häusern | 11 × 8 | Pflaster | drei Häuser, Postfach, Bank, zwei Laternen, Straße mit Mittellinie, zwei Bäume; Stadt als Kulisse |
-| `tal` | Tal mit Feldern am Bach | 11 × 8 | Wiese | Hof, zwei Felder, Bach mit Steg, Traktor, Feldweg, Zaun, zwei Bäume; Berge als Kulisse |
+| `strasse` | Straße mit drei Häusern | 11 × 8 | Pflaster | Häuserzeile im Maß der Figur, Postfach, Bank, zwei Laternen, Straße mit Mittellinie, zwei große Bäume; Stadt als Kulisse |
+| `tal` | Tal mit Feldern am Bach | 11 × 8 | Wiese | Hofgebäude, zwei Felder, Bach mit Steg, Traktor, Feldweg, Zaun, zwei große Bäume, alles im Maß der Figur; Berge als Kulisse |
 | `vereinsraum` | Vereinsraum | 9 × 8 | Dielen, Teppich | Kreis aus acht Stühlen, Theke mit Tasse, Garderobe, zwei Stuhlstapel; zwei Fenster, Tür |
 | `vorplatz` | Haus mit Vorplatz | 9 × 8 | Pflaster | Haus mit Eingang als Bau, Fahrrad, Bank, Laterne, großer Baum; Stadt als Kulisse |
 | `quartier` | Quartier als Übersicht | 12 × 10 | glatt | Wohnhäuser, Wohnblöcke, Hochhaus und Bäume als Miniaturen, Straßennetz, Platz, Park; Umland als Kulisse |

@@ -9,14 +9,14 @@
   "figuren": [
     {
       "id": "a",
-      "sitzt": "stuhl2",
+      "sitzt": "stuhl1",
       "ausdruck": "zuhoeren"
     },
     {
       "id": "b",
       "ort": [
         4.9,
-        3.6
+        1.9
       ],
       "theta": 270,
       "ausdruck": "fragen"
@@ -29,6 +29,7 @@
       "motive": [
         "a",
         "b",
+        "platz1",
         "platz2"
       ]
     }

@@ -644,7 +644,8 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   `stuhl-hinten`), Ort und Richtung kommen vom Stuhl: 45°, von hinten 225°, gespiegelt
   315° und 135°. In der Spur setzt sich `{"bewegung": "hinsetzen", "auf": "stuhl"}`;
   der Ort der Figur ist dann der Sitz, sie wartet einen Schritt davor. `aufstehen`
-  gibt den Stuhl frei. Auf dem Stuhl von hinten liegt die Figur zwischen Sitz und
+  gibt den Stuhl frei. Die Figur sitzt an der Lehne, nicht in der Mitte der
+  Sitzfläche (`SITZ_TIEFE` in `scripts/build-kamera.py`). Auf dem Stuhl von hinten liegt die Figur zwischen Sitz und
   Lehne, was unter dem Sitz hängt, verdeckt er. Die Gesten `sitzen` und `gehen` des
   Baukastens sind in einer Szene `sitzt` und die Bewegung `gehen`.
 - **Gemeldet wird:** ein unbekannter Name, ein unbekanntes Feld an der Figur oder in

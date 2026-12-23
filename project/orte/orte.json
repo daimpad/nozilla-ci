@@ -102,8 +102,8 @@
       "weg": {"r": 7.8, "von": 3.4, "bis": 8, "breite": 0.9},
       "pfuetzen": [[8.3, 1.6, 1.0, 0.7], [1.4, 6.6, 1.2, 0.8]],
       "dinge": [
-        {"id": "baum1", "ding": "baum", "ort": [1.2, 1.4, 0]},
-        {"id": "baum2", "ding": "baum", "ort": [2.4, 4.8, 0]},
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.8, 1.0, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [0.6, 4.6, 0]},
         {"id": "zaun", "ding": "zaun", "ort": [9.4, 0.4, 0]},
         {"id": "pegel", "ding": "pegel", "ort": [5.4, 2.8, -8]},
         {"id": "station", "ding": "wetterstation", "ort": [6.6, 2.0, 0]}
@@ -207,29 +207,27 @@
     },
     "strasse": {
       "name": "Straße mit drei Häusern",
-      "beschreibung": "Drei Häuser am Gehweg, Bank, zwei Laternen, Postfach, Straße mit Mittellinie, Bäume drüben, Häuser als Kulisse.",
+      "beschreibung": "Häuserzeile im Maß der Figur am Gehweg, Bank, zwei Laternen, Postfach, Straße mit Mittellinie, ein Baum am Gehweg, einer drüben, Häuser als Kulisse.",
       "art": "draussen",
       "platte": [11, 8],
       "boden": "pflaster",
       "kulisse": "stadt",
       "strasse": {"r": 7.0, "von": 0, "bis": 8, "breite": 2.2},
-      "pfuetzen": [[9.2, 3.0, 1.0, 0.7], [3.3, 6.6, 1.0, 0.6]],
+      "pfuetzen": [[9.2, 3.0, 1.0, 0.7], [5.4, 6.8, 1.0, 0.6]],
       "dinge": [
-        {"id": "haus1", "ding": "haus", "ort": [1.0, 0.6, 0]},
-        {"id": "haus2", "ding": "haus", "ort": [1.0, 3.2, 0]},
-        {"id": "haus3", "ding": "haus", "ort": [1.0, 5.8, 0]},
+        {"id": "haeuser", "ding": "hauszeile", "ort": [0.3, 0.4, 0], "hinten": true},
         {"id": "postfach", "ding": "postfach", "ort": [3.4, 0.5, 0]},
         {"id": "laterne1", "ding": "laterne", "ort": [4.4, 1.4, 0]},
         {"id": "bank", "ding": "bank", "ort": [3.4, 3.1, 0]},
         {"id": "laterne2", "ding": "laterne", "ort": [4.4, 5.0, 0]},
-        {"id": "baum1", "ding": "baum", "ort": [9.0, 1.0, 0]},
-        {"id": "baum2", "ding": "baum", "ort": [9.0, 5.4, 0]}
+        {"id": "baum1", "ding": "baum-gross", "ort": [9.3, 0.2, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [3.1, 6.4, 0]}
       ],
       "figur": [3.8, 6.9]
     },
     "tal": {
       "name": "Tal mit Feldern am Bach",
-      "beschreibung": "Hof, Felder auf beiden Seiten eines Bachs mit Steg, Traktor auf dem Feld, Feldweg, Zaun, Bäume, Berge als Kulisse.",
+      "beschreibung": "Hofgebäude, Felder auf beiden Seiten eines Bachs mit Steg, Traktor auf dem Feld, Feldweg, Zaun, Bäume, Berge als Kulisse; Bau, Bäume und Traktor im Maß der Figur.",
       "art": "draussen",
       "platte": [11, 8],
       "boden": "wiese",
@@ -238,12 +236,12 @@
       "steg": {"von": 4.5, "bis": 6.7, "l": 2.6, "breite": 0.8},
       "weg": {"r": 9.8, "von": 0, "bis": 8, "breite": 0.9},
       "felder": [[0.6, 4.2, 3.6, 3.2], [6.6, 3.8, 2.4, 3.6]],
-      "pfuetzen": [[2.9, 2.4, 1.0, 0.7], [9.45, 5.0, 0.7, 0.6]],
+      "pfuetzen": [[3.3, 2.6, 1.0, 0.7], [9.45, 5.0, 0.7, 0.6]],
       "dinge": [
-        {"id": "hof", "ding": "haus", "ort": [1.0, 0.6, 0]},
-        {"id": "baum1", "ding": "baum", "ort": [3.4, 0.6, 0]},
-        {"id": "baum2", "ding": "baum", "ort": [7.2, 1.0, 0]},
-        {"id": "traktor", "ding": "traktor", "ort": [7.4, 4.6, 0]},
+        {"id": "hof", "ding": "hof", "ort": [0.4, 0.4, 0]},
+        {"id": "baum1", "ding": "baum-gross", "ort": [3.4, 0.3, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [7.2, 0.6, 0]},
+        {"id": "traktor", "ding": "traktor-gross", "ort": [7.0, 4.0, 0]},
         {"id": "zaun", "ding": "zaun", "ort": [10.5, 0.6, 0]}
       ],
       "figur": [9.8, 4.0]
