@@ -1,0 +1,283 @@
+"""Aussehen der Hausfigur: Haare, Bärte, Brillen, Hüte, Kleidung, Schuhe, Statur und
+Merkmale des Körpers (FIGUR.md, „Aussehen“; entschieden am 23. 12. 2026 für alle Figuren).
+
+    A.figur(theta=45, aussehen=("afro", "runde-brille", "rollkragen"))
+
+TEILE nennt alle Namen mit ihrer Gruppe. Eine Figur trägt je Gruppe höchstens ein
+Teil. Die Muster der Kleidung stehen einmal je SVG-Datei in <defs>: muster(svg).
+"""
+
+import contextlib
+import functools
+
+from . import haare, kleidung, koerper, kopf
+from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, U, affinity, box, cs, flach, sn
+
+REIHE = (
+    "statur",
+    "haut",
+    "augenpartie",
+    "zaehne",
+    "haare",
+    "bart",
+    "brille",
+    "kopfbedeckung",
+    "arm",
+    "prothese",
+    "schuhe",
+    "kleidung",
+    "guertel",
+    "handschuhe",
+    "schal",
+)
+GRUPPEN = {
+    "statur": "Statur",
+    "haut": "Haut",
+    "augenpartie": "Augenpartie",
+    "zaehne": "Zähne",
+    "haare": "Frisur",
+    "bart": "Bart",
+    "brille": "Brille",
+    "kopfbedeckung": "Kopfbedeckung",
+    "arm": "Arm",
+    "prothese": "Prothese",
+    "kleidung": "Kleidung",
+    "schuhe": "Schuhe",
+    "guertel": "Gürtel",
+    "handschuhe": "Handschuhe",
+    "schal": "Schal",
+}
+_UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", ",": None})
+
+
+def schluessel(name):
+    """„Fliege, Hosenträger“ → fliege-hosentraeger"""
+    return name.lower().translate(_UMLAUTE).replace(" ", "-")
+
+
+def _gruppe(name):
+    if "bart" in name.lower() or name in ("Schnauzer", "Henriquatre", "Koteletten"):
+        return "bart"
+    return "brille" if "brille" in name.lower() or name == "Monokel" else "kopfbedeckung"
+
+
+TEILE = {}
+for _quelle in (haare, kopf, koerper, kleidung):
+    for _n, _t in _quelle.TEILE.items():
+        TEILE[schluessel(_n)] = {"gruppe": _gruppe(_n), **_t, "name": _n}
+
+
+def pruefe(namen):
+    """Fehlertext zu einer Auswahl oder None."""
+    if not isinstance(namen, (list, tuple)):
+        return "aussehen ist eine Liste von Namen"
+    belegt = {}
+    for n in namen:
+        if n not in TEILE:
+            return f"unbekanntes Aussehen „{n}“ (Namen: project/assets/figur/aussehen/aussehen.json)"
+        g = TEILE[n]["gruppe"]
+        if g in belegt:
+            return f"„{belegt[g]}“ und „{n}“ gehören beide zu {GRUPPEN[g]}; je Gruppe höchstens ein Teil"
+        belegt[g] = n
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _ordnung(namen):
+    fehler = pruefe(namen)
+    if fehler:
+        raise ValueError(fehler)
+    return tuple(sorted((TEILE[n] for n in namen), key=lambda t: REIHE.index(t["gruppe"])))
+
+
+def _statur(namen):
+    return next((t for t in _ordnung(namen) if t["gruppe"] == "statur"), {})
+
+
+def skala(namen):
+    """Größe der ganzen Figur (Kind 0,66), Strich und Muster bleiben."""
+    return _statur(tuple(namen)).get("skala", 1)
+
+
+def mund(namen, mund):
+    """Der Mund zum Aussehen: Ein Bart kann ihn verdecken, eine Zahnlücke zeigt sich im Lachen."""
+    teile = _ordnung(tuple(namen))
+    if any(t.get("mund_zu") for t in teile):
+        return "keiner"
+    ersatz = {m: t["mund"] for t in teile if "mund" in t for m in ("laecheln", "froh", "lachen")}
+    return ersatz.get(mund, mund)
+
+
+@contextlib.contextmanager
+def masse(namen):
+    """Die Maße der Statur gelten in kontur.py, solange die Figur gezeichnet wird."""
+    neu = _statur(tuple(namen)).get("masse", {})
+    alt = {n: getattr(KO, n) for n in neu}
+    try:
+        for n, v in neu.items():
+            setattr(KO, n, v)
+        yield
+    finally:
+        for n, v in alt.items():
+            setattr(KO, n, v)
+
+
+_SCHULTER, _HUEFTE, _KNOCHEN = KO.SCHULTER, KO.HUEFTE, sum(KO.KNOCHEN)
+
+
+def _anpassen(schl, statur):
+    """Arme und Beine einer Haltung auf die Maße der Statur bringen."""
+    if not statur.get("masse"):
+        return schl
+    theta, arme, beine, *rest = schl
+    vor = statur.get("arm_x", {})
+    winkel = min(theta % 360, 360 - theta % 360)
+    sx, sz = KO.SCHULTER
+    f = sum(KO.KNOCHEN) / _KNOCHEN
+
+    def arm(a, seite):
+        if a[0] != "arm":  # Übergang zwischen zwei Haltungen
+            return tuple(
+                arm(x, seite) if isinstance(x, tuple) and x and x[0] in ("arm", "zwischen", "uebergang") else x
+                for x in a
+            )
+        if a[3] != "haengend":
+            return a
+        dx = sx - _SCHULTER[0] + vor.get(("fern" if seite * sn(theta) > 0.1 else "nah", winkel), 0)
+        return KO.arm([(x + dx, v, sz + (z - _SCHULTER[1]) * f) for x, v, z in a[1]], a[2], a[3], KO.KNOCHEN)
+
+    d = KO.HUEFTE - _HUEFTE
+    if d:
+        rest = list(rest)
+        if len(rest) > 4 and rest[4]:  # im Sitzen bleiben die Beine, der Rumpf sitzt auf derselben Höhe
+            rest[3] -= d
+        else:
+            beine = tuple(
+                tuple((x, v, z + d * (z - p[-1][2]) / max(p[0][2] - p[-1][2], 1)) for x, v, z in p) for p in beine
+            )
+    return (theta, tuple(arm(a, s) for a, s in zip(arme, (-1, 1))), beine, *rest)
+
+
+@functools.lru_cache(maxsize=1024)
+def _schichten(schl, namen):
+    """Form der Figur und ihre Schichten im Grundmaß: (hinten, Kleid, davor, Kopf)."""
+    teile = _ordnung(namen)
+    statur = _statur(namen)
+    form = KO.form.__wrapped__(*schl) if statur.get("masse") else KO.form(*schl)
+    K = Koerper(schl, form)
+    # Erhobene Hände vor dem Kopf (am Kinn, am Ohr) liegen auch vor Haar und Bart
+    kopf_ = [p for t in teile for p in t.get("kopf", ())]
+    roh = [(z, i, f) for i, p in enumerate(kopf_) for z, f in p(schl[0])]
+    hut = next((i for i, p in enumerate(kopf_) if getattr(p, "hut", None) is not None), None)
+    if hut is not None:  # ein Hut verdrängt das Haar über seinem Rand
+        weg = box(-80, -90, 80, kopf_[hut].hut)
+        roh = [
+            (z, i, Form(f.g.difference(weg), f.fuell, f.strich, f.hart, f.farbe, f.rund) if i < hut else f)
+            for z, i, f in roh
+        ]
+    roh.sort(key=lambda q: (q[0] >= 0, q[0] if q[0] < 0 else 0, q[1]))
+    gross = KO.KOPF_R / 15.5
+    (hx, hy), neigung = form["kopf"], schl[9] if len(schl) > 9 else 0
+
+    def am_kopf(f):
+        g = affinity.translate(affinity.scale(f.g, gross, gross, origin=(0, 0)), hx, hy)
+        if neigung:
+            g = affinity.rotate(g, neigung, origin=(hx, hy + 0.95 * KO.KOPF_R))
+        g = g.difference(K.hoch)
+        return Form(g, f.fuell, f.strich, f.hart, f.farbe, f.rund)
+
+    kleid = [f for t in teile if t.get("kleid") for f in flach([t["kleid"](K)])]
+    tinte = U(Point(), *[f.g for f in kleid if f.fuell == INK and not f.strich]).buffer(0.3).buffer(-1.5)
+    innen = U(Point(), *form["linien"]).intersection(tinte)  # innere Linien auf Tinte stehen weiß
+    hell = [Form(innen, "none", 1.8, farbe=WEISS, hart=True)] if not innen.is_empty else []
+    davor = [f for t in teile if t.get("davor") for f in flach([t["davor"](K)])]
+    return (
+        form,
+        _verbinden([am_kopf(f) for z, _, f in roh if z < 0]),
+        kleid,
+        hell + davor,
+        _verbinden([am_kopf(f) for z, _, f in roh if z >= 0]),
+    )
+
+
+def _verbinden(formen):
+    """Aufeinander folgende Formen ganz aus Tinte sind eine Fläche: dasselbe Bild mit weniger Pfaden."""
+    out = []
+    for f in formen:
+        v = out[-1] if out else None
+        art = (f.fuell, f.strich, f.hart, f.farbe, f.rund)
+        if (
+            v is not None
+            and f.fuell == INK == f.farbe
+            and art == (v.fuell, v.strich, v.hart, v.farbe, v.rund)
+            and "Polygon" in f.g.geom_type
+            and "Polygon" in v.g.geom_type
+        ):
+            out[-1] = Form(v.g.union(f.g), *art)
+        else:
+            out.append(f)
+    return out
+
+
+def _kontur(form, k, flaeche):
+    S = form["flaeche"]
+    d = " ".join(KO._pfad(r.coords, k, True) for r in [S.exterior, *S.interiors])
+    s = (
+        f'<path d="{d}" fill="{flaeche}" fill-rule="evenodd" stroke="{INK}" stroke-width="{KO.UMRISS}" '
+        f'stroke-linejoin="round"/>'
+    )
+    if form["linien"]:
+        s += (
+            f'<path d="{" ".join(KO._pfad(l.coords, k, False) for l in form["linien"])}" fill="none" stroke="{INK}" '
+            f'stroke-width="{KO.UMRISS}" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    return s
+
+
+def zeichne(schl, namen, k):
+    """Die Figur mit ihrem Aussehen, ohne Gesicht: (Form im Grundmaß, SVG im Maß k)."""
+    namen = tuple(namen)
+    form, hinten, kleid, davor, vorn = _schichten(_anpassen(schl, _statur(namen)), namen)
+    svg = lambda l: "".join(f.svg(k) for f in l)  # noqa: E731
+    s = svg(hinten) + _kontur(form, k, WEISS)
+    if kleid:
+        s += svg(kleid) + _kontur(form, k, "none")
+    return form, s + svg(davor) + svg(vorn)
+
+
+@functools.lru_cache(maxsize=None)
+def ueberstand(namen):
+    """Wie weit Haar, Hut und Kleidung über die Grundfigur stehen, im Grundmaß: (seitlich, oben)."""
+    kopf_ = [p for t in _ordnung(namen) for p in t.get("kopf", ())]
+    oben = seitlich = 0.0
+    for th in range(0, 360, 45):
+        for p in kopf_:
+            for _, f in p(th):
+                if not f.g.is_empty:
+                    x0, y0, x1, _ = f.g.bounds
+                    oben, seitlich = max(oben, -y0 - 15.5), max(seitlich, x1, -x0)
+    if "poncho" in namen:
+        seitlich = max(seitlich, 33)
+    s = _statur(namen)
+    hoch = s.get("masse", {}).get("KOPF_Z", KO.KOPF_Z) - KO.KOPF_Z
+    return seitlich, oben + max(hoch, 0)
+
+
+def muster(svg):
+    """Die <defs> der Muster, die in einem SVG-Text vorkommen."""
+    d = "".join(m for n, m in MUSTER.items() if f"url(#nz-au-{n})" in svg)
+    return f"<defs>{d}</defs>" if d else ""
+
+
+def muster_defs(svg, ids, raster=1.0, stoff=1.0):
+    """Die Muster eines Szenenbilds mit den Kennungen des Bildes. Punkte sind Raster: Sie wachsen in
+    einer Fahrt und verdichten sich am Halt (raster). Streifen und Karo gehören zum Stoff und
+    vergrößern sich mit der Figur (stoff, Maß der Figur im Bild); ihr Schritt gilt bei Maß 1,6."""
+    out = ""
+    for n, m in MUSTER.items():
+        if f"url(#nz-au-{n})" in svg:
+            g = raster if n in ("punkt", "fein") else stoff / 1.6
+            out += m.replace('id="nz-au-', f'id="{ids}-au-').replace(
+                " patternUnits", f' patternTransform="scale({g:.4f})" patternUnits', 1
+            )
+    return out

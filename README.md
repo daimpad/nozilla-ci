@@ -59,6 +59,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Social Preview | `project/assets/og-image.png` (1200×630) | OG / Twitter Card |
 | Icons (Kernset) | `project/assets/icon-*.svg` | 61 Stück, drei Dialekte — Quelle: `templates/google-slides/build/icons.py` |
 | Hausfigur | `project/assets/figur/figur-*.svg` | 28 Vorlagen: zwei Haltungen in vier Größen, sechs Mimiken, acht Richtungen, sieben Gruppen, Konstruktion, Bühne. Quelle: `scripts/build-figur.py` |
+| Aussehen der Hausfigur | `project/assets/figur/aussehen/` | 123 Teile (Haare, Bärte, Brillen, Kopfbedeckungen, Kleidung, Statur, Merkmale), Bögen und Register. Quelle: `scripts/build-aussehen.py` |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 
 ### Theming

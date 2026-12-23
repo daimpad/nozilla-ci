@@ -318,6 +318,7 @@ def fussmitte(t, k=K):
 
 def zeichne(t, k=K):
     svg = A.figur(k=k, **figur_teile(t))
+    k *= A.AU.skala(t.get("aussehen", ()))        # ein Kind macht kleinere Schritte
     s = t["stauchung"]
     if abs(s) > 1e-4:
         # Stauchen um die Mitte zwischen den Füßen; die Fläche bleibt ungefähr gleich
