@@ -207,13 +207,13 @@
     },
     "strasse": {
       "name": "Straße mit drei Häusern",
-      "beschreibung": "Häuserzeile im Maß der Figur am Gehweg, Bank, zwei Laternen, Postfach, Straße mit Mittellinie, ein Baum am Gehweg, einer drüben, Häuser als Kulisse.",
+      "beschreibung": "Häuserzeile im Maß der Figur am Gehweg, Bank, zwei Laternen, Postfach, Straße mit Mittellinie, zwei Bäume drüben, Häuser als Kulisse.",
       "art": "draussen",
       "platte": [11, 8],
       "boden": "pflaster",
       "kulisse": "stadt",
       "strasse": {"r": 7.0, "von": 0, "bis": 8, "breite": 2.2},
-      "pfuetzen": [[9.2, 3.0, 1.0, 0.7], [5.4, 6.8, 1.0, 0.6]],
+      "pfuetzen": [[9.2, 5.6, 1.0, 0.7], [3.3, 6.6, 1.0, 0.6]],
       "dinge": [
         {"id": "haeuser", "ding": "hauszeile", "ort": [0.3, 0.4, 0], "hinten": true},
         {"id": "postfach", "ding": "postfach", "ort": [3.4, 0.5, 0]},
@@ -221,7 +221,7 @@
         {"id": "bank", "ding": "bank", "ort": [3.4, 3.1, 0]},
         {"id": "laterne2", "ding": "laterne", "ort": [4.4, 5.0, 0]},
         {"id": "baum1", "ding": "baum-gross", "ort": [9.3, 0.2, 0]},
-        {"id": "baum2", "ding": "baum-gross", "ort": [3.1, 6.4, 0]}
+        {"id": "baum2", "ding": "baum-gross", "ort": [9.4, 2.3, 0]}
       ],
       "figur": [3.8, 6.9]
     },
