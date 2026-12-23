@@ -51,6 +51,12 @@ und werden von [`scripts/build-fassungen.py`](scripts/build-fassungen.py)
 erzeugt, das Register mit Prüfsummen ist
 [`fassungen.json`](project/assets/wesen/fassungen.json).
 
+Vögel von vorn (nachgebessert am 23. Dezember 2026): Der Leib ist auf dem
+Gerüst so breit wie ein Vogel von vorn (`breite` 0,8 bis 0,9 in `vogel()`,
+`scripts/wesen/modelle.py`), beide Augen stehen im Bild, und die flächige
+Fassung trägt bis 30° eine kleine Schnabelspitze als Linie. Vorher war die
+Vorderansicht ein schwarzes Oval.
+
 | Tier | Fassungen |
 | --- | --- |
 | Taube | flächig |
