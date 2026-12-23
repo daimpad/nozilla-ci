@@ -627,6 +627,34 @@ Paar von Ausdrücken liegt zu nah, 21.904 Kombinationen sind ohne Fehler in
 den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 (`master-visual-inventory/production-log/ausdruck-pruefung.md`).
 
+## Haltung in einer Szene
+
+Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene aus
+`project/kamera/` beim Namen auf (Namen: KATALOG.md, Abschnitt Figur).
+
+- **Von Anfang an:** `"ausdruck": "skepsis"` oder `"geste": "winken"` an der Figur
+  setzen den ganzen Körper samt Zeichen, `"mimik": "froh"` nur das Gesicht. Ausdruck
+  und Geste schließen einander aus, eine Mimik kann dazukommen.
+- **Im Lauf der Szene:** Ein Eintrag der `spur` mit `ausdruck`, `geste` oder `mimik`
+  (statt `bewegung`) wechselt die Haltung in 15 Bildern auf der Hauskurve: Arme, Kopf
+  und Rumpf gleiten, Gesicht und Zeichen wechseln hart am Ende. Das ist eine Bewegung
+  wie jede andere: eine zur selben Zeit, 4 Bilder vor dem Stichwort. `{"geste": "stehen"}`
+  führt in die Grundhaltung zurück; Gehen und Zeigen beginnen nur dort.
+- **Sitzen:** `"sitzt": "stuhl2"` setzt die Figur auf einen Stuhl der Szene (`stuhl`,
+  `stuhl-hinten`), Ort und Richtung kommen vom Stuhl: 45°, von hinten 225°, gespiegelt
+  315° und 135°. In der Spur setzt sich `{"bewegung": "hinsetzen", "auf": "stuhl"}`;
+  der Ort der Figur ist dann der Sitz, sie wartet einen Schritt davor. `aufstehen`
+  gibt den Stuhl frei. Auf dem Stuhl von hinten liegt die Figur zwischen Sitz und
+  Lehne, was unter dem Sitz hängt, verdeckt er. Die Gesten `sitzen` und `gehen` des
+  Baukastens sind in einer Szene `sitzt` und die Bewegung `gehen`.
+- **Gemeldet wird:** ein unbekannter Name, ein unbekanntes Feld an der Figur oder in
+  ihrer Spur, ein Sitz, der keiner ist, Hinsetzen neben den Stuhl (mit beiden Orten).
+- Im Sitzen tragen Ausdruck und Geste Arme, Kopf und Gesicht, die Beine bleiben
+  sitzen. Höchstens ein Zeichen je Figur, das grüne Häkchen zählt als der eine
+  grüne Fleck des Bildes.
+
+Probe: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`.
+
 ## Was die Figur nicht hat
 
 * keine einzelnen Finger: Die Hand ist ein Fäustling, ein Daumen und ein

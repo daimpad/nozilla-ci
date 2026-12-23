@@ -3,25 +3,23 @@
   "name": "Gespräch in der Teeküche",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Zwei Personen stehen in der Teeküche und reden nebenbei.",
+  "beschreibung": "Zwei Personen reden nebenbei in der Teeküche: eine sitzt am Tisch, die andere steht daneben und erzählt.",
   "bilder": 90,
   "ort": "teekueche",
   "figuren": [
     {
       "id": "a",
-      "ort": [
-        1.5,
-        4.9
-      ],
-      "theta": 45
+      "sitzt": "stirnseite",
+      "ausdruck": "zufriedenheit"
     },
     {
       "id": "b",
       "ort": [
-        3.3,
-        5.3
+        1.5,
+        4.9
       ],
-      "theta": 315
+      "theta": 45,
+      "geste": "erklaeren"
     }
   ],
   "kamera": [

@@ -305,15 +305,25 @@ def stuhl(regel=True):
     return s, (0.8, 0.8), 38
 
 
-def stuhl_hinten(regel=True):
+def stuhl_hinten(regel=True, teil=None):
     """Stuhl von hinten: die Lehne steht vorn (+r), wer sitzt, blickt nach links hinten (−r),
-    etwa zur Tafel an der linken Wand oder über den Tisch zu einem Gegenüber."""
-    s = stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, 0.72, 0), (0.08, 0.72, 12))
-    s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
-    s += quader(0, 0, 12, 0.8, 0.8, 3, regel=regel)
-    s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
-    s += _lehne(0.8, regel)
+    etwa zur Tafel an der linken Wand oder über den Tisch zu einem Gegenüber. teil: nur „sitz“
+    oder nur „lehne“, für eine Szene, in der jemand darauf sitzt (die Figur liegt dazwischen)."""
+    s = ""
+    if teil != "lehne":
+        s += stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, 0.72, 0), (0.08, 0.72, 12))
+        s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
+        s += quader(0, 0, 12, 0.8, 0.8, 3, regel=regel)
+        s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
+    if teil != "sitz":
+        s += _lehne(0.8, regel)
     return s, (0.8, 0.8), 38
+
+
+# Worauf eine Figur sitzen kann (FIGUR.md, „Sitzen“): Sitzhöhe im Szenenmaß und die Richtung,
+# in die blickt, wer sitzt (theta der Figur; mit "blick": "links" gespiegelt: 360 − theta).
+SITZE = {"stuhl": dict(hoehe=15, theta=45, flaeche=(0.8, 0.8)),
+         "stuhl-hinten": dict(hoehe=15, theta=225, flaeche=(0.8, 0.8), lehne_vorn=True)}
 
 
 def laptop(regel=True):
@@ -1962,6 +1972,20 @@ def ding_zustand(key, werte=None, s=None, gruen=False, spiegel=False):
     SPIEGEL = spiegel
     try:
         svg, ab, h = FN[key](**kw)
+    finally:
+        SK, SPIEGEL = alt, alt_sp
+    return svg, (ab[::-1] if spiegel else ab), h
+
+
+def ding_teil(key, teil, s=None, spiegel=False):
+    """Ein Teil eines Dings (Stuhl von hinten: „sitz“, „lehne“), gezeichnet wie ding_zustand."""
+    global SK, SPIEGEL
+    alt, alt_sp = SK, SPIEGEL
+    if s is not None:
+        SK = s
+    SPIEGEL = spiegel
+    try:
+        svg, ab, h = FN[key](teil=teil)
     finally:
         SK, SPIEGEL = alt, alt_sp
     return svg, (ab[::-1] if spiegel else ab), h
