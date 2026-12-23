@@ -157,14 +157,15 @@ nicht als Meldung.
 
 **Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
 durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-9,8 breit, der Daumen rund 5. Es gibt acht Formen (`HAND` in `kontur.py`):
+9,8 breit, der Daumen rund 5. Es gibt neun Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
 | locker | hängend, ruhend |
 | offen | Freude, Winken, Erklären, Präsentieren; der Daumen steht weiter ab |
 | zeigen | Zeigen, Melden; der Ballen ist schmaler und länger |
-| daumen | Zustimmung: tiefer Ellbogen, runde Faust am leicht steigenden Unterarm, Daumen steil nach oben |
+| daumen | Zustimmung: Der Oberarm fällt am Körper herab, der Unterarm liegt quer vor dem Körper, runde Faust, Daumen senkrecht nach oben |
+| daumen-fern | dieselbe Zustimmung mit dem abgewandten Arm und im Profil: Der Unterarm geht vom Körper weg |
 | kinn | Nachdenken: Hand am Kinn, Ellbogen außen |
 | faust | Faust, verschränkte Arme |
 | huefte | Hand an der Hüfte; der Daumen liegt hinten und ist nicht zu sehen |
@@ -551,6 +552,8 @@ Die 123 Namen stehen nach Gruppen in
 * **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
   graues Haar sagen nichts über Beruf, Können oder Herkunft der Figur, und das
   Bild macht darüber keinen Witz. In einer Gruppe mischen sich die Merkmale.
+* **Keine zweite Linie am Umriss.** Kragen, Knopfleiste und Knöpfe enden von der
+  Seite gesehen, bevor sie am Umriss entlanglaufen (Bauch).
 * **Keine Linie unter 2 px**, auch nicht an Brille, Falten und Nähten: In der
   Nahaufnahme wirken feinere Linien dünn neben dem Umriss.
 * **Schwarze Flächen sparsam.** Schwarzes Haar und schwarze Kleidung zählen zur

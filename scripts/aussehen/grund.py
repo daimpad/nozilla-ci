@@ -440,7 +440,7 @@ class Koerper:
         # frei: Arme vor dem Körper unterhalb der Achsel; hoch: erhobene Unterarme vor dem Körper;
         # fern: was von den Armen dahinter übersteht
         vorn = [a for a in s.arme.values() if a["vorn"]]
-        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 8]).buffer(1.2)
+        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 16]).buffer(1.2)
         s.hals = Point().buffer(0)
         s.gehoben = U(
             Point(),
@@ -529,7 +529,12 @@ class Koerper:
             if bis < 0.85:  # der Unterarm vor dem Oberarm trägt keinen kurzen Ärmel
                 g = g.difference(U(LineString(a["lin"][m - 1 :]).buffer(5.2, cap_style="flat"), a["hand"]))
             if bis > 0.85:
-                g = g.difference(a["hand"].difference(LineString(a["lin"]).buffer(3.4)))
+                (x0, y0), (x1, y1) = a["lin"][m - 2], a["lin"][m - 1]
+                q = math.dist((x0, y0), (x1, y1)) or 1
+                weit = LineString([(x1, y1), (x1 + (x1 - x0) / q * 30, y1 + (y1 - y0) / q * 30)])
+                g = g.difference(
+                    U(a["hand"].difference(LineString(a["lin"]).buffer(3.4)), weit.buffer(20, cap_style="flat"))
+                )
             t.append(s.nur(h, g))
         return U(*t).intersection(s.S)
 
@@ -545,10 +550,12 @@ class Koerper:
                 s.nur(
                     h,
                     LineString([(x1 - uy * 7.5, y1 + ux * 7.5), (x1 + uy * 7.5, y1 - ux * 7.5)]).intersection(
-                        a["ganz"].buffer(-0.2)
+                        KO._schlauch(a["lin"], KO.ARM_R).buffer(0.6).intersection(a["ganz"].buffer(-0.2))
                     ),
                 )
             )
+        if bis < 0.85:  # am verkürzten Unterarm läge der kurze Ärmel auf der Hand
+            t = [g for g, a in zip(t, s.arme.values()) if g.intersection(a["hand"]).length < 0.5 * g.length]
         return U(*[Point()] + [g for g in t if g.length > 4.5]).intersection(s.S)
 
     def haende(s):
@@ -578,7 +585,7 @@ class Koerper:
         p = s._ring(h)
         g = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
         # am erhobenen Arm läuft das Muster bis an die Schulter
-        g = g.buffer(0).intersection(s.S).difference(U(s.frei.buffer(1.2), s.gehoben))
+        g = g.buffer(0).intersection(s.S).difference(U(s.frei.buffer(0.2), s.gehoben))
         s.hals = s.hals.union(g)  # hier trägt der Stoff kein Muster, auch nicht am Rand (_schichten)
         g = g.intersection(s.S.buffer(-0.7))
         out = [Form(g, WEISS, 0, hart=True)]
@@ -658,6 +665,25 @@ class Koerper:
                             zug = []
             if not teile:
                 continue
+            if abs(sn(th)) > 0.5:
+                # Von der Seite liefe eine Zeichnung als zweite Linie am Umriss entlang: Sie endet davor
+                profil = abs(cs(th)) < 0.1
+                eng, spitz = s.S.buffer(-2.2 if profil else -1.5), 0.7
+                if f.fuell == INK and not f.strich:  # Knöpfe stehen ganz im Bild oder gar nicht
+                    teile = [t for t in teile if t.area > 14 or eng.contains(t)]
+                elif f.strich:
+                    teile = [t.intersection(eng) for t in teile]
+                    if f.fuell != "none":
+                        teile = [t.buffer(-spitz).buffer(spitz) for t in teile]
+                        teile = [max(getattr(t, "geoms", [t]), key=lambda q: q.area) for t in teile if t.area]
+                        teile = [t for t in teile if t.area > 14]  # kein Rest eines Kragens
+                    elif profil:
+                        teile = [U(Point(), *[q for q in getattr(t, "geoms", [t]) if q.length > 9]) for t in teile]
+                elif f.fuell == WEISS and profil:
+                    teile = [t.buffer(1.4) for t in teile]
+                teile = [t for t in teile if t.length > 0]
+                if not teile:
+                    continue
             g = U(*teile).intersection(sicht)
             if f.fuell != "none" and f.strich:
                 out += [
