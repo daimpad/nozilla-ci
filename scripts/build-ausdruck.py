@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Ausdruck und Gestik der Hausfigur: Baukasten und Vorlagen.
 
-Die Figur kommt unverändert aus scripts/build-figur.py: Körper, Kopf, Röhren,
-Isometrie, Strich und Farben werden von dort geladen und nicht nachgebaut.
+Die Figur kommt unverändert aus scripts/build-figur.py und scripts/kontur.py:
+Form, Isometrie, Strich und Farben werden von dort geladen und nicht nachgebaut.
 Neu sind nur Teile, die sich kombinieren lassen:
 
     Augen · Brauen · Mund · Blick (seitlich und senkrecht) · Kopfneigung
@@ -53,10 +53,10 @@ def lade_figur(ci=CI):
 B = lade_figur()
 f, iso, glied, _bogen = B.f, B.iso, B.glied, B._bogen
 INK, FL, SIG, PAPIER, UMRISS = B.INK, B.FL, B.SIG, B.PAPIER, B.UMRISS
-RX, HB, HR, UEBER, HUEFTE = B.RX, B.HB, B.HR, B.UEBER, B.HUEFTE
-ARM_B, BEIN_B, BEIN_S = B.ARM_B, B.BEIN_B, B.BEIN_S
+KO = B.KO
+RX, HB, HR, KOPF_Z, HUEFTE, BEIN_S = B.RX, B.HB, B.HR, B.KOPF_Z, B.HUEFTE, B.BEIN_S
 S2 = math.sqrt(2)
-SCHULTER = (B.SCHULTER[0], 0.0, B.SCHULTER[1])
+SCHULTER = (15, 0.0, 57)              # Ursprung der Armpunkte in ARME
 
 
 # ── Gesicht ─────────────────────────────────────────────────────────────────
@@ -203,39 +203,41 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
 
 # ── Arme und Beine ──────────────────────────────────────────────────────────
 # Je Haltung die Punkte nach der Schulter (seitlich, vorn, z) für den Arm
-# rechts im Bild; links wird gespiegelt. Gestreckte Arme sind 27 bis 30 lang
-# (der hängende Arm des Originals 26,6, der erhobene 38,8), gebeugte Arme haben
-# einen Oberarm von 13 bis 19 und einen Unterarm von 14 bis 20.
+# rechts im Bild; links wird gespiegelt. Der letzte Punkt ist das Ziel des
+# Handgelenks, ein Punkt davor zeigt, wohin der Ellbogen ausweicht. Ober- und
+# Unterarm behalten in jeder Haltung ihre Länge (kontur.py, KNOCHEN); liegt das
+# Ziel weiter weg, streckt sich der Arm in seine Richtung.
 ARME = {
-    "haengend":      ("hängend (Original)",          [(24, 0.05, 32)]),
-    "hoch":          ("hoch, Freude (Original)",     [(21, 0.3, 94)]),
+    "haengend":      ("hängend (Original)",          [(24, -0.05, 45), (26.6, 0.09, 31.5)]),
+    "hoch":          ("hoch, Freude (Original)",     [(33, 0.1, 84)]),
     "locker":        ("hängend, etwas abgespreizt",  [(28, 0.05, 31)]),
     "zeigen_seite":  ("gestreckt zur Seite",         [(44, 0.05, 63)]),
     "zeigen_oben":   ("gestreckt schräg nach oben",  [(36, 0.05, 78)]),
     "zeigen_unten":  ("gestreckt schräg nach unten", [(37, 0.15, 37)]),
     "zeigen_vorn":   ("gestreckt nach vorn",         [(20, 0.85, 56)]),
-    "melden":        ("senkrecht hoch",              [(17, 0.05, 87)]),
+    "melden":        ("senkrecht hoch",              [(29, 0.3, 86)]),
     "gruessen":      ("schräg hoch, weit",           [(31, 0.1, 82)]),
-    "winken":        ("Unterarm hoch",               [(29, 0, 60), (31, 0.05, 76)]),
+    "winken":        ("Unterarm hoch",               [(32, 0, 58), (37, 0.05, 75)]),
     "erklaeren":     ("Unterarm vor, Hand offen",    [(22, 0.05, 42), (31, 0.3, 56)]),
     "erklaeren_tief": ("Unterarm vor, tiefer",       [(22, 0.05, 42), (30, 0.3, 50)]),
     "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
     "offen":         ("gestreckt, nach außen unten", [(36, 0.22, 39)]),
     "faust":         ("Unterarm senkrecht vor der Brust", [(24, 0.1, 42), (25, 0.32, 59)]),
-    "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (35, 0.1, 55)]),
-    "kinn":          ("Hand am Kinn",                [(17, 0.38, 58), (3, 0.5, 70)]),
+    "daumen":        ("Faust vor dem Körper, Daumen hoch", [(23, 0.05, 44), (35, 0.2, 52)]),
+    "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (39, 0.1, 57)]),
+    "kinn":          ("Hand am Kinn",                [(23, 0.3, 41), (4.5, 0.5, 60)]),
     "verschraenkt":  ("vor der Brust verschränkt",   [(16, 0.2, 44), (-5, 0.36, 47)]),
     "verschraenkt_u": ("verschränkt, unten",         [(16, 0.2, 43), (-5, 0.34, 44)]),
-    "hueften":       ("Hand an der Hüfte",           [(31, 0, 46), (19, 0.05, 35)]),
+    "hueften":       ("Hand an der Hüfte",           [(44, -0.1, 46), (23, 0.14, 36)]),
     "kopf":          ("Hand am Kopf",                [(29, 0, 71), (16, 0.05, 84)]),
     "hinterkopf":    ("Hand am Hinterkopf",          [(28, -0.05, 70), (15, -0.1, 83)]),
     "haende_brust":  ("Hände vor dem Mund",          [(19, 0.32, 50), (5, 0.5, 64)]),
     "haende_bauch":  ("Hände vor dem Bauch",         [(21, 0.12, 42), (6, 0.36, 35)]),
     "ruecken":       ("Hände hinter dem Rücken",     [(13, -0.36, 33)]),
     "willkommen":    ("weit offen, Schulterhöhe",    [(43, 0.15, 64)]),
-    "gestik":        ("Hand vor dem Körper, innen",  [(24, 0.1, 44), (11, 0.5, 55)]),
-    "gestik_tief":   ("Hand vor dem Körper, tiefer", [(24, 0.1, 42), (10, 0.45, 47)]),
-    "ohr":           ("Hand hinter dem Ohr",         [(28, 0, 64), (16, 0.05, 78)]),
+    "gestik":        ("Hand vor dem Körper, offen",  [(23, 0.05, 43), (29, 0.42, 57)]),
+    "gestik_tief":   ("Hand vor dem Körper, tiefer", [(23, 0.1, 42), (19, 0.5, 46)]),
+    "ohr":           ("Hand hinter dem Ohr",         [(27, -0.05, 50), (19, -0.1, 69)]),
     "uhr":           ("Unterarm quer, Blick darauf", [(22, 0.15, 44), (8, 0.42, 50)]),
     "steif":         ("gestreckt, steif nach unten", [(31, 0.03, 31)]),
     "abwehr":        ("Unterarme vor, Hände hoch",   [(25, 0.25, 47), (24, 0.5, 64)]),
@@ -251,7 +253,14 @@ ARM_LAGE = {"kopf": "zwischen", "hinterkopf": "zwischen", "ohr": "zwischen", "ge
             "gestik_tief": "vorn", "hoch": "hinten", "melden": "hinten",
             "gruessen": "hinten", "kinn": "vorn", "verschraenkt": "vorn", "verschraenkt_u": "vorn",
             "haende_brust": "vorn", "haende_bauch": "vorn", "uhr": "vorn", "unterarme_vor": "vorn",
-            "faust": "vorn", "abwehr": "vorn", "erklaeren": "auto"}
+            "faust": "vorn", "daumen": "vorn", "abwehr": "vorn", "erklaeren": "auto"}
+# Welche Hand eine Haltung hat (kontur.HAND); ohne Eintrag „locker“.
+ARM_HAND = {"faust": "faust", "daumen": "daumen", "verschraenkt": "faust", "verschraenkt_u": "faust",
+            "hueften": "huefte", "kinn": "zeigen", "melden": "zeigen", "zeigen_seite": "zeigen",
+            "zeigen_oben": "zeigen", "zeigen_unten": "zeigen", "zeigen_vorn": "zeigen",
+            **{n: "offen" for n in ("hoch", "willkommen", "offen", "praesentieren", "winken", "gruessen",
+                                    "erklaeren", "erklaeren_tief", "gestik", "stopp", "abwehr", "zucken")}}
+AM_KOPF = {"kopf", "hinterkopf", "ohr", "haende_brust"}     # das Ziel liegt am Kopf, nicht am Körper
 
 BEINE = {
     # Punkte ab der Hüfte (seitlich, vorn, z) für das Bein rechts im Bild
@@ -269,7 +278,8 @@ def arm_lage(h, tf):
     """hinten, zwischen (vor dem Körper, hinter dem Kopf) oder vorn. Ohne
     Eintrag in ARM_LAGE gilt die Regel aus FIGUR.md: vorn, wenn die Schulter
     zum Betrachter gedreht ist; dazu vorn, wenn Ellbogen oder Hand deutlich vor
-    dem Körper liegen. Von hinten liegt alles hinter dem Körper."""
+    dem Körper liegen. Von hinten liegt alles hinter dem Körper. tf sind die
+    Tiefen von Schulter, Ellbogen und Handgelenk."""
     name = h if isinstance(h, str) else None
     lage = ARM_LAGE.get(name, "auto")
     if lage == "auto":
@@ -295,7 +305,7 @@ def deckt_gesicht(pts, k, theta, hx, hy):
     if math.cos(t) <= -0.05:
         return False
     hr = HR * k
-    rad = ARM_B * k / 2 + UMRISS
+    rad = KO.ARM_R[2] * k + UMRISS
     al = math.asin(0.36)
     zug = 1 - 0.25 * abs(math.sin(t))
     punkte = [(hx + hr * math.sin(t + e) * zug, hy - 0.12 * hr) for e in (-al, al)
@@ -304,51 +314,85 @@ def deckt_gesicht(pts, k, theta, hx, hy):
     return any(_abstand_strecke(p, a, b) < rad + 0.1 * hr for p in punkte for a, b in zip(pts, pts[1:]))
 
 
-def _P(k, theta, hebung=0.0, spanne=1.0):
-    """Punkte der Tabellen (seitlich in Bildpunkten der Frontansicht, vorn in
-    Einheiten, z) im Bild; spanne spreizt die seitliche Lage (B.SPANNE_ARM,
-    B.SPANNE_BEIN)."""
-    d, sv = B.richtung(theta)
-    q = 1 / (24 * S2) * spanne
+def _armform(h, theta, seite):
+    """Eine Haltung als Angabe für kontur.form(): Name aus ARME, eine Liste von
+    Punkten oder ein Übergang ("zwischen", a, b, e)."""
+    if isinstance(h, tuple) and h and h[0] == "zwischen":
+        return KO.uebergang(_armform(h[1], theta, seite), _armform(h[2], theta, seite), h[3])
+    if h == "haengend":
+        return B.haengend(theta, seite)
+    name = h if isinstance(h, str) else None
+    pts = []
+    for x, v, z in (ARME[h][1] if name else h):
+        if name in AM_KOPF:
+            pts.append((x, v, z + 1))
+        else:
+            sx, sz = KO.SCHULTER
+            pts.append((sx + x - SCHULTER[0] if x > SCHULTER[0] else x - (SCHULTER[0] - sx) * max(x, 0) / SCHULTER[0],
+                        v, z - SCHULTER[2] + sz))
+    return KO.arm(pts, ARM_HAND.get(name, "locker"), name or "frei",
+                  KO.KNOCHEN_HUEFTE if name == "hueften" else KO.KNOCHEN)
 
-    def P(seite, vor, z):
-        r = sv[0] * seite * q + d[0] * vor
-        l = sv[1] * seite * q + d[1] * vor
-        return iso(r, l, z + hebung, k), (r + l)
-    return P
+
+def _lage(name, xy, tf, kopf, theta):
+    """Die Lage eines Arms für kontur.form()."""
+    if name in ("kinn", "haengend", "locker", "ohr", "hueften") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
+        return "vorn"
+    lage = arm_lage(name, tf)
+    if lage == "vorn" and deckt_gesicht(xy, 1, theta, *kopf):
+        return "zwischen"         # ein Arm verdeckt nie Augen oder Mund
+    return lage
+
+
+def _namen(h):
+    return {h} if isinstance(h, str) else _namen(h[1]) | _namen(h[2]) if h and h[0] == "zwischen" else {None}
+
+
+def _arme(arme, theta):
+    """Die Hand am Ohr gehört auf die sichtbare Seite: Schräg und im Profil
+    tauschen die Arme, wenn der andere hängt."""
+    s = math.sin(math.radians(round(theta / 45) * 45))
+    if abs(s) > 0.1 and "ohr" in _namen(arme[0]) | _namen(arme[1]):
+        nah = 0 if s > 0 else 1
+        if _namen(arme[nah]) == {"haengend"}:
+            return arme[1], arme[0]
+    return tuple(arme)
 
 
 def arm_punkte(k, theta, haltung, seite, hebung=0.0):
-    """haltung: Name aus ARME oder eine Liste von Punkten (für Übergänge)."""
-    P = _P(k, theta, hebung, B.SPANNE_ARM)
-    pts = [SCHULTER] + (ARME[haltung][1] if isinstance(haltung, str) else list(haltung))
-    pp = [P(seite * x, v, z) for x, v, z in pts]
-    return [p for p, _ in pp], [t for _, t in pp]
+    """Schulter, Ellbogen und Handgelenk im Bild und ihre Tiefe. haltung: Name
+    aus ARME, Liste von Punkten oder Übergang."""
+    pts, tf = KO.arm_im_bild(_armform(haltung, theta, seite), seite, theta, hebung)
+    return [(x * k, y * k) for x, y in pts], tf
 
 
-def bein_punkte(k, theta, haltung, seite):
-    """haltung: Name aus BEINE oder ein Dict mit Punkten je Seite (für
-    Bewegungen, scripts/build-bewegung.py): {"links": [...], "rechts": [...],
-    "hebung": z, "hocker": bool, "vorn": bool}. Punkte wie in BEINE in
-    Bodenlage, links mit negativem seitlichem Wert; "vorn": ein Bein, das
-    deutlich vor dem Körper liegt, wird davor gezeichnet (wie beim Sitzen)."""
-    P = _P(k, theta, 0.0, B.SPANNE_BEIN)
+def bein_lage(theta, haltung, seite):
+    """Die Punkte eines Beins (seitlich, vorn, z). haltung: Name aus BEINE oder
+    ein Dict mit Punkten je Seite (für Bewegungen, scripts/build-bewegung.py):
+    {"links": [...], "rechts": [...], "hebung": z, "hocker": bool, "vorn": bool}.
+    Punkte wie in BEINE in Bodenlage, links mit negativem seitlichem Wert;
+    "vorn": ein Bein, das deutlich vor dem Körper liegt, wird davor gezeichnet
+    (wie beim Sitzen)."""
+    profil = abs(math.cos(math.radians(round(theta / 45) * 45))) < 0.1
     if isinstance(haltung, dict):
         pts = haltung["rechts"] if seite > 0 else haltung["links"]
-    elif haltung == "stehen":
-        schritt = B.SCHRITT * abs(math.sin(math.radians(round(theta / 45) * 45)))
-        v = schritt if seite < 0 else -schritt
-        pts = [(seite * BEIN_S, 0, 26), (seite * BEIN_S, v, 2)]
+    elif haltung == "stehen" or haltung == "breit" and profil:      # im Profil deckt ein Bein das andere
+        return B.beine_stehend(theta)[0 if seite < 0 else 1]
     elif seite > 0:
         pts = BEINE[haltung][1]
     elif haltung in BEIN_HINTEN:
         pts = BEIN_HINTEN[haltung]
     elif haltung == "tippen":
-        pts = [(-BEIN_S, 0, 26), (-BEIN_S, 0, 2)]
+        pts = [(-8.5, 0, 26), (-8.5, 0, 2)]
     else:
         pts = [(-x, v, z) for x, v, z in BEINE[haltung][1]]
-    pp = [P(x, v, z) for x, v, z in pts]
-    return [p for p, _ in pp], [t for _, t in pp]
+    return tuple(tuple(p) for p in pts)
+
+
+def bein_punkte(k, theta, haltung, seite):
+    """Die Punkte eines Beins im Bild und ihre Tiefe."""
+    pp = [KO.punkt(theta, *p) for p in bein_lage(theta, haltung, seite)]
+    return [(x * k, y * k) for (x, y), _ in pp], [t for _, t in pp]
 
 
 # ── Zeichen ─────────────────────────────────────────────────────────────────
@@ -446,95 +490,63 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
           zeichen_=(), merkmal=None, gruen=False, augen_r=None, gruen_haken=False):
     """Die Figur aus Teilen, Fußpunkt (0, 0). arme = (links, rechts) im Bild.
     neigung: Kopf in Grad (positiv im Uhrzeigersinn), lehne: Körper in Grad zur
-    Blickrichtung (sichtbar nur schräg und im Profil)."""
+    Blickrichtung (sichtbar nur schräg und im Profil). Körper, Kopf und Glieder
+    sind eine Kontur (kontur.py)."""
     t = math.radians(round(theta / 45) * 45)
     frei = isinstance(beine, dict)          # Beine als Punkte (Bewegungen)
     hebung = beine["hebung"] if frei else BEINE[beine][2]
     hocker = beine.get("hocker", False) if frei else beine == "sitzen"
-    dy = -hebung * k
-    # Beine
-    bein_h, bein_v = "", ""
-    beine_l = []
-    for seite in (-1, 1):
-        pts, tf = bein_punkte(k, theta, beine, seite)
-        beine_l.append((max(tf), pts))
-    for tiefe, pts in sorted(beine_l, key=lambda x: x[0]):
-        g = B.bein(pts, k, theta)
-        if (beine == "sitzen" or (frei and beine.get("vorn"))) and tiefe > 0.25:
-            bein_v += g
-        else:
-            bein_h += g
-    # Arme
-    _, (hx0, hy0) = B.koerper(k, gruen)
-    hy0 += kopf_dz * k - hebung * k
-    lagen = {"hinten": [], "zwischen": [], "vorn": []}
-    hand = {}
-    for i, seite in enumerate((-1, 1)):
-        h = arme[i]
-        pts, tf = arm_punkte(k, theta, h, seite, hebung)
-        hand[seite] = pts[-1]
-        lage = arm_lage(h, tf)
-        verschoben = [(x, y - hebung * k) for x, y in pts]
-        if lage == "vorn" and deckt_gesicht(verschoben, k, theta, hx0, hy0):
-            lage = "zwischen"         # ein Arm verdeckt nie Augen oder Mund
-        g = B.arm(pts, k, theta)
-        lagen[lage].append((max(tf), g))
-    # Hinter dem Körper in der Reihenfolge des Originals (links, dann rechts),
-    # sonst nach Tiefe: der nähere Arm zuletzt.
-    sortiert = {n: "".join(g for _, g in (v if n == "hinten" else sorted(v, key=lambda x: x[0])))
-                for n, v in lagen.items()}
-    if arme[0] == arme[1] and isinstance(arme[0], str) and arme[0] in ("verschraenkt", "verschraenkt_u"):
-        sortiert["vorn"] = "".join(g for _, g in lagen["vorn"])
-    m_h, m_k, m_kopf = B.merkmal(merkmal, k, theta) if merkmal else ("", "", "")
-    kb, (hx, hy) = B.koerper(k, gruen)
-    hy += kopf_dz * k
+    arme = _arme(arme, theta)
+    vorn = beine == "sitzen" or bool(frei and beine.get("vorn"))
+    schluessel = (round(theta / 45) * 45 % 360, tuple(_armform(h, theta, s) for h, s in zip(arme, (-1, 1))),
+                  tuple(tuple(tuple(p) for p in bein_lage(theta, beine, s)) for s in (-1, 1)),
+                  _lage, B.schuhform, B.beinlinie, hebung, vorn, kopf_dz, neigung)
+    form = KO.form(*schluessel)
+    hx, hy = (v * k for v in form["kopf"])
     hr = HR * k
-    kopfteil = B.kopf(hx, hy, hr) + gesicht(hx, hy, hr, augen, brauen, mund, blick, blick_y, theta,
-                                            gross=k >= 0.9, augen_r=augen_r) + m_kopf
+    hand = {n: (x * k, y * k) for n, (x, y) in form["haende"].items()}
+    m_h, m_k, m_kopf = B.merkmal(merkmal, k, theta, form) if merkmal else ("", "", "")
+    kopfteil = gesicht(hx, hy, hr, augen, brauen, mund, blick, blick_y, theta, gross=k >= 0.9,
+                       augen_r=augen_r) + m_kopf
     if neigung:
         kopfteil = f'<g transform="rotate({f(neigung)} {f(hx)} {f(hy + hr * 0.95)})">{kopfteil}</g>'
-    if frei and dy and bein_v:
-        # Beine als Punkte stehen in Bodenlagen; das vordere Bein liegt nur in
-        # der Reihenfolge vor dem Körper, es hebt und senkt sich nicht mit.
-        bein_v = f'<g transform="translate(0 {f(-dy)})">{bein_v}</g>'
-    oben = (sortiert["hinten"] + m_h + kb + bein_v + m_k + sortiert["zwischen"] + kopfteil
-            + sortiert["vorn"])
-    if dy:
-        oben = f'<g transform="translate(0 {f(dy)})">{oben}</g>'
-    s = (_hocker(k) if hocker else "") + bein_h + oben
+    if hebung and merkmal:                # Merkmale am Körper heben und senken sich mit ihm
+        m_h, m_k = (f'<g transform="translate(0 {f(-hebung * k)})">{m}</g>' if m else "" for m in (m_h, m_k))
+    s = (_hocker(k) if hocker else "") + m_h + KO.zeichne(schluessel, k, INK, FL) + m_k + kopfteil
     # Zeichen
     sx = 1 if math.sin(t) >= -0.01 else -1
     # Ein erhobener Arm auf dieser Seite: das Zeichen wechselt die Seite
-    if hand[sx][1] + dy < hy + dy and abs(hand[sx][0] - hx) < 2.2 * hr:
+    if hand[sx][1] < hy and abs(hand[sx][0] - hx) < 2.2 * hr:
         sx = -sx
-    zx, zy = hx + sx * 1.35 * hr, hy + dy - 1.3 * hr
+    zx, zy = hx + sx * 1.35 * hr, hy - 1.3 * hr
     for z in zeichen_:
         if z in ("frage", "ausruf", "punkte", "kreuz"):
             s += zeichen(z, zx + (4 * k if z == "punkte" else 0), zy, k)
         elif z == "haken":
             s += zeichen(z, zx + 2 * k, zy, k, gruen=gruen_haken)
         elif z == "zickzack":
-            s += zeichen(z, hx, hy + dy - 1.62 * hr, k)
+            s += zeichen(z, hx, hy - 1.62 * hr, k)
         elif z == "stress":
-            s += _strahlen(hx, hy + dy, 1.3 * hr, 1.68 * hr, (-160, -125, -55, -20))
+            s += _strahlen(hx, hy, 1.3 * hr, 1.68 * hr, (-160, -125, -55, -20))
         elif z == "achtung":
-            s += _strahlen(hx, hy + dy, 1.3 * hr, 1.7 * hr, (-110, -70))
+            s += _strahlen(hx, hy, 1.3 * hr, 1.7 * hr, (-110, -70))
         elif z == "puste":
             mx = hx + 0.66 * hr * math.sin(t)
             px = mx + sx * 1.05 * hr
-            s += _linie(px, hy + dy + 0.45 * hr, px + sx * 0.5 * hr, hy + dy + 0.45 * hr, UMRISS, "butt")
-            s += _linie(px + sx * 0.1 * hr, hy + dy + 0.18 * hr, px + sx * 0.45 * hr, hy + dy + 0.02 * hr,
+            s += _linie(px, hy + 0.45 * hr, px + sx * 0.5 * hr, hy + 0.45 * hr, UMRISS, "butt")
+            s += _linie(px + sx * 0.1 * hr, hy + 0.18 * hr, px + sx * 0.45 * hr, hy + 0.02 * hr,
                         UMRISS, "butt")
         elif z == "sprechen":
-            cx_ = hx + sx * 1.25 * hr
-            s += _strahlen(cx_ - sx * 0.9 * hr, hy + dy + 0.3 * hr, 1.15 * hr, 1.5 * hr,
-                           [a if sx > 0 else 180 - a for a in (-25, 5, 35)])
+            # Hält die Figur dort eine Hand hoch, stehen die Striche darüber
+            hand_nah = math.hypot(hand[sx][0] - hx - sx * 1.5 * hr, hand[sx][1] - hy - 0.3 * hr) < 1.2 * hr
+            s += _strahlen(hx + sx * 0.35 * hr, hy + (-0.35 if hand_nah else 0.3) * hr, 1.15 * hr, 1.5 * hr,
+                           [a if sx > 0 else 180 - a for a in ((-45, -20, 5) if hand_nah else (-25, 5, 35))])
         elif z == "bewegung":
             for seite in (-1, 1):
                 if arme[(seite + 1) // 2] in ("winken",):
                     x, y = hand[seite]
                     a0 = -150 if seite < 0 else -70
-                    s += _boegen(x, y + dy, (10 * k, 15 * k), a0, a0 + 40)
+                    s += _boegen(x, y, (17 * k, 22 * k), a0, a0 + 40)
         elif z == "tippen":
             x, y = bein_punkte(k, theta, beine, 1)[0][-1]
             s += _linie(x + 9 * k, y + 3 * k, x + 15 * k, y + 3 * k, UMRISS, "butt")
@@ -618,7 +630,7 @@ AUSDRUECKE = {
     "zuhoeren": A(KOMM, "Zuhören", theta=45, mund="ruhig", brauen="hoch", neigung=9,
                   arme=("haengend", "ohr")),
     "zustimmen": A(KOMM, "Zustimmen", theta=45, augen="froh", mund="laecheln", blick_y=0.7,
-                   arme=("haengend", "faust"), zeichen_=("haken",)),
+                   arme=("haengend", "daumen"), zeichen_=("haken",)),
     "widersprechen": A(KOMM, "Widersprechen", theta=45, brauen="aerger", mund="gerade", neigung=-6,
                        arme=("haengend", "stopp"), zeichen_=("kreuz",)),
     "fragen": A(KOMM, "Fragen", theta=45, brauen="hoch", mund="o", arme=("haengend", "melden"),
@@ -648,7 +660,7 @@ GESTEN = {
     "verabschieden": A(G_GRUSS, "Verabschieden", theta=45, mund="laecheln", augen="froh", beine="gehen",
                        arme=("haengend", "winken"), zeichen_=("bewegung",)),
     "daumen-hoch": A(G_GRUSS, "Daumen hoch", mund="laecheln", augen="froh",
-                     arme=("haengend", "faust"), zeichen_=("haken",), gruen_haken=True),
+                     arme=("haengend", "daumen"), zeichen_=("haken",), gruen_haken=True),
     "schulterzucken": A(G_HAENDE, "Schulterzucken", brauen="hoch", mund="schief", kopf_dz=2.5,
                         arme=("zucken", "zucken")),
     "arme-verschraenkt": A(G_HAENDE, "Arme verschränkt", mund="ruhig", arme=("verschraenkt", "verschraenkt")),
@@ -715,13 +727,11 @@ def befunde(k=1.0, theta=0, arme=("haengend", "haengend"), beine="stehen", kopf_
     Gesicht, steckt eine Hand im Kopf, kippt der Kopf zu weit?"""
     out = []
     hebung = BEINE[beine][2]
-    bx, by = iso(0, 0, HUEFTE, k)
-    hr = HR * k
-    hx, hy = bx, by - HB * k - hr + UEBER * k + kopf_dz * k - hebung * k
     t = math.radians(round(theta / 45) * 45)
+    hx, hy = KO.KOPF_VOR * math.sin(t) * k, -(KOPF_Z + hebung - kopf_dz) * k
+    arme = _arme(arme, theta)
     for i, seite in enumerate((-1, 1)):
         pts, tf = arm_punkte(k, theta, arme[i], seite, hebung)
-        pts = [(x, y - hebung * k) for x, y in pts]
         lage = arm_lage(arme[i], tf)
         if lage == "vorn" and deckt_gesicht(pts, k, theta, hx, hy):
             lage = "zwischen"
@@ -759,10 +769,6 @@ def ausschnitt(teile, fmt, x, y, breite, k=1.0):
             f'viewBox="{f(x0)} {f(y0)} {f(w)} {f(h)}">{innen}</svg>')
 
 
-def _als_punkte(h):
-    return ARME[h][1] if isinstance(h, str) else h
-
-
 def zwischen(a, b, u):
     """Ein Zwischenbild von Ausdruck a nach b (Teile-Dicts), u von 0 bis 1.
     Arme, Kopf und Körper laufen mit der Hauskurve; Gesicht und Zeichen
@@ -771,16 +777,9 @@ def zwischen(a, b, u):
     t = dict(b if u >= 0.5 else a)
     for n in ("neigung", "blick", "blick_y", "kopf_dz", "lehne"):
         t[n] = (1 - e) * a.get(n, 0) + e * b.get(n, 0)
-    arme = []
-    for i in range(2):
-        pa, pb = _als_punkte(a.get("arme", ("haengend",) * 2)[i]), _als_punkte(b.get("arme", ("haengend",) * 2)[i])
-        mitte = lambda p: tuple((x + y) / 2 for x, y in zip(SCHULTER, p))
-        if len(pa) < len(pb):
-            pa = [mitte(pa[0])] + list(pa)      # gestreckter Arm: Ellbogen in der Mitte
-        if len(pb) < len(pa):
-            pb = [mitte(pb[0])] + list(pb)
-        arme.append([tuple((1 - e) * p + e * q for p, q in zip(P, Q)) for P, Q in zip(pa, pb)])
-    t["arme"] = tuple(arme)
+    ruhe = ("haengend",) * 2
+    t["arme"] = tuple(("zwischen", p, q, e) if p != q else p
+                      for p, q in zip(a.get("arme", ruhe), b.get("arme", ruhe)))
     t["zeichen_"] = b.get("zeichen_", ()) if u >= 0.85 else (a.get("zeichen_", ()) if u < 0.15 else ())
     return t
 

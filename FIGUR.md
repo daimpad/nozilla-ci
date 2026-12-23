@@ -36,8 +36,9 @@ bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie zweimal:
 Beide rechnen mit denselben Formeln. Dieses Repository rechnet sie ein drittes
 Mal nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
 2026), und das Skript hier wird nachgezogen. Ausgenommen ist die Fassung
-„Schwung“ (Auftraggeber, 18. Dezember 2026): Körper, gebogene Glieder,
-Fäustlinge und Schuhe gelten hier, die Webseite wird nachgezogen.
+„Guss“ (Auftraggeber, 23. Dezember 2026): Die Form der Figur gilt hier, die
+Webseite wird nachgezogen. Sie löst die Fassung „Schwung“ vom 18. Dezember 2026
+ab.
 
 ## Der Grundsatz: Menschen rund, Dinge eckig
 
@@ -81,103 +82,103 @@ Alle Werte in Bildpunkten, gemessen vom Fußpunkt aus. Die Konstruktion zeigt
 sie vierfach vergrößert:
 [`figur-konstruktion.svg`](project/assets/figur/figur-konstruktion.svg).
 
+### Kontur
+
+Die Figur ist **aus einem Guss** (Fassung „Guss“, Auftraggeber, 23. Dezember
+2026): Kopf, Rumpf, Arme, Beine und Schuhe sind eine einzige Fläche mit einem
+Umriss. Sie wird in [`scripts/kontur.py`](scripts/kontur.py) gerechnet:
+
+1. Jedes Teil ist eine weiche Form (siehe unten).
+2. Alle Teile werden vereinigt; an Hals, Schulter und Schritt läuft der Umriss
+   in Bögen über.
+3. Der Umriss wird geglättet, an den Händen feiner, sonst verschwände der
+   Daumen.
+4. Eine Linie im Inneren steht nur, wo ein Teil vor einem anderen liegt (ein
+   Arm vor dem Bauch, ein Unterarm vor dem Oberarm). Zum Gelenk hin läuft sie
+   offen aus; eine geschlossene Naht gibt es nicht.
+
+Das Skript braucht shapely in der Version aus
+[`scripts/requirements.txt`](scripts/requirements.txt):
+`pip install -r scripts/requirements.txt`. Bis zum 23. Dezember 2026 war jedes
+Teil eine eigene Fläche mit eigenem Umriss; die Figur wirkte aus Blöcken
+zusammengesetzt.
+
 ### Körper
 
-| Teil | Wert |
-| --- | --- |
-| Breite | 35 an den Schultern, 34 an der Unterkante |
-| Seiten | wölben sich um 1,2 nach außen (kubische Kurve) |
-| Höhe | 44 |
-| Unterkante | z 24 |
-| Oberkante | z 68 |
-| Schulterrundung | Radius 12, als Viertelbogen (quadratische Kurve) |
-| Unterkante | halbe Ellipse 17 × 9, nach unten gewölbt (zwei kubische Kurven) |
+| Höhe z | halbe Breite von vorn | Bauch im Profil | Rücken im Profil |
+| --- | --- | --- | --- |
+| 26 | 16,5 | 14,5 | 14 |
+| 38 (breiteste Stelle) | 17 | 15 | 14 |
+| 50 | 16 | 13,8 | 13,6 |
+| 58 (Schultern) | 14,6 | 12,2 | 12,7 |
+| 64 | 12,4 | 10,8 | 11,4 |
+| 69,5 (Hals) | 10,4 | 9,7 | 10,2 |
 
-Der Körper ist ein aufrechtes Rechteck mit zwei runden Schultern und leicht
-gewölbten Seiten. Unten schließt er mit einem halben Ellipsenbogen, damit er
-wie ein Rumpf sitzt und nicht wie eine Kiste steht. Er hat keine Tiefe: Er ist eine Fläche, die zum
-Betrachter schaut, wohin die Figur auch blickt.
+Der Rumpf ist eine weiche Kurve durch diese Punkte. Die Schultern fallen rund
+ab, ohne Ecke, und gehen in einem Bogen in den Hals und die Arme über.
+Liegen Hände an der Hüfte, wird die Taille um 2,6 je Seite schmaler, damit
+zwischen Arm und Körper Luft bleibt.
 
 ### Kopf
 
 | Teil | Wert |
 | --- | --- |
-| Form | Kreis |
-| Radius | 15,5 |
-| Mitte | über der Mitte des Körpers, 12,5 über seiner Oberkante (z 80,5) |
-| Überschneidung | 3 Bildpunkte sitzt der Kopf in den Körper hinein |
-
-Die Überschneidung ist gewollt. Ohne sie schwebt der Kopf; mit mehr wird die
-Figur gedrungen.
+| Form | Kreis, Radius 15,5 |
+| Mitte | z 81,5; im Profil 1,6 vor dem Rumpf |
+| Hals | geht ohne Kinnlinie in den Kopf über |
 
 ### Arme und Beine
-
-Arme und Beine sind **gebogene Glieder** (Fassung „Schwung“, Auftraggeber,
-18. Dezember 2026). Sie laufen von Schulter oder Hüfte zum Ende hin leicht zu
-und haben runde Enden. Ein gestrecktes Glied biegt sich um 0,14 seiner Länge:
-der Ellbogen nach außen und hinten, das Knie nach vorn. Ein Glied mit Gelenk
-läuft in quadratischen Bögen durch die Mitten seiner Abschnitte. Der Arm endet
-in einem **Fäustling mit Daumen**, das Bein in einem **Schuh**.
 
 Die Lage wird nicht auf den Achsen `r` und `l` angegeben, sondern **seitlich**
 und **vorn**, bezogen auf die Blickrichtung der Figur (siehe unten). Seitlich
 zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 
-| Glied | von | nach | Breite |
-| --- | --- | --- | --- |
-| Bein | seitlich ± 8,5 · z 26 | seitlich ± 8,5 · vorn ± 0,07 · sin θ · z 2 | 10,5, am Knöchel 9 |
-| Arm, hängend | seitlich ± 15 · z 57 | seitlich ± 24 · vorn 0,05 · z 32 | 10, am Handgelenk 8,5 |
-| Arm, hoch (Freude) | seitlich ± 15 · z 57 | seitlich ± 21 · vorn 0,3 · z 94 | 10, am Handgelenk 8,5 |
-
-Die seitlichen Werte dieser Tabelle und des Baukastens werden gespreizt: bei
-Armen mit 1,04, bei Beinen mit 1,1 (`SPANNE_ARM`, `SPANNE_BEIN`). Die Beine
-stehen damit bei ± 9,35; von vorn liegen die Schuhe knapp nebeneinander.
-
 | Teil | Wert |
 | --- | --- |
-| Fäustling | Kreis, Radius 5 ohne Umriss, um 0,35 seines Radius über das Handgelenk hinaus |
-| Daumen | Kreis, 0,52 des Fäustlings, zur Körpermitte hin, hinter dem Fäustling |
-| Schuh | Grundriss eine Ellipse, halbe Länge 0,31, halbe Breite 0,23 Einheiten, vorn um 14 % breiter als an der Ferse; Höhe 5,5; 0,17 Einheiten vor dem Knöchel |
+| Schulter | seitlich ± 11,6 · z 57,5 |
+| Oberarm, Unterarm | 15,6 und 13,8, **in jeder Haltung gleich lang** |
+| Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
+| Breite des Arms | 11,2 an der Schulter, 7,4 am Handgelenk |
+| Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |
+| Schritt im Stand | vorn ± 0,17 · sin θ, im Profil ist er am größten |
+| Schuh | Grundriss eine Ellipse, halbe Länge 0,30, halbe Breite 0,21 Einheiten, vorn breiter als an der Ferse; Höhe 5,2; 0,15 Einheiten vor dem Knöchel |
 
-Der Schuh ist ein flacher Körper auf dem Boden. Gezeichnet wird die Hülle von
-Sohle und Oberkante; so sitzt er in jeder der acht Richtungen richtig. Von
-hinten liegt er vor dem Bein, sonst dahinter.
+Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
+Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Liegt
+ein Ziel außer Reichweite, gibt es die Richtung an, und der Arm streckt sich.
+Um den Ellbogen läuft der Arm weich. Der hängende Arm hängt neben dem Körper,
+das Handgelenk bei seitlich ± 23 und z 32. Der erhobene Arm (Freude) geht
+schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
+nicht als Meldung.
 
-Der hängende Arm beginnt in der Schulterrundung und hängt neben dem Körper,
-nicht vor ihm: Die Hand liegt außerhalb der Körperkante (± 18). Von vorn liegen
-beide Arme hinter dem Körper, sodass er sie an der Schulter verdeckt; so
-kleben sie nicht an der Brust. Zwischen den Beinen bleibt Luft (Abstand 18,7,
-Breite mit Umriss höchstens 15,5). Im Profil macht die Figur einen kleinen Schritt
-(± 0,07 Einheiten, wächst mit sin θ), damit die Füße nicht als zwei Sohlen
-übereinander stehen.
+**Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
+durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
+9,8 breit, der Daumen rund 5. Es gibt sechs Formen (`HAND` in `kontur.py`):
 
-Bis zum 14. Dezember 2026 lagen die Schultern bei ± 13, die Hände bei ± 18 und
-die Beine bei ± 4,1 mit Breite 12. Die Arme lagen dadurch auf der Brust und die
-Beine verschmolzen zu einer Fläche (Auftraggeber, 14. Dezember 2026). Die
-Webseite wird nachgezogen. Der erhobene Arm geht schräg nach außen, nicht
-senkrecht: So liest sich die Geste als Freude und nicht als Meldung.
+| Form | Wofür |
+| --- | --- |
+| locker | hängend, ruhend |
+| offen | Freude, Winken, Erklären, Präsentieren; der Daumen steht weiter ab |
+| zeigen | Zeigen, Melden, Hand am Kinn; der Ballen ist schmaler und länger |
+| daumen | Zustimmung: Faust, Daumen nach oben |
+| faust | Faust, verschränkte Arme |
+| huefte | Hand an der Hüfte; der Daumen liegt hinten und ist nicht zu sehen |
 
-Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit `L / (24 · √2)`.
-Bis zum 13. Dezember 2026 lagen Schultern und Beine auf der Achse `r`, die Hand
-um `l + 0,1` versetzt. Der Körper schaute damit nach links unten, das Gesicht
-nach vorn, und zwei Figuren konnten sich nicht ansehen.
+Der Daumen sitzt waagerecht oben, am hängenden Arm zum Bauch und am erhobenen
+zum Kopf. Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit
+`L / (24 · √2)`.
 
-### Reihenfolge beim Zeichnen
+### Reihenfolge der Teile
 
-Von hinten nach vorn, und was hinten ist, hängt von der Richtung ab:
-
-1. beide Beine, das hintere zuerst
-2. jeder Arm, der hinter dem Körper liegt
-3. Körper
-4. Kopf
-5. Gesicht, wenn die Figur nicht abgewandt steht
-6. jeder Arm, der vor dem Körper liegt
-
-Ein Arm liegt vorn, wenn seine Schulter dem Betrachter näher ist als der
-Fußpunkt (`r + l > 0,02`). In der Vorderansicht und im Rücken ist das keiner,
-im Profil und schräg der zugewandte.
-In der Haltung Freude liegen beide Arme immer hinter Körper und Kopf; sonst
-kreuzt im Profil ein Arm das Gesicht.
+Was vorn liegt, bestimmt die inneren Linien. Von hinten nach vorn: die Beine,
+Arme hinter dem Körper, der Rumpf, Arme vor dem Körper und hinter dem Kopf, der
+Kopf, Arme vor Körper und Kopf. Hängende Arme liegen vorn, wenn die Figur nach
+vorn schaut oder ihre Schulter zum Betrachter gedreht ist. In der Haltung
+Freude liegen beide Arme immer hinter Körper und Kopf; sonst kreuzt im Profil
+ein Arm das Gesicht. Beine liegen nur im Sitzen vor dem Rumpf. Das Gesicht
+kommt zuletzt, wenn die Figur nicht abgewandt steht. Im Profil fallen schmale
+Reste des hinteren Arms und des hinteren Beins weg, statt als Splitter
+stehen zu bleiben.
 
 ## Blickrichtung
 
@@ -215,9 +216,9 @@ Im Bild, mit dx und dy vom Fußpunkt zum Ziel: `θ = atan2(dx / 24, dy / 12)`.
 Gerundet wird immer, auch wenn das Ziel schräg liegt. Eine Figur in 30 Grad
 gibt es nicht.
 
-**Der Körper dreht sich nicht.** Er ist ein Zylinder, unten ein Ellipsenbogen
-2 : 1, und sieht aus jeder Richtung gleich aus. Die Richtung tragen Schultern,
-Arme, Beine und das Gesicht.
+**Der Körper dreht sich mit.** Von vorn ist er breiter als im Profil; dort ist
+der Bauch etwas runder als der Rücken, und der Kopf sitzt leicht vor dem Rumpf.
+Vor allem tragen Arme, Beine und das Gesicht die Richtung.
 
 **Das Gesicht liegt auf einer Kugel.** Jedes Auge sitzt im Winkel θ ± α auf
 dem Kopf, mit α = asin 0,36:
@@ -248,8 +249,8 @@ Die acht Richtungen, stehend und in Freude:
 
 | Was | Wert |
 | --- | --- |
-| Umriss von Körper und Kopf | 2,5, in jeder Größe gleich |
-| Glied, Fäustling, Daumen, Schuh | Fläche mit Umriss 2,5; das Glied ist die Hülle aller Kreise entlang seiner gebogenen Mittellinie |
+| Umriss der ganzen Figur | 2,5, in jeder Größe gleich |
+| innere Linien (Arm vor dem Körper) | 2,5, zum Gelenk hin offen |
 | Enden und Ecken | rund (`stroke-linecap: round`, `stroke-linejoin: round`) |
 | Mund, Brauen, geschlossene Augen | 1,8 |
 | Augen als Bögen, Mund bei „froh" | 2 |
@@ -257,13 +258,6 @@ Die acht Richtungen, stehend und in Freude:
 
 Der Umriss wächst nicht mit. Eine kleine Figur hat damit denselben Strich wie
 eine große und steht neben den Kanten der Szene (3) gleich kräftig da.
-
-Ein Glied ist ein Pfad mit Umriss. Seine Enden verdecken der Körper (Schulter,
-Hüfte), der Fäustling und der Schuh; so laufen die Glieder ohne Naht in den
-Körper. An einem engen Ellbogen bleibt innen eine Ecke, keine Schlaufe. Bis
-zum 18. Dezember 2026 waren Arme und Beine gerade Röhren aus zwei Strichen
-(`glied()` in `scripts/build-figur.py`); so zeichnen heute nur noch Tiere und
-die Bänder der Merkmale.
 
 Das Token `--nz-stroke-heavy` (4) gilt für Zeichen, nicht für die Figur. Die
 Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
@@ -503,7 +497,10 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
 * **Ein Merkmal je Figur**, innerhalb eines Ensembles jedes nur einmal.
   Figuren ohne Namen tragen keines.
 * **Merkmale sind Dinge:** eckig, Tinte und Weiß, nie grün. Bänder und Riemen
-  sind gerade Röhren, schmaler als die Glieder (3,5); Teilungen 1,8.
+  sind schmaler als die Glieder (3,5); Teilungen 1,8. Mütze, Kopfhörer und
+  Schal folgen dem Kopf und dem Hals. Der Rucksack ist ein Quader in der
+  Isometrie der Dinge mit Klappe und Vortasche; seine Träger laufen über die
+  Schulter unter den Arm.
 * **Nichts, was Geschlecht oder Alter zeigt.** Keine Haare, keine Kleidung im
   Ganzen, kein Schmuck.
 * **In acht Richtungen:** Was hinter dem Körper liegt, verdeckt er. Die
@@ -529,7 +526,7 @@ keinen Wert; neu sind nur Teile, die sich kombinieren lassen. Skript:
 | Brauen | `brauen` | keine, hoch, gerade, tief, sorge, aerger, skeptisch |
 | Mund | `mund` | 15 Formen, von ruhig bis gepresst |
 | Kopf | `neigung`, `blick`, `blick_y`, `kopf_dz` | Neigung in Grad, Blick seitlich und senkrecht, Kopf eingezogen |
-| Arme | `arme=(links, rechts)` | 37 Haltungen je Seite |
+| Arme | `arme=(links, rechts)` | 38 Haltungen je Seite |
 | Beine | `beine` | stehen, breit, gehen, tippen, sitzen, huepfen |
 | Körper | `lehne` | Neigung zur Blickrichtung in Grad |
 | Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung |
@@ -545,9 +542,9 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
   Besorgnis, Ärger und Überforderung haben ein mildes Gesicht und kein
   Zeichen.
 * **Fäustlinge, keine Finger.** Die Hand ist ein Fäustling mit Daumen.
-  Zustimmung zeigt die Faust mit grünem Häkchen. Dinge stehen neben der Figur,
+  Zustimmung zeigt die Faust mit dem Daumen nach oben und grünem Häkchen. Dinge stehen neben der Figur,
   sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
-* **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm ohne Finger und mit
+* **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm und Fäustling und mit
   schwingenden Armen im Schritt. Die Figur rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
@@ -575,8 +572,8 @@ den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 
 ## Was die Figur nicht hat
 
-* keine Finger: Die Hand ist ein Fäustling mit Daumen (seit 18. Dezember
-  2026; vorher endete die Röhre rund)
+* keine einzelnen Finger: Die Hand ist ein Fäustling, ein Daumen und ein
+  Ballen für die übrigen Finger (Auftraggeber, 23. Dezember 2026)
 * keine Haare, keine Kleidung, kein Geschlecht, kein Alter (ein Merkmal
   einer benannten Figur ist ein Ding, siehe oben)
 * keine Nase und keine Ohren
@@ -618,6 +615,7 @@ Unter `project/assets/ausdruck/`:
 Neu erzeugen und prüfen:
 
 ```
+pip install -r scripts/requirements.txt
 python3 scripts/build-figur.py
 python3 scripts/build-figur.py --check
 python3 scripts/build-ausdruck.py

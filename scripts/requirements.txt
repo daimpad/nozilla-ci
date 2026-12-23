@@ -1,0 +1,3 @@
+# Für die Hausfigur (scripts/kontur.py). Die Version ist fest: Vorlagen werden
+# auf die Nachkommastelle verglichen.
+shapely==2.2.0

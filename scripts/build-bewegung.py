@@ -134,12 +134,12 @@ BEINLAGEN = {
     "passieren_r": dict(links=_gerade(-S, 0.0), rechts=_gebeugt(S, (0.14, 14), (-0.02, 6)), hebung=0.4),
     "passieren_l": dict(links=_gebeugt(-S, (0.14, 14), (-0.02, 6)), rechts=_gerade(S, 0.0), hebung=0.4),
     # Losgehen und Anhalten: ein halber Schritt aus dem Stand und in den Stand
-    "anlauf": dict(links=_gebeugt(-S, (0.14, 14), (0.06, 6)), rechts=_gerade(S, -0.185), hebung=0.3),
-    "auslauf": dict(links=_gerade(-S, 0.185), rechts=_gebeugt(S, (0.14, 14), (0.04, 6)), hebung=0.3),
+    "anlauf": dict(links=_gebeugt(-S, (0.17, 14), (0.15, 6)), rechts=_gerade(S, -0.235), hebung=0.3),
+    "auslauf": dict(links=_gerade(-S, 0.235), rechts=_gebeugt(S, (0.02, 14), (-0.14, 6)), hebung=0.3),
     "landen": dict(links=_gebeugt(-S, (0.08, 13), (0, 2)), rechts=_gebeugt(S, (0.08, 13), (0, 2)), hebung=-3),
     # Sitzen auf dem Hocker: die Füße stehen, wo sie im Profil beim Stehen
-    # 0,45 Bodeneinheiten vor dem Hocker standen (Schritt ± 0,07).
-    "sitzen_hocker": dict(links=_gebeugt(-S, (0.47, 13), (0.52, 2)), rechts=_gebeugt(S, (0.35, 13), (0.38, 2)),
+    # 0,45 Bodeneinheiten vor dem Hocker standen (Schritt ± 0,17).
+    "sitzen_hocker": dict(links=_gebeugt(-S, (0.52, 13), (0.62, 2)), rechts=_gebeugt(S, (0.30, 13), (0.28, 2)),
                           hebung=-12, vorn=True),
 }
 
@@ -189,8 +189,7 @@ def mische(name, a, b, u, e, hart, theta):
     if name == "ort":
         return tuple(x + (y - x) * e for x, y in zip(a, b))
     if name in ("arm_l", "arm_r"):
-        pa, pb = _angleichen(A._als_punkte(a), A._als_punkte(b), A.SCHULTER)
-        return [tuple(x + (y - x) * e for x, y in zip(p, q)) for p, q in zip(pa, pb)]
+        return ("zwischen", a, b, e)     # Handgelenk und Ellbogen gleiten, die Knochen bleiben gleich lang
     if name == "beine":
         da, db = beine_dict(a, theta), beine_dict(b, theta)
         d = {"hebung": da["hebung"] + (db["hebung"] - da["hebung"]) * e,

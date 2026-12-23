@@ -718,9 +718,9 @@ def p_menschen():
           <div class="asset__meta"><div class="asset__name">30 Ausdrücke · 23 Gesten</div>
           <div class="asset__note">Einzeln als ausdruck-*, geste-*, dazu Porträt und Avatar je Ausdruck. Erzeugt von scripts/build-ausdruck.py.</div></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
-          <tr><td><b>Teile</b></td><td>Augen · Brauen · Mund · Kopf · 37 Armhaltungen · 6 Beinhaltungen · Neigung · Zeichen</td></tr>
+          <tr><td><b>Teile</b></td><td>Augen · Brauen · Mund · Kopf · 38 Armhaltungen · 6 Beinhaltungen · Neigung · Zeichen</td></tr>
           <tr><td><b>Negativ</b></td><td>Die Haltung trägt, das Gesicht bleibt mild, kein Zeichen</td></tr>
-          <tr><td><b>Hände</b></td><td>keine · Zustimmung als Faust mit grünem Häkchen · Dinge stehen daneben</td></tr>
+          <tr><td><b>Hände</b></td><td>Fäustling mit Daumen · Zustimmung als Daumen hoch mit grünem Häkchen · Dinge stehen daneben</td></tr>
           <tr><td><b>Erlaubt</b></td><td>Zeigen in vier Richtungen · Gehen · Sitzen · höchstens ein Zeichen je Figur</td></tr>
           <tr><td><b>Klein</b></td><td>unter 0,72 trägt die Haltung · Avatar lesbar ab 32 px</td></tr>
         </tbody></table>
@@ -730,7 +730,7 @@ def p_menschen():
         <div class="asset"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-richtungen.svg" alt="Die Hausfigur in acht Richtungen, stehend und mit erhobenen Armen" loading="lazy"/></div>
           <div class="asset__meta"><div class="asset__name">Richtungen</div>
-          <div class="asset__note">Schritte von 45 Grad. Der Körper bleibt gleich, Arme, Beine und Gesicht drehen sich. Von hinten bleibt der Kopf leer. Einzeln als figur-richtung-000 bis -315.</div></div></div>
+          <div class="asset__note">Schritte von 45 Grad. Körper, Arme, Beine und Gesicht drehen sich mit. Von hinten bleibt der Kopf leer. Einzeln als figur-richtung-000 bis -315.</div></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
           <tr><td><b>θ</b></td><td>0 vorn · 90 Profil rechts · 180 Rücken · 270 Profil links</td></tr>
           <tr><td><b>Zum Ziel</b></td><td>θ = atan2(Δr − Δl, Δr + Δl), auf 45 Grad gerundet</td></tr>
@@ -749,13 +749,13 @@ def p_menschen():
         <div class="asset"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen" loading="lazy"/></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
-          <tr><td><b>Körper</b></td><td>35 × 44, Unterkante z 24 · Schultern rund 12 · Seiten leicht gewölbt · unten halbe Ellipse 17 × 9</td></tr>
-          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15,5 · sitzt 3 in den Körper hinein</td></tr>
-          <tr><td><b>Beine</b></td><td>gebogen, Breite 10,5 bis 9 · seitlich ± 9,35 von z 26 bis z 2 · Knie nach vorn · Schuh 0,31 × 0,23, Höhe 5,5</td></tr>
-          <tr><td><b>Arme</b></td><td>gebogen, Breite 10 bis 8,5 · Schulter seitlich ± 15,6, z 57 · Hand seitlich ± 25, vorn 0,05, z 32 · hoch seitlich ± 21,8, vorn 0,3, z 94 · Fäustling mit Daumen, Radius 5</td></tr>
-          <tr><td><b>Strich</b></td><td>Umriss 2,5 in jeder Größe · Glieder, Fäustlinge und Schuhe sind Flächen mit Umriss</td></tr>
+          <tr><td><b>Körper</b></td><td>34 breit bei z 38 · Schultern fallen rund ab · eine Kontur mit Kopf, Armen und Beinen</td></tr>
+          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15,5 · Mitte z 81,5 · Hals ohne Kinnlinie</td></tr>
+          <tr><td><b>Beine</b></td><td>Breite 13,6 bis 10 · seitlich ± 8,5 von z 26 bis z 2 · Schuh 0,30 × 0,21, Höhe 5,2</td></tr>
+          <tr><td><b>Arme</b></td><td>Schulter seitlich ± 11,6, z 57,5 · Oberarm 15,6, Unterarm 13,8 in jeder Haltung · Breite 11,2 bis 7,4 · Fäustling: ein Daumen, ein Ballen</td></tr>
+          <tr><td><b>Strich</b></td><td>ein Umriss, 2,5 in jeder Größe · innere Linien nur, wo ein Teil vor einem anderen liegt</td></tr>
           <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
-          <tr><td><b>Nicht</b></td><td>Finger, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
+          <tr><td><b>Nicht</b></td><td>einzelne Finger, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
         </tbody></table>
       </section>
       <section class="sec" id="buehne"><h2>Bühne.</h2>
