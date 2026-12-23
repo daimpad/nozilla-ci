@@ -60,6 +60,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Icons (Kernset) | `project/assets/icon-*.svg` | 61 Stück, drei Dialekte — Quelle: `templates/google-slides/build/icons.py` |
 | Hausfigur | `project/assets/figur/figur-*.svg` | 28 Vorlagen: zwei Haltungen in vier Größen, sechs Mimiken, acht Richtungen, sieben Gruppen, Konstruktion, Bühne. Quelle: `scripts/build-figur.py` |
 | Aussehen der Hausfigur | `project/assets/figur/aussehen/` | 123 Teile (Haare, Bärte, Brillen, Kopfbedeckungen, Kleidung, Statur, Merkmale), Bögen und Register. Quelle: `scripts/build-aussehen.py` |
+| Katalog für Szenen | [`KATALOG.md`](./KATALOG.md) | Alle Namen, die eine Szene aufrufen kann (Orte, Dinge mit Zuständen, Aussehen, Ausdruck, Gesten, Tiere, Wesen, Einblendungen, Übergänge), eine Datei von rund 12 KB. Quelle: `scripts/build-katalog.py` |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 
 ### Theming
