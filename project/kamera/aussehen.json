@@ -14,7 +14,7 @@
     {"id": "b", "ort": [7.5, 1.1], "theta": 315, "aussehen": ["afro", "runde-brille", "rollkragen", "turnschuhe"],
      "spur": [{"bewegung": "zeigen", "ab": 30}, {"bewegung": "zeigen-ende", "ab": 165}]},
     {"id": "kind", "ort": [2.6, 6.4], "theta": 0,
-     "aussehen": ["zwei-flechtzoepfe", "sommersprossen", "zahnluecke", "latzhose", "kind"],
+     "aussehen": ["zwei-flechtzoepfe", "sommersprossen", "latzhose", "kind"],
      "spur": [
        {"bewegung": "drehen", "ab": 60},
        {"bewegung": "losgehen", "ab": 80},

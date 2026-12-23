@@ -199,7 +199,7 @@ z("Tätowierung", "arm", davor=taetowierung)
 def armprothese(K):
     ringe = [F(arm_stueck(K, 1, a, b), INK, 0, hart=True) for a, b in ((0.5, 0.58), (0.72, 0.78), (0.86, 0.93))]
     return [
-        F(K.nur(1, K.arme[1]["hand"]).intersection(K.S), INK, 0, hart=True),
+        F(K.nur(1, K.arme[1]["hand"]).intersection(K.S), FEIN, 0, hart=True),
         F(arm_stueck(K, 1, 0.5, 0.92), WEISS, 0, hart=True),
         *ringe,
     ]
@@ -211,7 +211,8 @@ def beinprothese(K):
         F(b(-20, -6), WEISS, 0, hart=True),
         F(b(-20, -17), INK, 0, hart=True),
         F(b(-12.6, -10.4), INK, 0, hart=True),
-        F(K.bein_ende(1, -6), INK, 0, hart=True),
+        F(K.bein_ende(1, -6), FEIN, 0, hart=True),
+        F(K.bein_ende(1, 1.2), INK, 0, hart=True),
     ]
 
 

@@ -623,27 +623,40 @@ def vogel(R, beine, leib_i, schnabel_i, auge, striche, breite=0.6, haube=None):
     schnabel(R, schnabel_i)
     punktauge(R, leib, auge)
     R.auf_seite(leib, list(striche))
+    if R.stil == "flaechig":
+        # Gegenprüfung 23. 12.: Von vorn stand der Schnabel schwarz vor dem schwarzen Leib, der Vogel war
+        # ein Oval. Bis 30° trägt er dort eine kleine Spitze als Linie; schräg und im Profil ragt der
+        # gezeichnete Schnabel über den Umriss
+        sx, sy = R[schnabel_i].mitte
+
+        def spitze(X, Y, a):
+            if abs(a.grad) > 30:
+                return ""
+            q = math.cos(math.radians(abs(a.grad)))
+            return R.ns.linie(f"M{f(X - 2.6 * q)},{f(Y - 1.2)} L{f(X)},{f(Y + 2.4)} L{f(X + 2.6 * q)},{f(Y - 1.2)}", 1.7)
+
+        R.T.append(G.Bild((0.0, sy, sx - 1.5), spitze, plus=6, box=lambda a: (-3, -2, 3, 3)))
     return leib
 
 
 @modell("tier:taube", seite=True)
 def taube(R):
-    vogel(R, [0, 1], 2, 3, 4, [5, 6, 7], breite=0.55)
+    vogel(R, [0, 1], 2, 3, 4, [5, 6, 7], breite=0.85)
 
 
 @modell("tier:spatz", seite=True)
 def spatz(R):
-    vogel(R, [0, 1], 2, 3, 4, [5, 6], breite=0.6)
+    vogel(R, [0, 1], 2, 3, 4, [5, 6], breite=0.9)
 
 
 @modell("tier:kiebitz", seite=True)
 def kiebitz(R):
-    vogel(R, [0, 1], 3, 4, 5, [6, 7, 8], breite=0.55, haube=2)
+    vogel(R, [0, 1], 3, 4, 5, [6, 7, 8], breite=0.8, haube=2)
 
 
 @modell("tier:kiebitz-bruetend", seite=True)
 def kiebitz_bruetend(R):
-    vogel(R, None, 1, 2, 3, [4, 5, 6], breite=0.6, haube=0)
+    vogel(R, None, 1, 2, 3, [4, 5, 6], breite=0.85, haube=0)
 
 
 @modell("tier:hund", seite=True)

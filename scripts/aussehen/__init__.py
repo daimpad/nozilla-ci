@@ -11,7 +11,7 @@ import contextlib
 import functools
 
 from . import haare, kleidung, koerper, kopf
-from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, U, affinity, box, cs, flach, sn
+from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, U, affinity, box, cs, flach, sn
 
 REIHE = (
     "statur",
@@ -167,6 +167,7 @@ def _schichten(schl, namen):
     K = Koerper(schl, form)
     # Erhobene Hände vor dem Kopf (am Kinn, am Ohr) liegen auch vor Haar und Bart
     kopf_ = [p for t in teile for p in t.get("kopf", ())]
+    hell_ = [schluessel(t["name"]) in HELL for t in teile for p in t.get("kopf", ())]
     roh = [(z, i, f) for i, p in enumerate(kopf_) for z, f in p(schl[0])]
     hut = next((i for i, p in enumerate(kopf_) if getattr(p, "hut", None) is not None), None)
     if hut is not None:  # ein Hut verdrängt das Haar über seinem Rand
@@ -175,6 +176,7 @@ def _schichten(schl, namen):
             (z, i, Form(f.g.difference(weg), f.fuell, f.strich, f.hart, f.farbe, f.rund) if i < hut else f)
             for z, i, f in roh
         ]
+    roh = _hell(roh, hell_)
     roh.sort(key=lambda q: (q[0] >= 0, q[0] if q[0] < 0 else 0, q[1]))
     gross = KO.KOPF_R / 15.5
     (hx, hy), neigung = form["kopf"], schl[9] if len(schl) > 9 else 0
@@ -199,6 +201,67 @@ def _schichten(schl, namen):
         hell + davor,
         _verbinden([am_kopf(f) for z, _, f in roh if z >= 0]),
     )
+
+
+# Große Frisuren und der Vollbart sind hell (FIGUR.md, „Aussehen“, entschieden am 23. 12. 2026): eine
+# weiße Fläche mit Umriss statt einer Fläche aus Tinte, so groß wie der Kopf. Kleine Frisuren bleiben Tinte.
+HELL = {
+    "afro",
+    "bob-mit-pony",
+    "lang-mittelscheitel",
+    "pferdeschwanz",
+    "halb-offen",
+    "vokuhila",
+    "lockenmaehne",
+    "vollbart",
+}
+
+
+def _hell(roh, hell):
+    """Die Flächen aus Tinte eines hellen Teils werden je Seite (hinter und vor dem Kopf) eine weiße
+    Fläche mit Umriss; was weiß auf der Tinte stand, steht als Linie in Tinte darauf."""
+    if not any(hell):
+        return roh
+    out, sammel = [], {}
+    for z, i, f in roh:
+        if not hell[i]:
+            out.append((z, i, f))
+        elif f.fuell == INK and f.strich < 1.3 and "Polygon" in f.g.geom_type:
+            seite = z >= 0
+            if seite not in sammel:
+                sammel[seite] = [z, i, []]
+                out.append(sammel[seite])
+            sammel[seite][2].append(f.g.buffer(f.strich / 2))
+        elif f.farbe == WEISS and f.fuell == "none":
+            out.append((z, i, Form(f.g, "none", max(f.strich, 1.8), f.hart, INK, f.rund)))
+        elif f.fuell == WEISS and not f.strich:
+            continue
+        else:
+            out.append((z, i, f))
+    def flaeche(gs):
+        g = U(*gs).buffer(0.5).buffer(-0.5)
+        return U(
+            Point(),
+            *[
+                Polygon(t.exterior, [r for r in t.interiors if Polygon(r).area > 120])
+                for t in getattr(g, "geoms", [g])
+                if t.geom_type == "Polygon" and t.area > 1.5
+            ],
+        )
+
+    fl = {seite: flaeche(q[2]) for seite, q in sammel.items()}
+    # Wo das Haar vor dem Kopf an das Haar hinter ihm stößt, steht kein Umriss: Es ist eine Frisur.
+    hinten = fl.get(False, Point()).difference(U(Point(0, 0).buffer(15.4), box(-13, 0, 13, 60))).buffer(-0.7)
+    fertig = []
+    for q in out:
+        if not isinstance(q, list):
+            fertig.append(q)
+        elif q[0] < 0 or hinten.is_empty:
+            fertig.append((q[0], q[1], Form(fl[q[0] >= 0], WEISS, 2.5)))
+        else:
+            fertig.append((q[0], q[1], Form(fl[True], WEISS, 0)))
+            fertig.append((q[0], q[1], Form(fl[True].boundary.difference(hinten), "none", 2.5)))
+    return fertig
 
 
 def _verbinden(formen):
