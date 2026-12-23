@@ -36,6 +36,9 @@ _spec = importlib.util.spec_from_file_location("figur", os.path.join(ROOT, "scri
 figur = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(figur)
 
+sys.path.insert(0, os.path.join(ROOT, "scripts", "wesen"))
+from modelle_probe import katze_seite  # noqa: E402
+
 INK, FL, SIG, PAPIER = figur.INK, figur.FL, figur.SIG, figur.PAPIER
 UMRISS = figur.UMRISS     # 2,5 wie die Hausfigur
 FEIN = 1.8                # innere Linien, wie Mund und Brauen der Figur
@@ -185,12 +188,12 @@ def hund(g=False):
 
 
 def katze(g=False):
-    s = figur.glied([(-16, -20), (-17, -2)], 5, 1) + figur.glied([(9, -20), (10, -2)], 5, 1)
-    s += figur.glied([(-11, -20), (-11, -2)], 5, 1) + figur.glied([(13, -20), (14, -2)], 5, 1)
+    s = ""
     s += regt("schwanz", teil("M-21,-26 C-30,-28 -34,-36 -32,-46 C-31,-50 -27,-50 -27,-46 C-28,-39 -25,-33 -19,-31 Z"),
               drehen=(-20, -28, 14))
-    s += flaeche("M-23,-25 C-23,-32 -18,-36 -10,-36 C-2,-36 6,-35 12,-33 "
-                 "C17,-28 15,-20 8,-18 C2,-17 -8,-19 -14,-18 C-20,-18 -23,-20 -23,-25 Z", g)
+    # Leib und Beine sind eine Form (Anmerkung 23.12.): Keule, Gelenk, Lauf und Pfote ohne Knick am Leib;
+    # dieselbe Form trägt die Katze auf dem Gerüst (scripts/wesen/modelle_probe.py)
+    s += katze_seite(lambda d: flaeche(d, g), mehr=1.2, mach_fern=flaeche)
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
               "L30.5,-52.5 Q33,-54.5 33,-51 L33,-38 "
               "C33,-31 28,-28 21,-28 C14,-28 8,-31 8,-38 Z")

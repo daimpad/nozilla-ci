@@ -21,6 +21,9 @@ fassungen.py unverändert (Umriss allein, flächig, Marken data-weiss usw.). Gez
 und 90°; −45° und −90° sind gespiegelt.
 """
 import math
+
+from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
 import re
 
 INF = float("inf")
@@ -990,6 +993,104 @@ class Ecken(Koerper):
         H = huelle([a.xy(p) for p in self.P])
         a.merke(H)
         return marken(self.mach(form([(x, y, "e") for x, y in H])), self.marke)
+
+
+class Kugelzug(Teil):
+    """Glied aus Kugeln entlang einer Linie im Raum [(Punkt, Radius)]: Bein mit Keule, Gelenk und Pfote oder
+    Schwanz. Es zeichnet sich nicht selbst, das tut sein Verbund; Gelenke und Lage hat es wie jedes Teil.
+    gelenk = (Nummer der Kugel, Grad): ab dieser Kugel knickt das Glied, wenn es sich im Gang hebt (hebt =
+    Hub, bei dem es ganz geknickt ist)."""
+
+    def __init__(self, kugeln, gelenk=None, hebt=4.5):
+        self.K, self.gelenk, self.hebt = kugeln, gelenk, hebt
+
+    def anker(self):
+        n = len(self.K)
+        return tuple(sum(q[k] for q, _ in self.K) / n for k in range(3))
+
+    def _kugeln(self):
+        if not self.gelenk:
+            return self.K
+        w = sum((POSE.get("a") or {}).get(g[0], 0.0) for g in getattr(self, "gelenke", ()) if g[0].startswith("g_h"))
+        if not w:
+            return self.K
+        k, grad = self.gelenk
+        m = self.K[k][0]
+        aus = list(self.K[:k + 1])
+        for q, r in self.K[k + 1:]:
+            v = _drehe(tuple(q[i] - m[i] for i in range(3)), (-1.0, 0.0, 0.0), grad * min(1.0, w / self.hebt))
+            aus.append((tuple(m[i] + v[i] for i in range(3)), r))
+        return aus
+
+    def flaeche(self, a):
+        """Fläche des Glieds im Bild (Shapely): Hüllen je zweier Kugeln."""
+        K = [tuple(a.xy(q)) + (r,) for q, r in self._kugeln()]
+        P, n = [], len(K)
+        for i in range(n - 1):                 # weich durch die Kugeln (Catmull-Rom), auch im Radius
+            p0, p1, p2, p3 = K[max(i - 1, 0)], K[i], K[i + 1], K[min(i + 2, n - 1)]
+            for t in (j / 6 for j in range(6)):
+                P.append([0.5 * (2 * b + (c - o) * t + (2 * o - 5 * b + 4 * c - d) * t * t
+                                 + (3 * b - o - 3 * c + d) * t ** 3) for o, b, c, d in zip(p0, p1, p2, p3)])
+        P = [Point(x, y).buffer(max(r, 0.3), 16) for x, y, r in P + [K[-1]]]
+        return unary_union([unary_union(pq).convex_hull for pq in zip(P, P[1:])])
+
+    def zeichne(self, a):
+        for q, r in self._kugeln():
+            a.merke([a.xy(q)], r)
+        return ""
+
+
+class Verbund(QuerZ):
+    """Liegender Leib und seine Glieder als eine Form: jedes Glied geht in einer Kehle vom Radius kehle in den
+    Leib über, ohne Knick. Ferne Glieder (und was in hinten steht) liegen hinter der Form aus Leib und nahen
+    Gliedern. mehr: Zugabe um die Form. unterlage zeichnet
+    vor jeder Lage deren kräftige Unterlage (Stil „Umriss allein“). schlitz: im Stil
+    „flächig schwarz“ schließen sich Schlitze zwischen den Beinen, die schmaler sind als das Doppelte.
+    mach_fern zeichnet die ferne Lage (im grünen Tier bleibt sie weiß)."""
+
+    def __init__(self, schnitte, mach, glieder, hinten=(), kehle=4.0, mehr=0.0, unterlage=None, schlitz=0.0, marke=None,
+                 mach_fern=None):
+        super().__init__(schnitte, mach, marke=marke)
+        self.schlitz, self.mach_fern, self.unterlage = schlitz, mach_fern or mach, unterlage
+        self.glieder, self.hinten, self.kehle, self.mehr = list(glieder), list(hinten), kehle, mehr
+
+    def _pfad(self, F):
+        d = ""
+        for G_ in getattr(F, "geoms", [F]):
+            for ring in [G_.exterior] + [r for r in G_.interiors if Polygon(r).area > 24]:
+                n = max(16, int(ring.length / 1.6))
+                d += glatt([ring.interpolate(i / n, normalized=True).coords[0] for i in range(n)])
+        return d
+
+    def zeichne(self, a):
+        b = basis(a)
+        U = self.umriss(a)
+        a.merke(U)
+        leib = Polygon(U).buffer(0)
+        m = self.anker()
+
+        def tief(t):
+            # schräg liegen beide Vorderbeine und das nahe Hinterbein vorn, im Profil entscheidet die Seite
+            x, _, z = t.anker()
+            return b.p((x, 0, m[2]))[2] + 0.34 * b.p((m[0], 0, z))[2] - b.p((m[0], 0, m[2]))[2] * 1.34
+        fern = [t for t in self.glieder if tief(t) < 0]
+        nah = [t for t in self.glieder if t not in fern]
+        s, alles = "", []
+        for lage, mach in ((self.hinten + fern, self.mach_fern), (nah, self.mach)):
+            F = [leib]
+            for t in lage:
+                g = t.flaeche(gestellt(t, b))
+                r = self.kehle
+                zu = unary_union([leib, g]).buffer(r, 24).buffer(-r, 24)
+                F += [g, zu.intersection(leib.buffer(r * 1.5, 24))]       # Kehle nur am Leib, nicht im Bein
+            alles += F
+            d = self._pfad(unary_union(F).buffer(self.mehr, 24) if self.mehr else unary_union(F))
+            s += (self.unterlage(d) if self.unterlage else "") + mach(d)
+        if self.schlitz:
+            s += self.mach(self._pfad(unary_union(alles).buffer(self.schlitz + 1.25, 24).buffer(-self.schlitz - 1.25, 24)))
+        for x in self.auf:
+            s += x.zeichne(a)
+        return marken(s, self.marke)
 
 
 class Schlauch(Teil):
