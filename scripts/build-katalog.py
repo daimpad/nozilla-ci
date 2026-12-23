@@ -94,6 +94,8 @@ def sammle():
 
     return {
         "dinge": [(k, name, zustaende.get(k), laeufe.get(k, [])) for k, name, _ in dinge.DINGE],
+        "sinnbilder": dict(dinge.SINNBILDER),
+        "miniaturen": list(dinge.MINIATUREN),
         "orte": orte,
         "aussehen": [(aussehen["gruppen"][g], teile[g]) for g in aussehen["gruppen"] if g in teile],
         "mimik": list(figur.MIMIKEN),
@@ -197,6 +199,10 @@ def text(k):
                 zeile += f" (grün: {zust['gruen']})"
         if laeufe:
             zeile += "; Leben " + code(laeufe)
+        if kennung in k["sinnbilder"]:
+            zeile += f" (Sinnbild, kleiner als die Figur; neben Personen: {k['sinnbilder'][kennung]})"
+        if kennung in k["miniaturen"]:
+            zeile += " (Miniatur, nur in der Übersicht `quartier`)"
         z.append(zeile)
     z.append("")
 

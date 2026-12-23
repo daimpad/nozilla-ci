@@ -50,7 +50,8 @@ breit (`LUECKE` in [`scripts/build-dinge.py`](scripts/build-dinge.py)).
 3. **Bretter ohne Tiefe:** Tafel, Pinnwand, Kalender, Leinwand, Lehnen und
    Werkzeugwand zeigen nur ihren Umriss (`brett`). Fächer eines Gitters
    teilen sich ihre Linien (Postfach, Kalender). Ein dünner Mast wird Linie
-   (Laterne).
+   (Fahne). Die Laterne trägt ihren Kopf seit 23. Dezember 2026 auf einem
+   Pfosten als Körper: Als Haarstrich quer durchs Bild las sie sich nicht.
 4. **Zeilen linksbündig:** Zeilen auf einer Fläche beginnen an derselben
    linken Kante und wachsen nach rechts (`zeilen_r`).
 
@@ -209,6 +210,14 @@ Schalterplatz, Aufrufanzeige (hängt an der linken Wand), Absperrung,
 Stuhlstapel und Garderobe; dazu Miniaturen für die Übersicht: Wohnhaus,
 Wohnblock, Hochhaus und Stadtbaum. Miniaturen stehen nur unter ihresgleichen,
 nicht neben Dingen im Maß der Figur.
+Maßstab (entschieden am 23. Dezember 2026 nach der Gegenprüfung): Haus, Baum und
+Traktor sind Sinnbilder, kleiner als die Figur; sie stehen für die Sache, etwa auf
+einer leeren Bühne. Wo Personen neben einem Bau stehen, steht das Gegenstück im Maß
+der Figur: Haus mit Eingang, Häuserzeile (drei Türen unter einem Dach), Hofgebäude
+(Scheune mit Tor), großer Baum, Traktor im Maß der Figur (dasselbe Sinnbild 1,9-fach,
+Striche und Reifenstärke bleiben). Die Orte Straße, Tal und Bach tragen seither nur
+Dinge im Maß der Figur. Die Laterne hat einen Pfosten als Körper statt eines
+Haarstrichs. KATALOG.md kennzeichnet Sinnbilder und Miniaturen.
 Seit 23. Dezember 2026 aus der Lückenliste der Motivbibliothek, was in
 mindestens fünf Serien vorkommt und fehlte (freigegeben nach Musterbogen): Blatt
 (Formular mit Stift: leer, ausgefüllt, unterschrieben), Aushang (Liste mit Klemme:
