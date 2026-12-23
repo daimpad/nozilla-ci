@@ -247,6 +247,8 @@ def haengend(theta, seite):
     st, ct = math.sin(t), math.cos(t)
     if abs(ct) < 0.1:
         return KO.arm([(20.6, -0.14, 45.5), (21.8, -0.05, 32)], lage="haengend")
+    if ct > 0.1 and seite * st > 0.1:         # der abgewandte Arm hängt am Körper, sonst griffe er nach vorn
+        return KO.arm([(18.9, -0.02, 45.5), (17.4, 0, 32)], lage="haengend")
     vor = -0.13 if ct > 0.1 and seite * st < -0.1 else 0.09
     return KO.arm([(20.6, -0.05, 45.5), (23.2 if ct > 0.9 else 21.8, vor, 32)], lage="haengend")
 
@@ -464,8 +466,8 @@ def _merkmal_kontur(name, k, theta, form):
         bahnen = [[(q * x, -z) for x, z in ((-20, 69), (-9, 61.5), (-2.5, 55), (-0.5, 48.5), (-4, 42), (-12, 37))]]
     traeger = [streifen(p) for p in bahnen]
     if abs(st) > 0.1 and ct > 0.1:            # der abgewandte Träger läuft um die Rundung aus dem Bild
-        innen = [(q * x, -z) for x, z in KO.kurve([(18, 72), (12, 62.5), (9.4, 54), (10, 46.5), (13.5, 40)], 10)]
-        traeger.append(KO.Polygon(innen + [(q * 30, -40), (q * 30, -72)]))
+        rand = [(q * x, -z) for x, z in KO.kurve([(18, 72), (12.4, 63), (10.2, 55), (11.4, 48), (18, 41)], 10)]
+        traeger.append(KO.Polygon(rand + [(q * 30, -41), (q * 30, -72)]))
     return sack, flaechen(KO.unary_union(traeger).difference(arme.buffer(0.2)).intersection(umriss)), ""
 
 

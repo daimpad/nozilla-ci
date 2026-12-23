@@ -147,7 +147,9 @@ Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
 Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Liegt
 ein Ziel außer Reichweite, gibt es die Richtung an, und der Arm streckt sich.
 Um den Ellbogen läuft der Arm weich. Der hängende Arm hängt neben dem Körper,
-das Handgelenk bei seitlich ± 23 und z 32. Der erhobene Arm (Freude) geht
+das Handgelenk bei seitlich ± 23 und z 32. Schräg von vorn (45°, 315°) hängt
+der abgewandte Arm dicht am Körper (17,4), sonst griffe er nach vorn; beim
+Gehen schwingt er dort nur wenig zurück. Der erhobene Arm (Freude) geht
 schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
 nicht als Meldung.
 
