@@ -1,0 +1,39 @@
+{
+  "id": "motiv.am-schalter",
+  "name": "Am Schalter",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Amt: Wer berät, steht hinter dem Tresen, wer ein Anliegen hat, davor.",
+  "bilder": 90,
+  "ort": "amt",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.6,
+        2.9
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        4.9,
+        1.9
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "platz1",
+        "platz2"
+      ]
+    }
+  ]
+}

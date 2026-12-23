@@ -1,0 +1,37 @@
+{
+  "id": "motiv.vor-dem-rathaus",
+  "name": "Vor dem Rathaus",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen sprechen auf dem Platz vor den Stufen des Rathauses.",
+  "bilder": 90,
+  "ort": "rathausplatz",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.9,
+        6.6
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.5,
+        6.1
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

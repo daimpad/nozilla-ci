@@ -1,0 +1,37 @@
+{
+  "id": "motiv.ankunft",
+  "name": "Ankunft am Haus",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.",
+  "bilder": 90,
+  "ort": "vorplatz",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.6,
+        5.9
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.1,
+        5.1
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

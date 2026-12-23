@@ -364,6 +364,7 @@ BOE_STAERKE = (0.45, 1.0)
 NACHBOE = (0.5, 45, 0.45)   # Anteil der Böen mit Nachböe, ihr Abstand (Bilder), ihre Stärke im Verhältnis
 # Stärke des Winds und Abstand von Böe zu Böe (Bilder, von … bis) je Stimmung; nachts und im
 # Nebel ist es still
+BAEUME = ("baum", "baum-gross", "baum-klein")     # Dinge, deren Krone sich im Wind neigt
 WIND = {"tag": (1.0, 100, 190), "abend": (0.7, 130, 220), "regen": (1.35, 80, 140), "schnee": (0.6, 130, 220)}
 
 
@@ -1195,11 +1196,11 @@ class Szene:
             L = D.LAEUFE[lauf]["bilder"]
             c = next((i - t for t in schlaege if t <= i < t + L), None)
             return D.lauf_werte(lauf, c, sum(1 for t in schlaege if t <= i), werte, HAUS)
-        if plan["boeen"] and x["ding"] in ("baum", "fahne"):
+        if plan["boeen"] and x["ding"] in BAEUME + ("fahne",):
             r, l, _ = x["ort"]
             u = self._wind_u(24 * (r - l))
             w = self.wind(u, i, zufall(r, l))
-            if x["ding"] == "baum":
+            if x["ding"] in BAEUME:
                 return dict(werte or {}, wind=w)
             return dict(werte or {}, wehen=min(1.0, w), welle=self.welle(u, i))
         return werte
@@ -2778,7 +2779,8 @@ class Szene:
             svg, (da, db), _ = _ding(x["ding"], s, werte, did in gruen, _links(x))
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
-            tiefe = r + da / 2 + l + db / 2 + (0.5 if zz else 0)
+            # ein Bau an der hinteren Kante (ORTE.md, „hinten“) liegt hinter allem, was vor ihm steht
+            tiefe = -1e8 if x.get("hinten") else r + da / 2 + l + db / 2 + (0.5 if zz else 0)
             teile.append((tiefe, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
         for fid in sichtbar:
             fig = self.figuren[fid]
@@ -3149,7 +3151,7 @@ def pruefe(sz):
                           f"erlaubt sind {', '.join(f'{r}°' for r in GEHRICHTUNGEN)}")
         if draussen is not None:
             p = sz.fussort(fid, draussen)
-            wo = (" in eine Wand oder ins Wasser" if sz.ort and 0 <= p[0] <= a and 0 <= p[1] <= b else "")
+            wo = (" in eine Wand, einen Bau oder ins Wasser" if sz.ort and 0 <= p[0] <= a and 0 <= p[1] <= b else "")
             fehler.append(f"Figur {fid} verlässt die Bühne{wo} (Bild {draussen})")
     # 6j Dinge stehen auf dem Boden des Orts: nicht in einer Wand, im Wasser nur auf seinem Grund
     if sz.ort:
@@ -3157,7 +3159,10 @@ def pruefe(sz):
         for did, x in sz.dinge.items():
             zz = x["ort"][2]
             fl = sz.ding_flaeche(did)
-            if zz < 0:
+            if x.get("hinten"):     # der Bau selbst: Der Boden des Orts lässt ihn aus
+                if fl[0] < 0 or fl[1] < 0 or fl[2] > a or fl[3] > b:
+                    fehler.append(f"Ding {did} ragt über die Platte des Orts {sz.ort['key']}")
+            elif zz < 0:
                 if not (O.wasser(o, fl) and abs(zz + O.TIEF) < 1e-9):
                     fehler.append(f"Ding {did} steht unter der Deckfläche (z {zz:g}); nur in der Rinne, "
                                   f"auf z −{O.TIEF:g}")
@@ -4246,6 +4251,7 @@ def selbsttest():
     # Orte (ORTE.md): Proben ort-buero.json und ort-bach.json und Abwandlungen
     buero = json.load(open(os.path.join(QUELLE, "ort-buero.json"), encoding="utf-8"))
     bach = json.load(open(os.path.join(QUELLE, "ort-bach.json"), encoding="utf-8"))
+    vorplatz = json.load(open(os.path.join(QUELLE, "..", "motive", "ankunft.json"), encoding="utf-8"))
     for name, d0 in (("ort-buero.json", buero), ("ort-bach.json", bach)):
         if pruefe(szene(lambda d: None, d0))[0]:
             falsch.append(f"{name}: {pruefe(szene(lambda d: None, d0))[0]}")
@@ -4275,11 +4281,14 @@ def selbsttest():
     erwarte("Ding des Orts mit fremdem Feld", lambda d: d["dinge"][0].update(von="oben"), "unbekanntes Feld", buero)
     erwarte("Ohne unbekanntes Ding", lambda d: d.update(ohne=["sofa"]), "kein Ding des Orts", buero)
     erwarte("Ohne und Spur", lambda d: d.update(ohne=["bildschirm"]), "steht unter „ohne“", buero)
-    erwarte("Figur in der Wand", fig(ort=[0.1, 3.1]), "in eine Wand oder ins Wasser", buero)
+    erwarte("Figur in der Wand", fig(ort=[0.1, 3.1]), "in eine Wand, einen Bau oder ins Wasser", buero)
     erwarte("Figur geht ins Wasser", lambda d: d["figuren"][0].update(ort=[2.6, 3.0]),
-            "in eine Wand oder ins Wasser", bach)
+            "in eine Wand, einen Bau oder ins Wasser", bach)
     erwarte("Ding in der Wand", neu_ding({"id": "kiste", "ding": "akten", "ort": [0.05, 4.0, 0]}),
             "steht nicht auf dem Boden des Orts buero", buero)
+    erwarte("Figur im Bau", fig(ort=[1.6, 4.0]), "in eine Wand, einen Bau oder ins Wasser", vorplatz)
+    erwarte("Ding im Bau", neu_ding({"id": "kiste", "ding": "akten", "ort": [1.4, 4.0, 0]}),
+            "steht nicht auf dem Boden des Orts vorplatz", vorplatz)
     erwarte("Ding im Wasser", neu_ding({"id": "kiste", "ding": "akten", "ort": [4.8, 1.0, 0]}),
             "steht nicht auf dem Boden des Orts bach", bach)
     erwarte("Ding unter dem Ufer", neu_ding({"id": "latte", "ding": "pegel", "ort": [2.0, 1.0, -8]}),

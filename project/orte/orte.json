@@ -1,7 +1,7 @@
 {
   "id": "orte",
   "name": "Orte als Bausatz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "entschieden",
   "beschreibung": "Wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und festen Dingen, in einer Szene per Kennung geladen (\"ort\": \"buero\"); eine Stimmung legt sich darüber (\"stimmung\": \"regen\"). Nur Papier, Weiß, Tinte und Punktraster, kein Grün: das Grün gehört dem Motiv der Szene. Regeln in ORTE.md, gezeichnet von scripts/build-orte.py, entschieden am 21. 12. 2026.",
   "regeln": {
@@ -24,11 +24,13 @@
     "fliesen": "Fugen auf jeder Einheit, Haarlinien 1,5",
     "wiese": "Grasbüschel aus drei Haarlinien, nicht auf Weg, Straße, Feld und Wasser",
     "estrich": "Estrich in Feldern von 2 × 2, Fugen als Haarlinien",
-    "pflaster": "Pflaster in Reihen von 0,5, Stöße versetzt, nicht unter der Straße"
+    "pflaster": "Pflaster in Reihen von 0,5, Stöße versetzt, nicht unter der Straße",
+    "glatt": "Papier ohne Muster, für das Quartier in kleinem Maß"
   },
   "kulissen": {
     "huegel": "Zwei Hügelreihen, Bäume auf der nahen",
     "berge": "Zwei höhere Bergreihen um ein Tal, Bäume auf der nahen",
+    "umland": "Zwei flache Hügelreihen um eine Ortschaft, Bäume auf der nahen",
     "stadt": "Zwei Reihen Häuser, hinten flache Dächer, vorn Giebel und Fenster unter den flachen Dächern"
   },
   "orte": {
@@ -245,6 +247,137 @@
         {"id": "zaun", "ding": "zaun", "ort": [10.5, 0.6, 0]}
       ],
       "figur": [9.8, 4.0]
+    },
+    "vereinsraum": {
+      "name": "Vereinsraum",
+      "beschreibung": "Stuhlkreis auf dem Teppich, Theke mit Tasse, Garderobe, Stuhlstapel, zwei Fenster, Tür.",
+      "art": "raum",
+      "platte": [9, 8],
+      "boden": "dielen",
+      "teppich": [3.0, 1.9, 4.6, 4.6],
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.6, "bis": 3.4, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 4.4, "bis": 6.2, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 6.2, "bis": 7.4, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 5.7, "unten": 36},
+      "dinge": [
+        {"id": "theke", "ding": "theke", "ort": [0.3, 0.4, 0]},
+        {"id": "tasse", "ding": "tasse", "ort": [0.4, 1.4, 30]},
+        {"id": "garderobe", "ding": "garderobe", "ort": [0.27, 3.3, 0]},
+        {"id": "stapel1", "ding": "stuhlstapel", "ort": [6.7, 0.35, 0], "blick": "links"},
+        {"id": "stapel2", "ding": "stuhlstapel", "ort": [7.8, 0.35, 0], "blick": "links"},
+        {"id": "stuhl1", "ding": "stuhl", "ort": [3.3, 3.2, 0]},
+        {"id": "stuhl2", "ding": "stuhl", "ort": [3.3, 4.4, 0]},
+        {"id": "stuhl3", "ding": "stuhl", "ort": [4.3, 2.2, 0], "blick": "links"},
+        {"id": "stuhl4", "ding": "stuhl", "ort": [5.5, 2.2, 0], "blick": "links"},
+        {"id": "stuhl5", "ding": "stuhl-hinten", "ort": [6.5, 3.2, 0]},
+        {"id": "stuhl6", "ding": "stuhl-hinten", "ort": [6.5, 4.4, 0]},
+        {"id": "stuhl7", "ding": "stuhl-hinten", "ort": [4.3, 5.4, 0], "blick": "links"},
+        {"id": "stuhl8", "ding": "stuhl-hinten", "ort": [5.5, 5.4, 0], "blick": "links"}
+      ],
+      "figur": [5.3, 4.2]
+    },
+    "vorplatz": {
+      "name": "Haus mit Vorplatz",
+      "beschreibung": "Haus im Maß der Figur mit Eingang, leerem Schild und drei Fenstern, davor Bank, Baum, Laterne und Fahrrad.",
+      "art": "draussen",
+      "platte": [9, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.6, 1.4, 1.0, 0.7], [5.0, 6.7, 1.1, 0.7]],
+      "dinge": [
+        {"id": "haus", "ding": "haus-gross", "ort": [0.4, 0.9, 0], "hinten": true},
+        {"id": "fahrrad", "ding": "fahrrad", "ort": [3.5, 1.0, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [6.9, 0.3, 0]},
+        {"id": "bank", "ding": "bank", "ort": [6.4, 2.6, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [7.8, 6.6, 0]}
+      ],
+      "figur": [5.4, 5.6]
+    },
+    "quartier": {
+      "name": "Quartier als Übersicht",
+      "beschreibung": "Straßennetz mit neun Feldern: Wohnhäuser, Wohnblöcke, ein Hochhaus, ein Platz und ein Park, in kleinem Maß.",
+      "art": "draussen",
+      "platte": [12, 10],
+      "boden": "glatt",
+      "kulisse": "umland",
+      "netz": {"laengs": [4.0, 8.2], "quer": [3.2, 6.7], "breite": 0.8},
+      "parks": [[8.9, 3.9, 2.8, 2.1]],
+      "pfuetzen": [[5.6, 4.6, 1.0, 0.7]],
+      "dinge": [
+        {"id": "hochhaus", "ding": "hochhaus", "ort": [0.4, 0.4, 0]},
+        {"id": "block1", "ding": "wohnblock", "ort": [2.2, 0.3, 0]},
+        {"id": "block2", "ding": "wohnblock", "ort": [4.8, 0.3, 0]},
+        {"id": "haus10", "ding": "wohnhaus", "ort": [6.5, 0.2, 0]},
+        {"id": "haus11", "ding": "wohnhaus", "ort": [6.5, 1.45, 0]},
+        {"id": "haus1", "ding": "wohnhaus", "ort": [9.0, 0.3, 0]},
+        {"id": "haus2", "ding": "wohnhaus", "ort": [10.6, 0.3, 0]},
+        {"id": "haus3", "ding": "wohnhaus", "ort": [9.8, 1.4, 0]},
+        {"id": "haus4", "ding": "wohnhaus", "ort": [0.5, 4.0, 0]},
+        {"id": "haus5", "ding": "wohnhaus", "ort": [2.1, 4.0, 0]},
+        {"id": "haus6", "ding": "wohnhaus", "ort": [0.5, 7.5, 0]},
+        {"id": "haus7", "ding": "wohnhaus", "ort": [2.1, 7.5, 0]},
+        {"id": "block4", "ding": "wohnblock", "ort": [5.4, 7.4, 0]},
+        {"id": "haus8", "ding": "wohnhaus", "ort": [9.1, 7.5, 0]},
+        {"id": "haus9", "ding": "wohnhaus", "ort": [10.6, 7.5, 0]},
+        {"id": "baum1", "ding": "baum-klein", "ort": [1.8, 5.5, 0]},
+        {"id": "baum2", "ding": "baum-klein", "ort": [0.5, 5.5, 0]},
+        {"id": "baum3", "ding": "baum-klein", "ort": [4.7, 3.9, 0]},
+        {"id": "baum4", "ding": "baum-klein", "ort": [7.0, 3.9, 0]},
+        {"id": "baum5", "ding": "baum-klein", "ort": [4.7, 5.6, 0]},
+        {"id": "baum6", "ding": "baum-klein", "ort": [7.0, 5.6, 0]},
+        {"id": "baum7", "ding": "baum-klein", "ort": [9.2, 4.1, 0]},
+        {"id": "baum8", "ding": "baum-klein", "ort": [10.7, 4.1, 0]},
+        {"id": "baum9", "ding": "baum-klein", "ort": [9.8, 5.3, 0]},
+        {"id": "baum10", "ding": "baum-klein", "ort": [11.0, 5.3, 0]},
+        {"id": "baum11", "ding": "baum-klein", "ort": [0.8, 9.1, 0]},
+        {"id": "baum12", "ding": "baum-klein", "ort": [2.6, 9.1, 0]}
+      ]
+    },
+    "amt": {
+      "name": "Amt mit Schalter",
+      "beschreibung": "Schaltertresen mit zwei Plätzen und Trennscheibe, Aufrufanzeige, Regal und Schrank dahinter, Absperrung und Wartestühle davor.",
+      "art": "raum",
+      "platte": [9, 8],
+      "boden": "fliesen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 3.9, "bis": 5.9, "unten": 44, "oben": 84},
+        {"art": "tuer", "wand": "rechts", "von": 7.2, "bis": 8.4, "oben": 80}
+      ],
+      "schalter": {"wand": "rechts", "von": 6.65, "unten": 36},
+      "dinge": [
+        {"id": "regal", "ding": "regal", "ort": [0.3, 0.7, 0]},
+        {"id": "schrank", "ding": "schrank", "ort": [0.3, 5.2, 0]},
+        {"id": "anzeige", "ding": "aufrufanzeige", "ort": [0.27, 3.3, 66]},
+        {"id": "stuhl1", "ding": "stuhl", "ort": [1.9, 1.5, 0]},
+        {"id": "stuhl2", "ding": "stuhl", "ort": [1.9, 3.5, 0]},
+        {"id": "platz1", "ding": "tresen", "ort": [3.2, 1.2, 0]},
+        {"id": "platz2", "ding": "tresen", "ort": [3.2, 3.2, 0]},
+        {"id": "wartestuhl1", "ding": "stuhl", "ort": [4.3, 0.4, 0], "blick": "links"},
+        {"id": "wartestuhl2", "ding": "stuhl", "ort": [5.3, 0.4, 0], "blick": "links"},
+        {"id": "wartestuhl3", "ding": "stuhl", "ort": [6.3, 0.4, 0], "blick": "links"},
+        {"id": "absperrung", "ding": "absperrung", "ort": [5.8, 3.2, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [0.4, 7.0, 0]}
+      ],
+      "figur": [5.6, 6.6]
+    },
+    "rathausplatz": {
+      "name": "Rathaus mit Platz",
+      "beschreibung": "Rathaus im Maß der Figur mit Stufen und Uhrturm, davor Fahne, Bank, Laterne und Baum.",
+      "art": "draussen",
+      "platte": [9, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.6, 1.4, 1.0, 0.7], [5.0, 6.7, 1.1, 0.7]],
+      "dinge": [
+        {"id": "rathaus", "ding": "rathaus", "ort": [0.4, 0.6, 0], "hinten": true},
+        {"id": "fahne", "ding": "fahne", "ort": [4.4, 0.9, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [7.0, 0.3, 0]},
+        {"id": "bank", "ding": "bank", "ort": [6.6, 2.6, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [7.8, 6.6, 0]}
+      ],
+      "figur": [5.0, 5.7]
     }
   }
 }

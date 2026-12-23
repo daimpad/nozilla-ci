@@ -1212,6 +1212,224 @@ def fahne(regel=True, wehen=0.0, welle=0.0):
     return s, (0.6, 0.6), 90
 
 
+# ── Für die Orte Vereinsraum, Haus mit Vorplatz, Quartier, Amt und Rathaus (23. 12. 2026,
+#    ORTE.md): Bauten im Maß der Figur, Miniaturen für die Übersicht, Einrichtung.
+
+def vieleck(ps, fill=FL, w=KANTE):
+    return (f'<polygon points="{P([ip(*p) for p in ps])}" fill="{fill}" stroke="{INK}" '
+            f'stroke-width="{f(w)}" stroke-linejoin="miter"/>')
+
+
+def fenster(r, l, z, b, h, quer=True):
+    """Fenster auf der hellen Fläche r = konst.: Rahmen, Kreuz."""
+    s = flaeche_r(r, l, z, b, h, fill=PAPIER, w=FEIN)
+    s += strecke([(r, l + b / 2, z), (r, l + b / 2, z + h)], 1.5)
+    if quer:
+        s += strecke([(r, l, z + h * 0.62), (r, l + b, z + h * 0.62)], 1.5)
+    return s
+
+
+def tuer(r, l, z, b, h):
+    """Zweiflügelige Eingangstür mit Glas in jedem Flügel und Griffen an der Mitte."""
+    s = flaeche_r(r, l, z, b, h, w=KANTE)
+    m = l + b / 2
+    s += strecke([(r, m, z), (r, m, z + h)], FEIN)
+    for x in (l + 0.16, m + 0.16):
+        s += flaeche_r(r, x, z + h * 0.44, b / 2 - 0.32, h * 0.46, fill=PAPIER, w=1.5)
+    for x in (m - 0.09, m + 0.09):
+        s += strecke([(r, x, z + h * 0.24), (r, x, z + h * 0.36)], KANTE)
+    return s
+
+
+def satteldach(a, b, z, first, ziegel=3):
+    """Dach mit First entlang l: Giebel vorn links im Raster, helle Dachfläche mit
+    wenigen Haarlinien parallel zum First."""
+    m = a / 2
+    s = vieleck([(0, 0, z), (m, 0, z + first), (m, b, z + first), (0, b, z)])
+    s += vieleck([(0, b, z), (m, b, z + first), (a, b, z)], "url(#nz-raster)")
+    s += vieleck([(m, 0, z + first), (a, 0, z), (a, b, z), (m, b, z + first)])
+    for k in range(1, ziegel + 1):
+        t = k / (ziegel + 1)
+        s += strecke([(m + (a - m) * t, 0.02, z + first * (1 - t)), (m + (a - m) * t, b - 0.02, z + first * (1 - t))], 1.5)
+    return s
+
+
+def haus_gross(regel=True):
+    """Haus im Maß der Figur: ein Geschoss mit Satteldach, Eingang mit Stufe und leerem
+    Schild darüber, daneben drei Fenster (je eines für ein Angebot)."""
+    a, b, h = 2.6, 6.0, 102
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += satteldach(a, b, h, 40)
+    for l in (0.4, 1.65, 2.9):
+        s += fenster(a, l, 36, 0.85, 40)
+    s += tuer(a, 4.3, 4, 1.3, 76)
+    s += flaeche_r(a, 4.2, 86, 1.5, 11, w=FEIN)
+    s += quader(a, 4.1, 0, 0.5, 1.7, 4, regel=regel)
+    return s, (a + 0.5, b), h + 40
+
+
+def rathaus(regel=True):
+    """Rathaus im Maß der Figur: Stufen vor dem Eingang in der Mitte, hohe Fenster zu
+    beiden Seiten, Satteldach und ein eckiger Uhrturm auf dem First."""
+    a, b, h = 2.6, 6.8, 100
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    # Turm hinter der vorderen Dachfläche: sein Fuß verschwindet im Dach
+    s += satteldach(a, b, h, 40, 2)
+    t0, l0, w, zt, ht = 0.75, 2.85, 1.1, 123, 36
+    s += quader(t0, l0, zt, w, w, ht, regel=regel)
+    spitze = (t0 + w / 2, l0 + w / 2, zt + ht + 20)
+    s += vieleck([(t0, l0 + w, zt + ht), (t0 + w, l0 + w, zt + ht), spitze], "url(#nz-raster)")
+    s += vieleck([(t0 + w, l0, zt + ht), (t0 + w, l0 + w, zt + ht), spitze])
+    r, lc, zc = t0 + w, l0 + w / 2, zt + ht - 15
+    s += flaeche_r(r, lc - 0.37, zc - 11, 0.74, 22, fill=PAPIER, w=FEIN)
+    s += _zeiger(r, lc, zc, 6, 10 / 12 * 2 * math.pi, KANTE) + _zeiger(r, lc, zc, 8, 0, FEIN)
+    for l in (0.35, 1.45, 4.55, 5.65):
+        s += fenster(a, l, 34, 0.8, 50)
+    s += strecke([(a, 0, 14), (a, 2.45, 14)], FEIN) + strecke([(a, 4.35, 14), (a, b, 14)], FEIN)
+    s += tuer(a, 2.75, 12, 1.3, 74)
+    for k, tief in enumerate((0.9, 0.6, 0.3)):
+        s += quader(a, 2.45, 4 * k, tief, 1.9, 4, regel=regel)
+    return s, (a + 0.9, b), zt + ht + 20
+
+
+def wohnhaus(regel=True):
+    """Miniatur für das Quartier: kleines Haus mit Satteldach, Tür und zwei Fenstern."""
+    a, b, h = 1.1, 1.3, 20
+    s = quader(0, 0, 0, a, b, h, regel=regel) + satteldach(a, b, h, 14, 0)
+    s += punkt_r(a, 0.54, 0, 0.22, 12)
+    for l in (0.18, 0.9):
+        s += flaeche_r(a, l, 7, 0.22, 7, w=1.5)
+    return s, (a, b), h + 14
+
+
+def _block(b, h, etagen, regel):
+    a = 1.1
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    n = int((b - 0.2) / 0.42)
+    rand = (b - (n * 0.42 - 0.2)) / 2
+    for e in range(etagen):
+        for k in range(n):
+            if e == 0 and k == n // 2:
+                s += punkt_r(a, rand + 0.42 * k, 0, 0.22, 11)
+                continue
+            s += flaeche_r(a, rand + 0.42 * k, 6 + 13 * e, 0.22, 7, w=1.5)
+    return s, (a, b), h
+
+
+def wohnblock(regel=True):
+    """Miniatur: Wohnblock mit flachem Dach, drei Geschosse."""
+    return _block(2.2, 44, 3, regel)
+
+
+def hochhaus(regel=True):
+    """Miniatur: höheres Haus mit flachem Dach, fünf Geschosse."""
+    return _block(1.3, 70, 5, regel)
+
+
+def _im_wind(krone, r, l, wind):
+    """Eine Krone, im Wind um den Fuß ihres Stamms bei (r, l) geneigt, bei 1 um WIND_GRAD."""
+    grad = WIND_GRAD * wind
+    if abs(grad) <= 1e-4:
+        return krone
+    x, y = ip(r, l, 0)
+    return f'<g transform="rotate({f(grad)} {f(x)} {f(y)})">{krone}</g>'
+
+
+def baum_klein(regel=True, wind=0.0):
+    """Miniatur: Stadtbaum, Stamm als Linie, Krone rund."""
+    s = stab((0.25, 0.25, 0), (0.25, 0.25, 8))
+    x, y = ip(0.25, 0.25, 15)
+    return s + _im_wind(rund(x, y, 8.5 * SK, 8 * SK), 0.25, 0.25, wind), (0.5, 0.5), 23
+
+
+def baum_gross(regel=True, wind=0.0):
+    """Baum im Maß der Häuser: höher als die Figur, Krone aus einem Rund mit zwei Strichen."""
+    s = quader(0.62, 0.62, 0, 0.26, 0.26, 54, regel=regel)
+    x, y = ip(0.75, 0.75, 84)
+    k = SK
+    krone = rund(x, y, 38 * k, 36 * k)
+    for p in ((-18, 8, -8, -14, 12, -19), (6, 21, 16, 12, 22, 6)):
+        krone += (f'<path d="M{f(x + p[0] * k)},{f(y + p[1] * k)} Q{f(x + p[2] * k)},{f(y + p[3] * k)} '
+                  f'{f(x + p[4] * k)},{f(y + p[5] * k)}" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>')
+    return s + _im_wind(krone, 0.75, 0.75, wind), (1.5, 1.5), 120
+
+
+def tresen(regel=True):
+    """Ein Platz am Amtsschalter: Tresen mit Trennscheibe an der rechten Seite und Bildschirm von
+    hinten (wer berät, sitzt bei −r und blickt nach rechts vorn). Mehrere Plätze stehen bündig
+    nebeneinander; jeder ist ein eigenes Ding, damit Figuren davor richtig in der Tiefe liegen."""
+    a, b, h = 0.8, 2.0, 36
+    s = quader(0.1, 0, 0, a - 0.1, b, h - 5, regel=regel)
+    s += strecke([(a, 0, 5), (a, b, 5)], FEIN)
+    s += flaeche_r(a, 0.3, 11, b - 0.6, 14, w=1.5)
+    s += quader(0, 0, h - 5, a, b, 5, regel=regel)
+    s += vieleck([(0, 0, h), (a, 0, h), (a, 0, h + 28), (0, 0, h + 28)], PAPIER, FEIN)
+    s += quader(0.16, 0.5, h, 0.26, 0.4, 1.5, regel=regel)
+    s += stab((0.29, 0.7, h + 2), (0.29, 0.7, h + 6))
+    s += brett(0.29, 0.25, h + 6, 0.9, 17)
+    return s, (a, b), h + 28
+
+
+SEGMENTE = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc",
+            "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+
+
+def aufrufanzeige(regel=True, nummer=42):
+    """Aufrufanzeige an der Wand: die Nummer, die an der Reihe ist, aus geraden Strichen."""
+    a, b, h = 0.1, 1.3, 24
+    s = quader(0, 0, 0, a, b, h, regel=regel, links=FL)
+    w, zh = 0.32, 7
+    for n, z in enumerate(f"{nummer:02d}"):
+        x0 = 1.05 - n * 0.5                     # linke Kante der Ziffer: das größere l
+        pt = lambda u, v: (a, sl(x0 - u * w, 0, b), 5 + v * zh)
+        seg = {"a": ((0, 2), (1, 2)), "b": ((1, 2), (1, 1)), "c": ((1, 1), (1, 0)), "d": ((0, 0), (1, 0)),
+               "e": ((0, 1), (0, 0)), "f": ((0, 2), (0, 1)), "g": ((0, 1), (1, 1))}
+        for k in SEGMENTE[z]:
+            s += stab(pt(*seg[k][0]), pt(*seg[k][1]), KANTE)
+    return s, (a, b), h
+
+
+def absperrung(regel=True):
+    """Absperrung für die Schlange: zwei Pfosten mit Fuß, dazwischen ein Band."""
+    s = ""
+    for l in (0.0, 1.9):
+        s += quader(0, l, 0, 0.3, 0.3, 3, regel=regel)
+    s += brett(0.15, 0.15, 24, 1.9, 6, w=FEIN)
+    for l in (0.15, 2.05):
+        s += stab((0.15, l, 3), (0.15, l, 34))
+    return s, (0.3, 2.2), 34
+
+
+def stuhlstapel(regel=True):
+    """Vier gestapelte Stühle: vier Sitze, eine Lehne, vier Beine."""
+    s = stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, 0.72, 0), (0.08, 0.72, 12))
+    s += stab((0.72, 0.08, 0), (0.72, 0.08, 12))
+    s += brett(0, 0, 15, 0.8, 44) + brett(0, 0.22, 48, 0.36, 5, w=FEIN)
+    for k in range(4):
+        s += quader(0, 0, 12 + 7 * k, 0.8, 0.8, 3, regel=regel)
+        if k:
+            for r, l in ((0.72, 0.08), (0.72, 0.72)):
+                s += stab((r, l, 7 + 7 * k + 1), (r, l, 12 + 7 * k), FEIN)
+    s += stab((0.72, 0.72, 0), (0.72, 0.72, 12))
+    return s, (0.8, 0.8), 59
+
+
+def garderobe(regel=True):
+    """Garderobe an der linken Wand: Leiste mit vier Haken, zwei Jacken und eine Tasche."""
+    s = brett(0.02, 0, 62, 2.0, 7)
+    for l in (0.3, 0.77, 1.24, 1.7):
+        s += strecke([(0.02, l, 62), (0.02, l, 57)], KANTE)
+    for l, unten in ((0.36, 24), (1.64, 18)):
+        q = lambda dl, z: (0.08, l + dl, z)
+        s += vieleck([q(-0.07, 58), q(0.07, 58), q(0.27, 52), q(0.32, 34), q(0.22, 34), q(0.22, unten),
+                      q(-0.22, unten), q(-0.22, 34), q(-0.32, 34), q(-0.27, 52)], FL, FEIN)
+        s += strecke([q(0, 58), q(0, unten)], 1.5)
+    q = lambda dl, z: (0.08, 1.0 + dl, z)
+    s += strecke([q(-0.15, 44), q(0.0, 57), q(0.15, 44)], FEIN)
+    s += flaeche_r(0.08, 0.8, 30, 0.4, 14, w=FEIN)
+    return s, (0.15, 2.0), 69
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -1270,6 +1488,18 @@ DINGE = [
     ("kloetze", "Bauklötze", kloetze),
     ("waschmaschine", "Waschmaschine", waschmaschine),
     ("fahne", "Fahne", fahne),
+    ("haus-gross", "Haus mit Eingang", haus_gross),
+    ("rathaus", "Rathaus", rathaus),
+    ("wohnhaus", "Wohnhaus, klein", wohnhaus),
+    ("wohnblock", "Wohnblock, klein", wohnblock),
+    ("hochhaus", "Hochhaus, klein", hochhaus),
+    ("baum-klein", "Stadtbaum, klein", baum_klein),
+    ("baum-gross", "Großer Baum", baum_gross),
+    ("tresen", "Schalterplatz", tresen),
+    ("aufrufanzeige", "Aufrufanzeige", aufrufanzeige),
+    ("absperrung", "Absperrung", absperrung),
+    ("stuhlstapel", "Stuhlstapel", stuhlstapel),
+    ("garderobe", "Garderobe", garderobe),
 ]
 
 
@@ -1497,16 +1727,42 @@ def vorlage(key, titel, fn):
     return figur.datei(DEFS + s, x0, y0, x1 - x0, y1 - y0, f"{titel}, Szenenmaß", 0)
 
 
+BAUTEN = ("haus-gross", "rathaus")      # im Maß der Figur, zu groß für die Übersicht: eigener Bogen
+
+
+def bauten_bogen():
+    """Die Bauten im Maß der Figur, in beiden Blickrichtungen, je mit der Hausfigur davor."""
+    global SPIEGEL
+    w, zeile = 1000, 330
+    s = f'<rect x="0" y="0" width="{w}" height="{len(BAUTEN) * zeile + 60}" fill="{PAPIER}"/>'
+    s += figur.text(20, 26, "BAUTEN · SZENENMASS · DAVOR DIE HAUSFIGUR 0,72 · RECHTS „BLICK“: „LINKS“", 11)
+    fn = {k: (t, g) for k, t, g in DINGE}
+    for i, key in enumerate(BAUTEN):
+        for j, sp in enumerate((False, True)):
+            alt, SPIEGEL = SPIEGEL, sp
+            try:
+                t, (a, b), h = fn[key][1]()
+                fx, fy = ip(a + 0.7, b * 0.45, 0)
+            finally:
+                SPIEGEL = alt
+            cx, cy = 250 + j * 500, 60 + i * zeile + h + 10
+            s += f'<g transform="translate({cx} {f(cy)})">{t}'
+            s += f'<g transform="translate({f(fx)} {f(fy)})">{figur.figur(MASS, theta=0)}</g></g>'
+            s += figur.text(cx, 60 + (i + 1) * zeile - 16, fn[key][0].upper(), 9, "middle")
+    return figur.datei(DEFS + s, 0, 0, w, len(BAUTEN) * zeile + 60, "Bauten im Maß der Hausfigur", 0)
+
+
 def uebersicht(spiegel=False):
     """Alle Dinge in zwei Reihen, jeweils mit der Hausfigur 0,72 daneben; gespiegelt
     blicken die Dinge nach links vorn und die Figur steht links von ihnen."""
     global SPIEGEL
     w, zeile = 1320, 190
-    reihen = (len(DINGE) + 5) // 6
+    zeigen = [x for x in DINGE if x[0] not in BAUTEN]
+    reihen = (len(zeigen) + 5) // 6
     s = f'<rect x="0" y="0" width="{w}" height="{reihen * zeile + 60}" fill="{PAPIER}"/>'
     s += figur.text(20, 26, "DINGE · NACH LINKS VORN („blick“: „links“) · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72"
                     if spiegel else "DINGE · SZENENMASS · DANEBEN DIE HAUSFIGUR 0,72", 11)
-    for i, (key, titel, fn) in enumerate(DINGE):
+    for i, (key, titel, fn) in enumerate(zeigen):
         alt, SPIEGEL = SPIEGEL, spiegel
         try:
             t, (a, b), h = fn()
@@ -1551,6 +1807,7 @@ def alle():
     dateien = {f"ding-{key}.svg": vorlage(key, titel, fn) for key, titel, fn in DINGE}
     dateien["dinge-uebersicht.svg"] = uebersicht()
     dateien["dinge-links.svg"] = uebersicht(spiegel=True)
+    dateien["dinge-bauten.svg"] = bauten_bogen()
     dateien["dinge-flaechen.svg"] = flaechen()
     dateien["dinge-zustaende.svg"] = zustaende_bogen()
     dateien["dinge-leben.svg"] = leben_bogen()

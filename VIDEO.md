@@ -336,7 +336,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Wiederkehrende Bühnen als Orte nach [`ORTE.md`](ORTE.md) (Büro,
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
-  Messstelle, Tal, Straße), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
+  Messstelle, Tal, Straße, Vereinsraum, Haus mit Vorplatz, Quartier von oben,
+  Amt mit Schalter, Rathausplatz), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
   oder Nebel, in Räumen auch dunkel (Licht aus); ein Ort trägt kein Grün
   (entschieden am 21. 12. 2026). In einem Raum geht das Licht hart aus und
   wieder an, auf Wunsch mit dem Lichtschalter neben der Tür; die Prüfung liest

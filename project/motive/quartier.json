@@ -1,0 +1,28 @@
+{
+  "id": "motiv.quartier",
+  "name": "Überblick über das Quartier",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht auf dem Platz mitten im Quartier, größer als die meisten Häuser, wie an einem Modell.",
+  "bilder": 90,
+  "ort": "quartier",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.0,
+        5.0
+      ],
+      "theta": 0
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "totale",
+      "motive": [
+        "buehne"
+      ]
+    }
+  ]
+}
