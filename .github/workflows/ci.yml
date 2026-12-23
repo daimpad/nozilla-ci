@@ -91,6 +91,9 @@ jobs:
       - name: Orte — Register geprüft, Vorlagen aktuell
         run: python3 scripts/build-orte.py --check
 
+      - name: Katalog — alle Namen für Szenen, aktuell
+        run: python3 scripts/build-katalog.py --check
+
       - name: VIDEO.json passt zu VIDEO.md
         run: python3 scripts/pruefe-video-werte.py
 

@@ -34,6 +34,9 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   namen       NAMEN.md: echte Städte ohne Ausnahme der Serie, Namen aus dem
               Pool ohne Eintrag im Register oder einer anderen Serie
               zugeordnet, mit --alle derselbe Name in zwei Serien (Hinweise)
+  katalog     Szenen nach project/kamera/, die eine leere Bühne mit Dingen
+              oder Figuren bespielen, statt einen Ort aus KATALOG.md zu laden
+              (ein Hinweis je Serie)
 """
 from __future__ import annotations
 
@@ -462,6 +465,29 @@ def pruefe_bilder(ordner: Path, rel, befunde: list[Befund]) -> int:
 
 # ---------------------------------------------------------------- Bericht
 
+def pruefe_katalog(ordner: Path, rel, befunde: list[Befund]):
+    """Ein Hinweis je Serie: Szenen mit Bühne, Dingen oder Figuren, aber ohne Ort (KATALOG.md)."""
+    mit_buehne, ohne_ort = 0, []
+    for p in dateien(ordner, {".json"}):
+        try:
+            szene = json.loads(p.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(szene, dict) or "kamera" not in szene:
+            continue
+        buehne = szene.get("buehne")
+        if not szene.get("ort") and not (isinstance(buehne, dict) and "platte" in buehne):
+            continue
+        mit_buehne += 1
+        if not szene.get("ort") and (szene.get("dinge") or szene.get("figuren")):
+            ohne_ort.append(rel(p))
+    if ohne_ort:
+        mehr = f" und {len(ohne_ort) - 3} weitere" if len(ohne_ort) > 3 else ""
+        befunde.append(Befund("Hinweis", "katalog", ohne_ort[0], 0,
+                              f"{len(ohne_ort)} von {mit_buehne} Szenen mit Bühne laden keinen Ort "
+                              f"(KATALOG.md, Feld „ort“): {', '.join(ohne_ort[:3])}{mehr}"))
+
+
 def pruefe(ordner: Path, namen: dict | None = None, benutzt: dict[str, set[str]] | None = None):
     ordner = ordner.resolve()
 
@@ -475,6 +501,7 @@ def pruefe(ordner: Path, namen: dict | None = None, benutzt: dict[str, set[str]]
     if benutzt is not None:
         benutzt[ordner.name] = namen_der_serie
     bilder = pruefe_bilder(ordner, rel, befunde)
+    pruefe_katalog(ordner, rel, befunde)
     return befunde, absaetze, bilder
 
 
@@ -519,6 +546,16 @@ def selbsttest() -> int:
             "const d = <text opacity={0.66}>Quelle</text>;\n"
             "const e = <rect fillOpacity=\"0.5\" />;\n"
             "const f = {strokeOpacity: anteil};\n", encoding="utf-8")
+        # Drei Szenen: leere Bühne mit Ding (Hinweis), Ort geladen und Fläche nur mit Einblendungen (beide ohne).
+        (o / "szenen").mkdir()
+        (o / "szenen" / "s01.json").write_text(json.dumps(
+            {"bilder": 90, "buehne": {"platte": [8, 7], "hoehe": 12}, "dinge": [{"id": "t", "ding": "tisch", "ort": [3, 3, 0]}],
+             "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]}), encoding="utf-8")
+        (o / "szenen" / "s02.json").write_text(json.dumps(
+            {"bilder": 90, "ort": "buero", "figuren": [{"id": "a", "ort": [5, 3]}],
+             "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]}), encoding="utf-8")
+        (o / "szenen" / "s03.json").write_text(json.dumps(
+            {"bilder": 90, "einblendungen": [{"id": "z", "art": "zeile", "text": "Stichwort", "ab": 10}]}), encoding="utf-8")
         (o / "03_skript").mkdir()
         (o / "03_skript" / "clip.md").write_text(
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
@@ -581,6 +618,11 @@ def selbsttest() -> int:
     if wahl != ["Feedback", "derzeit", "ganz einfach"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
             or len(saetze) != 1 or "24 Wörtern" not in saetze[0]:
         print("Selbsttest Sprache (SPRACHE.md) fehlgeschlagen:", wahl, fakten, saetze)
+        return 1
+    katalog = [b.text for b in befunde if b.pruefung == "katalog"]
+    if len(katalog) != 1 or not katalog[0].startswith("1 von 2 Szenen mit Bühne laden keinen Ort") \
+            or "szenen/s01.json" not in katalog[0]:
+        print("Selbsttest Katalog fehlgeschlagen:", katalog)
         return 1
     jsx = sorted(b.zeile for b in befunde if b.pruefung == "einblendung" and b.datei.endswith("zeichen.tsx"))
     if jsx != [1, 2, 6]:
