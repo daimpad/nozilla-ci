@@ -1,0 +1,144 @@
+{
+  "id": "kamera.szene.haltung",
+  "name": "Beratung im Sitzen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für Ausdruck, Geste, Mimik und Sitzen (FIGUR.md, „Haltung in einer Szene“). Ort Beratung: Eine Person setzt sich auf den Stuhl am Tisch, die andere sitzt von Anfang an gegenüber. Die erste erklärt mit offener Hand und freut sich, die zweite hört zu und hebt am Ende den Daumen: das Häkchen ist der eine grüne Fleck. Jeder Wechsel der Haltung ist eine Bewegung von 15 Bildern auf der Hauskurve, eine nach der anderen. Der Stuhl von hinten zeigt Sitz und Lehne um die Figur, was unter dem Sitz hängt, verdeckt er.",
+  "bilder": 330,
+  "ort": "beratung",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.5,
+        2.55
+      ],
+      "theta": 45,
+      "spur": [
+        {
+          "bewegung": "hinsetzen",
+          "auf": "stuhl",
+          "wort": [
+            0,
+            5
+          ]
+        },
+        {
+          "geste": "erklaeren",
+          "wort": [
+            1,
+            1
+          ]
+        },
+        {
+          "mimik": "froh",
+          "wort": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "sitzt": "gegenueber",
+      "spur": [
+        {
+          "ausdruck": "zuhoeren",
+          "wort": [
+            2,
+            2
+          ]
+        },
+        {
+          "geste": "daumen-hoch",
+          "wort": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "totale",
+      "motive": [
+        "buehne"
+      ]
+    },
+    {
+      "wort": [
+        0,
+        0
+      ],
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ],
+      "fahrt": 30
+    }
+  ],
+  "stimme": {
+    "ab": 18,
+    "saetze": [
+      {
+        "text": "Die Beraterin setzt sich an den Tisch.",
+        "woerter": [
+          6,
+          16,
+          9,
+          7,
+          6,
+          6,
+          14
+        ]
+      },
+      {
+        "text": "Sie erklärt den Antrag Schritt für Schritt.",
+        "woerter": [
+          6,
+          14,
+          6,
+          14,
+          12,
+          7,
+          14
+        ]
+      },
+      {
+        "text": "Ihr Gegenüber hört zu und hebt am Ende den Daumen.",
+        "woerter": [
+          6,
+          16,
+          9,
+          8,
+          7,
+          9,
+          6,
+          10,
+          6,
+          14
+        ]
+      }
+    ]
+  },
+  "einblendungen": [
+    {
+      "id": "antrag",
+      "art": "zeile",
+      "text": "drei Schritte",
+      "ort": [
+        1300,
+        150
+      ],
+      "wort": [
+        1,
+        3
+      ]
+    }
+  ]
+}

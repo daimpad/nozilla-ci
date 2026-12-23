@@ -3,7 +3,7 @@
   "name": "Kurs mit Tafel",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Eine Person erklärt im Kursraum an der Tafel, eine zweite hört vorn rechts zu.",
+  "beschreibung": "Eine Person erklärt im Kursraum neben der Tafel, zwei sitzen in den Reihen, eine davon fragt.",
   "bilder": 90,
   "ort": "kursraum",
   "dinge": [
@@ -19,15 +19,17 @@
         1.6,
         4.6
       ],
-      "theta": 0
+      "theta": 45,
+      "geste": "erklaeren"
     },
     {
       "id": "b",
-      "ort": [
-        6.8,
-        6.2
-      ],
-      "theta": 315
+      "sitzt": "stuhl6"
+    },
+    {
+      "id": "c",
+      "sitzt": "stuhl3",
+      "ausdruck": "fragen"
     }
   ],
   "kamera": [
@@ -37,6 +39,7 @@
       "motive": [
         "a",
         "b",
+        "c",
         "tafel"
       ]
     }

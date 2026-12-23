@@ -3,7 +3,7 @@
   "name": "Am Arbeitsplatz",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Eine Person steht im Büro neben ihrem Tisch, der Bildschirm ist an.",
+  "beschreibung": "Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.",
   "bilder": 90,
   "ort": "buero",
   "dinge": [
@@ -15,11 +15,7 @@
   "figuren": [
     {
       "id": "a",
-      "ort": [
-        5.2,
-        3.1
-      ],
-      "theta": 0
+      "sitzt": "stuhl"
     }
   ],
   "kamera": [
@@ -28,7 +24,8 @@
       "stufe": "halbtotale",
       "motive": [
         "a",
-        "bildschirm"
+        "bildschirm",
+        "tisch"
       ]
     }
   ]

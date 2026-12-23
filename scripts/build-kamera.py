@@ -85,7 +85,23 @@ Schema einer Szene:
                 (Vorgabe, nach rechts vorn) oder links: das Ding blickt nach
                 links vorn als Spiegelbild, Grundfläche (b, a) (DINGE.md, „Zwei
                 Blickrichtungen“, entschieden am 21. 12. 2026)
-    figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur, aussehen}]; die Figur ist nie grün
+    figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur, aussehen, ausdruck, geste, mimik,
+                sitzt}]; die Figur ist nie grün; ein anderes Feld ist ein Fehler
+                ausdruck, geste, mimik: Haltung von Bild 0 an, Namen aus dem
+                Ausdrucksbaukasten (FIGUR.md, „Haltung in einer Szene“; KATALOG.md):
+                ausdruck oder geste (nicht beide) setzen den ganzen Körper samt
+                Zeichen, mimik nur das Gesicht (ruhig, laecheln, brauen, staunen, zu,
+                froh). In der spur wechselt {ausdruck | geste | mimik, ab | wort} die
+                Haltung in 15 Bildern auf der Hauskurve; das ist eine Bewegung wie
+                jede andere. {"geste": "stehen"} führt in die Grundhaltung zurück
+                sitzt: Kennung eines Stuhls der Szene (stuhl, stuhl-hinten): die Figur
+                sitzt von Bild 0 an darauf, Ort und Richtung kommen vom Stuhl (ort
+                und theta entfallen). Auf dem Stuhl von hinten liegt sie zwischen
+                Sitz und Lehne. In der spur setzt sich {"bewegung": "hinsetzen",
+                "auf": Stuhl}: ort der Figur ist der Sitz, theta die Richtung des
+                Stuhls (45, von hinten 225, mit "blick": "links" 315 und 135), sie
+                wartet einen Schritt davor; die Meldung nennt beides. aufstehen
+                gibt den Stuhl frei
                 aussehen: Liste von Namen aus project/assets/figur/aussehen/aussehen.json
                 (Haare, Bart, Brille, Hut, Kleidung, Statur, Merkmale; FIGUR.md,
                 „Aussehen“), je Gruppe höchstens einer; ohne Angabe die Grundfigur
@@ -708,6 +724,85 @@ def ip(r, l, z, s):
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
 
 
+FIGUR_FELDER = {"id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdruck", "geste", "mimik", "sitzt"}
+SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf"}
+HALTUNG_FELDER = ("ausdruck", "geste", "mimik")
+SITZ_HEBUNG = 0.0                   # Figureinheiten, um die der Stuhl höher ist als der Hocker
+SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
+NUR_VORLAGE = {"geste": {"sitzen": "Sitzen braucht einen Stuhl: „sitzt“: Kennung des Stuhls an der Figur, "
+                                   "oder die Bewegung hinsetzen mit „auf“",
+                         "gehen": "Gehen ist eine Bewegung: {\"bewegung\": \"gehen\"} in der Spur"}}
+
+
+def haltung_teile(fid, e, von):
+    """Die Teile einer Figur nach „ausdruck“, „geste“ oder „mimik“ (KATALOG.md, FIGUR.md): Ausdruck
+    und Geste setzen Gesicht, Arme, Beine und Zeichen, die Mimik nur das Gesicht. Die Richtung
+    bleibt die der Figur, wer sitzt, bleibt sitzen. von: die Teile davor."""
+    if "ausdruck" in e and "geste" in e:
+        raise ValueError(f"{fid}: „ausdruck“ und „geste“ zugleich; eine Haltung ist eines von beiden "
+                         f"(dazu auf Wunsch „mimik“)")
+    t = dict(von)
+    for feld, gruppe in (("ausdruck", BW.A.AUSDRUECKE), ("geste", BW.A.GESTEN)):
+        if feld not in e:
+            continue
+        name = e[feld]
+        if name in NUR_VORLAGE.get(feld, {}):
+            raise ValueError(f"{fid}: {NUR_VORLAGE[feld][name]}")
+        if name not in gruppe:
+            raise ValueError(f"{fid}: unbekannte{'r Ausdruck' if feld == 'ausdruck' else ' Geste'} „{name}“ "
+                             f"(Namen: KATALOG.md, Abschnitt Figur)")
+        pose = dict(BW.A.teile_von(gruppe[name]))
+        pose.pop("theta", None)
+        arme = pose.pop("arme", ("haengend", "haengend"))
+        ziel = {n: BW.VORGABE[n] for n in BW.POSE_TEILE}
+        ziel.update(pose, arm_l=arme[0], arm_r=arme[1])
+        ziel["zeichen_"] = tuple(ziel["zeichen_"])
+        if von.get("beine") == SITZBEINE:
+            ziel["beine"] = SITZBEINE
+        t.update(ziel)
+    if "mimik" in e:
+        if e["mimik"] not in MIMIKEN:
+            raise ValueError(f"{fid}: unbekannte Mimik „{e['mimik']}“ ({', '.join(MIMIKEN)})")
+        t.update({n: BW.VORGABE[n] for n in BW.GESICHT})
+        t.update(BW.A.ORIGINAL[e["mimik"]])
+    return t
+
+
+MIMIKEN = ("ruhig", "laecheln", "brauen", "staunen", "zu", "froh")
+
+
+class Haltung:
+    """Wechsel in einen Ausdruck, eine Geste oder eine Mimik als Bewegung der Spur: in
+    WECHSEL_BILDER auf der Hauskurve aus der Haltung davor. Arme und Beine gleiten, das Gesicht
+    wechselt in der Mitte, ein Zeichen steht am Ende (wie in build-bewegung.py, mische)."""
+    schleife = False
+
+    def __init__(self, fid, eintrag):
+        self.fid, self.eintrag = fid, eintrag
+        self.name = "haltung-" + "-".join(str(eintrag[k]) for k in HALTUNG_FELDER if k in eintrag)
+        self.n = WECHSEL_BILDER
+        self.d = {"id": f"haltung.figur.{self.name[8:]}", "ereignisse": []}
+        self.von = self.nach = None
+        self.theta = 0
+
+    def beginne(self, von, theta):
+        """von: Teile am Ende des Abschnitts davor; theta: Richtung der Figur im Bild."""
+        if not isinstance(von["beine"], str):
+            raise ValueError(f"{self.fid}: {self.name[8:]} beginnt mitten in einem Schritt; die Figur steht "
+                             f"oder sitzt, bevor sie die Haltung wechselt (anhalten)")
+        self.von = dict(von, theta=0, ort=(0.0, 0.0, 0.0), stauchung=0.0)
+        self.nach = haltung_teile(self.fid, self.eintrag, self.von)
+        self.theta = theta
+
+    def teile(self, j):
+        u = min(max(j / self.n, 0.0), 1.0)
+        e = BW.KURVEN["haus"](u)
+        t = dict(self.von)
+        for n in BW.POSE_TEILE:
+            t[n] = BW.mische(n, self.von[n], self.nach[n], u, e, False, self.theta)
+        return t
+
+
 def _ding(key, s, werte=None, gruen=False, spiegel=False):
     """SVG ohne Raster-Definition, Grundfläche (a, b), Höhe im Szenenmaß. spiegel: das Ding
     blickt nach links vorn ("blick": "links", DINGE.md), die Grundfläche ist dann (b, a)."""
@@ -974,12 +1069,17 @@ class Szene:
         self.n = self.d["bilder"]
         self.ort = self._ort_vorbereiten()
         self.bew = {b.name: b for b in BW.bewegungen()}
+        for feld in ("figuren", "dinge", "wesen", "tiere", "einblendungen"):
+            for n, x in enumerate(self.d.get(feld, [])):
+                if not isinstance(x, dict) or "id" not in x:
+                    raise ValueError(f"{feld}: Eintrag {n} hat keine Kennung („id“)")
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
         for fid, x in self.figuren.items():
             grund = AU.pruefe(x.get("aussehen", []))
             if grund:
                 raise ValueError(f"{fid}: {grund}")
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
+        self._pruefe_figuren()
         self.wesen = {x["id"]: x for x in self.d.get("wesen", [])}
         # Tiere (TIERE.md) stehen wie Fabelwesen auf der Bühne, mit eigener Kennung in self.tiere
         self.tiere = set()
@@ -1799,6 +1899,90 @@ class Szene:
         return max(ende)
 
     # ── Figuren ────────────────────────────────────────────────────────────
+    def _pruefe_figuren(self):
+        """Felder der Figuren und ihrer Spur; Haltungen (Ausdruck, Geste, Mimik) der Spur werden
+        Bewegungen; wer sitzt („sitzt“), bekommt Ort und Richtung von seinem Stuhl."""
+        self.sitzt_auf = {}                 # Figur → [(ab, bis, Kennung des Stuhls)]
+        for fid, x in self.figuren.items():
+            fremd = set(x) - FIGUR_FELDER - {"gruen"}
+            if fremd:
+                raise ValueError(f"{fid}: unbekanntes Feld „{sorted(fremd)[0]}“ an der Figur "
+                                 f"({', '.join(sorted(FIGUR_FELDER))})")
+            if "sitzt" in x:
+                if "ort" in x or "theta" in x:
+                    raise ValueError(f"{fid}: sitzt auf {x['sitzt']}; Ort und Richtung kommen vom Stuhl, "
+                                     f"„ort“ und „theta“ entfallen")
+                x["ort"], x["theta"] = self.sitzplatz(fid, x["sitzt"])
+            for feld in ("ort", "theta"):
+                if feld not in x:
+                    raise ValueError(f"{fid}: „{feld}“ fehlt")
+            haltung_teile(fid, x, BW.VORGABE)           # prüft die Namen
+            for j, e in enumerate(x.get("spur", [])):
+                fremd = {k for k in e if not k.startswith("_")} - SPUR_FELDER
+                if fremd:
+                    raise ValueError(f"{fid}: Spur {j}: unbekanntes Feld „{sorted(fremd)[0]}“ "
+                                     f"({', '.join(sorted(SPUR_FELDER))})")
+                haltung = [k for k in HALTUNG_FELDER if k in e]
+                if haltung and "bewegung" in e:
+                    raise ValueError(f"{fid}: Spur {j}: „bewegung“ und „{haltung[0]}“ zugleich; "
+                                     f"ein Eintrag ist eine Bewegung oder eine Haltung")
+                if haltung:
+                    haltung_teile(fid, e, BW.VORGABE)
+                    name = f"haltung:{fid}:{j}"
+                    self.bew[name] = Haltung(fid, e)
+                    e["bewegung"] = name
+                elif e.get("bewegung") not in self.bew:
+                    raise ValueError(f"{fid}: Spur {j}: unbekannte Bewegung „{e.get('bewegung')}“ "
+                                     f"(Namen: KATALOG.md, Abschnitt Figur) oder „ausdruck“, „geste“, „mimik“")
+                if "auf" in e:
+                    if e["bewegung"] != "hinsetzen":
+                        raise ValueError(f"{fid}: Spur {j}: „auf“ gehört zur Bewegung hinsetzen")
+                    self.sitzplatz(fid, e["auf"])
+
+    def sitzplatz(self, fid, did):
+        """Ort (r, l) und Richtung einer Figur, die auf dem Stuhl did sitzt (D.SITZE)."""
+        x = self.dinge.get(did)
+        if x is None or x["ding"] not in D.SITZE:
+            raise ValueError(f"{fid}: sitzt auf {did}: kein Sitz der Szene "
+                             f"({', '.join(k for k, v in self.dinge.items() if v['ding'] in D.SITZE) or 'keiner da'})")
+        sitz = D.SITZE[x["ding"]]
+        a, b = sitz["flaeche"][::-1] if _links(x) else sitz["flaeche"]
+        theta = (360 - sitz["theta"]) % 360 if _links(x) else sitz["theta"]
+        # die Sitzpose ruht 0,05 Bodeneinheiten hinter ihrem Ursprung (hinsetzen.json, „hocker“)
+        o = BW.drehe_ort((0.05, 0.05), (theta - 90) % 360)
+        k = self.figur_mass(fid) / S0
+        return [x["ort"][0] + a / 2 + o[0] * k, x["ort"][1] + b / 2 + o[1] * k], theta
+
+    def sitz(self, fid, i):
+        """Kennung des Stuhls, auf dem die Figur in Bild i sitzt, sich setzt oder von dem sie
+        aufsteht; sonst None."""
+        if fid not in self.sitzt_auf:
+            fig, out = self.figuren[fid], []
+            offen = (0, fig["sitzt"]) if "sitzt" in fig else None
+            for e, bew, ende, phi, weg in self._abschnitte(fid):
+                if "auf" in e:
+                    offen = (e["ab"], e["auf"])
+                elif offen and bew.name == "aufstehen":
+                    out.append((offen[0], ende, offen[1]))
+                    offen = None
+            if offen:
+                out.append((offen[0], self.n + 1, offen[1]))
+            self.sitzt_auf[fid] = out
+        for ab, bis, did in self.sitzt_auf[fid]:
+            if ab <= i < bis:
+                return did
+        return None
+
+    def _grundteile(self, fid):
+        """Teile der Figur vor ihrer ersten Bewegung: Ruhe, ihre Haltung, im Sitzen die Sitzbeine."""
+        fig = self.figuren[fid]
+        t = dict(self.bew["ruhe"].teile(0))
+        if "sitzt" in fig:
+            t["beine"] = SITZBEINE
+        if any(k in fig for k in HALTUNG_FELDER):
+            t = haltung_teile(fid, fig, t)
+        return t
+
     def _abschnitte(self, fid):
         """Die Spur einer Figur als Abschnitte (Eintrag, Bewegung, Ende, Drehung,
         Weg bis dorthin). Jede Bewegung beginnt in der Richtung und am Ort, an
@@ -1811,14 +1995,43 @@ class Szene:
         theta, weg = fig.get("theta", 0), (0.0, 0.0)
         spur = sorted(fig.get("spur", []), key=lambda e: e["ab"])
         out = []
+        stand = self._grundteile(fid)       # Teile am Ende des Abschnitts davor
+        haelt = any(k in fig for k in HALTUNG_FELDER) or "sitzt" in fig
         for j, e in enumerate(spur):
             bew = self.bew[e["bewegung"]]
+            if isinstance(bew, Haltung):
+                bew.beginne(stand, theta)
+                haelt = True
+            elif haelt:
+                # nach einer Haltung beginnt eine Bewegung nur dort, wo ihre erste Pose steht
+                erste = bew.teile(0)
+                anders = [n for n in ("arm_l", "arm_r", "beine") if erste[n] != stand[n]]
+                if anders:
+                    was = "sitzt" if stand["beine"] == SITZBEINE else "hält eine Geste oder einen Ausdruck"
+                    raise ValueError(
+                        f"{fid}: {e['bewegung']} beginnt im "
+                        f"{'Sitzen' if erste['beine'] == SITZBEINE else 'ruhigen Stand'}, die Figur {was}; davor "
+                        + ("{\"bewegung\": \"aufstehen\"}" if stand["beine"] == SITZBEINE and erste["beine"] != SITZBEINE
+                           else "{\"geste\": \"stehen\"}" if erste["beine"] != SITZBEINE
+                           else "{\"bewegung\": \"hinsetzen\"}"))
+                haelt = False
             ende = e["ab"] + self._dauer("figur", e)
             if j + 1 < len(spur):
                 ende = min(ende, spur[j + 1]["ab"])
             phi = (theta - bew.teile(0)["theta"]) % 360
+            if "auf" in e:
+                # hinsetzen auf einen Stuhl: Sitzfläche und Richtung müssen passen
+                ort, soll = self.sitzplatz(fid, e["auf"])
+                k = self.figur_mass(fid) / S0
+                ist = (fig["ort"][0] + weg[0] * k, fig["ort"][1] + weg[1] * k)
+                if theta != soll or math.hypot(ist[0] - ort[0], ist[1] - ort[1]) > 0.15:
+                    raise ValueError(
+                        f"{fid}: hinsetzen auf {e['auf']}: die Figur ist bei {ist[0]:.2f}, {ist[1]:.2f} in Richtung "
+                        f"{theta:g}°, der Sitz liegt bei {ort[0]:.2f}, {ort[1]:.2f} in Richtung {soll}°; ihr Ort ist der "
+                        f"Sitz (sie steht bis dahin einen Schritt davor), ihre Richtung die des Stuhls")
             out.append((e, bew, ende, phi, weg))
             t = self._bild_einer_bewegung(bew, ende - e["ab"])
+            stand = t
             theta = (t["theta"] + phi) % 360
             o = BW.drehe_ort(t["ort"], phi)
             weg = (weg[0] + o[0], weg[1] + o[1])
@@ -1844,8 +2057,13 @@ class Szene:
         fig = self.figuren[fid]
         t = None
         if i >= fig.get("sichtbar_ab", 0):
-            t = BW.gedreht(self.bew["ruhe"].teile(0), fig.get("theta", 0))
-            for e, bew, ende, phi, weg in self._abschnitte(fid):
+            t = BW.gedreht(self._grundteile(fid), fig.get("theta", 0))
+            ab = self._abschnitte(fid)
+            if ab and i < ab[0][0]["ab"] and not isinstance(ab[0][1], Haltung):
+                # die Figur wartet dort, wo ihre erste Bewegung beginnt (hinsetzen: einen Schritt vor dem Sitz)
+                o = BW.drehe_ort(ab[0][1].teile(0)["ort"], ab[0][3])
+                t = dict(t, ort=tuple(o[:2]) + tuple(t["ort"][2:]))
+            for e, bew, ende, phi, weg in ab:
                 if i < e["ab"]:
                     break
                 u = self._bild_einer_bewegung(bew, min(i, ende) - e["ab"])
@@ -2773,6 +2991,8 @@ class Szene:
             teile.append((-1e9, pl))
         sichtbar = [fid for fid in self.figuren
                     if self.teile(fid, i) is not None and self.figur_im_bild(fid, i, z, c)]
+        besetzt = {self.sitz(fid, i): fid for fid in sichtbar if self.sitz(fid, i)}
+        tiefen = {}
         for did, x in self.dinge.items():
             werte, _ = self.ding_werte(did, i)
             werte = self.leben_werte(did, i, werte)
@@ -2781,6 +3001,13 @@ class Szene:
             px, py = ip(r, l, zz, s)
             # ein Bau an der hinteren Kante (ORTE.md, „hinten“) liegt hinter allem, was vor ihm steht
             tiefe = -1e8 if x.get("hinten") else r + da / 2 + l + db / 2 + (0.5 if zz else 0)
+            tiefen[did] = tiefe
+            if did in besetzt and D.SITZE[x["ding"]].get("lehne_vorn"):
+                # wer sitzt, liegt zwischen Sitz und Lehne
+                for teil, vor in (("sitz", 0.0), ("lehne", 2e-6)):
+                    svg = D.ding_teil(x["ding"], teil, s, _links(x))[0]
+                    teile.append((tiefe + vor, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
+                continue
             teile.append((tiefe, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
         for fid in sichtbar:
             fig = self.figuren[fid]
@@ -2788,7 +3015,26 @@ class Szene:
             r, l = fig["ort"]
             px, py = ip(r, l, 0, s)
             fr, fl = self.fussort(fid, i)
-            teile.append((fr + fl, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'))
+            did = self.sitz(fid, i)
+            tiefe = tiefen[did] + 1e-6 if did else fr + fl
+            if t["beine"] == SITZBEINE or (isinstance(t["beine"], dict) and did):
+                # der Sitz liegt höher als der Hocker der Vorlage: die Figur hebt sich mit ihrer Hüfte
+                heb = t["beine"]["hebung"] if isinstance(t["beine"], dict) else -12
+                t = dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + SITZ_HEBUNG * min(max(-heb / 12, 0), 1),))
+            bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'
+            if did and D.SITZE[self.dinge[did]["ding"]].get("lehne_vorn") and t["beine"] == SITZBEINE:
+                # von hinten gesehen verdeckt der Sitz, was unter ihm hängt: die Figur endet an seinen
+                # beiden vorderen Kanten
+                x = self.dinge[did]
+                sa, sb = D.SITZE[x["ding"]]["flaeche"]
+                hz = x["ort"][2] + D.SITZE[x["ding"]]["hoehe"]
+                li, vo, re = (ip(x["ort"][0] + u, x["ort"][1] + v, hz, s) for u, v in ((0, sb), (sa, sb), (sa, 0)))
+                weit = 4000
+                pkt = [(li[0] - weit, li[1]), li, vo, re, (re[0] + weit, re[1]), (re[0] + weit, li[1] - weit),
+                       (li[0] - weit, li[1] - weit)]
+                bild = (f'<clipPath id="@@ids@@-sitz-{fid}"><polygon points="{D.P(pkt)}"/></clipPath>'
+                        f'<g clip-path="url(#@@ids@@-sitz-{fid})">{bild}</g>')
+            teile.append((tiefe, bild))
         for wid in self.wesen:
             w = self._wesen_zeichnen(wid, i, s, z, ox, oy)
             if w:
@@ -3146,6 +3392,9 @@ def pruefe(sz):
                 frontal = i
             if draussen is None and sz.boden_kante(p1) < -1e-9:
                 draussen = i
+        if any(e["bewegung"] == "hinsetzen" and "auf" not in e for e in sz.figuren[fid].get("spur", [])):
+            hinweise.append(f"Figur {fid} setzt sich, ohne dass die Szene sagt, worauf: "
+                            f"{{\"bewegung\": \"hinsetzen\", \"auf\": Kennung eines Stuhls}}")
         if frontal is not None:
             fehler.append(f"Figur {fid} geht frontal oder von hinten (Bild {frontal}); "
                           f"erlaubt sind {', '.join(f'{r}°' for r in GEHRICHTUNGEN)}")
@@ -4428,13 +4677,46 @@ def selbsttest():
     erwarte("Aussehen zweimal aus einer Gruppe", lambda d: d["figuren"][0].update(aussehen=["dutt", "afro"]),
             "je Gruppe höchstens ein Teil", aus)
 
+    # Haltung in einer Szene: Ausdruck, Geste, Mimik, Sitzen (FIGUR.md, entschieden am 23. 12. 2026)
+    hal = json.load(open(os.path.join(QUELLE, "haltung.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, hal)
+    if pruefe(sz)[0]:
+        falsch.append(f"haltung.json: {pruefe(sz)[0]}")
+    sp = sz.figuren["a"]["spur"]
+    g = sp[1]["ab"]
+    if sz.sitz("b", 0) != "gegenueber" or sz.sitz("a", 0) is not None or sz.sitz("a", g) != "stuhl":
+        falsch.append("haltung.json: b sitzt nicht von Anfang an, oder a sitzt nicht erst nach dem Hinsetzen")
+    if sz.bild(sz.n - 1).count(B.SIG) != 1 or B.SIG in sz.bild(g):
+        falsch.append("haltung.json: Das Häkchen der Geste daumen-hoch ist nicht der eine grüne Fleck am Ende")
+    if sz.bild(g - 1) == sz.bild(g + 15) or sz.bild(g + 15) != sz.bild(g + 20):
+        falsch.append("haltung.json: Die Geste wechselt nicht in 15 Bildern und steht danach")
+    erwarte("Feld an der Figur unbekannt", lambda d: d["figuren"][0].update(pose="winken"),
+            "unbekanntes Feld „pose“", hal)
+    erwarte("Feld in der Spur unbekannt", lambda d: d["figuren"][0]["spur"][1].update(dauer=5),
+            "unbekanntes Feld „dauer“", hal)
+    erwarte("Ausdruck unbekannt", lambda d: d["figuren"][1].update(ausdruck="wut"), "„wut“", hal)
+    erwarte("Mimik unbekannt", lambda d: d["figuren"][1].update(mimik="traurig"), "„traurig“", hal)
+    erwarte("Ausdruck und Geste zugleich", lambda d: d["figuren"][1].update(ausdruck="skepsis", geste="winken"),
+            "eines von beiden", hal)
+    erwarte("Sitzen auf etwas, das kein Sitz ist", lambda d: d["figuren"][1].update(sitzt="tisch"),
+            "kein Sitz der Szene", hal)
+    erwarte("Sitzen mit eigenem Ort", lambda d: d["figuren"][1].update(ort=[1, 1]), "sitzt", hal)
+    erwarte("Hinsetzen neben den Stuhl", lambda d: d["figuren"][0].update(ort=[1.2, 2.55]),
+            "hinsetzen auf stuhl", hal)
+    erwarte("Hinsetzen in falscher Richtung", lambda d: d["figuren"][0].update(theta=315),
+            "hinsetzen auf stuhl", hal)
+    erwarte("Gehen aus dem Sitzen", lambda d: d["figuren"][1].update(spur=[{"bewegung": "gehen", "ab": 250}]),
+            "aufstehen", hal)
+    erwarte("Einblendung ohne Kennung",
+            lambda d: d.update(einblendungen=[{"art": "zeile", "text": "Rat", "ort": [1300, 150], "ab": 200}]), "„id“", hal)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund, Aussehen der Figuren und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 

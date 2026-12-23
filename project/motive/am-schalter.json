@@ -3,25 +3,23 @@
   "name": "Am Schalter",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Im Amt: Wer berät, steht hinter dem Tresen, wer ein Anliegen hat, davor.",
+  "beschreibung": "Im Amt: Wer berät, sitzt hinter dem Tresen und hört zu, wer ein Anliegen hat, steht davor und fragt.",
   "bilder": 90,
   "ort": "amt",
   "figuren": [
     {
       "id": "a",
-      "ort": [
-        2.6,
-        2.9
-      ],
-      "theta": 45
+      "sitzt": "stuhl2",
+      "ausdruck": "zuhoeren"
     },
     {
       "id": "b",
       "ort": [
         4.9,
-        1.9
+        3.6
       ],
-      "theta": 315
+      "theta": 270,
+      "ausdruck": "fragen"
     }
   ],
   "kamera": [
@@ -31,7 +29,6 @@
       "motive": [
         "a",
         "b",
-        "platz1",
         "platz2"
       ]
     }

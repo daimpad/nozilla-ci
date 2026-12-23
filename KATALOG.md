@@ -7,18 +7,45 @@ Eine Szene zeichnet nichts neu. Fehlt ein Teil, ist das eine Lückenmeldung an d
 und kein Anlass für eine eigene Zeichnung. Regeln zum Film stehen in VIDEO.md, die
 ausführlichen Regeln zu einem Teil in der Datei, die sein Abschnitt nennt.
 
-## Aufruf
+## Szene schreiben
+
+Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/kamera/haltung.json`
+(ohne `id`, `name`, `version`, `status`, `beschreibung`, die jede Szene trägt):
 
 ```json
-{"ort": "buero", "stimmung": "abend", "ohne": ["pflanze"],
- "dinge": [{"id": "bildschirm", "zustand": "an", "spur": [{"zustand": "erledigt", "ab": 90}]}],
- "figuren": [{"id": "a", "ort": [5.2, 3.1], "theta": 0, "aussehen": ["afro", "runde-brille", "rollkragen"]}],
- "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]}
+{"bilder": 330,
+ "ort": "beratung",
+ "figuren": [{"id": "a", "ort": [2.5, 2.55], "theta": 45, "spur": [{"bewegung": "hinsetzen", "auf": "stuhl", "wort": [0, 5]}, {"geste": "erklaeren", "wort": [1, 1]}, {"mimik": "froh", "wort": [1, 6]}]},
+   {"id": "b", "sitzt": "gegenueber", "spur": [{"ausdruck": "zuhoeren", "wort": [2, 2]}, {"geste": "daumen-hoch", "wort": [2, 5]}]}],
+ "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]},
+   {"wort": [0, 0], "stufe": "halbtotale", "motive": ["a", "b", "tisch"], "fahrt": 30}],
+ "stimme": {"ab": 18, "saetze": [
+   {"text": "Die Beraterin setzt sich an den Tisch.", "woerter": [6, 16, 9, 7, 6, 6, 14]},
+   {"text": "Sie erklärt den Antrag Schritt für Schritt.", "woerter": [6, 14, 6, 14, 12, 7, 14]},
+   {"text": "Ihr Gegenüber hört zu und hebt am Ende den Daumen.", "woerter": [6, 16, 9, 8, 7, 9, 6, 10, 6, 14]}]},
+ "einblendungen": [{"id": "antrag", "art": "zeile", "text": "drei Schritte", "ort": [1300, 150], "wort": [1, 3]}]}
 ```
 
-Dinge eines Orts tragen ihre Kennung aus dem Ort und bekommen nur `zustand` und `spur`.
-Jedes weitere Ding nennt `ding` und `ort`. Ohne `ort` der Szene gilt die leere Bühne (`buehne`).
-Vollständige Proben: `project/kamera/ort-buero.json`, `project/kamera/aussehen.json`.
+- `ort` lädt die Bühne mit ihren Dingen (Kennungen unter „Orte“). Ein Ding des Orts bekommt in `dinge`
+  nur `{"id", "zustand", "spur": [{"zustand", "ab" | "wort"}]}`, `ohne` lässt es weg, ein weiteres Ding
+  nennt `ding` und `ort: [r, l]` (auf einem Tisch `[r, l, z]`). Ohne `ort` der Szene: `buehne: {"platte": [a, b], "hoehe": 12}`.
+- Zeit: `ab` ist ein Bild (30 je Sekunde), `wort: [satz, wort]` ein Stichwort der `stimme`; die Bewegung beginnt
+  4 Bilder davor. `woerter` ist die Dauer jedes Worts in Bildern, aus der Vertonung.
+- Figur: `ort: [r, l]` auf dem Boden, `theta` wie unten. Haltung von Anfang an: `ausdruck` oder `geste`, dazu
+  auf Wunsch `mimik`. In der `spur` steht je Eintrag eines von `bewegung`, `ausdruck`, `geste`, `mimik`.
+  `{"geste": "stehen"}` führt zurück in die Grundhaltung, vor Gehen oder Zeigen nötig.
+- Sitzen: `"sitzt": Stuhl` (ohne `ort` und `theta`) oder in der Spur `hinsetzen` mit `auf`; dann ist `ort` der Sitz
+  und `theta` die Richtung des Stuhls. Stimmt es nicht, nennt die Meldung beide Werte.
+- Kamera: Die erste Einstellung gilt ab Bild 0, jede weitere ist eine Fahrt (`fahrt`: 30 Bilder). `motive` sind
+  `buehne` oder Kennungen; die Stufe muss sie fassen.
+- Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`
+  gibt es nur für `bezeichnung` und `zeichen` und nur an Ding, Wesen oder Tier, nicht an einer Figur.
+  Felder je Art: Kopf von `scripts/build-kamera.py`, Abschnitt `einblendungen`.
+- Eine Bewegung zur selben Zeit: Fahrt, Spur einer Figur, Zustand eines Dings und Einblendung folgen einander.
+  Ein Wechsel der Haltung dauert 15 Bilder. Unbekannte Felder an der Figur sind ein Fehler.
+- Grün: höchstens eine Stelle je Bild, nie die Figur (Häkchen einer Geste, Zustand eines Dings oder Marker `*wort*`).
+- Prüfen: In einer Serie rechnet `animationssystem/werkzeuge/szene.py <szene.json> <ziel>.szene.json` (REZEPT.md,
+  Schritt 4) die Szene mit diesen Regeln und nennt Fehler und Hinweise mit Bildnummer.
 
 ## Motive (`project/motive/`)
 
@@ -26,19 +53,19 @@ Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne E
 Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).
 Übersicht: `project/assets/motive/motive-uebersicht.svg`.
 
-- `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, steht hinter dem Tresen, wer ein Anliegen hat, davor.
+- `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, sitzt hinter dem Tresen und hört zu, wer ein Anliegen hat, steht davor und fragt.
 - `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
-- `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person steht im Büro neben ihrem Tisch, der Bildschirm ist an.
+- `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.
 - `bach` Messen am Bach: Ort `bach`, 1 Figur. Eine Person steht draußen an der Messstelle am Bach.
-- `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen stehen sich im Beratungsraum am Tisch gegenüber: wer berät links, wer Rat sucht rechts.
+- `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen sitzen sich im Beratungsraum am Tisch gegenüber: wer berät links und erklärt, wer Rat sucht rechts und hört zu.
 - `keller` Suche im Keller: Ort `keller`, 1 Figur. Eine Person steht im Keller vor Regalen und Kartons.
-- `kurs` Kurs mit Tafel: Ort `kursraum`, 2 Figuren. Eine Person erklärt im Kursraum an der Tafel, eine zweite hört vorn rechts zu.
+- `kurs` Kurs mit Tafel: Ort `kursraum`, 3 Figuren. Eine Person erklärt im Kursraum neben der Tafel, zwei sitzen in den Reihen, eine davon fragt.
 - `quartier` Überblick über das Quartier: Ort `quartier`, 1 Figur. Eine Person steht auf dem Platz mitten im Quartier, größer als die meisten Häuser, wie an einem Modell.
-- `sitzung` Sitzung zu dritt: Ort `sitzungsraum`, 3 Figuren. Drei Personen im Sitzungsraum: eine vorn bei der Tafel, zwei am Tisch.
+- `sitzung` Sitzung zu dritt: Ort `sitzungsraum`, 3 Figuren. Drei Personen sitzen im Sitzungsraum am Tisch: eine erklärt, eine hört zu, eine an der Stirnseite zweifelt.
 - `strasse` Begegnung auf der Straße: Ort `strasse`, 2 Figuren. Zwei Personen begegnen sich draußen vor den Häusern.
-- `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal bei den Feldern.
-- `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen stehen in der Teeküche und reden nebenbei.
-- `vereinstreffen` Treffen im Verein: Ort `vereinsraum`, 2 Figuren. Zwei Personen begrüßen sich im Stuhlkreis des Vereinsraums, die Runde ist noch leer.
+- `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal auf dem Feld und zeigt zum Traktor.
+- `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen reden nebenbei in der Teeküche: eine sitzt am Tisch, die andere steht daneben und erzählt.
+- `vereinstreffen` Treffen im Verein: Ort `vereinsraum`, 3 Figuren. Im Vereinsraum sitzen drei Personen im Stuhlkreis: eine erzählt, zwei hören zu.
 - `vor-dem-rathaus` Vor dem Rathaus: Ort `rathausplatz`, 2 Figuren. Zwei Personen sprechen auf dem Platz vor den Stufen des Rathauses.
 
 ## Orte (`ort`, ORTE.md)
@@ -146,7 +173,9 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 
 ## Figur (`figuren`, FIGUR.md)
 
-Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik: `ruhig`, `laecheln`, `brauen`, `staunen`, `zu`, `froh`.
+Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik (`mimik`, nur das Gesicht): `ruhig`, `laecheln`, `brauen`, `staunen`, `zu`, `froh`.
+
+Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`.
 
 Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):
 
@@ -166,14 +195,14 @@ Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neu
 - Handschuhe: `faeustlinge`, `handschuhe-lang`
 - Schal: `schal`
 
-Ausdruck:
+Ausdruck (`ausdruck`, ganzer Körper mit Gesicht und Zeichen):
 
 - Positiv: `freude`, `begeisterung`, `zufriedenheit`, `stolz`, `neugier`, `ueberraschung`, `erleichterung`, `zuversicht`
 - Nachdenklich und neutral: `nachdenklichkeit`, `konzentration`, `aufmerksamkeit`, `skepsis`, `unsicherheit`, `verwunderung`, `gleichgueltigkeit`
 - Kritisch und negativ: `frustration`, `enttaeuschung`, `verwirrung`, `besorgnis`, `aerger`, `ungeduld`, `ueberforderung`
 - Kommunikativ: `erklaeren`, `zuhoeren`, `zustimmen`, `widersprechen`, `fragen`, `warnen`, `empfehlen`, `kommentieren`
 
-Gesten:
+Gesten (`geste`; `sitzen` und `gehen` sind in einer Szene `sitzt` und die Bewegung `gehen`):
 
 - Zeigen: `zeigen-rechts`, `zeigen-links`, `zeigen-oben`, `zeigen-unten`, `zeigen-ding`
 - Grüßen: `begruessen`, `winken`, `verabschieden`, `daumen-hoch`

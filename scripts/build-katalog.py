@@ -37,6 +37,24 @@ def lies(*teile):
         return json.load(fh)
 
 
+def szene_kurz(d):
+    """Eine Szene so knapp, wie man sie schreibt: je Eintrag einer Liste eine Zeile."""
+    j = lambda x: json.dumps(x, ensure_ascii=False)
+    z, felder = [], [f for f in d if f not in ("id", "name", "version", "status", "beschreibung")]
+    for n, feld in enumerate(felder):
+        v, ende = d[feld], "}" if n == len(felder) - 1 else ","
+        kopf = ("{" if n == 0 else " ") + f'"{feld}": '
+        if feld == "stimme":
+            z.append(kopf + '{"ab": ' + j(v["ab"]) + ', "saetze": [')
+            z += ["   " + j(x) + ("," if i < len(v["saetze"]) - 1 else "]}" + ende) for i, x in enumerate(v["saetze"])]
+        elif isinstance(v, list) and v and isinstance(v[0], dict):
+            for i, x in enumerate(v):
+                z.append((kopf + "[" if i == 0 else "   ") + j(x) + ("," if i < len(v) - 1 else "]" + ende))
+        else:
+            z.append(kopf + j(v) + ende)
+    return z
+
+
 def code(namen):
     return ", ".join(f"`{n}`" for n in namen)
 
@@ -79,6 +97,7 @@ def sammle():
         "orte": orte,
         "aussehen": [(aussehen["gruppen"][g], teile[g]) for g in aussehen["gruppen"] if g in teile],
         "mimik": list(figur.MIMIKEN),
+        "sitze": list(dinge.SITZE),
         "richtungen": [grad for grad, _ in figur.RICHTUNGEN],
         "ausdruck": nach_gruppe(ausdruck.AUSDRUECKE),
         "gesten": nach_gruppe(ausdruck.GESTEN),
@@ -124,15 +143,31 @@ def text(k):
           "Eine Szene zeichnet nichts neu. Fehlt ein Teil, ist das eine Lückenmeldung an das CI",
           "und kein Anlass für eine eigene Zeichnung. Regeln zum Film stehen in VIDEO.md, die",
           "ausführlichen Regeln zu einem Teil in der Datei, die sein Abschnitt nennt.", "",
-          "## Aufruf", "", "```json",
-          '{"ort": "buero", "stimmung": "abend", "ohne": ["pflanze"],',
-          ' "dinge": [{"id": "bildschirm", "zustand": "an", "spur": [{"zustand": "erledigt", "ab": 90}]}],',
-          ' "figuren": [{"id": "a", "ort": [5.2, 3.1], "theta": 0, "aussehen": ["afro", "runde-brille", "rollkragen"]}],',
-          ' "kamera": [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]}',
-          "```", "",
-          "Dinge eines Orts tragen ihre Kennung aus dem Ort und bekommen nur `zustand` und `spur`.",
-          "Jedes weitere Ding nennt `ding` und `ort`. Ohne `ort` der Szene gilt die leere Bühne (`buehne`).",
-          "Vollständige Proben: `project/kamera/ort-buero.json`, `project/kamera/aussehen.json`.", ""]
+          "## Szene schreiben", "",
+          "Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/kamera/haltung.json`",
+          "(ohne `id`, `name`, `version`, `status`, `beschreibung`, die jede Szene trägt):", "", "```json"]
+    z += szene_kurz(lies("project", "kamera", "haltung.json"))
+    z += ["```", "",
+          "- `ort` lädt die Bühne mit ihren Dingen (Kennungen unter „Orte“). Ein Ding des Orts bekommt in `dinge`",
+          "  nur `{\"id\", \"zustand\", \"spur\": [{\"zustand\", \"ab\" | \"wort\"}]}`, `ohne` lässt es weg, ein weiteres Ding",
+          "  nennt `ding` und `ort: [r, l]` (auf einem Tisch `[r, l, z]`). Ohne `ort` der Szene: `buehne: {\"platte\": [a, b], \"hoehe\": 12}`.",
+          "- Zeit: `ab` ist ein Bild (30 je Sekunde), `wort: [satz, wort]` ein Stichwort der `stimme`; die Bewegung beginnt",
+          "  4 Bilder davor. `woerter` ist die Dauer jedes Worts in Bildern, aus der Vertonung.",
+          "- Figur: `ort: [r, l]` auf dem Boden, `theta` wie unten. Haltung von Anfang an: `ausdruck` oder `geste`, dazu",
+          "  auf Wunsch `mimik`. In der `spur` steht je Eintrag eines von `bewegung`, `ausdruck`, `geste`, `mimik`.",
+          "  `{\"geste\": \"stehen\"}` führt zurück in die Grundhaltung, vor Gehen oder Zeigen nötig.",
+          "- Sitzen: `\"sitzt\": Stuhl` (ohne `ort` und `theta`) oder in der Spur `hinsetzen` mit `auf`; dann ist `ort` der Sitz",
+          "  und `theta` die Richtung des Stuhls. Stimmt es nicht, nennt die Meldung beide Werte.",
+          "- Kamera: Die erste Einstellung gilt ab Bild 0, jede weitere ist eine Fahrt (`fahrt`: 30 Bilder). `motive` sind",
+          "  `buehne` oder Kennungen; die Stufe muss sie fassen.",
+          "- Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`",
+          "  gibt es nur für `bezeichnung` und `zeichen` und nur an Ding, Wesen oder Tier, nicht an einer Figur.",
+          "  Felder je Art: Kopf von `scripts/build-kamera.py`, Abschnitt `einblendungen`.",
+          "- Eine Bewegung zur selben Zeit: Fahrt, Spur einer Figur, Zustand eines Dings und Einblendung folgen einander.",
+          "  Ein Wechsel der Haltung dauert 15 Bilder. Unbekannte Felder an der Figur sind ein Fehler.",
+          "- Grün: höchstens eine Stelle je Bild, nie die Figur (Häkchen einer Geste, Zustand eines Dings oder Marker `*wort*`).",
+          "- Prüfen: In einer Serie rechnet `animationssystem/werkzeuge/szene.py <szene.json> <ziel>.szene.json` (REZEPT.md,",
+          "  Schritt 4) die Szene mit diesen Regeln und nennt Fehler und Hinweise mit Bildnummer.", ""]
 
     z += ["## Motive (`project/motive/`)", "",
           "Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne Einblendungen.",
@@ -167,14 +202,15 @@ def text(k):
 
     z += ["## Figur (`figuren`, FIGUR.md)", "",
           f"Richtungen (`theta`): {', '.join(str(g) for g in k['richtungen'])}. "
-          f"Mimik: {code(k['mimik'])}.", "",
+          f"Mimik (`mimik`, nur das Gesicht): {code(k['mimik'])}.", "",
+          f"Sitze (`sitzt`, `auf`): {code(k['sitze'])}.", "",
           "Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):", ""]
     for gruppe, namen in k["aussehen"]:
         z.append(f"- {gruppe}: {code(namen)}")
-    z += ["", "Ausdruck:", ""]
+    z += ["", "Ausdruck (`ausdruck`, ganzer Körper mit Gesicht und Zeichen):", ""]
     for gruppe, namen in k["ausdruck"]:
         z.append(f"- {gruppe}: {code(namen)}")
-    z += ["", "Gesten:", ""]
+    z += ["", "Gesten (`geste`; `sitzen` und `gehen` sind in einer Szene `sitzt` und die Bewegung `gehen`):", ""]
     for gruppe, namen in k["gesten"]:
         z.append(f"- {gruppe}: {code(namen)}")
     z += ["", f"Bewegungen (`project/bewegung/`): {code(k['bewegungen'])}.", ""]

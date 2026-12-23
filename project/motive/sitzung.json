@@ -3,33 +3,24 @@
   "name": "Sitzung zu dritt",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Drei Personen im Sitzungsraum: eine vorn bei der Tafel, zwei am Tisch.",
+  "beschreibung": "Drei Personen sitzen im Sitzungsraum am Tisch: eine erklärt, eine hört zu, eine an der Stirnseite zweifelt.",
   "bilder": 90,
   "ort": "sitzungsraum",
   "figuren": [
     {
       "id": "a",
-      "ort": [
-        1.6,
-        3.2
-      ],
-      "theta": 0
+      "sitzt": "stuhl2",
+      "geste": "erklaeren"
     },
     {
       "id": "b",
-      "ort": [
-        2.8,
-        5.6
-      ],
-      "theta": 315
+      "sitzt": "stuhl5",
+      "ausdruck": "zuhoeren"
     },
     {
       "id": "c",
-      "ort": [
-        7.4,
-        4.4
-      ],
-      "theta": 315
+      "sitzt": "stuhl7",
+      "ausdruck": "skepsis"
     }
   ],
   "kamera": [
@@ -39,7 +30,8 @@
       "motive": [
         "a",
         "b",
-        "c"
+        "c",
+        "tisch2"
       ]
     }
   ]

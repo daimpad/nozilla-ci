@@ -3,25 +3,23 @@
   "name": "Treffen im Verein",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Zwei Personen begrüßen sich im Stuhlkreis des Vereinsraums, die Runde ist noch leer.",
+  "beschreibung": "Im Vereinsraum sitzen drei Personen im Stuhlkreis: eine erzählt, zwei hören zu.",
   "bilder": 90,
   "ort": "vereinsraum",
   "figuren": [
     {
       "id": "a",
-      "ort": [
-        4.35,
-        4.75
-      ],
-      "theta": 45
+      "sitzt": "stuhl1",
+      "geste": "erklaeren"
     },
     {
       "id": "b",
-      "ort": [
-        5.8,
-        3.8
-      ],
-      "theta": 315
+      "sitzt": "stuhl4",
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "c",
+      "sitzt": "stuhl8"
     }
   ],
   "kamera": [
@@ -31,8 +29,7 @@
       "motive": [
         "a",
         "b",
-        "stuhl1",
-        "stuhl6"
+        "c"
       ]
     }
   ]
