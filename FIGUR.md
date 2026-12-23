@@ -556,13 +556,21 @@ Die 123 Namen stehen nach Gruppen in
   Seite gesehen, bevor sie am Umriss entlanglaufen (Bauch).
 * **Keine Linie unter 2 px**, auch nicht an Brille, Falten und Nähten: In der
   Nahaufnahme wirken feinere Linien dünn neben dem Umriss.
-* **Schwarze Flächen sparsam.** Schwarzes Haar und schwarze Kleidung zählen zur
-  Tinte im Bild, die im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
+* **Keine große Fläche aus Tinte** (nachgebessert am 23. 12. 2026). Große
+  Frisuren (Afro, Bob, langes Haar, Pferdeschwanz, halb offen, Vokuhila,
+  Lockenmähne) und der Vollbart sind weiß mit Umriss, eine Fläche je Frisur
+  (`HELL` in `scripts/aussehen/__init__.py`); kurze Frisuren und kleine Bärte
+  bleiben Tinte. Hosen sind nie Tinte, sondern weiß oder im feinen Raster,
+  damit zwei Beine im Gehen und Sitzen zwei Beine bleiben. Schuhe sind hell
+  mit einer Sohle in Tinte. Was an Tinte bleibt, zählt zur Tinte im Bild, die
+  im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
+* **Ein Kind trägt höchstens ein Merkmal im Gesicht.** Zahnlücke und
+  Sommersprossen zusammen lesen sich im kleinen Maß als Fratze.
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
   Schritte, die Füße rutschen nicht.
 
 Grenze: Die Beinprothese ist auf die Beinform gezeichnet, ihr Umriss bleibt der
-eines Beins. Bögen aller Teile, Personen und Haltungen liegen unter
+eines Beins. Fuß und Hand einer Prothese stehen im feinen Raster, nicht in Tinte. Bögen aller Teile, Personen und Haltungen liegen unter
 `project/assets/figur/aussehen/`, die Probeszene ist
 `project/kamera/aussehen.json`. Im Skript:
 `figur(..., aussehen=("afro", "runde-brille", "rollkragen"))`; ein neues Teil

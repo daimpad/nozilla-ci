@@ -46,7 +46,7 @@ PERSONEN = (
     ("vollbart", "schiebermuetze", "fliege-hosentraeger", "halbschuhe-socken"),
     ("bob-mit-pony", "eckige-brille", "blazer", "schwanger"),
     ("kopftuch-gemustert", "langes-kleid"),
-    ("zwei-flechtzoepfe", "sommersprossen", "zahnluecke", "latzhose", "kind"),
+    ("zwei-flechtzoepfe", "sommersprossen", "latzhose", "kind"),
     ("dutt", "lesebrille", "falten", "strickjacke", "halbschuhe-socken"),
     ("turban", "langer-bart", "hemd-krawatte"),
     ("pferdeschwanz", "sporttrikot", "gross"),
