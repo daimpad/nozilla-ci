@@ -35,6 +35,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Eight directions in 45° steps; default is front (towards the viewer). In a group each figure turns to its target (`blick_zu`); back views have no face, there is no top view
 - Pointing at a thing: the figure stands right of it, turned 315°, arm forward (gesture `zeigen-ding`); the thing changes state on the house curve in 500 ms (`project/dinge/zustaende.json`)
 - Walking sideways (90°, 270°) and diagonally (45°, 135°, 225°, 315°) only, never towards or away from the viewer; in a scene each movement starts in the direction and at the place where the previous one ended (FIGUR.md, `scripts/build-kamera.py`)
+- Looks for all figures (decided 23.12.2026, FIGUR.md „Aussehen“): hair, beards, glasses, headwear, clothes, build and body features; in a scene of `project/kamera/` `"aussehen": ["afro", "runde-brille", "rollkragen"]` on the figure, at most one part per group, 123 names in `project/assets/figur/aussehen/aussehen.json`; every part is described once in space (`scripts/aussehen/`) and follows eight directions, poses and movements; white, ink and ink patterns only, no nose, no ears; no part stands for a role; the neutral figure without the field stays valid; sheets from `scripts/build-aussehen.py` (probe `project/kamera/aussehen.json`)
 - Templates are generated: change `scripts/kontur.py` (shape), `scripts/build-figur.py` or `scripts/build-ausdruck.py`, not the SVG files
 
 **Fabelwesen** ([`WESEN.md`](./WESEN.md))

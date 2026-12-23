@@ -157,14 +157,15 @@ nicht als Meldung.
 
 **Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
 durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-9,8 breit, der Daumen rund 5. Es gibt sieben Formen (`HAND` in `kontur.py`):
+9,8 breit, der Daumen rund 5. Es gibt acht Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
 | locker | hängend, ruhend |
 | offen | Freude, Winken, Erklären, Präsentieren; der Daumen steht weiter ab |
-| zeigen | Zeigen, Melden, Hand am Kinn; der Ballen ist schmaler und länger |
-| daumen | Zustimmung: Faust, Daumen nach oben |
+| zeigen | Zeigen, Melden; der Ballen ist schmaler und länger |
+| daumen | Zustimmung: runde Faust am schräg erhobenen Unterarm, Daumen senkrecht nach oben |
+| kinn | Nachdenken: Hand am Kinn, Ellbogen außen |
 | faust | Faust, verschränkte Arme |
 | huefte | Hand an der Hüfte; der Daumen liegt hinten und ist nicht zu sehen |
 | abgewandt | abgewandter Arm, schräg von vorn; der Daumen zeigt weg und ist nicht zu sehen |
@@ -500,14 +501,13 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
 * **Acht Merkmale:** Brille, Kopfhörer, Ausweis am Band, Mütze, Stift in der
   Brusttasche, Schal, Umhängetasche, Rucksack.
 * **Ein Merkmal je Figur**, innerhalb eines Ensembles jedes nur einmal.
-  Figuren ohne Namen tragen keines.
+  Figuren ohne Namen tragen keines. Haare, Kleidung und Statur sind keine
+  Merkmale in diesem Sinn, sie stehen unter „Aussehen“.
 * **Merkmale sind Dinge:** eckig, Tinte und Weiß, nie grün. Bänder und Riemen
   sind schmaler als die Glieder (3,5); Teilungen 1,8. Mütze, Kopfhörer und
   Schal folgen dem Kopf und dem Hals. Der Rucksack ist ein Quader in der
   Isometrie der Dinge mit Klappe und Vortasche; seine Träger laufen über die
   Schulter unter den Arm.
-* **Nichts, was Geschlecht oder Alter zeigt.** Keine Haare, keine Kleidung im
-  Ganzen, kein Schmuck.
 * **In acht Richtungen:** Was hinter dem Körper liegt, verdeckt er. Die
   Umhängetasche hängt an der linken Hüfte der Figur und ist im Profil links
   nicht zu sehen; dort trägt nur der Riemen. Die Mütze verdeckt die Brauen
@@ -515,6 +515,52 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
 
 Im Skript: `figur(..., merkmal_name="brille")`. Alle Merkmale in allen
 Richtungen: [`figur-merkmale.svg`](project/assets/figur/figur-merkmale.svg).
+
+## Aussehen
+
+Haare, Bärte, Brillen, Kopfbedeckungen, Kleidung, Statur und körperliche
+Merkmale gelten für alle Figuren (Auftraggeber, 23. Dezember 2026). Jede Szene
+darf sie nutzen; die neutrale Figur ohne Haar und Kleidung ist eine
+Möglichkeit unter vielen.
+
+In einer Szene unter `project/kamera/` steht das Feld an der Figur:
+
+```
+{"id": "a", "ort": [4.6, 4.0], "theta": 315,
+ "aussehen": ["grau-gewellt", "lesebrille", "falten", "strickjacke"]}
+```
+
+Die 123 Namen stehen nach Gruppen in
+[`aussehen.json`](project/assets/figur/aussehen/aussehen.json).
+
+* **Je Gruppe höchstens ein Teil** (Frisur, Bart, Brille, Kopfbedeckung,
+  Kleidung, Statur, Schuhe …). Eine Kopfbedeckung verdrängt das Haar über
+  ihrem Rand.
+* **Einmal beschrieben, überall gezeichnet.** Jedes Teil ist räumlich
+  beschrieben und folgt dem Körper in acht Richtungen und in jeder Haltung und
+  Bewegung. Es gibt keine eigenen Zeichnungen für Seitenansichten.
+* **Eine Person sieht im ganzen Film gleich aus.** Benannte Figuren einer
+  Serie behalten ihre Teile in jeder Folge.
+* **Nur Weiß, Tinte und Muster aus Tinte** (Punktraster, feines Raster,
+  Streifen, Karo), nie grün. Das Muster endet am Kragen und am Ärmel; Hals und
+  Hände bleiben frei. Punktraster wachsen in einer Fahrt wie die der Dinge,
+  Streifen und Karo vergrößern sich mit der Figur.
+* **Keine Nase und keine Ohren**, auch nichts, was daran hängt (Ohrringe,
+  Hörgeräte).
+* **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
+  graues Haar sagen nichts über Beruf, Können oder Herkunft der Figur, und das
+  Bild macht darüber keinen Witz. In einer Gruppe mischen sich die Merkmale.
+* **Schwarze Flächen sparsam.** Schwarzes Haar und schwarze Kleidung zählen zur
+  Tinte im Bild, die im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
+* **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
+  Schritte, die Füße rutschen nicht.
+
+Grenze: Die Beinprothese ist auf die Beinform gezeichnet, ihr Umriss bleibt der
+eines Beins. Bögen aller Teile, Personen und Haltungen liegen unter
+`project/assets/figur/aussehen/`, die Probeszene ist
+`project/kamera/aussehen.json`. Im Skript:
+`figur(..., aussehen=("afro", "runde-brille", "rollkragen"))`; ein neues Teil
+entsteht in `scripts/aussehen/`.
 
 ## Ausdruck und Gestik
 
@@ -579,16 +625,15 @@ den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 
 * keine einzelnen Finger: Die Hand ist ein Fäustling, ein Daumen und ein
   Ballen für die übrigen Finger (Auftraggeber, 23. Dezember 2026)
-* keine Haare, keine Kleidung, kein Geschlecht, kein Alter (ein Merkmal
-  einer benannten Figur ist ein Ding, siehe oben)
 * keine Nase und keine Ohren
 * keinen Schatten und keine Schattierung
 * keine Hautfarbe; sie ist weiß, weil die Fläche weiß ist, nicht weil die
   Person es ist
 * kein Requisit, das sie hält
 
-Das ist Absicht. Die Figur steht für jeden Menschen, der mit nozilla arbeitet,
-und soll sich nicht auf eine Gruppe festlegen. Wer eine bestimmte Person
+Haare, Kleidung und Statur trägt sie nur, wenn die Szene sie nennt (siehe
+„Aussehen“). Ohne Angabe steht die neutrale Figur für jeden Menschen, der mit
+nozilla arbeitet, und legt sich nicht auf eine Gruppe fest. Wer eine bestimmte Person
 zeigen will, zeigt ein Foto.
 
 ## Vorlagen
@@ -607,6 +652,15 @@ zeigen will, zeigt ein Foto.
 | `figur-merkmal-{brille,kopfhoerer,ausweis,muetze,stift,schal,tasche,rucksack}.svg` | ein Merkmal, von vorn |
 | `figur-merkmale.svg` | alle acht Merkmale in acht Richtungen |
 
+Unter `project/assets/figur/aussehen/`:
+
+| Datei | Inhalt |
+| --- | --- |
+| `aussehen.json` | alle Namen nach Gruppen |
+| `aussehen-{haare,kopf,kleidung,koerper}.svg` | jedes Teil einzeln |
+| `aussehen-personen.svg` | Personen aus mehreren Teilen in mehreren Richtungen |
+| `aussehen-haltungen.svg` | Personen in Haltungen und Bewegung |
+
 Unter `project/assets/ausdruck/`:
 
 | Datei | Inhalt |
@@ -623,6 +677,8 @@ Neu erzeugen und prüfen:
 pip install -r scripts/requirements.txt
 python3 scripts/build-figur.py
 python3 scripts/build-figur.py --check
+python3 scripts/build-aussehen.py
+python3 scripts/build-aussehen.py --check
 python3 scripts/build-ausdruck.py
 python3 scripts/build-ausdruck.py --check
 ```

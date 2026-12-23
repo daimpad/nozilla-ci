@@ -84,7 +84,10 @@ Schema einer Szene:
                 (Vorgabe, nach rechts vorn) oder links: das Ding blickt nach
                 links vorn als Spiegelbild, Grundfläche (b, a) (DINGE.md, „Zwei
                 Blickrichtungen“, entschieden am 21. 12. 2026)
-    figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur}]; die Figur ist nie grün
+    figuren     [{id, ort: [r, l], theta, sichtbar_ab, spur, aussehen}]; die Figur ist nie grün
+                aussehen: Liste von Namen aus project/assets/figur/aussehen/aussehen.json
+                (Haare, Bart, Brille, Hut, Kleidung, Statur, Merkmale; FIGUR.md,
+                „Aussehen“), je Gruppe höchstens einer; ohne Angabe die Grundfigur
                 spur: [{bewegung, ab, bis?, schleifen?}]; eine Bewegung hält am
                 Ende ihre letzte Pose, eine Schleife läuft „schleifen“-mal, bis
                 „bis“ oder zur nächsten. Jede Bewegung beginnt in der Richtung
@@ -284,6 +287,7 @@ O.D = D   # Orte zeichnen mit demselben Maß und derselben Füllung linker Fläc
 sys.path.insert(0, os.path.join(CI, "scripts", "wesen"))
 import gestalt as GE  # noqa: E402  Fassungen auf dem Gerüst (Loop, Handlung, Drehen, Gehen)
 A, B, f = BW.A, BW.B, BW.f
+AU = A.AU
 REGELN = json.load(open(os.path.join(QUELLE, "regeln.json"), encoding="utf-8"))
 FPS = REGELN["fps"]
 W, H = REGELN["format"]
@@ -967,6 +971,10 @@ class Szene:
         self.ort = self._ort_vorbereiten()
         self.bew = {b.name: b for b in BW.bewegungen()}
         self.figuren = {x["id"]: x for x in self.d.get("figuren", [])}
+        for fid, x in self.figuren.items():
+            grund = AU.pruefe(x.get("aussehen", []))
+            if grund:
+                raise ValueError(f"{fid}: {grund}")
         self.dinge = {x["id"]: x for x in self.d.get("dinge", [])}
         self.wesen = {x["id"]: x for x in self.d.get("wesen", [])}
         # Tiere (TIERE.md) stehen wie Fabelwesen auf der Bühne, mit eigener Kennung in self.tiere
@@ -1839,14 +1847,21 @@ class Szene:
                 u = self._bild_einer_bewegung(bew, min(i, ende) - e["ab"])
                 o = BW.drehe_ort(u["ort"], phi)
                 t = dict(u, theta=(u["theta"] + phi) % 360, ort=(weg[0] + o[0], weg[1] + o[1]) + tuple(o[2:]))
+        if t is not None and fig.get("aussehen"):
+            t = dict(t, aussehen=tuple(fig["aussehen"]))
         self._teile[fid, i] = t
         return t
+
+    def figur_mass(self, fid):
+        """Maß der Figur; ein Kind ist kleiner und macht kleinere Schritte."""
+        return KF * AU.skala(self.figuren[fid].get("aussehen", ()))
 
     def fussort(self, fid, i):
         """Wo die Figur in Bild i auf der Bühne steht, in Bühneneinheiten (r, l)."""
         r, l = self.figuren[fid]["ort"]
         t = self.teile(fid, i) or self.teile(fid, self.n - 1)
-        return r + t["ort"][0] * KF / S0, l + t["ort"][1] * KF / S0
+        k = self.figur_mass(fid)
+        return r + t["ort"][0] * k / S0, l + t["ort"][1] * k / S0
 
     # ── Dinge ──────────────────────────────────────────────────────────────
     def ding_werte(self, did, i):
@@ -1900,8 +1915,12 @@ class Szene:
         fig = self.figuren[fid]
         t = self.teile(fid, i) or self.teile(fid, self.n - 1)
         x, y = ip(*fig["ort"], 0, S0)
-        ox, oy = B.iso(*t["ort"], KF)
-        x0, y0, x1, y1 = B.ausmass(KF, "stehend", t["theta"])
+        k = self.figur_mass(fid)
+        ox, oy = B.iso(*t["ort"], k)
+        x0, y0, x1, y1 = B.ausmass(k, "stehend", t["theta"])
+        if fig.get("aussehen"):               # Haar, Hut und Umhang stehen über
+            seitlich, oben = AU.ueberstand(tuple(fig["aussehen"]))
+            x0, y0, x1 = min(x0, -seitlich * k), y0 - oben * k, max(x1, seitlich * k)
         return x + ox + x0 - 8, y + oy + y0 - 16, x + ox + x1 + 8, y + oy + y1
 
     # ── Fabelwesen ─────────────────────────────────────────────────────────
@@ -2377,7 +2396,7 @@ class Szene:
         """Strecke unter den Füßen der Figur in Bild i auf der Bühne (r, l), wie bei oeffnung."""
         fr, fl = self.fussort(fid, i)
         t = self.teile(fid, i) or self.teile(fid, self.n - 1)
-        x0, _, x1, _ = B.ausmass(KF, "stehend", t["theta"])
+        x0, _, x1, _ = B.ausmass(self.figur_mass(fid), "stehend", t["theta"])
         return [(fr + v / (48 * S0), fl - v / (48 * S0)) for v in (x0, x1)]
 
     def ding_flaeche(self, did):
@@ -2749,9 +2768,9 @@ class Szene:
             f'<pattern id="{ids}-{name}" x="{f(-v / 2)}" y="{f(-v / 2)}" width="{f(v)}" '
             f'height="{f(v)}" patternUnits="userSpaceOnUse"><rect width="{f(v)}" height="{f(v)}" fill="{B.FL}"/>'
             f'<circle cx="{f(v / 2)}" cy="{f(v / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern>'
-            for name, v in muster) + "</defs>"
+            for name, v in muster) + AU.muster_defs(welt, ids, w / D.RASTER, KF * self.ansicht(i)[0]) + "</defs>"
         welt = (welt.replace("url(#nz-raster)", f"url(#{ids}-raster)")
-                .replace("url(#nz-licht)", f"url(#{ids}-licht)").replace("@@ids@@", ids))
+                .replace("url(#nz-licht)", f"url(#{ids}-licht)").replace("url(#nz-au-", f"url(#{ids}-au-").replace("@@ids@@", ids))
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
                 f'<rect width="{W}" height="{H}" fill="{B.PAPIER}"/><g clip-path="url(#{ids}-frei)">{welt}</g>')
 
@@ -4350,13 +4369,26 @@ def selbsttest():
     erwarte("Kern nach dem Ende", lambda d: d.update(kern=[[500, 600]]), "0 ≤ ab < bis ≤ 540", wnd)
     erwarte("Kern Satz fehlt", lambda d: d.update(kern=[7]), "Satz 7 gibt es nicht", lbn)
 
+    # Aussehen der Figuren (FIGUR.md, entschieden am 23. 12. 2026)
+    aus = json.load(open(os.path.join(QUELLE, "aussehen.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, aus)
+    if not sz.figur_mass("kind") < sz.figur_mass("b") or "-au-streif" not in sz.bild(0):
+        falsch.append("aussehen.json: Das Kind ist nicht kleiner, oder das Muster seiner Kleidung fehlt")
+    nackt = szene(lambda d: [f.pop("aussehen") for f in d["figuren"]], aus)
+    if "-au-" in nackt.bild(0) or nackt.figur_mass("kind") != nackt.figur_mass("b"):
+        falsch.append("aussehen.json: Ohne das Feld „aussehen“ steht nicht die neutrale Figur")
+    erwarte("Aussehen unbekannt", lambda d: d["figuren"][0].update(aussehen=["krone"]),
+            "unbekanntes Aussehen „krone“", aus)
+    erwarte("Aussehen zweimal aus einer Gruppe", lambda d: d["figuren"][0].update(aussehen=["dutt", "afro"]),
+            "je Gruppe höchstens ein Teil", aus)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 

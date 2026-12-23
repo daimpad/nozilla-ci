@@ -1,0 +1,514 @@
+{
+ "hinweis": "Erzeugt von scripts/build-aussehen.py; Kennungen für „aussehen“ (FIGUR.md)",
+ "gruppen": {
+  "statur": "Statur",
+  "haut": "Haut",
+  "augenpartie": "Augenpartie",
+  "zaehne": "Zähne",
+  "haare": "Frisur",
+  "bart": "Bart",
+  "brille": "Brille",
+  "kopfbedeckung": "Kopfbedeckung",
+  "arm": "Arm",
+  "prothese": "Prothese",
+  "kleidung": "Kleidung",
+  "schuhe": "Schuhe",
+  "guertel": "Gürtel",
+  "handschuhe": "Handschuhe",
+  "schal": "Schal"
+ },
+ "teile": {
+  "schmal": {
+   "name": "Schmal",
+   "gruppe": "statur"
+  },
+  "kraeftig": {
+   "name": "Kräftig",
+   "gruppe": "statur"
+  },
+  "runder-bauch": {
+   "name": "Runder Bauch",
+   "gruppe": "statur"
+  },
+  "breite-schultern": {
+   "name": "Breite Schultern",
+   "gruppe": "statur"
+  },
+  "breite-hueften": {
+   "name": "Breite Hüften",
+   "gruppe": "statur"
+  },
+  "schwanger": {
+   "name": "Schwanger",
+   "gruppe": "statur"
+  },
+  "ruecken-gebeugt": {
+   "name": "Rücken gebeugt",
+   "gruppe": "statur"
+  },
+  "kind": {
+   "name": "Kind",
+   "gruppe": "statur"
+  },
+  "gross": {
+   "name": "Groß",
+   "gruppe": "statur"
+  },
+  "sommersprossen": {
+   "name": "Sommersprossen",
+   "gruppe": "haut"
+  },
+  "muttermal": {
+   "name": "Muttermal",
+   "gruppe": "haut"
+  },
+  "wangen": {
+   "name": "Wangen",
+   "gruppe": "haut"
+  },
+  "falten": {
+   "name": "Falten",
+   "gruppe": "haut"
+  },
+  "narbe": {
+   "name": "Narbe",
+   "gruppe": "haut"
+  },
+  "pflaster": {
+   "name": "Pflaster",
+   "gruppe": "haut"
+  },
+  "hautflecken": {
+   "name": "Hautflecken",
+   "gruppe": "haut"
+  },
+  "wimpern": {
+   "name": "Wimpern",
+   "gruppe": "augenpartie"
+  },
+  "buschige-brauen": {
+   "name": "Buschige Brauen",
+   "gruppe": "augenpartie"
+  },
+  "eine-braue": {
+   "name": "Eine Braue",
+   "gruppe": "augenpartie"
+  },
+  "zahnluecke": {
+   "name": "Zahnlücke",
+   "gruppe": "zaehne"
+  },
+  "haarbueschel": {
+   "name": "Haarbüschel",
+   "gruppe": "haare"
+  },
+  "eine-locke": {
+   "name": "Eine Locke",
+   "gruppe": "haare"
+  },
+  "kurz": {
+   "name": "Kurz",
+   "gruppe": "haare"
+  },
+  "seitenscheitel": {
+   "name": "Seitenscheitel",
+   "gruppe": "haare"
+  },
+  "stoppelschnitt": {
+   "name": "Stoppelschnitt",
+   "gruppe": "haare"
+  },
+  "halbglatze": {
+   "name": "Halbglatze",
+   "gruppe": "haare"
+  },
+  "ueberkaemmt": {
+   "name": "Überkämmt",
+   "gruppe": "haare"
+  },
+  "locken-kurz": {
+   "name": "Locken kurz",
+   "gruppe": "haare"
+  },
+  "afro": {
+   "name": "Afro",
+   "gruppe": "haare"
+  },
+  "bob-mit-pony": {
+   "name": "Bob mit Pony",
+   "gruppe": "haare"
+  },
+  "lang-mittelscheitel": {
+   "name": "Lang, Mittelscheitel",
+   "gruppe": "haare"
+  },
+  "lang-gewellt": {
+   "name": "Lang, gewellt",
+   "gruppe": "haare"
+  },
+  "pferdeschwanz": {
+   "name": "Pferdeschwanz",
+   "gruppe": "haare"
+  },
+  "dutt": {
+   "name": "Dutt",
+   "gruppe": "haare"
+  },
+  "zwei-knoten": {
+   "name": "Zwei Knoten",
+   "gruppe": "haare"
+  },
+  "zwei-flechtzoepfe": {
+   "name": "Zwei Flechtzöpfe",
+   "gruppe": "haare"
+  },
+  "ein-zopf-vorn": {
+   "name": "Ein Zopf vorn",
+   "gruppe": "haare"
+  },
+  "irokese": {
+   "name": "Irokese",
+   "gruppe": "haare"
+  },
+  "igel": {
+   "name": "Igel",
+   "gruppe": "haare"
+  },
+  "tolle": {
+   "name": "Tolle",
+   "gruppe": "haare"
+  },
+  "locs": {
+   "name": "Locs",
+   "gruppe": "haare"
+  },
+  "cornrows": {
+   "name": "Cornrows",
+   "gruppe": "haare"
+  },
+  "pilzkopf": {
+   "name": "Pilzkopf",
+   "gruppe": "haare"
+  },
+  "undercut": {
+   "name": "Undercut",
+   "gruppe": "haare"
+  },
+  "zerzaust": {
+   "name": "Zerzaust",
+   "gruppe": "haare"
+  },
+  "grau-gewellt": {
+   "name": "Grau, gewellt",
+   "gruppe": "haare"
+  },
+  "halb-offen": {
+   "name": "Halb offen",
+   "gruppe": "haare"
+  },
+  "vokuhila": {
+   "name": "Vokuhila",
+   "gruppe": "haare"
+  },
+  "lockenmaehne": {
+   "name": "Lockenmähne",
+   "gruppe": "haare"
+  },
+  "glatze-mit-glanz": {
+   "name": "Glatze mit Glanz",
+   "gruppe": "haare"
+  },
+  "vollbart": {
+   "name": "Vollbart",
+   "gruppe": "bart"
+  },
+  "langer-bart": {
+   "name": "Langer Bart",
+   "gruppe": "bart"
+  },
+  "kinnbart": {
+   "name": "Kinnbart",
+   "gruppe": "bart"
+  },
+  "ziegenbart": {
+   "name": "Ziegenbart",
+   "gruppe": "bart"
+  },
+  "schnauzer": {
+   "name": "Schnauzer",
+   "gruppe": "bart"
+  },
+  "zwirbelbart": {
+   "name": "Zwirbelbart",
+   "gruppe": "bart"
+  },
+  "walrossbart": {
+   "name": "Walrossbart",
+   "gruppe": "bart"
+  },
+  "henriquatre": {
+   "name": "Henriquatre",
+   "gruppe": "bart"
+  },
+  "dreitagebart": {
+   "name": "Dreitagebart",
+   "gruppe": "bart"
+  },
+  "koteletten": {
+   "name": "Koteletten",
+   "gruppe": "bart"
+  },
+  "geflochtener-bart": {
+   "name": "Geflochtener Bart",
+   "gruppe": "bart"
+  },
+  "runde-brille": {
+   "name": "Runde Brille",
+   "gruppe": "brille"
+  },
+  "eckige-brille": {
+   "name": "Eckige Brille",
+   "gruppe": "brille"
+  },
+  "grosse-brille": {
+   "name": "Große Brille",
+   "gruppe": "brille"
+  },
+  "halbrandbrille": {
+   "name": "Halbrandbrille",
+   "gruppe": "brille"
+  },
+  "schmetterlingsbrille": {
+   "name": "Schmetterlingsbrille",
+   "gruppe": "brille"
+  },
+  "sonnenbrille": {
+   "name": "Sonnenbrille",
+   "gruppe": "brille"
+  },
+  "lesebrille": {
+   "name": "Lesebrille",
+   "gruppe": "brille"
+  },
+  "monokel": {
+   "name": "Monokel",
+   "gruppe": "brille"
+  },
+  "bommelmuetze": {
+   "name": "Bommelmütze",
+   "gruppe": "kopfbedeckung"
+  },
+  "beanie": {
+   "name": "Beanie",
+   "gruppe": "kopfbedeckung"
+  },
+  "schirmmuetze": {
+   "name": "Schirmmütze",
+   "gruppe": "kopfbedeckung"
+  },
+  "schiebermuetze": {
+   "name": "Schiebermütze",
+   "gruppe": "kopfbedeckung"
+  },
+  "fedora": {
+   "name": "Fedora",
+   "gruppe": "kopfbedeckung"
+  },
+  "strohhut": {
+   "name": "Strohhut",
+   "gruppe": "kopfbedeckung"
+  },
+  "zylinder": {
+   "name": "Zylinder",
+   "gruppe": "kopfbedeckung"
+  },
+  "melone": {
+   "name": "Melone",
+   "gruppe": "kopfbedeckung"
+  },
+  "baskenmuetze": {
+   "name": "Baskenmütze",
+   "gruppe": "kopfbedeckung"
+  },
+  "bauhelm": {
+   "name": "Bauhelm",
+   "gruppe": "kopfbedeckung"
+  },
+  "fahrradhelm": {
+   "name": "Fahrradhelm",
+   "gruppe": "kopfbedeckung"
+  },
+  "kopftuch": {
+   "name": "Kopftuch",
+   "gruppe": "kopfbedeckung"
+  },
+  "kopftuch-gemustert": {
+   "name": "Kopftuch, gemustert",
+   "gruppe": "kopfbedeckung"
+  },
+  "turban": {
+   "name": "Turban",
+   "gruppe": "kopfbedeckung"
+  },
+  "kippa": {
+   "name": "Kippa",
+   "gruppe": "kopfbedeckung"
+  },
+  "stirnband": {
+   "name": "Stirnband",
+   "gruppe": "kopfbedeckung"
+  },
+  "haarreif-mit-schleife": {
+   "name": "Haarreif mit Schleife",
+   "gruppe": "kopfbedeckung"
+  },
+  "kochmuetze": {
+   "name": "Kochmütze",
+   "gruppe": "kopfbedeckung"
+  },
+  "kopfhoerer": {
+   "name": "Kopfhörer",
+   "gruppe": "kopfbedeckung"
+  },
+  "taetowierung": {
+   "name": "Tätowierung",
+   "gruppe": "arm"
+  },
+  "armprothese": {
+   "name": "Armprothese",
+   "gruppe": "prothese"
+  },
+  "beinprothese": {
+   "name": "Beinprothese",
+   "gruppe": "prothese"
+  },
+  "turnschuhe": {
+   "name": "Turnschuhe",
+   "gruppe": "schuhe"
+  },
+  "halbschuhe-socken": {
+   "name": "Halbschuhe, Socken",
+   "gruppe": "schuhe"
+  },
+  "stiefel": {
+   "name": "Stiefel",
+   "gruppe": "schuhe"
+  },
+  "gummistiefel": {
+   "name": "Gummistiefel",
+   "gruppe": "schuhe"
+  },
+  "schnuerschuhe-hoch": {
+   "name": "Schnürschuhe hoch",
+   "gruppe": "schuhe"
+  },
+  "t-shirt-hose": {
+   "name": "T-Shirt, Hose",
+   "gruppe": "kleidung"
+  },
+  "streifenpullover": {
+   "name": "Streifenpullover",
+   "gruppe": "kleidung"
+  },
+  "hemd": {
+   "name": "Hemd",
+   "gruppe": "kleidung"
+  },
+  "hemd-krawatte": {
+   "name": "Hemd, Krawatte",
+   "gruppe": "kleidung"
+  },
+  "fliege-hosentraeger": {
+   "name": "Fliege, Hosenträger",
+   "gruppe": "kleidung"
+  },
+  "blazer": {
+   "name": "Blazer",
+   "gruppe": "kleidung"
+  },
+  "karohemd-offen": {
+   "name": "Karohemd offen",
+   "gruppe": "kleidung"
+  },
+  "kapuzenpullover": {
+   "name": "Kapuzenpullover",
+   "gruppe": "kleidung"
+  },
+  "rollkragen": {
+   "name": "Rollkragen",
+   "gruppe": "kleidung"
+  },
+  "latzhose": {
+   "name": "Latzhose",
+   "gruppe": "kleidung"
+  },
+  "strickjacke": {
+   "name": "Strickjacke",
+   "gruppe": "kleidung"
+  },
+  "weste": {
+   "name": "Weste",
+   "gruppe": "kleidung"
+  },
+  "rock": {
+   "name": "Rock",
+   "gruppe": "kleidung"
+  },
+  "kleid": {
+   "name": "Kleid",
+   "gruppe": "kleidung"
+  },
+  "langes-kleid": {
+   "name": "Langes Kleid",
+   "gruppe": "kleidung"
+  },
+  "kittel": {
+   "name": "Kittel",
+   "gruppe": "kleidung"
+  },
+  "warnweste": {
+   "name": "Warnweste",
+   "gruppe": "kleidung"
+  },
+  "regenmantel": {
+   "name": "Regenmantel",
+   "gruppe": "kleidung"
+  },
+  "schuerze": {
+   "name": "Schürze",
+   "gruppe": "kleidung"
+  },
+  "sporttrikot": {
+   "name": "Sporttrikot",
+   "gruppe": "kleidung"
+  },
+  "shorts-sandalen": {
+   "name": "Shorts, Sandalen",
+   "gruppe": "kleidung"
+  },
+  "poncho": {
+   "name": "Poncho",
+   "gruppe": "kleidung"
+  },
+  "guertel": {
+   "name": "Gürtel",
+   "gruppe": "guertel"
+  },
+  "werkzeugguertel": {
+   "name": "Werkzeuggürtel",
+   "gruppe": "guertel"
+  },
+  "faeustlinge": {
+   "name": "Fäustlinge",
+   "gruppe": "handschuhe"
+  },
+  "handschuhe-lang": {
+   "name": "Handschuhe, lang",
+   "gruppe": "handschuhe"
+  },
+  "schal": {
+   "name": "Schal",
+   "gruppe": "schal"
+  }
+ }
+}

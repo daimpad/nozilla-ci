@@ -855,7 +855,8 @@ def main():
     dateien = alle()
     fehler = []
     if pruefen:
-        vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
+        # Der Unterordner aussehen/ gehört zu build-aussehen.py
+        vorhanden = {n for n in os.listdir(OUT) if n != "aussehen"} if os.path.isdir(OUT) else set()
         for name, inhalt in dateien.items():
             pfad = os.path.join(OUT, name)
             if not os.path.exists(pfad):

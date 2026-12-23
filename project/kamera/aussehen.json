@@ -1,0 +1,30 @@
+{
+  "id": "kamera.szene.aussehen",
+  "name": "Drei Personen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für das Aussehen der Hausfigur (FIGUR.md, „Aussehen“). Drei Personen in einer Szene: eine ältere Person mit grauen Wellen und Strickjacke, eine Person im Rollkragenpullover, die auf die Tafel zeigt, und ein Kind mit Zöpfen, das heranläuft. Das Kind ist kleiner und macht kleinere Schritte, die Füße rutschen nicht. Danach fährt die Kamera an die beiden links heran: Punktmuster wachsen in der Fahrt und verdichten sich am Halt wie das Raster, Streifen und Karo vergrößern sich mit der Figur.",
+  "bilder": 270,
+  "buehne": {"platte": [9, 8], "hoehe": 12},
+  "dinge": [
+    {"id": "tafel", "ding": "tafel", "ort": [5.1, 0.5, 0]}
+  ],
+  "figuren": [
+    {"id": "a", "ort": [4.6, 4.0], "theta": 315, "aussehen": ["grau-gewellt", "lesebrille", "falten", "strickjacke", "halbschuhe-socken"]},
+    {"id": "b", "ort": [7.5, 1.1], "theta": 315, "aussehen": ["afro", "runde-brille", "rollkragen", "turnschuhe"],
+     "spur": [{"bewegung": "zeigen", "ab": 30}, {"bewegung": "zeigen-ende", "ab": 165}]},
+    {"id": "kind", "ort": [2.6, 6.4], "theta": 0,
+     "aussehen": ["zwei-flechtzoepfe", "sommersprossen", "zahnluecke", "latzhose", "kind"],
+     "spur": [
+       {"bewegung": "drehen", "ab": 60},
+       {"bewegung": "losgehen", "ab": 80},
+       {"bewegung": "gehen", "ab": 90, "schleifen": 2},
+       {"bewegung": "anhalten", "ab": 138},
+       {"bewegung": "drehen-links", "ab": 148}
+     ]}
+  ],
+  "kamera": [
+    {"bild": 0, "stufe": "halbtotale", "motive": ["a", "b", "tafel"]},
+    {"bild": 207, "stufe": "halbnah", "motive": ["a", "kind"], "fahrt": 30}
+  ]
+}
