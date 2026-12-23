@@ -1212,6 +1212,349 @@ def fahne(regel=True, wehen=0.0, welle=0.0):
     return s, (0.6, 0.6), 90
 
 
+# ── Dinge aus der Lückenliste der Motivbibliothek (23. 12. 2026): was in mindestens
+#    fünf Serien vorkommt und fehlte. Der Inhalt bleibt angedeutet; was man lesen soll,
+#    ist eine Einblendung (VIDEO.md §5).
+
+BLICK = (0.6124, 0.6124, 0.5)      # Richtung zum Betrachter in Einheiten (r, l, z)
+
+
+def _drehkoerper(profil, laenge, achse, winkel, fuell):
+    """Ein Prisma, das sich um eine feste Kante dreht (Deckel, Tür). profil: konvexer
+    Umriss in der Drehebene als Punkte (x, y) in Einheiten, die Achse geht durch (0, 0);
+    achse(x, y, t) legt einen gedrehten Punkt in den Raum (r, l, z in Einheiten), t läuft
+    von 0 bis laenge entlang der Achse. fuell(name, i) gibt die Füllung einer Fläche:
+    „mantel“ mit der Nummer der Profilkante oder „ende“. Gezeichnet wird, was zum
+    Betrachter zeigt; ein konvexer Körper verdeckt sich dabei nicht selbst."""
+    c, si = math.cos(winkel), math.sin(winkel)
+    dreh = [(x * c - y * si, x * si + y * c) for x, y in profil]
+    n = len(dreh)
+    raum = lambda p, t: achse(p[0], p[1], t)
+    bild = lambda q: ip(q[0], q[1], q[2] * UNIT_Z)
+    mitte = [sum(v) / (2 * n) for v in zip(*[raum(p, t) for p in dreh for t in (0, laenge)])]
+    flaechen_ = [("mantel", i, [raum(dreh[i], 0), raum(dreh[(i + 1) % n], 0),
+                                raum(dreh[(i + 1) % n], laenge), raum(dreh[i], laenge)]) for i in range(n)]
+    flaechen_ += [("ende", 0, [raum(p, 0) for p in dreh]), ("ende", 1, [raum(p, laenge) for p in dreh])]
+    s = ""
+    for name, i, q in flaechen_:
+        u, v = [b - a for a, b in zip(q[0], q[1])], [b - a for a, b in zip(q[0], q[2])]
+        nn = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        if sum(a * (b - m) for a, b, m in zip(nn, q[0], mitte)) < 0:
+            nn = tuple(-x for x in nn)
+        if sum(a * b for a, b in zip(nn, BLICK)) <= 1e-6:
+            continue
+        s += (f'<polygon points="{P([bild(p) for p in q])}" fill="{fuell(name, i)}" stroke="{INK}" '
+              f'stroke-width="{KANTE}" stroke-linejoin="round"/>')
+    return s
+
+
+def _zeile_oben(r0, l, z, b, wert, a, w=1.5):
+    """Eine Zeile auf einer liegenden Fläche (Breite a in r), wächst von links nach
+    rechts, auch gespiegelt."""
+    if wert <= 0.005:
+        return ""
+    return strecke([(sl(r0, 0, a), l, z), (sl(r0 + b * wert, 0, a), l, z)], w)
+
+
+def _feld(pts, gruen):
+    """Ein Markerfeld: grün ohne Kontur, wenn das Ding Motiv ist, sonst Rahmen in Tinte."""
+    if gruen:
+        return f'<polygon points="{P(pts)}" fill="{SIG}"/>'
+    return f'<polygon points="{P(pts)}" fill="none" stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>'
+
+
+def _band_r(r, l0, l1, z, dick):
+    """Eine starke Zeile auf einer Fläche r = konst.: ein Band in Tinte, dick hoch (z). Eine
+    Linie über Kantenstärke gibt es nicht, was stärker sein soll, ist eine Fläche."""
+    pts = [ip(r, l0, z - dick / 2), ip(r, l1, z - dick / 2), ip(r, l1, z + dick / 2), ip(r, l0, z + dick / 2)]
+    return f'<polygon points="{P(pts)}" fill="{INK}"/>'
+
+
+def blatt(regel=True, zeilen=0.0, unterschrift=0.0, gruen=False):
+    """Blatt oder Formular, liegt auf einem Tisch (z = 24), daneben der Stift. Leer trägt es
+    einen Titel, zwei Kästchen und die Linie für die Unterschrift. zeilen: 0 bis 2, die Zeilen
+    werden geschrieben; unterschrift: 0 bis 1, der Zug wächst von links über der Linie,
+    grün hinterlegt, wenn das Blatt Motiv ist."""
+    a, b = 0.72, 0.84
+    s = oben(0, 0, 0, a, b, w=KANTE)
+    s += _zeile_oben(0.14, 0.15, 0, 0.3, 1, a, KANTE)
+    for i, (l, lang) in enumerate(((0.3, 0.3), (0.44, 0.24))):
+        r0 = sl(0.17, 0, a)
+        q = [ip(r0 - 0.035, l - 0.035, 0), ip(r0 + 0.035, l - 0.035, 0),
+             ip(r0 + 0.035, l + 0.035, 0), ip(r0 - 0.035, l + 0.035, 0)]
+        s += f'<polygon points="{P(q)}" fill="{INK}"/>'
+        s += _zeile_oben(0.29, l, 0, lang, anteil(zeilen, i), a, FEIN)
+    if unterschrift > 0.005 and gruen:
+        r0, r1 = sorted((sl(0.26, 0, a), sl(0.26 + 0.34 * unterschrift, 0, a)))
+        s += _feld([ip(r0, 0.53, 0), ip(r1, 0.53, 0), ip(r1, 0.69, 0), ip(r0, 0.69, 0)], True)
+    s += _zeile_oben(0.26, 0.72, 0, 0.34, 1, a, 1.5)
+    if unterschrift > 0.005:
+        zug = [(0.29, 0.64), (0.35, 0.53), (0.39, 0.64), (0.46, 0.56), (0.49, 0.63), (0.58, 0.6)]
+        n = (len(zug) - 1) * min(1.0, unterschrift)
+        k = int(n)
+        pts = zug[:k + 1]
+        if k < len(zug) - 1 and n > k:
+            (x0, y0), (x1, y1) = zug[k], zug[k + 1]
+            pts = pts + [(x0 + (x1 - x0) * (n - k), y0 + (y1 - y0) * (n - k))]
+        if len(pts) > 1:
+            s += strecke([(sl(r, 0, a), l, 0) for r, l in pts], FEIN)
+    s += stab((a + 0.18, 0.2, 0), (a + 0.18, 0.66, 0), KANTE)
+    return s, (a + 0.2, b), 2
+
+
+def aushang(regel=True, zeilen=3.0, haken=0.0, marker=0.0, gruen=False):
+    """Aushang oder Liste, ein Blatt an der Wand (z um 38): Klemme und Kopf in Tinte, bis zu
+    drei Zeilen. zeilen: 0 bis 3; haken: 0 bis 3, vor einer Zeile wird aus dem Punkt ein
+    Häkchen; marker: 0 bis 1, die zweite Zeile wird markiert."""
+    b, h = 1.0, 44
+    s = brett(0, 0, 0, b, h)
+    s += punkt_r(0, 0.38, h - 2.5, 0.24, 5)
+    s += _band_r(0, sl(0.84, 0, b), sl(0.36, 0, b), h - 10, 2.4)
+    for i, (z, lang) in enumerate(((25, 0.46), (16, 0.36), (7, 0.42))):
+        a = anteil(zeilen, i)
+        if i == 1 and marker > 0.005:
+            l0, l1 = sorted((sl(0.66, 0, b), sl(0.66 - 0.48 * marker, 0, b)))
+            s += _feld([ip(0, l0, z - 4), ip(0, l1, z - 4), ip(0, l1, z + 4), ip(0, l0, z + 4)], gruen)
+        s += zeilen_r(0, 0.62, ((z, lang),), a, feld=(0, b))
+        if a > 0.005:
+            hk = anteil(haken, i)
+            if hk > 0.005:
+                p = [(0.88, z + 0.5), (0.82, z - 2.2), (0.82 - 0.12 * hk, z - 2.2 + 5 * hk)]
+                s += strecke([(0, sl(l, 0, b), zz) for l, zz in p], FEIN)
+            else:
+                s += punkt_r(0, sl(0.8, 0, b) - 0.03, z - 1.3, 0.06, 2.6)
+    return s, (0.02, b), h
+
+
+def wandkarte(regel=True, orte=3.0, weg=0.0, marker=0.0, gruen=False):
+    """Wandkarte zwischen zwei Stäben an einer Schnur (z um 30): Gebiete mit gestrichelten
+    Grenzen, ein Fluss, ein Gebiet im Raster. orte: 0 bis 3 Orte als Quadrate; weg: 0 bis 1,
+    die Verbindung vom ersten zum letzten Ort wird gezogen; marker: 0 bis 1, eine eckige
+    Nadel steigt am dritten Ort auf, grün als Motiv."""
+    b, h = 2.0, 46
+    X = lambda x: sl(b - x, 0, b)            # x von links nach rechts im Bild, auch gespiegelt
+    p = lambda x, z: (0, X(x), z)
+    s = strecke([(0, 0.35, h), (0, b / 2, h + 9), (0, b - 0.35, h)], FEIN)
+    s += brett(0, 0.08, 0, b - 0.16, h, w=FEIN)
+    see = [(0.08, 32), (0.42, 29), (0.62, 37), (0.56, 46), (0.08, 46)]
+    s += f'<polygon points="{P([ip(*p(x, z)) for x, z in see])}" fill="url(#nz-raster)"/>'
+    s += strecke([p(x, z) for x, z in see[:4]], FEIN)
+    fluss = [(0.62, 37), (0.86, 31), (0.8, 23), (1.12, 17), (1.08, 8), (1.3, 0)]
+    s += strecke([p(x, z) for x, z in fluss], KANTE)
+    for grenze in ([(1.12, 17), (1.45, 23), (1.92, 20)], [(1.45, 23), (1.38, 46)]):
+        s += strecke([p(x, z) for x, z in grenze], 1.5, dash="6 5")
+    punkte = [(0.36, 9), (1.14, 34), (1.68, 31)]
+    lauf = [(0.36, 9), (0.5, 21), (1.14, 34), (1.68, 31)]
+    if weg > 0.005:
+        teil = [math.hypot(b_[0] - a_[0], (b_[1] - a_[1]) / UNIT_Z) for a_, b_ in zip(lauf, lauf[1:])]
+        rest, pts = sum(teil) * min(1.0, weg), [lauf[0]]
+        for (a_, b_), t in zip(zip(lauf, lauf[1:]), teil):
+            e = min(1.0, rest / t)
+            pts.append((a_[0] + (b_[0] - a_[0]) * e, a_[1] + (b_[1] - a_[1]) * e))
+            rest -= t * e
+            if rest <= 1e-9:
+                break
+        s += strecke([p(x, z) for x, z in pts], FEIN)
+    for i, (x, z) in enumerate(punkte):
+        e = anteil(orte, i)
+        if e > 0.005:
+            d, dz = 0.055 * e, 1.7 * e
+            q = [ip(*p(x - d, z - dz)), ip(*p(x + d, z - dz)), ip(*p(x + d, z + dz)), ip(*p(x - d, z + dz))]
+            s += f'<polygon points="{P(q)}" fill="{INK}"/>'
+    if marker > 0.005:
+        x, z = punkte[2]
+        hoch = 4.5 * marker
+        s += strecke([p(x, z), p(x, z + hoch)], FEIN)
+        d, dz = 0.1 * marker, 6 * marker
+        q = [ip(*p(x - d, z + hoch)), ip(*p(x + d, z + hoch)), ip(*p(x + d, z + hoch + dz)), ip(*p(x - d, z + hoch + dz))]
+        s += (f'<polygon points="{P(q)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+              f'stroke-width="{FEIN}" stroke-linejoin="miter"/>')
+    for z in (0, h):
+        s += _band_r(0, 0, b, z, 3)
+    return s, (0.02, b), h + 9
+
+
+def _inhalt(r, l, z, b, hoch, gruen):
+    """Ein Blatt, das aus einem Behälter steigt, mit einer Zeile."""
+    pts = [ip(r, l, z), ip(r, l + b, z), ip(r, l + b, z + hoch), ip(r, l, z + hoch)]
+    s = (f'<polygon points="{P(pts)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+         f'stroke-width="{FEIN}" stroke-linejoin="miter"/>')
+    if hoch > 9:
+        s += strecke([(r, l + b - 0.12, z + hoch - 5), (r, l + 0.14, z + hoch - 5)], FEIN)
+    return s
+
+
+def truhe(regel=True, offen=0.0, inhalt=0.0, gruen=False):
+    """Truhe mit gebrochenem (eckigem) Deckel, zwei Bändern und Schloss. offen: 0 bis 1, der
+    Deckel dreht um die hintere Kante bis 100°; inhalt: 0 bis 1, ein Blatt steigt aus der
+    offenen Truhe, grün als Motiv."""
+    a, b, h, d = 0.8, 1.3, 19, 10
+    links = links_fuellung(h + d, regel)
+    deckel = [(0, 0), (a, 0), (a, 4.5 / UNIT_Z), (a - 0.2, d / UNIT_Z), (0.2, d / UNIT_Z), (0, 4.5 / UNIT_Z)]
+    phi = math.radians(100) * offen
+    achse = lambda x, y, t: (x, t, h / UNIT_Z + y)
+    dk = _drehkoerper(deckel, b, achse, phi, lambda name, i: links if name == "ende" else FL)
+    band = lambda x, y, l: (x * math.cos(phi) - y * math.sin(phi), l,
+                            h + (x * math.sin(phi) + y * math.cos(phi)) * UNIT_Z)
+    s = ""
+    if phi >= math.radians(60):
+        s += dk
+    s += quader(0, 0, 0, a, b, h, oben="url(#nz-raster)" if offen > 0.005 else FL, regel=regel, links=links)
+    for l in (0.24, b - 0.24):
+        s += strecke([(a, l, 0), (a, l, h)], FEIN)
+        for (x0, y0), (x1, y1) in zip(deckel[1:4], deckel[2:5]):
+            # ein Band liegt auf dem Deckel, solange seine Fläche zum Betrachter zeigt
+            nr, nz = (y1 - y0) * math.cos(phi) + (x1 - x0) * math.sin(phi), \
+                     (y1 - y0) * math.sin(phi) - (x1 - x0) * math.cos(phi)
+            if nr * BLICK[0] + nz * BLICK[2] > 1e-6:
+                dk += strecke([band(x0, y0, l), band(x1, y1, l)], FEIN)
+    if inhalt > 0.005:
+        s += _inhalt(0.42, 0.35, h, 0.6, 15 * inhalt, gruen)
+    if phi < math.radians(60):
+        s += dk
+    s += flaeche_r(a, b / 2 - 0.13, h - 11, 0.26, 9, w=FEIN)
+    s += punkt_r(a, b / 2 - 0.03, h - 8.5, 0.06, 4)
+    hoch = h + max(d, a * UNIT_Z * math.sin(phi) + d * math.cos(phi))
+    return s, (a, b), max(hoch, h + 15 * inhalt)
+
+
+def tresor(regel=True, offen=0.0, inhalt=0.0, gruen=False):
+    """Tresor auf vier Füßen, die Tür mit Zahlenfeld und Drehkreuz nach rechts vorn.
+    offen: 0 bis 1, die Tür dreht um die Kante rechts im Bild bis 95°; innen ein Fachboden.
+    inhalt: 0 bis 1, ein Stapel Papier wächst im unteren Fach, grün als Motiv."""
+    a, b, h, z0 = 0.75, 1.0, 42, 3
+    s = ""
+    for r, l in ((0.08, b - 0.08), (a - 0.08, b - 0.08), (a - 0.08, 0.08)):
+        s += stab((r, l, 0), (r, l, z0))
+    s += quader(0, 0, z0, a, b, h, regel=regel)
+    l0, tb, tz, th = 0.14, 0.72, z0 + 5, h - 10
+    if offen > 0.005:
+        s += flaeche_r(a, l0, tz, tb, th, fill="url(#nz-raster)", w=FEIN)
+        if inhalt > 0.005:
+            hb = 9 * inhalt
+            q = [ip(a, l0 + 0.14, tz), ip(a, l0 + 0.58, tz), ip(a, l0 + 0.58, tz + hb), ip(a, l0 + 0.14, tz + hb)]
+            s += (f'<polygon points="{P(q)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+                  f'stroke-width="{FEIN}" stroke-linejoin="miter"/>')
+            if hb > 7:
+                s += strecke([(a, l0 + 0.14, tz + hb / 2), (a, l0 + 0.58, tz + hb / 2)], 1.5)
+        s += strecke([(a, l0, tz + 17), (a, l0 + tb, tz + 17)], KANTE)
+    psi = math.radians(95) * offen
+    # Tür: Band entlang l ab der Achse bei l0, gedreht nach +r; T(u, z) liegt auf ihr
+    T = lambda u, z: ip(a + u * math.sin(psi), l0 + u * math.cos(psi), z)
+    tuer = lambda u0, u1, za, zb: [T(u0, za), T(u1, za), T(u1, zb), T(u0, zb)]
+    vorn = math.cos(psi) - math.sin(psi) > 0       # sieht man noch die Außenseite?
+    s += (f'<polygon points="{P(tuer(0, tb, tz, tz + th))}" fill="{FL}" stroke="{INK}" '
+          f'stroke-width="{FEIN if offen < 0.005 else KANTE}" stroke-linejoin="miter"/>')
+    li = lambda pts, w: f'<path d="M{" L".join(P([T(u, z)]) for u, z in pts)}" fill="none" stroke="{INK}" stroke-width="{w}"/>'
+    if vorn:
+        zk = tz + 11
+        s += li([(tb / 2 - 0.18, zk), (tb / 2 + 0.18, zk)], KANTE)
+        s += li([(tb / 2, zk - 5.5), (tb / 2, zk + 5.5)], KANTE)
+        s += (f'<polygon points="{P(tuer(tb / 2 - 0.16, tb / 2 + 0.16, tz + 21, tz + 27))}" fill="{FL}" '
+              f'stroke="{INK}" stroke-width="{FEIN}" stroke-linejoin="miter"/>')
+        for k in (-0.07, 0.07):
+            s += (f'<polygon points="{P(tuer(tb / 2 + k - 0.025, tb / 2 + k + 0.025, tz + 23, tz + 25))}" fill="{INK}"/>')
+    else:
+        # Innenseite: zwei Riegel an der freien Kante
+        for z in (tz + 7, tz + th - 7):
+            s += li([(tb - 0.2, z), (tb, z)], KANTE)
+    return s, (a + tb * math.sin(psi), b), z0 + h
+
+
+def tuerschild(regel=True, zeilen=2.0):
+    """Türschild an der Wand neben einer Tür (z um 48): oben der Name als starke Zeile,
+    darunter die Aufgabe. zeilen: 0 (leer) bis 2."""
+    b, h = 0.7, 16
+    s = brett(0, 0, 0, b, h)
+    if zeilen > 0.005:
+        s += _band_r(0, sl(b - 0.15, 0, b), sl(b - 0.15 - 0.4 * anteil(zeilen, 0), 0, b), 10.5, 2.4)
+    s += zeilen_r(0, b - 0.15, ((5, 0.28),), anteil(zeilen, 1), FEIN, feld=(0, b))
+    return s, (0.02, b), h
+
+
+def ortsschild(regel=True, zeilen=2.0, marker=0.0, gruen=False):
+    """Ortsschild auf zwei Pfosten: oben der Name als starke Zeile, darunter eine feine.
+    zeilen: 0 bis 2; marker: 0 bis 1, der Name wird markiert."""
+    b, z0, h = 1.7, 34, 26
+    s = stab((0.05, 0.25, 0), (0.05, 0.25, z0)) + stab((0.05, b - 0.25, 0), (0.05, b - 0.25, z0))
+    s += brett(0.05, 0, z0, b, h)
+    if marker > 0.005:
+        l0, l1 = sorted((sl(b - 0.26, 0, b), sl(b - 0.26 - 1.18 * marker, 0, b)))
+        s += _feld([ip(0.05, l0, z0 + 12), ip(0.05, l1, z0 + 12), ip(0.05, l1, z0 + 21), ip(0.05, l0, z0 + 21)], gruen)
+    if zeilen > 0.005:
+        s += _band_r(0.05, sl(b - 0.34, 0, b), sl(b - 0.34 - 1.02 * anteil(zeilen, 0), 0, b), z0 + 16.5, 3.4)
+    s += zeilen_r(0.05, b - 0.34, ((z0 + 7, 0.62),), anteil(zeilen, 1), FEIN, feld=(0, b))
+    return s, (0.1, b), z0 + h
+
+
+def wegweiser(regel=True, arme=3.0, marker=0.0, gruen=False):
+    """Wegweiser: ein Pfosten, bis zu drei Arme mit Spitze. arme: 0 bis 3, jeder wächst aus dem
+    Pfosten: der erste nach links vorn, der zweite nach rechts hinten, der dritte nach rechts
+    vorn; marker: 0 bis 1, die Zeile des ersten Arms wird markiert, in Tinte wird sie zum Band."""
+    r, l, hh = 0.5, 0.75, 80
+    s = quader(r - 0.12, l - 0.12, 0, 0.24, 0.24, 4, regel=regel)
+    s += stab((r, l, 4), (r, l, hh))
+
+    def arm(dr, dl, z, lang, e, mk=0.0):
+        if e <= 0.005:
+            return ""
+        lang = lang * e
+        q = lambda u, zz: ip(r + dr * u, l + dl * u, zz)
+        sp = 0.16 * e
+        t = (f'<polygon points="{P([q(-0.12, z), q(lang - sp, z), q(lang, z + 5.5), q(lang - sp, z + 11), q(-0.12, z + 11)])}" '
+             f'fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>')
+        if e > 0.6:
+            u0, u1 = 0.1, 0.1 + (lang - 0.42) * (e - 0.6) / 0.4
+            if mk > 0.005 and gruen:
+                m0, m1 = 0.03, 0.03 + (lang - 0.28) * mk
+                t += _feld([q(m0, z + 2.5), q(m1, z + 2.5), q(m1, z + 8.5), q(m0, z + 8.5)], True)
+            t += (f'<path d="M{P([q(u0, z + 5.5)])} L{P([q(u1, z + 5.5)])}" stroke="{INK}" '
+                  f'stroke-width="{FEIN}"/>')
+            if mk > 0.005 and not gruen:
+                um = u0 + (u1 - u0) * mk
+                t += f'<polygon points="{P([q(u0, z + 4), q(um, z + 4), q(um, z + 7), q(u0, z + 7)])}" fill="{INK}"/>'
+        return t
+
+    s += arm(0, -1, 47, 0.95, anteil(arme, 1))
+    s += arm(1, 0, 26, 0.95, anteil(arme, 2))
+    s += arm(0, 1, 64, 1.05, anteil(arme, 0), marker)
+    return s, (1.45, 1.8), hh
+
+
+def kartenstapel(regel=True, gelegt=0.0, marker=0.0, gruen=False):
+    """Kartenstapel auf einem Tisch (z = 24). gelegt: 0 bis 3, Karten gleiten vom Stapel
+    und liegen in einer Reihe; bei 3 ist vom Stapel eine Karte übrig, es liegen drei Karten.
+    marker: 0 bis 1, die Zeile der mittleren Karte wird markiert, in Tinte wird sie zum Band."""
+    a, b, abst, h0 = 0.42, 0.62, 0.6, 10
+
+    def karte(r0, z, mk=0.0):
+        t = oben(r0, 0, z, a, b, w=FEIN)
+        x = lambda r: r0 + sl(r, 0, a)
+        if mk > 0.005 and gruen:
+            r1, r2 = sorted((x(0.07), x(0.07 + 0.28 * mk)))
+            t += _feld([ip(r1, 0.11, z), ip(r2, 0.11, z), ip(r2, 0.27, z), ip(r1, 0.27, z)], True)
+        t += strecke([(x(0.11), 0.19, z), (x(0.31), 0.19, z)], FEIN)
+        if mk > 0.005 and not gruen:
+            r1, r2 = x(0.11), x(0.11 + 0.2 * mk)
+            t += f'<polygon points="{P([ip(r1, 0.14, z), ip(r2, 0.14, z), ip(r2, 0.24, z), ip(r1, 0.24, z)])}" fill="{INK}"/>'
+        t += strecke([(x(0.11), 0.36, z), (x(0.25), 0.36, z)], 1.5)
+        return t
+
+    h = h0 - 2 * min(gelegt, 2) - 6 * anteil(gelegt, 2)
+    s = ""
+    if h > 0.6:
+        s += quader(0, 0, 0, a, b, h, regel=regel, links=FL, kante=FEIN)
+        if h > 6:
+            s += strecke([(0, b, h / 2), (a, b, h / 2), (a, 0, h / 2)], 1.5)
+    s += karte(0, max(h, 0.0))
+    for i in (0, 1):
+        e = anteil(gelegt, i)
+        if e > 0.005:
+            ziel = 2 * abst if i == 0 else abst
+            s += karte(ziel * e, h * max(0.0, 1 - 2.2 * e) if e < 1 else 0, marker if i == 1 else 0.0)
+    return s, (2 * abst + a if gelegt > 0.005 else a, b), h0
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -1270,6 +1613,15 @@ DINGE = [
     ("kloetze", "Bauklötze", kloetze),
     ("waschmaschine", "Waschmaschine", waschmaschine),
     ("fahne", "Fahne", fahne),
+    ("blatt", "Blatt", blatt),
+    ("aushang", "Aushang", aushang),
+    ("wandkarte", "Wandkarte", wandkarte),
+    ("truhe", "Truhe", truhe),
+    ("tresor", "Tresor", tresor),
+    ("tuerschild", "Türschild", tuerschild),
+    ("ortsschild", "Ortsschild", ortsschild),
+    ("wegweiser", "Wegweiser", wegweiser),
+    ("kartenstapel", "Kartenstapel", kartenstapel),
 ]
 
 
