@@ -402,7 +402,7 @@
    "stil": "umriss",
    "zeichnung": "bestand",
    "datei": "project/assets/tiere/fassungen/katze-umriss.svg",
-   "sha256": "5d5e11a63d4d623ae4c37272073bffa3bea0f8a41fb008de4ae7ee1bef94441f"
+   "sha256": "73e3d0e55a4227b75d137f19c4d67dcdaa1addd1e6863b4905c04f9145c64493"
   },
   {
    "schluessel": "tier:katze",
@@ -412,7 +412,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/tiere/fassungen/katze-flaechig.svg",
-   "sha256": "15d14ca829cc42dd15cb94c2dbbc77d3316226810c24029ed7a8fbc4e57f6cb9"
+   "sha256": "3e302cbc181e2da8898debaac34c23a822141d4ec32bdfd65de7cfc014e0a498"
   },
   {
    "schluessel": "tier:igel",

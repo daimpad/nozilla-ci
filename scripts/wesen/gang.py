@@ -596,9 +596,11 @@ def g_hund(W):
 def g_katze(W):
     g = Gang(W, "gehen", 20)
     g.stand_anteil = 0.62
-    beine = W.wahl(-20, -22, 18, 0, art=G.Strang)
-    beine.sort(key=lambda i: W.lage[i][0])
-    beine_seite(W, beine, -19, (0.5, 0.0, 0.25, 0.75), 24, 4.5, g)
+    beine = W.wahl(-20, -22, 18, 0, art=G.Kugelzug)
+    beine.sort(key=lambda i: W.T[i].K[0][0][2])     # hinten nah, hinten fern, vorn nah, vorn fern
+    for i, ph in zip(beine, (0.5, 0.0, 0.25, 0.75)):
+        (_, v, u), _r = W.T[i].K[0]
+        g.bein([i], u, v, ph, 15, 3.0)
     W.mass(W.alle(), "g_duck", 0, 0, 1.0, 0.96, 1.0)
     g.takt = [("schwanz", 0.6, 20, 0.0)]
     g.wipp = 0.8

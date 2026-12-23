@@ -5,18 +5,16 @@ bekommt im Stil „Umriss allein“ keine kräftige Unterlage, es behält seinen
 """
 
 
-def katze(g=False):
-    """Wie im CI; die Beine ohne Unterlage, damit sie im Stil „Umriss allein“ nicht dick werden (Anmerkung 18.12.);
-    Schnurrhaare auf beiden Seiten (Anmerkung 11:29); Schwanz dünner (Anmerkung 16:18)."""
-    beine = figur.glied([(-16, -20), (-17, -2)], 5, 1) + figur.glied([(9, -20), (10, -2)], 5, 1)
-    beine += figur.glied([(-11, -20), (-11, -2)], 5, 1) + figur.glied([(13, -20), (14, -2)], 5, 1)
-    s = f'<g data-ohne-unterlage="1">{beine}</g>'
+def katze(g=False, umriss=False, schlitz=0.0):
+    """Wie im CI; Leib und Beine in einem Strich, damit sie im Stil „Umriss allein“ nicht dick werden (Anmerkung
+    18.12.; umriss: dieser Stil); Schnurrhaare auf beiden Seiten (Anmerkung 11:29); Schwanz dünner
+    (Anmerkung 16:18)."""
+    s = ""
     # Anmerkung 16:18: Schwanz dünner
     s += regt("schwanz", teil("M-21,-27 C-29.5,-29 -33,-36 -31,-46 C-30.5,-48.8 -28,-48.8 -28.2,-46 "
                               "C-29.8,-38 -26,-32.5 -19.5,-30.5 Z"),
               drehen=(-20, -28, 14))
-    s += flaeche("M-23,-25 C-23,-32 -18,-36 -10,-36 C-2,-36 6,-35 12,-33 "
-                 "C17,-28 15,-20 8,-18 C2,-17 -8,-19 -14,-18 C-20,-18 -23,-20 -23,-25 Z", g)
+    s += katze_seite(lambda d: flaeche(d, g), umriss=umriss, schlitz=schlitz, mach_fern=flaeche)
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
               "L30.5,-52.5 Q33,-54.5 33,-51 L33,-38 "
               "C33,-31 28,-28 21,-28 C14,-28 8,-31 8,-38 Z")

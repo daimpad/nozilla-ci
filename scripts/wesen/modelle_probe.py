@@ -9,7 +9,8 @@ Zeichnungen übernommen; Tiefe, Gelenke und die Teile im Profil sind neu.
 import math
 from types import SimpleNamespace
 
-from geruest import (Ellipsoid, Quer, QuerZ, Kapsel, Platte, Strang, Bild, Kugelauge, Ecken, Schlauch, Punkt,
+from geruest import (Ansicht, Ellipsoid, Quer, QuerZ, Kapsel, Platte, Strang, Bild, Kugelauge, Ecken, Schlauch, Punkt,
+                     Kugelzug, Verbund,
                      zerlege, ellipse_d, buckel_c, f, form, glatt)
 
 INK, FL = "#000000", "#FFFFFF"
@@ -191,28 +192,60 @@ def glied(breite=5.0):
 # Die Zeichnung der Fassung zeigt den Leib im Profil (nach rechts, x im Bild = z im Raum) und den Kopf
 # von vorn. Auf dem Gerüst folgt der Kopf dem Leib; der Blick zum Betrachter ist später eine Bewegung.
 
-def katze(ns):
-    tinte = lambda d: f'<path d="{d}" fill="{INK}"/>'
-    T = []
+def _umriss_allein(d):
+    """Wie umriss_unterlage() in fassungen.py: Tinte, Strich um 5 breiter."""
+    return f'<path d="{d}" fill="{INK}" stroke="{INK}" stroke-width="7.5" stroke-linejoin="round"/>'
+
+
+def _ohne_linie(d):
+    return f'<path d="{d}" fill="{FL}" stroke="{FL}" stroke-width="2.5" stroke-linejoin="round"/>'
+
+
+def katze_leib(mach, schwanz=(), umriss=False, **k):
+    """Leib und Beine der Katze: (Leib, Beine). umriss: Stil „Umriss allein“; die Lagen bringen ihre Unterlage
+    selbst mit, damit die fernen Beine ihren Umriss behalten."""
+    if umriss:
+        mach, k = _ohne_linie, {**k, "unterlage": _umriss_allein, "mach_fern": _ohne_linie}
     leib_d = ("M-23,-25 C-23,-32 -18,-36 -10,-36 C-2,-36 6,-35 12,-33 C17,-28 15,-20 8,-18 "
               "C2,-17 -8,-19 -14,-18 C-20,-18 -23,-20 -23,-25 Z")
     zs = [-22.9, -22, -20, -16, -10, -4, 2, 8, 12, 14.5, 15.4]
     hw = {-22.9: 3, -22: 5.5, -20: 7.5, -16: 9, -10: 9, -4: 8.5, 2: 8.5, 8: 9.5, 12: 9.5, 14.5: 8.5, 15.4: 6}
     H = hoehen(leib_d, zs)
-    leib = QuerZ([(z, hw[z], H[z][0], H[z][1]) for z in zs if H[z]], ns.flaeche)
-    # Beine: Röhren unter dem Leib (immer dahinter, kommen unter ihm hervor), hinten breiter gestellt
-    beine = []
-    for x, z0, z1 in ((5, -11, -10.5), (-5, -16, -16.5), (5.5, 13, 13.5), (-5.5, 9, 9.5)):
-        b = Strang([(x, -20, z0), (x, -2, z1)], glied(5), marke=["ohne-unterlage"])
-        b.hinter = leib
-        beine.append(b)
-    T += beine
+    # Beine (Anmerkung 23.12.): Keule oder Schulter, Gelenk, schmaler Lauf und Pfote; sie gehen ohne Knick in
+    # den Leib über. Das Gelenk knickt, wenn sich das Bein im Gang hebt.
+    def hinterbein(x, z):
+        return Kugelzug([((x * 0.8, -25.3, z - 0.6), 6.2), ((x, -17.5, z + 2.0), 3.4), ((x, -9.5, z - 2.2), 1.7),
+                         ((x, -3.4, z - 0.6), 1.7), ((x, -2.2, z + 1.8), 2.0)], gelenk=(2, -26))
+
+    def vorderbein(x, z):
+        return Kugelzug([((x * 0.8, -26, z - 0.6), 5.0), ((x, -17, z - 0.8), 2.7), ((x, -9.5, z + 0.2), 1.8),
+                         ((x, -3.6, z), 1.7), ((x, -2.2, z + 1.8), 2.0)], gelenk=(1, 34))
+    beine = [hinterbein(5, -9.8), hinterbein(-5, -16.5), vorderbein(5, 14), vorderbein(-5, 7.2)]
+    leib = Verbund([(z, hw[z], H[z][0], H[z][1]) for z in zs if H[z]], mach, beine, hinten=schwanz,
+                   marke=["ohne-unterlage", "strich"], **k)
+    return leib, beine
+
+
+def katze_seite(mach, **k):
+    """Leib und Beine der Seitenzeichnung (Vorlage und Fassung), dieselbe Form wie auf dem Gerüst."""
+    return katze_leib(mach, **k)[0].zeichne(Ansicht(90))
+
+
+def katze(ns, umriss=False, schlitz=0.0):
+    tinte = lambda d: f'<path d="{d}" fill="{INK}"/>'
+    T = []
     # Schwanz: aus dem Rumpf nach oben, leicht zur Seite (von vorn sichtbar neben dem Kopf)
     # Anmerkung 16:18: dünner (vorher 5,6 bis 4,2)
-    schwanz = Schlauch([(0, -28, -21), (1.5, -33, -28.5), (4, -40.5, -31), (6, -46.5, -29.5)], 3.8, 2.8, ns.teil)
+    q0, q1, q2, q3 = (0, -27, -17), (1, -28, -29), (3.5, -37, -34), (6, -47, -29)
+    mitte_ = [tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d
+                    for a, b, c, d in zip(q0, q1, q2, q3)) for t in (i / 12 for i in range(13))]
+    n = len(mitte_) - 1
+    schwanz = Kugelzug([(q, 1.9 - 0.5 * i / n) for i, q in enumerate(mitte_)])
     # Gelenk wie regt("schwanz") im CI (22° in der Ebene der Seitenzeichnung), Drehpunkt am Ansatz
     schwanz.gelenke = (("schwanz", "d", (0.0, -28.0, -21.0), (-1.0, 0.0, 0.0), 22),)
     T.append(schwanz)
+    leib, beine = katze_leib(ns.flaeche, [schwanz], umriss, schlitz=schlitz)
+    T += beine
     T.append(leib)
     # Kopf: von vorn wie in der Zeichnung (Mitte bei x 20,5 der Seitenansicht), Tiefe neu
     zc = 20.5
@@ -224,7 +257,7 @@ def katze(ns):
                 x0=0, plus=1, n=40, fein=1)
     # Ohren hinter dem Kopf: zeigen sich nur, wo sie über ihn hinausragen
     for sx in (-1, 1):
-        o = Ecken([(sx * 12.6, -44.5, zc + 2), (sx * 4.6, -46.8, zc + 2.5), (sx * 9.5, -45.5, zc - 4.5),
+        o = Ecken([(sx * 11.9, -44.5, zc + 2), (sx * 4.6, -46.8, zc + 2.5), (sx * 9.5, -45.5, zc - 4.5),
                    (sx * 11.6, -54.3, zc - 1)], ns.teil)
         o.hinter = kopf
         T.append(o)

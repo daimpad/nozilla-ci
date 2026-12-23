@@ -24,6 +24,7 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 | Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen; ausgenommen die Fassungen „flächig schwarz“ |
 | Umriss | ein Pfad für Körper, Hals und Kopf, damit am Hals keine Naht entsteht |
 | Beine | gerade Röhren (`glied()` aus `scripts/build-figur.py`), vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
+| Beine der Katze | Leib und Beine sind eine Form (23.12.2026): Keule oder Schulter, Gelenk, schmaler Lauf, Pfote, ohne Knick am Leib; ferne Beine liegen dahinter. Dieselbe Form (`katze_leib()` in `scripts/wesen/modelle_probe.py`) tragen Vorlage, Fassungen, Ansichten und Gang |
 | Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`); auf dem Gerüst auch von vorn und schräg (Abschnitt Fassungen und Ansichten) |
 | Mimik | ein Auge, kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
 | Größe | Grundmaß der Figur (Figur 1,0 ist 96 hoch). Kleine Tiere sind größer, als sie wären |

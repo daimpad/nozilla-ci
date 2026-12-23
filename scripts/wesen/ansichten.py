@@ -16,8 +16,8 @@ RICHTUNGEN = [(-90, "PROFIL LINKS"), (-45, "SCHRÄG LINKS"), (0, "VORN"), (45, "
 
 PROBE = {
     ("gorilla", "flaechig"): (W.gorilla, Q.NS_B, W.gorilla_zeichen),
-    ("tier:katze", "umriss"): (W.katze, Q.NS_T, None),
-    ("tier:katze", "flaechig"): (W.katze, Q.NS_T, None),
+    ("tier:katze", "umriss"): (lambda ns: W.katze(ns, umriss=True), Q.NS_T, None),
+    ("tier:katze", "flaechig"): (lambda ns: W.katze(ns, schlitz=0.8), Q.NS_T, None),
     # Anmerkung 16:18: ohne Ausrufezeichen
     ("papagei", "verfeinert"): (lambda ns: W.papagei(ns, "verfeinert"), Q.NS_V, None),
     ("papagei", "flaechig"): (lambda ns: W.papagei(ns, "bestand", Q.NS_WS), Q.NS_B, None),

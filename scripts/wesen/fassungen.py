@@ -144,8 +144,8 @@ GEAENDERT = {
     ("bedenkentraeger", "flaechig"): (B["bedenkentraeger"], "Regen unter der Wolke in Tinte; ohne linken Arm, "
                                                             "Faust mit großem Zeigefinger, ohne Strich über der Faust"),
     ("angsthase", "flaechig"): (B["angsthase"], "ohne Zitterstriche; ohne Arme"),
-    ("tier:katze", "umriss"): (TN["katze"], "Beine ohne kräftige Unterlage; Schnurrhaare auch links; Schwanz dünner"),
-    ("tier:katze", "flaechig"): (TN["katze"], "Schnurrhaare auch links; Schwanz dünner"),
+    ("tier:katze", "umriss"): (lambda g: TN["katze"](g, umriss=True), "Leib und Beine ohne kräftige Unterlage; Schnurrhaare auch links; Schwanz dünner"),
+    ("tier:katze", "flaechig"): (lambda g: TN["katze"](g, schlitz=0.8), "Schnurrhaare auch links; Schwanz dünner"),
     ("schnecke", "verfeinert"): (VN["schnecke"], "ohne die zwei Striche neben dem Mund"),
     ("papagei", "verfeinert"): (ohne_zeichen(VN["papagei"]), "ohne die ganz dünnen Linien (Federkiele, Schwungfedern, Schnabelglanz); "
                                                              "Unterschnabel als schmaler Keil in Tinte unter dem Haken, ohne Zunge; "
