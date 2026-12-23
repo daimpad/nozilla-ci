@@ -1,0 +1,39 @@
+{
+  "id": "motiv.vereinstreffen",
+  "name": "Treffen im Verein",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen begrüßen sich im Stuhlkreis des Vereinsraums, die Runde ist noch leer.",
+  "bilder": 90,
+  "ort": "vereinsraum",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.35,
+        4.75
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.8,
+        3.8
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "stuhl1",
+        "stuhl6"
+      ]
+    }
+  ]
+}

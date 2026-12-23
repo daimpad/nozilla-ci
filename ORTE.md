@@ -110,14 +110,23 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   geraden Strecken, hinten im Punktraster, vorn weiß:
   - `huegel`: Hügel mit Bäumen, rund sind nur deren Kronen
   - `berge`: höhere Berge um ein Tal
+  - `umland`: flache Hügel um eine Ortschaft, mit Bäumen
   - `stadt`: Häuser, hinten mit flachen Dächern, vorn Giebel und Fenster
   Ein Bach ist eine Rinne in der Platte, das Wasser liegt 8 tiefer, mit
   Strömungslinien. Ein Steg liegt bündig mit dem Ufer und ist begehbar.
   Ein Feldweg ist ein Band mit gestrichelten Rändern, eine Straße
   eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind Flächen mit
   Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
+  Für ein Quartier legt `netz` mehrere Straßen über die Platte (`laengs` bei
+  r, `quer` bei l, eine `breite`), an den Kreuzungen offen, und `parks` Flächen
+  mit Gras und Bäumen.
+- **Bau** (`"hinten": true` am Ding, draußen höchstens einer, nicht neben einer
+  Rinne): ein Haus im Maß der Figur an der hinteren Kante der Platte. Es liegt
+  hinter allem, was vor ihm steht, und zählt nicht zum Boden: Niemand geht
+  hinein oder steigt darin auf.
 - **Böden**: Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
-  Straße ausgespart), Wiese; dazu ein Teppich im Raum, im lichten Punktraster.
+  Straße ausgespart), Wiese, glatt (Papier ohne
+  Muster, für das Quartier); dazu ein Teppich im Raum, im lichten Punktraster.
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
     Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.
@@ -175,8 +184,8 @@ Raster auf Möbeln und Teppich; nur der Teppich kam ins CI).
 
 `build-kamera.py` prüft Szenen mit Ort wie jede andere. Dazu kommen diese Prüfungen:
 
-- Eine Figur, die geht, bleibt auf dem Boden des Orts: nicht in eine Wand, nicht
-  ins Wasser; über den Steg darf sie.
+- Eine Figur, die geht, bleibt auf dem Boden des Orts: nicht in eine Wand oder
+  einen Bau, nicht ins Wasser; über den Steg darf sie.
 - Dinge stehen mit der ganzen Grundfläche auf dem Boden. Unter der
   Deckfläche (z < 0) stehen sie nur in der Rinne auf ihrem Grund (z −8),
   wie die Pegellatte.
@@ -190,7 +199,7 @@ Raster auf Möbeln und Teppich; nur der Teppich kam ins CI).
   `regung`, `pruefe-video.py --regung` spart sie aus.
 
 `build-orte.py --check` prüft das Register (Felder, Öffnungen in der Wand,
-Lichtschalter neben einer Tür, Rinne, Steg, Weg, Dinge) und jeden Ort in jeder Stimmung als Szene. Außerdem
+Lichtschalter neben einer Tür, Rinne, Steg, Weg, Straßennetz, Parks, Bau, Dinge) und jeden Ort in jeder Stimmung als Szene. Außerdem
 prüft es, dass die Vorlagen aktuell sind. `build-kamera.py --selbsttest` prüft
 die Fehlerfälle.
 
@@ -207,6 +216,18 @@ die Fehlerfälle.
 | `keller` | Keller | 8 × 7 | Estrich | zwei Regale, gestapelte Kartons mit Akten, Werkzeugkiste und Schrank an der rechten Wand, in den Raum gewandt; ein Fenster hoch oben, Tür |
 | `strasse` | Straße mit drei Häusern | 11 × 8 | Pflaster | drei Häuser, Postfach, Bank, zwei Laternen, Straße mit Mittellinie, zwei Bäume; Stadt als Kulisse |
 | `tal` | Tal mit Feldern am Bach | 11 × 8 | Wiese | Hof, zwei Felder, Bach mit Steg, Traktor, Feldweg, Zaun, zwei Bäume; Berge als Kulisse |
+| `vereinsraum` | Vereinsraum | 9 × 8 | Dielen, Teppich | Kreis aus acht Stühlen, Theke mit Tasse, Garderobe, zwei Stuhlstapel; zwei Fenster, Tür |
+| `vorplatz` | Haus mit Vorplatz | 9 × 8 | Pflaster | Haus mit Eingang als Bau, Fahrrad, Bank, Laterne, großer Baum; Stadt als Kulisse |
+| `quartier` | Quartier als Übersicht | 12 × 10 | glatt | Wohnhäuser, Wohnblöcke, Hochhaus und Bäume als Miniaturen, Straßennetz, Platz, Park; Umland als Kulisse |
+| `amt` | Amt mit Schalter | 9 × 8 | Fliesen | zwei Schalterplätze mit Stühlen dahinter, Aufrufanzeige, Absperrung, drei Wartestühle, Regal, Schrank, Pflanze; ein Fenster, Tür |
+| `rathausplatz` | Rathaus mit Platz | 9 × 8 | Pflaster | Rathaus als Bau, Fahne, Bank, Laterne, großer Baum; Stadt als Kulisse |
+
+`vereinsraum`, `vorplatz`, `quartier`, `amt` und `rathausplatz` stehen seit
+23. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alle fünf“).
+Das Quartier ist ein Modell: Die Häuser sind Miniaturen, eine Figur darin ist
+größer als die meisten Häuser. Es trägt deshalb eine Übersicht und keinen
+Alltag. Die Tinte deckt in den fünf Orten am Tag 1,7 bis 2,5 % des Bildes.
+Zu jedem gibt es eine Vorlagen-Szene in `project/motive/`.
 
 ## Neuer Ort
 

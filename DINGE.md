@@ -202,6 +202,13 @@ Bühnenportal, die Bahnen schieben sich als Zustand zur Seite; wer dahinter
 steht, steht in r vor der Mitte des Dings) und Bauklötze (vier Klötze wachsen
 als Zustand nacheinander, der letzte trägt die Signatur, grün als Motiv). Der
 Bildschirm bekommt einen Ladebalken als Zustand, ohne Zahl.
+Seit 23. Dezember 2026 für die Orte Vereinsraum, Vorplatz, Quartier, Amt und
+Rathausplatz ([`ORTE.md`](ORTE.md)): Haus mit Eingang und Rathaus (im Maß der
+Figur, höher als eine Tür), großer Baum (seine Krone neigt sich im Wind),
+Schalterplatz, Aufrufanzeige (hängt an der linken Wand), Absperrung,
+Stuhlstapel und Garderobe; dazu Miniaturen für die Übersicht: Wohnhaus,
+Wohnblock, Hochhaus und Stadtbaum. Miniaturen stehen nur unter ihresgleichen,
+nicht neben Dingen im Maß der Figur.
 Seit 23. Dezember 2026 aus der Lückenliste der Motivbibliothek, was in
 mindestens fünf Serien vorkommt und fehlte (freigegeben nach Musterbogen): Blatt
 (Formular mit Stift: leer, ausgefüllt, unterschrieben), Aushang (Liste mit Klemme:
@@ -214,7 +221,8 @@ rechten gespiegelt. Ihr Inhalt ist nur angedeutet: Was man lesen soll, ist eine
 Einblendung ([`VIDEO.md`](VIDEO.md) Abschnitt 5). Eine Zeile, die stärker ist als
 eine Kante, ist ein Band in Tinte und kein dicker Strich.
 Alle als `ding-<name>.svg`, im Szenenmaß neben
-der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg).
+der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg),
+die beiden Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in
 ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`
 schreibt sie dorthin, in Python liefert `im_mass(name, 2)` ein einzelnes Ding.

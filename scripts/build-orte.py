@@ -113,6 +113,15 @@ KULISSEN = {
         "wolken": [(-1.0, 2.0, 100, 2.0), (3.0, -1.6, 104, 1.8)],
         "sonne": ("rechts", 0.36, 74),
     },
+    "umland": {
+        "fern": {"links": [(0, 40), (0.2, 46), (0.42, 36), (0.65, 44), (0.85, 34), (1, 28)],
+                 "rechts": [(0, 40), (0.2, 34), (0.4, 45), (0.62, 36), (0.82, 42), (1, 28)]},
+        "nah": {"links": [(0, 20), (0.3, 16), (0.6, 24), (0.85, 17), (1, 14)],
+                "rechts": [(0, 20), (0.25, 25), (0.55, 17), (0.8, 22), (1, 14)]},
+        "baeume": [("links", 0.6), ("rechts", 0.25), ("rechts", 0.8)],
+        "wolken": [(-1.4, 4.6, 66, 2.1), (5.4, -1.4, 70, 1.9)],
+        "sonne": ("rechts", 0.62, 40),
+    },
     "stadt": {
         "fern": {"links": [(0, 66), (0.12, 66), (0.12, 84), (0.3, 84), (0.3, 62), (0.46, 62), (0.46, 92),
                            (0.58, 92), (0.58, 70), (0.78, 70), (0.78, 80), (0.92, 80), (0.92, 58), (1, 58)],
@@ -162,18 +171,30 @@ def quader(s, *a, **k):
 # ── Register ────────────────────────────────────────────────────────────────
 def boden_flaechen(o):
     """Wo Figuren gehen und Dinge stehen: Rechtecke (r0, l0, r1, l1) auf der Deckfläche.
-    Im Raum ohne die Wände, draußen ohne die Rinne, dafür mit dem Steg."""
+    Im Raum ohne die Wände, draußen ohne die Rinne, dafür mit dem Steg, und ohne den Bau,
+    der an der hinteren Kante steht („hinten“)."""
     a, b = o["platte"]
     if o["art"] == "raum":
         return [(WAND_T, WAND_T, a, b)]
     if "rinne" not in o:
-        return [(0, 0, a, b)]
+        bau = next((x for x in o.get("dinge", []) if x.get("hinten")), None)
+        if bau is None:
+            return [(0, 0, a, b)]
+        r0, l0, r1, l1 = grundflaeche(bau)
+        return [(r1, 0, a, b), (0, 0, a, l0), (0, l1, a, b), (0, 0, r0, b)]
     r1, r2 = o["rinne"]
     fl = [(0, 0, r1, b), (r2, 0, a, b)]
     if "steg" in o:
         st = o["steg"]
         fl.append((st["von"], st["l"], st["bis"], st["l"] + st["breite"]))
     return fl
+
+
+def grundflaeche(x):
+    """Grundfläche (r0, l0, r1, l1) eines Dings des Orts, gespiegelt (b, a)."""
+    _, (da, db), _ = D.ding_zustand(x["ding"], spiegel=x.get("blick") == "links")
+    r, l, _ = x["ort"]
+    return r, l, r + da, l + db
 
 
 def boden_kante(o, p):
@@ -203,7 +224,8 @@ def pruefe_register():
             fehler.append(f"{wer}: unbekannter Boden {o.get('boden')} ({', '.join(BOEDEN)})")
         a, b = o["platte"]
         erlaubt = {"name", "beschreibung", "art", "platte", "boden", "dinge", "figur"}
-        erlaubt |= {"oeffnungen", "teppich", "schalter"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen"}
+        erlaubt |= {"oeffnungen", "teppich", "schalter"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen",
+                                                                                                   "netz", "parks"}
         for k in o:
             if k not in erlaubt:
                 fehler.append(f"{wer}: unbekanntes Feld „{k}“ für art {o['art']}")
@@ -245,8 +267,14 @@ def pruefe_register():
                     fehler.append(f"{wer}: Feld {n} liegt nicht auf der Platte oder ist kleiner als 1 × 1")
                 if "rinne" in o and r0 < o["rinne"][1] and o["rinne"][0] < r0 + a0:
                     fehler.append(f"{wer}: Feld {n} liegt in der Rinne")
+            fehler += pruefe_quartier(wer, o)
         ids = set()
+        hinten_ = [x["id"] for x in o.get("dinge", []) if "hinten" in x]
+        if hinten_ and (o["art"] == "raum" or "rinne" in o or len(hinten_) > 1):
+            fehler.append(f"{wer}: „hinten“ trägt draußen höchstens ein Bau, nicht neben einer Rinne")
         for x in o.get("dinge", []):
+            if x.get("hinten", True) is not True:
+                fehler.append(f"{wer}: Ding {x['id']}: hinten ist true oder entfällt")
             if x["id"] in ids:
                 fehler.append(f"{wer}: Ding {x['id']} doppelt")
             ids.add(x["id"])
@@ -254,6 +282,32 @@ def pruefe_register():
                 fehler.append(f"{wer}: unbekanntes Ding {x['ding']}")
             if x.get("blick", "rechts") not in ("rechts", "links"):
                 fehler.append(f"{wer}: Ding {x['id']} mit Blick „{x['blick']}“ (rechts, links)")
+    return fehler
+
+
+def pruefe_quartier(wer, o):
+    """Straßennetz und Parks liegen auf der Platte, die Straßen mit Abstand zueinander, die
+    Parks neben den Straßen."""
+    a, b = o["platte"]
+    fehler, baender = [], []
+    if "netz" in o:
+        n = o["netz"]
+        if set(n) != {"laengs", "quer", "breite"} or not n["laengs"] or not n["quer"]:
+            return [f"{wer}: netz ist {{laengs: [r …], quer: [l …], breite}}, je mindestens eine Straße"]
+        w = n["breite"] / 2
+        for feldname, ende in (("laengs", a), ("quer", b)):
+            xs = n[feldname]
+            if any(y - x < 2 * n["breite"] for x, y in zip([-w] + xs, xs + [ende + w])):
+                fehler.append(f"{wer}: netz {feldname}: aufsteigend, zwischen zwei Straßen und zum Rand "
+                              f"mindestens eine Straßenbreite")
+        baender = [(x - w, 0, x + w, b) for x in n["laengs"]] + [(0, x - w, a, x + w) for x in n["quer"]]
+        if any(k in o for k in ("strasse", "weg", "rinne")):
+            fehler.append(f"{wer}: neben einem Straßennetz gibt es keine einzelne Straße, keinen Weg und keine Rinne")
+    for n, (r, l, a0, b0) in enumerate(o.get("parks", [])):
+        if not (0 <= r and r + a0 <= a and 0 <= l and l + b0 <= b and min(a0, b0) >= 1.5):
+            fehler.append(f"{wer}: Park {n} liegt nicht auf der Platte oder ist kleiner als 1,5 × 1,5")
+        if any(r < r1 and r0 < r + a0 and l < l1 and l0 < l + b0 for r0, l0, r1, l1 in baender):
+            fehler.append(f"{wer}: Park {n} liegt auf einer Straße")
     return fehler
 
 
@@ -575,6 +629,52 @@ def feld(p, s):
     return "".join(out)
 
 
+def netz(o, s):
+    """Straßennetz des Quartiers: Bänder entlang l („laengs“, bei r) und entlang r („quer“,
+    bei l); die Bordsteine sind an den Kreuzungen offen, die Mitte ist gestrichelt."""
+    a, b = o["platte"]
+    n = o["netz"]
+    w = n["breite"] / 2
+    out = []
+
+    def frei(bis, quer):
+        """Strecken zwischen 0 und bis ohne die Bänder, die kreuzen."""
+        p, r = 0, []
+        for q in quer:
+            r.append((p, q - w))
+            p = q + w
+        return r + [(p, bis)]
+
+    d = f"{f(12 * s / S0)} {f(10 * s / S0)}"
+    for r in n["laengs"]:
+        for x0, x1 in frei(b, n["quer"]):
+            for v in (r - w, r + w):
+                out.append(linie([ip(v, x0, 0, s), ip(v, x1, 0, s)], FEIN))
+            out.append(linie([ip(r, x0 + 0.1, 0, s), ip(r, x1 - 0.1, 0, s)], HAAR, dash=d))
+    for l in n["quer"]:
+        for x0, x1 in frei(a, n["laengs"]):
+            for v in (l - w, l + w):
+                out.append(linie([ip(x0, v, 0, s), ip(x1, v, 0, s)], FEIN))
+            out.append(linie([ip(x0 + 0.1, l, 0, s), ip(x1 - 0.1, l, 0, s)], HAAR, dash=d))
+    return "".join(out)
+
+
+def park(p, s, st, wind=None):
+    """Park: Fläche mit Rand, darin Gras (nicht im Schnee) und ein Weg quer hindurch."""
+    r, l, a, b = p
+    A = lambda u, v: ip(r + u, l + v, 0, s)
+    out = [poly([A(0, 0), A(a, 0), A(a, b), A(0, b)], BODEN, FEIN)]
+    m, d = b / 2, 0.16
+    for v in (m - d, m + d):
+        out.append(linie([A(0, v), A(a, v)], HAAR))
+    if st != "schnee":
+        rnd = random.Random(4)
+        for i in range(int(a / 0.6)):
+            for v in (0.35, m - 0.4, m + 0.6, b - 0.2):
+                out.append(bueschel(*A(0.3 + 0.6 * i + rnd.uniform(-0.08, 0.08), v), rnd, 0.8 * s / S0, wind))
+    return "".join(out)
+
+
 def pfuetze(p, s):
     """Pfütze: flache Fläche aus geraden Strecken, darin zwei kurze Linien."""
     r, l, a, b = p
@@ -857,6 +957,9 @@ def hinten(o, st, h, s, mit_schalter=False, wind=None):
         out.append(weg(o["weg"], s))
     if "strasse" in o:
         out.append(strasse(o["strasse"], s))
+    if "netz" in o:
+        out.append(netz(o, s))
+    out += [park(p, s, st, wind) for p in o.get("parks", [])]
     if "rinne" in o:
         out.append(stroemung(o, s))
     if st == "regen":

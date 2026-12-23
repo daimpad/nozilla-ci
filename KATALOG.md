@@ -26,15 +26,20 @@ Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne E
 Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).
 Übersicht: `project/assets/motive/motive-uebersicht.svg`.
 
+- `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, steht hinter dem Tresen, wer ein Anliegen hat, davor.
+- `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
 - `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person steht im Büro neben ihrem Tisch, der Bildschirm ist an.
 - `bach` Messen am Bach: Ort `bach`, 1 Figur. Eine Person steht draußen an der Messstelle am Bach.
 - `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen stehen sich im Beratungsraum am Tisch gegenüber: wer berät links, wer Rat sucht rechts.
 - `keller` Suche im Keller: Ort `keller`, 1 Figur. Eine Person steht im Keller vor Regalen und Kartons.
 - `kurs` Kurs mit Tafel: Ort `kursraum`, 2 Figuren. Eine Person erklärt im Kursraum an der Tafel, eine zweite hört vorn rechts zu.
+- `quartier` Überblick über das Quartier: Ort `quartier`, 1 Figur. Eine Person steht auf dem Platz mitten im Quartier, größer als die meisten Häuser, wie an einem Modell.
 - `sitzung` Sitzung zu dritt: Ort `sitzungsraum`, 3 Figuren. Drei Personen im Sitzungsraum: eine vorn bei der Tafel, zwei am Tisch.
 - `strasse` Begegnung auf der Straße: Ort `strasse`, 2 Figuren. Zwei Personen begegnen sich draußen vor den Häusern.
 - `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal bei den Feldern.
 - `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen stehen in der Teeküche und reden nebenbei.
+- `vereinstreffen` Treffen im Verein: Ort `vereinsraum`, 2 Figuren. Zwei Personen begrüßen sich im Stuhlkreis des Vereinsraums, die Runde ist noch leer.
+- `vor-dem-rathaus` Vor dem Rathaus: Ort `rathausplatz`, 2 Figuren. Zwei Personen sprechen auf dem Platz vor den Stufen des Rathauses.
 
 ## Orte (`ort`, ORTE.md)
 
@@ -47,6 +52,11 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `keller` Keller (Raum): `regal1`, `regal2`, `karton1`, `karton2`, `karton3`, `akten`, `werkzeugkiste`, `schrank`
 - `strasse` Straße mit drei Häusern (draußen): `haus1`, `haus2`, `haus3`, `postfach`, `laterne1`, `bank`, `laterne2`, `baum1`, `baum2`
 - `tal` Tal mit Feldern am Bach (draußen): `hof`, `baum1`, `baum2`, `traktor`, `zaun`
+- `vereinsraum` Vereinsraum (Raum): `theke`, `tasse`, `garderobe`, `stapel1`, `stapel2`, `stuhl1`, `stuhl2`, `stuhl3`, `stuhl4`, `stuhl5`, `stuhl6`, `stuhl7`, `stuhl8`
+- `vorplatz` Haus mit Vorplatz (draußen): `haus`, `fahrrad`, `baum`, `bank`, `laterne`
+- `quartier` Quartier als Übersicht (draußen): `hochhaus`, `block1`, `block2`, `haus10`, `haus11`, `haus1`, `haus2`, `haus3`, `haus4`, `haus5`, `haus6`, `haus7`, `block4`, `haus8`, `haus9`, `baum1`, `baum2`, `baum3`, `baum4`, `baum5`, `baum6`, `baum7`, `baum8`, `baum9`, `baum10`, `baum11`, `baum12`
+- `amt` Amt mit Schalter (Raum): `regal`, `schrank`, `anzeige`, `stuhl1`, `stuhl2`, `platz1`, `platz2`, `wartestuhl1`, `wartestuhl2`, `wartestuhl3`, `absperrung`, `pflanze`
+- `rathausplatz` Rathaus mit Platz (draußen): `rathaus`, `fahne`, `baum`, `bank`, `laterne`
 
 Stimmungen (`stimmung`): `tag`, `abend`, `regen`, `nacht`, `schnee`, `nebel`, `dunkel`. Nicht jede gilt für jeden Ort (ORTE.md).
 
@@ -112,6 +122,18 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `kloetze` Bauklötze: `leer`, `einer`, `zwei`, `drei`, `vier` (grün: kloetze)
 - `waschmaschine` Waschmaschine; Leben `trommel`
 - `fahne` Fahne
+- `haus-gross` Haus mit Eingang
+- `rathaus` Rathaus
+- `wohnhaus` Wohnhaus, klein
+- `wohnblock` Wohnblock, klein
+- `hochhaus` Hochhaus, klein
+- `baum-klein` Stadtbaum, klein
+- `baum-gross` Großer Baum
+- `tresen` Schalterplatz
+- `aufrufanzeige` Aufrufanzeige
+- `absperrung` Absperrung
+- `stuhlstapel` Stuhlstapel
+- `garderobe` Garderobe
 - `blatt` Blatt: `leer`, `ausgefuellt`, `unterschrieben` (grün: unterschrift)
 - `aushang` Aushang: `leer`, `zwei-zeilen`, `liste`, `markiert`, `abgehakt` (grün: marker)
 - `wandkarte` Wandkarte: `leer`, `orte`, `verbunden`, `markiert` (grün: marker)
