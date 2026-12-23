@@ -5,7 +5,8 @@ Eine Szene ist eine JSON-Datei unter project/kamera/ (Schema unten). Sie nennt
 die Bühne, die Dinge, die Figuren mit ihren Bewegungen aus project/bewegung/
 und die Kameraspur. Jedes Bild wird in seiner Bildgröße neu gezeichnet: Bühne
 und Dinge in der Geometrie vergrößert (build-dinge.py), die Figur im Maß
-1,44 · Zoom (build-bewegung.py). Striche bleiben gleich, das Punktraster
+1,44 · Zoom (build-bewegung.py). Alle Striche der Bühne werden
+näher heran gemeinsam kräftiger (strich_nah in regeln.json), das Punktraster
 hat in stehenden Bildern 6 px und wächst in Fahrten mit der Fläche
 (raster_zoom; VIDEO.md, Abschnitt 4). Ein Bild als Ganzes zu vergrößern würde
 jeden Strich mit vergrößern.
@@ -299,6 +300,7 @@ S0 = REGELN["mass"]["buehne"]
 KF = REGELN["mass"]["figur"]
 STUFEN = {n: v["zoom"] for n, v in REGELN["stufen"].items()}
 STRICHE = set(REGELN["striche"])
+STRICH_NAH = sorted((float(z), v) for z, v in REGELN["strich_nah"]["faktor"].items())
 GLIED_AB = 9            # breitere Pfade sind gezeichnete Glieder, keine Striche
 DINGFN = {k: fn for k, _, fn in D.DINGE}
 WESEN = {k: (name, fn, gruen) for k, name, _, fn, gruen in WS.WESEN}   # Fabelwesen: Name, Zeichnung, grün?
@@ -964,6 +966,7 @@ SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("ba
 
 class Szene:
     def __init__(self, pfad):
+        self.fremde_striche = set()     # Stärken außerhalb regeln.json, beim Zeichnen gefunden
         self.pfad = pfad
         self.d = json.load(open(pfad, encoding="utf-8"))
         self.name = os.path.splitext(os.path.basename(pfad))[0]
@@ -2698,9 +2701,42 @@ class Szene:
     def welt(self, i):
         alt, D.SK_FUELLUNG = D.SK_FUELLUNG, S0 * self.raster_zoom(i)
         try:
-            return self._welt(i)
+            return self.striche_wachsen(self._welt(i), self.ansicht(i)[0])
         finally:
             D.SK_FUELLUNG = alt
+
+    def striche_wachsen(self, svg, z):
+        """Näher heran werden alle Striche der Bühne gemeinsam kräftiger (regeln.json, strich_nah):
+        Figuren, Dinge, Wesen, Tiere und Orte im selben Verhältnis. Röhren und Umrisse aus einem
+        schwarzen und einem weißen Strich auf demselben Pfad behalten ihr Inneres, nur ihr Rand wächst."""
+        mal = strich_faktor(z)
+        weiss, schwarz = {}, set()
+        strich = re.compile(r'<(\w+)(\s[^>]*?stroke-width="([\d.]+)"[^>]*)>')
+        for m in strich.finditer(svg):
+            d, farbe = _attr(m.group(2), "d"), _attr(m.group(2), "stroke")
+            if d and farbe == B.FL:
+                weiss[d] = float(m.group(3))
+            elif d and farbe == B.INK:
+                schwarz.add(d)
+        paare = schwarz & set(weiss)
+
+        def element(m):
+            attr, w = m.group(2), float(m.group(3))
+            d, farbe = _attr(attr, "d"), _attr(attr, "stroke")
+            nenn = float(_attr(attr, "data-strich") or w)
+            if farbe != B.FL and not (farbe == B.INK and _attr(attr, "fill") == B.INK):
+                if nenn < GLIED_AB and nenn not in STRICHE:
+                    self.fremde_striche.add(nenn)
+            if d in paare and farbe in (B.INK, B.FL):
+                neu = w if farbe == B.FL else w + max(w - weiss[d], 0) * (mal - 1)
+            elif nenn < GLIED_AB:
+                neu = w * mal
+            else:
+                neu = w
+            return m.group(0) if neu == w else m.group(0).replace(
+                f'stroke-width="{m.group(3)}"', f'stroke-width="{f(neu)}"', 1)
+
+        return strich.sub(element, svg)
 
     def _welt(self, i):
         z, c, _, e = self.ansicht(i)
@@ -2847,6 +2883,13 @@ def _ding_rahmen(key, werte=None, spiegel=False):
     return min(xs) - 12, min(ys) - 12, max(xs) + 12, max(ys) + 6
 
 
+def strich_faktor(z):
+    """Wie viel kräftiger ein Strich im Zoom z steht: gleichmäßig je Verdopplung (regeln.json, strich_nah)."""
+    (z0, f0), (z1, f1) = STRICH_NAH
+    u = math.log(min(max(z, z0), z1) / z0) / math.log(z1 / z0)
+    return f0 * (f1 / f0) ** u
+
+
 def fahrt(z0, c0, z1, c1, e):
     """Zwischenstand einer Fahrt beim Fortschritt e (nach der Kurve). Der Zoom
     läuft logarithmisch um den Punkt q, der in beiden Einstellungen an derselben
@@ -2972,18 +3015,8 @@ def pruefe(sz):
             sz.regung_an = True
         return [ruhig[i] for i in range(von, bis)]
 
-    # 1 Striche bleiben gleich
-    fremd = set()
-    for b in bilder:
-        for el in re.findall(r'<[^>]*stroke-width="[\d.]+"[^>]*>', b):
-            if f'stroke="{B.FL}"' in el:
-                continue    # weiß gezogen ist Fläche, kein Strich: das Innere einer Röhre eines Fabelwesens
-            if f'fill="{B.INK}"' in el and f'stroke="{B.INK}"' in el:
-                continue    # schwarz auf schwarz ist Fläche: der Rand unter einer Fassung „Umriss allein“
-            # data-strich: Stärke vor dem Ausgleich einer Stauchung (Fassung in Haltung, geruest.bild_mit)
-            w = (re.search(r'data-strich="([\d.]+)"', el) or re.search(r'stroke-width="([\d.]+)"', el)).group(1)
-            if float(w) < GLIED_AB and float(w) not in STRICHE:
-                fremd.add(float(w))
+    # 1 Nur Striche der Szene (regeln.json, striche)
+    fremd = sz.fremde_striche      # gesammelt beim Zeichnen, vor dem Wachsen in der Nähe
     mess["striche"] = "fest" if not fremd else sorted(fremd)
     if fremd:
         fehler.append(f"Strichstärken außerhalb {sorted(STRICHE)}: {sorted(fremd)}")
@@ -3485,6 +3518,10 @@ def selbsttest():
     import tempfile
     basis = json.load(open(os.path.join(QUELLE, "sequenz.json"), encoding="utf-8"))
     falsch = []
+
+    # Striche in der Nähe: Totale 1, Halbnah 1,6, dazwischen gleichmäßig je Verdopplung
+    if [round(strich_faktor(z), 3) for z in (0.5, 1, 2, 4, 5)] != [1, 1, 1.265, 1.6, 1.6]:
+        falsch.append("Striche wachsen in der Nähe nicht wie in regeln.json")
 
     def szene(aendern, d0=basis):
         d = copy.deepcopy(d0)

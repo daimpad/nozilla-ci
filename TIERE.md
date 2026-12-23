@@ -18,7 +18,7 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 
 | Was | Wert |
 | --- | --- |
-| Umriss | 2,5, runde Enden und Ecken, in jeder Größe |
+| Umriss | 2,5, runde Enden und Ecken; in Szenen näher heran kräftiger ([`VIDEO.md`](VIDEO.md), Abschnitt 4) |
 | Flächen | Weiß; Grün nur auf dem Körper, eine grüne Stelle je Bild |
 | Innere Linien | höchstens drei, Stärke 1,8 (Flügel, Ohr, Kieme) |
 | Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen; ausgenommen die Fassungen „flächig schwarz“ |

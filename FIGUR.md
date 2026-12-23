@@ -256,7 +256,7 @@ Die acht Richtungen, stehend und in Freude:
 
 | Was | Wert |
 | --- | --- |
-| Umriss der ganzen Figur | 2,5, in jeder Größe gleich |
+| Umriss der ganzen Figur | 2,5 in jeder Vorlage, in Szenen näher heran kräftiger ([`VIDEO.md`](VIDEO.md), Abschnitt 4) |
 | innere Linien (Arm vor dem Körper) | 2,5, zum Gelenk hin offen |
 | Enden und Ecken | rund (`stroke-linecap: round`, `stroke-linejoin: round`) |
 | Mund, Brauen, geschlossene Augen | 1,8 |

@@ -62,6 +62,12 @@ und [`FIGUR.md`](FIGUR.md).
   3 px (Kante), Haarlinie 1,5 px, Umriss der Figur 2,5 px. Gestrichelt nur für
   angedeutete Grenzen (HR 16). Entschieden am 16. 12. 2026 nach dem Vergleich
   im Videobild: doppelte Striche wirkten zu fett und zu klobig.
+* **Näher heran werden alle Striche der Bühne gemeinsam kräftiger** (entschieden
+  am 23. 12. 2026): Figuren, Dinge, Wesen, Tiere und Orte im selben Verhältnis,
+  in der Totale wie oben, in der Halbtotale 1,26-fach, in Halbnah und Detail
+  1,6-fach (Umriss der Figur 4 px). In einer Fahrt wachsen sie mit dem Zoom.
+  Einblendungen, Text und Raster bleiben fest. `scripts/build-kamera.py`
+  rechnet das für jede Szene (`strich_nah` in `project/kamera/regeln.json`).
 * Figur und Dinge werden in ihrer Geometrie vergrößert, nicht als Bild: die
   Figur im Maß 1,44 (`figur(k=1.44)` in `scripts/build-ausdruck.py`), die Dinge
   mit `scripts/build-dinge.py --video <ordner>`. Ein Bild auf das Doppelte zu
@@ -152,7 +158,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   wo genug freie Fläche der Bühne um sie liegt, nie von der Seite; wo es
   passt, kommt, wer fliegt oder hängt, von oben; der Yeti steht hart da
   (entschieden am 18. 12. 2026). In einer Szene stehen sie unter `wesen` und
-  `tiere` (`scripts/build-kamera.py`), im Maß der Figur mit festen Strichen.
+  `tiere` (`scripts/build-kamera.py`), im Maß der Figur mit den Strichen der Szene.
 * Regung im Stand (entschieden am 18. 12. 2026): Fabelwesen und Tiere regen
   sich, solange sie stehen. In kurzen Stößen tun sie, wofür sie bekannt sind
   (der Gorilla trommelt, der Vogel flattert, der Hund wedelt), wenige Schläge
@@ -172,7 +178,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Läufe in [`DINGE.md`](DINGE.md), Wind in [`ORTE.md`](ORTE.md).
   `scripts/build-kamera.py` legt sie und nennt ihre Kästen wie die der Regung.
 * Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
-  vergrößert, Striche bleiben (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
+  vergrößert, die Striche wachsen gemeinsam und langsamer (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
   jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und
   Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
   `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:

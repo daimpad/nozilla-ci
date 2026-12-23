@@ -43,7 +43,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 
 | Was | Wert |
 | --- | --- |
-| Umriss | 2,5, runde Enden und Ecken, in jeder Größe |
+| Umriss | 2,5, runde Enden und Ecken; in Szenen näher heran kräftiger ([`VIDEO.md`](VIDEO.md), Abschnitt 4) |
 | Feine Linien | 1,8 für Mund, Brauen und Lider |
 | Farben | Weiß und Tinte; eine grüne Stelle je Bild, am Wesen oder an dem, worum es geht (Blitz des Vogels, Licht des Glühwürmchens, Truhe des Drachen) |
 | Form | Lebewesen rund, Dinge eckig (Hausregel 31): Akten, Truhe, Aquarium, Helm und Blitz sind eckig |
@@ -353,7 +353,8 @@ bleibt alles wie im Abschnitt davor.
 * Kein `gesicht` und kein `gruen`: Die Fassung bleibt ohne Grün. Das Grün
   steht als Zeichen am Wesen (`zeichen` mit `an` und `gruen`) oder liegt auf
   dem Ding, um das es geht.
-* Die Striche bleiben fest wie bei der Vorlage: Der Umriss bleibt 2,5, Röhren
+* Die Striche haben das Maß der Vorlage und wachsen näher heran mit allen anderen
+  der Szene ([`VIDEO.md`](VIDEO.md), Abschnitt 4): Der Umriss ist 2,5, Röhren
   werden breiter, feine Linien nehmen den nächsten Strich der Szene.
 * `build-kamera.py` prüft zusätzlich: Ein Weg bleibt auf der Platte und führt
   nicht durch ein Ding. Eine Einblendung an einer Fassung kommt erst nach
