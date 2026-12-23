@@ -196,7 +196,10 @@ Schema einer Szene:
                 Zahl; Linie: Anfang); an (Bezeichnung und Zeichen): Kennung eines
                 Dings, Fabelwesens oder Tiers,
                 die Bezeichnung steht mittig darüber, wie die Kamera es beim
-                Erscheinen zeigt. Ein Marker *wort* wächst 9 Bilder nach dem
+                Erscheinen zeigt. Eine Bezeichnung (kein Zeichen) kann auch an
+                einer Figur stehen, als Name oder Rolle über ihrem Kopf: Die
+                Figur ist dann schon da und bleibt bis zum Ende der Szene an
+                ihrem Platz (entschieden am 23. 12. 2026). Ein Marker *wort* wächst 9 Bilder nach dem
                 Erscheinen, höchstens einer je Einblendung. Jede Einblendung
                 liegt ganz in der freien Fläche, keine überdeckt eine andere
                 (Linien ausgenommen), und keine verdeckt eine Figur oder ein Ding,
@@ -1517,7 +1520,8 @@ class Szene:
             if k not in ("id", "art", "ort", "an", "ab", "wort", *EINBLENDUNG_FELDER):
                 raise ValueError(f"{eid}: unbekanntes Feld „{k}“")
         if ("ort" in x) == ("an" in x):
-            raise ValueError(f"{eid}: eine Einblendung steht entweder an einem Ort (Bildpunkte) oder an einem Ding")
+            raise ValueError(f"{eid}: eine Einblendung steht entweder an einem Ort (Bildpunkte) oder an einem Ding "
+                             f"oder einer Figur")
         for k in EINBLENDUNGEN[x["art"]]:
             if k not in x:
                 raise ValueError(f"{eid}: {x['art']} braucht „{k}“")
@@ -1525,8 +1529,12 @@ class Szene:
             if x["art"] not in EINBLENDUNG["am_ding"]:
                 raise ValueError(f"{eid}: nur eine Bezeichnung oder ein Zeichen steht an einem Ding, "
                                  f"{x['art']} steht an einem Ort")
-            if x["an"] not in self.dinge and x["an"] not in self.wesen:
-                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene, kein Fabelwesen und kein Tier")
+            if x["an"] not in self.dinge and x["an"] not in self.wesen and x["an"] not in self.figuren:
+                raise ValueError(f"{eid}: steht an {x['an']}, das ist kein Ding der Szene, keine Figur, kein Fabelwesen "
+                                 f"und kein Tier")
+            if x["an"] in self.figuren and x["art"] != "bezeichnung":
+                raise ValueError(f"{eid}: an einer Figur steht nur eine Bezeichnung (Name oder Rolle); ihr Zeichen "
+                                 f"trägt sie mit „ausdruck“ oder „geste“")
         if sum(t.count("*") for t in _texte(x)) not in (0, 2):
             raise ValueError(f"{eid}: höchstens ein Marker (*wort*) je Einblendung")
         for k, arten in NUR_FUER.items():
@@ -3432,6 +3440,17 @@ def pruefe(sz):
             if fahrt:
                 fehler.append(f"Einblendung {eid} steht an {x['an']}, die Kamera fährt danach (Bild {fahrt[0]}); "
                               f"sie fährt nicht mit")
+            if x["an"] in sz.figuren:
+                # an einer Figur (Name, Rolle): Sie steht oder sitzt schon dort und bleibt bis zum Ende der Szene
+                fid, da = x["an"], sz.teile(x["an"], x["ab"])
+                if da is None:
+                    fehler.append(f"Einblendung {eid} steht an Figur {fid}, die in Bild {x['ab']} noch nicht da ist")
+                else:
+                    weg = next((i for i in range(x["ab"], sz.n)
+                                if any(abs(p - q) > 1e-6 for p, q in zip(sz.teile(fid, i)["ort"], da["ort"]))), None)
+                    if weg is not None:
+                        fehler.append(f"Einblendung {eid} steht an Figur {fid}, die danach geht, sich setzt oder "
+                                      f"aufsteht (Bild {weg}); sie geht nicht mit")
         if x["art"] == "karte":
             innen = KARTE["breite_hoechstens"] - 2 * KARTE["polster"][1] - 2 * KARTE["kante"]
             for t, w in karte_mass(x)[2]:
@@ -4694,6 +4713,20 @@ def selbsttest():
         falsch.append("haltung.json: Das Häkchen der Geste daumen-hoch ist nicht der eine grüne Fleck am Ende")
     if sz.bild(g - 1) == sz.bild(g + 15) or sz.bild(g + 15) != sz.bild(g + 20):
         falsch.append("haltung.json: Die Geste wechselt nicht in 15 Bildern und steht danach")
+    # Eine Bezeichnung steht an einer Figur, die an ihrem Platz bleibt (Rolle über der sitzenden Person)
+    x, y, anker = sz.einblendung_ort("rolle")
+    z, c, _, _ = sz.ansicht(sz.einblendungen["rolle"]["ab"])
+    x0, y0, x1, _ = im_bild(sz.figur_rahmen("b", sz.einblendungen["rolle"]["ab"]), z, c)
+    if anker != "unten-mitte" or not x0 < x < x1 or y != round(y0 - EINBLENDUNG_ABSTAND):
+        falsch.append(f"haltung.json: Bezeichnung an der Figur b steht bei ({x}, {y}, {anker}), Figur ({x0:.0f}, {y0:.0f}, {x1:.0f})")
+    erwarte("Bezeichnung an einer Figur, die sich danach setzt",
+            lambda d: d["einblendungen"].__setitem__(1, {"id": "rolle", "art": "bezeichnung", "text": "Rat", "an": "a", "ab": 20}),
+            "steht an Figur a, die danach geht, sich setzt oder aufsteht", hal)
+    erwarte("Zeichen an einer Figur", lambda d: d["einblendungen"].__setitem__(
+        1, {"id": "rolle", "art": "zeichen", "zeichen": "nz-file-lines", "an": "b", "wort": [1, 0]}),
+            "an einer Figur steht nur eine Bezeichnung", hal)
+    erwarte("Bezeichnung an etwas, das es nicht gibt", lambda d: d["einblendungen"][1].update(an="c"),
+            "kein Ding der Szene, keine Figur", hal)
     erwarte("Feld an der Figur unbekannt", lambda d: d["figuren"][0].update(pose="winken"),
             "unbekanntes Feld „pose“", hal)
     erwarte("Feld in der Spur unbekannt", lambda d: d["figuren"][0]["spur"][1].update(dauer=5),

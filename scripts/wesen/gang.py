@@ -582,10 +582,11 @@ def g_spatz(W):
 @gang_von("hund", "trabt, der Schwanz wedelt")
 def g_hund(W):
     g = Gang(W, "gehen", 16)
-    beine = W.wahl(-25, -27, 20, 1, art=G.Bild)
-    beine.sort(key=lambda i: W.lage[i][0])          # hinten fern, hinten nah, vorn fern, vorn nah
-    phasen = (0.0, 0.5, 0.5, 0.0)
-    beine_seite(W, beine, -24, phasen, 22, 3.0, g)
+    beine = [i for i, t in enumerate(W.T) if isinstance(t, G.Kugelzug)]
+    beine.sort(key=lambda i: W.T[i].K[0][0][2])     # hinten fern, hinten nah, vorn fern, vorn nah
+    for i, ph in zip(beine, (0.0, 0.5, 0.5, 0.0)):
+        (_, v, u), _r = W.T[i].K[0]
+        g.bein([i], u, v, ph, 22, 3.0)
     g.wipp = 1.2
     g.takt = [("schwanz", 1.0, 8, 0.0)]
     g.koerper()

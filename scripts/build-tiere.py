@@ -37,7 +37,7 @@ figur = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(figur)
 
 sys.path.insert(0, os.path.join(ROOT, "scripts", "wesen"))
-from modelle_probe import katze_seite  # noqa: E402
+from modelle_probe import hund_seite, katze_seite  # noqa: E402
 
 INK, FL, SIG, PAPIER = figur.INK, figur.FL, figur.SIG, figur.PAPIER
 UMRISS = figur.UMRISS     # 2,5 wie die Hausfigur
@@ -171,16 +171,11 @@ def ente(g=False):
 
 
 def hund(g=False):
-    # Alle Beine vor dem Körper zeichnen: Er verdeckt ihre oberen Enden, so
-    # wachsen sie aus ihm heraus. Die fernen Beine stehen etwas versetzt.
-    s = figur.glied([(-19, -26), (-22, -2)], 6, 1) + figur.glied([(11, -26), (12, -2)], 6, 1)
-    s += figur.glied([(-14, -26), (-15, -2)], 6, 1) + figur.glied([(17, -26), (18, -2)], 6, 1)
-    s += regt("schwanz", teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z"),
+    # Leib und Beine sind eine Form (Anmerkung 23.12., wie bei der Katze): Keule oder Schulter, Gelenk, Lauf und
+    # Pfote statt gerader Röhren; dieselbe Form trägt der Hund auf dem Gerüst (scripts/wesen/modelle_probe.py)
+    s = regt("schwanz", teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z"),
               drehen=(-25, -39, 22))
-    s += flaeche("M-26,-40 C-18,-42 -4,-41 8,-40 C12,-40 15,-42 17,-46 C19,-54 25,-59 32,-58 "
-                 "C36,-57 38,-54 40,-51 L46,-49 C48,-48 48,-44 45,-43 L36,-41 "
-                 "C32,-40 28,-38 26,-34 C24,-28 22,-22 16,-20 C8,-19 -2,-23 -12,-22 "
-                 "C-22,-21 -28,-25 -28,-32 C-28,-36 -28,-38 -26,-40 Z", g)
+    s += hund_seite(lambda d: flaeche(d, g), mach_fern=flaeche)
     s += teil("M27,-56 C23,-55 21,-50 22,-44 C23,-41 26,-41 27,-44 C28,-48 29,-52 31,-56 Z")
     s += punkt(46, -47, 2.2) + auge(34.5, -52, 1.8)
     s += linie("M38,-43 C40,-42.5 42,-43 43,-44", 1.5)

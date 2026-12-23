@@ -291,6 +291,51 @@ def katze(ns, umriss=False, schlitz=0.0):
     return T
 
 
+# ── Hund, Zeichnung build-tiere.hund (Seitenansicht) ────────────────────────────────────────
+# Anmerkung 23.12.: Beine wie bei der Katze statt gerader Röhren. Leib mit Kopf bleibt die Form der Zeichnung;
+# die Beine sind Glieder mit Keule oder Schulter, Gelenk, Lauf und Pfote und gehen ohne Knick in den Leib über.
+
+HUND_LEIB = ("M-26,-40 C-18,-42 -4,-41 8,-40 C12,-40 15,-42 17,-46 C19,-54 25,-59 32,-58 "
+             "C36,-57 38,-54 40,-51 L46,-49 C48,-48 48,-44 45,-43 L36,-41 "
+             "C32,-40 28,-38 26,-34 C24,-28 22,-22 16,-20 C8,-19 -2,-23 -12,-22 "
+             "C-22,-21 -28,-25 -28,-32 C-28,-36 -28,-38 -26,-40 Z")
+
+
+def hund_breite(z, h):
+    """Halbe Breite des Hundeleibs an der Stelle z bei halber Höhe h: am Kopf breiter (Anmerkung 13:45)."""
+    kopf = min(1.0, max(0.0, (z - 20) / 5)) * min(1.0, max(0.0, (45 - z) / 6))
+    return h * (0.55 + 0.35 * kopf)
+
+
+def hund_beine():
+    """Vier Beine: hinten fern, hinten nah, vorn fern, vorn nah (fern: x > 0)."""
+    def hinterbein(x, z):
+        return Kugelzug([((x * 0.8, -29.5, z + 0.5), 6.6), ((x, -19.5, z + 2.6), 4.0), ((x, -11.0, z - 2.6), 2.5),
+                         ((x, -3.8, z - 0.6), 2.4), ((x, -2.7, z + 2.4), 2.7)], gelenk=(2, -26))
+
+    def vorderbein(x, z):
+        return Kugelzug([((x * 0.8, -29.0, z - 0.4), 5.4), ((x, -19.0, z - 0.6), 3.3), ((x, -10.5, z + 0.3), 2.5),
+                         ((x, -3.9, z), 2.4), ((x, -2.7, z + 2.4), 2.7)], gelenk=(1, 34))
+    return [hinterbein(4.6, -20.5), hinterbein(-4.6, -15.5), vorderbein(4.6, 10.5), vorderbein(-4.6, 16.5)]
+
+
+def hund_leib(mach, **k):
+    """Leib mit Kopf und Beine des Hundes als eine Form: (Leib, Beine). Der Leib folgt dem Umriss der Zeichnung
+    (relief.VerbundZ), auch in der Kehle zwischen Rücken und Kopf."""
+    import relief
+    zs = [-27.95 + 75.9 * i / 50 for i in range(51)]
+    H = hoehen(HUND_LEIB, zs)
+    beine = hund_beine()
+    S = [(z, hund_breite(z, (H[z][1] - H[z][0]) / 2), (H[z][0] + H[z][1]) / 2, H[z][0], H[z][1])
+         for z in zs if H[z] and H[z][1] - H[z][0] > 0.02]
+    return relief.VerbundZ(S, mach).binde(beine, **k), beine
+
+
+def hund_seite(mach, **k):
+    """Leib und Beine der Seitenzeichnung (Vorlage und Fassung), dieselbe Form wie auf dem Gerüst."""
+    return hund_leib(mach, **k)[0].zeichne(Ansicht(90))
+
+
 # ── Papagei (Nachplappern): verfeinert (verfeinert_neu.papagei) und Bestand (build-wesen, flächig) ──
 
 def _drehe_d(d, cx, cy, grad, dx=0.0):

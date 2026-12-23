@@ -526,6 +526,19 @@ class RumpfZ(Rumpf):
         return None
 
 
+class VerbundZ(RumpfZ):
+    """Liegender Körper der Seitenzeichnung, der mit seinen Gliedern (geruest.Kugelzug) eine Form bildet: wie
+    geruest.Verbund, der Leib aber aus dem Umriss der Zeichnung (Hund: Leib mit Kopf, Beine mit Keule und
+    Pfote)."""
+    zeichne = G.Verbund.zeichne
+    _pfad = G.Verbund._pfad
+
+    def binde(self, glieder, hinten=(), kehle=4.0, mehr=0.0, unterlage=None, schlitz=0.0, mach_fern=None):
+        self.glieder, self.hinten, self.kehle, self.mehr = list(glieder), list(hinten), kehle, mehr
+        self.unterlage, self.schlitz, self.mach_fern = unterlage, schlitz, mach_fern or self.mach
+        return self
+
+
 # ── Gruppen: mehrere Wesen in einer Zeichnung drehen sich je an ihrem Platz ──
 
 class _Versetzt:
@@ -775,6 +788,19 @@ class Relief:
         self.T.append(r)
         self.koerper.append(r)
         return r
+
+    def verbund(self, nah, fern, d, glieder, kehle=4.0, schlitz=0.0, **k):
+        """Leib und Glieder als eine Form (VerbundZ). In der Zeichnung sind es zwei Formen: fern (Leib mit den
+        fernen Gliedern) und nah (Leib mit den nahen); d ist der Umriss des Leibs allein, glieder sind
+        geruest.Kugelzug. Weiter wie volumen_seite."""
+        self._letzte = []
+        for g in glieder:
+            self.T.append(g)
+        leib = self.volumen_seite(self.form_wie(nah, d), **k)
+        leib.__class__ = VerbundZ
+        leib.binde(glieder, kehle=kehle, schlitz=schlitz, mach_fern=self.mach(self.F[fern]))
+        self.vergeben.update((nah, fern))
+        return leib
 
     def auf(self, koerper, idx, min_sicht=0.08, bis=None):
         """Formen als Aufdruck auf einen Körper (Vorderansicht)."""

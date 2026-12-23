@@ -23,7 +23,8 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
    {"text": "Die Beraterin setzt sich an den Tisch.", "woerter": [6, 16, 9, 7, 6, 6, 14]},
    {"text": "Sie erklärt den Antrag Schritt für Schritt.", "woerter": [6, 14, 6, 14, 12, 7, 14]},
    {"text": "Ihr Gegenüber hört zu und hebt am Ende den Daumen.", "woerter": [6, 16, 9, 8, 7, 9, 6, 10, 6, 14]}]},
- "einblendungen": [{"id": "antrag", "art": "zeile", "text": "drei Schritte", "ort": [1300, 150], "wort": [1, 3]}]}
+ "einblendungen": [{"id": "antrag", "art": "zeile", "text": "drei Schritte", "ort": [1300, 150], "wort": [1, 3]},
+   {"id": "rolle", "art": "bezeichnung", "text": "Kundin", "an": "b", "wort": [1, 0]}]}
 ```
 
 - `ort` lädt die Bühne mit ihren Dingen (Kennungen unter „Orte“). Ein Ding des Orts bekommt in `dinge`
@@ -39,7 +40,8 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
 - Kamera: Die erste Einstellung gilt ab Bild 0, jede weitere ist eine Fahrt (`fahrt`: 30 Bilder). `motive` sind
   `buehne` oder Kennungen; die Stufe muss sie fassen.
 - Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`
-  gibt es nur für `bezeichnung` und `zeichen` und nur an Ding, Wesen oder Tier, nicht an einer Figur.
+  gibt es nur für `bezeichnung` und `zeichen` an Ding, Wesen oder Tier; an einer Figur nur die `bezeichnung`
+  (Name oder Rolle), wenn die Figur danach an ihrem Platz bleibt.
   Felder je Art: Kopf von `scripts/build-kamera.py`, Abschnitt `einblendungen`.
 - Eine Bewegung zur selben Zeit: Fahrt, Spur einer Figur, Zustand eines Dings und Einblendung folgen einander.
   Ein Wechsel der Haltung dauert 15 Bilder. Unbekannte Felder an der Figur sind ein Fehler.

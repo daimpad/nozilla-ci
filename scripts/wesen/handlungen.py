@@ -624,8 +624,8 @@ def h_spatz(W):
 
 @handlung_von("hund", "Ankunft: setzt sich, bellt")
 def h_hund(W):
-    beine = W.wahl(-25, -27, 20, 1, art=G.Bild)
-    hinten = [i for i in beine if W.lage[i][0] < 0]
+    beine = [i for i, t in enumerate(W.T) if isinstance(t, G.Kugelzug)]
+    hinten = [i for i in beine if W.T[i].K[0][0][2] < 0]
     oben = W.alle(ohne=beine)
     W.mass(hinten, "h_sitz", -18, 0, 1.4, 0.5, 1)
     W.dreh(oben, "h_sitz", 14, -26, "bild", -22)
