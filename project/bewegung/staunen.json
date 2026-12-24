@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "status": "experimentell",
   "beschreibung": "Überraschte Reaktion aus dem ruhigen Stand: Kopf zieht kurz ein, Lider zu (Vorbereitung), dann fährt die Figur hoch, Gesicht wechselt zu Staunen, die Arme gehen in Abwehr und schwingen nach, das Ausrufezeichen kommt zuletzt. Endet in der Vorlage Überraschung.",
-  "bilder": 24,
+  "bilder": 29,
   "endpose": "ueberraschung",
   "grund": {
     "pose": "stehen"
@@ -37,7 +37,7 @@
       }
     },
     {
-      "bild": 13,
+      "bild": 18,
       "pose": "ueberraschung",
       "stauchung": 0,
       "kurve": "nachschwingen",
