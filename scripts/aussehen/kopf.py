@@ -361,6 +361,7 @@ z(
 )
 z(
     "Kopfhörer",
-    Strang([(18 * sn(a), -19.4 * cs(a), 0) for a in range(-88, 89, 11)], r=(1.7, 1.7), strich=0),
+    # Bügel in zwei Hälften: Schräg liegt die ferne hinter dem Kopf, sonst läuft sie über das Auge
+    Strang(*[[(q * 18 * sn(a), -19.4 * cs(a), 0) for a in range(0, 89, 11)] for q in (-1, 1)], r=(1.7, 1.7), strich=0),
     *[Kugel(q * 17, 0, 0, 4.2, INK, 0.6, 5.8) for q in (-1, 1)]
 )
