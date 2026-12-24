@@ -386,6 +386,8 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
   Regler (Eleven v3) steuern das Tempo nur über den Text. Den Ton nie
   nachträglich strecken oder stauchen (entschieden am 17. 12. 2026, Wert 0,90
   nach Hörprobe am 18. 12. 2026).
+* Englische Wörter werden englisch ausgesprochen, „Hackathon“ also
+  [ˈhækəθɒn] (`SPRACHE.md` Abschnitt 4, entschieden am 24. 12. 2026).
 * Ausgeschlossen: seamless, disruptiv, Synergie, innovativ, cutting-edge,
   empowern, orchestrieren, next level, ganzheitlich, nahtlos, State of the Art.
 * Inhalt: Jede Aussage trägt eine Kennzeichnung `[Fakt Q-…]`, `[Vorschlag]`
