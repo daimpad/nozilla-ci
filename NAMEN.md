@@ -61,7 +61,7 @@ stehen in [`project/namen/namen.json`](project/namen/namen.json).
 
 Der Pool hat 120 Vornamen (Geschlecht, Herkunft), 80 Nachnamen (Herkunft),
 40 Orte (20 Städte, 12 Ortsteile, 4 Gewässer, 4 Landschaften) und
-30 Organisationen (Vereine, Unternehmen, Behörden, Initiativen). Jede
+32 Organisationen (Vereine, Unternehmen, Behörden, Initiativen). Jede
 Organisation trägt einen Ort aus dem Pool im Namen und ist dadurch selbst
 erfunden. Eine Organisation aus dem Bestand einer Serie ohne solchen Ort kommt
 nur mit Prüfvermerk (`geprueft`: Suche, Datum, Ergebnis) in den Pool, etwa

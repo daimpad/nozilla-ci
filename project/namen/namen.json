@@ -1103,6 +1103,11 @@
    "ort": "Lindenwinkel"
   },
   {
+   "name": "Nachbarschaftshaus Lindenwinkel e. V.",
+   "art": "verein",
+   "ort": "Lindenwinkel"
+  },
+  {
    "name": "Kleingartenverein Otterau e. V.",
    "art": "verein",
    "ort": "Otterau"
@@ -1255,6 +1260,7 @@
   "Kemal": "daten-beschreiben-und-oeffnen",
   "Kim": "wissen-in-bewegung",
   "Michael": "wissen-in-bewegung",
+  "Nachbarschaftshaus Lindenwinkel e. V.": "wirkung-sichtbar-machen",
   "Robin": "ki-vorhaben-verstetigen",
   "Ruth": "daten-beschreiben-und-oeffnen",
   "Sabine": "daten-serie",
