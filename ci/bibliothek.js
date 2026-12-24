@@ -184,7 +184,7 @@
   var SATZ = { links: "flex-start", mitte: "center", rechts: "flex-end" };
   function formtext(f, m) {
     var schrift = f.schrift === "bezeichnung" ? "font:700 " + f.groesse + "px/1 " + MONO + ";letter-spacing:.12em;text-transform:uppercase;" :
-      "font:" + f.groesse + "px/1.4 " + INTER + ";";
+      f.schrift === "titel" ? "font:700 " + f.groesse + "px/1 " + ZILLA + ";" : "font:" + f.groesse + "px/1.4 " + INTER + ";";
     return div("position:absolute;left:" + f.x + "px;top:" + f.y + "px;width:" + f.b + "px;height:" + f.h + "px;display:flex;align-items:center;justify-content:" +
       SATZ[f.anker] + ";white-space:nowrap;" + schrift + (f.farbe ? "color:" + FARBE[f.farbe] + ";" : ""), div("", marker(f.text, m)));
   }
@@ -192,8 +192,9 @@
     var z = x.formen, B = z.breite, H = z.hoehe, ganz = "position:absolute;left:0;top:0;width:" + B + "px;height:" + H + "px;";
     return div("position:absolute;left:" + x.x + "px;top:" + x.y + "px;width:" + B + "px;height:" + H + "px", z.blaetter.map(function (b, n) {
       if (i < b.ab) return "";
-      var p = weg(i, b.ab) * (1 - geht), s = 12;
-      var innen = div("position:absolute;box-sizing:border-box;left:" + b.x + "px;top:" + b.y + "px;width:" + b.b + "px;height:" + b.h + "px;" + BLATT);
+      /* Eine Karte ohne Fläche steht auf dem Papier: nichts öffnet sich, jede Zeile kommt in ihrer Bewegung */
+      var p = (b.ohne_flaeche ? 1 : weg(i, b.ab)) * (1 - geht), s = 12;
+      var innen = b.ohne_flaeche ? "" : div("position:absolute;box-sizing:border-box;left:" + b.x + "px;top:" + b.y + "px;width:" + b.b + "px;height:" + b.h + "px;" + BLATT);
       z.gruppen.forEach(function (g) {
         if (g.blatt !== n || (g.kommt !== "steht" && i < g.ab)) return;
         var q = g.kommt === "steht" || g.kommt === "hart" ? 1 : weg(i, g.ab), linien = "", texte = "";

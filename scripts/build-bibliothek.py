@@ -425,6 +425,15 @@ BEISPIELE = {
         ort=[590, 130], fenster={"titel": "Anmeldung zum Kurs", "knopf": "Anmelden", "gruen": True,
                                  "felder": [["Name", "Erika Beispiel"], ["Kurs", "Tabellen für den Einstieg"], ["Telefon, freiwillig"]]},
         schritte=[{"feld": 0, "ab": 40}, {"feld": 1, "ab": 64}, {"knopf": True, "ab": 88}])),
+    "begriffskarte": ("Begriffskarte", dict(
+        begriffskarte={"begriff": "*Offene Daten*", "zeilen": ["Daten, die alle nutzen dürfen", "frei zugänglich und maschinenlesbar"]},
+        schritte=[{"begriff": True, "ab": 36}, {"zeile": 0, "ab": 84}, {"zeile": 1, "ab": 108}])),
+    "zitatkarte": ("Zitatkarte", dict(
+        zitatkarte={"zeilen": ["Daten sind dann offen,", "wenn *alle* sie nutzen können."], "von": "Satzung der Stadt, 2024"},
+        schritte=[{"zeile": 0, "ab": 36}, {"zeile": 1, "ab": 60}, {"von": True, "ab": 108}])),
+    "zahlkarte": ("Zahlkarte", dict(
+        zahlkarte={"bezeichnung": "Anträge im Jahr", "zahl": "312", "zeilen": ["davon *84 Prozent* im Netz"]},
+        schritte=[{"zahl": True, "ab": 36}, {"zeile": 0, "ab": 60}])),
 }
 LEER = f'<rect width="1920" height="1080" fill="{B.PAPIER}"/>'
 

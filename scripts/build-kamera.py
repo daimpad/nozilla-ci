@@ -294,6 +294,20 @@ Schema einer Szene:
                 …] (1 bis 4), knopf?, gruen?, breite?}: ein Formular wie ein
                 Fenster, ein Feld ohne Wert ist gestrichelt, „gruen“ färbt den
                 Knopf; Schritte {feld: i} (der Wert steigt), {knopf: true}.
+                Drei Karten (entschieden am 24. 12. 2026) sind das ganze Bild
+                einer Szene ohne Bühne; ohne „ort“ stehen sie links am Satzrand,
+                in der Höhe mittig wie die Rahmenkarten.
+                begriffskarte {begriff, zeilen?: […] (bis 2), bezeichnung?}:
+                Bezeichnung („Begriff“), der Begriff in Zilla Slab 128 px mit
+                einer Linie darunter, Zeilen in Inter 52 px; Schritte
+                {begriff: true}, {zeile: i}, jeder Teil braucht seinen.
+                zitatkarte {zeilen: […] (1 bis 2), von}: weißes Blatt mit dem
+                Zitat in Zilla Slab 80 px, Linie und Herkunft; die entschiedene
+                Ausnahme von „nur Stichworte im Bild“; Schritte {zeile: i},
+                {von: true}, ohne Schritt steht ein Teil mit dem Blatt.
+                zahlkarte {bezeichnung, zahl, zeilen?: […] (bis 1)}: die Zahl
+                in Zilla Slab 240 px mit ihrem Wert, sie zählt nie hoch;
+                Schritte {zahl: true}, {zeile: i}, jeder Teil braucht seinen.
                 Maße, Lagen und das Bild jeder Form gibt das Skript unter
                 „formen“ aus (Blätter und Gruppen aus Linie, Feld, Text).
     karte      {art, zeilen: [{text, wort}]}, optional, nur ohne Bühne und ohne
@@ -520,7 +534,7 @@ def breite_anzeige(t, px):
     return sum(em.get(ch, SCHRIFT["unbekannt_em"]) for ch in t.replace("*", "")) * px
 
 
-F.einrichten(EINBLENDUNG["formen"], BLATT["kante"], WECHSEL_BILDER, breite_text, breite_bezeichnung)
+F.einrichten(EINBLENDUNG["formen"], BLATT["kante"], WECHSEL_BILDER, breite_text, breite_bezeichnung, breite_anzeige)
 
 
 def umbruch(t, breite, hoechstens):
@@ -1636,6 +1650,10 @@ class Szene:
         for k in x:
             if k not in ("id", "art", "ort", "an", "ab", "wort", "geht", "_geht", *EINBLENDUNG_FELDER):
                 raise ValueError(f"{eid}: unbekanntes Feld „{k}“")
+        if x["art"] in F.KARTEN and "ort" not in x and "an" not in x and x["art"] in x:
+            # Eine Karte ohne Ort steht links am Satzrand, in der Höhe mittig wie die Rahmenkarten
+            F.pruefe(eid, x)
+            x["ort"] = F.karten_ort(x)
         if ("ort" in x) == ("an" in x):
             raise ValueError(f"{eid}: eine Einblendung steht entweder an einem Ort (Bildpunkte) oder an einem Ding "
                              f"oder einer Figur")
@@ -4800,6 +4818,54 @@ def selbsttest():
     erwarte("Blatt mit Formen an einem Ding", lambda d: d["einblendungen"][0].update(an="x") or d["einblendungen"][0].pop("ort"),
             "steht an einem Ort", frm)
 
+    # Karten (formen.py): Begriff, Zitat und Zahl als ganzes Bild, ohne Ort links am Satzrand und mittig
+    def ka(art, inhalt, schritte=None, **mehr):
+        def aendern(d):
+            d["einblendungen"] = [{"id": "f", "art": art, "ab": 0, art: inhalt, **mehr, **({"schritte": schritte} if schritte else {})}]
+        return aendern
+    begriff = {"begriff": "*Offene* Daten", "zeilen": ["Daten, die alle nutzen dürfen", "frei zugänglich"]}
+    zitat = {"zeilen": ["Daten sind dann offen,", "wenn *alle* sie nutzen können."], "von": "Satzung der Stadt"}
+    kzahl = {"bezeichnung": "Anträge im Jahr", "zahl": "312", "zeilen": ["davon *84 Prozent* im Netz"]}
+    karten = {"begriffskarte": (begriff, [{"begriff": True, "wort": [0, 2]}, {"zeile": 0, "wort": [0, 5]}, {"zeile": 1, "wort": [0, 8]}],
+                                (120, 264, 746, 433, 58, True, [("steigt", 0), ("steigt", 34), ("zieht", 34), ("steigt", 73), ("steigt", 94)])),
+              "zitatkarte": (zitat, [{"zeile": 0, "wort": [0, 2]}, {"zeile": 1, "wort": [0, 5]}, {"von": True, "wort": [0, 8]}],
+                             (120, 278, 1156, 403, 88, False, [("steigt", 34), ("steigt", 64), ("zieht", 103), ("steigt", 103)])),
+              "zahlkarte": (kzahl, [{"zahl": True, "wort": [0, 2]}, {"zeile": 0, "wort": [0, 5]}], (120, 286, 641, 387, 88, True, [("steigt", 0), ("steigt", 34), ("steigt", 64)]))}
+    for art, (inhalt, schritte, soll) in karten.items():
+        faelle.append("Karte: " + art)
+        sz = szene(ka(art, inhalt, schritte), frm)
+        aus = bilder_json(sz)["einblendungen"][0]
+        fo_ = aus["formen"]
+        ist = (aus["x"], aus["y"], fo_["breite"], fo_["hoehe"], aus.get("marker_ab"), "ohne_flaeche" in fo_["blaetter"][0],
+               [(g["kommt"], g.get("ab")) for g in fo_["gruppen"]])
+        if ist != soll or pruefe(sz)[0]:
+            falsch.append(f"{art}: {ist} statt {soll}, {pruefe(sz)[0]}")
+    sz = szene(ka("zitatkarte", zitat, ort=[400, 200]), frm)
+    aus = bilder_json(sz)["einblendungen"][0]
+    if (aus["x"], aus["y"]) != (400, 200) or [g["kommt"] for g in aus["formen"]["gruppen"]] != ["steht"] * 4 or pruefe(sz)[0]:
+        falsch.append(f"Zitatkarte mit Ort und ohne Schritte: {aus['x']}, {aus['y']}, {aus['formen']['gruppen']}, {pruefe(sz)[0]}")
+    erwarte("Begriffskarte ohne Schritte", ka("begriffskarte", begriff), "braucht jeder Teil seinen Schritt", frm)
+    erwarte("Zeile vor dem Begriff", ka("begriffskarte", begriff, [{"zeile": 0, "wort": [0, 2]}, {"begriff": True, "wort": [0, 5]},
+                                                                  {"zeile": 1, "wort": [0, 8]}]), "Zeile 0 erscheint vor dem Begriff", frm)
+    erwarte("Drei Zeilen auf der Begriffskarte", ka("begriffskarte", {**begriff, "zeilen": ["eins", "zwei", "drei"]},
+                                                    [{"begriff": True, "wort": [0, 2]}]),
+            "„begriffskarte.zeilen“ nennt", frm)
+    erwarte("Begriff zu lang", ka("begriffskarte", {"begriff": "Geodateninfrastrukturverordnung der Länder"}, [{"begriff": True, "wort": [0, 2]}]),
+            "passt nicht auf die Karte", frm)
+    erwarte("Zwei Marker auf einer Karte", ka("begriffskarte", {**begriff, "zeilen": ["Daten, die *alle* nutzen dürfen"]},
+                                              [{"begriff": True, "wort": [0, 2]}, {"zeile": 0, "wort": [0, 5]}]),
+            "höchstens ein Marker", frm)
+    erwarte("Karte an einem Ding", ka("zahlkarte", kzahl, [{"zahl": True, "wort": [0, 2]}, {"zeile": 0, "wort": [0, 5]}], an="x"),
+            "steht an einem Ort", frm)
+    erwarte("Zitat ohne Herkunft", ka("zitatkarte", {"zeilen": zitat["zeilen"]}), "„zitatkarte“ braucht", frm)
+    erwarte("Herkunft vor dem Zitat", ka("zitatkarte", zitat, [{"von": True, "wort": [0, 2]}, {"zeile": 1, "wort": [0, 5]}]),
+            "die Herkunft erscheint vor der letzten Zeile", frm)
+    erwarte("Zitat zu lang", ka("zitatkarte", {**zitat, "zeilen": ["Offen sind Daten, wenn alle sie nutzen können."]}),
+            "passt nicht auf das Blatt des Zitats", frm)
+    erwarte("Zwei Zeilen unter der Zahl", ka("zahlkarte", {**kzahl, "zeilen": ["eins", "zwei"]}, [{"zahl": True, "wort": [0, 2]}]),
+            "„zahlkarte.zeilen“ nennt", frm)
+    erwarte("Stufe auf einer Karte", ka("zitatkarte", zitat, [{"stufe": 0, "wort": [0, 2]}]), "nennt genau einen Teil: zeile, von", frm)
+
     # Gesprochene Rahmenkarte (VIDEO.md Abschnitt 6, Rahmen): Leitfrage und Zusammenfassung als
     # Szene ohne Bühne mit Stimme; jede Zeile steigt mit ihrem Stichwort, eins nach dem anderen
     lf = {"id": "kamera.szene.leitfrage", "name": "Gesprochene Leitfrage", "version": "0.1.0",
@@ -5401,7 +5467,7 @@ def selbsttest():
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Karten für Begriff, Zitat und Zahl, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
           f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen und {len(faelle)} "
           f"Fehlerfälle wie erwartet")

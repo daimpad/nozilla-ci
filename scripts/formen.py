@@ -17,11 +17,13 @@ Bild da).
 """
 import math
 
-ARTEN = ("zeitstrahl", "matrix", "gegenueber", "pruefliste", "treppe", "netz", "fenster")
+KARTEN = ("begriffskarte", "zitatkarte", "zahlkarte")     # Karten: das ganze Bild, links am Satzrand, in der Höhe mittig
+ARTEN = ("zeitstrahl", "matrix", "gegenueber", "pruefliste", "treppe", "netz", "fenster", *KARTEN)
 # Teile, die ein Schritt je Art nennen kann
 SCHRITT_TEILE = {"zeitstrahl": ("station", "offen"), "matrix": ("feld",), "gegenueber": ("seite", "zeile", "zelle"),
                  "pruefliste": ("punkt", "haken"), "treppe": ("stufe",), "netz": ("knoten", "kante"),
-                 "fenster": ("feld", "knopf")}
+                 "fenster": ("feld", "knopf"), "begriffskarte": ("begriff", "zeile"), "zitatkarte": ("zeile", "von"),
+                 "zahlkarte": ("zahl", "zeile")}
 MARKER = "marker"        # Teil einer Gruppe, die mit dem Marker wächst (das Grün)
 
 R = {}                   # Maße aus regeln.json, einblendungen.formen
@@ -31,11 +33,16 @@ BEWEGUNG = 15            # Bilder einer Bewegung
 _breite = {}
 
 
-def einrichten(regeln, kante, bilder, breite_text, breite_bezeichnung):
+def einrichten(regeln, kante, bilder, breite_text, breite_bezeichnung, breite_titel):
     """Maße, Dauer einer Bewegung und Messfunktionen von build-kamera.py übernehmen."""
     global R, KANTE, BEWEGUNG
     R, KANTE, BEWEGUNG = regeln, kante, bilder
-    _breite["text"], _breite["bezeichnung"] = breite_text, breite_bezeichnung
+    _breite["text"], _breite["bezeichnung"], _breite["titel"] = breite_text, breite_bezeichnung, breite_titel
+
+
+def breite(t, schrift, px):
+    """Breite eines Texts in seiner Schrift (text: Inter, bezeichnung: Space Mono, titel: Zilla Slab), Bildpunkte."""
+    return _breite[schrift](t, px)
 
 
 def bt(t):
@@ -134,7 +141,53 @@ def _passt(eid, text, breite, platz, wo):
 def pruefe(eid, x):
     """Felder und Inhalt einer Einblendung prüfen; die Schritte prüft pruefe_schritte."""
     {"zeitstrahl": _p_zeitstrahl, "matrix": _p_matrix, "gegenueber": _p_gegenueber, "pruefliste": _p_pruefliste,
-     "treppe": _p_treppe, "netz": _p_netz, "fenster": _p_fenster}[x["art"]](eid, x[x["art"]])
+     "treppe": _p_treppe, "netz": _p_netz, "fenster": _p_fenster, "begriffskarte": _p_begriffskarte,
+     "zitatkarte": _p_zitatkarte, "zahlkarte": _p_zahlkarte}[x["art"]](eid, x[x["art"]])
+    kopf = {"begriffskarte": "begriff", "zahlkarte": "zahl"}.get(x["art"])
+    if kopf:
+        # Ohne Blatt deckt nichts die Zeilen auf: Jede kommt in ihrer eigenen Bewegung, also mit ihrem Schritt
+        sch = [s for s in x.get("schritte", []) if isinstance(s, dict)] if isinstance(x.get("schritte"), list) else []
+        if not any(s.get(kopf) is True for s in sch) \
+                or any(not any(s.get("zeile") == i and type(s.get("zeile")) is int for s in sch) for i in range(len(x[x["art"]].get("zeilen", [])))):
+            _f(eid, f"auf einer Karte ohne Blatt braucht jeder Teil seinen Schritt ({kopf}, jede zeile); "
+                    "sonst kämen mehrere Zeilen in einer Bewegung")
+
+
+def _p_zeilen(eid, k, name, schrift, px):
+    """Zeilen einer Karte: so viele, wie die Karte trägt, jede ein Stichwort, das in die Breite passt."""
+    m = R["karten"]
+    _liste(eid, k.get("zeilen", []), m[name]["zeilen"], f"„{name}.zeilen“ nennt Zeilen")
+    for z in k.get("zeilen", []):
+        _stichwort(eid, z, "eine Zeile der Karte", marker=True)
+        _passt(eid, z, breite(z, schrift, px), m["breite"], "auf die Karte")
+
+
+def _p_begriffskarte(eid, k):
+    _felder(eid, k, "begriffskarte", ("begriff",), ("zeilen", "bezeichnung"))
+    m = R["karten"]
+    _stichwort(eid, k["begriff"], "der Begriff", marker=True)
+    _passt(eid, k["begriff"], breite(k["begriff"], "titel", m["begriffskarte"]["begriff"]), m["breite"], "auf die Karte")
+    _stichwort(eid, k.get("bezeichnung", m["begriffskarte"]["bezeichnung"]), "die Bezeichnung")
+    _p_zeilen(eid, k, "begriffskarte", "text", m["text"])
+
+
+def _p_zitatkarte(eid, k):
+    _felder(eid, k, "zitatkarte", ("zeilen", "von"))
+    m = R["karten"]
+    _stichwort(eid, k["von"], "die Herkunft („von“)")
+    _p_zeilen(eid, k, "zitatkarte", "titel", m["zitatkarte"]["zitat"])
+    po = m["zitatkarte"]["polster"]
+    for z in k["zeilen"]:
+        _passt(eid, z, breite(z, "titel", m["zitatkarte"]["zitat"]), m["breite"] - 2 * KANTE - po[1] - po[3], "auf das Blatt des Zitats")
+
+
+def _p_zahlkarte(eid, k):
+    _felder(eid, k, "zahlkarte", ("bezeichnung", "zahl"), ("zeilen",))
+    m = R["karten"]
+    _stichwort(eid, k["bezeichnung"], "die Bezeichnung")
+    _stichwort(eid, k["zahl"], "die Zahl")
+    _passt(eid, k["zahl"], breite(k["zahl"], "titel", m["zahlkarte"]["zahl"]), m["breite"], "auf die Karte")
+    _p_zeilen(eid, k, "zahlkarte", "text", m["text"])
 
 
 def _p_zeitstrahl(eid, z):
@@ -350,6 +403,8 @@ def schritt_gueltig(x, teil, v):
         return index(len(d["stufen"]))
     if x["art"] == "netz":
         return any(k["id"] == v for k in d["knoten"]) if teil == "knoten" else index(len(d["kanten"]))
+    if x["art"] in KARTEN:
+        return index(len(d.get("zeilen", []))) if teil == "zeile" else v is True
     if teil == "knopf":
         return v is True and "knopf" in d
     return index(len(d["felder"])) and len(d["felder"][v]) == 2
@@ -395,6 +450,13 @@ def teile(x):
             enden = [v for v in (t[("knoten", k["von"])], t[("knoten", k["nach"])]) if v is not None]
             t[("kante", i)] = eigen if eigen is not None else max(enden, default=None)
         return t
+    if x["art"] in KARTEN:
+        kopf = {"begriffskarte": "begriff", "zahlkarte": "zahl"}.get(x["art"])
+        t = {(kopf,): erster(kopf, True)} if kopf else {}
+        t.update({("zeile", i): erster("zeile", i) for i in range(len(d.get("zeilen", [])))})
+        if x["art"] == "zitatkarte":
+            t[("von",)] = erster("von", True)
+        return t
     t = {("feld", i): erster("feld", i) for i, fe in enumerate(d["felder"]) if len(fe) == 2}
     if "knopf" in d:
         t[("knopf",)] = erster("knopf", True)
@@ -434,6 +496,14 @@ def pruefe_schritte(eid, x):
             for kid in (k["von"], k["nach"]):
                 if nr(("kante", i)) < nr(("knoten", kid)):
                     _f(eid, f"Kante {i} erscheint vor ihrem Knoten {kid}")
+    if x["art"] in KARTEN:
+        n = len(d.get("zeilen", []))
+        folge("zeile", n, "Zeile", "eine Karte baut sich von oben nach unten auf")
+        for kopf, was in (("begriff", "dem Begriff"), ("zahl", "der Zahl")):
+            if (kopf,) in t and n and nr(("zeile", 0)) < nr((kopf,)):
+                _f(eid, f"Zeile 0 erscheint vor {was}; eine Karte baut sich von oben nach unten auf")
+        if ("von",) in t and nr(("von",)) < nr(("zeile", n - 1)):
+            _f(eid, "die Herkunft erscheint vor der letzten Zeile des Zitats")
 
 
 def texte(x):
@@ -452,6 +522,8 @@ def texte(x):
             return list(d["stufen"])
         if x["art"] == "netz":
             return [k["text"] for k in d["knoten"]]
+        if x["art"] in KARTEN:
+            return [d[k] for k in ("begriff",) if k in d] + list(d.get("zeilen", []))
         return [fe[1] for fe in d["felder"] if len(fe) == 2]
     except (TypeError, KeyError, IndexError):
         return []           # falsch gebaut: pruefe() sagt, was fehlt
@@ -477,6 +549,8 @@ def marker_teil(x):
         orte = [(("stufe", i), v) for i, v in enumerate(d["stufen"])]
     elif x["art"] == "netz":
         orte = [(("knoten", k["id"]), k["text"]) for k in d["knoten"]]
+    elif x["art"] in KARTEN:
+        orte = [(("begriff",), d.get("begriff", ""))] + [(("zeile", i), v) for i, v in enumerate(d.get("zeilen", []))]
     else:
         orte = [(("feld", i), fe[1]) for i, fe in enumerate(d["felder"]) if len(fe) == 2]
     return next((teil for teil, v in orte if "*" in v), None)
@@ -708,7 +782,82 @@ def _fenster(x):
     return _ein_blatt(B, math.ceil(y - m["abstand"] + m["polster"][2] + KANTE), gruppen)
 
 
-PLAN = {"zeitstrahl": _zeitstrahl, "matrix": _matrix, "gegenueber": _gegenueber, "pruefliste": _pruefliste,
+def _karte_zeile(y, text, schrift, px, hoehe, teil, x0=0):
+    """Eine Zeile einer Karte: steigt aus ihrem Zeilenkasten. Gibt Gruppe und Breite zurück."""
+    b = math.ceil(breite(text, schrift, px))
+    return _gruppe(teil, "steigt", [_text(x0, y, b, hoehe, text, schrift, groesse=px)]), b
+
+
+def _ohne_blatt(gruppen, breiten, hoehe):
+    """Karte ohne Fläche: Die Zeilen stehen auf dem Papier, jede kommt in ihrer eigenen Bewegung."""
+    b = max(breiten)
+    return {"breite": b, "hoehe": hoehe, "gruppen": gruppen,
+            "blaetter": [{"x": 0, "y": 0, "b": b, "h": hoehe, "teil": None, "ohne_flaeche": True}]}
+
+
+def _begriffskarte(x):
+    k, m = x["begriffskarte"], R["karten"]
+    mb = m["begriffskarte"]
+    g, b = _karte_zeile(0, k.get("bezeichnung", mb["bezeichnung"]), "bezeichnung", m["bezeichnung"], m["bezeichnung_zeile"], None)
+    gruppen, breiten, y = [g], [b], m["bezeichnung_zeile"] + mb["abstand"]
+    g, b = _karte_zeile(y, k["begriff"], "titel", mb["begriff"], mb["begriff_zeile"], ("begriff",))
+    y += mb["begriff_zeile"] + mb["abstand"]
+    ly = y + mb["linie_polster"] + KANTE / 2
+    gruppen += [g, _gruppe(("begriff",), "zieht", [_linie([[0, ly], [mb["linie"], ly]], KANTE)])]
+    breiten += [b, mb["linie"]]
+    y += 2 * mb["linie_polster"] + KANTE
+    for i, z in enumerate(k.get("zeilen", [])):
+        g, b = _karte_zeile(y + mb["abstand"], z, "text", m["text"], m["text_zeile"], ("zeile", i))
+        gruppen.append(g)
+        breiten.append(b)
+        y += mb["abstand"] + m["text_zeile"]
+    return _ohne_blatt(gruppen, breiten, y)
+
+
+def _zitatkarte(x):
+    k, m = x["zitatkarte"], R["karten"]
+    mz = m["zitatkarte"]
+    oben, rechts, unten, links = mz["polster"]
+    x0, y = KANTE + links, KANTE + oben
+    gruppen, breiten = [], []
+    for i, z in enumerate(k["zeilen"]):
+        g, b = _karte_zeile(y, z, "titel", mz["zitat"], mz["zitat_zeile"], ("zeile", i), x0)
+        gruppen.append(g)
+        breiten.append(b)
+        y += mz["zitat_zeile"] + mz["abstand"]
+    ly = y + mz["linie_polster"][0] + KANTE / 2
+    gruppen.append(_gruppe(("von",), "zieht", [_linie([[x0, ly], [x0 + mz["linie"], ly]], KANTE)]))
+    y += mz["linie_polster"][0] + KANTE + mz["linie_polster"][1] + mz["abstand"]
+    g, b = _karte_zeile(y, k["von"], "bezeichnung", m["bezeichnung"], m["bezeichnung_zeile"], ("von",), x0)
+    gruppen.append(g)
+    breiten += [b, mz["linie"]]
+    return _ein_blatt(x0 + max(breiten) + rechts + KANTE, y + m["bezeichnung_zeile"] + unten + KANTE, gruppen)
+
+
+def _zahlkarte(x):
+    k, m = x["zahlkarte"], R["karten"]
+    mz = m["zahlkarte"]
+    g, b = _karte_zeile(0, k["bezeichnung"], "bezeichnung", m["bezeichnung"], m["bezeichnung_zeile"], None)
+    gruppen, breiten, y = [g], [b], m["bezeichnung_zeile"] + mz["abstand"]
+    g, b = _karte_zeile(y, k["zahl"], "titel", mz["zahl"], mz["zahl_zeile"], ("zahl",))
+    gruppen.append(g)
+    breiten.append(b)
+    y += mz["zahl_zeile"] + mz["zahl_unter"]
+    for i, z in enumerate(k.get("zeilen", [])):
+        g, b = _karte_zeile(y + mz["abstand"], z, "text", m["text"], m["text_zeile"], ("zeile", i))
+        gruppen.append(g)
+        breiten.append(b)
+        y += mz["abstand"] + m["text_zeile"]
+    return _ohne_blatt(gruppen, breiten, y)
+
+
+def karten_ort(x):
+    """Ort einer Karte, die keinen nennt: links am Satzrand, in der Höhe mittig wie die Rahmenkarten."""
+    m = R["karten"]
+    return [m["rand"], round(m["mitte"] - mass(x)[1] / 2)]
+
+
+PLAN = {"begriffskarte": _begriffskarte, "zitatkarte": _zitatkarte, "zahlkarte": _zahlkarte, "zeitstrahl": _zeitstrahl, "matrix": _matrix, "gegenueber": _gegenueber, "pruefliste": _pruefliste,
         "treppe": _treppe, "netz": _netz, "fenster": _fenster}
 
 
@@ -734,10 +883,13 @@ def aus(x, ab, schritt_ab, marker_ab):
             return marker_ab
         return None if teil is None or t[teil] is None else schritt_ab[t[teil]]
 
-    blaetter = [{**{k: b[k] for k in "xybh"}, "ab": wann(b["teil"]) if wann(b["teil"]) is not None else ab} for b in p["blaetter"]]
+    blaetter = [{**{k: b[k] for k in "xybh"}, "ab": wann(b["teil"]) if wann(b["teil"]) is not None else ab,
+                 **({"ohne_flaeche": True} if b.get("ohne_flaeche") else {})} for b in p["blaetter"]]
     gruppen = []
     for g in p["gruppen"]:
         w = wann(g["teil"])
+        if w is None and p["blaetter"][g["blatt"]].get("ohne_flaeche"):
+            w = ab          # ohne Fläche deckt nichts sie auf: Sie kommt mit der Einblendung in ihrer eigenen Bewegung
         if w is None:
             gruppen.append({"blatt": g["blatt"], "kommt": "steht", "formen": g["formen"]})
         else:
