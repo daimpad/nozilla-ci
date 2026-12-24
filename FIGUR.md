@@ -97,7 +97,9 @@ Umriss. Sie wird in [`scripts/kontur.py`](scripts/kontur.py) gerechnet:
    derselbe Schritt auch die Hände und machte sie rund und klobig).
 4. Eine Linie im Inneren steht nur, wo ein Teil vor einem anderen liegt (ein
    Arm vor dem Bauch, ein Unterarm vor dem Oberarm). Zum Gelenk hin läuft sie
-   offen aus; eine geschlossene Naht gibt es nicht.
+   offen aus; eine geschlossene Naht gibt es nicht. Sie ist durchgehend: Sie
+   bricht nicht ab und setzt nicht neu an, auch nicht zwischen den Beinen im
+   Sitzen (Auftraggeber, 24. 12. 2026).
 
 Das Skript braucht shapely in der Version aus
 [`scripts/requirements.txt`](scripts/requirements.txt):
@@ -113,8 +115,8 @@ zusammengesetzt.
 | 38 (breiteste Stelle) | 17 | 15 | 14 |
 | 50 | 16 | 13,8 | 13,6 |
 | 58 (Schultern) | 14,6 | 12,2 | 12,7 |
-| 64 | 12,4 | 10,8 | 11,4 |
-| 69,5 (Hals) | 10,4 | 9,7 | 10,2 |
+| 63 | 11,8 | 9,8 | 10,4 |
+| 67 (Hals) | 8,6 | 8,2 | 8,6 |
 
 Der Rumpf ist eine weiche Kurve durch diese Punkte. Die Schultern fallen rund
 ab, ohne Ecke, und gehen in einem Bogen in den Hals und die Arme über.
@@ -127,7 +129,8 @@ zwischen Arm und Körper Luft bleibt.
 | --- | --- |
 | Form | Kreis, Radius 15,5 |
 | Mitte | z 81,5; im Profil 1,6 vor dem Rumpf |
-| Hals | geht ohne Kinnlinie in den Kopf über |
+| Hals | halbe Breite 8,6, deutlich schmaler als der Kopf |
+| Abschluss | Der Kopf schließt in jeder Richtung mit seinem eigenen Rand ab, von Umriss zu Umriss, und liegt vor dem Hals; er geht nicht in Hals, Schulter oder einen erhobenen Arm über. Nur eine Hand vor dem Gesicht und Haar, Bart oder Kragen vor dem Kinn verdecken ihn (Auftraggeber, 24. 12. 2026; bis dahin ohne Kinnlinie) |
 
 ### Arme und Beine
 

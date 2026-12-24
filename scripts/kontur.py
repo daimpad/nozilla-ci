@@ -32,9 +32,10 @@ EINHEIT = 24 * S2                 # eine Bodeneinheit quer zum Blick, in Bildpun
 # ── Maße im Grundmaß 1,0 (Bildpunkte) ───────────────────────────────────────
 # Rumpf: (Höhe, halbe Breite von vorn, Tiefe zum Bauch, Tiefe zum Rücken)
 RUMPF = [(20, 14.5, 13, 13), (26, 16.5, 14.5, 14), (38, 17, 15, 14), (50, 16, 13.8, 13.6),
-         (58, 14.6, 12.2, 12.7), (64, 12.4, 10.8, 11.4), (69.5, 10.4, 9.7, 10.2), (75, 10.2, 10, 10.2)]
+         (58, 14.6, 12.2, 12.7), (63, 11.8, 9.8, 10.4), (67, 8.6, 8.2, 8.6), (75, 8.2, 8.2, 8.4)]
 KOPF_R = 15.5                     # Radius des Kopfes
 KOPF_Z = 81.5                     # Höhe der Kopfmitte
+HALS_KEHLE = 3                    # Kehle zwischen Hals und Kopf: eng, damit der Kopf rund abschließt
 KOPF_VOR = 1.6                    # im Profil sitzt der Kopf so weit vor dem Rumpf
 HUEFTE = 26                       # hier setzen die Beine an
 BEIN_R = (6.8, 5.6, 5.0)          # Radius eines Beins von der Hüfte zum Knöchel
@@ -426,9 +427,10 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     # Der Körper ohne Arme: eine Kontur mit weichen Übergängen an Hals und Schritt, dann glätten
     R, K = dict(form=rumpf, gelenk=None), dict(form=kopf, gelenk=None)
     davor = [b for b in bs if vorn and b["tiefe"] > .25]
+    vorderstes = davor[-1] if davor else None
     folge = [b for b in bs if b not in davor] + [R] + davor + [K]
     roh = unary_union([p["form"] for p in folge])
-    fugen = [_schliessen(rumpf.union(kopf), 15).intersection(kreis(kx * .6, ky + r * .92, 19))]
+    fugen = [_schliessen(rumpf.union(kopf), HALS_KEHLE).intersection(kreis(kx * .6, ky + r * .92, 19))]
     for b in bs:
         fugen.append(_schliessen(rumpf.union(b["form"]), 14 if profil else 6).intersection(kreis(*b["start"], 13)))
     if not vorn:
@@ -436,7 +438,8 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
                      .intersection(kreis(0, -huefte, 13)))
     fuge = unary_union(fugen)
     S = _groesste(_oeffnen(_schliessen(roh.union(fuge), 1.3), 1.6))
-    leib = Polygon(_ruhig(S.exterior), [_glocke(_abtasten(i), .8) for i in S.interiors if Polygon(i).area > 10]).buffer(0)
+    leib = Polygon(_ruhig(S.exterior), [_glocke(_abtasten(i), .8) for i in S.interiors
+                                       if Polygon(i).area > 10 and not davor]).buffer(0)
     # Innere Linien des Körpers: der Rand eines Teils, soweit er über einem anderen liegt
     innen = []
     naht = fuge.difference(roh).buffer(.5)
@@ -446,10 +449,12 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             weg += [b["form"].buffer(1.5) for b in bs if b not in davor]
         if p is K:
             weg.append(rumpf.buffer(1))
-        else:
+        elif p is not vorderstes:
             weg.append(naht)
         weg += [q["form"].buffer(2.1) for q in folge[i + 1:]]
-        innen += [g for g in _linien(p["form"].boundary.difference(unary_union(weg)).intersection(leib.buffer(-1)))
+        # Ein Bein vor dem Körper (Sitzen) hat eine durchgehende Linie, auch über einem Spalt, der sich schließt
+        feld = Polygon(leib.exterior) if p is vorderstes else leib
+        innen += [g for g in _linien(p["form"].boundary.difference(unary_union(weg)).intersection(feld.buffer(-1)))
                   if g.length > (8.5 if g.centroid.y < -22 else 4)]
     # Arme: Sie werden genau gezeichnet und nach dem Glätten angesetzt
     lagen = {"hinten": [], "zwischen": [], "vorn": []}
@@ -482,7 +487,9 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         g = leib.union(a["ober"])
         oben = Polygon([(-60, y - 1), (60, y - 1), (60, ky), (-60, ky)])
         if not profil:
-            ansatz.append(_schliessen(g, FERNE_KEHLE if a["fern"] else 8).intersection(oben).intersection(kreis(x, y, 26)))
+            # vom Hals aus, nicht von der Wange: Der Kopf bleibt auch neben einem erhobenen Arm frei
+            hals = leib.difference(kopf.buffer(.8)).union(a["ober"])
+            ansatz.append(_schliessen(hals, FERNE_KEHLE if a["fern"] else 8).intersection(oben).intersection(kreis(x, y, 26)))
         if not a["fern"]:
             ansatz.append(_schliessen(g, 2.2).intersection(kreis(x, y, 16)))
     S = unary_union([leib] + [a["form"] for a in glieder] + ansatz)
@@ -494,6 +501,9 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         S = _groesste(Polygon(_schulterbogen(S.exterior, [a["start"] for a in glieder],
                                              unary_union([a["vor"] for a in glieder])), S.interiors).buffer(0))
     S = Polygon(S.exterior, [i for i in S.interiors if Polygon(i).buffer(-SPALT).area > 3])
+    if S.interiors:                       # im Spalt, der offen bleibt, steht nur sein Rand
+        spalte = unary_union([Polygon(i).buffer(1.2) for i in S.interiors])
+        innen = [l for g in innen for l in _linien(g.difference(spalte))]
     # Innere Linien der Arme: bis genau an den Umriss, nur zur Schulter hin offen
     schmal = S.buffer(-.4)
     ab = lambda i: unary_union([a["form"] for a in glieder[i + 1:]] or [Point()])
@@ -536,6 +546,9 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             falte = falte.difference(haupt)
         neu += [l for l in _linien(falte) if l.length > 2]
         linien += [l for l in _linien(unary_union(neu)) if l.length > 3.5] if neu else []
+    # Der Kopf schließt mit seinem eigenen Rand ab, von Umriss zu Umriss; nur ein Arm vor ihm verdeckt ihn
+    kinn = kopf.boundary.intersection(S.buffer(-.4)).difference(unary_union([a["form"] for a in lagen["vorn"]] or [Point()]))
+    linien += [l for l in _linien(kinn.intersection(shapely.box(-60, mitte[1], 60, 60))) if l.length > 3]
     linien = _linien(unary_union(linien)) if linien else []
     vorn_arme = unary_union([a["form"].difference(kreis(*a["start"], 9.5)) for a in lagen["vorn"]] or [Point()])
     ganz_arme = unary_union([a["form"] for a in lagen["vorn"]] or [Point()])
