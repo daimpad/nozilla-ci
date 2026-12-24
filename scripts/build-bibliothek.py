@@ -511,19 +511,24 @@ UEBERGAENGE = {
     "vorhang": ("Vorhang", (("strasse", "tag"), None), (("strasse", "nacht"), None)),
     "wischen": ("Wischen", ("keller", None), ("arbeitsplatz", None)),
     "schieben": ("Schieben", ("am-empfang", None), ("beratung-zu-zweit", None)),
+    "blatt-zurueck": ("Rückblende beginnt", ("arbeitsplatz", None), ("keller", None)),
+    "blatt-vor": ("Rückblende endet", ("keller", None), ("arbeitsplatz", None)),
 }
 
 
 ZWECK = {"hinein-in-ein-ding": "Hinein in ein Ding", "orte-in-beziehung": "Zwei Orte in Beziehung",
          "ergebnis-abschliessen": "Ein Gedanke endet auf seinem Ergebnis",
          "ergebnis-auf-figur-oder-wesen": "Ein Gedanke endet auf einer Figur oder einem Wesen",
-         "zeitsprung": "Zeitsprung", "vergleich": "Vergleich", "station-zu-station": "Von Station zu Station"}
+         "zeitsprung": "Zeitsprung", "vergleich": "Vergleich", "station-zu-station": "Von Station zu Station",
+         "rueckblende-beginnt": "Rückblende: das Frühere schiebt sich als Blatt über das Bild",
+         "rueckblende-endet": "Ende der Rückblende: das Blatt wird weggezogen"}
 
 
 def k_uebergang(art):
     e = KATALOG.lies("VIDEO.json")["ablauf"]["uebergaenge"]["arten"][art]
     name, *seiten = UEBERGAENGE[art]
-    daten = {"art": art, "zoom": e.get("zoom"), "fenster": e.get("fensterPx"), "band": e.get("bandPx"), "steg": e.get("stegPx")}
+    daten = {"art": art, "zoom": e.get("zoom"), "fenster": e.get("fensterPx"), "band": e.get("bandPx"), "steg": e.get("stegPx"),
+             "kante": e.get("kantePx"), "schatten": e.get("schattenPx")}
     for s, (quelle, motiv) in zip("ab", seiten):
         if isinstance(quelle, tuple):
             sz = szene_aus(O.szene(*quelle))

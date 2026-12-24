@@ -76,8 +76,11 @@
         "blende-rund": {"zweck": "ergebnis-auf-figur-oder-wesen", "bilder": 57, "fensterPx": 300},
         "vorhang": {"zweck": "zeitsprung", "bilder": 39},
         "wischen": {"zweck": "vergleich", "bilder": 24, "bandPx": 360},
-        "schieben": {"zweck": "station-zu-station", "bilder": 30, "stegPx": 64}
-      }
+        "schieben": {"zweck": "station-zu-station", "bilder": 30, "stegPx": 64},
+        "blatt-zurueck": {"zweck": "rueckblende-beginnt", "bilder": 30, "kantePx": 3, "schattenPx": 12},
+        "blatt-vor": {"zweck": "rueckblende-endet", "bilder": 30, "kantePx": 3, "schattenPx": 12}
+      },
+      "rueckblende": {"beginnt": "blatt-zurueck", "endet": "blatt-vor", "zaehltAls": 1, "endetImSelbenTeil": true, "schwarz": false}
     }
   },
   "radius": 0
