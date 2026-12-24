@@ -649,7 +649,6 @@ class Koerper:
         weit = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -99), (-24, -99)]).buffer(0)
         g = U(eng, weit.difference(s.gehoben.buffer(0.3))).intersection(s.S).difference(s.frei.buffer(0.2))
         s.hals = s.hals.union(g)  # hier trägt der Stoff kein Muster, auch nicht am Rand (_schichten)
-        g = g.difference(Point(s.kopf).buffer(KO.KOPF_R + 1))  # der Kopf behält seinen eigenen Rand
         g = g.intersection(s.S.buffer(-0.7))
         out = [Form(g, WEISS, 0, hart=True)]
         if linie:
@@ -700,8 +699,7 @@ class Koerper:
             z = max(20.1, min(74.9, -y))
             return min(s.prof, key=lambda p: abs(p[0] - z))[1:]
 
-        # der Kopf liegt davor: Was auf dem Rumpf steht, endet an seinem Rand
-        sicht = s.S.difference(s.frei).buffer(-0.3).difference(Point(s.kopf).buffer(KO.KOPF_R + 2.2))
+        sicht = s.S.difference(s.frei).buffer(-0.3)
         for f in formen:
             teile = []
             for g in getattr(f.g, "geoms", [f.g]):

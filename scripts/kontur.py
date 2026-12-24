@@ -32,10 +32,10 @@ EINHEIT = 24 * S2                 # eine Bodeneinheit quer zum Blick, in Bildpun
 # ── Maße im Grundmaß 1,0 (Bildpunkte) ───────────────────────────────────────
 # Rumpf: (Höhe, halbe Breite von vorn, Tiefe zum Bauch, Tiefe zum Rücken)
 RUMPF = [(20, 14.5, 13, 13), (26, 16.5, 14.5, 14), (38, 17, 15, 14), (50, 16, 13.8, 13.6),
-         (58, 14.6, 12.2, 12.7), (63, 11.8, 9.8, 10.4), (67, 8.6, 8.2, 8.6), (75, 8.2, 8.2, 8.4)]
+         (58, 14.6, 12.2, 12.7), (63, 12, 10, 10.6), (67.5, 9.3, 8.8, 9.2), (75, 8.8, 8.8, 9)]
 KOPF_R = 15.5                     # Radius des Kopfes
 KOPF_Z = 81.5                     # Höhe der Kopfmitte
-HALS_KEHLE = 3                    # Kehle zwischen Hals und Kopf: eng, damit der Kopf rund abschließt
+HALS_KEHLE = 9                    # Kehle zwischen Hals und Kopf: weich, der Hals verjüngt sich ohne Trennlinie
 KOPF_VOR = 1.6                    # im Profil sitzt der Kopf so weit vor dem Rumpf
 HUEFTE = 26                       # hier setzen die Beine an
 BEIN_R = (6.8, 5.6, 5.0)          # Radius eines Beins von der Hüfte zum Knöchel
@@ -546,9 +546,6 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             falte = falte.difference(haupt)
         neu += [l for l in _linien(falte) if l.length > 2]
         linien += [l for l in _linien(unary_union(neu)) if l.length > 3.5] if neu else []
-    # Der Kopf schließt mit seinem eigenen Rand ab, von Umriss zu Umriss; nur ein Arm vor ihm verdeckt ihn
-    kinn = kopf.boundary.intersection(S.buffer(-.4)).difference(unary_union([a["form"] for a in lagen["vorn"]] or [Point()]))
-    linien += [l for l in _linien(kinn.intersection(shapely.box(-60, mitte[1], 60, 60))) if l.length > 3]
     linien = _linien(unary_union(linien)) if linien else []
     vorn_arme = unary_union([a["form"].difference(kreis(*a["start"], 9.5)) for a in lagen["vorn"]] or [Point()])
     ganz_arme = unary_union([a["form"] for a in lagen["vorn"]] or [Point()])

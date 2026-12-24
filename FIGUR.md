@@ -115,8 +115,8 @@ zusammengesetzt.
 | 38 (breiteste Stelle) | 17 | 15 | 14 |
 | 50 | 16 | 13,8 | 13,6 |
 | 58 (Schultern) | 14,6 | 12,2 | 12,7 |
-| 63 | 11,8 | 9,8 | 10,4 |
-| 67 (Hals) | 8,6 | 8,2 | 8,6 |
+| 63 | 12 | 10 | 10,6 |
+| 67,5 (Hals) | 9,3 | 8,8 | 9,2 |
 
 Der Rumpf ist eine weiche Kurve durch diese Punkte. Die Schultern fallen rund
 ab, ohne Ecke, und gehen in einem Bogen in den Hals und die Arme über.
@@ -129,8 +129,7 @@ zwischen Arm und Körper Luft bleibt.
 | --- | --- |
 | Form | Kreis, Radius 15,5 |
 | Mitte | z 81,5; im Profil 1,6 vor dem Rumpf |
-| Hals | halbe Breite 8,6, deutlich schmaler als der Kopf |
-| Abschluss | Der Kopf schließt in jeder Richtung mit seinem eigenen Rand ab, von Umriss zu Umriss, und liegt vor dem Hals; er geht nicht in Hals, Schulter oder einen erhobenen Arm über. Nur eine Hand vor dem Gesicht und Haar, Bart oder Kragen vor dem Kinn verdecken ihn (Auftraggeber, 24. 12. 2026; bis dahin ohne Kinnlinie) |
+| Hals | halbe Breite 9,3; er verjüngt sich weich zwischen Kopf und Schulter, ohne Trennlinie. Den Abschluss des Kopfes macht allein die Einschnürung des Umrisses; auch neben einem erhobenen Arm liegt sie frei, und die Schulter beginnt am Hals (Auftraggeber, 24. 12. 2026) |
 
 ### Arme und Beine
 
