@@ -82,7 +82,7 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
-  Stimme mit Speed 0,90 (etwa 145 Wörter pro Minute).
+  Stimme mit Eleven v4 (etwa 150 Wörter pro Minute).
 * `sprache.json` führt Anglizismen mit deutscher Entsprechung, Abkürzungen,
   Floskeln und Wörter ohne Zeitbezug. `scripts/pruefe-serie.py` meldet
   Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
