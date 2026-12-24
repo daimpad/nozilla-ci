@@ -120,6 +120,10 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - New places: add to the pool and run `scripts/build-namen.py --geonames …` (checks against GeoNames DE/AT/CH/LU and OSM); `pruefe-serie.py` gives `namen` hints
 - Screen recordings of real portals show no real person names (crop or cover with a paper/white area, never blur); names are voiced in their real spelling (no respelling, listening test 18.12.2026), a new international name needs a listening test
 
+**Material for download** ([`MATERIAL.md`](./MATERIAL.md), decided 24.12.2026)
+- Where a film shows a template or document, that document exists for download: page 1 empty template, page 2 filled in with the invented case of the film; Word and PDF from one source, Excel for lists
+- A4 on white, paper yellow only in the box „So gehen Sie vor“, one green marker in the title, no figures; roles instead of names, legal topics as questions with „Arbeitshilfe, keine Rechtsberatung“
+
 **Voice & Tone**
 - Speaker text rules live in [`SPRACHE.md`](./SPRACHE.md), word lists in `sprache.json` (decided 18.12.2026): a small case story carries the clip (problem, turn, solution, the summary closes the arc), the voice frames it and says „Sie“ only there; sentences mostly 8–15 words (hint from 20); two to four dry jokes from the matter per clip, at most one per part, never about people, audience, administration or politics, each must pass the strike test; every fact checked against its source by a separate session (`*faktenpruefung*.md`), a cold reader summarises before voicing; then one scene is voiced as a probe
 - Direct, honest, German language
