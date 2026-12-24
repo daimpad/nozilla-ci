@@ -752,6 +752,7 @@ SITZ_HEBUNG = 0.0                   # Figureinheiten, um die der Stuhl höher is
 SITZ_TIEFE = 0.14                   # Bodeneinheiten von der Mitte des Sitzes zur Lehne
 # dasselbe auf dem Stuhl von hinten: ganz (hinter dem Sitz) und nur bis zum Knie (auf dem Sitz)
 SITZBEINE_RUECK, SITZBEINE_OBEN, ARM_RUECK = "sitzen_rueck", "sitzen_rueck_oben", "haende_bauch"
+ARM_SITZ = "knie"                    # hängende Arme im Sitzen von vorn: Die Hände liegen auf den Oberschenkeln
 SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
 
 
@@ -761,12 +762,12 @@ def _hueftanteil(beine):
     return min(max(-heb / 12, 0), 1)
 
 
-def _im_schoss(arm, u):
+def _im_schoss(arm, u, ziel=ARM_RUECK):
     """Ein hängender Arm legt beim Hinsetzen (u von 0 bis 1) die Hand in den Schoß; andere Haltungen bleiben."""
     if arm in ("haengend", "locker"):
-        return ARM_RUECK if u >= 1 else BW.A.KO.uebergang(arm, ARM_RUECK, u)
+        return ziel if u >= 1 else BW.A.KO.uebergang(arm, ziel, u)
     if isinstance(arm, tuple) and arm and arm[0] == "zwischen":
-        return ("zwischen", _im_schoss(arm[1], u), _im_schoss(arm[2], u), arm[3])
+        return ("zwischen", _im_schoss(arm[1], u, ziel), _im_schoss(arm[2], u, ziel), arm[3])
     return arm
 
 NUR_VORLAGE = {"geste": {"sitzen": "Sitzen braucht einen Stuhl: „sitzt“: Kennung des Stuhls an der Figur, "
@@ -2252,6 +2253,8 @@ class Szene:
                          arm_l=_im_schoss(t["arm_l"], u), arm_r=_im_schoss(t["arm_r"], u))
                 hoch = BW.RUECK_HEBUNG
             else:
+                # auch hier hinge die Hand sonst vor Sitz und Stuhlbein (Auftraggeber, 24. 12. 2026)
+                t = dict(t, arm_l=_im_schoss(t["arm_l"], u, ARM_SITZ), arm_r=_im_schoss(t["arm_r"], u, ARM_SITZ))
                 hoch = SITZ_HEBUNG
             t = dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + hoch * u,))
         return t
