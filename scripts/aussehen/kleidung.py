@@ -171,11 +171,13 @@ z(
     lambda K: [hemd(K, 1, RASTER, -33), hose(K, m=WEISS, oben=-33), saum(K, 0.92), quer(K, -33), schuhe(K)],
     frei(
         5,
+        # ohne Knopf; schräg und im Sitzen bleibt nur das nahe Revers (druck: schmale Teile entfallen)
         nach=(
+            # am Hals deckt Weiß die Linie des Ausschnitts: Neben dem Revers bliebe von ihr nur ein kurzer Strich
+            F(V((-12, -70), (12, -70), (12, -63), (6, -58), (-6, -58), (-12, -63)), WEISS, 0, hart=True),
             F(V((-5.6, -67), (5.6, -67), (0, -46)), WEISS, 0, hart=True),
             linien(GL((0, -46), (0, -33)), w=2.2),
             F(beide(V((5.6, -67.4), (10.4, -64), (9.6, -57), (0, -45.6))), WEISS, 2.2, hart=True),
-            knoepfe((-42,), 2.6, 1.2),
         ),
     ),
 )
@@ -208,7 +210,7 @@ def kapuze(K):
 z(
     "Kapuzenpullover",
     "kleidung",
-    lambda K: [hemd(K, 1, WEISS, -33), hose(K, m=RASTER, oben=-33), saum(K, 0.92), quer(K, -36, 2), quer(K, -33)],
+    lambda K: [hemd(K, 1, WEISS, -33), hose(K, m=RASTER, oben=-33), saum(K, 0.92), quer(K, -37.6, 2), quer(K, -33)],
     kapuze,
 )
 z(
@@ -242,9 +244,9 @@ z(
         hemd(K, 1, WEISS, -32),
         hose(K, m=RASTER, oben=-32),
         saum(K, 0.9),
-        saum(K, 0.84, 1.6),
+        saum(K, 0.78, 1.6),
         quer(K, -32),
-        quer(K, -35, 1.6),
+        quer(K, -36.6, 1.6),
     ],
     frei(
         4.4,

@@ -30,15 +30,21 @@ def stufe(*paare):
     return u
 
 
-ansatz = stufe((0, -10.4), (45, -8.6), (62, -2), (95, 3), (180, 8))  # Haaransatz rundum
+# Haaransatz rundum; über der Stirn so hoch, dass eine Brille frei darunter steht (Auftraggeber, 24. 12. 2026)
+ansatz = stufe((0, -11.6), (50, -10.6), (70, -3), (96, 3), (180, 8))
+
+
+# Offenes Haar steht so weit vom Kopf, dass schräg neben dem Gesicht ein Streifen Haar frei bleibt und
+# nicht zwei Linien dicht nebeneinander (Auftraggeber, 24. 12. 2026): Umriss des Kopfs, 2 Einheiten Licht, Umriss
+BOB, LANG = 20.2, 19.8
 
 
 def bobr(y):
-    return math.sqrt(max(19.4**2 - y * y, 0)) if y < 0 else 19.4 + min(y, 12) * 0.06
+    return math.sqrt(max(BOB**2 - y * y, 0)) if y < 0 else BOB + min(y, 12) * 0.06
 
 
 def langr(y):
-    return math.sqrt(max(18.4**2 - y * y, 0)) if y < 0 else 18.4 + min(y, 30) * 0.13
+    return math.sqrt(max(LANG**2 - y * y, 0)) if y < 0 else LANG + min(y, 30) * 0.13
 
 
 LOCKEN = [
@@ -131,18 +137,19 @@ z(
         for b in range(0, 360, 30)
         if not (23 * sn(a) * sn(b) > 11 + (6 - 12 * (cs(a) < 0.3)) and cs(a) < 0.85) and not (a > 100 and sn(b) > -0.4)
     ],
-    Schale(rund(1.8), ansatz, -17.3)
+    # hoher Ansatz, frei über einer Brille (Auftraggeber, 24. 12. 2026: „die Linien sind zu stark aneinander“)
+    Schale(rund(1.8), stufe((0, -12.6), (58, -11.6), (82, -4), (100, 3), (180, 8)), -17.3, weich=0.15)
 )
-z("Bob mit Pony", Schale(bobr, stufe((0, -6.4), (70, -6.2), (74, 13), (180, 14)), -19.4))
+z("Bob mit Pony", Schale(bobr, stufe((0, -6.4), (70, -6.2), (74, 13), (180, 14)), -BOB))
 z(
     "Lang, Mittelscheitel",
-    Schale(langr, stufe((0, -14.6), (30, -9.6), (68, -4), (75, 28), (180, 33)), -18.4),
-    Druck(linien(GL((0, -18.2), (0, -14.4)), farbe=WEISS), r=18.4),
+    Schale(langr, stufe((0, -14.6), (30, -9.6), (68, -4), (75, 28), (180, 33)), -LANG),
+    Rille([(0, -LANG + 0.2), (0, -17), (0, -14.6)], r=langr, farbe=WEISS, sicht=40),  # nur von vorn
 )
 wellr = lambda y: langr(y) + 1.2 * math.sin(y / 2.3) * min(1, max(0, (y + 12) / 12))
 z(
     "Lang, gewellt",
-    Schale(wellr, stufe((0, -15), (30, -9.6), (66, -4), (74, 29), (180, 33)), -18.4, WEISS, 2.5),
+    Schale(wellr, stufe((0, -15), (30, -9.6), (66, -4), (74, 29), (180, 33)), -LANG, WEISS, 2.5),
     Rille(
         *[[(a + 5 * (-1) ** i, -8 + i * 5.4) for i in range(8)] for a in (84, 112, 140, 168, 196, 224, 252, 276)],
         r=lambda y: langr(y),
@@ -226,19 +233,26 @@ z(
         for a in um(78 + d * 5, 282 - d * 5, 10)
     ],
     kurz(2.4),
+    # wenige, klare Scheitel statt vieler feiner Linien (Auftraggeber, 24. 12. 2026: „zu kleinteilig“)
     Rille(
-        *[[(a, -8 if abs(a) < 60 else 0), (a, -13), (a, -17)] for a in range(-160, 181, 20)],
+        *[[(a, -8 if abs(a) < 60 else 0), (a, -13), (a, -16.6)] for a in range(-144, 181, 36)],
         r=rund(2.4),
         farbe=WEISS,
-        w=1.4
-    ),
-    Rille(*[[(a, 2), (a, 10), (a, 18)] for a in range(90, 271, 14)], r=lambda y: 20.4, farbe=WEISS, w=1.2)
+        w=2,
+        sicht=62
+    )
 )
 z(
     "Cornrows",
     *[Strang([p3(a, 2, 15), p3(a, 12, 17), p3(a, 22, 16)], r=(1.9, 1.2)) for a in um(95, 265, 8)],
     kurz(1.1),
-    Rille(*[[(a, ansatz(a) + 0.6), (a, -12), (a, -16)] for a in range(-168, 181, 24)], r=rund(1.1), farbe=WEISS, w=1.7)
+    Rille(
+        *[[(a, ansatz(a) + 0.6), (a, -12), (a, -16)] for a in range(-150, 181, 30)],
+        r=rund(1.1),
+        farbe=WEISS,
+        w=2,
+        sicht=66
+    )
 )
 z(
     "Pilzkopf",
@@ -305,7 +319,7 @@ z(
 )
 z(
     "Halb offen",
-    Schale(langr, stufe((0, -12.6), (34, -8), (68, -2), (75, 24), (180, 28)), -18.4),
+    Schale(langr, stufe((0, -12.6), (34, -8), (68, -2), (75, 24), (180, 28)), -LANG),
     Kugel(0, -20, -8, 5.8),
     Rille([(62, -6), (110, -12), (160, -16)], [(-62, -6), (-110, -12), (-160, -16)], r=langr, farbe=WEISS),
 )
