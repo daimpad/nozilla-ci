@@ -282,8 +282,11 @@ Die acht Richtungen, stehend und in Freude:
 | Augen als Bögen, Mund bei „froh" | 2 |
 | alles im Gesicht unter Maß 0,9 | 1,6 |
 
-Der Umriss wächst nicht mit. Eine kleine Figur hat damit denselben Strich wie
-eine große und steht neben den Kanten der Szene (3) gleich kräftig da.
+Der Umriss wächst nicht mit der Größe der Figur. Eine kleine Figur hat damit
+denselben Strich wie eine große und steht neben den Kanten der Szene (3)
+gleich kräftig da. Nur in einer Szene, in der die Kamera näher herangeht,
+werden alle Striche der Bühne gemeinsam kräftiger ([`VIDEO.md`](VIDEO.md),
+Abschnitt 4).
 
 Das Token `--nz-stroke-heavy` (4) gilt für Zeichen, nicht für die Figur. Die
 Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
@@ -379,7 +382,8 @@ haben, zeigt sie weniger Menschen.
 ## Gruppen
 
 * **Höchstens drei Figuren in einer Szene.** Die einzige Ausnahme ist der
-  Kompass mit vier im Kreis. Mehr Figuren hießen früher „viele Leute" und
+  Kompass mit vier im Kreis, eine Illustration der Webseite; im Video gilt
+  die Grenze ohne Ausnahme ([`VIDEO.md`](VIDEO.md), Abschnitt 7). Mehr Figuren hießen früher „viele Leute" und
   wurden zum Gewimmel.
 * **Niemand steht vorn in der Mitte.** Dort steht die Sache, um die es geht.
   Die Figuren stehen links und rechts davon oder dahinter.

@@ -3,7 +3,7 @@
   "name": "Bewegungsregeln der Hausfigur im Film",
   "version": "0.2.0",
   "status": "experimentell",
-  "geltung": "Hausfigur in Videos. Flächen, Text, Dinge und Kamera folgen VIDEO.md Abschnitt 6 ohne Ausnahme.",
+  "geltung": "Hausfigur in Videos. Flächen, Text, Dinge und Kamera folgen VIDEO.md Abschnitt 6; die Fahrt der Kamera dauert dort 1000 ms.",
   "entscheidungen": [
     "16.12.2026 entschieden: Ausnahme nur für die Figur, mildes Stauchen und Nachschwingen bis 5 %.",
     "16.12.2026 entschieden: G-09 bleibt, die Figur hält nichts; Dinge reagieren.",
