@@ -321,3 +321,5 @@ Bildgrößen (`stufe`): `totale`, `gruppe`, `naeher`, `halbtotale`, `halbnah`, `
 - `vorhang`: Zweck `zeitsprung`
 - `wischen`: Zweck `vergleich`
 - `schieben`: Zweck `station-zu-station`
+- `blatt-zurueck`: Zweck `rueckblende-beginnt`
+- `blatt-vor`: Zweck `rueckblende-endet`

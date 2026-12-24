@@ -267,12 +267,19 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   | Vorhang | Zeitsprung, vorher und nachher | zwei schwarze Hälften schließen sich zur Mitte (15), 9 Bilder Schwarz, öffnen sich über der nächsten Bühne (15) |
   | Wischen | Vergleich, Gegenüberstellung | ein schwarzes Band von 360 px zieht von links über das Bild, dahinter steht die nächste Bühne (24) |
   | Schieben | von Station zu Station in einem Ablauf | die Kamera schwenkt zur Nachbarbühne, ein schwarzer Steg von 64 px trennt beide (30) |
+  | Rückblende | wie es früher war | das Frühere schiebt sich als Blatt mit Kante (3 px) und hartem Schatten (12 px) von links über das Bild (30); am Ende der Rückblende wird das Blatt nach links weggezogen (30) |
 
   Alle laufen auf der Hauskurve, ohne Deckkraft und ohne Unschärfe; Striche
   behalten ihre Stärke, das Raster wächst wie in jeder Fahrt. Schwarz ist
   hier eine Fläche des Übergangs und steht nur, solange er läuft. Während
   eines Übergangs spricht niemand und es erscheint nichts; das Grün bleibt
-  bei der alten Bühne, bis die neue steht. Musterbogen: Artifact
+  bei der alten Bühne, bis die neue steht. Die Rückblende (entschieden am
+  24. 12. 2026) besteht aus zwei Übergängen, `blatt-zurueck` an der ersten
+  Szene des Früheren und `blatt-vor` an der ersten Szene danach; beide
+  zusammen zählen als ein Übergang, die Rückblende endet in ihrem Teil, in
+  einer Rückblende beginnt keine zweite. Sie kommt ohne Schwarz aus: Das
+  Blatt ist die Szene selbst. Wann das Frühere spielt, sagt eine Bezeichnung
+  in der Szene („Ein Jahr zuvor“). Musterbogen: Artifact
   „Szenenübergänge“, Probe-Renderer in erklaervideos
   `animationssystem/uebergaenge/`. Stand: experimentell.
 * Takt (entschieden am 17. 12. 2026): Eine Bewegung beginnt 4 Bilder vor ihrem

@@ -285,6 +285,9 @@
         x2 = W + u.steg;
         return { a: 0, b: x2, steg: [W, u.steg], sicht: [misch(0, x2, t(0, u.bilder)), 0, W, H] };
       case "wischen": return { flach: "a", band: misch(-u.band, W, t(0, u.bilder)) };
+      // Rückblende: das Frühere als Blatt mit Kante und hartem Schatten an seiner rechten Seite, auf ganzen Bildpunkten
+      case "blatt-zurueck": return { flach: "a", blatt: "b", lage: Math.round(misch(-(W + u.kante + u.schatten), 0, t(0, u.bilder))) };
+      case "blatt-vor": return { flach: "b", blatt: "a", lage: Math.round(misch(0, -(W + u.kante + u.schatten), t(0, u.bilder))) };
       case "vorhang": return i < 15 ? { flach: "a", vorhang: t(0, 15) } : i < 24 ? { flach: "b", vorhang: 1 } : { flach: "b", vorhang: 1 - t(24, 15) };
       default:
         r = i < 15 ? misch(offen, halb, t(0, 15)) : i < 27 ? halb : i < 36 ? misch(halb, 0, t(27, 9)) : i < 42 ? 0 : misch(0, offen, t(42, 15));
@@ -305,7 +308,7 @@
       '<rect class="eckig"/><circle class="rund"/></mask></defs><g class="rand"><svg class="sicht ' + k + 'welt" width="1920" height="1080">' +
       '<g class="blatt-a"><rect class="sa" width="1920" height="1080"/><svg class="a" width="1920" height="1080" viewBox="0 0 1920 1080">' + eigene(innen(a), k + "a") + '</svg><rect class="ra" width="1920" height="1080" fill="none" stroke="#000" stroke-width="3"/></g>' +
       '<g class="blatt-b"><rect class="sb" width="1920" height="1080"/><svg class="b" width="1920" height="1080" viewBox="0 0 1920 1080">' + eigene(innen(b), k + "b") + '</svg><rect class="rb" width="1920" height="1080" fill="none" stroke="#000" stroke-width="3"/></g>' +
-      '<rect class="steg" y="-1080" height="3240"/></svg></g><rect class="v1" height="1080"/><rect class="v2" height="1080"/>' +
+      '<rect class="steg" y="-1080" height="3240"/><rect class="lasche" height="1080"/></svg></g><rect class="v1" height="1080"/><rect class="v2" height="1080"/>' +
       '<rect class="decke" width="1920" height="1080" mask="url(#' + k + 'loch)"/></svg>';
     var set = function (el, w) { for (var s in w) el.setAttribute(s, w[s]); };
     var da = function (el, ja) { el.style.display = ja ? "" : "none"; };
@@ -315,15 +318,21 @@
       if (z.sicht) n("rand").setAttribute("clip-path", "url(#" + k + "frei)"); else n("rand").removeAttribute("clip-path");
       n("sicht").classList.toggle(k + "welt", !!z.sicht);
       ["a", "b"].forEach(function (q) {
-        var x = z.flach ? 0 : z[q], ja = z.flach ? z.flach === q || (q === "b" && z.band !== undefined) : x !== undefined;
+        var x = z.flach ? 0 : z[q], ja = z.flach ? z.flach === q || (q === "b" && z.band !== undefined) || z.blatt === q : x !== undefined;
         da(n("blatt-" + q), ja);
         if (!ja) return;
+        if (z.blatt === q) x = z.lage;
         n("blatt-" + q).setAttribute("transform", "translate(" + x + " 0)");
         set(n("s" + q), { x: 6 * px, y: 6 * px });
         da(n("s" + q), z.rahmen); da(n("r" + q), z.rahmen);
       });
       if (z.band !== undefined) n("blatt-b").setAttribute("clip-path", "url(#" + k + "wisch)"); else n("blatt-b").removeAttribute("clip-path");
       n("wisch").setAttribute("width", Math.max(0, z.band || 0));
+      // Das Blatt der Rückblende liegt über dem Bild darunter, seine Kante und sein Schatten hängen rechts daran
+      var oben = n("blatt-" + (z.blatt || "b")), lasche = n("lasche");
+      if (oben.nextElementSibling !== n("steg")) oben.parentNode.insertBefore(oben, n("steg"));
+      da(lasche, !!z.blatt);
+      if (z.blatt) set(lasche, { x: z.lage + W, width: u.kante + u.schatten });
       da(n("steg"), !!z.steg);
       if (z.steg) set(n("steg"), { x: z.steg[0], width: z.steg[1] });
       var v = z.vorhang === undefined ? 0 : z.vorhang * W / 2;
