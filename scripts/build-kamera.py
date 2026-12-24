@@ -743,6 +743,8 @@ def ip(r, l, z, s):
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
 
 
+# Gruppen des Aussehens, die Kleidung sind (FIGUR.md „Aussehen“: ein Merkmal, keine Kleidung)
+KLEIDUNGSGRUPPEN = ("kleidung", "schuhe", "guertel", "handschuhe", "schal")
 FIGUR_FELDER = {"regung", "id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdruck", "geste", "mimik", "sitzt",
                 "sagt", "denkt"}
 SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf", "sagt", "denkt"}
@@ -4041,6 +4043,17 @@ def pruefe(sz):
 
     mess["dauer_s"] = round(sz.n / FPS, 2)
     mess["kb_je_bild"] = round(max(len(b) for b in bilder) / 1024, 1)
+    # Ein Merkmal, keine Kleidung (FIGUR.md „Aussehen“, entschieden am 24. 12. 2026): ein Hinweis,
+    # kein Fehler, weil eine Serie die Kleidung mit eigener Entscheidung nutzen darf
+    for fid, fig in sz.figuren.items():
+        teile = list(fig.get("aussehen", []))
+        kleidung = [t for t in teile if AU.TEILE[t]["gruppe"] in KLEIDUNGSGRUPPEN]
+        if kleidung:
+            hinweise.append(f"Figur {fid} trägt Kleidung ({', '.join(kleidung)}); Figuren tragen keine, "
+                            "nur mit einer Entscheidung der Serie (FIGUR.md, „Aussehen“)")
+        if len(teile) > 1:
+            hinweise.append(f"Figur {fid} trägt {len(teile)} Teile ({', '.join(teile)}); "
+                            "eine Person trägt genau ein Merkmal (FIGUR.md, „Aussehen“)")
     if hinweise:
         mess["hinweise"] = hinweise
     return fehler, mess
@@ -5070,10 +5083,20 @@ def selbsttest():
     # Aussehen der Figuren (FIGUR.md, entschieden am 23. 12. 2026)
     aus = json.load(open(os.path.join(QUELLE, "aussehen.json"), encoding="utf-8"))
     sz = szene(lambda d: None, aus)
-    if not sz.figur_mass("kind") < sz.figur_mass("b") or "-au-" not in sz.bild(0):
-        falsch.append("aussehen.json: Das Kind ist nicht kleiner, oder das Muster seiner Kleidung fehlt")
+    if not sz.figur_mass("kind") < sz.figur_mass("b"):
+        falsch.append("aussehen.json: Das Kind ist nicht kleiner")
+    if "-au-" in sz.bild(0):
+        falsch.append("aussehen.json: Raster der Kleidung im Bild, obwohl niemand Kleidung trägt")
+    gekleidet = szene(lambda d: d["figuren"][0].update(aussehen=["rock"]), aus)
+    if "-au-" not in gekleidet.bild(0):
+        falsch.append("aussehen.json: Das Raster eines Kleidungsstücks fehlt")
+    if pruefe(sz)[1].get("hinweise"):
+        falsch.append(f"aussehen.json: Hinweis, obwohl jede Person genau ein Merkmal trägt: {pruefe(sz)[1].get('hinweise')}")
+    bunt = pruefe(szene(lambda d: d["figuren"][0].update(aussehen=["grau-gewellt", "strickjacke"]), aus))[1].get("hinweise", [])
+    if not any("trägt Kleidung (strickjacke)" in h for h in bunt) or not any("trägt 2 Teile" in h for h in bunt):
+        falsch.append(f"Aussehen mit Kleidung und zwei Teilen ohne Hinweis: {bunt}")
     nackt = szene(lambda d: [f.pop("aussehen") for f in d["figuren"]], aus)
-    if "-au-" in nackt.bild(0) or nackt.figur_mass("kind") != nackt.figur_mass("b"):
+    if nackt.bild(0) == sz.bild(0) or nackt.figur_mass("kind") != nackt.figur_mass("b"):
         falsch.append("aussehen.json: Ohne das Feld „aussehen“ steht nicht die neutrale Figur")
     erwarte("Aussehen unbekannt", lambda d: d["figuren"][0].update(aussehen=["krone"]),
             "unbekanntes Aussehen „krone“", aus)

@@ -516,6 +516,13 @@ Sie geben SVG-Text zurück, mit dem Fußpunkt bei (0, 0).
 
 ## Merkmale
 
+**Abgelöst für Filme** (24. Dezember 2026): In Szenen und Erklärvideos trägt
+eine Person genau ein Teil aus dem Abschnitt [Aussehen](#aussehen), das Feld
+dafür ist `aussehen`. Die acht Merkmale hier bleiben als Vorlagen der Figur
+für Standbilder bestehen (`merkmal_name` in `scripts/build-figur.py`); eine
+Szene unter `project/kamera/` kennt sie nicht. Der Schal zählt im Film zur
+Kleidung, und eine Figur ohne Namen darf dort ein Merkmal tragen.
+
 Nur für benannte Figuren einer Erzählung, etwa einer Serie von
 Erklärvideos (Auftraggeber, 16. Dezember 2026). Wer über mehrere Clips
 dieselbe Person ist, trägt in jedem Bild dasselbe Merkmal am Körper. Steht
@@ -651,7 +658,7 @@ Licht. Die Armprothese bleibt auf den Arm gezeichnet, ihre Hand steht im
 feinen Raster, nicht in Tinte. Bögen aller Teile, Personen und Haltungen liegen unter
 `project/assets/figur/aussehen/`, die Probeszene ist
 `project/kamera/aussehen.json`. Im Skript:
-`figur(..., aussehen=("afro", "runde-brille", "rollkragen"))`; ein neues Teil
+`figur(..., aussehen=("afro",))`; ein neues Teil
 entsteht in `scripts/aussehen/`.
 
 ## Ausdruck und Gestik
