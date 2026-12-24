@@ -326,8 +326,9 @@ def stuhl_hinten(regel=True, teil=None):
 
 # Worauf eine Figur sitzen kann (FIGUR.md, „Sitzen“): Sitzhöhe im Szenenmaß und die Richtung,
 # in die blickt, wer sitzt (theta der Figur; mit "blick": "links" gespiegelt: 360 − theta).
+# tiefe: Abstand von der Mitte des Sitzes zur Lehne hin, wo er vom üblichen abweicht (Knie über der Vorderkante).
 SITZE = {"stuhl": dict(hoehe=15, theta=45, flaeche=(0.8, 0.8)),
-         "stuhl-hinten": dict(hoehe=15, theta=225, flaeche=(0.8, 0.8), lehne_vorn=True)}
+         "stuhl-hinten": dict(hoehe=15, theta=225, flaeche=(0.8, 0.8), lehne_vorn=True, tiefe=0.07)}
 
 
 def laptop(regel=True):

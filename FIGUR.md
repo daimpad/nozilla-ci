@@ -756,8 +756,11 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   315° und 135°. In der Spur setzt sich `{"bewegung": "hinsetzen", "auf": "stuhl"}`;
   der Ort der Figur ist dann der Sitz, sie wartet einen Schritt davor. `aufstehen`
   gibt den Stuhl frei. Die Figur sitzt an der Lehne, nicht in der Mitte der
-  Sitzfläche (`SITZ_TIEFE` in `scripts/build-kamera.py`). Auf dem Stuhl von hinten liegt die Figur zwischen Sitz und
-  Lehne, was unter dem Sitz hängt, verdeckt er. Die Gesten `sitzen` und `gehen` des
+  Sitzfläche (`SITZ_TIEFE` in `scripts/build-kamera.py`). Auf dem Stuhl von hinten ist
+  der Körper nie abgeschnitten (Auftraggeber, 24. 12. 2026): Körper und Oberschenkel
+  liegen als eine geschlossene Kontur auf dem Sitz, vor der Lehne; Unterschenkel und
+  Schuhe hängen vor der Vorderkante, der Sitz verdeckt sie. Hängende Arme legen die
+  Hände in den Schoß (`_im_sitz`, Beinlagen `sitzen_rueck` und `sitzen_rueck_oben`). Die Gesten `sitzen` und `gehen` des
   Baukastens sind in einer Szene `sitzt` und die Bewegung `gehen`.
 - **Gemeldet wird:** ein unbekannter Name, ein unbekanntes Feld an der Figur oder in
   ihrer Spur, ein Sitz, der keiner ist, Hinsetzen neben den Stuhl (mit beiden Orten).

@@ -123,6 +123,12 @@ def bein_radien(n):
     return (BEIN_R[0], BEIN_R[1], BEIN_R[1], BEIN_R[1], r, r, r, r, r)
 
 
+def ohne_fuss(pts):
+    """Ein Bein (Punkte seitlich, vorn, z), das am Knie endet, weil Unterschenkel und Fuß hinter einem Sitz
+    liegen und für sich gezeichnet werden (build-kamera.py, Stuhl von hinten): Es läuft waagerecht nach vorn aus."""
+    return len(pts) > 2 and pts[-1][2] == pts[-2][2]
+
+
 def kreis(x, y, r):
     return Point(x, y).buffer(r, 16)
 
@@ -410,8 +416,11 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         xy = [p for p, _ in pp]
         lin = _dicht(linie(tuple(xy), theta))
         fuss = lin[-1]
-        g = _schlauch(lin, bein_radien(n)).union(Polygon([(fuss[0] + x, fuss[1] + y) for x, y in schuh(theta)]))
-        if n != PROTHESE:                 # das Rohr der Prothese sitzt hart auf dem Fuß, ohne Kehle
+        if ohne_fuss(pts):
+            g = _schlauch(lin, BEIN_R[:len(BEIN_R) // 2 + 1])
+        else:
+            g = _schlauch(lin, bein_radien(n)).union(Polygon([(fuss[0] + x, fuss[1] + y) for x, y in schuh(theta)]))
+        if n != PROTHESE and not ohne_fuss(pts):                 # das Rohr der Prothese sitzt hart auf dem Fuß, ohne Kehle
             g = g.union(_schliessen(g, 4).intersection(kreis(fuss[0], fuss[1] - 3, 9)))
         bs.append(dict(form=g, tiefe=max(t for _, t in pp), gelenk=kreis(*xy[0], 8.5), start=xy[0]))
     bs.sort(key=lambda b: b["tiefe"])
