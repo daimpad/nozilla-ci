@@ -177,19 +177,6 @@ def flach(l):
 
 
 
-class Streifen(Form):
-    """Streifen eines Stoffs: Tinte ohne Strich, aber Muster und keine Fläche (innere Linien bleiben Tinte)."""
-
-    def __init__(s, reihen):
-        s.reihen = reihen
-        super().__init__(U(Point(), *reihen), INK, 0, hart=True)
-
-    def ohne(s, hals):
-        """Ein Streifen, den der Ausschnitt anschneidet, entfällt ganz: Unter dem Kragen bleibt es weiß."""
-        nah = hals.buffer(1.2)
-        return Streifen([r.difference(hals) for r in s.reihen if r.intersection(nah).area < 0.5])
-
-
 class Kugel:
     def __init__(s, x, y, z, r, fuell=INK, strich=0.6, ry=None):
         s.p, s.r, s.f, s.w, s.ry = (x, y, z), r, fuell, strich, ry
@@ -274,27 +261,14 @@ def ringe(g):
 class Druck:
     """Zeichnung der Vorderansicht auf dem Kopfrund; zug folgt den Augen im Profil."""
 
-    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False, punkte=False):
-        s.offen, s.rand, s.punkte = offen, rand, punkte
+    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False):
+        s.offen, s.rand = offen, rand
         s.f, s.r, s.zug, s.um = formen, r, zug, um
 
     def __call__(s, th):
         for f in s.f:
             teile = []
             mitte = norm(th + s.um)
-            if s.punkte:  # ein Punkt bleibt rund oder entfällt: Am Rand des Kopfs würde er zum Schlitz
-                for c in getattr(f.g, "geoms", [f.g]):
-                    x, y = c.centroid.x, c.centroid.y
-                    rr = s.r or math.sqrt(max(R * R - min(y, 14) ** 2, 30))
-                    a = math.degrees(math.asin(max(-1, min(1, x / rr)))) + mitte
-                    if 58 <= abs(a) < 100:  # nahe am Rand rückt er ein Stück herein, abgewandt fehlt er
-                        a = math.copysign(58, a)
-                    if abs(a) <= 58:
-                        zug = 1 - 0.3 * abs(sn(th)) if s.zug else 1
-                        teile.append(Point(rr * sn(a) * zug, y).buffer(math.sqrt(c.area / math.pi)))
-                if teile:
-                    yield 100, Form(U(*teile), f.fuell, f.strich, f.hart, f.farbe, f.rund)
-                continue
             for l, art in ringe(f.g):
                 n = max(4, int(l.length / 0.7))
                 pts, sicht = [], 0
@@ -565,36 +539,10 @@ class Koerper:
             g = g.difference(
                 U(a["hand"].difference(LineString(a["lin"]).buffer(3.4)), weit.buffer(20, cap_style="flat"))
             )
-        return g, m
+        return g
 
     def aermel(s, bis):
-        return U(*[s.nur(h, s._aermel(a, bis)[0]) for h, a in s.arme.items()]).intersection(s.S)
-
-    def streifen(s, g, leib, bis, unten, schritt=7.5, stark=3.1):
-        """Querstreifen eines Oberteils als Fläche im Maß der Figur, vom Saum aufwärts gezählt. Sie liegen
-        flach im Bild wie ein Raster. Am Ärmel bleibt ein Streifen nur, wenn er am Rumpf hängt oder den Arm
-        ganz quert: Ein Stück, das der Umriss des Arms abschneidet, entfällt (Auftraggeber, 24. 12. 2026:
-        „das sieht komisch aus“)."""
-        achsen = [LineString(a["lin"][: s._aermel(a, bis)[1]]) for a in s.arme.values()]
-        saum = unten - s.heb
-        out, y = [], saum - 2.2 - stark + 3 * schritt  # unter dem Saum liegen nur noch Ärmel
-        while y > saum - 12 * schritt:
-            band, reihe = box(-90, y, 90, y + stark).intersection(g), []
-            for c in getattr(band, "geoms", [band]):
-                if c.geom_type != "Polygon" or c.area < 2:
-                    continue
-                quer = False
-                for achse in achsen:
-                    t = achse.intersection(c)
-                    for q in getattr(t, "geoms", [t]):
-                        if q.geom_type == "LineString" and not q.is_empty and q.length <= stark / 0.42:
-                            quer |= abs(q.coords[0][1] - q.coords[-1][1]) > 0.9 * stark
-                if quer or c.intersection(leib).area > 0.5:
-                    reihe.append(c)
-            if reihe:
-                out.append(U(*reihe))
-            y -= schritt
-        return out
+        return U(*[s.nur(h, s._aermel(a, bis)) for h, a in s.arme.items()]).intersection(s.S)
 
     def saum(s, bis):
         t = []

@@ -11,7 +11,7 @@ import contextlib
 import functools
 
 from . import haare, kleidung, koerper, kopf
-from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, R, Streifen, U, affinity, box, cs, flach, sn
+from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, R, U, affinity, box, cs, flach, sn
 
 REIHE = (
     "statur",
@@ -195,13 +195,13 @@ def _schichten(schl, namen):
         return Form(g, f.fuell, f.strich, f.hart, f.farbe, f.rund)
 
     kleid = [f for t in teile if t.get("kleid") for f in flach([t["kleid"](K)])]
-    flaechen = [f.g for f in kleid if f.fuell == INK and not f.strich and not isinstance(f, Streifen)]
+    flaechen = [f.g for f in kleid if f.fuell == INK and not f.strich]
     tinte = U(Point(), *flaechen).buffer(0.3).buffer(-1.5)
     innen = U(Point(), *form["linien"]).intersection(tinte)  # innere Linien auf Tinte stehen weiß
     hell = [Form(innen, "none", 1.8, farbe=WEISS, hart=True)] if not innen.is_empty else []
     davor = [f for t in teile if t.get("davor") for f in flach([t["davor"](K)])]
     ohne = lambda f: Form(f.g.difference(K.hals), f.fuell, f.strich, f.hart, f.farbe, f.rund)  # noqa: E731
-    kleid = [f.ohne(K.hals) if isinstance(f, Streifen) else f if f.strich else ohne(f) for f in kleid]
+    kleid = [f if f.strich else ohne(f) for f in kleid]
     return (
         form,
         _verbinden([am_kopf(f) for z, _, f in roh if z < 0]),
