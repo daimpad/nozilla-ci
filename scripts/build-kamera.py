@@ -5642,7 +5642,7 @@ def selbsttest():
         falsch.append(f"geteilt.json: {pruefe(sz)[0]}")
     ab = sz.teil["ab"]
     aus_ = bilder_json(sz)
-    if ab != 91 or aus_["geteilt"] != {"mit": "probe.geteilt-zuhause", "seite": "rechts", "ab": 91, "offen": 130}:
+    if ab != 91 or aus_["geteilt"] != {"mit": "kamera.szene.geteilt-zuhause", "seite": "rechts", "ab": 91, "offen": 130}:
         falsch.append(f"geteilt.json: Das Bild teilt sich nicht 4 Bilder vor seinem Stichwort ({aus_['geteilt']})")
     linie = f'<rect x="{TEILUNG_LINIE[0]}" width="3" height="1080" fill="{B.INK}"/>'
     if "-teil" in sz.bild(ab) or linie in sz.bild(ab + 14) or linie not in sz.bild(ab + 15) \
