@@ -201,7 +201,7 @@ Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`.
 Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):
 
 - Statur: `schmal`, `kraeftig`, `runder-bauch`, `breite-schultern`, `breite-hueften`, `schwanger`, `ruecken-gebeugt`, `kind`, `gross`
-- Haut: `sommersprossen`, `muttermal`, `wangen`, `falten`, `narbe`, `pflaster`, `hautflecken`
+- Haut: `sommersprossen`, `wangen`, `falten`, `narbe`, `pflaster`, `hautflecken`
 - Augenpartie: `wimpern`, `buschige-brauen`, `eine-braue`
 - Zähne: `zahnluecke`
 - Frisur: `haarbueschel`, `eine-locke`, `kurz`, `seitenscheitel`, `stoppelschnitt`, `halbglatze`, `ueberkaemmt`, `locken-kurz`, `afro`, `bob-mit-pony`, `lang-mittelscheitel`, `lang-gewellt`, `pferdeschwanz`, `dutt`, `zwei-knoten`, `zwei-flechtzoepfe`, `ein-zopf-vorn`, `irokese`, `igel`, `tolle`, `locs`, `cornrows`, `pilzkopf`, `undercut`, `zerzaust`, `grau-gewellt`, `halb-offen`, `vokuhila`, `lockenmaehne`, `glatze-mit-glanz`
@@ -210,7 +210,7 @@ Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neu
 - Kopfbedeckung: `bommelmuetze`, `beanie`, `schirmmuetze`, `schiebermuetze`, `fedora`, `strohhut`, `zylinder`, `melone`, `baskenmuetze`, `bauhelm`, `fahrradhelm`, `kopftuch`, `kopftuch-gemustert`, `turban`, `kippa`, `stirnband`, `haarreif-mit-schleife`, `kochmuetze`, `kopfhoerer`
 - Arm: `taetowierung`
 - Prothese: `armprothese`, `beinprothese`
-- Kleidung: `t-shirt-hose`, `streifenpullover`, `hemd`, `hemd-krawatte`, `fliege-hosentraeger`, `blazer`, `karohemd-offen`, `kapuzenpullover`, `rollkragen`, `latzhose`, `strickjacke`, `weste`, `rock`, `kleid`, `langes-kleid`, `kittel`, `warnweste`, `regenmantel`, `schuerze`, `sporttrikot`, `shorts-sandalen`, `poncho`
+- Kleidung: `t-shirt-hose`, `pullover`, `hemd`, `hemd-krawatte`, `fliege-hosentraeger`, `blazer`, `karohemd-offen`, `kapuzenpullover`, `rollkragen`, `latzhose`, `strickjacke`, `weste`, `rock`, `kleid`, `langes-kleid`, `kittel`, `warnweste`, `regenmantel`, `schuerze`, `sporttrikot`, `shorts-sandalen`, `poncho`
 - Schuhe: `turnschuhe`, `halbschuhe-socken`, `stiefel`, `gummistiefel`, `schnuerschuhe-hoch`
 - Gürtel: `guertel`, `werkzeugguertel`
 - Handschuhe: `faeustlinge`, `handschuhe-lang`

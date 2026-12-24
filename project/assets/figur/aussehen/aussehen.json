@@ -58,10 +58,6 @@
    "name": "Sommersprossen",
    "gruppe": "haut"
   },
-  "muttermal": {
-   "name": "Muttermal",
-   "gruppe": "haut"
-  },
   "wangen": {
    "name": "Wangen",
    "gruppe": "haut"
@@ -406,8 +402,8 @@
    "name": "T-Shirt, Hose",
    "gruppe": "kleidung"
   },
-  "streifenpullover": {
-   "name": "Streifenpullover",
+  "pullover": {
+   "name": "Pullover",
    "gruppe": "kleidung"
   },
   "hemd": {
