@@ -175,6 +175,15 @@ Schema einer Szene:
                 versatz: [x, y] in Bildpunkten rückt die Motive aus der Mitte (x nach
                 rechts, y nach unten), damit neben ihnen Platz für eine Karte ist.
                 An einem Ort läuft der Raum bis an den Bildrand (entschieden am 24. 12. 2026)
+    geteilt     {mit, seite?, ab | wort}, optional: das geteilte Bild (regeln.json
+                „geteilt“, entschieden am 24. 12. 2026). „mit“ nennt die Datei einer
+                zweiten Szene, relativ zu dieser; sie steht rechts oder mit
+                „seite“: „links“ links. Ab dem Bild oder Stichwort wird die
+                Trennlinie von oben gezogen, danach öffnet sich die zweite Hälfte
+                von oben. Die Motive beider Szenen rücken von selbst in ihre
+                Hälfte. Die zweite Szene steht (keine Stimme, Spur, Fahrt,
+                Einblendung), Stimme, Bewegungen und Einblendungen gehören
+                dieser Szene.
     stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
                 der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
@@ -507,6 +516,11 @@ KEIN = "kein"            # Einblendung ohne Marker (marker_schritt)
 RAHMENKARTE = REGELN["rahmenkarte"]
 KARTEN = RAHMENKARTE["arten"]
 RAHMEN_PAUSE = RAHMENKARTE["pause_bilder"]
+# Geteiltes Bild: Linie ziehen, Pause wie auf den Rahmenkarten, zweite Hälfte öffnen
+TEILUNG = REGELN["geteilt"]
+TEILUNG_LINIE = (W // 2 - 1, W // 2 - 1 + TEILUNG["linie"])    # auf ganzen Bildpunkten
+TEILUNG_OEFFNET = WECHSEL_BILDER + RAHMEN_PAUSE
+TEILUNG_BILDER = TEILUNG_OEFFNET + WECHSEL_BILDER
 LEER_HINWEIS = RAHMENKARTE["leer_hinweis_bilder"]
 RAHMEN_MASS = RAHMENKARTE["mass"]
 SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
@@ -1184,14 +1198,38 @@ SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("ba
 
 
 class Szene:
-    def __init__(self, pfad):
+    def __init__(self, pfad, haelfte=None):
+        """haelfte: (Seite, Bilder) für die zweite Szene eines geteilten Bildes."""
         self._blasen = None             # blasen_plan
         self.fremde_striche = set()     # Stärken außerhalb regeln.json, beim Zeichnen gefunden
         self.pfad = pfad
         self.d = json.load(open(pfad, encoding="utf-8"))
         self.name = os.path.splitext(os.path.basename(pfad))[0]
+        # Geteiltes Bild: Die Motive rücken in ihre Hälfte (schub), feld ist die Hälfte im Bild
+        self.teil, self.zweite, self.schub, self.feld = self.d.get("geteilt"), None, 0, (0, W)
+        if haelfte is not None:
+            verboten = [k for k in ("geteilt", "stimme", "einblendungen", "karte", "licht") if k in self.d]
+            if verboten:
+                raise ValueError("die zweite Szene eines geteilten Bildes ist eine Bühne, die steht: ohne "
+                                 + ", ".join(verboten))
+            self.d["bilder"], self.teil = haelfte[1], None
+            self._haelfte(haelfte[0])
+        elif self.teil is not None:
+            t = self.teil
+            if not isinstance(t, dict) or set(t) - {"mit", "seite", "ab", "wort"} or not isinstance(t.get("mit"), str):
+                raise ValueError("geteilt: {mit, seite?, ab | wort}; „mit“ nennt die Datei der zweiten Szene")
+            if t.get("seite", "rechts") not in ("links", "rechts"):
+                raise ValueError("geteilt: seite ist „links“ oder „rechts“")
+            if "ab" in t and (type(t["ab"]) is not int or t["ab"] < 0):
+                raise ValueError("geteilt: ab ist ein Bild ab 0")
+            if "ab" not in t and "wort" not in t:
+                t["ab"] = 0
+            self._haelfte("links" if t.get("seite", "rechts") == "rechts" else "rechts")
         self.n = self.d["bilder"]
         self.ort = self._ort_vorbereiten()
+        if self.schub and ("buehne" not in self.d or self.d.get("karte") is not None):
+            raise ValueError(("geteilt: " if self.teil is not None else "") + "Ein geteiltes Bild braucht in beiden "
+                             "Hälften eine Bühne (oder einen Ort) und ist keine Rahmenkarte")
         self.bew = {b.name: b for b in BW.bewegungen()}
         for feld in ("figuren", "dinge", "wesen", "tiere", "einblendungen"):
             for n, x in enumerate(self.d.get(feld, [])):
@@ -1260,6 +1298,21 @@ class Szene:
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
         self.einstellungen = [self._einstellung(k, ks[j + 1]["bild"] if j + 1 < len(ks) else self.n)
                               for j, k in enumerate(ks)]
+        if haelfte is not None and (len(self.einstellungen) > 1 or any(True for _ in self._spuren())):
+            raise ValueError("die zweite Szene eines geteilten Bildes steht: keine Spur, keine Fahrt; "
+                             "was sich bewegt, spielt in der Szene, die sie nennt")
+        if self.teil is not None:
+            mit = os.path.join(os.path.dirname(pfad), self.teil["mit"])
+            if not os.path.isfile(mit):
+                raise ValueError(f"geteilt: Die Szene {self.teil['mit']} gibt es nicht (relativ zu dieser Datei)")
+            try:
+                self.zweite = Szene(mit, haelfte=(self.teil.get("seite", "rechts"), self.n))
+            except ValueError as e:
+                raise ValueError(f"geteilt ({self.teil['mit']}): {e}")
+
+    def _haelfte(self, seite):
+        self.schub = -TEILUNG["versatz"] if seite == "links" else TEILUNG["versatz"]
+        self.feld = (0, TEILUNG_LINIE[0]) if seite == "links" else (TEILUNG_LINIE[1], W)
 
     # ── Licht (ORTE.md, Licht an und aus) ─────────────────────────────────
     def _pruefe_licht(self):
@@ -1478,6 +1531,8 @@ class Szene:
             yield "kamera", None, k
         for e in self.d.get("licht", []):
             yield "licht", "licht", e
+        if self.teil is not None:
+            yield "teilung", "geteilt", self.teil
         for eid, x in self.einblendungen.items():
             yield "einblendung", eid, x
             if "_geht" in x:
@@ -1976,6 +2031,8 @@ class Szene:
             return WECHSEL_BILDER
         if art == "licht":
             return 1        # hart: das Licht wechselt in einem Bild
+        if art == "teilung":
+            return TEILUNG_BILDER   # Linie ziehen, Pause, zweite Hälfte öffnen
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -3219,8 +3276,8 @@ class Szene:
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[2] for r in rs), max(r[3] for r in rs)
         return {"bild": k["bild"], "stufe": k["stufe"], "motive": k["motive"], "fahrt": k.get("fahrt", 0),
-                "zoom": z, "blick": ((x0 + x1) / 2 - k.get("versatz", [0, 0])[0] / z,
-                                     (y0 + y1) / 2 - k.get("versatz", [0, 0])[1] / z), "rahmen": (x0, y0, x1, y1)}
+                "zoom": z, "blick": ((x0 + x1) / 2 - (v[0] + self.schub) / z,
+                                     (y0 + y1) / 2 - v[1] / z), "rahmen": (x0, y0, x1, y1)}
 
     # ── Kamera ─────────────────────────────────────────────────────────────
     def ansicht(self, i):
@@ -3493,7 +3550,22 @@ class Szene:
         return f'<g transform="translate({f(ox)} {f(oy)})">{inhalt}</g>'
 
     def bild(self, i, ids="b"):
-        """Ein ganzes Bild 1920 × 1080: Papier, Welt bis zur Untertitelkante."""
+        """Ein ganzes Bild 1920 × 1080; im geteilten Bild mit Trennlinie und zweiter Hälfte."""
+        eigen = self._bild(i, ids)
+        if self.zweite is None or i <= self.teil["ab"]:
+            return eigen
+        ab = self.teil["ab"]
+        linie = HAUS(min((i - ab) / WECHSEL_BILDER, 1))
+        offen = HAUS(min(max((i - ab - TEILUNG_OEFFNET) / WECHSEL_BILDER, 0), 1))
+        x0, x1 = self.zweite.feld
+        zweite = (f'<clipPath id="{ids}-teil"><rect x="{x0}" width="{x1 - x0}" height="{f(H * offen)}"/></clipPath>'
+                  f'<g clip-path="url(#{ids}-teil)">{self.zweite.bild(i, ids + "z")}</g>') if offen > 0 else ""
+        hoch = H if self.ort or self.zweite.ort else ZONE
+        return (f'{eigen}{zweite}<rect x="{TEILUNG_LINIE[0]}" width="{TEILUNG["linie"]}" '
+                f'height="{f(hoch * linie)}" fill="{B.INK}"/>')
+
+    def _bild(self, i, ids="b"):
+        """Die eigene Bühne als ganzes Bild: Papier, Welt bis zur Untertitelkante."""
         w = D.RASTER * self.ansicht(i)[0] / self.raster_zoom(i)
         welt = self.welt(i)
         # lichtes Raster (Teppich, ORTE.md): doppelter Abstand, jeder zweite Punkt des Punktrasters
@@ -3758,8 +3830,12 @@ def pruefe(sz):
         buehne = e["motive"] == ["buehne"]
         if buehne and sz.ort:
             continue                # der Raum läuft über den Bildrand
-        if x0 < RAND - 0.5 or x1 > W - RAND + 0.5 or (y0 < RAND - 0.5 and not buehne) or y1 > (H - RAND if sz.ort else ZONE - UNTEN) + 0.5:
-            fehler.append(f"Einstellung ab Bild {e['bild']} ({e['stufe']}): Motive passen nicht in die freie Fläche")
+        # im geteilten Bild ist die freie Fläche die eigene Hälfte, zur Trennlinie hin mit deren Abstand
+        links = sz.feld[0] + (RAND if sz.feld[0] == 0 else TEILUNG["abstand_linie"])
+        rechts = sz.feld[1] - (RAND if sz.feld[1] == W else TEILUNG["abstand_linie"])
+        if x0 < links - 0.5 or x1 > rechts + 0.5 or (y0 < RAND - 0.5 and not buehne) or y1 > (H - RAND if sz.ort else ZONE - UNTEN) + 0.5:
+            fehler.append(f"Einstellung ab Bild {e['bild']} ({e['stufe']}): Motive passen nicht in die freie Fläche"
+                          + (" ihrer Hälfte des geteilten Bildes" if sz.schub else ""))
         if e["stufe"] == "detail" and any(m in sz.figuren or m in sz.wesen for m in e["motive"]):
             fehler.append(f"Einstellung ab Bild {e['bild']}: Detail zeigt nur Dinge")
     for i, (z, c, faehrt, e) in enumerate(ans):
@@ -3812,14 +3888,21 @@ def pruefe(sz):
     licht = object()    # die Lichtspur: eigener Schlüssel, keine Kennung kann ihn treffen
     if "licht" in sz.d:
         bewegt[licht] = {i for i in range(1, sz.n) if sz.stimmung(i) != sz.stimmung(i - 1)}
+    teilung = object()  # das geteilte Bild: Linie ziehen und zweite Hälfte öffnen sind zwei Bewegungen
+    if sz.zweite is not None:
+        ab = sz.teil["ab"]
+        bewegt[teilung] = {i for i in range(ab + 1, min(ab + TEILUNG_BILDER, sz.n - 1) + 1)
+                           if not ab + WECHSEL_BILDER < i <= ab + TEILUNG_OEFFNET}
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
     art = lambda x: ("Figur" if x in sz.figuren else "Ding" if x in sz.dinge
                      else sz._art(x) if x in sz.wesen else "Einblendung")
-    wer = lambda x, gross=True: ("Das Licht" if gross else "das Licht") if x is licht else f"{art(x)} {x}"
+    wer = lambda x, gross=True: (("Das Licht" if gross else "das Licht") if x is licht else
+                                 ("Das geteilte Bild" if gross else "das geteilte Bild") if x is teilung
+                                 else f"{art(x)} {x}")
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
-            fehler.append(f"{wer(fid)} {'wechselt' if fid is licht else 'bewegt sich'} während einer Fahrt "
+            fehler.append(f"{wer(fid)} {'wechselt' if fid is licht else 'teilt sich' if fid is teilung else 'bewegt sich'} während einer Fahrt "
                           f"(Bild {zugleich[0]})")
     for eid, x in sz.einblendungen.items():
         if "_geht" in x:
@@ -3969,6 +4052,71 @@ def pruefe(sz):
             fehler.append(f"Einblendung {eid} verdeckt {art_} {wer} (ab Bild {i}): "
                           f"sie steht über der Szene, nicht in ihr; anderer Ort oder andere Einstellung")
     mess["einblendungen"] = len(sz.einblendungen)
+    # 6h Geteiltes Bild (regeln.json „geteilt“): Die zweite Szene besteht für sich; ab der Teilung steht
+    # jede Figur ganz in ihrer Hälfte mit Abstand zur Trennlinie, zusammen höchstens drei Figuren und ein
+    # Fabelwesen; Einblendungen liegen ganz in einer Hälfte und verdecken auch drüben nichts
+    if sz.zweite is not None:
+        zw, ab = sz.zweite, sz.teil["ab"]
+        offen = ab + TEILUNG_OEFFNET
+        mess["geteilt"] = f"{zw.name} ab Bild {ab}"
+        if ab + TEILUNG_BILDER > sz.n:
+            fehler.append(f"geteilt: Das Bild teilt sich ab Bild {ab} in {TEILUNG_BILDER} Bildern, "
+                          f"die Szene endet nach {sz.n}")
+        fehler += [f"geteilt ({zw.name}): {x}" for x in pruefe(zw)[0]]
+        ans2 = [zw.ansicht(i) for i in range(sz.n)]
+        luft = TEILUNG["abstand_linie"]
+
+        def im_feld(s, r):
+            return r[0] >= s.feld[0] + (0 if s.feld[0] == 0 else luft) - 0.5 and r[2] <= s.feld[1] - (0 if s.feld[1] == W else luft) + 0.5
+
+        for s, a, von in ((sz, ans, ab), (zw, ans2, offen)):
+            for i in range(von, sz.n):
+                z, c = a[i][:2]
+                draussen = [f"Figur {fid}" for fid in s.figuren if s.teile(fid, i) is not None
+                            and not im_feld(s, im_bild(s.figur_rahmen(fid, i), z, c))]
+                draussen += [f"{s._art(wid)} {wid}" for wid in s.wesen if s.wesen_lage(wid, i) is not None
+                             and not im_feld(s, im_bild(s.wesen_rahmen(wid, i), z, c))]
+                if draussen:
+                    fehler.append(f"geteilt: Bild {i}: {draussen[0]}{'' if s is sz else f' ({zw.name})'} steht nicht ganz in "
+                                  f"der eigenen Hälfte ({luft} px Abstand zur Trennlinie)")
+                    break
+        for i in range(offen, sz.n):
+            zahl_ = [0, 0]
+            for s, a in ((sz, ans), (zw, ans2)):
+                z, c = a[i][:2]
+                zahl_[0] += sum(1 for wid in s.wesen if wid not in s.tiere and s.wesen_im_bild(wid, i, z, c))
+                zahl_[1] += sum(1 for wid in s.tiere if s.wesen_im_bild(wid, i, z, c))
+                zahl_[1] += sum(1 for fid in s.figuren if s.teile(fid, i) is not None and s.figur_im_bild(fid, i, z, c))
+            if zahl_[0] > 1 or sum(zahl_) > 3:
+                fehler.append(f"geteilt: Bild {i}: in beiden Hälften zusammen {zahl_[1]} Figuren und Tiere und "
+                              f"{zahl_[0]} Fabelwesen, höchstens drei und höchstens ein Fabelwesen")
+                break
+        for eid, k in kaesten:
+            x = sz.einblendungen[eid]
+            von, bis = max(x["ab"], ab), sz.einblendung_bis(eid)
+            if von >= bis:
+                continue
+            if k[0] < TEILUNG_LINIE[1] + 0.5 and k[2] > TEILUNG_LINIE[0] - 0.5:
+                fehler.append(f"Einblendung {eid} liegt über der Trennlinie des geteilten Bildes; sie steht ganz in einer Hälfte")
+                continue
+            if not (k[0] >= zw.feld[0] and k[2] <= zw.feld[1]):
+                continue
+            kk = (k[0] - UMRISS_STRICH, k[1] - UMRISS_STRICH, k[2] + UMRISS_STRICH, k[3] + UMRISS_STRICH)
+            if von < offen:
+                fehler.append(f"Einblendung {eid} steht ab Bild {x['ab']} in der zweiten Hälfte, "
+                              f"die sich erst ab Bild {offen} öffnet")
+                continue
+            for i in range(von, bis):
+                z, c, _, e_ = ans2[i]
+                wen = [f"Figur {fid}" for fid in zw.figuren if zw.teile(fid, i) is not None
+                       and _ueberdeckt(kk, im_bild(zw.figur_rahmen(fid, i), z, c))]
+                wen += [f"Ding {did}" for did in zw.dinge if (not zw.ort or did in e_["motive"])
+                        and _trifft(kk, zw.ding_umriss(did, i, z, c))]
+                wen += [f"{zw._art(wid)} {wid}" for wid in zw.wesen if zw.wesen_lage(wid, i) is not None
+                        and _ueberdeckt(kk, im_bild(zw.wesen_rahmen(wid, i), z, c))]
+                if wen:
+                    fehler.append(f"Einblendung {eid} verdeckt {wen[0]} der zweiten Hälfte ({zw.name}, ab Bild {i})")
+                    break
     # 6e Eine gesprochene Rahmenkarte bricht keine Zeile um: Jede passt zwischen die Ränder des Films
     if sz.karte is not None:
         frei = W - 2 * RAHMEN_MASS["rand"]
@@ -4251,8 +4399,15 @@ def bilder_json(sz):
             ereig.append({"bild": e["ab"], **wer, "name": e["schritt"], "auftritt": auftritt(x["_key"], x.get("von")),
                           **mehr})
     # Regung im Stand und Leben im Hintergrund: Kästen, die pruefe-video.py --regung ausspart
-    kaesten = sorted((sz.regung_kaesten() if sz.wesen else []) + sz.figur_regung_kaesten() + sz.leben_kaesten(),
-                     key=lambda x: (x["von"], x["wer"]))
+    kaesten = (sz.regung_kaesten() if sz.wesen else []) + sz.figur_regung_kaesten() + sz.leben_kaesten()
+    if sz.zweite is not None:
+        # die zweite Hälfte lebt im Stand, sobald sie offen ist
+        zw, offen = sz.zweite, sz.teil["ab"] + TEILUNG_OEFFNET
+        ereig.append({"bild": sz.teil["ab"], "name": "geteilt", "mit": zw.d["id"]})
+        for k in (zw.regung_kaesten() if zw.wesen else []) + zw.figur_regung_kaesten() + zw.leben_kaesten():
+            if k["bis"] > offen:
+                kaesten.append(dict(k, von=max(k["von"], offen), wer=f"{zw.name}.{k['wer']}"))
+    kaesten = sorted(kaesten, key=lambda x: (x["von"], x["wer"]))
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
         "fps": FPS, "format": [W, H],
@@ -4264,6 +4419,8 @@ def bilder_json(sz):
         "bilder": [sz.bild(i, "b") for i in range(sz.n)],
         "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
         **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
+        **({"geteilt": {"mit": sz.zweite.d["id"], "seite": sz.teil.get("seite", "rechts"), "ab": sz.teil["ab"],
+                        "offen": sz.teil["ab"] + TEILUNG_BILDER}} if sz.zweite is not None else {}),
         **({"regung": kaesten} if kaesten else {}),
     }
 
@@ -5463,13 +5620,70 @@ def selbsttest():
     erwarte("Regung unbekannt", lambda d: d["figuren"][0].update(regung="nickt"), "„regung“ ist hoert oder spricht", br)
     erwarte("Größe des Tiers", lambda d: d["tiere"][0].update(groesse=3), "groesse ist eine Zahl von 0.5 bis 1", br)
 
+    # Geteiltes Bild (regeln.json „geteilt“, entschieden am 24. 12. 2026)
+    gt = json.load(open(os.path.join(QUELLE, "geteilt.json"), encoding="utf-8"))
+    zweite = os.path.join(QUELLE, "geteilt-zuhause.json")
+    gt["geteilt"]["mit"] = zweite       # die Abwandlungen liegen im Temp-Ordner
+    zw = json.load(open(zweite, encoding="utf-8"))
+
+    def andere(aendern):
+        """Die Probe mit einer abgewandelten zweiten Szene."""
+        def setze(d):
+            x = copy.deepcopy(zw)
+            aendern(x)
+            fh = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
+            json.dump(x, fh, ensure_ascii=False)
+            fh.close()
+            d["geteilt"]["mit"] = fh.name
+        return setze
+
+    sz = szene(lambda d: None, gt)
+    if pruefe(sz)[0]:
+        falsch.append(f"geteilt.json: {pruefe(sz)[0]}")
+    ab = sz.teil["ab"]
+    aus_ = bilder_json(sz)
+    if ab != 91 or aus_["geteilt"] != {"mit": "probe.geteilt-zuhause", "seite": "rechts", "ab": 91, "offen": 130}:
+        falsch.append(f"geteilt.json: Das Bild teilt sich nicht 4 Bilder vor seinem Stichwort ({aus_['geteilt']})")
+    linie = f'<rect x="{TEILUNG_LINIE[0]}" width="3" height="1080" fill="{B.INK}"/>'
+    if "-teil" in sz.bild(ab) or linie in sz.bild(ab + 14) or linie not in sz.bild(ab + 15) \
+            or "-teil" in sz.bild(ab + TEILUNG_OEFFNET) or "-teil" not in sz.bild(ab + TEILUNG_OEFFNET + 1):
+        falsch.append("geteilt.json: Erst wird die Linie gezogen (15 Bilder), nach 9 Bildern öffnet sich die zweite Hälfte")
+    if sz.einstellungen[0]["blick"][0] - szene(lambda d: d.pop("geteilt"), gt).einstellungen[0]["blick"][0] != 480 / sz.einstellungen[0]["zoom"]:
+        falsch.append("geteilt.json: Die Motive rücken nicht um 480 Bildpunkte in ihre Hälfte")
+    if not any(k["wer"] == "geteilt-zuhause.a" and k["von"] >= ab + TEILUNG_OEFFNET for k in aus_.get("regung", [])):
+        falsch.append("geteilt.json: Die zweite Hälfte lebt nicht im Stand (Kästen unter regung)")
+    erwarte("Geteilt: Datei fehlt", lambda d: d["geteilt"].update(mit="fehlt.json"), "gibt es nicht", gt)
+    erwarte("Geteilt: Feld unbekannt", lambda d: d["geteilt"].update(rechts="x.json"), "geteilt: {mit, seite?, ab | wort}", gt)
+    erwarte("Geteilt: Seite", lambda d: d["geteilt"].update(seite="oben"), "seite ist „links“ oder „rechts“", gt)
+    erwarte("Geteilt: Bild und Stichwort", lambda d: d["geteilt"].update(ab=30), "entweder ab/bild oder wort", gt)
+    erwarte("Geteilt: zu spät", lambda d: (d["geteilt"].pop("wort"), d["geteilt"].update(ab=300), d.update(bilder=320)),
+            "die Szene endet nach", gt)
+    erwarte("Geteilt: zugleich", lambda d: (d["einblendungen"][0].pop("wort"), d["einblendungen"][0].update(ab=100)),
+            "Einblendung amt und das geteilte Bild bewegen sich zugleich", gt)
+    erwarte("Geteilt: über der Linie", lambda d: d["einblendungen"][1].update(ort=[900, 120]), "liegt über der Trennlinie", gt)
+    erwarte("Geteilt: vor dem Öffnen", lambda d: (d["einblendungen"][0].update(ort=[1082, 120]), d["einblendungen"].pop()),
+            "die sich erst ab Bild", gt)
+    erwarte("Geteilt: verdeckt drüben", lambda d: d["einblendungen"][1].update(ort=[1400, 420]),
+            "verdeckt Figur a der zweiten Hälfte", gt)
+    erwarte("Geteilt: Motive zu breit", lambda d: d["kamera"][0].update(motive=["buehne", "a"], stufe="halbtotale"),
+            "Motive passen nicht in die freie Fläche ihrer Hälfte", gt)
+    erwarte("Geteilt: zweite mit Stimme", andere(lambda x: x.update(stimme={"ab": 18, "saetze": []})),
+            "ist eine Bühne, die steht: ohne stimme", gt)
+    erwarte("Geteilt: zweite bewegt sich", andere(lambda x: x["figuren"][0].update(spur=[{"geste": "winken", "ab": 20}])),
+            "steht: keine Spur, keine Fahrt", gt)
+    erwarte("Geteilt: zweite ohne Bühne", andere(lambda x: (x.pop("ort"), x.pop("figuren"), x.pop("kamera"))),
+            "braucht in beiden Hälften eine Bühne", gt)
+    erwarte("Geteilt: zu viele Figuren", andere(lambda x: (x["figuren"].extend([{"id": "b", "sitzt": "sessel"}, {"id": "c", "ort": [3, 3], "theta": 270}]))),
+            "höchstens drei", gt)
+    erwarte("Geteilt: zwei grüne Stellen", andere(lambda x: x["figuren"][0].update(ausdruck="empfehlen")), "2 grüne Stellen", gt)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Karten für Begriff, Zitat und Zahl, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen, geteiltes Bild und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 

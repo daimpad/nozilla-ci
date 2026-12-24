@@ -164,6 +164,8 @@ def text(k):
           "  und `theta` die Richtung des Stuhls. Stimmt es nicht, nennt die Meldung beide Werte.",
           "- Kamera: Die erste Einstellung gilt ab Bild 0, jede weitere ist eine Fahrt (`fahrt`: 30 Bilder). `motive` sind",
           "  `buehne` oder Kennungen; die Stufe muss sie fassen. `versatz: [x, y]` rückt sie in Bildpunkten neben eine Karte.",
+          "- Geteiltes Bild: `\"geteilt\": {\"mit\": \"andere-szene.json\", \"wort\": [satz, wort]}` stellt eine zweite Szene, die steht,",
+          "  in die rechte Hälfte (`seite: \"links\"` in die linke); die Motive beider rücken von selbst in ihre Hälfte.",
           "- Leben: `regung: \"hoert\"` oder `\"spricht\"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`",
           "  (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.",
           "- Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`",

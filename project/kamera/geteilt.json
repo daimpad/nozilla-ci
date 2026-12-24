@@ -1,0 +1,22 @@
+{
+  "id": "probe.geteilt",
+  "name": "Geteiltes Bild",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Orte zur selben Zeit (regeln.json „geteilt“): Im Büro sitzt eine Person am Bildschirm. Mit dem Stichwort wird die Trennlinie von oben gezogen, dann öffnet sich rechts das Wohnzimmer aus geteilt-zuhause.json. Je Hälfte steht eine Bezeichnung, am Ende zeigt der Bildschirm im Büro „erledigt“.",
+  "bilder": "auto",
+  "ort": "buero",
+  "dinge": [{"id": "bildschirm", "zustand": "an", "spur": [{"zustand": "erledigt", "wort": [2, 4]}]}],
+  "figuren": [{"id": "a", "sitzt": "stuhl"}],
+  "kamera": [{"bild": 0, "stufe": "gruppe", "motive": ["a", "bildschirm", "tisch"]}],
+  "geteilt": {"mit": "geteilt-zuhause.json", "wort": [1, 0]},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "Im Amt liegt der Antrag auf dem Tisch.", "woerter": [6, 9, 9, 6, 14, 6, 6, 12]},
+    {"text": "Zur selben Zeit wartet zu Hause jemand auf die Antwort.", "woerter": [6, 10, 10, 12, 6, 10, 12, 6, 6, 16], "pause": 30},
+    {"text": "Ein Klick, und der Bescheid ist unterwegs.", "woerter": [6, 12, 6, 6, 14, 6, 18]}
+  ]},
+  "einblendungen": [
+    {"id": "amt", "art": "bezeichnung", "text": "Im Amt", "ort": [120, 120], "wort": [0, 1]},
+    {"id": "zuhause", "art": "bezeichnung", "text": "Zu Hause", "ort": [1082, 120], "wort": [1, 5]}
+  ]
+}

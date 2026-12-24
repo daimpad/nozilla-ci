@@ -130,6 +130,12 @@
     "mass": {"rand": 120, "leitfrage_schrift": 96, "zusammenfassung": {"polster": [48, 64, 48, 48], "kante": 3, "zahl": 80, "abstand_zahl": 32, "schrift": 52}, "zeile_rand_rechts": 12},
     "erklaerung": "Gesprochene Leitfrage oder Zusammenfassung (VIDEO.md Abschnitt 6, Rahmen): eine Szene ohne Bühne mit Stimme und dem Block „karte“, ohne Einblendungen. Sie sieht aus wie die stille Rahmenkarte; arten nennt die größte Zahl der Zeilen. Jede Zeile steigt takt.vorlauf_bilder vor ihrem Stichwort, frühestens pause_bilder nach der vorigen Bewegung, von oben nach unten; der Marker wächst einblendungen.marker_pause_bilder nach seiner Zeile; das Blatt der Zusammenfassung öffnet sich mit dem Schnitt. Der Sprechertext beginnt mit der Frage oder dem ersten Punkt: Steigt die erste Zeile später als leer_hinweis_bilder nach dem ersten Wort, gibt es einen Hinweis. Untertitel stehen wie in jeder Szene. Jede Zeile bleibt einzeilig: mass nennt den Rand und die Schrift, wie der Film die Karte zeichnet."
   },
+  "geteilt": {
+    "versatz": 480,
+    "linie": 3,
+    "abstand_linie": 48,
+    "erklaerung": "Geteiltes Bild (VIDEO.md Abschnitt 6, entschieden am 24. 12. 2026): Zwei Bühnen stehen nebeneinander, etwa zwei Orte zur selben Zeit. Die Szene nennt mit „geteilt“ eine zweite Szene („mit“), die Seite, auf der sie steht („seite“, sonst rechts), und das Bild oder Stichwort, mit dem das Bild sich teilt. Die Motive beider Szenen rücken um versatz in ihre Hälfte. Eine Trennlinie in Tinte (linie) wird in der Mitte von oben gezogen (15 Bilder), nach der Pause der Rahmenkarten öffnet sich die zweite Hälfte von oben (15 Bilder). Die zweite Szene steht: ohne Stimme, Spur, Fahrt, Lichtwechsel und Einblendung, sie lebt nur im Stand. Zusammen höchstens drei Figuren, ein Fabelwesen und eine grüne Stelle. Figuren halten abstand_linie zur Trennlinie, Einblendungen liegen ganz in einer Hälfte."
+  },
   "grenzen": {
     "zoom_min": 1,
     "zoom_max": 4,

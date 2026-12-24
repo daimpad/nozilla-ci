@@ -231,7 +231,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   jede andere; während sie läuft, steht die Figur. Zwischen Halbtotale (2) und
   Halbnah (4) liegen `gruppe` (2,8: zwei oder drei Personen mit ihrem Ding) und
   `naeher` (3,6: eine Person mit ihrem Ding). Mit `versatz` rückt die Kamera
-  ihre Motive neben eine Karte (entschieden am 24. 12. 2026). Stufen, Anschnitt und
+  ihre Motive neben eine Karte (entschieden am 24. 12. 2026). Geteiltes Bild
+  (entschieden am 24. 12. 2026): Zwei Bühnen stehen nebeneinander, etwa zwei
+  Orte zur selben Zeit. Eine Szene nennt mit `geteilt` eine zweite Szene;
+  mit ihrem Stichwort wird in der Mitte eine Trennlinie in Tinte (3 px) von
+  oben gezogen, nach 9 Bildern Stand öffnet sich die zweite Hälfte von oben
+  (je 15 Bilder). Die Motive beider Szenen rücken um 480 px in ihre Hälfte.
+  Die zweite Szene steht und lebt nur im Stand, Stimme, Bewegungen und
+  Einblendungen gehören der ersten. Zusammen gelten die Grenzen eines Bildes:
+  höchstens drei Figuren, ein Fabelwesen, eine grüne Stelle; Figuren halten
+  48 px Abstand zur Trennlinie, eine Einblendung liegt ganz in einer Hälfte.
+  Probe `project/kamera/geteilt.json`. Stufen, Anschnitt und
   Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
   `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:
   experimentell.
