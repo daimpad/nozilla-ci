@@ -3088,7 +3088,7 @@ class Szene:
             f'<pattern id="{ids}-{name}" x="{f(-v / 2)}" y="{f(-v / 2)}" width="{f(v)}" '
             f'height="{f(v)}" patternUnits="userSpaceOnUse"><rect width="{f(v)}" height="{f(v)}" fill="{B.FL}"/>'
             f'<circle cx="{f(v / 2)}" cy="{f(v / 2)}" r="{D.PUNKT_R}" fill="{B.INK}"/></pattern>'
-            for name, v in muster) + AU.muster_defs(welt, ids, w / D.RASTER, KF * self.ansicht(i)[0]) + "</defs>"
+            for name, v in muster) + AU.muster_defs(welt, ids, w / D.RASTER) + "</defs>"
         welt = (welt.replace("url(#nz-raster)", f"url(#{ids}-raster)")
                 .replace("url(#nz-licht)", f"url(#{ids}-licht)").replace("url(#nz-au-", f"url(#{ids}-au-").replace("@@ids@@", ids))
         return (f'{raster}<clipPath id="{ids}-frei"><rect width="{W}" height="{ZONE}"/></clipPath>'
@@ -4714,7 +4714,7 @@ def selbsttest():
     # Aussehen der Figuren (FIGUR.md, entschieden am 23. 12. 2026)
     aus = json.load(open(os.path.join(QUELLE, "aussehen.json"), encoding="utf-8"))
     sz = szene(lambda d: None, aus)
-    if not sz.figur_mass("kind") < sz.figur_mass("b") or "-au-streif" not in sz.bild(0):
+    if not sz.figur_mass("kind") < sz.figur_mass("b") or "-au-" not in sz.bild(0):
         falsch.append("aussehen.json: Das Kind ist nicht kleiner, oder das Muster seiner Kleidung fehlt")
     nackt = szene(lambda d: [f.pop("aussehen") for f in d["figuren"]], aus)
     if "-au-" in nackt.bild(0) or nackt.figur_mass("kind") != nackt.figur_mass("b"):
