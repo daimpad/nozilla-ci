@@ -36,6 +36,7 @@ NAV = [
         ("menschen.html", "Menschen", "6"),
     ]),
     ("Bausteine", [
+        ("bibliothek.html", "Bibliothek", ""),
         ("design-system.html", "Design System", ""),
         ("web-elemente.html", "Web-Elemente", "21"),
     ]),
@@ -196,6 +197,12 @@ def build_index():
         ("Buzzword-Verbot", "sprache.html", "buzzword seamless disruptive synergy verboten"),
         ("Web-Elemente", "web-elemente.html", "akkordeon modal toast dropdown komponenten"),
         ("Design Tokens", "farbe.html#tokens", "token css variablen nz"),
+        # bibliothek.html entsteht beim Deploy (scripts/build-bibliothek.py), sie liegt nicht im Repo.
+        ("Szenen, Motive und Orte", "bibliothek.html#szenen", "bibliothek szene motiv ort bühne stimmung film"),
+        ("Dinge der Bibliothek", "bibliothek.html#dinge", "bibliothek ding gegenstand objekt zustand"),
+        ("Fabelwesen und Tiere", "bibliothek.html#wesen", "bibliothek wesen tier fabelwesen gorilla yeti"),
+        ("Bewegungen der Hausfigur", "bibliothek.html#bewegungen", "bibliothek bewegung gehen setzen animation"),
+        ("Blenden und Übergänge", "bibliothek.html#uebergaenge", "bibliothek blende übergang zoom vorhang wischen schieben"),
         ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
         ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),
         ("Ausdruck und Gestik", "menschen.html#ausdruck", "ausdruck gestik gefühl emotion zeigen gehen sitzen geste zeichen avatar porträt"),

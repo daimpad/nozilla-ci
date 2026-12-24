@@ -1,0 +1,67 @@
+/* ============================================================================
+   Bibliothek: Raster der Karten, Bühne und Schaltflächen
+   Die Seite entsteht beim Deploy (scripts/build-bibliothek.py).
+============================================================================ */
+.bib-leiste { z-index: 15; }
+.bib-suche { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.bib-suche input {
+  flex: 1 1 260px; min-width: 0; padding: 10px 12px; font: inherit; font-size: 15px;
+  color: var(--nz-text); background: var(--nz-surface); border: var(--nz-stroke-rule) solid var(--nz-line); border-radius: 0;
+}
+.bib-leiste .cat-chip { text-decoration: none; }
+.bib-leiste .cat-chip span { opacity: .65; }
+.bib-abschnitt { scroll-margin-top: 230px; }
+.bib-raster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: start; }
+.bib-raster--breit { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.bib-raster--klein { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+
+.bib-karte { min-width: 0; border: var(--nz-stroke-rule) solid var(--nz-line); background: var(--nz-surface); scroll-margin-top: 230px; }
+.bib-karte--gross { grid-column: 1 / -1; }
+.bib-karte[hidden], .bib-abschnitt[hidden] { display: none; }
+
+/* Die Bildfläche ist in beiden Themen Papier: Alle Vorlagen sind für Papier gezeichnet. */
+.bib-bild { position: relative; background: #FFFEE5; aspect-ratio: 1; overflow: hidden; border-bottom: var(--nz-stroke-rule) solid var(--nz-line); }
+.bib-karte--breit .bib-bild { aspect-ratio: 16 / 9; }
+.bib-karte--gross .bib-bild { aspect-ratio: 16 / 9; }
+.bib-bild > img, .bib-bild > a > img, .bib-bild > .bib-lauf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.bib-karte:not(.bib-karte--breit) .bib-bild > img, .bib-karte:not(.bib-karte--breit) .bib-bild > .bib-lauf { padding: 10px; box-sizing: border-box; }
+.bib-karte.bib-karte--klein .bib-bild > img { padding: 20px; }
+.bib-lauf > svg { width: 100%; height: 100%; display: block; }
+.bib-laeuft > img { visibility: hidden; }
+.bib-karte[data-v] .bib-bild { cursor: pointer; }
+.bib-lauf > .bib-film { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.bib-ueber { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; color: #000; }
+
+.bib-knoepfe { position: absolute; right: 0; bottom: 0; display: flex; }
+.bib-knoepfe button {
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 0;
+  color: #000; background: #FFF; border: 2px solid #000; border-right: 0; border-bottom: 0;
+}
+.bib-knoepfe button:hover, .bib-knoepfe button:focus-visible { background: #00FF9C; }
+.bib-knoepfe svg { width: 16px; height: 16px; }
+
+.bib-text { padding: 10px 12px 12px; font-size: 13px; line-height: 1.4; }
+.bib-text b { display: block; font-size: 14px; }
+.bib-text code { font-family: var(--nz-font-mono); font-size: 11px; background: none; padding: 0; border: 0; color: var(--nz-text-muted); overflow-wrap: anywhere; }
+.bib-karte--klein .bib-text { padding: 6px; text-align: center; }
+.bib-karte--klein .bib-text code { font-size: 9px; }
+.bib-notiz { margin: 4px 0 0; color: var(--nz-text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bib-karte--gross .bib-notiz { -webkit-line-clamp: none; display: block; }
+.bib-wahl { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.bib-wahl button {
+  font-family: var(--nz-font-mono); font-size: 10px; padding: 4px 6px; cursor: pointer; border-radius: 0; text-align: left;
+  color: var(--nz-text); background: var(--nz-surface); border: 1.5px solid var(--nz-line-soft);
+}
+.bib-wahl button:hover { border-color: var(--nz-line); }
+.bib-wahl button[aria-pressed="true"] { background: var(--nz-text); color: var(--nz-bg); border-color: var(--nz-line); }
+.bib-mehr { color: var(--nz-text-muted); margin: 6px 0 0; }
+.bib-mehr:empty { display: none; }
+.bib-stand { margin-top: var(--nz-space-8); }
+
+@media (max-width: 700px) {
+  .bib-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bib-raster--breit { grid-template-columns: 1fr; }
+  .bib-raster--klein { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bib-leiste .cat-chips { flex-wrap: nowrap; overflow-x: auto; }
+  .bib-leiste .cat-chip { flex: none; }
+}
