@@ -216,7 +216,7 @@ def text(k):
           f"Richtungen (`theta`): {', '.join(str(g) for g in k['richtungen'])}. "
           f"Mimik (`mimik`, nur das Gesicht): {code(k['mimik'])}.", "",
           f"Sitze (`sitzt`, `auf`): {code(k['sitze'])}.", "",
-          "Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):", ""]
+          "Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohne das Feld steht die neutrale Figur):", ""]
     for gruppe, namen in k["aussehen"]:
         z.append(f"- {gruppe}: {code(namen)}")
     z += ["", "Ausdruck (`ausdruck`, ganzer Körper mit Gesicht und Zeichen):", ""]
