@@ -45,10 +45,24 @@ jobs:
           touch _site/.nojekyll
           echo "Dateien: $(find _site -type f | wc -l)"
 
+      # Die Bibliotheksseite liegt nicht im Repository: Sie entsteht bei jedem
+      # Deploy neu aus den Quellen und zeigt damit immer deren Stand.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bibliothek rendern
+        run: |
+          set -e
+          pip install --quiet -r scripts/requirements.txt
+          python3 scripts/build-bibliothek.py --ziel _site
+
       - name: Verlinkte Dateien prüfen
         run: |
           set -e
           for f in _site/ci/index.html _site/ci/icons.html _site/ci/ci-site.js \
+                   _site/ci/bibliothek.html _site/ci/bibliothek.js _site/ci/bibliothek.css \
                    _site/design-system.css _site/project/fonts.css \
                    _site/project/assets/nozilla-logo.svg \
                    _site/project/assets/print/briefpapier.pdf; do

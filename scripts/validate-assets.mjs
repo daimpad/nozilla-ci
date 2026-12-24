@@ -18,7 +18,7 @@ const isRemote = (u) => /^(https?:)?\/\//i.test(u) || u.startsWith("data:") || u
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (name === ".git" || name === "node_modules") continue;
+    if (name === ".git" || name === "node_modules" || name === "_site") continue;
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) walk(p, out);

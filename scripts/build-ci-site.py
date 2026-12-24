@@ -36,6 +36,7 @@ NAV = [
         ("menschen.html", "Menschen", "6"),
     ]),
     ("Bausteine", [
+        ("bibliothek.html", "Bibliothek", ""),
         ("design-system.html", "Design System", ""),
         ("web-elemente.html", "Web-Elemente", "21"),
     ]),
@@ -196,6 +197,12 @@ def build_index():
         ("Buzzword-Verbot", "sprache.html", "buzzword seamless disruptive synergy verboten"),
         ("Web-Elemente", "web-elemente.html", "akkordeon modal toast dropdown komponenten"),
         ("Design Tokens", "farbe.html#tokens", "token css variablen nz"),
+        # bibliothek.html entsteht beim Deploy (scripts/build-bibliothek.py), sie liegt nicht im Repo.
+        ("Szenen, Motive und Orte", "bibliothek.html#szenen", "bibliothek szene motiv ort bühne stimmung film"),
+        ("Dinge der Bibliothek", "bibliothek.html#dinge", "bibliothek ding gegenstand objekt zustand"),
+        ("Fabelwesen und Tiere", "bibliothek.html#wesen", "bibliothek wesen tier fabelwesen gorilla yeti"),
+        ("Bewegungen der Hausfigur", "bibliothek.html#bewegungen", "bibliothek bewegung gehen setzen animation"),
+        ("Blenden und Übergänge", "bibliothek.html#uebergaenge", "bibliothek blende übergang zoom vorhang wischen schieben"),
         ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
         ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),
         ("Ausdruck und Gestik", "menschen.html#ausdruck", "ausdruck gestik gefühl emotion zeigen gehen sitzen geste zeichen avatar porträt"),
@@ -755,7 +762,7 @@ def p_menschen():
           <tr><td><b>Arme</b></td><td>Schulter seitlich ± 14, z 57 · Oberarm 15,6, Unterarm 13,8 in jeder Haltung · Breite 10,4 bis 8,2 · Hand: runder Ballen mit Daumen</td></tr>
           <tr><td><b>Strich</b></td><td>2,5 in jeder Größe · jede Linie läuft durch, von Rand zu Rand</td></tr>
           <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
-          <tr><td><b>Nicht</b></td><td>einzelne Finger, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
+          <tr><td><b>Nicht</b></td><td>einzelne Finger, Nase, Ohren, Schatten, Requisit</td></tr>
         </tbody></table>
       </section>
       <section class="sec" id="buehne"><h2>Bühne.</h2>

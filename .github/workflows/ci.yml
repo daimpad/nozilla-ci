@@ -138,6 +138,25 @@ jobs:
           [ "$missing" -eq 0 ] || { echo "✗ $missing von $total Icon(s) ohne Signatur"; exit 1; }
           echo "✓ Signatur in allen $total Icons"
 
+  bibliothek:
+    name: Bibliotheksseite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Bricht ab, wenn ein Name aus KATALOG.md auf der Seite fehlt.
+      - name: Bibliothek — rendert und zeigt jeden Namen des Katalogs
+        run: |
+          set -e
+          pip install --quiet -r scripts/requirements.txt
+          python3 scripts/build-bibliothek.py --ziel "$RUNNER_TEMP/site"
+
   video:
     name: Prüfung fertiger Videos
     runs-on: ubuntu-latest
