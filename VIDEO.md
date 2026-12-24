@@ -459,7 +459,8 @@ Erzählung, Witz, fachliche Prüfung und Prüfweg des Sprechertextes regelt
 [`SPRACHE.md`](SPRACHE.md), die Wortlisten stehen in
 [`sprache.json`](sprache.json) (entschieden am 18. 12. 2026). Kurz: Eine
 Fallgeschichte trägt den Clip (Problem, Wendung, Lösung), die Stimme ordnet
-ein; Sätze meist 8 bis 15 Wörter; zwei bis vier trockene Witzstellen aus der
+ein; der Text fließt wie erzählte Prosa, ohne abgehackte Reihen kurzer
+Hauptsätze (im Mittel 10 bis 16 Wörter je Satz); zwei bis vier trockene Witzstellen aus der
 Sache, nie über Menschen; jeder Fakt wird in einer getrennten Sitzung gegen
 die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 
@@ -506,7 +507,7 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 `scripts/pruefe-serie.py <serienordner>` misst je Serie: Farbwerte außerhalb
 von Abschnitt 3, Verläufe und Unschärfe, Radien, Schriften,
 Untertitel-Freizone, ausgeschlossene Wörter, Gendern mit Sonderzeichen,
-Typografie, fehlende Kennzeichnungen, Sätze ab 20 Wörtern, Wortwahl nach
+Typografie, fehlende Kennzeichnungen, Sätze ab 25 Wörtern, abgehackte Reihen kurzer Sätze, Wortwahl nach
 `sprache.json`, Quellen ohne Faktentabelle, Einblendungen über Deckkraft,
 hochzählende Zahlen, Namen nach `NAMEN.md` und in Standbildern Tinte über 8 % sowie schwarze Flächen
 dicker als 14 px. Fehler verstoßen sicher gegen diese Datei,

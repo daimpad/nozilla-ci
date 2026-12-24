@@ -21,7 +21,10 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   typografie  gerade Anführungszeichen, Ziffern im Sprechertext
   kennzeichnung  gesprochene Absätze ohne [Fakt Q-…], [Beleg: Q-…],
               [Vorschlag] oder [Fiktiv]
-  satz        Sätze ab 20 Wörtern im Sprechertext (SPRACHE.md 1, Hinweis)
+  satz        Sätze ab 25 Wörtern im Sprechertext (SPRACHE.md 1, Hinweis)
+  stakkato    abgehackte Reihen in einem gesprochenen Absatz: drei Sätze in
+              Folge mit höchstens 7 Wörtern oder vier mit höchstens 10
+              (SPRACHE.md 1, Hinweis)
   wortwahl    Denglisch, Abkürzungen, Floskeln, Wörter ohne Zeitbezug aus
               sprache.json; frei, was in begriffsliste.md der Serie steht
               (SPRACHE.md 3 und 4, Hinweis)
@@ -91,7 +94,22 @@ def lade_sprache():
 
 
 SPRACHE = lade_sprache()
-SATZ_AB = SPRACHE["satz_hinweis_ab_woertern"] if SPRACHE else 20
+SATZ_AB = SPRACHE["satz_hinweis_ab_woertern"] if SPRACHE else 25
+# Abgehackte Reihen (SPRACHE.md 1): (höchstens so viele Wörter, ab so vielen Sätzen in Folge), die strengere Regel zuerst.
+STAKKATO = [(r["bis_woertern"], r["in_folge"]) for r in SPRACHE["stakkato"]] if SPRACHE and "stakkato" in SPRACHE \
+    else [(7, 3), (10, 4)]
+
+
+def stakkato(laengen: list[int]) -> tuple[int, int] | None:
+    """Längste Reihe kurzer Sätze in einem Absatz: (Zahl der Sätze, Wortgrenze) oder None."""
+    for grenze, ab in STAKKATO:
+        laengste = reihe = 0
+        for n in laengen:
+            reihe = reihe + 1 if n <= grenze else 0
+            laengste = max(laengste, reihe)
+        if laengste >= ab:
+            return laengste, grenze
+    return None
 QUELLE = re.compile(r"\bQ-\d+[a-z]?\b")
 ZAHL_TEXT = re.compile(r"toLocaleString\(|Intl\.NumberFormat|\.toFixed\(")
 ANIMIERT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".html"}
@@ -278,10 +296,17 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
                 ohne.append(nr)
             for q in QUELLE.findall(absatz):
                 quellen.setdefault(q, ort)
+            laengen = []
             for satz in re.split(r"(?<=[.!?…])\s+", sauber.strip()):
                 n = len(satz.split())
+                if n:
+                    laengen.append(n)
                 if n >= SATZ_AB:
                     befunde.append(Befund("Hinweis", "satz", *ort, f"Satz mit {n} Wörtern: „{' '.join(satz.split()[:6])} …“"))
+            reihe = stakkato(laengen)
+            if reihe:
+                befunde.append(Befund("Hinweis", "stakkato", *ort,
+                                      f"{reihe[0]} kurze Sätze in Folge (höchstens {reihe[1]} Wörter): „{' '.join(sauber.split()[:6])} …“"))
             for muster, text in wortwahl:
                 if muster.search(sauber):
                     befunde.append(Befund("Hinweis", "wortwahl", *ort, text))
@@ -562,10 +587,17 @@ def selbsttest() -> int:
             "Wir arbeiten nahtlos mit allen Bürger*innen. Nozilla zeigt 3 Wege, wie Sie Daten teilen können, ganz einfach.\n\n"
             "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
             "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die ihre Daten gecheckt haben "
-            "und sie jeden Tag updaten und lesen. [Fakt Q-02]\n"
+            "und sie jeden Tag updaten und lesen, auch am Wochenende. [Fakt Q-02]\n"
             "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n\n"
             # Ein fettes Stichwort am Anfang ist gesprochen, ein Etikett nicht.
-            "**Kanten**, die passen.\n\n**Sprecher:**\n", encoding="utf-8")
+            "**Kanten**, die passen.\n\n**Sprecher:**\n\n"
+            # Abgehackt: drei Sätze in Folge mit höchstens 7 Wörtern, danach vier mit höchstens 10.
+            "Der Antrag liegt vor. Die Frist läuft. Niemand weiß davon. [Fiktiv]\n\n"
+            "Die Gemeinde sammelt ihre Daten seit vielen Jahren. Der Verein zählt jedes Jahr die Vögel am Bach. "
+            "Beide wissen nichts von der Arbeit des anderen. Das ändert sich erst mit dem neuen Verzeichnis. [Fiktiv]\n\n"
+            # Fließend: kurze und längere Sätze wechseln, kein Hinweis.
+            "Der Antrag liegt vor. Weil die Frist schon läuft, ruft die Leiterin noch am selben Tag im Amt an. "
+            "Dort weiß niemand davon. [Fiktiv]\n", encoding="utf-8")
         (o / NAMEN_AUSNAHMEN).write_text("Hamburg  # E-07 der erklärte Gegenstand zeigt echte Orte\n", encoding="utf-8")
         # Faktentabelle kennt Q-01, nicht Q-02; englische Wörter sind erlaubt, Denglisch nicht; die Begriffsliste gibt „updaten“ frei.
         (o / "03_skript" / "faktenpruefung-clip.md").write_text(
@@ -603,21 +635,26 @@ def selbsttest() -> int:
     erwartet = {("Fehler", "farbe"), ("Fehler", "verlauf"), ("Fehler", "schrift"),
                 ("Hinweis", "freizone"), ("Fehler", "sprache"), ("Hinweis", "sprache"),
                 ("Hinweis", "typografie"), ("Hinweis", "kennzeichnung"),
-                ("Hinweis", "einblendung"), ("Hinweis", "zahl"), ("Hinweis", "satz"),
+                ("Hinweis", "einblendung"), ("Hinweis", "zahl"), ("Hinweis", "satz"), ("Hinweis", "stakkato"),
                 ("Hinweis", "wortwahl"), ("Hinweis", "fakten"), ("Hinweis", "namen")}
     gefunden = {(b.art, b.pruefung) for b in befunde}
     fehlt = erwartet - gefunden
     falsch = [b for b in befunde if "12px 12px 0" in b.text or "Zilla" in b.text or ".66" in b.text]
     texte = [b.text for b in befunde if b.pruefung == "kennzeichnung"]
-    if fehlt or falsch or absaetze != 3 or not texte or not texte[0].startswith("1 "):
+    if fehlt or falsch or absaetze != 6 or not texte or not texte[0].startswith("1 "):
         print("Selbsttest fehlgeschlagen:", fehlt, falsch, absaetze, texte)
         return 1
     wahl = sorted(b.text.split("„")[1].split("“")[0] for b in befunde if b.pruefung == "wortwahl")
     fakten = [b.text for b in befunde if b.pruefung == "fakten"]
     saetze = [b.text for b in befunde if b.pruefung == "satz"]
     if wahl != ["derzeit", "ganz einfach", "gecheckt"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
-            or len(saetze) != 1 or "24 Wörtern" not in saetze[0]:
+            or len(saetze) != 1 or "27 Wörtern" not in saetze[0]:
         print("Selbsttest Sprache (SPRACHE.md) fehlgeschlagen:", wahl, fakten, saetze)
+        return 1
+    stakkato = [b.text for b in befunde if b.pruefung == "stakkato"]
+    if len(stakkato) != 2 or not stakkato[0].startswith("3 kurze Sätze in Folge (höchstens 7 Wörter)") \
+            or not stakkato[1].startswith("4 kurze Sätze in Folge (höchstens 10 Wörter)"):
+        print("Selbsttest Lesefluss (SPRACHE.md 1) fehlgeschlagen:", stakkato)
         return 1
     katalog = [b.text for b in befunde if b.pruefung == "katalog"]
     if len(katalog) != 1 or not katalog[0].startswith("1 von 2 Szenen mit Bühne laden keinen Ort") \
