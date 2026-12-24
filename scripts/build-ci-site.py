@@ -808,7 +808,7 @@ def p_sprache():
     good = [("Wir bauen <mark>ehrliche</mark> Plattformen für komplexe Probleme.", "Kurz. Konkret. Ein Marker auf dem tragenden Wort."),
             ("Altsysteme ablösen, ohne das Tagesgeschäft zu stoppen. Inkrementell, mit Messpunkten.", "Technisch, prüfbar, ehrlich über die Einschränkung.")]
     bad = [("Als innovativer Digital-Partner empowern wir Sie dabei, disruptive Synergien nahtlos zu orchestrieren.", "Buzzword-Salat. Keine Behauptung, die man prüfen könnte."),
-           ("Let’s take your digital journey to the next level!", "Englisch, hohl — und ohne jede Aussage.")]
+           ("Let’s take your digital journey to the next level!", "Hohl, ohne jede Aussage.")]
     g = "".join(f'<div class="rule rule--do"><h4>So</h4><p style="font-family:var(--nz-font-display);font-size:19px;line-height:1.3;color:var(--nz-text)">{t}</p><p style="margin-top:6px">{w}</p></div>' for t, w in good)
     b = "".join(f'<div class="rule rule--no"><h4>Nicht so</h4><p style="font-family:var(--nz-font-display);font-size:19px;line-height:1.3;text-decoration:line-through;color:var(--nz-text-muted)">{t}</p><p style="margin-top:6px">{w}</p></div>' for t, w in bad)
     body = f"""
