@@ -263,6 +263,39 @@ Schema einer Szene:
                 eine Linie bis zu einem Punkt weiter, ihr letzter bis ans Ende.
                 Der Wert am markierten Punkt steht hart, wenn die Linie ihn
                 erreicht, der Marker wächst 9 Bilder später.
+                Blatt mit Formen (entschieden am 24. 12. 2026, scripts/formen.py):
+                sieben Arten, jede mit ihrem Feld; ein Teil erscheint mit seinem
+                Schritt oder steht mit dem Blatt, der Marker (*wort*) oder das
+                grüne Feld wächst 9 Bilder nach seinem Teil.
+                zeitstrahl {stationen: [[zeit, stichwort], …] (2 bis 6), offen?,
+                laenge?, lagen?: [0 … 1]}: Achse mit Stationen, die Stichworte
+                hängen als Treppe an Leitlinien, das offene Ende ist
+                gestrichelt; Schritte {station: i}, {offen: true}.
+                matrix {x: [achse, pol, pol], y: [achse, pol, pol], felder:
+                [[oben links, oben rechts], [unten links, unten rechts]],
+                feld?: [breite, hoehe]}: vier Felder, der zweite Pol liegt
+                rechts und oben; Schritt {feld: [zeile, spalte]}.
+                gegenueber {seiten: [{kopf, zeilen}, {kopf, zeilen}], breite?}:
+                zwei Blätter mit Zeilen auf gleicher Höhe; Schritte {seite: 1}
+                (das zweite Blatt öffnet sich), {zeile: r}, {zelle: [r, seite]}.
+                pruefliste {punkte: […] (2 bis 6), kopf?, haken?: [i, …],
+                gruen?: i}: Kästchen mit Stichwort, ein Haken wird gezogen, das
+                Kästchen von „gruen“ wird grün; Schritte {punkt: i}, {haken: i}.
+                treppe {stufen: […] (2 bis 6), stufe?: [breite, hoehe,
+                zuwachs]}: Stufen wachsen von der Grundlinie, die Schrittzahl
+                steht hart, wenn die Stufe steht; Schritt {stufe: i}.
+                netz {knoten: [{id, text, ort: [x, y]}, …] (2 bis 7), kanten:
+                [{von, nach, gestrichelt?}, …]}: Knoten als Bezeichnung im
+                Kasten (ort ist die Mitte im Blatt), Kanten von Kasten zu
+                Kasten, gestrichelt heißt: fehlt noch; Schritte {knoten: id},
+                {kante: i}; eine Kante ohne Schritt kommt mit ihrem späteren
+                Knoten.
+                fenster {titel, felder: [[bezeichnung] | [bezeichnung, wert],
+                …] (1 bis 4), knopf?, gruen?, breite?}: ein Formular wie ein
+                Fenster, ein Feld ohne Wert ist gestrichelt, „gruen“ färbt den
+                Knopf; Schritte {feld: i} (der Wert steigt), {knopf: true}.
+                Maße, Lagen und das Bild jeder Form gibt das Skript unter
+                „formen“ aus (Blätter und Gruppen aus Linie, Feld, Text).
     karte      {art, zeilen: [{text, wort}]}, optional, nur ohne Bühne und ohne
                 Einblendungen, nur mit Stimme: eine gesprochene Rahmenkarte
                 (regeln.json, rahmenkarte; VIDEO.md Abschnitt 6, Rahmen). art ist
@@ -448,7 +481,12 @@ BALKEN = EINBLENDUNG["balken"]
 SCHRITTE = EINBLENDUNG["schritte"]
 STAPEL = EINBLENDUNG["stapelbalken"]
 DIAGRAMM = EINBLENDUNG["liniendiagramm"]
-GRAFIK = ("tabelle", "balken", "stapelbalken", "liniendiagramm")   # Blatt mit Teilen und Schritten
+# Blatt mit Formen (entschieden am 24. 12. 2026): zeitstrahl, matrix, gegenueber, pruefliste, treppe,
+# netz, fenster. Inhalt, Maße und Lagen kennt scripts/formen.py, hier stehen Prüfung und Takt
+F = _lade("formen.py", "formen")
+FORMEN = tuple(EINBLENDUNG["formen"]["arten"])
+WAECHST = ("balken", "stapelbalken", "liniendiagramm")   # Teile ohne Schritt wachsen zusammen nach dem Blatt
+GRAFIK = ("tabelle", *WAECHST, *FORMEN)                  # Blatt mit Teilen und Schritten
 ZEICHEN = EINBLENDUNG["zeichen"]           # Zeichen aus project/assets als Einblendung
 KEIN = "kein"            # Einblendung ohne Marker (marker_schritt)
 # Gesprochene Rahmenkarte (entschieden am 17. 12. 2026): Leitfrage und Zusammenfassung mit Stimme
@@ -480,6 +518,9 @@ def breite_anzeige(t, px):
     """Breite eines Titels oder einer Zeile in Zilla Slab Bold, Bildpunkte."""
     em = SCHRIFT["zilla_slab_bold_em"]
     return sum(em.get(ch, SCHRIFT["unbekannt_em"]) for ch in t.replace("*", "")) * px
+
+
+F.einrichten(EINBLENDUNG["formen"], BLATT["kante"], WECHSEL_BILDER, breite_text, breite_bezeichnung)
 
 
 def umbruch(t, breite, hoechstens):
@@ -1120,11 +1161,12 @@ NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "stapelbalken": ("st
             "liniendiagramm": ("liniendiagramm",), "max": ("balken", "stapelbalken", "liniendiagramm"),
             "laenge": ("balken", "stapelbalken", "liniendiagramm"), "hoehe": ("liniendiagramm",),
             "marker": ("balken", "stapelbalken", "liniendiagramm"), "schritte": GRAFIK,
-            "zeichen": ("zeichen",), "groesse": ("zeichen",), "gruen": ("zeichen",)}
+            "zeichen": ("zeichen",), "groesse": ("zeichen",), "gruen": ("zeichen",),
+            **{art: (art,) for art in FORMEN}}
 EIGENE_FELDER = {art: {k for k, arten in NUR_FUER.items() if art in arten} for art in (*GRAFIK, "zeichen")}
 # Teile, die ein Schritt je Art nennen kann
 SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("balken",),
-                 "stapelbalken": ("abschnitt", "wechsel"), "liniendiagramm": ("linie",)}
+                 "stapelbalken": ("abschnitt", "wechsel"), "liniendiagramm": ("linie",), **F.SCHRITT_TEILE}
 
 
 class Szene:
@@ -1474,7 +1516,10 @@ class Szene:
     def einblendung_teile(self, x):
         """{teil: schritt}: Teil ist ("kopf", c), ("zelle", r, c) oder ("balken", i); Schritt ist
         None (mit dem Blatt) oder der Index in „schritte“. Ein Feld gehört zum genauesten Schritt,
-        der es nennt (Kopf und Zelle vor Zeile und Spalte), sonst zum früheren in der Liste."""
+        der es nennt (Kopf und Zelle vor Zeile und Spalte), sonst zum früheren in der Liste. Die
+        Teile eines Blatts mit Formen nennt formen.py."""
+        if x["art"] in FORMEN:
+            return F.teile(x)
         if x["art"] in ("balken", "stapelbalken", "liniendiagramm"):
             # Ein Balken, ein Abschnitt oder eine Linie erscheint mit dem ersten Schritt, der ihn nennt
             name, anzahl = {"balken": ("balken", lambda: len(x["balken"])),
@@ -1505,6 +1550,8 @@ class Szene:
         return teile
 
     def marker_teil(self, x):
+        if x["art"] in FORMEN:
+            return F.marker_teil(x)
         if x["art"] == "balken":
             return ("balken", x["marker"]) if "marker" in x else None
         if x["art"] != "tabelle":
@@ -1525,7 +1572,7 @@ class Szene:
         ist das der letzte Schritt, der den Wert seines Abschnitts setzt (Erscheinen oder Wechsel),
         im Liniendiagramm der Schritt, der die Linie bis zu seinem Punkt zieht."""
         teile = self.einblendung_teile(x)
-        if x["art"] in ("tabelle", "balken"):
+        if x["art"] in ("tabelle", "balken", *FORMEN):
             mt = self.marker_teil(x)
             return KEIN if mt is None else teile[mt]
         if "marker" not in x:
@@ -1556,7 +1603,7 @@ class Szene:
                 m = x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
                 out.append((m, m + WECHSEL_BILDER, None))
             return out
-        if x["art"] != "tabelle" and None in self.einblendung_teile(x).values():
+        if x["art"] in WAECHST and None in self.einblendung_teile(x).values():
             # Balken, Abschnitte und Linien ohne eigenes Stichwort wachsen zusammen, nachdem das Blatt steht
             g = out[-1][1] + MARKER_PAUSE
             out.append((g, g + WECHSEL_BILDER, None))
@@ -1578,7 +1625,7 @@ class Szene:
         k = self.einblendung_teile(x)[teil]
         if k is not None:
             return x["schritte"][k]["ab"]
-        if x["art"] != "tabelle":
+        if x["art"] in WAECHST:
             return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
         return x["ab"]
 
@@ -1632,6 +1679,8 @@ class Szene:
             self._pruefe_stapel(eid, x)
         if x["art"] == "liniendiagramm":
             self._pruefe_diagramm(eid, x)
+        if x["art"] in FORMEN:
+            F.pruefe(eid, x)
         if "schritte" in x:
             self._pruefe_schritte(eid, x)
         if x["art"] == "stapelbalken" and "max" in x and x["max"] < max(sum(w) for w in stapel_staende(x)):
@@ -1783,7 +1832,8 @@ class Szene:
 
     def _pruefe_schritte(self, eid, x):
         art = x["art"]
-        groesse = ({"balken": len(x["balken"])} if art == "balken" else
+        groesse = ({} if art in FORMEN else
+                   {"balken": len(x["balken"])} if art == "balken" else
                    {"abschnitt": len(x["stapelbalken"]["abschnitte"])} if art == "stapelbalken" else
                    {"linie": len(x["liniendiagramm"]["linien"])} if art == "liniendiagramm" else
                    {"kopf": len(x["tabelle"]["spalten"]), "spalte": len(x["tabelle"]["spalten"]),
@@ -1804,7 +1854,9 @@ class Szene:
             if ("wort" in s) == ("ab" in s):
                 raise ValueError(f"{eid}: Schritt {k} nennt entweder „wort“ oder „ab“")
             t, v = teil[0], s[teil[0]]
-            if t == "zelle":
+            if art in FORMEN:
+                ok = F.schritt_gueltig(x, t, v)
+            elif t == "zelle":
                 ok = (isinstance(v, list) and len(v) == 2 and all(type(i) is int for i in v)
                       and 0 <= v[0] < len(x["tabelle"]["zeilen"]) and 0 <= v[1] < len(x["tabelle"]["spalten"]))
             elif t == "wechsel":
@@ -1828,6 +1880,8 @@ class Szene:
             self._pruefe_wechsel(eid, x)
         if art == "liniendiagramm":
             self._pruefe_linienschritte(eid, x)
+        if art in FORMEN:
+            F.pruefe_schritte(eid, x)
         ms = self.marker_schritt(x)
         for k, s in enumerate(x["schritte"]):
             s["_marker"] = ms == k
@@ -3195,7 +3249,7 @@ class Szene:
                 return None
             if ms is not None:
                 return x["schritte"][ms]["ab"] + WECHSEL_BILDER + MARKER_PAUSE
-            gruppe = x["art"] != "tabelle" and None in self.einblendung_teile(x).values()
+            gruppe = x["art"] in WAECHST and None in self.einblendung_teile(x).values()
             return x["ab"] + (WECHSEL_BILDER + MARKER_PAUSE if gruppe else 0) + WECHSEL_BILDER + MARKER_PAUSE
         if _hat_marker(x):
             return x["ab"] + WECHSEL_BILDER + MARKER_PAUSE
@@ -3225,7 +3279,9 @@ class Szene:
     def einblendung_rahmen(self, eid):
         """(x0, y0, x1, y1) einer Tabelle oder eines Balkenbilds mit Schatten."""
         x = self.einblendungen[eid]
-        if x["art"] == "tabelle":
+        if x["art"] in FORMEN:
+            b, h = F.mass(x)
+        elif x["art"] == "tabelle":
             _, b, h = tabelle_mass(x["tabelle"])
         elif x["art"] == "balken":
             _, b, h = balken_mass(x)
@@ -3478,6 +3534,9 @@ def _einblendung_aus(sz, eid, x):
             ms = sz.marker_schritt(x)
             steht = (x["schritte"][ms]["ab"] if ms is not None else sz.teil_ab(x, ("linie", x["marker"][0]))) + WECHSEL_BILDER
             aus["marker"] = {"linie": x["marker"][0], "punkt": x["marker"][1], **m["wert"], "ab": steht}
+    elif x["art"] in FORMEN:
+        # Blätter und Gruppen aus Linie, Feld und Text, jede mit ihrem Bild; der Film zeichnet nur
+        aus["formen"] = F.aus(x, x["ab"], [s["ab"] for s in x.get("schritte", [])], sz.marker_start(x))
     elif x["art"] == "zeichen":
         g, gruen = x.get("groesse", ZEICHEN["groesse"]), x.get("gruen", False)
         aus.update(zeichen=x["zeichen"], groesse=g, gruen=gruen, svg=zeichen_svg(x["zeichen"], g, gruen))
@@ -3492,6 +3551,8 @@ def _einblendung_aus(sz, eid, x):
 
 def _texte(x):
     """Alle Texte einer Einblendung, in denen ein Marker (*wort*) stehen kann."""
+    if x.get("art") in FORMEN:
+        return F.texte(x)
     return [x[k] for k in ("bezeichnung", "titel", "text") if k in x] + list(x.get("zeilen", []))
 
 
@@ -4630,6 +4691,115 @@ def selbsttest():
             "Linie 0 hat keinen Punkt 0 zum Ziehen", lin)
     erwarte("Höhe im Balkenbild", bk(hoehe=300), "„hoehe“ hat nur liniendiagramm", bal)
 
+    # Blatt mit Formen (formen.py): Teile erscheinen mit ihrem Stichwort, der Marker nach seinem Teil
+    frm = {"id": "kamera.szene.formen", "name": "Blatt mit Formen", "version": "0.1.0",
+           "status": "experimentell", "beschreibung": "Selbsttest", "bilder": "auto",
+           "stimme": {"ab": 18, "saetze": [
+               {"text": "Erst der Antrag, dann der Beschluss, am Ende der Bescheid.", "woerter": [10] * 10}]},
+           "einblendungen": [{"id": "f", "art": "zeitstrahl", "ort": [120, 120], "wort": [0, 1],
+                              "zeitstrahl": {"stationen": [["März", "Antrag"], ["Mai", "*Beschluss* im Rat"], ["Juni", "Bescheid"]],
+                                             "lagen": [0, 0.5, 0.7], "offen": True},
+                              "schritte": [{"station": 1, "wort": [0, 5]}, {"station": 2, "wort": [0, 9]}]}]}
+    sz = szene(lambda d: None, frm)
+    x = sz.einblendungen["f"]
+    takt = [x["ab"]] + [s["ab"] for s in x["schritte"]]
+    aus = bilder_json(sz)["einblendungen"][0]
+    fo_ = aus["formen"]
+    kommt = [(g["kommt"], g.get("ab")) for g in fo_["gruppen"]]
+    if takt != [24, 64, 104] or aus.get("marker_ab") != 88 or sz.n != 119 + STANDBILD \
+            or (fo_["breite"], fo_["hoehe"], fo_["blaetter"]) != (1280, 258, [{"x": 0, "y": 0, "b": 1280, "h": 258, "ab": 24}]) \
+            or kommt != [("steht", None)] * 3 + [("zieht", 64), ("steigt", 64), ("steigt", 64)] \
+            + [("zieht", 104), ("steigt", 104), ("steigt", 104), ("zieht", 104)] \
+            or fo_["gruppen"][5]["formen"][0]["y"] != 181 or fo_["gruppen"][8]["formen"][0]["y"] != 128 \
+            or fo_["gruppen"][9]["formen"][0] != {"form": "linie", "punkte": [[758, 100], [1240, 100]], "breite": 3, "strich": [10, 8]} \
+            or pruefe(sz)[0]:
+        falsch.append(f"Zeitstrahl: Takt {takt}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, {fo_['breite']} × {fo_['hoehe']}, "
+                      f"{fo_['blaetter']}, {kommt}, {fo_['gruppen'][5]['formen'][0]}, {fo_['gruppen'][9]['formen'][0]}, {pruefe(sz)[0]}")
+
+    def fo(art, inhalt, schritte=None, **mehr):
+        def aendern(d):
+            d["einblendungen"] = [{"id": "f", "art": art, "ort": [120, 120], "wort": [0, 1], art: inhalt, **mehr,
+                                   **({"schritte": schritte} if schritte else {})}]
+        return aendern
+    zs = frm["einblendungen"][0]["zeitstrahl"]
+    felder = [["*Sofort*", "Planen"], ["Nebenbei", ""]]
+    achsen = {"x": ["Aufwand", "gering", "hoch"], "y": ["Wirkung", "gering", "hoch"]}
+    seiten = [{"kopf": "Vorher", "zeilen": ["Liste auf Papier", "Anruf"]}, {"kopf": "Nachher", "zeilen": ["Liste im Netz"]}]
+    knoten = [{"id": "v", "text": "Verein", "ort": [500, 200]}, {"id": "s", "text": "Stadt", "ort": [150, 100]},
+              {"id": "h", "text": "*Hochschule*", "ort": [850, 100]}]
+    kanten = [{"von": "v", "nach": "s"}, {"von": "v", "nach": "h", "gestrichelt": True}]
+    gut = {"matrix": ({**achsen, "felder": felder}, [{"feld": [0, 1], "wort": [0, 5]}], (1090, 560, 48)),
+           "gegenueber": ({"seiten": seiten}, [{"seite": 1, "wort": [0, 5]}, {"zelle": [0, 1], "wort": [0, 9]}], (848, 241, None)),
+           "pruefliste": ({"punkte": ["Namen entfernt", "Quelle genannt"], "haken": [0, 1], "gruen": 1, "kopf": "Vorher"},
+                          [{"haken": 0, "wort": [0, 5]}, {"haken": 1, "wort": [0, 9]}], (367, 241, 128)),
+           "treppe": ({"stufen": ["Papier", "Tabelle", "*Datenbank*"]}, [{"stufe": 1, "wort": [0, 5]}, {"stufe": 2, "wort": [0, 9]}],
+                      (833, 362, 128)),
+           "netz": ({"knoten": knoten, "kanten": kanten}, [{"knoten": "s", "wort": [0, 5]}, {"knoten": "h", "wort": [0, 9]}],
+                    (994, 266, 128)),
+           "fenster": ({"titel": "Anmeldung", "felder": [["Name", "Erika Beispiel"], ["Telefon"]], "knopf": "Anmelden", "gruen": True},
+                       [{"feld": 0, "wort": [0, 5]}, {"knopf": True, "wort": [0, 9]}], (740, 481, 128))}
+    for art, (inhalt, schritte, soll) in gut.items():
+        faelle.append("Blatt mit Formen: " + art)
+        sz = szene(fo(art, inhalt, schritte), frm)
+        aus = bilder_json(sz)["einblendungen"][0]
+        ist = (aus["formen"]["breite"], aus["formen"]["hoehe"], aus.get("marker_ab"))
+        if ist != soll or pruefe(sz)[0] or sz.einblendung_rahmen("f") != (120, 120, 120 + soll[0] + 12, 120 + soll[1] + 12):
+            falsch.append(f"{art}: Maß und Marker {ist} statt {soll}, {pruefe(sz)[0]}")
+    aus = bilder_json(szene(fo("gegenueber", *gut["gegenueber"][:2]), frm))["einblendungen"][0]["formen"]
+    if [b["ab"] for b in aus["blaetter"]] != [24, 64] or [g["blatt"] for g in aus["gruppen"]] != [0, 0, 0, 1, 1] \
+            or [g.get("ab") for g in aus["gruppen"]] != [None, None, None, None, 104]:
+        falsch.append(f"Gegenüberstellung: Blätter {aus['blaetter']}, Gruppen {[(g['blatt'], g.get('ab')) for g in aus['gruppen']]}")
+    erwarte("Eine Station", fo("zeitstrahl", {"stationen": zs["stationen"][:1]}), "„zeitstrahl.stationen“ nennt Stationen", frm)
+    erwarte("Station vor ihrer Vorgängerin", fo("zeitstrahl", zs, [{"station": 2, "wort": [0, 5]}, {"station": 1, "wort": [0, 9]}]),
+            "Station 2 erscheint vor Station 1", frm)
+    erwarte("Stationen zu dicht", fo("zeitstrahl", {"stationen": zs["stationen"], "offen": True, "laenge": 400}),
+            "die Stationen 0 und 1 liegen zu dicht", frm)
+    erwarte("Marker an der Zeit", fo("zeitstrahl", {"stationen": [["*März*", "Antrag"], ["Mai", "Bescheid"]]}),
+            "trägt keinen Marker", frm)
+    erwarte("Offenes Ende vor der letzten Station", fo("zeitstrahl", zs, [{"offen": True, "wort": [0, 5]}, {"station": 2, "wort": [0, 9]}]),
+            "das offene Ende erscheint vor der letzten Station", frm)
+    erwarte("Stufe im Zeitstrahl", fo("zeitstrahl", zs, [{"stufe": 1, "wort": [0, 5]}]), "nennt genau einen Teil: station, offen", frm)
+    erwarte("Station ohne Platz", fo("zeitstrahl", zs, [{"station": 5, "wort": [0, 5]}]), "station 5 gibt es nicht", frm)
+    erwarte("Zeitstrahl mit Marker-Feld", fo("zeitstrahl", zs, marker=1), "„marker“ hat nur", frm)
+    erwarte("Feld zu lang", fo("matrix", {**achsen, "felder": [["Sofort und ohne Umweg umsetzen", "Planen"], ["", ""]]}),
+            "passt nicht in sein Feld", frm)
+    erwarte("Schritt an leerem Feld", fo("matrix", {**achsen, "felder": felder}, [{"feld": [1, 1], "wort": [0, 5]}]),
+            "feld [1, 1] gibt es nicht", frm)
+    erwarte("Drei Pole", fo("matrix", {"x": ["Aufwand", "gering"], "y": achsen["y"], "felder": felder}), "„matrix.x“ ist [achse, pol, pol]", frm)
+    erwarte("Zeile vor ihrem Blatt", fo("gegenueber", {"seiten": seiten}, [{"zelle": [0, 1], "wort": [0, 5]}, {"seite": 1, "wort": [0, 9]}]),
+            "Zeile 0 der zweiten Seite erscheint vor ihrem Blatt", frm)
+    erwarte("Drei Seiten", fo("gegenueber", {"seiten": seiten + seiten[:1]}), "nennt zwei Seiten", frm)
+    erwarte("Kästchen und Marker grün", fo("pruefliste", {"punkte": ["*Namen* entfernt", "Quelle genannt"], "gruen": 0}),
+            "höchstens eine grüne Stelle", frm)
+    erwarte("Haken vor seinem Punkt", fo("pruefliste", {"punkte": ["Namen entfernt", "Quelle genannt"], "haken": [0]},
+                                         [{"haken": 0, "wort": [0, 5]}, {"punkt": 0, "wort": [0, 9]}]),
+            "der Haken von Punkt 0 erscheint vor seinem Punkt", frm)
+    erwarte("Haken ohne Eintrag", fo("pruefliste", {"punkte": ["Namen entfernt", "Quelle genannt"]}, [{"haken": 0, "wort": [0, 5]}]),
+            "haken 0 gibt es nicht", frm)
+    erwarte("Stufe zu schmal", fo("treppe", {"stufen": ["Papier", "Schnittstelle"], "stufe": [120, 90, 80]}),
+            "passt nicht über seine Stufe", frm)
+    erwarte("Stufe vor ihrer Vorgängerin", fo("treppe", {"stufen": ["Papier", "Tabelle", "Datenbank"]},
+                                              [{"stufe": 2, "wort": [0, 5]}, {"stufe": 1, "wort": [0, 9]}]),
+            "Stufe 2 erscheint vor Stufe 1", frm)
+    erwarte("Knoten aufeinander", fo("netz", {"knoten": knoten[:2] + [{"id": "h", "text": "Hochschule", "ort": [520, 230]}], "kanten": kanten}),
+            "die Knoten v und h liegen aufeinander", frm)
+    erwarte("Kante durch einen Knoten", fo("netz", {"knoten": [knoten[1], {"id": "v", "text": "Verein", "ort": [500, 100]}, knoten[2]],
+                                                    "kanten": [{"von": "s", "nach": "h"}]}),
+            "läuft durch den Knoten v", frm)
+    erwarte("Kante vor ihrem Knoten", fo("netz", {"knoten": knoten, "kanten": kanten},
+                                         [{"kante": 0, "wort": [0, 5]}, {"knoten": "s", "wort": [0, 9]}]),
+            "Kante 0 erscheint vor ihrem Knoten s", frm)
+    erwarte("Knoten am Rand", fo("netz", {"knoten": [{"id": "v", "text": "Verein", "ort": [60, 200]}, knoten[2]], "kanten": [{"von": "v", "nach": "h"}]}),
+            "liegt zu nah am Rand des Blatts", frm)
+    erwarte("Grün ohne Knopf", fo("fenster", {"titel": "Anmeldung", "felder": [["Name", "Erika Beispiel"]], "gruen": True}),
+            "es gibt keinen", frm)
+    erwarte("Wert zu lang", fo("fenster", {"titel": "Anmeldung", "breite": 400, "felder": [["Kurs", "Tabellen für den Einstieg am Abend"]]}),
+            "passt nicht in sein Feld", frm)
+    erwarte("Schritt an Feld ohne Wert", fo("fenster", {"titel": "Anmeldung", "felder": [["Name"], ["Kurs", "Tabellen"]]},
+                                            [{"feld": 0, "wort": [0, 5]}]), "feld 0 gibt es nicht", frm)
+    erwarte("Blatt mit Formen an einem Ding", lambda d: d["einblendungen"][0].update(an="x") or d["einblendungen"][0].pop("ort"),
+            "steht an einem Ort", frm)
+
     # Gesprochene Rahmenkarte (VIDEO.md Abschnitt 6, Rahmen): Leitfrage und Zusammenfassung als
     # Szene ohne Bühne mit Stimme; jede Zeile steigt mit ihrem Stichwort, eins nach dem anderen
     lf = {"id": "kamera.szene.leitfrage", "name": "Gesprochene Leitfrage", "version": "0.1.0",
@@ -5231,7 +5401,7 @@ def selbsttest():
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
-          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
+          f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
           f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen und {len(faelle)} "
           f"Fehlerfälle wie erwartet")

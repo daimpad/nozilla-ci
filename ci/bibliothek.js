@@ -147,6 +147,65 @@
       div("position:absolute;left:-3px;top:-3px", svg(d.breite, d.hoehe, s) + texte));
   }
 
+  /* ── Blatt mit Formen: zeitstrahl, matrix, gegenueber, pruefliste, treppe, netz, fenster ──
+     scripts/formen.py rechnet Blätter und Gruppen aus Linie, Feld und Text, jede Gruppe mit
+     ihrer Art zu kommen und ihrem Bild; hier wird nur gezeichnet. Gruppen liegen in ihrer
+     Reihenfolge übereinander, in einer Gruppe liegt Text über Linien und Feldern. */
+  var FARBE = { weiss: WEISS, tinte: INK, gruen: GRUEN };
+  function teilweg(pk, p) {
+    if (p >= 1) return pk;
+    var l = [], summe = 0, n;
+    for (n = 1; n < pk.length; n++) { l.push(Math.hypot(pk[n][0] - pk[n - 1][0], pk[n][1] - pk[n - 1][1])); summe += l[n - 1]; }
+    var rest = summe * p, aus = [pk[0]];
+    for (n = 1; n < pk.length; n++) {
+      if (rest >= l[n - 1]) { aus.push(pk[n]); rest -= l[n - 1]; continue; }
+      var t = l[n - 1] ? rest / l[n - 1] : 0;
+      aus.push([pk[n - 1][0] + (pk[n][0] - pk[n - 1][0]) * t, pk[n - 1][1] + (pk[n][1] - pk[n - 1][1]) * t]);
+      break;
+    }
+    return aus;
+  }
+  function form(f, p, g) {
+    if (f.form === "linie") {
+      if (g.kommt === "zieht" && p <= 0) return "";
+      return '<path d="' + teilweg(f.punkte, g.kommt === "zieht" ? p : 1).map(function (q, n) { return (n ? "L" : "M") + q[0] + " " + q[1]; }).join("") +
+        '" fill="none" stroke="#000" stroke-width="' + f.breite + '"' + (f.kappe ? ' stroke-linecap="square"' : "") +
+        (f.strich ? ' stroke-dasharray="' + f.strich.join(" ") + '"' : "") + "/>";
+    }
+    var x = f.x, y = f.y, b = f.b, h = f.h, k = f.kante || 0;
+    if (g.kommt === "waechst") {
+      if (g.von === "unten") { y += h * (1 - p); h *= p; } else b *= p;
+    }
+    if (b <= 0 || h <= 0) return "";
+    if (b <= k || h <= k) return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + h + '" fill="#000"/>';
+    return '<rect x="' + (x + k / 2) + '" y="' + (y + k / 2) + '" width="' + (b - k) + '" height="' + (h - k) + '" fill="' + (FARBE[f.fuellung] || "none") + '"' +
+      (k ? ' stroke="#000" stroke-width="' + k + '"' + (f.strich ? ' stroke-dasharray="' + f.strich.join(" ") + '"' : "") : "") + "/>";
+  }
+  var SATZ = { links: "flex-start", mitte: "center", rechts: "flex-end" };
+  function formtext(f, m) {
+    var schrift = f.schrift === "bezeichnung" ? "font:700 " + f.groesse + "px/1 " + MONO + ";letter-spacing:.12em;text-transform:uppercase;" :
+      "font:" + f.groesse + "px/1.4 " + INTER + ";";
+    return div("position:absolute;left:" + f.x + "px;top:" + f.y + "px;width:" + f.b + "px;height:" + f.h + "px;display:flex;align-items:center;justify-content:" +
+      SATZ[f.anker] + ";white-space:nowrap;" + schrift + (f.farbe ? "color:" + FARBE[f.farbe] + ";" : ""), div("", marker(f.text, m)));
+  }
+  function formen(x, i, geht, m) {
+    var z = x.formen, B = z.breite, H = z.hoehe, ganz = "position:absolute;left:0;top:0;width:" + B + "px;height:" + H + "px;";
+    return div("position:absolute;left:" + x.x + "px;top:" + x.y + "px;width:" + B + "px;height:" + H + "px", z.blaetter.map(function (b, n) {
+      if (i < b.ab) return "";
+      var p = weg(i, b.ab) * (1 - geht), s = 12;
+      var innen = div("position:absolute;box-sizing:border-box;left:" + b.x + "px;top:" + b.y + "px;width:" + b.b + "px;height:" + b.h + "px;" + BLATT);
+      z.gruppen.forEach(function (g) {
+        if (g.blatt !== n || (g.kommt !== "steht" && i < g.ab)) return;
+        var q = g.kommt === "steht" || g.kommt === "hart" ? 1 : weg(i, g.ab), linien = "", texte = "";
+        g.formen.forEach(function (f) { if (f.form === "text") texte += formtext(f, m); else linien += form(f, q, g); });
+        var lage = svg(B, H, linien, "position:absolute;left:0;top:0;overflow:visible") + texte, k = g.kasten;
+        innen += g.kommt !== "steigt" ? div(ganz, lage) :
+          div(ganz + "clip-path:inset(" + k[1] + "px -24px " + (H - k[1] - k[3]) + "px -24px)", div(ganz + "transform:translateY(" + (1 - q) * k[3] + "px)", lage));
+      });
+      return div(ganz + "clip-path:inset(" + b.y + "px " + (B - b.x - b.b - s) + "px " + (H - b.y - p * (b.h + s)) + "px " + b.x + "px)", innen);
+    }).join(""));
+  }
+
   var ANKER = { "oben-links": "", "oben-mitte": "transform:translateX(-50%);", "unten-mitte": "transform:translate(-50%,-100%);" };
   function einblendung(x, i) {
     if (i < x.ab) return "";
@@ -156,6 +215,7 @@
     var mab = x.marker_ab !== undefined ? x.marker_ab : x.gruen_ab !== undefined ? x.gruen_ab : x.ab + 24;
     var m = weg(i, mab), innen = "", schatten = 0;
     var ort = "position:absolute;left:" + x.x + "px;top:" + x.y + "px;" + ANKER[x.anker];
+    if (x.formen) return formen(x, i, geht, m);
     switch (x.art) {
       case "linie":
         return svg(W, H, '<path d="M' + x.x + " " + x.y + "L" + (x.x + (x.bis[0] - x.x) * p) + " " + (x.y + (x.bis[1] - x.y) * p) +

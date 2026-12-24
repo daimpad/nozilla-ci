@@ -141,6 +141,23 @@ und [`FIGUR.md`](FIGUR.md).
   nur die Zeitpunkte, die zählen, die Einheit steht über dem Achsenfeld, eine
   Skala mit Zahlen gibt es nicht. Nur der Wert, der zählt, steht in Inter
   32 px über seinem Punkt (ein Quadrat in Tinte) und trägt den Marker.
+* Blatt mit Formen (entschieden am 24. 12. 2026): sieben weitere Grafiken auf
+  einem Blatt mit Kante und Schatten, Bezeichnungen in Space Mono 24 px,
+  Stichworte in Inter 32 px in einer Zeile.
+  Zeitstrahl: Achse 3 px, je Station eine Leitlinie 2 px, die Zeit darüber,
+  das Stichwort darunter als Treppe wie beim gestapelten Balken, ein offenes
+  Ende gestrichelt. Vier-Felder-Matrix: Achsen links und unten 2 px, Teilung
+  gestrichelt, Pole als Bezeichnung, in jedem Feld ein Stichwort.
+  Gegenüberstellung: zwei Blätter gleicher Größe, Kopf mit Linie 3 px, Zeilen
+  auf gleicher Höhe mit Haarlinien. Prüfliste: je Punkt ein Kästchen (40 px,
+  Kante 3 px) und ein Stichwort, ein Haken in Tinte, höchstens ein Kästchen
+  grün. Treppe: Stufen weiß mit Kante auf einer Grundlinie, in jeder Stufe
+  ihre Schrittzahl, die Bezeichnung darüber. Netz: Knoten sind Bezeichnungen
+  im Kasten (Kante 2 px), Kanten laufen von Kasten zu Kasten, gestrichelt
+  heißt: fehlt noch. Bildschirmfenster: ein Blatt mit Kopfzeile, Felder mit
+  Bezeichnung, ein Feld ohne Wert gestrichelt, der Knopf ist die Handlung und
+  darf das Grün tragen. Flächen sind weiß mit Kante; das Grün trägt der Marker
+  an einem Stichwort, das eine Kästchen oder der Knopf.
 
 ## 6 Bewegung
 
@@ -342,6 +359,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   einem Punkt; der Wert am markierten Punkt steht hart, wenn die Linie ihn
   erreicht, der Marker wächst 9 Bilder später. Nichts pulsiert und nichts
   zählt hoch.
+* Ein Blatt mit Formen ist eine Einblendung wie die Tabelle (entschieden am
+  24. 12. 2026): Das Blatt öffnet sich von oben, jeder Teil steht mit dem Blatt
+  oder erscheint mit seinem eigenen Stichwort, eins nach dem anderen. Ein
+  Stichwort steigt in seiner Zeile oder seinem Feld, Linien werden gezogen
+  (die Achse des Zeitstrahls bis zur Station, die Kante eines Netzes, der
+  Haken der Prüfliste), Stufen wachsen von der Grundlinie, ihre Schrittzahl
+  steht hart, wenn die Stufe steht; das zweite Blatt der Gegenüberstellung
+  öffnet sich mit seinem Stichwort. Der Marker oder das grüne Feld wächst
+  9 Bilder nach seinem Teil. Maße, Lagen und das Bild jeder Form rechnet
+  `scripts/formen.py` für `scripts/build-kamera.py`, der Film zeichnet nur
+  Linie, Feld und Text.
 
 ## 7 Menschen und Szenen
 

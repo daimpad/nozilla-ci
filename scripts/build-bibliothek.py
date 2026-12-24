@@ -395,6 +395,36 @@ BEISPIELE = {
         liniendiagramm={"linien": [["Pegel", [2.1, 2.4, 3.0, 3.6, 4.2, 3.1, 2.5, 2.2]], ["Mittel", [2.6] * 8]],
                         "achse": [[0, "Jan"], [4, "Mai"], [7, "Aug"]], "einheit": "Meter"},
         schritte=[{"linie": 0, "bis": 4, "ab": 40}, {"linie": 0, "ab": 95}, {"linie": 1, "ab": 120}])),
+    "zeitstrahl": ("Zeitstrahl", dict(
+        ort=[260, 240], zeitstrahl={"stationen": [["März", "Antrag"], ["Mai", "Beschluss im Rat"], ["Juni", "*Bescheid*"],
+                                                  ["Herbst", "Umbau beginnt"]], "lagen": [0, 0.38, 0.62, 1], "offen": True},
+        schritte=[{"station": 1, "ab": 40}, {"station": 2, "ab": 64}, {"station": 3, "ab": 112}, {"offen": True, "ab": 136}])),
+    "matrix": ("Vier-Felder-Matrix", dict(
+        ort=[420, 150], matrix={"x": ["Aufwand", "gering", "hoch"], "y": ["Wirkung", "gering", "hoch"],
+                                "felder": [["*Sofort umsetzen*", "Planen"], ["Nebenbei erledigen", "Lassen"]]},
+        schritte=[{"feld": [0, 0], "ab": 40}, {"feld": [0, 1], "ab": 88}, {"feld": [1, 0], "ab": 112}, {"feld": [1, 1], "ab": 136}])),
+    "gegenueber": ("Gegenüberstellung", dict(
+        ort=[400, 240], gegenueber={"seiten": [{"kopf": "Vorher", "zeilen": ["Liste auf Papier", "Anruf im Büro", "Drei Tage warten"]},
+                                              {"kopf": "Nachher", "zeilen": ["Liste im Netz", "Formular", "Antwort am *selben Tag*"]}]},
+        schritte=[{"seite": 1, "ab": 40}, {"zelle": [0, 1], "ab": 64}, {"zelle": [1, 1], "ab": 88}, {"zelle": [2, 1], "ab": 112}])),
+    "pruefliste": ("Prüfliste", dict(
+        ort=[640, 200], pruefliste={"kopf": "Vor der Veröffentlichung", "haken": [0, 1, 2], "gruen": 2,
+                                    "punkte": ["Namen entfernt", "Quelle genannt", "Lizenz gewählt", "Ansprechperson benannt"]},
+        schritte=[{"haken": 0, "ab": 40}, {"haken": 1, "ab": 64}, {"haken": 2, "ab": 88}])),
+    "treppe": ("Treppe", dict(
+        ort=[420, 200], treppe={"stufen": ["Papier", "Tabelle", "Datenbank", "*Schnittstelle*"]},
+        schritte=[{"stufe": 1, "ab": 40}, {"stufe": 2, "ab": 64}, {"stufe": 3, "ab": 88}])),
+    "netz": ("Netz", dict(
+        ort=[410, 170], netz={"knoten": [{"id": "v", "text": "Verein", "ort": [550, 260]}, {"id": "s", "text": "Stadt", "ort": [200, 110]},
+                                         {"id": "h", "text": "Hochschule", "ort": [880, 110]}, {"id": "f", "text": "Stiftung", "ort": [200, 410]},
+                                         {"id": "n", "text": "*Nachbarschaft*", "ort": [860, 410]}],
+                              "kanten": [{"von": "v", "nach": "s"}, {"von": "v", "nach": "h"}, {"von": "v", "nach": "f"},
+                                         {"von": "v", "nach": "n", "gestrichelt": True}]},
+        schritte=[{"knoten": "s", "ab": 40}, {"knoten": "h", "ab": 64}, {"knoten": "f", "ab": 88}, {"knoten": "n", "ab": 112}])),
+    "fenster": ("Bildschirmfenster", dict(
+        ort=[590, 130], fenster={"titel": "Anmeldung zum Kurs", "knopf": "Anmelden", "gruen": True,
+                                 "felder": [["Name", "Erika Beispiel"], ["Kurs", "Tabellen für den Einstieg"], ["Telefon, freiwillig"]]},
+        schritte=[{"feld": 0, "ab": 40}, {"feld": 1, "ab": 64}, {"knopf": True, "ab": 88}])),
 }
 LEER = f'<rect width="1920" height="1080" fill="{B.PAPIER}"/>'
 
