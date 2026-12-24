@@ -89,10 +89,12 @@ Die Figur ist **aus einem Guss** (Fassung „Guss“, Auftraggeber, 23. Dezember
 Umriss. Sie wird in [`scripts/kontur.py`](scripts/kontur.py) gerechnet:
 
 1. Jedes Teil ist eine weiche Form (siehe unten).
-2. Alle Teile werden vereinigt; an Hals, Schulter und Schritt läuft der Umriss
-   in Bögen über.
-3. Der Umriss wird geglättet, an den Händen feiner, sonst verschwände der
-   Daumen.
+2. Kopf, Rumpf und Beine werden vereinigt und geglättet; an Hals und Schritt
+   läuft der Umriss in Bögen über.
+3. Arme und Hände werden genau gezeichnet und erst danach angesetzt. Nur an der
+   Schulter läuft der Umriss in einem Bogen über; Ellbogen, Handgelenk und
+   Daumen bleiben, wie sie gezeichnet sind (seit 24. 12. 2026, vorher glättete
+   derselbe Schritt auch die Hände und machte sie rund und klobig).
 4. Eine Linie im Inneren steht nur, wo ein Teil vor einem anderen liegt (ein
    Arm vor dem Bauch, ein Unterarm vor dem Oberarm). Zum Gelenk hin läuft sie
    offen aus; eine geschlossene Naht gibt es nicht.
@@ -136,11 +138,12 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | Teil | Wert |
 | --- | --- |
 | Schulter | seitlich ± 11,6 · z 57,5 |
-| Oberarm, Unterarm | 15,6 und 13,8, **in jeder Haltung gleich lang** |
-| Armstärke | Radius 4,4 an der Schulter bis 3,0 am Handgelenk, die Hand im Maß 0,8 (schlanker seit 24. 12. 2026: vorher 5,6 bis 3,7, die Arme wirkten dick und knubbelig; `ARM_R`, `HANDGELENK`, `HAND_MASS` in `scripts/kontur.py`) |
+| Oberarm, Unterarm | 15,6 und 13,8, **in jeder Haltung und jeder Richtung im Bild gleich lang** (seit 24. 12. 2026: Der Arm wird in der Bildebene gerechnet; die isometrische Verkürzung machte ihn schräg und im Profil zum Stummel) |
+| Armstärke | Radius 4,0 an der Schulter, 3,5, am Ellbogen 3,1, 2,7, am Handgelenk 2,4 (`ARM_R` in `scripts/kontur.py`, 24. 12. 2026) |
+| Ellbogen | sichtbar in jeder Richtung: Die Mittellinie knickt mit einer Rundung von 3,2 (`ELLBOGEN`), ist der Arm nicht gestreckt |
 | Geste eines Arms | sie liegt auf der Seite, zu der die Figur blickt: nach links ist das Spiegelbild von nach rechts (`EINARMIG` in `scripts/build-ausdruck.py`); ein erhobener Arm geht im Profil schräg nach vorn oben, nie über den Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine Richtung im Bild und tauschen nicht |
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
-| Breite des Arms | 8,8 an der Schulter, 6,0 am Handgelenk |
+| Breite des Arms | 8,0 an der Schulter, 4,8 am Handgelenk |
 | Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |
 | Schritt im Stand | schräg und im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück, schräg stehen die Füße bei ± 10 seitlich; so liegt schräg Luft zwischen den Schuhen, im Profil steht der nahe Schuh vorn. Links ist das Spiegelbild von rechts |
 | Schuh | Grundriss eine Ellipse, halbe Länge 0,30, halbe Breite 0,21 Einheiten, vorn breiter als an der Ferse; Höhe 5,2; 0,15 Einheiten vor dem Knöchel |
@@ -148,22 +151,27 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
 Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Liegt
 ein Ziel außer Reichweite, gibt es die Richtung an, und der Arm streckt sich.
-Um den Ellbogen läuft der Arm weich. Der hängende Arm hängt neben dem Körper,
-das Handgelenk bei seitlich ± 23 und z 32. Schräg von vorn (45°, 315°) hängt
+Der hängende Arm hängt dicht am Körper, am Ellbogen leicht gebeugt; im Profil
+steht der Ellbogen hinten, und der Unterarm geht ein wenig vor (`haengend` in
+`scripts/build-figur.py`). Schräg von vorn (45°, 315°) hängt
 der abgewandte Arm hinter dem Körper, sein Rand steht gleichmäßig über: Er
 steht nicht ab und liegt nicht vor dem Bauch (entschieden am 23. 12. 2026).
 Beim Gehen schwingt er dort nur wenig. Streckt er sich nach vorn, geht er halb
-zur Seite, sonst wäre er stark verkürzt (`ARME_FERN` in `build-ausdruck.py`). Der erhobene Arm (Freude) geht
+zur Seite. Braucht eine Haltung schräg, im Profil oder von vorn eigene Punkte,
+stehen sie in `ARME_FERN`, `ARME_NAH`, `ARME_PROFIL`, `ARME_PROFIL_FERN` und
+`ARME_VORN` in `build-ausdruck.py`. Die Hand am Kinn trägt schräg und im Profil
+der nahe Arm: Er liegt vor dem Körper und ist ganz zu sehen. Der erhobene Arm (Freude) geht
 schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
 nicht als Meldung.
 
 **Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
 durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-9,8 breit, der Daumen rund 5. Es gibt neun Formen (`HAND` in `kontur.py`):
+rund 8 breit, der Daumen rund 4. Es gibt zehn Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
-| locker | hängend, ruhend |
+| locker | ruhend |
+| haengend | hängender Arm; der Daumen liegt am Ballen |
 | offen | Freude, Winken, Erklären, Präsentieren; der Daumen steht weiter ab |
 | zeigen | Zeigen, Melden; der Ballen ist schmaler und länger |
 | daumen | Zustimmung: Der Oberarm fällt am Körper herab, der Unterarm liegt quer vor dem Körper, runde Faust, Daumen senkrecht nach oben |
@@ -628,8 +636,7 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
   (`ausdruck-*-avatar.svg`) ist mit 48 und 32 px lesbar, mit 24 px nur grob.
 
 Grenzen: Verschränkte Arme und Hände vor dem Mund sind im Profil nicht
-lesbar; diese Haltungen nur in 0°, 45° und 315°. Die Hand am Kinn liegt in
-45° und 315° auf der fernen Seite hinter dem Kopf. In Videos wechseln
+lesbar; diese Haltungen nur in 0°, 45° und 315°. In Videos wechseln
 Ausdrücke über `zwischen(a, b, u)`: Arme und Kopf laufen mit der Hauskurve,
 das Gesicht wechselt in der Mitte, das Zeichen erscheint am Ende. Dauer nach
 [`VIDEO.md`](VIDEO.md).

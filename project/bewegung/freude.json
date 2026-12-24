@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "status": "experimentell",
   "beschreibung": "Aus dem ruhigen Stand in die Freude: Der Kopf geht kurz nach unten (Vorbereitung), dann wechselt das Gesicht zu froh, die Arme gehen erst zur Seite und dann hoch und schwingen leicht nach. Endet in der Vorlage Freude. Für Pointen, etwa im Abspann der Erklärfilme.",
-  "bilder": 32,
+  "bilder": 35,
   "endpose": "freude",
   "grund": {
     "pose": "stehen"
@@ -33,7 +33,7 @@
       }
     },
     {
-      "bild": 16,
+      "bild": 18,
       "arme": [
         "zeigen_seite",
         "zeigen_seite"
@@ -42,7 +42,7 @@
       "stauchung": 0
     },
     {
-      "bild": 30,
+      "bild": 33,
       "pose": "freude",
       "kurve": "nachschwingen"
     }

@@ -43,30 +43,30 @@ PROTHESE_ROHR = 2.4               # Radius ihres Rohrs unter dem Schaft: im Maß
 SCHULTER = (11.6, 57.5)           # seitlich, Höhe
 KNOCHEN = (15.6, 13.8)            # Oberarm und Unterarm
 KNOCHEN_HUEFTE = (18.6, 16.4)     # Hand an der Hüfte: länger, damit der Arm frei steht
-ARM_R = (4.4, 4.0, 3.6, 3.3, 3.0)  # Radius von der Schulter zum Handgelenk (schlanker seit 24. 12. 2026)
+ARM_R = (4.0, 3.5, 3.1, 2.7, 2.4)  # Radius von der Schulter zum Handgelenk
 UMRISS = 2.5                      # Strich, in jeder Größe gleich
 
-# Hand: Ballen für die vier Finger und ein Daumen, je als Mittellinie (längs,
-# quer) ab dem Handgelenk, dazu drei Radien des Ballens.
+# Hand: Mittellinie der vier Finger und des Daumens (längs, quer) ab dem Handgelenk, dazu die Radien der
+# Finger vom Handgelenk zur Spitze. Die Hand beginnt so breit wie der Unterarm, wird am Handteller
+# breiter und läuft vorn rund aus. Der Daumen setzt am Handteller an und steht frei.
 HAND = {
-    "locker": (((-3, 0), (2.5, -.4), (7.4, -.1)), ((-5, .8), (-1, 3.3), (2.0, 6.5), (4.8, 8.3)), (3.8, 4.9, 4.2)),
-    "offen": (((-3, 0), (3.0, -.5), (8.0, -1.1)), ((-5, .8), (-1.0, 3.4), (1.8, 6.6), (4.0, 9.6)), (3.8, 4.9, 4.2)),
-    "zeigen": (((-3, 0), (4, -.2), (9.4, -.3)), ((-5, .8), (-.8, 3.2), (2.4, 6.0), (5.4, 7.8)), (3.8, 4.6, 3.6)),
-    # runde Faust am Unterarm quer vor dem Körper, der Daumen steht senkrecht darüber
-    "daumen": (((-3, 0), (1.5, -.4), (4.6, -.6)), ((-3, .8), (.6, 3), (1.2, 7), (1.2, 11.4)), (3.8, 5.0, 5.2)),
-    # abgewandter Arm und Profil: der Unterarm geht vom Körper weg
-    "daumen-fern": (((-3, 0), (1, -.5), (3.8, -.8)), ((-3, .8), (.8, 3), (3, 6.8), (4.8, 11)), (3.8, 5.0, 5.2)),
-    # am Kinn: die Finger gebeugt, der Daumen an der Wange
-    "kinn": (((-3, 0), (2.5, .2), (6, 1)), ((-4, .8), (-.6, 3.4), (2.6, 6.2), (6.2, 7.4)), (3.8, 4.7, 4.2)),
-    "faust": (((-3, 0), (2.4, 0), (5.4, 0)), ((-4, .8), (0, 3.6), (2.8, 5.4), (5.2, 5.6)), (3.8, 4.9, 4.2)),
-    # an der Hüfte liegt der Daumen hinten: er bleibt im Ballen
-    "huefte": (((-3, 0), (2.5, .2), (6.6, .4)), ((-4, 0), (-1, .4), (1.5, .6), (3.5, .6)), (3.8, 4.9, 4.2)),
-    # abgewandter Arm: der Daumen zeigt vom Betrachter weg und bleibt im Ballen
-    "abgewandt": (((-3, 0), (2.5, 0), (7.0, 0)), ((-4, 0), (-1, .2), (1.5, .3), (3.5, .3)), (3.8, 4.7, 4.0)),
+    "locker": (((-2, 0), (2, .1), (6, .2), (9.2, 0)), ((1.6, 1.2), (3.6, 3.4), (5.4, 4.7), (7.0, 5.0)), (2.4, 3.7, 4.0, 3.2)),
+    "haengend": (((-2, 0), (2, .1), (6.4, 0), (10.4, -.4)), ((.2, 1.2), (2.0, 3.2), (3.8, 4.4), (5.2, 4.7)), (2.4, 3.5, 3.7, 2.8)),
+    "offen": (((-2, 0), (2, 0), (6.4, -.3), (10.2, -.8)), ((1.0, 1.2), (2.6, 3.8), (4.2, 5.7), (5.8, 7.2)), (2.4, 3.8, 4.1, 3.1)),
+    "zeigen": (((-2, 0), (2, 0), (6.6, -.1), (11.4, -.1)), ((1.2, 1.2), (3.0, 3.4), (4.8, 4.8), (6.4, 5.6)), (2.4, 3.7, 3.7, 2.6)),
+    "daumen": (((-1.6, 0), (1.6, 0), (4.4, 0), (6.4, 0)), ((1.8, 1.4), (2.4, 4.4), (2.4, 7.4), (2.0, 10.2)), (2.4, 4.1, 4.5, 4.0)),
+    "daumen-fern": (((-1.6, 0), (1.6, 0), (4.4, 0), (6.4, 0)), ((1.8, 1.4), (2.4, 4.4), (2.4, 7.4), (2.0, 10.2)), (2.4, 4.1, 4.5, 4.0)),
+    "kinn": (((-2, 0), (2, 0), (5, .3), (7.2, .8)), ((1.0, 1.2), (2.8, 3.6), (4.6, 5.0), (6.4, 5.6)), (2.4, 3.8, 4.0, 3.3)),
+    "faust": (((-1.6, 0), (1.6, 0), (4.4, 0), (6.4, 0)), ((1.4, .4), (2.8, 1.4), (4.2, 1.8), (5.4, 1.8)), (2.4, 4.1, 4.5, 4.0)),
+    "huefte": (((-2, 0), (2, 0), (5, 0), (7.4, 0)), ((1, 0), (2, .3), (3, .4), (4, .4)), (2.4, 3.6, 3.8, 3.1)),
+    "abgewandt": (((-2, 0), (2, 0), (6, 0), (9, 0)), ((1, 0), (2, .2), (3, .3), (4, .3)), (2.4, 3.6, 3.8, 3.1)),
 }
-DAUMEN_R = (2.6, 2.6, 2.4, 2.2)
-HANDGELENK = (3.4, 3.2, 3.0)      # Unterarm an der Hand
-HAND_MASS = 0.8                   # Größe der Hand
+DAUMEN_R = (2.2, 2.1, 2.0, 1.8)
+HAND_MASS = 1.0                   # Größe der Hand
+ELLBOGEN = 3.2                    # so weit vor und nach dem Gelenk rundet sich der Arm: der Knick bleibt sichtbar
+FERNE_SCHULTER = 5.5             # so weit rückt schräg die abgewandte Schulter nach außen
+SPALT = 1.3                       # halbe Breite eines Spalts zwischen Arm und Körper, der sich noch schließt
+GEBEUGT = 12.0                    # liegt das Ziel der Hand näher an der Schulter, führt der Ellbogen
 
 
 # ── Kleine Geometrie ────────────────────────────────────────────────────────
@@ -193,24 +193,20 @@ def _mische(a, b, w):
     return a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w
 
 
-def _schulterbogen(ring, schultern, haende, kopf):
-    """Schultern und Hals in einem Bogen; Hände und Kopfrund bleiben, wie sie sind."""
+def _schulterbogen(ring, schultern, unterarme):
+    """Hals und Schulter in einem Bogen; Unterarme, Hände und Kopfrund bleiben, wie sie sind."""
     fein = _abtasten(ring)
+    weit = shapely.distance(shapely.points(fein), unterarme)
     out = []
-    for x, y in zip(_glocke(fein, 4.6), fein):
-        w = (_stufe((19 - min(math.dist(y, a) for a in schultern)) / 8)
-             * _stufe((min(math.dist(y, h) for h in haende) - 9) / 5))
-        if y[1] < kopf[1] + 12:
-            w *= _stufe((math.dist(y, kopf) - 15.6) / 3)
+    for x, y, u in zip(_glocke(fein, 3.6), fein, weit):
+        w = _stufe((15.5 - min(math.dist(y, a) for a in schultern)) / 9) * _stufe((u - 1) / 5)
         out.append(_mische(y, x, w))
     return out
 
 
-def _ruhig(ring, haende):
-    """Der ganze Umriss, an den Händen feiner, sonst verschwände der Daumen."""
-    q = _abtasten(ring)
-    return [_mische(y, x, min(1, max(0, (min(math.dist(x, h) for h in haende) - 8.5) / 4)))
-            for x, y in zip(_glocke(q, 1.9), _glocke(q, .55))]
+def _ruhig(ring):
+    """Den Umriss des Körpers glätten. Arme und Hände kommen erst danach dazu und bleiben genau."""
+    return _glocke(_abtasten(ring), 1.9)
 
 
 # ── Arme ────────────────────────────────────────────────────────────────────
@@ -260,27 +256,77 @@ def _daumenseite(xy, art_hueft, st):
     return -1 if -uy * ziel < 0 else 1
 
 
+def _im_raum(theta, seite, xy, tiefe):
+    """Umkehrung von punkt(): der Raumpunkt (x, v in Bildpunkten, z) zu einem Bildpunkt und seiner Tiefe."""
+    d, s = richtung(theta)
+    q = xy[0] / 24
+    r, l = (tiefe + q) / 2, (tiefe - q) / 2
+    return (seite * (r * s[0] + l * s[1]) * EINHEIT, (r * d[0] + l * d[1]) * EINHEIT, 12 * tiefe - xy[1])
+
+
+def _polar(a, b):
+    return math.atan2(b[1] - a[1], b[0] - a[0])
+
+
+def _dreh(w):
+    return (w + math.pi) % (2 * math.pi) - math.pi
+
+
+def _ziel(p, w, l):
+    return p[0] + math.cos(w) * l, p[1] + math.sin(w) * l
+
+
 def _loese(a, seite, theta):
-    """Schulter, Ellbogen, Handgelenk im Raum (x, v in Bildpunkten, z) und die Hand."""
+    """Schulter, Ellbogen, Handgelenk im Raum (x, v in Bildpunkten, z) und die Hand.
+
+    Der Raum gibt Richtung, Lage und Seite des Ellbogens vor. Gemessen wird im Bild: Ober- und Unterarm
+    sind dort in jeder Richtung gleich lang, auch wenn der Arm auf den Betrachter zeigt. Sonst schrumpft
+    er zum Stummel und die Hand wächst aus der Schulter."""
     S = (SCHULTER[0], 0.0, SCHULTER[1])
     st, _ = _winkel(theta)
+    bild = lambda q: punkt(theta, seite * q[0], q[1] / EINHEIT, q[2])
+    s, ts = bild(S)
+    if abs(st) > .1 and ts < -.05:            # die abgewandte Schulter sitzt am Rand des Körpers, sonst käme der Arm aus der Brust
+        S = _plus(S, (FERNE_SCHULTER, 0, 0))
+        s, ts = bild(S)
     if a[0] == "arm":
         _, pts, hand, lage, laengen = a
         roh = [(x, v * EINHEIT, z) for x, v, z in pts]
         pol = _minus(roh[0], S) if len(roh) > 1 else (.5, -.4, -.8)   # gestreckt: leicht nach unten außen
         E, T = _knochen(S, roh[-1], pol, laengen, .97 if len(roh) > 1 else .985)
-        xy = [punkt(theta, seite * x, v / EINHEIT, z)[0] for x, v, z in (S, E, T)]
-        return dict(S=S, E=E, T=T, hand=HAND[hand], daumen=_daumenseite(xy, hand, st), lage=lage,
-                    laengen=laengen, hueft=1.0 if hand == "huefte" else 0.0)
-    _, x, y, e = a
+        (e, te), (t, tt) = bild(E), bild(T)
+        l1, l2 = laengen
+        ziel = bild(roh[-1])[0]
+        w = _polar(s, ziel)
+        D = min(math.dist(s, ziel), (l1 + l2) * .985) if len(roh) > 1 else (l1 + l2) * .995
+        quer = math.cos(w) * (e[1] - s[1]) - math.sin(w) * (e[0] - s[0])
+        if abs(quer) < 1:                     # der Ellbogen läge auf der Linie: er fällt nach unten
+            quer = math.cos(w) or 1
+        b = math.acos(max(-1, min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D or 1))))
+        e = _ziel(s, w + math.copysign(b, quer), l1)
+        t = _ziel(s, w, D)
+        if D < GEBEUGT:                       # stark gebeugt: der Oberarm zeigt zum Ellbogen, die Hand von dort zum Ziel
+            e = _ziel(s, _polar(s, bild(roh[0])[0]), l1)
+            t = _ziel(e, _polar(e, ziel), l2)
+        return dict(S=S, E=_im_raum(theta, seite, e, te), T=_im_raum(theta, seite, t, tt), hand=HAND[hand],
+                    daumen=_daumenseite([s, e, t], hand, st), lage=lage, laengen=laengen,
+                    hueft=1.0 if hand == "huefte" else 0.0)
+    _, x, y, u = a
     p, q = _loese(x, seite, theta), _loese(y, seite, theta)
-    if e <= 0 or e == 1:
-        return p if e <= 0 else q
-    mi = lambda m, n: tuple(i + (j - i) * e for i, j in zip(m, n))
-    ue = min(1, e)
+    if u <= 0 or u == 1:
+        return p if u <= 0 else q
+    mi = lambda m, n: tuple(i + (j - i) * u for i, j in zip(m, n))
+    ue = min(1, u)
+    # Der Übergang dreht Oberarm und Ellbogen, die Längen bleiben
+    (pe, pte), (pt, ptt), (qe, qte), (qt, qtt) = bild(p["E"]), bild(p["T"]), bild(q["E"]), bild(q["T"])
     laengen = mi(p["laengen"], q["laengen"])
-    E, T = _knochen(S, mi(p["T"], q["T"]), _minus(mi(p["E"], q["E"]), S), laengen, .985)
-    return dict(S=S, E=E, T=T, laengen=laengen, lage=(p if e < .5 else q)["lage"],
+    wo = _polar(s, pe) + _dreh(_polar(s, qe) - _polar(s, pe)) * u
+    kp, kq = _dreh(_polar(pe, pt) - _polar(s, pe)), _dreh(_polar(qe, qt) - _polar(s, qe))
+    e = _ziel(s, wo, laengen[0])
+    t = _ziel(e, wo + kp + (kq - kp) * u, laengen[1])
+    return dict(S=S, E=_im_raum(theta, seite, e, pte + (qte - pte) * u),
+                T=_im_raum(theta, seite, t, ptt + (qtt - ptt) * u), laengen=laengen,
+                lage=(p if u < .5 else q)["lage"],
                 hand=(tuple(mi(i, j) for i, j in zip(p["hand"][0], q["hand"][0])),
                       tuple(mi(i, j) for i, j in zip(p["hand"][1], q["hand"][1])), mi(p["hand"][2], q["hand"][2])),
                 daumen=p["daumen"] + (q["daumen"] - p["daumen"]) * ue, hueft=p["hueft"] + (q["hueft"] - p["hueft"]) * ue)
@@ -293,7 +339,7 @@ def arm_im_bild(a, seite, theta, hebung=0.0):
     return [p for p, _ in pp], [t for _, t in pp]
 
 
-def _ellbogen(xy, rund=7):
+def _ellbogen(xy, rund=ELLBOGEN):
     """Ober- und Unterarm gerade, nur um den Ellbogen weich gebogen."""
     a, e, b = xy
     da, db = math.dist(a, e) or 1, math.dist(e, b) or 1
@@ -303,20 +349,26 @@ def _ellbogen(xy, rund=7):
                   for t in [j / 10 for j in range(11)]] + [b]
 
 
+def _kehle(xy):
+    """Wie weit vom Ellbogen die Innenseiten von Ober- und Unterarm zusammenlaufen."""
+    s, e, t = xy
+    w = abs(_dreh(_polar(e, s) - _polar(e, t)))
+    return min(9, ARM_R[2] / max(math.sin(w / 2), .3) + 1.2)
+
+
 def _faeustling(lin, hand, daumenseite):
-    """Ein Ballen für die vier Finger, dazu ein kurzer Daumen."""
+    """Handteller mit geschlossenen Fingern und ein Daumen, vom Handgelenk an in der Richtung des Unterarms."""
     e, v = lin[-1], lin[-3]
     L = math.dist(e, v) or 1
     ux, uy = (e[0] - v[0]) / L, (e[1] - v[1]) / L
     nx, ny = -uy * daumenseite, ux * daumenseite
-    P = lambda u, n: (e[0] + ux * u + nx * n, e[1] + uy * u + ny * n)
-    ballen, daumen, rb = hand
     m = HAND_MASS
-    b = _schlauch([P(u * m, n * m) for u, n in kurve(ballen, 8)], [r * m for r in rb])
-    d = _schlauch([P(u * m, n * m) for u, n in kurve(daumen, 8)], [r * m for r in DAUMEN_R])
-    # Handgelenk: Ballen und Daumen je für sich weich an den Unterarm, der Spalt bleibt offen
-    unterarm = _schlauch(lin[-9:], HANDGELENK)
-    return _schliessen(_schliessen(unterarm.union(b), 13).union(_schliessen(unterarm.union(d), 9)), .4)
+    zug = lambda pts: [(e[0] + (ux * u + nx * n) * m, e[1] + (uy * u + ny * n) * m) for u, n in kurve(pts, 8)]
+    finger, daumen, rb = hand
+    unterarm = _schlauch(lin[-9:], (ARM_R[3], ARM_R[4]))
+    flach = _schliessen(unterarm.union(_schlauch(zug(finger), [r * m for r in rb])), 8)
+    ab = _schliessen(unterarm.union(_schlauch(zug(daumen), [r * m for r in DAUMEN_R])), 4)
+    return _groesste(Polygon(_glocke(_abtasten(_groesste(_schliessen(flach.union(ab), .7)).exterior, .3), .45, .3)).buffer(0))
 
 
 # ── Die ganze Figur ─────────────────────────────────────────────────────────
@@ -368,7 +420,35 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     w = math.radians(neigung)
     mitte = (kx + r * .95 * math.sin(w), dreh_um[1] - r * .95 * math.cos(w))
     kopf = kreis(*mitte, r)
-    # Arme
+    # Der Körper ohne Arme: eine Kontur mit weichen Übergängen an Hals und Schritt, dann glätten
+    R, K = dict(form=rumpf, gelenk=None), dict(form=kopf, gelenk=None)
+    davor = [b for b in bs if vorn and b["tiefe"] > .25]
+    folge = [b for b in bs if b not in davor] + [R] + davor + [K]
+    roh = unary_union([p["form"] for p in folge])
+    fugen = [_schliessen(rumpf.union(kopf), 15).intersection(kreis(kx * .6, ky + r * .92, 19))]
+    for b in bs:
+        fugen.append(_schliessen(rumpf.union(b["form"]), 14 if profil else 6).intersection(kreis(*b["start"], 13)))
+    if not vorn:
+        fugen.append(_schliessen(unary_union([rumpf] + [b["form"] for b in bs]), 2.4)
+                     .intersection(kreis(0, -huefte, 13)))
+    fuge = unary_union(fugen)
+    S = _groesste(_oeffnen(_schliessen(roh.union(fuge), 1.3), 1.6))
+    leib = Polygon(_ruhig(S.exterior), [_glocke(_abtasten(i), .8) for i in S.interiors if Polygon(i).area > 10]).buffer(0)
+    # Innere Linien des Körpers: der Rand eines Teils, soweit er über einem anderen liegt
+    innen = []
+    naht = fuge.difference(roh).buffer(.5)
+    for i, p in enumerate(folge):
+        weg = [q["gelenk"] for q in folge if q["gelenk"] is not None and (q is p or p is R)]
+        if p is R:                        # kein Saum: der Rumpf geht in die Beine über
+            weg += [b["form"].buffer(1.5) for b in bs if b not in davor]
+        if p is K:
+            weg.append(rumpf.buffer(1))
+        else:
+            weg.append(naht)
+        weg += [q["form"].buffer(2.1) for q in folge[i + 1:]]
+        innen += [g for g in _linien(p["form"].boundary.difference(unary_union(weg)).intersection(leib.buffer(-1)))
+                  if g.length > (8.5 if g.centroid.y < -22 else 4)]
+    # Arme: Sie werden genau gezeichnet und nach dem Glätten angesetzt
     lagen = {"hinten": [], "zwischen": [], "vorn": []}
     haende = {}
     for g, a, seite in zip(geloest, arme, (-1, 1)):
@@ -376,84 +456,84 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         xy, tf = [p for p, _ in pp], [t for _, t in pp]
         haende[seite] = xy[-1]
         lage = lage_von(g["lage"], xy, tf, (kx, ky), theta)
-        lin = _dicht(_ellbogen(xy))
+        lin = _dicht(_ellbogen(xy), .8)
         hand = _faeustling(lin, g["hand"], g["daumen"])
-        flaeche = _schlauch(lin, ARM_R).union(hand)
-        falte, rest = None, Point()
-        if lage != "hinten":              # gefalteter Arm: der Unterarm liegt vor dem Oberarm
-            um = min(range(len(lin)), key=lambda i: math.dist(lin[i], xy[1]))
-            um = min(max(um, 1), len(lin) - 2)
-            vor = hand.union(_schlauch(lin[um:], ARM_R[2:]))
-            ober = _schlauch(lin[:um + 1], ARM_R[:3])
-            l = [x for x in _linien(vor.boundary.intersection(ober.buffer(-.4)).difference(kreis(*xy[1], 5.3)))
-                 if x.length > 2]
-            if l:
-                falte = unary_union(l)
-                rest = ober.buffer(.3).difference(vor.buffer(.3)).intersection(kreis(*xy[0], 14))
-        frei = hand.union(LineString(lin[-11:]).buffer(ARM_R[2] + .3)).buffer(1.5)
-        L = math.dist(lin[-1], lin[-3]) or 1
-        lagen[lage].append(dict(
-            form=flaeche, tiefe=max(tf), falte=falte, start=xy[0],
-            gelenk=kreis(*xy[0], ARM_R[0] * 1.75).difference(frei).union(rest),
-            ende=tuple(lin[-1][j] + (lin[-1][j] - lin[-3][j]) / L * 6 for j in (0, 1))))
+        um = min(max(min(range(len(lin)), key=lambda i: math.dist(lin[i], xy[1])), 1), len(lin) - 2)
+        ganz = _schlauch(lin, ARM_R)
+        ober = _schlauch(lin[:um + 1], ARM_R[:3])
+        vor = _schlauch(lin[um:], ARM_R[2:]).union(hand)
+        ganz = _groesste(Polygon(_glocke(_abtasten(ganz.union(hand).exterior, .4), .8, .4)).buffer(0))
+        lagen[lage].append(dict(form=ganz, ober=ober, vor=vor, tiefe=max(tf), start=xy[0], ellbogen=xy[1], hand=xy[2],
+                                kehle=_kehle(xy), fern=tf[0] < -.05))
     if profil:                            # ein Zipfel des hinteren Arms fällt weg
-        lagen["hinten"] = [a for a in lagen["hinten"] if a["form"].difference(rumpf.buffer(2.5)).area > 45]
+        lagen["hinten"] = [a for a in lagen["hinten"] if a["form"].difference(leib.buffer(2.5)).area > 45]
     for v in lagen.values():
         v.sort(key=lambda a: a["tiefe"])
-    R, K = dict(form=rumpf, gelenk=None), dict(form=kopf, gelenk=None)
-    davor = [b for b in bs if vorn and b["tiefe"] > .25]
-    folge = [b for b in bs if b not in davor] + lagen["hinten"] + [R] + davor + lagen["zwischen"] + [K] + lagen["vorn"]
     glieder = lagen["hinten"] + lagen["zwischen"] + lagen["vorn"]
-    enden = [a["ende"] for a in glieder] or [(0, 999)]
-    # Weiche Übergänge an Hals, Schulter und Schritt
-    roh = unary_union([p["form"] for p in folge])
-    fugen = [_schliessen(rumpf.union(kopf), 15).intersection(kreis(kx * .6, ky + r * .92, 19))]
+    # Der Kopf als oberer Teil des Körpers: Er verdeckt einen Arm, der vor dem Rumpf und hinter dem Kopf liegt
+    haupt = leib.intersection(kreis(*mitte, r + 1.5))
+    # Schulter: oben ein weiter Bogen vom Hals auf den Arm, in der Achsel ein enger
+    ansatz = []
     for a in glieder:
         x, y = a["start"]
-        g = rumpf.union(a["form"])
-        fugen.append(_schliessen(g, 2.6 - 1.2 * hueft).intersection(kreis(x, y, 17)))
-        oben = Polygon([(-40, y - 1), (40, y - 1), (40, ky + r * .8), (-40, ky + r * .8)])
-        fugen.append(_schliessen(g, 14).intersection(oben).intersection(kreis(x, y, 13)))
-    for b in bs:
-        fugen.append(_schliessen(rumpf.union(b["form"]), 14 if profil else 6).intersection(kreis(*b["start"], 13)))
-    if not vorn:
-        fugen.append(_schliessen(unary_union([rumpf] + [b["form"] for b in bs]), 2.4)
-                     .intersection(kreis(0, -huefte, 13)))
-    fuge = unary_union(fugen)
-    # Eine Kontur, dann glätten
-    ganz = roh.union(fuge)
-    S = _oeffnen(_schliessen(ganz, 1.3), 1.6)
-    S = _groesste(S.difference(unary_union([kreis(*e, 9) for e in enden]).difference(ganz)))
+        g = leib.union(a["ober"])
+        oben = Polygon([(-60, y - 1), (60, y - 1), (60, ky), (-60, ky)])
+        if not profil:
+            ansatz.append(_schliessen(g, 8).intersection(oben).intersection(kreis(x, y, 26)))
+        if not a["fern"]:
+            ansatz.append(_schliessen(g, 2.2).intersection(kreis(x, y, 16)))
+    S = unary_union([leib] + [a["form"] for a in glieder] + ansatz)
+    for a in glieder:                     # ein Spalt, in den kein Licht passt, schließt sich; der Daumen bleibt frei
+        g = leib.union(a["form"])
+        S = S.union(_schliessen(g, SPALT).difference(_schliessen(a["form"], SPALT).buffer(.01)).buffer(.02))
+    S = _groesste(S)
     if glieder:
-        S = _groesste(Polygon(_schulterbogen(S.exterior, [a["start"] for a in glieder], enden, (kx, ky)),
-                              S.interiors).buffer(0))
-    grenze = lambda i: 10 if i.centroid.y >= -HUEFTE * .8 else 12 if hueft > .5 else 30
-    S = Polygon(_ruhig(S.exterior, enden),
-                [_glocke(_abtasten(i), .8) for i in S.interiors if Polygon(i).area > grenze(i)])
-    # Innere Linien: der Rand eines Teils, soweit er über einem anderen liegt
-    innen = []
-    schmal, tief = S.buffer(-1.0), S.boundary.buffer(ARM_R[2] * 4.6 / 4.7)
-    naht = fuge.difference(roh).buffer(.5)
-    for i, p in enumerate(folge):
-        rand = p["form"].boundary
-        weg = [q["gelenk"] for q in folge if q["gelenk"] is not None and (q is p or p is R)]
-        if p is R:                        # kein Saum: der Rumpf geht in die Beine über
-            weg += [b["form"].buffer(1.5) for b in bs if b not in davor]
-        if p is K:
-            weg.append(rumpf.buffer(1))
-        weg += [q["form"].buffer(2.1) for q in folge[i + 1:]]
-        if p is not K and not any(p is a for a in lagen["vorn"]):
-            weg.append(naht)
-        rand = rand.difference(unary_union(weg)).intersection(schmal)
-        if p is R:                        # dicht neben der Außenkontur trägt ein Strich, zwei verklumpen
-            nah = [g for g in _linien(rand.intersection(tief)) if g.length > 7]
-            if nah:
-                rand = rand.difference(unary_union(nah).buffer(.05))
-        innen.append(rand)
-        if p.get("falte") is not None:
-            innen.append(p["falte"].difference(unary_union([q["form"].buffer(1.5) for q in folge[i + 1:]] or [Point()])))
-    flach = [x for g in innen for x in _teile(g)]
-    linien = [g for g in _linien(unary_union(flach)) if g.length > (8.5 if g.centroid.y < -22 else 4)] if flach else []
+        S = _groesste(Polygon(_schulterbogen(S.exterior, [a["start"] for a in glieder],
+                                             unary_union([a["vor"] for a in glieder])), S.interiors).buffer(0))
+    S = Polygon(S.exterior, [i for i in S.interiors if Polygon(i).buffer(-SPALT).area > 3])
+    # Innere Linien der Arme: bis genau an den Umriss, nur zur Schulter hin offen
+    schmal = S.buffer(-.4)
+    ab = lambda i: unary_union([a["form"] for a in glieder[i + 1:]] or [Point()])
+    n_h, n_z = len(lagen["hinten"]), len(lagen["hinten"]) + len(lagen["zwischen"])
+    vor_leib = ab(n_h - 1)
+    linien = []
+    for g in innen:
+        linien += _linien(g.difference(vor_leib))
+    for i, a in enumerate(glieder):
+        x, y = a["start"]
+        weit = a["ellbogen"][1] < y + 5       # waagerecht oder erhoben geht die Schulter weiter auf
+        gelenk = kreis(x, y, 12 if weit else 7.6).difference(a["vor"].buffer(.6))
+        if a["ellbogen"][1] < y - 2:          # der Oberarm steigt: er ist ein Stück mit der Schulter
+            gelenk = gelenk.union(a["ober"].buffer(.8).difference(a["vor"].buffer(.4)))
+        if math.dist((x, y), a["hand"]) < GEBEUGT:       # stark gebeugt: neben dem Unterarm steht keine zweite Linie
+            gelenk = gelenk.union(a["vor"].buffer(3).difference(kreis(*a["ellbogen"], 6)).difference(a["vor"].buffer(.05))
+                                  .intersection(a["ober"].buffer(1.5)))
+        if i < n_h:                       # hinter dem Körper: dessen Rand läuft über den Arm
+            zug = leib.boundary.intersection(a["form"].buffer(4))
+            if a["fern"]:
+                oben = [p for p in shapely.get_coordinates(leib.boundary.intersection(a["form"].boundary)).tolist()]
+                gelenk = kreis(*min(oben, key=lambda p: p[1]), 2.6) if oben and not profil else Point()
+                if weit and not profil:       # über der Schulter geht der erhobene Arm in den Hals über
+                    gelenk = Polygon([(-60, y - 2), (60, y - 2), (60, y - 60), (-60, y - 60)])
+            zug = zug.difference(gelenk).difference(vor_leib)
+        else:
+            decke = ab(i) if i >= n_z else ab(i).union(haupt)
+            zug = a["form"].boundary.difference(gelenk).difference(decke)
+            if i < n_z:                   # der Kopf davor
+                linien += [l for l in _linien(leib.boundary.intersection(kreis(*mitte, r + 1.5)).intersection(a["form"])
+                                              .intersection(schmal).difference(ab(i))) if l.length > 2.5]
+        neu = [l for l in _linien(zug.intersection(schmal))
+               if l.length > (2.5 if l.centroid.distance(Point(x, y)) > 14 else 6)]
+        # gebeugt: der Unterarm liegt vor dem Oberarm
+        falte = (a["vor"].boundary.intersection(a["ober"].buffer(.05)).difference(kreis(*a["ellbogen"], a["kehle"]))
+                 .intersection(schmal).difference(ab(i)))
+        if i < n_h:
+            falte = falte.difference(leib)
+        elif i < n_z:
+            falte = falte.difference(haupt)
+        neu += [l for l in _linien(falte) if l.length > 2]
+        linien += [l for l in _linien(unary_union(neu)) if l.length > 3.5] if neu else []
+    linien = _linien(unary_union(linien)) if linien else []
     vorn_arme = unary_union([a["form"].difference(kreis(*a["start"], 9.5)) for a in lagen["vorn"]] or [Point()])
     ganz_arme = unary_union([a["form"] for a in lagen["vorn"]] or [Point()])
     return dict(flaeche=S, linien=linien, kopf=(kx, ky), dreh_um=dreh_um, haende=haende, arme=vorn_arme,

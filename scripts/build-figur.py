@@ -246,12 +246,13 @@ def haengend(theta, seite):
     neben, im Profil vor dem Bein, damit keine Beinkante in den Spalt läuft."""
     t = math.radians(round(theta / 45) * 45)
     st, ct = math.sin(t), math.cos(t)
-    if abs(ct) < 0.1:
-        return KO.arm([(20.6, -0.14, 45.5), (21.8, -0.05, 32)], lage="haengend")
+    if abs(ct) < 0.1:                         # im Profil: Ellbogen nach hinten, Unterarm leicht nach vorn
+        return KO.arm([(18, -0.2, 45), (18, 0.1, 30)], "haengend", "haengend")
     if ct > 0.1 and seite * st > 0.1:         # der abgewandte Arm hängt hinter dem Körper und steht wenig über
-        return KO.arm([(24, 0, 45), (24, 0, 32)], "abgewandt", "haengend")
-    vor = -0.13 if ct > 0.1 and seite * st < -0.1 else 0.09
-    return KO.arm([(20.6, -0.05, 45.5), (23.2 if ct > 0.9 else 21.8, vor, 32)], lage="haengend")
+        return KO.arm([(24, 0, 40), (23.4, 0, 23)], "abgewandt", "haengend")
+    if abs(st) < 0.1:
+        return KO.arm([(24, 0, 44), (19.4, 0, 29.5)], "haengend" if ct > 0 else "abgewandt", "haengend")
+    return KO.arm([(23, -0.1, 45), (21.4, -0.02, 30)], "haengend" if ct > 0 else "abgewandt", "haengend")
 
 
 def bein_tausch(theta):
@@ -281,7 +282,7 @@ def _lage(haltung, xy, tiefen, kopf, theta):
         return "hinten"
     if math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
         return "hinten" if tiefen[0] < -0.02 else "vorn"      # der abgewandte Arm hinter dem Körper
-    return "vorn" if tiefen[0] > 0.02 and max(tiefen[1:]) > -0.05 else "hinten"
+    return "vorn" if tiefen[0] > -0.02 else "hinten"
 
 
 def _schluessel(haltung, theta):
