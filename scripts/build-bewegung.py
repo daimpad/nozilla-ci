@@ -112,7 +112,7 @@ AM_ENDE = {"zeichen_", "gruen_haken"}                     # erscheint am Ende
 POSE_TEILE = (GESICHT | AM_ENDE | ZAHLEN | {"arm_l", "arm_r", "beine"}) - {"stauchung"}
 
 S = B.BEIN_S
-RUECK_HEBUNG = 7.0      # Figureinheiten, um die der Stuhl von hinten höher ist als der Hocker der Vorlage
+RUECK_HEBUNG = 5.8      # Figureinheiten, um die der Stuhl von hinten höher ist als der Hocker der Vorlage
 
 
 def _gerade(x, vor, z=2):
@@ -140,16 +140,16 @@ BEINLAGEN = {
     "landen": dict(links=_gebeugt(-S, (0.08, 13), (0, 2)), rechts=_gebeugt(S, (0.08, 13), (0, 2)), hebung=-3),
     # Sitzen auf dem Hocker: die Füße stehen, wo sie im Profil beim Stehen
     # 0,45 Bodeneinheiten vor dem Hocker standen (Schritt ± 0,17).
-    "sitzen_hocker": dict(links=_gebeugt(-S, (0.52, 13), (0.62, 2)), rechts=_gebeugt(S, (0.30, 13), (0.28, 2)),
-                          hebung=-12, vorn=True),
+    "sitzen_hocker": dict(links=_gebeugt(-S, (0.68, 21.5), (0.62, 2)), rechts=_gebeugt(S, (0.52, 21.5), (0.28, 2)),
+                          hebung=A.KO.SITZ_HEBUNG, vorn=True),
     # Dasselbe auf einem Stuhl von hinten (stuhl-hinten): Die Oberschenkel liegen auf dem Sitz, die
     # Unterschenkel hängen vor seiner Vorderkante. Die Figur steht dabei um RUECK_HEBUNG höher
     # (build-kamera.py, _im_sitz), die Füße bleiben am Boden. „oben“ endet am Knie, ohne Fuß
     # (kontur.ohne_fuss): So zeichnet die Szene, was auf dem Sitz liegt.
-    "sitzen_rueck": dict(links=_gebeugt(-S, (0.85, 18), (0.89, 2 - RUECK_HEBUNG)),
-                         rechts=_gebeugt(S, (0.85, 18), (0.81, 2 - RUECK_HEBUNG)), hebung=-12),
-    "sitzen_rueck_oben": dict(links=_gebeugt(-S, (0.36, 14), (0.72, 14)),
-                              rechts=_gebeugt(S, (0.36, 14), (0.72, 14)), hebung=-12),
+    "sitzen_rueck": dict(links=_gebeugt(-S, (0.85, 21.5), (0.89, 2 - RUECK_HEBUNG)),
+                         rechts=_gebeugt(S, (0.85, 21.5), (0.81, 2 - RUECK_HEBUNG)), hebung=A.KO.SITZ_HEBUNG),
+    "sitzen_rueck_oben": dict(links=_gebeugt(-S, (0.36, 21.5), (0.72, 21.5)),
+                              rechts=_gebeugt(S, (0.36, 21.5), (0.72, 21.5)), hebung=A.KO.SITZ_HEBUNG),
 }
 
 

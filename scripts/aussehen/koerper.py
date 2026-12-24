@@ -86,7 +86,7 @@ z(
     "statur",
     masse=dict(RUMPF=[(a, w, v + 1.5 * glocke(a, 40, 9), r + 4.4 * glocke(a, 58, 8)) for a, w, v, r in RUMPF]),
 )
-z("Kind", "statur", skala=0.66, masse=dict(KOPF_R=20, KOPF_Z=84.5))
+z("Kind", "statur", skala=0.66, masse=dict(KOPF_R=20, KOPF_Z=84.38))
 HOCH = 11  # so viel länger sind die Beine
 z(
     "Groß",
@@ -181,15 +181,13 @@ def taetowierung(K):
     """Das Muster folgt dem Oberarm: Lage und Richtung kommen aus der Armlinie."""
     a = K.arme[-1]
     l, out = a["lin"], []
-    if not a["vorn"]:
-        return []
     for v in (0.3, 0.4, 0.5):
         (x0, y0), (x1, y1) = l[int(len(l) * v)], l[int(len(l) * v) + 1]
         q = math.dist((x0, y0), (x1, y1))
         ux, uy = (x1 - x0) / q, (y1 - y0) / q
         p = lambda s, t: (x0 - uy * s + ux * t, y0 + ux * s + uy * t)  # noqa: E731,B023
         out.append(L(p(-3, -0.8), p(0, 1.6), p(3, -0.8)))
-    return [linien(U(*out).intersection(a["ganz"]), w=1.8)]
+    return [linien(K.nur(-1, U(*out).intersection(a["ganz"])), w=1.8)]
 
 
 z("Tätowierung", "arm", davor=taetowierung)

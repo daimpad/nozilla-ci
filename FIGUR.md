@@ -36,8 +36,8 @@ bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie zweimal:
 Beide rechnen mit denselben Formeln. Dieses Repository rechnet sie ein drittes
 Mal nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
 2026), und das Skript hier wird nachgezogen. Ausgenommen ist die Fassung
-„Guss“ (Auftraggeber, 23. Dezember 2026): Die Form der Figur gilt hier, die
-Webseite wird nachgezogen. Sie löst die Fassung „Schwung“ vom 18. Dezember 2026
+„Gliederfigur“ (Auftraggeber, 24. Dezember 2026): Die Form der Figur gilt hier,
+die Webseite wird nachgezogen. Sie löst die Fassung „Guss“ vom 23. Dezember 2026
 ab.
 
 ## Der Grundsatz: Menschen rund, Dinge eckig
@@ -51,7 +51,7 @@ ist kein Versehen, sondern eine Ausnahme mit Grund:
 * **Der Unterschied trägt Bedeutung.** Alles, was gebaut ist, steht eckig da:
   Platten, Tische, Server, Häuser. Alles, was lebt, ist rund. Man sieht auf
   einen Blick, wer handelt und was behandelt wird.
-* **Die Ausnahme ist eng.** Rund sind Körper, Kopf, Arme, Beine, Fäustlinge,
+* **Die Ausnahme ist eng.** Rund sind Körper, Kopf, Arme, Beine, Hände,
   Schuhe und Gesicht der Figur, sonst nichts. Ein Tisch, an dem sie steht, bleibt eckig. Ein Knopf,
   eine Karte, ein Rahmen ebenfalls. Kanon-Regel 08 gilt weiter für alles, was
   kein Mensch ist.
@@ -84,42 +84,45 @@ sie vierfach vergrößert:
 
 ### Kontur
 
-Die Figur ist **aus einem Guss** (Fassung „Guss“, Auftraggeber, 23. Dezember
-2026): Kopf, Rumpf, Arme, Beine und Schuhe sind eine einzige Fläche mit einem
-Umriss. Sie wird in [`scripts/kontur.py`](scripts/kontur.py) gerechnet:
+Die Figur ist eine **Gliederfigur** (Auftraggeber, 24. Dezember 2026): Kopf,
+Rumpf, Arme, Hände, Beine und Schuhe sind eigene runde Teile, jedes mit seinem
+Rand, wie bei einer Gelenkpuppe. Körper und Kopf folgen der Fassung vom
+18. Dezember, Arme und Hände sind neu gezeichnet. Gerechnet wird sie in
+[`scripts/kontur.py`](scripts/kontur.py):
 
-1. Jedes Teil ist eine weiche Form (siehe unten).
-2. Kopf, Rumpf und Beine werden vereinigt und geglättet; an Hals und Schritt
-   läuft der Umriss in Bögen über.
-3. Arme und Hände werden genau gezeichnet und erst danach angesetzt. Nur an der
-   Schulter läuft der Umriss in einem Bogen über; Ellbogen, Handgelenk und
-   Daumen bleiben, wie sie gezeichnet sind (seit 24. 12. 2026, vorher glättete
-   derselbe Schritt auch die Hände und machte sie rund und klobig).
-4. Eine Linie im Inneren steht nur, wo ein Teil vor einem anderen liegt (ein
-   Arm vor dem Bauch, ein Unterarm vor dem Oberarm). Zum Gelenk hin läuft sie
-   offen aus; eine geschlossene Naht gibt es nicht. Sie ist durchgehend: Sie
-   bricht nicht ab und setzt nicht neu an, auch nicht zwischen den Beinen im
-   Sitzen (Auftraggeber, 24. 12. 2026).
+1. Jedes Teil ist eine geschlossene weiche Form (siehe unten).
+2. Die Teile liegen in einer festen Reihenfolge hintereinander (siehe
+   „Reihenfolge der Teile“). Was vorn liegt, zeigt seinen ganzen Rand; was
+   dahinter liegt, endet an diesem Rand.
+3. Der Kopf ist ein geschlossener Kreis. Er liegt auf dem Rumpf, einen Hals
+   gibt es nicht; auch ein Ausschnitt, ein Kragen oder ein erhobener Arm
+   öffnet seinen Rand nicht (`kopfrand`).
+4. Jede Linie ist durchgehend: Sie beginnt und endet an einem anderen Rand.
+   Wo zwei Teile sich treffen, steht im Umriss eine Ecke, keine Kehle (`ECKE`).
+5. Splitter fallen weg: Zeigt ein Arm hinter dem Körper nur einen Buckel, wird
+   er nicht gezeichnet (`STUMMEL`).
 
 Das Skript braucht shapely in der Version aus
 [`scripts/requirements.txt`](scripts/requirements.txt):
-`pip install -r scripts/requirements.txt`. Bis zum 23. Dezember 2026 war jedes
-Teil eine eigene Fläche mit eigenem Umriss; die Figur wirkte aus Blöcken
-zusammengesetzt.
+`pip install -r scripts/requirements.txt`. Die Fassung „Guss“ (eine Fläche mit
+einem Umriss, 23. Dezember 2026) ist abgelöst: Ihre Arme wirkten dünn und
+unförmig, die Teile waren nicht klar zu unterscheiden.
 
 ### Körper
 
 | Höhe z | halbe Breite von vorn | Bauch im Profil | Rücken im Profil |
 | --- | --- | --- | --- |
-| 26 | 16,5 | 14,5 | 14 |
-| 38 (breiteste Stelle) | 17 | 15 | 14 |
-| 50 | 16 | 13,8 | 13,6 |
-| 58 (Schultern) | 14,6 | 12,2 | 12,7 |
-| 63 | 12 | 10 | 10,6 |
-| 67,5 (Hals) | 9,3 | 8,8 | 9,2 |
+| 18 (unterer Rand) | 7 | 6,5 | 6,5 |
+| 22,5 | 15 | 13 | 13 |
+| 30 | 16,6 | 14,4 | 14 |
+| 42 (breiteste Stelle) | 16,8 | 14,6 | 14 |
+| 54 | 16,2 | 14 | 13,6 |
+| 60 (Schultern) | 14,8 | 12,8 | 12,6 |
+| 64,5 | 11,8 | 10,4 | 10,4 |
+| 67,5 (unter dem Kopf) | 7 | 7 | 7 |
 
-Der Rumpf ist eine weiche Kurve durch diese Punkte. Die Schultern fallen rund
-ab, ohne Ecke, und gehen in einem Bogen in den Hals und die Arme über.
+Der Rumpf ist eine weiche Kurve durch diese Punkte: oben und unten rund, die
+Seiten fast gerade. Die Schultern fallen rund ab, ohne Ecke.
 Liegen Hände an der Hüfte, wird die Taille um 2,6 je Seite schmaler, damit
 zwischen Arm und Körper Luft bleibt.
 
@@ -128,8 +131,8 @@ zwischen Arm und Körper Luft bleibt.
 | Teil | Wert |
 | --- | --- |
 | Form | Kreis, Radius 15,5 |
-| Mitte | z 81,5; im Profil 1,6 vor dem Rumpf |
-| Hals | halbe Breite 9,3; er verjüngt sich weich zwischen Kopf und Schulter, ohne Trennlinie. Den Abschluss des Kopfes macht allein die Einschnürung des Umrisses; auch neben einem erhobenen Arm liegt sie frei, und die Schulter beginnt am Hals (Auftraggeber, 24. 12. 2026) |
+| Mitte | z 81,4; im Profil 1,6 vor dem Rumpf |
+| Hals | keiner: Der Kopf liegt als geschlossener Kreis auf dem Rumpf (Auftraggeber, 24. 12. 2026) |
 
 ### Arme und Beine
 
@@ -139,18 +142,19 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 
 | Teil | Wert |
 | --- | --- |
-| Schulter | seitlich ± 11,6 · z 57,5 |
+| Schulter | seitlich ± 14 · z 57; schräg rückt die nahe Schulter 2,4 nach außen, die abgewandte 3,4 nach außen und 8 nach unten (`NAHE_SCHULTER`, `FERNE_SCHULTER`, `FERNE_TIEFER`) |
 | Oberarm, Unterarm | 15,6 und 13,8, **in jeder Haltung und jeder Richtung im Bild gleich lang** (seit 24. 12. 2026: Der Arm wird in der Bildebene gerechnet; die isometrische Verkürzung machte ihn schräg und im Profil zum Stummel) |
-| Armstärke | Radius 4,0 an der Schulter, 3,5, am Ellbogen 3,1, 2,7, am Handgelenk 2,4 (`ARM_R` in `scripts/kontur.py`, 24. 12. 2026) |
+| Armstärke | Radius 5,2 an der Schulter, 5,0, am Ellbogen 4,7, 4,4, am Handgelenk 4,1 (`ARM_R` in `scripts/kontur.py`, 24. 12. 2026) |
 | Ellbogen | sichtbar in jeder Richtung: Die Mittellinie knickt mit einer Rundung von 3,2 (`ELLBOGEN`), ist der Arm nicht gestreckt |
 | Geste eines Arms | sie liegt auf der Seite, zu der die Figur blickt: nach links ist das Spiegelbild von nach rechts (`EINARMIG` in `scripts/build-ausdruck.py`); ein erhobener Arm geht im Profil schräg nach vorn oben, nie über den Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine Richtung im Bild und tauschen nicht |
 | Gesicht im Kopf | Augen, Brauen und Mund liegen in jeder Richtung und mit jedem Blick ganz im Kopf: Ein Blick zur Seite rückt das Gesicht höchstens bis an den Rand (`innenbreite`, `RAND_LICHT` in `scripts/build-ausdruck.py`; entschieden am 24. 12. 2026) |
-| Kopf neben einem Arm | Der Kopf behält oberhalb des Kinns seinen Umriss, auch wo ein erhobener Arm oder eine Hand ihn berührt; nur der Hals darunter geht weich in die Schulter über (`KINN` in `scripts/kontur.py`; entschieden am 24. 12. 2026) |
-| Erhobener Arm | Beim Winken, Melden und Grüßen geht der Oberarm erst zur Seite, dann der Unterarm hoch: Hals und Schulter bleiben frei, die Hand steht neben dem Kopf und nicht am Haar. Beim Schulterzucken steht auch der nahe Ellbogen neben dem Körper. Im Übergang hebt sich die Hand auf der Seite, auf der sie am Ende steht (`_arme`; Auftraggeber, 24. 12. 2026) |
+| Kopf neben einem Arm | Der Kopf behält seinen ganzen Umriss, auch wo ein erhobener Arm oder eine Hand ihn berührt (entschieden am 24. 12. 2026) |
+| Erhobener Arm | Beim Winken, Melden und Grüßen geht der Oberarm erst zur Seite, dann der Unterarm hoch: Kopf und Schulter bleiben frei, die Hand steht neben dem Kopf und nicht am Haar. Beim Schulterzucken steht auch der nahe Ellbogen neben dem Körper. Im Übergang hebt sich die Hand auf der Seite, auf der sie am Ende steht (`_arme`; Auftraggeber, 24. 12. 2026) |
 | Arme von hinten | In den Rückenansichten führen erhobene Arme zur Seite aus dem Umriss heraus (`ARME_RUECK`), die Kopfneigung ist nach links das Spiegelbild von rechts |
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
-| Breite des Arms | 8,0 an der Schulter, 4,8 am Handgelenk |
+| Breite des Arms | 10,4 an der Schulter, 8,2 am Handgelenk |
 | Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |
+| Bein im Sitzen | Sitz 15 hoch, die Hüfte senkt sich um 5 (`SITZ`, `SITZ_HEBUNG`); der Oberschenkel liegt waagerecht, das Knie ist als Bogen zu sehen, der Unterschenkel hängt senkrecht, der Schuh steht flach (Auftraggeber, 24. 12. 2026) |
 | Schritt im Stand | schräg und im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück, schräg stehen die Füße bei ± 10 seitlich; so liegt schräg Luft zwischen den Schuhen, im Profil steht der nahe Schuh vorn. Links ist das Spiegelbild von rechts |
 | Schuh | Grundriss eine Ellipse, halbe Länge 0,30, halbe Breite 0,21 Einheiten, vorn breiter als an der Ferse; Höhe 5,2; 0,15 Einheiten vor dem Knöchel |
 
@@ -162,9 +166,9 @@ steht der Ellbogen hinten, und der Unterarm geht ein wenig vor (`haengend` in
 `scripts/build-figur.py`). Schräg von vorn (45°, 315°) hängt
 der abgewandte Arm hinter dem Körper, sein Rand steht gleichmäßig über: Er
 steht nicht ab und liegt nicht vor dem Bauch (entschieden am 23. 12. 2026).
-Er setzt an der Schulter an, nicht am Hals: Der Hals schließt sichtbar ab,
-dann kommt die Schulter, dann der Arm, auch bei erhobenem Arm (Auftraggeber,
-24. 12. 2026; `FERNE_TIEFER`, `FERNE_KEHLE`, `FERNER_ANSATZ` in `kontur.py`).
+Seine Schulter liegt hinter dem Körper, etwas tiefer als die nahe: Der Arm löst
+sich erst darunter vom Umriss und wirkt nicht ausgekugelt (Auftraggeber,
+24. 12. 2026; `FERNE_TIEFER` in `kontur.py`).
 Beim Gehen schwingt er dort nur wenig. Streckt er sich nach vorn, geht er halb
 zur Seite. Braucht eine Haltung schräg, im Profil oder von vorn eigene Punkte,
 stehen sie in `ARME_FERN`, `ARME_NAH`, `ARME_PROFIL`, `ARME_PROFIL_FERN` und
@@ -173,9 +177,9 @@ der nahe Arm: Er liegt vor dem Körper und ist ganz zu sehen. Der erhobene Arm (
 schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
 nicht als Meldung.
 
-**Die Hand ist ein Fäustling:** ein Ballen für die vier Finger und ein Daumen,
-durch einen schmalen Spalt getrennt. Der Ballen ist an der breitesten Stelle
-rund 8 breit, der Daumen rund 4. Es gibt zehn Formen (`HAND` in `kontur.py`):
+**Die Hand ist ein runder Ballen mit Daumen:** ein eigener Teil am Ende des
+Arms, der Ballen für die vier Finger, daran ein Daumen. Der Ballen ist rund 10
+breit, der Daumen rund 4,5. Es gibt zehn Formen (`HAND` in `kontur.py`):
 
 | Form | Wofür |
 | --- | --- |
@@ -196,15 +200,16 @@ zum Kopf. Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit
 
 ### Reihenfolge der Teile
 
-Was vorn liegt, bestimmt die inneren Linien. Von hinten nach vorn: die Beine,
-Arme hinter dem Körper, der Rumpf, Arme vor dem Körper und hinter dem Kopf, der
-Kopf, Arme vor Körper und Kopf. Hängende Arme liegen vorn, wenn die Figur nach
-vorn schaut oder ihre Schulter zum Betrachter gedreht ist. In der Haltung
-Freude liegen beide Arme immer hinter Körper und Kopf; sonst kreuzt im Profil
-ein Arm das Gesicht. Beine liegen nur im Sitzen vor dem Rumpf. Das Gesicht
-kommt zuletzt, wenn die Figur nicht abgewandt steht. Im Profil fallen schmale
-Reste des hinteren Arms und des hinteren Beins weg, statt als Splitter
-stehen zu bleiben.
+Was vorn liegt, bestimmt die inneren Linien. Von hinten nach vorn: Arme hinter
+dem Körper, die Beine, der Rumpf, im Sitzen die Beine, Arme vor dem Körper und
+hinter dem Kopf, der Kopf, Arme vor Körper und Kopf. Von vorn und von hinten
+sitzen die Arme seitlich am Rumpf: Ein Arm, der neben dem Körper hängt oder zur
+Seite geht, liegt hinter dem Rumpf, nur eine Hand vor Bauch, Brust oder auf dem
+Bein davor (`lage_im_bild`). Schräg liegt der nahe Arm vor, der abgewandte
+hinter dem Körper. In der Haltung Freude liegen beide Arme immer hinter Körper
+und Kopf; sonst kreuzt im Profil ein Arm das Gesicht. Das Gesicht kommt
+zuletzt, wenn die Figur nicht abgewandt steht. Schmale Reste des hinteren Arms
+und des hinteren Beins fallen weg, statt als Splitter stehen zu bleiben.
 
 ## Blickrichtung
 
@@ -276,7 +281,7 @@ Die acht Richtungen, stehend und in Freude:
 | Was | Wert |
 | --- | --- |
 | Umriss der ganzen Figur | 2,5 in jeder Vorlage, in Szenen näher heran kräftiger ([`VIDEO.md`](VIDEO.md), Abschnitt 4) |
-| innere Linien (Arm vor dem Körper) | 2,5, zum Gelenk hin offen |
+| innere Linien (Rand eines Teils vor einem anderen) | 2,5, durchgehend von Rand zu Rand |
 | Enden und Ecken | rund (`stroke-linecap: round`, `stroke-linejoin: round`) |
 | Mund, Brauen, geschlossene Augen | 1,8 |
 | Augen als Bögen, Mund bei „froh" | 2 |
@@ -295,7 +300,7 @@ Szenen zeichnen ihre Kanten mit 3, die Figur mit 2,5.
 
 | Teil | Hell | Dunkel |
 | --- | --- | --- |
-| Flächen (Körper, Kopf, Glieder, Fäustlinge, Schuhe) | Weiß (`--nz-surface`) | `--nz-surface` |
+| Flächen (Körper, Kopf, Glieder, Hände, Schuhe) | Weiß (`--nz-surface`) | `--nz-surface` |
 | Umriss, Augen, Mund | Tinte (`currentColor`) | `currentColor` |
 
 * **Die Figur ist nie grün** (Auftraggeber, 17. 12. 2026): Körper, Kopf und
@@ -536,9 +541,9 @@ die Figur an ihrem Platz, steht dazu ihr festes Ding aus
   Merkmale in diesem Sinn, sie stehen unter „Aussehen“.
 * **Merkmale sind Dinge:** eckig, Tinte und Weiß, nie grün. Bänder und Riemen
   sind schmaler als die Glieder (3,5); Teilungen 1,8. Mütze, Kopfhörer und
-  Schal folgen dem Kopf und dem Hals. Der Rucksack ist ein Quader in der
+  Schal folgen dem Kopf und dem Ansatz des Rumpfs. Der Rucksack ist ein Quader in der
   Isometrie der Dinge mit Klappe und Vortasche; seine Träger laufen über die
-  Schulter unter den Arm.
+  Schulter unter den Arm. Riemen und Band kommen unter dem Kopf hervor.
 * **In acht Richtungen:** Was hinter dem Körper liegt, verdeckt er. Die
   Umhängetasche hängt an der linken Hüfte der Figur und ist im Profil links
   nicht zu sehen; dort trägt nur der Riemen. Die Mütze verdeckt die Brauen
@@ -581,8 +586,8 @@ Die 122 Namen stehen nach Gruppen in
 * **Eine Person sieht im ganzen Film gleich aus.** Benannte Figuren einer
   Serie behalten ihre Teile in jeder Folge.
 * **Nur Weiß und Tinte, als Ton das Punktraster** (grob und fein), nie grün.
-  Das Raster endet am Bund und am Saum; Hals und Hände bleiben frei.
-  Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt
+  Das Raster endet am Bund und am Saum; Kopf und Hände bleiben frei.
+  Rollkragen und Schal liegen unter dem Kopf an. Punktraster wachsen in einer Fahrt
   wie die der Dinge.
 * **Kleidung so einfach wie möglich** (entschieden am 24. 12. 2026): keine
   Streifen, kein Karo und kein anderes besonderes Muster, an keinem
@@ -618,7 +623,7 @@ Die 122 Namen stehen nach Gruppen in
   dass neben dem Gesicht ein Streifen Haar frei bleibt (`BOB`, `LANG` in
   `scripts/aussehen/haare.py`); beim Afro entfällt ein schmalerer Rand
   neben dem Kopf, dort endet das Haar am Umriss (`ENG`, `_hell`). Kragen
-  und Ausschnitt reichen auf beiden Seiten bis an den Umriss des Halses
+  und Ausschnitt reichen auf beiden Seiten bis an den Umriss des Rumpfs
   (`_bis_umriss` in `scripts/aussehen/grund.py`). Bündchen sind 4,6 Einheiten
   breit.
 * **Wenige, klare Teile statt vieler kleiner.** Scheitel auf Haar aus Tinte
@@ -635,7 +640,7 @@ Die 122 Namen stehen nach Gruppen in
   24. 12. 2026). Schräg dreht er sich nur halb mit dem Körper: Seine tiefste
   Stelle liegt zwischen Mitte und Rand, beide Enden stehen etwa gleich hoch.
   Ganz mitgedreht lief er als Band über die Brust bis zur Achsel. An einem
-  erhobenen Arm endet er in der Kehle zwischen Hals und Schulter, der
+  erhobenen Arm endet er in der Kehle zwischen Kopf und Schulter, der
   tiefsten Stelle des Umrisses dort, und nie frei auf dem Rumpf (`_kehle`).
 * **Der Hemdkragen ist ein Linienzug von Umriss zu Umriss** (24. 12. 2026):
   Ende, Zipfel, Kerbe in der Mitte, Zipfel, Ende (`kragen` in
@@ -651,8 +656,8 @@ Die 122 Namen stehen nach Gruppen in
 
 Die Beinprothese hat einen eigenen Umriss (entschieden am 23. Dezember 2026):
 Unter dem Knie ist das Bein ein dünnes Rohr, das hart auf dem Fuß sitzt, am
-Rand des Schafts steht ein Band in Tinte. Das Rohr gehört zur einen Kontur der
-Figur (`bein_radien` und `PROTHESE` in `scripts/kontur.py`) und macht Gehen,
+Rand des Schafts steht ein Band in Tinte. Das Rohr ist das Bein der Figur
+selbst (`bein_radien` und `PROTHESE` in `scripts/kontur.py`) und macht Gehen,
 Sitzen und Hüpfen mit; zwischen seinen Linien bleiben im Maß 2 mehr als 4 px
 Licht. Die Armprothese bleibt auf den Arm gezeichnet, ihre Hand steht im
 feinen Raster, nicht in Tinte. Bögen aller Teile, Personen und Haltungen liegen unter
@@ -691,10 +696,10 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
 * **Negative Gefühle trägt die Haltung.** Frustration, Enttäuschung,
   Besorgnis, Ärger und Überforderung haben ein mildes Gesicht und kein
   Zeichen.
-* **Fäustlinge, keine Finger.** Die Hand ist ein Fäustling mit Daumen.
+* **Keine einzelnen Finger.** Die Hand ist ein runder Ballen mit Daumen.
   Zustimmung zeigt die Faust mit dem Daumen nach oben und grünem Häkchen. Dinge stehen neben der Figur,
   sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
-* **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm und Fäustling und mit
+* **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm und mit
   schwingenden Armen im Schritt. Die Figur rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
@@ -778,7 +783,7 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   gibt den Stuhl frei. Die Figur sitzt an der Lehne, nicht in der Mitte der
   Sitzfläche (`SITZ_TIEFE` in `scripts/build-kamera.py`). Auf dem Stuhl von hinten ist
   der Körper nie abgeschnitten (Auftraggeber, 24. 12. 2026): Körper und Oberschenkel
-  liegen als eine geschlossene Kontur auf dem Sitz, vor der Lehne; Unterschenkel und
+  liegen ganz auf dem Sitz, vor der Lehne; Unterschenkel und
   Schuhe hängen vor der Vorderkante, der Sitz verdeckt sie. Hängende Arme legen die
   Hände in den Schoß (`_im_sitz`, Beinlagen `sitzen_rueck` und `sitzen_rueck_oben`). Auf einem Stuhl von vorn
   liegen sie auf den Oberschenkeln, nie vor Sitz und Stuhlbein. Die Gesten `sitzen` und `gehen` des
@@ -805,8 +810,9 @@ Proben: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltu
 
 ## Was die Figur nicht hat
 
-* keine einzelnen Finger: Die Hand ist ein Fäustling, ein Daumen und ein
-  Ballen für die übrigen Finger (Auftraggeber, 23. Dezember 2026)
+* keine einzelnen Finger: Die Hand ist ein runder Ballen mit einem Daumen
+  (Auftraggeber, 24. Dezember 2026)
+* keinen Hals: Der Kopf liegt auf dem Rumpf
 * keine Nase und keine Ohren
 * keinen Schatten und keine Schattierung
 * keine Hautfarbe; sie ist weiß, weil die Fläche weiß ist, nicht weil die
