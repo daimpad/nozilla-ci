@@ -653,8 +653,8 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   und Rumpf gleiten, Gesicht und Zeichen wechseln hart am Ende. Das ist eine Bewegung
   wie jede andere: eine zur selben Zeit, 4 Bilder vor dem Stichwort. `{"geste": "stehen"}`
   führt in die Grundhaltung zurück; Gehen und Zeigen beginnen nur dort.
-- **Sitzen:** `"sitzt": "stuhl2"` setzt die Figur auf einen Stuhl der Szene (`stuhl`,
-  `stuhl-hinten`), Ort und Richtung kommen vom Stuhl: 45°, von hinten 225°, gespiegelt
+- **Sitzen:** `"sitzt": "stuhl2"` setzt die Figur auf einen Sitz der Szene (`stuhl`,
+  `stuhl-hinten`, `sofa`), Ort und Richtung kommen vom Stuhl: 45°, von hinten 225°, gespiegelt
   315° und 135°. In der Spur setzt sich `{"bewegung": "hinsetzen", "auf": "stuhl"}`;
   der Ort der Figur ist dann der Sitz, sie wartet einen Schritt davor. `aufstehen`
   gibt den Stuhl frei. Die Figur sitzt an der Lehne, nicht in der Mitte der

@@ -1,0 +1,31 @@
+{
+  "id": "motiv.zu-hause",
+  "name": "Zu Hause",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Wohnzimmer sitzen zwei Personen: eine auf dem Sofa erzählt, die andere im Sitz unter dem Fenster hört zu.",
+  "bilder": 90,
+  "ort": "wohnzimmer",
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "sofa1",
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "sitzt": "sessel",
+      "ausdruck": "zuhoeren"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

@@ -221,6 +221,9 @@ die Fehlerfälle.
 | `quartier` | Quartier als Übersicht | 12 × 10 | glatt | Wohnhäuser, Wohnblöcke, Hochhaus und Bäume als Miniaturen, Straßennetz, Platz, Park; Umland als Kulisse |
 | `amt` | Amt mit Schalter | 9 × 8 | Fliesen | zwei Schalterplätze mit Stühlen dahinter, Aufrufanzeige, Absperrung, drei Wartestühle, Regal, Schrank, Pflanze; ein Fenster, Tür |
 | `rathausplatz` | Rathaus mit Platz | 9 × 8 | Pflaster | Rathaus als Bau, Fahne, Bank, Laterne, großer Baum; Stadt als Kulisse |
+| `saal` | Saal | 11 × 9 | Dielen | Leinwand und Rednerpult vorn, drei Reihen mit je vier Stühlen von hinten, Stuhlstapel, Pflanze; drei Fenster, Tür |
+| `wohnzimmer` | Wohnzimmer | 7 × 6 | Dielen, Teppich | Sofa aus zwei Sitzen, Wandbild, ein dritter Sitz unter dem Fenster, Couchtisch, Stehlampe, Regal, Pflanze; ein Fenster, Tür |
+| `empfang` | Empfang | 8 × 7 | Fliesen | Empfangstresen mit Stuhl dahinter, Regal, Aushang, Garderobe, zwei Wartestühle, Pflanze; ein Fenster, Tür |
 
 `vereinsraum`, `vorplatz`, `quartier`, `amt` und `rathausplatz` stehen seit
 23. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alle fünf“).
@@ -228,6 +231,14 @@ Das Quartier ist ein Modell: Die Häuser sind Miniaturen, eine Figur darin ist
 größer als die meisten Häuser. Es trägt deshalb eine Übersicht und keinen
 Alltag. Die Tinte deckt in den fünf Orten am Tag 1,7 bis 2,5 % des Bildes.
 Zu jedem gibt es eine Vorlagen-Szene in `project/motive/`.
+
+`saal`, `wohnzimmer` und `empfang` kamen am 24. Dezember 2026 dazu, aus dem Rest
+der Lückenliste der Motivbibliothek (drei bis vier Serien nennen sie). Sie sind
+Räume wie die anderen und brauchen nur das Register; neu gezeichnet sind ihre
+Möbel (`sofa`, `couchtisch`, `stehlampe`, `wandbild`, `empfangstresen` in
+[`DINGE.md`](DINGE.md)). Ein Sofa besteht aus Sitzen, die bündig nebeneinander
+stehen: Jeder Sitz ist ein eigenes Ding, auf jedem kann eine Figur sitzen
+(`"sitzt": "sofa1"`). Vorlagen-Szenen: `vortrag`, `zu-hause`, `am-empfang`.
 
 ## Neuer Ort
 

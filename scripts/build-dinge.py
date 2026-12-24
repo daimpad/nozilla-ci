@@ -1837,6 +1837,173 @@ def kartenstapel(regel=True, gelegt=0.0, marker=0.0, gruen=False):
     return s, (2 * abst + a if gelegt > 0.005 else a, b), h0
 
 
+# ── Rest der Lückenliste (24. 12. 2026): was zwei bis vier Serien nennen, dazu die Möbel
+#    der Orte Wohnzimmer und Empfang. Auch hier bleibt der Inhalt angedeutet.
+
+
+def stempel(regel=True, abdruck=0.0, gruen=False):
+    """Stempel mit Kissen auf einem Tisch (z = 24): links im Bild ein Blatt mit einer Zeile,
+    daneben das Kissen im Raster, rechts der Stempel mit Griff. abdruck: 0 bis 1, der
+    Abdruck wächst von links als Feld mit einer Zeile auf dem Blatt, grün als Motiv."""
+    a, b = 0.7, 1.9
+    l0, l1 = 1.1, 1.9
+    X = lambda l: sl(l, l0, l1)
+    s = oben(0, l0, 0, a, l1 - l0, w=KANTE)
+    s += strecke([(0.14, X(1.76), 0), (0.14, X(1.4), 0)], FEIN)
+    if abdruck > 0.005:
+        la, lb = sorted((X(1.76), X(1.76 - 0.48 * abdruck)))
+        s += _feld([ip(0.3, la, 0), ip(0.3, lb, 0), ip(0.56, lb, 0), ip(0.56, la, 0)], gruen)
+        if abdruck >= 0.85:
+            s += strecke([(0.43, X(1.66), 0), (0.43, X(1.38), 0)], FEIN)
+    s += quader(0.2, 0.02, 0, 0.3, 0.3, 4, regel=regel, links=INK)
+    s += quader(0.27, 0.09, 4, 0.16, 0.16, 11, regel=regel, links=FL)
+    s += quader(0.1, 0.48, 0, 0.5, 0.46, 3, oben="url(#nz-raster)", regel=regel, links=INK)
+    return s, (a, b), 15
+
+
+def haftnotizen(regel=True, zettel=4.0, marker=0.0, gruen=False):
+    """Haftnotizen an der Wand (z um 36): bis zu vier Zettel, jeder mit einer Zeile.
+    zettel: 0 bis 4, jeder wächst von seiner oberen Kante; marker: 0 bis 1, der zweite
+    Zettel wird von links markiert, grün als Motiv, in Tinte wird seine Zeile zum Band."""
+    b, h, w, zh = 1.5, 30, 0.36, 11
+    s = ""
+    for i, (l, z) in enumerate(((1.1, 18), (0.62, 19), (0.14, 16), (0.7, 2))):
+        e = anteil(zettel, i)
+        if e <= 0.005:
+            continue
+        lo = min(sl(l, 0, b), sl(l + w, 0, b))
+        s += flaeche_r(0, lo, z + zh * (1 - e), w, zh * e, w=FEIN)
+        if e < 0.85:
+            continue
+        links_, rechts_ = sl(l + w - 0.07, 0, b), sl(l + 0.09, 0, b)
+        if i == 1 and marker > 0.005 and gruen:
+            m0, m1 = sorted((sl(l + w - 0.03, 0, b), sl(l + w - 0.03 - (w - 0.06) * marker, 0, b)))
+            s += _feld([ip(0, m0, z + 2), ip(0, m1, z + 2), ip(0, m1, z + zh - 2), ip(0, m0, z + zh - 2)], True)
+        s += strecke([(0, links_, z + 5.5), (0, rechts_, z + 5.5)], 1.5)
+        if i == 1 and marker > 0.005 and not gruen:
+            ende = links_ + (rechts_ - links_) * marker
+            s += f'<polygon points="{P([ip(0, links_, z + 4), ip(0, ende, z + 4), ip(0, ende, z + 7), ip(0, links_, z + 7)])}" fill="{INK}"/>'
+    return s, (0.02, b), h
+
+
+def umschlag(regel=True, offen=0.0, brief=0.0, gruen=False):
+    """Briefumschlag auf einem Tisch (z = 24), die Klappe an der hinteren Kante. offen: 0 bis
+    1, die Klappe dreht um ihre Kante um 180° nach hinten; brief: 0 bis 1, ein Blatt gleitet
+    aus dem offenen Umschlag nach hinten, grün als Motiv."""
+    r0, a, b, tief = 0.5, 0.6, 0.95, 0.3
+    phi = math.pi * offen
+    spitze = (r0 + tief * math.cos(phi), b / 2, tief * math.sin(phi) * UNIT_Z)
+    klappe = vieleck([(r0, 0, 0), (r0, b, 0), spitze], FL, FEIN)
+    s = klappe if phi > math.pi / 2 else ""
+    if brief > 0.005:
+        ra = r0 + 0.05 - 0.45 * brief
+        pts = [ip(ra, 0.1, 0), ip(r0, 0.1, 0), ip(r0, b - 0.1, 0), ip(ra, b - 0.1, 0)]
+        s += (f'<polygon points="{P(pts)}" fill="{SIG if gruen else FL}" stroke="{INK}" '
+              f'stroke-width="{FEIN}" stroke-linejoin="miter"/>')
+        if brief >= 0.6:
+            s += strecke([(ra + 0.14, sl(b - 0.26, 0, b), 0), (ra + 0.14, sl(0.4, 0, b), 0)], 1.5)
+    s += oben(r0, 0, 0, a, b, w=KANTE)
+    s += strecke([(r0 + a, 0, 0), (r0 + tief, b / 2, 0), (r0 + a, b, 0)], 1.5)
+    if phi <= math.pi / 2:
+        s += klappe
+    return s, (r0 + a, b), 9
+
+
+def kaffeemaschine(regel=True, kaffee=0.0):
+    """Kaffeemaschine für Filterkaffee, steht auf der Küchenzeile: Sockel, Säule hinten,
+    Kopf mit Schalter, darunter die Kanne. kaffee: 0 bis 1, der Kaffee steigt in der Kanne
+    (Punktraster)."""
+    a, b = 0.62, 0.8
+    s = quader(0, 0, 0, a, b, 3, regel=regel)
+    s += quader(0, 0, 3, 0.2, b, 25, regel=regel)
+    s += quader(0.3, 0.2, 3, 0.26, 0.4, 13, regel=regel, links=FL)
+    if kaffee > 0.005:
+        s += flaeche_r(0.56, 0.2, 3, 0.4, 11 * min(1.0, kaffee), fill="url(#nz-raster)", w=1.5)
+    s += quader(0, 0, 28, a, b, 7, regel=regel)
+    s += punkt_r(a, 0.34, 30.3, 0.12, 2.6)
+    return s, (a, b), 35
+
+
+def eingangstuer(regel=True, offen=0.0):
+    """Eingangstür, frei stehend im Rahmen: für eine Szene ohne Raum, in der jemand
+    ankommt, eintritt oder draußen bleibt. offen: 0 bis 1, das Blatt dreht um die Kante
+    rechts im Bild um 90° nach vorn; offen reicht es 1,1 Einheiten in den Raum."""
+    b, h, t = 1.5, 78, 0.2
+    s = quader(0, 0, 0, t, t, h, regel=regel)
+    s += quader(0, 0, h, t, b, 6, regel=regel)
+    s += quader(0, b - t, 0, t, t, h, regel=regel)
+    s += strecke([(t, t, 0), (t, b - t, 0)], FEIN)
+    psi = math.pi / 2 * offen
+    tb = b - 2 * t
+    T = lambda u, z: ip(t + u * math.sin(psi), t + u * math.cos(psi), z)
+    feld = lambda u0, u1, za, zb: [T(u0, za), T(u1, za), T(u1, zb), T(u0, zb)]
+    s += (f'<polygon points="{P(feld(0, tb, 0, h))}" fill="{FL}" stroke="{INK}" '
+          f'stroke-width="{KANTE}" stroke-linejoin="miter"/>')
+    for za, zb in ((9, 33), (43, 69)):
+        s += (f'<polygon points="{P(feld(0.2, tb - 0.2, za, zb))}" fill="none" stroke="{INK}" '
+              f'stroke-width="1.5" stroke-linejoin="miter"/>')
+    s += f'<path d="M{P([T(tb - 0.3, 38)])} L{P([T(tb - 0.1, 38)])}" fill="none" stroke="{INK}" stroke-width="{KANTE}"/>'
+    return s, (t + tb * math.sin(psi), b), h + 6
+
+
+def sofa(regel=True):
+    """Ein Sitz eines Sofas: Polster bis zum Boden, die Lehne hinten (−r); wer sitzt, blickt
+    nach rechts vorn. Mehrere Sitze stehen bündig nebeneinander und geben ein Sofa; jeder
+    ist ein eigenes Ding, damit auf jedem jemand sitzen kann."""
+    a, b = 0.95, 0.95
+    s = quader(0, 0, 0, 0.15, b, 34, regel=regel)
+    s += quader(0.15, 0, 0, a - 0.15, b, 15, regel=regel)
+    s += strecke([(a, 0, 8), (a, b, 8)], 1.5)
+    return s, (a, b), 34
+
+
+SITZE["sofa"] = dict(hoehe=15, theta=45, flaeche=(0.95, 0.95))
+
+
+def couchtisch(regel=True):
+    """Niedriger Tisch vor dem Sofa: Platte auf vier Beinen."""
+    a, b = 0.8, 1.3
+    s = ""
+    for r, l in ((0.1, b - 0.1), (0.1, 0.1), (a - 0.1, 0.1)):
+        s += stab((r, l, 0), (r, l, 10))
+    s += quader(0, 0, 10, a, b, 3, regel=regel)
+    s += stab((a - 0.1, b - 0.1, 0), (a - 0.1, b - 0.1, 10))
+    return s, (a, b), 13
+
+
+def stehlampe(regel=True):
+    """Stehlampe: Fuß, Stange, eckiger Schirm."""
+    s = quader(0.1, 0.1, 0, 0.4, 0.4, 3, regel=regel)
+    s += stab((0.3, 0.3, 3), (0.3, 0.3, 56))
+    s += quader(0.04, 0.04, 56, 0.52, 0.52, 14, regel=regel)
+    return s, (0.6, 0.6), 70
+
+
+def wandbild(regel=True):
+    """Bild an der Wand (z um 44): Rahmen, darin eine Landschaft aus zwei Linien."""
+    b, h = 1.1, 30
+    s = brett(0, 0, 0, b, h)
+    s += flaeche_r(0, 0.16, 6, b - 0.32, h - 12, fill=PAPIER, w=1.5)
+    s += strecke([(0, b - 0.16, 12), (0, 0.72, 18), (0, 0.5, 13), (0, 0.32, 20), (0, 0.16, 15)], 1.5)
+    return s, (0.02, b), h
+
+
+def empfangstresen(regel=True):
+    """Empfangstresen: vorn (+r) die hohe Front mit Schildfeld und Klingel, dahinter die
+    Arbeitsplatte mit Bildschirm von hinten. Wer empfängt, sitzt bei −r und blickt nach
+    rechts vorn; wer ankommt, steht bei +r davor."""
+    a, b = 0.9, 2.4
+    s = quader(0, 0, 0, 0.5, b, 24, regel=regel)
+    s += quader(0.12, 1.3, 24, 0.24, 0.4, 1.5, regel=regel)
+    s += stab((0.24, 1.5, 25.5), (0.24, 1.5, 29))
+    s += brett(0.24, 1.05, 29, 0.9, 16)
+    s += quader(0.5, 0, 0, a - 0.5, b, 36, regel=regel)
+    s += flaeche_r(a, 0.7, 14, 1.0, 12, w=FEIN)
+    s += strecke([(a, sl(1.5, 0, b), 20), (a, sl(1.05, 0, b), 20)], 1.5)
+    s += quader(0.6, 0.3, 36, 0.2, 0.2, 3, regel=regel, links=INK)
+    return s, (a, b), 45
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -1919,6 +2086,16 @@ DINGE = [
     ("ortsschild", "Ortsschild", ortsschild),
     ("wegweiser", "Wegweiser", wegweiser),
     ("kartenstapel", "Kartenstapel", kartenstapel),
+    ("stempel", "Stempel mit Kissen", stempel),
+    ("haftnotizen", "Haftnotizen", haftnotizen),
+    ("umschlag", "Briefumschlag", umschlag),
+    ("kaffeemaschine", "Kaffeemaschine", kaffeemaschine),
+    ("eingangstuer", "Eingangstür", eingangstuer),
+    ("sofa", "Sofa, ein Sitz", sofa),
+    ("couchtisch", "Couchtisch", couchtisch),
+    ("stehlampe", "Stehlampe", stehlampe),
+    ("wandbild", "Wandbild", wandbild),
+    ("empfangstresen", "Empfangstresen", empfangstresen),
 ]
 
 
