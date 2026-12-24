@@ -11,7 +11,7 @@ import contextlib
 import functools
 
 from . import haare, kleidung, koerper, kopf
-from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, U, affinity, box, cs, flach, sn
+from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, R, U, affinity, box, cs, flach, sn
 
 REIHE = (
     "statur",
@@ -181,7 +181,8 @@ def _schichten(schl, namen):
             (z, i, Form(f.g.difference(weg), f.fuell, f.strich, f.hart, f.farbe, f.rund) if i < hut else f)
             for z, i, f in roh
         ]
-    roh = _hell(roh, hell_)
+    eng_ = [schluessel(t["name"]) in ENG for t in teile for p in t.get("kopf", ())]
+    roh = _hell(roh, hell_, eng_)
     roh.sort(key=lambda q: (q[0] >= 0, q[0] if q[0] < 0 else 0, q[1]))
     gross = KO.KOPF_R / 15.5
     (hx, hy), neigung = form["kopf"], schl[9] if len(schl) > 9 else 0
@@ -222,7 +223,11 @@ HELL = {
 }
 
 
-def _hell(roh, hell):
+# Frisuren aus vielen Kugeln, deren Rand neben dem Gesicht schmal ausläuft: Dort endet das Haar am Kopf.
+ENG = {"afro"}
+
+
+def _hell(roh, hell, eng=()):
     """Die Flächen aus Tinte eines hellen Teils werden je Seite (hinter und vor dem Kopf) eine weiße
     Fläche mit Umriss; was weiß auf der Tinte stand, steht als Linie in Tinte darauf."""
     if not any(hell):
@@ -255,8 +260,20 @@ def _hell(roh, hell):
         )
 
     fl = {seite: flaeche(q[2]) for seite, q in sammel.items()}
+    # Neben dem Kopf bleibt vom Haar nur, was breit genug ist: Ein schmaler Rand stünde als zweite Linie am
+    # Umriss (Auftraggeber, 24. 12. 2026: „die Linien sind zu stark aneinander“). Dort endet das Haar am Kopf.
+    schmal = Point()
+    if any(e and h for e, h in zip(eng, hell)):
+        aussen = U(*fl.values()).difference(U(Point(0, 0).buffer(R), box(-13, 0, 13, 60)))
+        breit = aussen.buffer(-1.5).buffer(1.8)
+        breit = U(Point(), *[t for t in getattr(breit, "geoms", [breit]) if t.area > 30])
+        schmal = aussen.difference(breit).buffer(-0.05).buffer(0.15)
+    if not schmal.is_empty:
+        fl = {seite: flaeche([g.difference(schmal)]) for seite, g in fl.items()}
     # Wo das Haar vor dem Kopf an das Haar hinter ihm stößt, steht kein Umriss: Es ist eine Frisur.
-    hinten = fl.get(False, Point()).difference(U(Point(0, 0).buffer(15.4), box(-13, 0, 13, 60))).buffer(-0.7)
+    hinten = fl.get(False, Point()).difference(U(Point(0, 0).buffer(15.4), box(-13, 0, 13, 60)))
+    if not hinten.is_empty:  # der Umriss endet am Haar dahinter und ragt nicht als Stummel hinein
+        hinten = hinten.difference(fl[False].boundary.buffer(0.3))
     fertig = []
     for q in out:
         if not isinstance(q, list):
@@ -264,8 +281,10 @@ def _hell(roh, hell):
         elif q[0] < 0 or hinten.is_empty:
             fertig.append((q[0], q[1], Form(fl[q[0] >= 0], WEISS, 2.5)))
         else:
+            rand = fl[True].boundary.difference(hinten)
+            rand = U(Point(), *[t for t in getattr(rand, "geoms", [rand]) if t.length > 3])
             fertig.append((q[0], q[1], Form(fl[True], WEISS, 0)))
-            fertig.append((q[0], q[1], Form(fl[True].boundary.difference(hinten), "none", 2.5)))
+            fertig.append((q[0], q[1], Form(rand, "none", 2.5)))
     return fertig
 
 

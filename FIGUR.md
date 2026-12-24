@@ -568,6 +568,23 @@ Die 123 Namen stehen nach Gruppen in
   im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
 * **Ein Kind trägt höchstens ein Merkmal im Gesicht.** Zahnlücke und
   Sommersprossen zusammen lesen sich im kleinen Maß als Fratze.
+* **Linien halten Abstand oder fallen zusammen** (nachgebessert am
+  24. 12. 2026). Zwischen zwei Linien bleiben im Grundmaß 2 Einheiten Licht,
+  sonst liegen sie aufeinander. Schräg reicht das ferne Brillenglas bis an
+  den Umriss des Kopfs (`rand` in `Druck`). Der Haaransatz liegt so hoch,
+  dass eine Brille frei darunter steht. Offenes Haar steht so weit vom Kopf,
+  dass neben dem Gesicht ein Streifen Haar frei bleibt (`BOB`, `LANG` in
+  `scripts/aussehen/haare.py`); beim Afro entfällt ein schmalerer Rand
+  neben dem Kopf, dort endet das Haar am Umriss (`ENG`, `_hell`). Kragen
+  und Ausschnitt reichen auf beiden Seiten bis an den Umriss des Halses
+  (`_bis_umriss` in `scripts/aussehen/grund.py`). Bündchen sind 4,6 Einheiten
+  breit.
+* **Wenige, klare Teile statt vieler kleiner.** Scheitel auf Haar aus Tinte
+  (Locs, Cornrows) sind wenige Linien von 2 px, am Rand des Kopfs stehen
+  keine (`sicht` in `Rille`). Der Blazer trägt keinen Knopf; von schräg und
+  im Sitzen bleibt nur das nahe Revers, ein schmaler Rest eines Teils
+  entfällt (`druck`). Ein neues Teil wird schräg und im Sitzen geprüft, nicht
+  nur von vorn.
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
   Schritte, die Füße rutschen nicht.
 
