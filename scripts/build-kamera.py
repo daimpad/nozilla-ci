@@ -2287,8 +2287,10 @@ class Szene:
             x0, y0, x1, y1 = im_bild(kasten, z, c)
             if (x1 <= 0 or x0 >= W or y1 <= 0 or y0 >= H) and not self.figur_im_bild(fid, i, z, c):
                 continue
-            if x0 < RAND or x1 > W - RAND or y0 < RAND or y1 > ZONE - UNTEN:
-                return (f"Bild {i}: {wer} liegt außerhalb der freien Fläche ({RAND}–{W - RAND} × {RAND}–{ZONE - UNTEN}): "
+            # ein Stichwort wird gelesen und hält den Sicherheitsrand, ein Zeichen allein bleibt wie die Figur im Bild
+            rand = RAND if BL.ist_text(lauf["name"]) else UNTEN
+            if x0 < rand or x1 > W - rand or y0 < rand or y1 > ZONE - UNTEN:
+                return (f"Bild {i}: {wer} liegt außerhalb der freien Fläche ({rand}–{W - rand} × {rand}–{ZONE - UNTEN}): "
                         f"sie reicht von {x0:.0f}, {y0:.0f} bis {x1:.0f}, {y1:.0f}")
             if BL.ist_text(lauf["name"]) and BL.SCHRIFT * self.figur_mass(fid) * z < BLASE_SCHRIFT_AB:
                 return (f"Bild {i}: {wer} ist {BL.SCHRIFT * self.figur_mass(fid) * z:.0f} px groß und nicht zu lesen "

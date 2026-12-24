@@ -733,7 +733,8 @@ einer Blase am Kopf, nicht als loses Zeichen daneben. Skript:
   Bühne, in der freien Fläche und nicht in der Untertitelzone, trifft kein Gesicht,
   keine Hand, kein Wesen, keine Einblendung und keine andere Blase; passt der Platz
   neben dem Kopf nicht, nimmt sie den über dem Scheitel oder die andere Seite. Ein
-  Stichwort ist mindestens 32 px groß, also ab der Halbtotale. Probe:
+  Stichwort hält den Sicherheitsrand und ist mindestens 32 px groß, also ab der
+  Halbtotale; ein Zeichen allein bleibt 24 px vom Bildrand. Probe:
   `project/kamera/blasen.json`.
 
 ## Haltung in einer Szene
