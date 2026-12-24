@@ -252,17 +252,17 @@ ARME = {
     "erklaeren_tief": ("Unterarm vor, tiefer",       [(22, 0.05, 42), (30, 0.3, 50)]),
     "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
     "offen":         ("gestreckt, nach außen unten", [(36, 0.22, 39)]),
-    "faust":         ("Unterarm senkrecht vor der Brust", [(24, 0.1, 42), (25, 0.32, 59)]),
+    "faust":         ("Unterarm senkrecht vor der Brust", [(28, 0, 43), (27.5, 0.2, 60)]),
     "daumen":        ("Unterarm vor dem Körper, Daumen hoch", [(27, 0, 42), (11, 0.35, 50)]),
     "zucken":        ("Unterarme nach außen oben",   [(22, 0, 43), (39, 0.1, 57)]),
-    "kinn":          ("Hand am Kinn",                [(28, 0, 50), (9, 0.25, 65)]),
+    "kinn":          ("Hand am Kinn",                [(20, 0, 42), (9, 0.1, 63)]),
     "verschraenkt":  ("vor der Brust verschränkt",   [(16, 0.2, 44), (-5, 0.36, 47)]),
     "verschraenkt_u": ("verschränkt, unten",         [(16, 0.2, 43), (-5, 0.34, 44)]),
     "hueften":       ("Hand an der Hüfte",           [(44, -0.1, 46), (23, 0.14, 36)]),
-    "kopf":          ("Hand am Kopf",                [(29, 0, 71), (16, 0.05, 84)]),
-    "hinterkopf":    ("Hand am Hinterkopf",          [(28, -0.05, 70), (15, -0.1, 83)]),
+    "kopf":          ("Hand am Kopf",                [(31, 0, 68), (20, 0.05, 76)]),
+    "hinterkopf":    ("Hand am Hinterkopf",          [(31, 0, 68), (20, -0.05, 76)]),
     "haende_brust":  ("Hände vor dem Mund",          [(19, 0.32, 50), (5, 0.5, 64)]),
-    "haende_bauch":  ("Hände vor dem Bauch",         [(21, 0.12, 42), (6, 0.36, 35)]),
+    "haende_bauch":  ("Hände vor dem Bauch",         [(22, 0, 42), (13, 0.1, 39)]),
     "ruecken":       ("Hände hinter dem Rücken",     [(13, -0.36, 33)]),
     "willkommen":    ("weit offen, Schulterhöhe",    [(43, 0.15, 64)]),
     "gestik":        ("Hand vor dem Körper, offen",  [(23, 0.05, 43), (29, 0.42, 57)]),
@@ -270,27 +270,51 @@ ARME = {
     "ohr":           ("Hand hinter dem Ohr",         [(33, 0.1, 48), (24, 0.0, 72)]),
     "uhr":           ("Unterarm quer, Blick darauf", [(22, 0.15, 44), (8, 0.42, 50)]),
     "steif":         ("gestreckt, steif nach unten", [(31, 0.03, 31)]),
-    "abwehr":        ("Unterarme vor, Hände hoch",   [(25, 0.25, 47), (24, 0.5, 64)]),
+    "abwehr":        ("Unterarme vor, Hände hoch",   [(28, 0.1, 44), (29, 0.3, 63)]),
     "stopp":         ("Unterarm hoch, nach vorn",    [(27, 0.3, 50), (29, 0.6, 66)]),
     "unterarme_vor": ("Unterarm vor, waagerecht",    [(22, 0.15, 44), (17, 0.5, 46)]),
     "knie":          ("Hand auf dem Knie",           [(17, 0.38, 27)]),
     "schwingen_vor": ("beim Gehen vorn",             [(20, 0.29, 32)]),
     "schwingen_zurueck": ("beim Gehen hinten",       [(20, -0.27, 32)]),
 }
-# Der abgewandte Arm in der schrägen Vorderansicht: Nach vorn gestreckt wäre er
-# stark verkürzt, deshalb geht er halb zur Seite. Hängend liegt er hinter dem
-# Körper, damit er weder absteht noch vor dem Bauch liegt; die Hand zeigt den Daumen nicht.
+# Haltungen, die in einer Richtung eigene Punkte brauchen. Ober- und Unterarm sind im Bild immer gleich
+# lang (kontur.py, _loese), deshalb zählt hier, wohin die Hand im Bild zeigt.
+# Schräg der abgewandte Arm: Hängend liegt er hinter dem Körper, die Hand zeigt den Daumen nicht.
 ARME_FERN = {
     "zeigen_vorn": [(32, 0.62, 57)],
+    "zeigen_seite": [(40, 0.45, 60)],
+    "willkommen": [(40, 0.45, 64)],
+    "zeigen_oben": [(40, 0.4, 82)],
+    "melden": [(32, 0.3, 48), (38, 0.4, 78)],
+    "winken": [(34, 0.3, 48), (42, 0.4, 76)],
+    "gruessen": [(34, 0.3, 48), (42, 0.4, 76)],
     "daumen": [(20, 0, 41), (26, 0.6, 52)],
-    "kinn": [(27, 0, 46), (10, 0.3, 60)],
-    "schwingen_vor": [(24, 0.02, 45), (23.5, 0.1, 32)],
-    "schwingen_zurueck": [(24.5, -0.02, 45), (25, -0.04, 32)],
+    "hoch": [(38, 0.3, 84)],
+    **{n: [(36, 0.1, 66), (23, 0, 70)] for n in ("kopf", "hinterkopf")},
+    "abwehr": [(30, 0.2, 42), (40, 0.5, 62)],
+    "uhr": [(20, 0, 41), (24, 0.6, 50)],
+    "zucken": [(24, 0.1, 42), (40, 0.5, 58)],
+    "praesentieren": [(24, 0.1, 42), (40, 0.6, 50)],
+    "haende_bauch": [(20, 0, 42), (4, 0.2, 40)],
+    "haende_brust": [(28, 0.2, 40), (6, 0.5, 66)],
+    "schwingen_vor": [(24, 0, 40), (25, 0.06, 23)],
+    "schwingen_zurueck": [(24, 0, 40), (22.6, -0.02, 23)],
 }
-# Im Profil läge die Hand am Kinn vor dem Kopf und die Faust vor dem Rumpf: Sie stehen weiter vorn
-ARME_PROFIL = {"kinn": [(23, 0.3, 41), (4.5, 0.5, 60)], "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
+ARME_NAH = {"kinn": [(18, 0.3, 42), (4, 0.6, 68)],
+            "abwehr": [(24, 0.25, 45), (22, 0.5, 63)], "haende_brust": [(20, 0.2, 40), (-3, 0.55, 64)], "haende_bauch": [(22, 0, 43), (6, 0.42, 47)],
+            "hoch": [(42, 0, 80)]}
+# Im Profil gehen Gesten nach vorn: Zur Seite zeigten sie auf den Betrachter oder von ihm weg
+ARME_PROFIL = {"kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14, 0.7, 74)],
+               **{n: [(16, -0.4, 62), (14, -0.12, 74)] for n in ("ohr", "kopf", "hinterkopf")}, "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
+               "zucken": [(18, 0, 43), (18, 0.75, 52)], "praesentieren": [(18, 0, 43), (18, 0.8, 47)],
+               "abwehr": [(18, 0.2, 42), (16, 0.72, 58)], "haende_brust": [(18, 0.2, 42), (12, 0.6, 62)],
+               "faust": [(18, 0.05, 42), (16, 0.6, 56)], "stopp": [(18, 0.2, 43), (16, 0.75, 60)],
+               "verschraenkt": [(18, 0, 43), (12, 0.45, 47)], "verschraenkt_u": [(18, 0, 43), (12, 0.45, 47)],
                # ein erhobener Arm stünde im Profil wie ein Kamm auf dem Kopf: er geht schräg nach vorn oben
-               **{n: [(18, -0.1, 50), (14, 0.75, 76)] for n in ("melden", "zeigen_oben", "winken", "gruessen")}}
+               **{n: [(18, 0.35, 44), (14, 0.78, 68)] for n in ("melden", "zeigen_oben", "winken", "gruessen")}}
+ARME_PROFIL_FERN = {"zeigen_seite": [(14, 0.85, 57)], "willkommen": [(14, 0.8, 66)]}
+# Von vorn zeigte der Unterarm auf den Betrachter: Die Hand geht zur Seite, sonst steht der Ellbogen ab
+ARME_VORN = {"kinn": [(10, 0.3, 42), (4, 0.3, 60)], "gestik_tief": [(22, 0, 42), (33, 0, 42)]}
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
 # (nach dem Körper, vor dem Kopf) und vorn (nach dem Gesicht).
 ARM_LAGE = {"kopf": "zwischen", "hinterkopf": "zwischen", "ohr": "zwischen", "gestik": "vorn",
@@ -374,15 +398,20 @@ def _armform(h, theta, seite):
     name = h if isinstance(h, str) else None
     pts, hand = [], ARM_HAND.get(name, "locker")
     t = math.radians(round(theta / 45) * 45)
-    if name in ARME_FERN and math.cos(t) > 0.1 and seite * math.sin(t) > 0.1:
-        h = ARME_FERN[name]
+    fern = seite * math.sin(t) > 0.1
+    if abs(math.cos(t)) < 0.1:
+        eigen = (ARME_PROFIL_FERN if fern and name in ARME_PROFIL_FERN else ARME_PROFIL).get(name)
+    elif math.cos(t) > 0.9:
+        eigen = ARME_VORN.get(name)
+    elif math.cos(t) > 0.1:
+        eigen = (ARME_FERN if fern else ARME_NAH).get(name)
+    else:
+        eigen = None
+    if eigen:
+        h = eigen
         if name.startswith("schwingen"):
             hand = "abgewandt"
         elif name == "daumen":
-            hand = "daumen-fern"
-    elif name in ARME_PROFIL and abs(math.cos(t)) < 0.1:
-        h = ARME_PROFIL[name]
-        if name == "daumen":
             hand = "daumen-fern"
     for x, v, z in (ARME[h][1] if isinstance(h, str) else h):
         if name in AM_KOPF:
@@ -397,11 +426,13 @@ def _armform(h, theta, seite):
 
 def _lage(name, xy, tf, kopf, theta):
     """Die Lage eines Arms für kontur.form()."""
+    if math.cos(math.radians(theta)) < -0.3 and name in ("verschraenkt", "verschraenkt_u", "haende_bauch", "haende_brust", "kinn", "uhr"):
+        return "hinten"               # von hinten verdeckt der Körper die Hände vor Bauch, Brust und Kinn
     if name in ("kinn", "haengend", "locker", "ohr", "hueften", "schwingen_vor", "schwingen_zurueck") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
         if name in ("haengend", "schwingen_vor", "schwingen_zurueck") and tf[0] < -0.02:
             return "hinten"           # der abgewandte Arm liegt hinter dem Körper
         return "vorn"
-    lage = arm_lage(name, tf)
+    lage = "vorn" if name in ("ohr", "kopf", "hinterkopf") and tf[0] > 0.02 and (name == "ohr" or abs(math.sin(math.radians(theta))) > 0.9) else arm_lage(name, tf)
     if lage == "vorn" and deckt_gesicht(xy, 1, theta, *kopf):
         return "zwischen"         # ein Arm verdeckt nie Augen oder Mund
     return lage
@@ -419,9 +450,17 @@ def _arme(arme, theta):
         nah = 0 if s > 0 else 1
         if _namen(arme[nah]) == {"haengend"}:
             return arme[1], arme[0]
+    an_kopf = {"kinn"} if abs(s) < 0.9 else {"kinn", "hinterkopf"}
+    if abs(s) > 0.1 and math.cos(math.radians(theta)) > -0.3 and an_kopf & (_namen(arme[0]) | _namen(arme[1])):      # nur der nahe Arm hebt sich vor dem Körper ab
+        nah = 0 if s > 0 else 1
+        if _namen(arme[nah]) == {"haengend"}:
+            return arme[1], arme[0]
+        return tuple(arme)
     # Nach links ist das Spiegelbild von nach rechts: Die Geste trägt der Arm auf der Seite, zu
     # der die Figur blickt.
     if abs(s) > 0.1 and _namen(arme[1 if s < 0 else 0]) <= EINARMIG and _namen(arme[0 if s < 0 else 1]) == {"haengend"}:
+        return arme[1], arme[0]
+    if s < -0.1 and _namen(arme[0]) | _namen(arme[1]) == {"gestik", "gestik_tief"}:
         return arme[1], arme[0]
     return tuple(arme)
 

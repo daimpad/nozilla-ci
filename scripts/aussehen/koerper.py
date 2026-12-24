@@ -53,7 +53,7 @@ z(
     "statur",
     masse=dict(
         SCHULTER=(13.8, 57.5),
-        ARM_R=(6.6, 6, 5.2, 4.7, 3.9),
+        ARM_R=(4.7, 4.2, 3.7, 3.2, 2.8),
         RUMPF=[(a, w + 3.4 * glocke(a, 55, 9), v, r) for a, w, v, r in RUMPF],
     ),
     arm_x={("nah", 0): -0.8, ("nah", 180): -1.8, ("fern", 135): -1.6},
