@@ -659,7 +659,7 @@ keinen Wert; neu sind nur Teile, die sich kombinieren lassen. Skript:
 | Arme | `arme=(links, rechts)` | 38 Haltungen je Seite |
 | Beine | `beine` | stehen, breit, gehen, tippen, sitzen, huepfen |
 | Körper | `lehne` | Neigung zur Blickrichtung in Grad |
-| Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung |
+| Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung; in einer Blase: spricht-frage, spricht-ausruf, spricht-haken, spricht-kreuz, spricht-zeilen, denkt-frage, denkt-punkte |
 
 Daraus sind 30 Ausdrücke in vier Gruppen (positiv, nachdenklich und neutral,
 kritisch und negativ, kommunikativ) und 23 Gesten (Zeigen, Grüßen, Hände und
@@ -678,7 +678,7 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
   schwingenden Armen im Schritt. Die Figur rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
-* **Ein Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
+* **Ein freies Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
   oder Mund liegt hinter dem Kopf. Beides setzt das Skript selbst.
 * **Grün** sitzt höchstens im Häkchen, nie auf dem Körper.
 * **Unter Maß 0,72** trägt das Gesicht kaum noch. Dort spricht die Haltung,
@@ -698,6 +698,44 @@ der Baukasten in sechs Durchläufen: Die Originalposen sind pixelgleich, kein
 Paar von Ausdrücken liegt zu nah, 21.904 Kombinationen sind ohne Fehler in
 den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 (`master-visual-inventory/production-log/ausdruck-pruefung.md`).
+
+## Sprech- und Gedankenblasen
+
+Entschieden am 24. 12. 2026. Was eine Figur sagt, fragt oder denkt, steht in
+einer Blase am Kopf, nicht als loses Zeichen daneben. Skript:
+[`scripts/blasen.py`](scripts/blasen.py), gesetzt von
+[`scripts/build-ausdruck.py`](scripts/build-ausdruck.py).
+
+* **Form.** Die Blase gehört zum Menschen und ist rund wie die Figur. Wer
+  spricht, hat ein Oval mit Zipfel zum Mund; wer denkt, eine Wolke, die an zwei
+  Kreisen über der Stirn hängt. Weiß, ein durchgehender Umriss wie die Figur,
+  kein Schatten.
+* **Wer eine bekommt.** Sprechblase: Fragen, Warnen, Aufmerksam machen,
+  Überraschung, Zustimmen, Widersprechen, Empfehlen, Erklären, Kommentieren.
+  Gedankenblase: Verwunderung, Verwirrung, Nachdenklichkeit. Drei Zeilen heißen:
+  Die Figur spricht, der Wortlaut zählt nicht.
+* **Wer keine bekommt.** Zeichen am Körper (Aufatmen, Winken, Aufmerken, Tippen,
+  Hüpfen) und das Häkchen neben „Daumen hoch“ bleiben frei.
+* **Höchstens eine Blase je Figur.** Sie ist das eine Zeichen der Figur.
+* **Grün** ist höchstens das Häkchen, wenn es die grüne Stelle des Bildes ist.
+* **Ort.** Neben dem Kopf auf der Seite, zu der die Figur schaut. Liegt dort eine
+  erhobene Hand, steht die Blase über dem Scheitel; über Haar und Hut rückt sie
+  höher. Sie verdeckt kein Gesicht und keine Hand. Das setzt das Skript selbst.
+* **Inhalt in einer Szene.** `"sagt"` oder `"denkt"` steht an der Figur oder in
+  ihrer `spur`, allein oder neben `ausdruck` und `geste`: ein Zeichen (`?` `!` `…`
+  `✓` `✗`), `zeilen`, ein Name aus dem Zeichensatz (`icon-calendar`) oder ein
+  Stichwort mit höchstens drei Wörtern (`Ab Montag!`), breit in zwei Zeilen. Nie ein
+  ganzer Satz. `""` nimmt die Blase weg, eine neue Haltung auch.
+* **Bewegung.** Die Blase wächst in 15 Bildern aus ihrer Spitze, der Gedanke
+  Kreis für Kreis, zusammen mit der Haltung als eine Bewegung; ebenso geht sie
+  zurück. Löst eine Blase die andere ab, teilen sie sich diese Zeit.
+* **Geprüft wird** in `scripts/build-kamera.py`: Die Blase liegt über allem auf der
+  Bühne, in der freien Fläche und nicht in der Untertitelzone, trifft kein Gesicht,
+  keine Hand, kein Wesen, keine Einblendung und keine andere Blase; passt der Platz
+  neben dem Kopf nicht, nimmt sie den über dem Scheitel oder die andere Seite. Ein
+  Stichwort hält den Sicherheitsrand und ist mindestens 32 px groß, also ab der
+  Halbtotale; ein Zeichen allein bleibt 24 px vom Bildrand. Probe:
+  `project/kamera/blasen.json`.
 
 ## Haltung in einer Szene
 
@@ -729,7 +767,7 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
 - **An einem Ort ohne Strichzeichen** (entschieden am 24. 12. 2026): Vor Wand,
   Fenster und Möbeln liest sich ein Strichzeichen nicht. Steht die Szene an einem
   `ort`, tragen Haltung und Gesicht den Ausdruck allein; nur das Feld mit dem
-  grünen Häkchen bleibt. Auf der leeren Bühne gilt der Baukasten unverändert.
+  grünen Häkchen bleibt, dazu jede Blase, denn sie hat eine eigene weiße Fläche. Auf der leeren Bühne gilt der Baukasten unverändert.
 - **Regung im Stand** (entschieden am 24. 12. 2026): Jede Figur blinzelt, solange sie
   stillsteht, je Figur versetzt. `"regung": "hoert"` lässt sie alle 7,5 s beim
   Zuhören nicken (6°), `"spricht"` alle 5,5 s schwächer im Reden (4°). Die Regung

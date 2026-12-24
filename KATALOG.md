@@ -34,6 +34,8 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
   4 Bilder davor. `woerter` ist die Dauer jedes Worts in Bildern, aus der Vertonung.
 - Figur: `ort: [r, l]` auf dem Boden, `theta` wie unten. Haltung von Anfang an: `ausdruck` oder `geste`, dazu
   auf Wunsch `mimik`. In der `spur` steht je Eintrag eines von `bewegung`, `ausdruck`, `geste`, `mimik`.
+- Blase: `"sagt"` oder `"denkt"` an der Figur oder in der `spur`, allein oder neben `ausdruck` und `geste`: ein Zeichen `?` `!` `…` `✓` `✗`,
+  `zeilen`, ein Name aus dem Zeichensatz (`icon-calendar`) oder höchstens drei Wörter (`Ab Montag!`); `""` nimmt sie weg (FIGUR.md)
   `{"geste": "stehen"}` führt zurück in die Grundhaltung, vor Gehen oder Zeigen nötig.
 - Sitzen: `"sitzt": Stuhl` (ohne `ort` und `theta`) oder in der Spur `hinsetzen` mit `auf`; dann ist `ort` der Sitz
   und `theta` die Richtung des Stuhls. Stimmt es nicht, nennt die Meldung beide Werte.

@@ -371,9 +371,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   wieder an, auf Wunsch mit dem Lichtschalter neben der Tür; die Prüfung liest
   den Wechsel als Schnitt (ORTE.md, „Licht an und aus“, entschieden am
   21. 12. 2026).
-* Keine Sprech- und Denkblasen: Die Figuren sprechen nicht im Bild. Eine
-  Aussage steht als Karte mit Stichwort neben der Figur, als Einblendung
-  (Abschnitt 6; entschieden am 17. 12. 2026).
+* Was eine Figur sagt, fragt oder denkt, steht in einer Sprech- oder
+  Gedankenblase an ihrem Kopf (`FIGUR.md`, „Sprech- und Gedankenblasen“;
+  entschieden am 24. 12. 2026, vorher ausgeschlossen). Darin steht ein Zeichen,
+  ein Bild aus dem Zeichensatz oder ein Stichwort mit höchstens drei Wörtern (`"sagt"`,
+  `"denkt"` in `project/kamera/`), nie ein ganzer Satz des Sprechers. Höchstens eine Blase je Figur, eine nach der
+  anderen. Eine Aussage ohne Person steht weiter als Karte mit Stichwort
+  (Abschnitt 6).
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
   (`icon-*.svg`) und `project/assets/icons/` (`nz-*.svg`), nicht neu
   gezeichnet. Über der Szene steht ein Zeichen als Einblendung `zeichen`:

@@ -314,6 +314,7 @@ def _lade(datei, name):
 
 
 BW = _lade("build-bewegung.py", "build_bewegung")
+BL = BW.A.BL                       # Sprech- und Gedankenblasen (blasen.py)
 D = _lade("build-dinge.py", "build_dinge")
 WS = _lade("build-wesen.py", "build_wesen")
 TI = _lade("build-tiere.py", "build_tiere")
@@ -742,9 +743,11 @@ def ip(r, l, z, s):
     return (s * 24 * (r - l), s * (12 * (r + l) - z))
 
 
-FIGUR_FELDER = {"regung", "id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdruck", "geste", "mimik", "sitzt"}
-SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf"}
-HALTUNG_FELDER = ("ausdruck", "geste", "mimik")
+FIGUR_FELDER = {"regung", "id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdruck", "geste", "mimik", "sitzt",
+                "sagt", "denkt"}
+SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf", "sagt", "denkt"}
+HALTUNG_FELDER = ("ausdruck", "geste", "mimik", "sagt", "denkt")
+BLASE_FELDER = ("sagt", "denkt")
 SITZ_HEBUNG = 0.0                   # Figureinheiten, um die der Stuhl höher ist als der Hocker
 SITZ_TIEFE = 0.14                   # Bodeneinheiten von der Mitte des Sitzes zur Lehne
 SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
@@ -784,15 +787,35 @@ def haltung_teile(fid, e, von):
             raise ValueError(f"{fid}: unbekannte Mimik „{e['mimik']}“ ({', '.join(MIMIKEN)})")
         t.update({n: BW.VORGABE[n] for n in BW.GESICHT})
         t.update(BW.A.ORIGINAL[e["mimik"]])
+    if all(k in e for k in BLASE_FELDER):
+        raise ValueError(f"{fid}: „sagt“ und „denkt“ zugleich; eine Figur hat höchstens eine Blase")
+    for feld, art in zip(BLASE_FELDER, BL.ARTEN):
+        if feld in e:
+            t["zeichen_"], t["gruen_haken"] = (), False
+            if e[feld] != "":                # "" nimmt die Blase weg
+                try:
+                    name = BL.name_von(art, e[feld])
+                    if e[feld].startswith(tuple(ZEICHEN["ordner"])):
+                        zeichen_svg(e[feld], ZEICHEN["raster"])
+                except ValueError as x:
+                    raise ValueError(f"{fid}: {feld}: {x}") from None
+                t["zeichen_"] = (name,)
     return t
 
 
+def _blase(t):
+    """Name der Blase in den Teilen einer Figur, oder None."""
+    return next((z for z in t["zeichen_"] if BL.ist_blase(z)), None)
+
+
+BLASE_SCHRIFT_AB = 32                # so groß ist ein Stichwort in einer Blase mindestens (wie eine Bezeichnung)
 MIMIKEN = ("ruhig", "laecheln", "brauen", "staunen", "zu", "froh")
 
 
 class Haltung:
     """Wechsel in einen Ausdruck, eine Geste oder eine Mimik als Bewegung der Spur: in
-    WECHSEL_BILDER auf der Hauskurve aus der Haltung davor. Arme und Beine gleiten, das Gesicht
+    WECHSEL_BILDER auf der Hauskurve aus der Haltung davor; „sagt“ und „denkt“ setzen dabei eine
+    Blase, die in dieser Zeit wächst (Szene.blasen_laeufe). Arme und Beine gleiten, das Gesicht
     wechselt in der Mitte, ein Zeichen steht am Ende (wie in build-bewegung.py, mische)."""
     schleife = False
 
@@ -1081,6 +1104,7 @@ SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("ba
 
 class Szene:
     def __init__(self, pfad):
+        self._blasen = None             # blasen_plan
         self.fremde_striche = set()     # Stärken außerhalb regeln.json, beim Zeichnen gefunden
         self.pfad = pfad
         self.d = json.load(open(pfad, encoding="utf-8"))
@@ -2137,10 +2161,164 @@ class Szene:
             t = dict(t, aussehen=tuple(fig["aussehen"]))
         if t is not None and "ort" in self.d and t["zeichen_"] and not t["gruen_haken"]:
             # Vor Wand, Fenster und Möbeln liest sich ein Strichzeichen nicht: An einem Ort tragen
-            # Haltung und Gesicht den Ausdruck allein, es bleibt nur das Feld mit dem grünen Häkchen.
-            t = dict(t, zeichen_=())
+            # Haltung und Gesicht den Ausdruck allein, es bleiben das Feld mit dem grünen Häkchen und die
+            # Blase, die eine eigene weiße Fläche hat.
+            t = dict(t, zeichen_=tuple(z for z in t["zeichen_"] if BL.ist_blase(z)))
         self._teile[fid, i] = t
         return t
+
+    # ── Blasen (FIGUR.md, „Sprech- und Gedankenblasen“) ─────────────────────
+    def blasen_laeufe(self, fid):
+        """Jede Blase der Figur mit ihrer Zeit: [{name, gruen, ab, steht, geht, weg}]. Sie wächst von ab
+        bis steht, geht von geht bis weg zu ihrer Spitze zurück; beides gehört zu der Bewegung, die sie
+        bringt oder nimmt. Löst eine Blase eine andere ab, teilen sie sich diese Zeit."""
+        halb = WECHSEL_BILDER // 2
+        laeufe, offen = [], None
+
+        def auf(t, ab, steht):
+            lauf = {"name": _blase(t), "gruen": t["gruen_haken"], "ab": ab, "steht": steht, "geht": self.n, "weg": self.n}
+            laeufe.append(lauf)
+            return lauf
+
+        def zu(lauf, ab, weg):
+            lauf["geht"], lauf["weg"] = ab, weg
+
+        t = self._grundteile(fid)
+        if _blase(t):
+            da = self.figuren[fid].get("sichtbar_ab", 0)
+            offen = auf(t, da, da)
+        for e, bew, ende, _, _ in self._abschnitte(fid):
+            ab = e["ab"]
+            if isinstance(bew, Haltung):
+                name = _blase(bew.nach)
+                if offen and (name, bew.nach["gruen_haken"]) == (offen["name"], offen["gruen"]):
+                    continue
+                if offen:
+                    zu(offen, ab, ab + (halb if name else WECHSEL_BILDER))
+                offen = auf(bew.nach, ab + (halb if offen else 0), ab + WECHSEL_BILDER) if name else None
+                continue
+            if offen:
+                zu(offen, ab, ab + halb)
+                offen = None
+            for j in range(ende - ab + 1):
+                t = self._bild_einer_bewegung(bew, j)
+                if offen and _blase(t) != offen["name"]:
+                    zu(offen, ab + j, ab + j)
+                    offen = None
+                if not offen and _blase(t):
+                    offen = auf(t, ab + j, max(ab + j, min(ab + j + WECHSEL_BILDER, ende)))
+        return laeufe
+
+    def kopf_lage(self, fid, i, z=1.0):
+        """Kopf, Hände und Blickseite der Figur in Bild i, in Bildpunkten der Bühne beim Zoom z."""
+        fig, t = self.figuren[fid], self.teile(fid, i)
+        did = self.sitz(fid, i)
+        if did or t["beine"] == SITZBEINE:
+            t = self._im_sitz(t, did)
+        lage = BW.A.kopf_lage(k=KF * z, **BW.figur_teile(t))
+        px, py = ip(*fig["ort"], 0, S0 * z)
+        ox, oy = B.iso(*t["ort"], self.figur_mass(fid) * z)
+        weg = lambda p: (p[0] + px + ox, p[1] + py + oy)
+        return dict(lage, kopf=weg(lage["kopf"]), haende=[weg(p) for p in lage["haende"]])
+
+    def _im_sitz(self, t, did):
+        """Der Sitz liegt höher als der Hocker der Vorlage: die Figur hebt sich mit ihrer Hüfte."""
+        if t["beine"] == SITZBEINE or (isinstance(t["beine"], dict) and did):
+            heb = t["beine"]["hebung"] if isinstance(t["beine"], dict) else -12
+            return dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + SITZ_HEBUNG * min(max(-heb / 12, 0), 1),))
+        return t
+
+    def _blase_form(self, fid, lauf, z=1.0):
+        """Die ausgewachsene Blase in Bildpunkten der Bühne beim Zoom z, am Platz aus blasen_plan."""
+        lage = self.kopf_lage(fid, min(lauf["steht"], self.n - 1), z)
+        oben, seite = lauf["platz"]
+        return BL.geometrie(lauf["name"], *lage["kopf"], lage["hr"], lage["sx"] * seite, oben, lage["luft"])
+
+    def blasen_plan(self):
+        """Alle Blasen der Szene mit ihrem Platz: neben dem Kopf auf der Blickseite, sonst über dem
+        Scheitel, sonst auf der anderen Seite. Genommen wird der erste Platz, an dem die Blase in der
+        freien Fläche liegt und weder Hand noch Gesicht, keine andere Blase, keine Einblendung und kein
+        Fabelwesen trifft; passt keiner, bleibt der erste und „fehler“ nennt den Grund."""
+        if self._blasen is not None:
+            return self._blasen
+        self._blasen = {}
+        fertig = []
+        for fid in self.figuren:
+            self._blasen[fid] = self.blasen_laeufe(fid) if "buehne" in self.d else []
+            for lauf in self._blasen[fid]:
+                erster = None
+                for platz in ((False, 1), (True, 1), (False, -1), (True, -1)):
+                    lauf["platz"] = platz
+                    lauf["fehler"] = self._blase_fehler(fid, lauf, fertig)
+                    erster = erster or (platz, lauf["fehler"])
+                    if not lauf["fehler"]:
+                        break
+                else:
+                    lauf["platz"], lauf["fehler"] = erster
+                fertig.append((fid, lauf))
+        return self._blasen
+
+    def _blase_fehler(self, fid, lauf, fertig):
+        geo = self._blase_form(fid, lauf)
+        wer = f"Blase „{BL.inhalt(lauf['name'])}“ an Figur {fid}"
+        if not BL.frei(geo, self.kopf_lage(fid, min(lauf["steht"], self.n - 1))["haende"]):
+            return f"{wer} liegt auf ihrer eigenen Hand"
+        form = BL.vereint(geo)
+        kasten = form.bounds
+        andere = [(f"Blase „{BL.inhalt(l['name'])}“ an Figur {o}", BL.vereint(self._blase_form(o, l)), l["ab"], l["weg"])
+                  for o, l in fertig]
+        ab, bis = lauf["steht"], min(max(lauf["geht"], lauf["steht"] + 1), self.n)
+        for i in sorted({*range(ab, bis, 5), bis - 1}):
+            for name, g, von, weg in andere:
+                if von <= i < weg and form.intersects(g):
+                    return f"Bild {i}: {wer} überdeckt {name}"
+            for o in self.figuren:
+                if o != fid and self.teile(o, i) is not None:
+                    lage = self.kopf_lage(o, i)
+                    if not BL.frei(dict(geo, k=lage["hr"] / 15.5), lage["haende"]) or \
+                            form.distance(BL.Point(lage["kopf"])) < lage["hr"]:
+                        return f"Bild {i}: {wer} verdeckt Gesicht oder Hand von Figur {o}"
+            for wid in self.wesen:
+                if self.wesen_lage(wid, i) is not None and form.intersects(BL.box(*self.wesen_rahmen(wid, i))):
+                    return f"Bild {i}: {wer} verdeckt {self._art(wid)} {wid}"
+            z, c, faehrt, _ = self.ansicht(i)
+            if faehrt:
+                continue
+            x0, y0, x1, y1 = im_bild(kasten, z, c)
+            if (x1 <= 0 or x0 >= W or y1 <= 0 or y0 >= H) and not self.figur_im_bild(fid, i, z, c):
+                continue
+            # ein Stichwort wird gelesen und hält den Sicherheitsrand, ein Zeichen allein bleibt wie die Figur im Bild
+            rand = RAND if BL.ist_text(lauf["name"]) else UNTEN
+            if x0 < rand or x1 > W - rand or y0 < rand or y1 > ZONE - UNTEN:
+                return (f"Bild {i}: {wer} liegt außerhalb der freien Fläche ({rand}–{W - rand} × {rand}–{ZONE - UNTEN}): "
+                        f"sie reicht von {x0:.0f}, {y0:.0f} bis {x1:.0f}, {y1:.0f}")
+            if BL.ist_text(lauf["name"]) and BL.SCHRIFT * self.figur_mass(fid) * z < BLASE_SCHRIFT_AB:
+                return (f"Bild {i}: {wer} ist {BL.SCHRIFT * self.figur_mass(fid) * z:.0f} px groß und nicht zu lesen "
+                        f"(mindestens {BLASE_SCHRIFT_AB}); eine nähere Stufe oder ein Zeichen statt des Stichworts")
+            for eid, x in self.einblendungen.items():
+                k = self.einblendung_kasten(eid) if x["ab"] <= i < self.einblendung_bis(eid) else None
+                if k and _ueberdeckt(k, (x0, y0, x1, y1)):
+                    return f"Bild {i}: {wer} und Einblendung {eid} überdecken sich"
+        return None
+
+    def blasen_ebene(self, i):
+        """Die Blasen in Bild i, über allem auf der Bühne; Einblendungen liegen darüber."""
+        z, c, _, _ = self.ansicht(i)
+        svg = ""
+        for fid, laeufe in self.blasen_plan().items():
+            for x in laeufe:
+                if not x["ab"] <= i < x["weg"] or self.teile(fid, i) is None:
+                    continue
+                e = 1.0
+                if i < x["steht"]:
+                    e = HAUS((i - x["ab"]) / (x["steht"] - x["ab"]))
+                elif i >= x["geht"]:
+                    e = 1 - HAUS((i - x["geht"]) / (x["weg"] - x["geht"]))
+                if e < 0.1:             # kleiner wäre sie nur ein Fleck aus Strich
+                    continue
+                svg += BL.zeichne_geometrie(self._blase_form(fid, x, z), f, B.INK, B.FL, B.SIG, B.UMRISS * strich_faktor(z),
+                                            x["gruen"], e, lambda name: zeichen_svg(name, ZEICHEN["raster"]))
+        return f'<g transform="translate({f(ANKER[0] - z * c[0])} {f(ANKER[1] - z * c[1])})">{svg}</g>' if svg else ""
 
     def lebendig(self, fid, i):
         """Teile der Figur mit Regung im Stand: Lidschlag, mit „regung“ auch ein Nicken (regeln.json,
@@ -3068,7 +3246,7 @@ class Szene:
     def welt(self, i):
         alt, D.SK_FUELLUNG = D.SK_FUELLUNG, S0 * self.raster_zoom(i)
         try:
-            return self.striche_wachsen(self._welt(i), self.ansicht(i)[0])
+            return self.striche_wachsen(self._welt(i), self.ansicht(i)[0]) + self.blasen_ebene(i)
         finally:
             D.SK_FUELLUNG = alt
 
@@ -3165,10 +3343,9 @@ class Szene:
             fr, fl = self.fussort(fid, i)
             did = self.sitz(fid, i)
             tiefe = self._tiefe_im_sitz(did, tiefen) if did else fr + fl
-            if t["beine"] == SITZBEINE or (isinstance(t["beine"], dict) and did):
-                # der Sitz liegt höher als der Hocker der Vorlage: die Figur hebt sich mit ihrer Hüfte
-                heb = t["beine"]["hebung"] if isinstance(t["beine"], dict) else -12
-                t = dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + SITZ_HEBUNG * min(max(-heb / 12, 0), 1),))
+            t = self._im_sitz(t, did)
+            if _blase(t):                    # Blasen liegen über allem (blasen_ebene)
+                t = dict(t, zeichen_=tuple(x for x in t["zeichen_"] if not BL.ist_blase(x)))
             bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'
             if did and D.SITZE[self.dinge[did]["ding"]].get("lehne_vorn") and t["beine"] == SITZBEINE:
                 # von hinten gesehen verdeckt der Sitz, was unter ihm hängt: die Figur endet an seinen
@@ -3582,6 +3759,10 @@ def pruefe(sz):
 
     # 6c Einblendungen liegen in der freien Fläche; eine Bezeichnung am Ding bleibt, wo
     # das Ding beim Erscheinen steht, die Kamera fährt danach nicht mehr
+    # 5b Blasen: in der freien Fläche, über keinem Gesicht, keiner Hand, keiner Einblendung
+    for laeufe in sz.blasen_plan().values():
+        fehler += [x["fehler"] for x in laeufe if x["fehler"]]
+
     for eid, x in sz.einblendungen.items():
         if "an" in x:
             fahrt = [e["bild"] for e in sz.einstellungen[1:] if e["bild"] + e["fahrt"] > x["ab"] and e["bild"] < sz.einblendung_bis(eid)]
@@ -4921,8 +5102,31 @@ def selbsttest():
     h = lambda s_: s_.wesen_rahmen("katze")[3] - s_.wesen_rahmen("katze")[1] - 8
     if abs(h(sz) / h(szene(lambda d: d["tiere"][0].pop("groesse"), br)) - 0.6) > 0.01:
         falsch.append("bildregeln.json: groesse 0.6 zeichnet die Katze nicht auf 60 %")
-    if szene(lambda d: d["figuren"][0].update(ausdruck="verwunderung", spur=[]), br).teile("a", 0)["zeichen_"]:
+    if szene(lambda d: d["figuren"][0].update(ausdruck="erleichterung", spur=[]), br).teile("a", 0)["zeichen_"]:
         falsch.append("An einem Ort steht ein Strichzeichen an der Figur")
+    # Blasen: wachsen, lösen sich ab, gehen; Platz und Prüfung
+    bl = json.load(open(os.path.join(QUELLE, "blasen.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, bl)
+    if pruefe(sz)[0]:
+        falsch.append(f"blasen.json: {pruefe(sz)[0]}")
+    plan = sz.blasen_plan()
+    a_, (b1, b2) = plan["a"][0], plan["b"]
+    if a_["steht"] - a_["ab"] != WECHSEL_BILDER or a_["weg"] - a_["geht"] != WECHSEL_BILDER or b1["weg"] != b2["ab"]:
+        falsch.append(f"blasen.json: Wachsen, Ablösen oder Gehen der Blasen falsch ({plan})")
+    if sz.blasen_ebene(a_["ab"]) or not sz.blasen_ebene(a_["steht"]) or sz.blasen_ebene(a_["weg"]):
+        falsch.append("blasen.json: Die Blase steht nicht genau in ihrer Zeit im Bild")
+    ohne_versatz = lambda d: d["kamera"][0].pop("versatz")
+    erwarte("Blase außerhalb", ohne_versatz, "liegt außerhalb der freien Fläche", bl)
+    erwarte("Blase mit Satz", lambda d: d["figuren"][0]["spur"][0].update(sagt="Los geht es ab Montag"), "mehr als 3 Wörter", bl)
+    erwarte("Blase doppelt", lambda d: d["figuren"][0]["spur"][0].update(denkt="?"), "„sagt“ und „denkt“ zugleich", bl)
+    erwarte("Blase mit unbekanntem Zeichen", lambda d: d["figuren"][1]["spur"][1].update(denkt="icon-gibtsnicht"),
+            "unbekanntes Zeichen", bl)
+    erwarte("Stichwort zu klein", lambda d: d["kamera"][0].update(stufe="totale"), "nicht zu lesen", bl)
+    neu = szene(lambda d: d.update(einblendungen=[
+        {"id": "x", "art": "zeile", "text": "Termine", "ort": [900, 180], "ab": 40}]), bl)
+    if pruefe(neu)[0] or neu.blasen_plan()["a"][0]["platz"] == a_["platz"]:
+        falsch.append("blasen.json: Die Blase weicht einer Einblendung nicht auf einen anderen Platz aus")
+
     erwarte("Geht, bevor sie steht", lambda d: d["einblendungen"][0].update(geht=5), "bevor sie steht", br)
     erwarte("Geht falsch", lambda d: d["einblendungen"][0].update(geht="bald"), "„geht“ ist ein Bild oder ein Stichwort", br)
     erwarte("Versatz falsch", lambda d: d["kamera"][0].update(versatz=260), "versatz ist [x, y]", br)
@@ -4935,7 +5139,7 @@ def selbsttest():
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 
