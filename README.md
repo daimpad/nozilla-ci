@@ -449,7 +449,7 @@ Buzzword-Salat. Nicht prüfbar.
 ```
 Let's take your digital journey to the next level!
 ```
-Englisch, hohl. (Und würde Emoji brauchen, die wir nicht verwenden.)
+Hohl. (Und würde Emoji brauchen, die wir nicht verwenden.)
 
 ---
 

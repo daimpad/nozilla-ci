@@ -127,6 +127,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - No buzzwords: never "seamless", "disruptive", "synergy"
 - Always: "Gute digitale Dienste." (with period)
 - Voice-over natural, calm, never rushed or choppy; rather slightly slower (ElevenLabs `eleven_v4`, language de, stability 0.8, each scene text opens with the tags `[calm] [slowly]`, about 150 words per minute, chosen after a listening test on 24.12.2026; the tags never appear in speaker text or subtitles), pacing comes from the text first, audio is never time-stretched (VIDEO.md §8, decided 17.12.2026)
+- English is allowed, Denglisch is not (decided 24.12.2026, SPRACHE.md §4): established English words and technical terms stay as the audience uses them („Open Data“, „Workflow“, „online“); avoided are only hybrids („geupdatet“, „downloaden“, „Prozess-Owner“, „Learnings“; list `denglisch` in `sprache.json`)
 - English words are pronounced in English („Hackathon“ [ˈhækəθɒn], SPRACHE.md §4, decided 24.12.2026); the spelling in text and subtitles stays, the listening test covers every English word of the clip
 
 **Green Marker Element**

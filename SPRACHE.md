@@ -83,10 +83,21 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
   Stimme mit Eleven v4 (etwa 150 Wörter pro Minute).
-* `sprache.json` führt Anglizismen mit deutscher Entsprechung, Abkürzungen,
+* **Englisch ist erlaubt, Denglisch nicht** (entschieden am 24. 12. 2026).
+  Eingeführte englische Wörter und Fachbegriffe stehen im Text, wie die
+  Zielgruppe sie benutzt: „Open Data“, „Workflow“, „Feedback“, „online“,
+  „Dashboard“. Kein Text ersetzt sie durch eine gesuchte Übersetzung. Ob
+  das deutsche oder das englische Wort steht, entscheidet, was die
+  Zielgruppe schneller versteht; innerhalb einer Serie bleibt es bei einem.
+  Denglisch sind Mischformen: englische Verben mit deutscher Beugung
+  („geupdatet“, „downloaden“, „committen“), Zwitter wie „Prozess-Owner“,
+  Scheinenglisch wie „Learnings“. Zusammensetzungen mit einem eingeführten
+  Wort sind kein Denglisch („Online-Formular“, „Open-Data-Portal“).
+  Werbesprache bleibt ausgeschlossen, gleich in welcher Sprache.
+* `sprache.json` führt Denglisch mit deutscher Entsprechung, Abkürzungen,
   Floskeln und Wörter ohne Zeitbezug. `scripts/pruefe-serie.py` meldet
   Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
-  ihre `begriffsliste.md` aufnimmt (etwa „Hackathon“).
+  ihre `begriffsliste.md` aufnimmt.
 * **Englische Wörter werden englisch ausgesprochen** (entschieden am
   24. 12. 2026): „Hackathon“ [ˈhækəθɒn], nicht „Hakaton“, „Open Data“
   [ˈdeɪtə], nicht „Dahta“. Im Sprechertext und in den Untertiteln bleibt die

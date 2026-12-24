@@ -418,6 +418,9 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
   Marken stehen nur im Text für die Vertonung, nie im Sprechertext oder in
   den Untertiteln (entschieden nach Hörprobe am 24. 12. 2026, vorher
   multilingual v2 mit Speed 0,90).
+* Eingeführte englische Wörter und Fachbegriffe sind erlaubt, Denglisch
+  („geupdatet“, „Prozess-Owner“) nicht (`SPRACHE.md` Abschnitt 4,
+  entschieden am 24. 12. 2026).
 * Englische Wörter werden englisch ausgesprochen, „Hackathon“ also
   [ˈhækəθɒn] (`SPRACHE.md` Abschnitt 4, entschieden am 24. 12. 2026).
 * Ausgeschlossen: seamless, disruptiv, Synergie, innovativ, cutting-edge,

@@ -22,7 +22,7 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   kennzeichnung  gesprochene Absätze ohne [Fakt Q-…], [Beleg: Q-…],
               [Vorschlag] oder [Fiktiv]
   satz        Sätze ab 20 Wörtern im Sprechertext (SPRACHE.md 1, Hinweis)
-  wortwahl    Anglizismen, Abkürzungen, Floskeln, Wörter ohne Zeitbezug aus
+  wortwahl    Denglisch, Abkürzungen, Floskeln, Wörter ohne Zeitbezug aus
               sprache.json; frei, was in begriffsliste.md der Serie steht
               (SPRACHE.md 3 und 4, Hinweis)
   fakten      Quellennummern des Sprechertextes ohne Zeile in einer
@@ -235,8 +235,8 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
     frei = begriffsliste(ordner)
     wortwahl = []
     if SPRACHE:
-        for w, ersatz in SPRACHE["anglizismen"].items():
-            wortwahl.append((w, f"Anglizismus „{w}“, besser „{ersatz}“"))
+        for w, ersatz in SPRACHE["denglisch"].items():
+            wortwahl.append((w, f"Denglisch „{w}“, besser „{ersatz}“"))
         for w in SPRACHE["abkuerzungen"]:
             wortwahl.append((w, f"Abkürzung „{w}“ im Sprechertext ausschreiben"))
         for w in SPRACHE["floskeln"]:
@@ -561,17 +561,17 @@ def selbsttest() -> int:
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
             "Wir arbeiten nahtlos mit allen Bürger*innen. Nozilla zeigt 3 Wege, wie Sie Daten teilen können, ganz einfach.\n\n"
             "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
-            "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die in der Stadt wohnen "
-            "und dort jeden Tag arbeiten und leben. [Fakt Q-02]\n"
+            "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die ihre Daten gecheckt haben "
+            "und sie jeden Tag updaten und lesen. [Fakt Q-02]\n"
             "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n\n"
             # Ein fettes Stichwort am Anfang ist gesprochen, ein Etikett nicht.
             "**Kanten**, die passen.\n\n**Sprecher:**\n", encoding="utf-8")
         (o / NAMEN_AUSNAHMEN).write_text("Hamburg  # E-07 der erklärte Gegenstand zeigt echte Orte\n", encoding="utf-8")
-        # Faktentabelle kennt Q-01, nicht Q-02; die Begriffsliste gibt „Workflow“ frei.
+        # Faktentabelle kennt Q-01, nicht Q-02; englische Wörter sind erlaubt, Denglisch nicht; die Begriffsliste gibt „updaten“ frei.
         (o / "03_skript" / "faktenpruefung-clip.md").write_text(
             "| Aussage | Beleg | Abruf | Ergebnis |\n|---|---|---|---|\n| Daten [Fakt Q-01] | Q-01, S. 3 | 2026-12-18 | zutreffend |\n",
             encoding="utf-8")
-        (o / "begriffsliste.md").write_text("| Begriff | Erklärung |\n|---|---|\n| Workflow | Ablauf |\n", encoding="utf-8")
+        (o / "begriffsliste.md").write_text("| Begriff | Erklärung |\n|---|---|\n| updaten | Ablauf |\n", encoding="utf-8")
         try:
             from PIL import Image, ImageDraw
             bild = Image.new("RGB", (1920, 1080), "#FFFEE5")
@@ -615,7 +615,7 @@ def selbsttest() -> int:
     wahl = sorted(b.text.split("„")[1].split("“")[0] for b in befunde if b.pruefung == "wortwahl")
     fakten = [b.text for b in befunde if b.pruefung == "fakten"]
     saetze = [b.text for b in befunde if b.pruefung == "satz"]
-    if wahl != ["Feedback", "derzeit", "ganz einfach"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
+    if wahl != ["derzeit", "ganz einfach", "gecheckt"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
             or len(saetze) != 1 or "24 Wörtern" not in saetze[0]:
         print("Selbsttest Sprache (SPRACHE.md) fehlgeschlagen:", wahl, fakten, saetze)
         return 1
