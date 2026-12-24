@@ -109,7 +109,7 @@ def buegel(y=-3, a0=44, w=2):
 
 
 def brille(*f, y=-3, a0=44, w=2, **kw):
-    return [buegel(y, a0, w), Druck(*f, zug=True)]
+    return [buegel(y, a0, w), Druck(*f, zug=True, rand=True)]
 
 
 br = lambda *f, n, y=-3, a0=44, w=2, **kw: z(n, *brille(*f, y=y, a0=a0, w=w), **kw)

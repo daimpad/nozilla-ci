@@ -259,8 +259,8 @@ def ringe(g):
 class Druck:
     """Zeichnung der Vorderansicht auf dem Kopfrund; zug folgt den Augen im Profil."""
 
-    def __init__(s, *formen, r=None, zug=False, um=0, offen=False):
-        s.offen = offen
+    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False):
+        s.offen, s.rand = offen, rand
         s.f, s.r, s.zug, s.um = formen, r, zug, um
 
     def __call__(s, th):
@@ -281,6 +281,9 @@ class Druck:
                         continue
                     a = seite(a, mitte)
                     q = min(1, max(0, (a * (1 if sn(th) >= 0 else -1) - 50) / 40)) if s.offen else 0
+                    if s.rand:  # schräg reicht das ferne Glas bis an den Umriss statt als zweite Linie daneben
+                        t = min(1, max(0, (abs(a) - 60) / 28))
+                        q = t * t * (3 - 2 * t) * abs(sn(2 * th)) / 1.4
                     pts.append((rr * sn(a) * (1 - 0.3 * abs(sn(th)) * (1 - 1.4 * q) if s.zug else 1), p.y))
                 if sicht < (n * 0.12 if art else 3):
                     continue
@@ -336,15 +339,16 @@ class Wolke:
 class Rille:
     """Linien auf einer Hülle: je Linie Punkte (Winkel, Höhe)."""
 
-    def __init__(s, *l, r=None, w=1.6, farbe=INK, mitte=None):
+    def __init__(s, *l, r=None, w=1.6, farbe=INK, mitte=None, sicht=84):
         s.l, s.r, s.w, s.fa, s.mi = l, r or (lambda y: R), w, farbe, mitte or (lambda y: 0)
+        s.sicht = sicht  # so weit zur Seite steht eine Linie noch; am Rand drängen sich Linien gleichen Abstands
 
     def __call__(s, th):
         teile = []
         for l in s.l:
             zug = []
             for a, y in [*KO.kurve([tuple(map(float, p)) for p in l], 8), (None, 0)]:
-                if a is not None and abs(norm(a + th)) < 84:
+                if a is not None and abs(norm(a + th)) < s.sicht:
                     zug.append((s.r(y) * sn(a + th) + s.mi(y) * sn(th), y))
                 else:
                     if len(zug) > 2:
@@ -577,7 +581,21 @@ class Koerper:
             _, w, v, r = min(s.prof, key=lambda q: abs(q[0] - z))
             tief = math.hypot(w * cs(s.th), (v if a * sn(s.th) > 0 else r) * sn(s.th))
             out.append((tief * sn(a), y - s.heb))
-        return out
+        return s._bis_umriss(out)
+
+    def _bis_umriss(s, p):
+        """Der Hals der Figur ist weicher als das Profil des Rumpfs: Eine Linie um den Hals reicht auf beiden
+        Seiten bis an den Umriss, sonst endet ein Kragen davor (Auftraggeber, 24. 12. 2026)."""
+        frei = s.S.difference(s.gehoben.buffer(0.3))
+
+        def rand(x, y, seite):
+            g = LineString([(0, y), (seite * (abs(x) + 4.5), y)]).intersection(frei)
+            t = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and abs(q.coords[0][0]) < 0.5]
+            return max(1.0, abs(t[0].coords[-1][0]) / abs(x)) if t and abs(x) > 1 else 1.0
+
+        li, re_ = min(p), max(p)
+        kl, kr = rand(*li, -1), rand(*re_, 1)
+        return [(x * (kr if x > 0 else kl), y) for x, y in p]
 
     def halsausschnitt(s, vorn=5, hinten=1.2, seit=-64, band=0, linie=True):
         """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei."""
@@ -611,7 +629,7 @@ class Koerper:
             return [(c + b * sn(a), y - s.heb + durchhang * cs(a)) for a in range(-90, 91, 6)]
 
         f = lambda a, b: Polygon(kante(a) + kante(b)[::-1]).buffer(0)
-        eng = s.leib.buffer(weit)  # der Kragen liegt am Hals an und steht nirgends ab
+        eng = s.S.buffer(weit)  # der Kragen liegt am Hals an und steht nirgends ab
         ganz = f(0, 1).intersection(eng).buffer(-1.8).buffer(1.8).difference(s.hoch)
         return [
             *s.halsausschnitt(1.5, 1.5, seit=y1 - 1.5, linie=False),
@@ -668,7 +686,7 @@ class Koerper:
             if abs(sn(th)) > 0.5:
                 # Von der Seite liefe eine Zeichnung als zweite Linie am Umriss entlang: Sie endet davor
                 profil = abs(cs(th)) < 0.1
-                eng, spitz = s.S.buffer(-2.2 if profil else -1.5), 0.7
+                eng, spitz = s.S.buffer(-2.2 if profil else -1.5), 1.1  # schmaler als der Strich breit ist: zwei Linien aneinander
                 if f.fuell == INK and not f.strich:  # Knöpfe stehen ganz im Bild oder gar nicht
                     teile = [t for t in teile if t.area > 14 or eng.contains(t)]
                 elif f.strich:
@@ -676,7 +694,8 @@ class Koerper:
                     if f.fuell != "none":
                         teile = [t.buffer(-spitz).buffer(spitz) for t in teile]
                         teile = [max(getattr(t, "geoms", [t]), key=lambda q: q.area) for t in teile if t.area]
-                        teile = [t for t in teile if t.area > 14]  # kein Rest eines Kragens
+                        # kein Rest eines Kragens und kein schmaler Streifen am Rand: Das wären viele kleine Teile
+                        teile = [t for t in teile if t.area > 14 and not t.buffer(-1.5).is_empty]
                     elif profil:
                         teile = [U(Point(), *[q for q in getattr(t, "geoms", [t]) if q.length > 9]) for t in teile]
                 elif f.fuell == WEISS and profil:
