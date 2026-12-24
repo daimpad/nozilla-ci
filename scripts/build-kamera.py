@@ -471,8 +471,9 @@ def breite_text(t, px):
 
 
 def breite_bezeichnung(t, px):
-    """Breite einer Bezeichnung in Space Mono Bold mit Laufweite, Bildpunkte."""
-    return len(t.replace("*", "")) * (SCHRIFT["space_mono_bold_em"] + SPERRUNG) * px
+    """Breite einer Bezeichnung in Space Mono Bold mit Laufweite, Bildpunkte. Der Film setzt sie in
+    Großbuchstaben, aus einem ß werden dabei zwei Zeichen (SS)."""
+    return len(t.replace("*", "").upper()) * (SCHRIFT["space_mono_bold_em"] + SPERRUNG) * px
 
 
 def breite_anzeige(t, px):
@@ -4199,6 +4200,9 @@ def selbsttest():
     # Striche in der Nähe: Totale 1, Halbnah 1,6, dazwischen gleichmäßig je Verdopplung
     if [round(strich_faktor(z), 3) for z in (0.5, 1, 2, 4, 5)] != [1, 1, 1.265, 1.6, 1.6]:
         falsch.append("Striche wachsen in der Nähe nicht wie in regeln.json")
+    # Bezeichnungen stehen in Großbuchstaben: „ß“ ist im Bild SS und so breit wie zwei Zeichen
+    if breite_bezeichnung("Bleibt draußen", 24) != breite_bezeichnung("BLEIBT DRAUSSEN", 24):
+        falsch.append("Breite einer Bezeichnung mit ß passt nicht zum Film (SS)")
 
     def szene(aendern, d0=basis):
         d = copy.deepcopy(d0)
