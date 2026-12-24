@@ -303,7 +303,7 @@ ARME = {
 # lang (kontur.py, _loese), deshalb zählt hier, wohin die Hand im Bild zeigt.
 # Schräg der abgewandte Arm: Hängend liegt er hinter dem Körper, die Hand zeigt den Daumen nicht.
 ARME_FERN = {
-    "zeigen_vorn": [(32, 0.62, 57)],
+    "zeigen_vorn": [(32, 0.62, 51)],
     "zeigen_seite": [(40, 0.45, 60)],
     "willkommen": [(40, 0.45, 64)],
     "zeigen_oben": [(40, 0.4, 82)],
@@ -312,7 +312,7 @@ ARME_FERN = {
     "melden": [(28, 0.1, 40), (35, 0.3, 67)],
     "winken": [(28, 0.1, 40), (38, 0.36, 65)],
     "gruessen": [(28, 0.1, 40), (38, 0.36, 65)],
-    "daumen": [(20, 0, 41), (26, 0.6, 52)],
+    "daumen": [(20, 0, 40), (27, 0.6, 46)],
     "hoch": [(38, 0.3, 84)],
     **{n: [(36, 0.1, 66), (23, 0, 70)] for n in ("kopf", "hinterkopf")},
     "abwehr": [(30, 0.2, 42), (40, 0.5, 62)],
@@ -321,17 +321,18 @@ ARME_FERN = {
     "praesentieren": [(24, 0.1, 42), (40, 0.6, 50)],
     "haende_bauch": [(20, 0, 42), (4, 0.2, 40)],
     "haende_brust": [(28, 0.2, 40), (6, 0.5, 66)],
-    "schwingen_vor": [(24, 0, 40), (25, 0.06, 23)],
-    "schwingen_zurueck": [(24, 0, 36), (24.4, -0.02, 22)],
+    "schwingen_vor": [(20.5, 0.1, 36), (20.5, 0.36, 22)],
+    "schwingen_zurueck": [(20.5, -0.05, 36), (20.5, -0.12, 20)],
 }
-ARME_NAH = {"kinn": [(18, 0.3, 42), (4, 0.6, 68)],
+ARME_NAH = {"schwingen_vor": [(24, 0.1, 44), (23, 0.22, 31)],
+            "kinn": [(18, 0.3, 42), (4, 0.6, 68)],
             "abwehr": [(24, 0.25, 45), (22, 0.5, 63)], "haende_brust": [(20, 0.2, 40), (-3, 0.55, 64)], "haende_bauch": [(22, 0, 43), (6, 0.42, 47)],
             # der nahe Ellbogen steht neben dem Körper: davor sähe der Unterarm verdreht aus (Auftraggeber, 24. 12. 2026)
             "zucken": [(27, -0.25, 44), (38, -0.25, 57)],
             "hoch": [(42, 0, 80)], "ohr": [(36, -0.1, 52), (21, -0.1, 81)]}
 # Im Profil gehen Gesten nach vorn: Zur Seite zeigten sie auf den Betrachter oder von ihm weg
 ARME_PROFIL = {"gestik": [(18, 0.2, 43), (16, 0.75, 55)], "kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14, 0.7, 74)],
-               **{n: [(16, -0.6, 62), (12, -0.22, 82)] for n in ("ohr", "kopf", "hinterkopf")}, "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
+               **{n: [(16, -0.6, 62), (12, -0.22, 82)] for n in ("ohr", "kopf", "hinterkopf")}, "daumen": [(20, -0.1, 41), (18, 0.75, 43)],
                "zucken": [(18, 0, 43), (18, 0.75, 52)], "praesentieren": [(18, 0, 43), (18, 0.8, 47)],
                "abwehr": [(18, 0.2, 42), (16, 0.72, 58)], "haende_brust": [(18, 0.2, 42), (12, 0.6, 62)],
                "faust": [(18, 0.05, 42), (16, 0.6, 56)], "stopp": [(18, 0.2, 43), (16, 0.75, 60)],
@@ -376,7 +377,7 @@ BEINE = {
     "breit": ("fester Stand", [(8.5, 0, 26), (14, 0, 2)], 0),
     "gehen": ("Schritt", [(8.5, 0, 26), (8.5, -0.2, 2)], 0),
     "tippen": ("Fuß tippt", [(8.5, 0, 26), (9, 0.16, 8)], 0),
-    "sitzen": ("sitzend", [(8.5, 0, 14), (8.5, 0.72, 13), (8.5, 0.76, 2)], -12),
+    "sitzen": ("sitzend", [(8.2, 0.08, 21), (8.2, 0.62, 21.5), (8.2, 0.66, 2)], KO.SITZ_HEBUNG),
     "huepfen": ("Sprung", [(8.5, 0, 38), (9.5, 0.08, 25), (9, -0.02, 15)], 12),
 }
 BEIN_HINTEN = {"gehen": [(-8.5, 0, 26), (-8.5, 0.22, 2)]}
@@ -443,7 +444,7 @@ def _armform(h, theta, seite):
         eigen = ARME_RUECK.get(name)
     if eigen:
         h = eigen
-        if name.startswith("schwingen"):
+        if fern and name.startswith("schwingen"):
             hand = "abgewandt"
         elif name == "daumen":
             hand = "daumen-fern"
@@ -463,7 +464,7 @@ def _lage(name, xy, tf, kopf, theta):
     if math.cos(math.radians(theta)) < -0.3 and name in ("verschraenkt", "verschraenkt_u", "haende_bauch", "haende_brust", "kinn", "uhr"):
         return "hinten"               # von hinten verdeckt der Körper die Hände vor Bauch, Brust und Kinn
     if name in ("kinn", "haengend", "locker", "ohr", "hueften", "schwingen_vor", "schwingen_zurueck") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
-        if name in ("haengend", "schwingen_vor", "schwingen_zurueck") and tf[0] < -0.02:
+        if name in ("haengend", "schwingen_vor", "schwingen_zurueck", "hueften") and tf[0] < -0.02:
             return "hinten"           # der abgewandte Arm liegt hinter dem Körper
         return "vorn"
     lage = "vorn" if name in ("ohr", "kopf", "hinterkopf") and tf[0] > 0.02 and (name == "ohr" or abs(math.sin(math.radians(theta))) > 0.9) else arm_lage(name, tf)
@@ -619,9 +620,9 @@ def _boegen(cx, cy, radien, von, bis, w=UMRISS):
 
 # ── Die Figur aus Teilen ────────────────────────────────────────────────────
 def _hocker(k):
-    """Ein Hocker, eckig, Sitzhöhe 12. Die linke Fläche trägt das Punktraster
+    """Ein Hocker, eckig, Sitzhöhe 15. Die linke Fläche trägt das Punktraster
     der Bühne (DINGE.md, Regel 1), Kanten 3."""
-    a, h = 0.42, 12
+    a, h = 0.42, KO.SITZ
     P = lambda r, l, z: iso(r - 0.05, l - 0.05, z, k)
     oben = [P(-a, -a, h), P(a, -a, h), P(a, a, h), P(-a, a, h)]
     links = [P(-a, a, h), P(a, a, h), P(a, a, 0), P(-a, a, 0)]
@@ -641,8 +642,8 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
           zeichen_=(), merkmal=None, gruen=False, augen_r=None, gruen_haken=False, aussehen=()):
     """Die Figur aus Teilen, Fußpunkt (0, 0). arme = (links, rechts) im Bild.
     neigung: Kopf in Grad (positiv im Uhrzeigersinn), lehne: Körper in Grad zur
-    Blickrichtung (sichtbar nur schräg und im Profil). Körper, Kopf und Glieder
-    sind eine Kontur (kontur.py). aussehen: Namen aus scripts/aussehen (Haare,
+    Blickrichtung (sichtbar nur schräg und im Profil). Die Form
+    rechnet kontur.py. aussehen: Namen aus scripts/aussehen (Haare,
     Kleidung, Statur …); ohne Angabe ist es die Grundfigur."""
     if math.sin(math.radians(theta)) < -0.1:      # nach links ist das Spiegelbild von nach rechts, auch die Neigung des Kopfes
         neigung = -neigung

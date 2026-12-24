@@ -727,7 +727,7 @@ def p_menschen():
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
           <tr><td><b>Teile</b></td><td>Augen · Brauen · Mund · Kopf · 38 Armhaltungen · 6 Beinhaltungen · Neigung · Zeichen</td></tr>
           <tr><td><b>Negativ</b></td><td>Die Haltung trägt, das Gesicht bleibt mild, kein Zeichen</td></tr>
-          <tr><td><b>Hände</b></td><td>Fäustling mit Daumen · Zustimmung als Daumen hoch mit grünem Häkchen · Dinge stehen daneben</td></tr>
+          <tr><td><b>Hände</b></td><td>Runder Ballen mit Daumen · Zustimmung als Daumen hoch mit grünem Häkchen · Dinge stehen daneben</td></tr>
           <tr><td><b>Erlaubt</b></td><td>Zeigen in vier Richtungen · Gehen · Sitzen · höchstens ein Zeichen je Figur</td></tr>
           <tr><td><b>Klein</b></td><td>unter 0,72 trägt die Haltung · Avatar lesbar ab 32 px</td></tr>
         </tbody></table>
@@ -756,13 +756,13 @@ def p_menschen():
         <div class="asset"><div class="asset__art asset__art--paper">
           <img class="figur-gross" src="{A}figur-konstruktion.svg" alt="Konstruktionszeichnung der Hausfigur mit allen Maßen" loading="lazy"/></div></div>
         <table class="tbl" style="margin-top:var(--nz-space-4)"><tbody>
-          <tr><td><b>Körper</b></td><td>34 breit bei z 38 · Schultern fallen rund ab · eine Kontur mit Kopf, Armen und Beinen</td></tr>
-          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15,5 · Mitte z 81,5 · Hals ohne Kinnlinie</td></tr>
+          <tr><td><b>Körper</b></td><td>34 breit bei z 42 · oben und unten rund · Kopf, Arme, Hände, Beine und Schuhe sind eigene Teile mit eigenem Rand</td></tr>
+          <tr><td><b>Kopf</b></td><td>Kreis, Radius 15,5 · Mitte z 81,4 · geschlossener Rand, liegt auf dem Rumpf, kein Hals</td></tr>
           <tr><td><b>Beine</b></td><td>Breite 13,6 bis 10 · seitlich ± 8,5 von z 26 bis z 2 · Schuh 0,30 × 0,21, Höhe 5,2</td></tr>
-          <tr><td><b>Arme</b></td><td>Schulter seitlich ± 11,6, z 57,5 · Oberarm 15,6, Unterarm 13,8 in jeder Haltung · Breite 11,2 bis 7,4 · Fäustling: ein Daumen, ein Ballen</td></tr>
-          <tr><td><b>Strich</b></td><td>ein Umriss, 2,5 in jeder Größe · innere Linien nur, wo ein Teil vor einem anderen liegt</td></tr>
+          <tr><td><b>Arme</b></td><td>Schulter seitlich ± 14, z 57 · Oberarm 15,6, Unterarm 13,8 in jeder Haltung · Breite 10,4 bis 8,2 · Hand: runder Ballen mit Daumen</td></tr>
+          <tr><td><b>Strich</b></td><td>2,5 in jeder Größe · jede Linie läuft durch, von Rand zu Rand</td></tr>
           <tr><td><b>Größen</b></td><td>1,0 · 0,72 Standard · 0,58 · 0,54 · 0,47 kleinste</td></tr>
-          <tr><td><b>Nicht</b></td><td>einzelne Finger, Haare, Kleidung, Nase, Schatten, Requisit</td></tr>
+          <tr><td><b>Nicht</b></td><td>einzelne Finger, Nase, Ohren, Schatten, Requisit</td></tr>
         </tbody></table>
       </section>
       <section class="sec" id="buehne"><h2>Bühne.</h2>

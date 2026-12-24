@@ -758,10 +758,13 @@ ARM_SITZ = "knie"                    # hängende Arme im Sitzen von vorn: Die H�
 SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
 
 
+HUEFT_WEG = BW.A.KO.SITZ_HEBUNG      # so weit senkt sich die Hüfte beim Hinsetzen
+
+
 def _hueftanteil(beine):
     """Wie weit die Hüfte zwischen Stand (0) und Sitz (1) liegt."""
-    heb = beine["hebung"] if isinstance(beine, dict) else -12 if beine == SITZBEINE else 0
-    return min(max(-heb / 12, 0), 1)
+    heb = beine["hebung"] if isinstance(beine, dict) else HUEFT_WEG if beine == SITZBEINE else 0
+    return min(max(heb / HUEFT_WEG, 0), 1)
 
 
 def _im_schoss(arm, u, ziel=ARM_RUECK):
@@ -3180,7 +3183,7 @@ class Szene:
         ts = [t for t in (self.teile(fid, i) for i in range(von, min(bis, self.n))) if t]
         if not ts or any(t["zeichen_"] for t in ts):
             return 0
-        sitz = 12 * self.figur_mass(fid) if all(t["beine"] == SITZBEINE for t in ts) else 0
+        sitz = -HUEFT_WEG * self.figur_mass(fid) if all(t["beine"] == SITZBEINE for t in ts) else 0
         return 8 + sitz
 
     def marker_start(self, x):
@@ -3401,9 +3404,9 @@ class Szene:
                 if u < 0.5:
                     continue
                 oben = BW.beine_dict(SITZBEINE_OBEN, t["theta"])
-                oben["hebung"] = -12 * u
+                oben["hebung"] = HUEFT_WEG * u
                 for seite in ("links", "rechts"):
-                    oben[seite] = [(oben[seite][0][0], 0, 26 - 12 * u)] + oben[seite][1:]
+                    oben[seite] = [(oben[seite][0][0], 0, 26 + HUEFT_WEG * u)] + oben[seite][1:]
                 oben = dict(t, beine=oben)
                 bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(oben, KF * z)}</g>'
             teile.append((tiefe, bild))

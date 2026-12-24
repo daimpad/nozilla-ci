@@ -430,7 +430,7 @@ class Koerper:
             hand = KO._faeustling(lin, g["hand"], g["daumen"])
             um = min(range(len(lin)), key=lambda i: math.dist(lin[i], xy[1]))
             vorarm = U(KO._schlauch(lin[min(um, len(lin) - 2) :], KO.ARM_R[2:]), hand)
-            lage = schl[3](g["lage"], xy, [t for _, t in pp], s.kopf, th)
+            lage = KO.lage_im_bild(schl[3](g["lage"], xy, [t for _, t in pp], s.kopf, th), th, xy, s.kopf, s.sitzt)
             s.arme[h] = dict(
                 lage=lage,
                 lin=lin,
