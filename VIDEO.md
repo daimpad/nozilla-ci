@@ -347,9 +347,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 * Menschen sind die Hausfigur im Maß 1,44 (Szenenmaß 0,72 × 2), Umriss
   2,5 px. Menschen rund, Dinge eckig (HR 31). Höchstens drei Figuren je Bild,
-  keine grün; ein Fabelwesen zählt mit, höchstens eines je Bild. Haare,
-  Kleidung und Statur über das Feld `aussehen`
-  ([`FIGUR.md`](FIGUR.md), „Aussehen“).
+  keine grün; ein Fabelwesen zählt mit, höchstens eines je Bild. Je
+  Person genau ein Merkmal über das Feld `aussehen` (Frisur, Kopfbedeckung,
+  Bart, Brille …), keine Kleidung ([`FIGUR.md`](FIGUR.md), „Aussehen“).
 * Tiere nach [`TIERE.md`](TIERE.md): rund wie die Figur, Vorlagen in
   `project/assets/tiere/`. In einer Szene unter `project/kamera/` steht ein
   Tier unter `tiere` mit Auftritt, Grün und Abgang wie ein Fabelwesen (aus

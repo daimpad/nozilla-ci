@@ -204,7 +204,7 @@ Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik (`mimik`, nur da
 
 Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`.
 
-Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):
+Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohne das Feld steht die neutrale Figur):
 
 - Statur: `schmal`, `kraeftig`, `runder-bauch`, `breite-schultern`, `breite-hueften`, `schwanger`, `ruecken-gebeugt`, `kind`, `gross`
 - Haut: `sommersprossen`, `wangen`, `falten`, `narbe`, `pflaster`, `hautflecken`

@@ -540,14 +540,22 @@ Richtungen: [`figur-merkmale.svg`](project/assets/figur/figur-merkmale.svg).
 
 Haare, Bärte, Brillen, Kopfbedeckungen, Kleidung, Statur und körperliche
 Merkmale gelten für alle Figuren (Auftraggeber, 23. Dezember 2026). Jede Szene
-darf sie nutzen; die neutrale Figur ohne Haar und Kleidung ist eine
-Möglichkeit unter vielen.
+darf sie nutzen.
+
+**Ein Merkmal, keine Kleidung** (entschieden am 24. Dezember 2026, für alle
+Serien): Eine Person trägt genau ein Teil, etwa eine Frisur, eine
+Kopfbedeckung, einen Bart, eine Brille oder eine Prothese. Sie trägt keine
+Kleidung, keine Schuhe, keinen Schal, keinen Gürtel und keine Handschuhe.
+Namenlose Figuren sind neutral oder tragen ebenso höchstens ein Merkmal. In
+einer Serie hat jede Person ein anderes. Vorzug hat, was auch von hinten zu
+sehen ist; Brille und Bart sind es nicht. Die Kleidungsstücke bleiben im
+Bestand, eine Serie nutzt sie nur mit eigener Entscheidung.
 
 In einer Szene unter `project/kamera/` steht das Feld an der Figur:
 
 ```
 {"id": "a", "ort": [4.6, 4.0], "theta": 315,
- "aussehen": ["grau-gewellt", "lesebrille", "falten", "strickjacke"]}
+ "aussehen": ["grau-gewellt"]}
 ```
 
 Die 122 Namen stehen nach Gruppen in
