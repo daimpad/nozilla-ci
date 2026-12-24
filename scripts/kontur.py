@@ -43,7 +43,7 @@ PROTHESE_ROHR = 2.4               # Radius ihres Rohrs unter dem Schaft: im Maß
 SCHULTER = (11.6, 57.5)           # seitlich, Höhe
 KNOCHEN = (15.6, 13.8)            # Oberarm und Unterarm
 KNOCHEN_HUEFTE = (18.6, 16.4)     # Hand an der Hüfte: länger, damit der Arm frei steht
-ARM_R = (5.6, 5.2, 4.7, 4.4, 3.7)  # Radius von der Schulter zum Handgelenk
+ARM_R = (4.4, 4.0, 3.6, 3.3, 3.0)  # Radius von der Schulter zum Handgelenk (schlanker seit 24. 12. 2026)
 UMRISS = 2.5                      # Strich, in jeder Größe gleich
 
 # Hand: Ballen für die vier Finger und ein Daumen, je als Mittellinie (längs,
@@ -65,6 +65,8 @@ HAND = {
     "abgewandt": (((-3, 0), (2.5, 0), (7.0, 0)), ((-4, 0), (-1, .2), (1.5, .3), (3.5, .3)), (3.8, 4.7, 4.0)),
 }
 DAUMEN_R = (2.6, 2.6, 2.4, 2.2)
+HANDGELENK = (3.4, 3.2, 3.0)      # Unterarm an der Hand
+HAND_MASS = 0.8                   # Größe der Hand
 
 
 # ── Kleine Geometrie ────────────────────────────────────────────────────────
@@ -309,10 +311,11 @@ def _faeustling(lin, hand, daumenseite):
     nx, ny = -uy * daumenseite, ux * daumenseite
     P = lambda u, n: (e[0] + ux * u + nx * n, e[1] + uy * u + ny * n)
     ballen, daumen, rb = hand
-    b = _schlauch([P(*q) for q in kurve(ballen, 8)], rb)
-    d = _schlauch([P(*q) for q in kurve(daumen, 8)], DAUMEN_R)
+    m = HAND_MASS
+    b = _schlauch([P(u * m, n * m) for u, n in kurve(ballen, 8)], [r * m for r in rb])
+    d = _schlauch([P(u * m, n * m) for u, n in kurve(daumen, 8)], [r * m for r in DAUMEN_R])
     # Handgelenk: Ballen und Daumen je für sich weich an den Unterarm, der Spalt bleibt offen
-    unterarm = _schlauch(lin[-9:], (4.4, 4.2, 3.7))
+    unterarm = _schlauch(lin[-9:], HANDGELENK)
     return _schliessen(_schliessen(unterarm.union(b), 13).union(_schliessen(unterarm.union(d), 9)), .4)
 
 
@@ -387,7 +390,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             if l:
                 falte = unary_union(l)
                 rest = ober.buffer(.3).difference(vor.buffer(.3)).intersection(kreis(*xy[0], 14))
-        frei = hand.union(LineString(lin[-11:]).buffer(5)).buffer(1.5)
+        frei = hand.union(LineString(lin[-11:]).buffer(ARM_R[2] + .3)).buffer(1.5)
         L = math.dist(lin[-1], lin[-3]) or 1
         lagen[lage].append(dict(
             form=flaeche, tiefe=max(tf), falte=falte, start=xy[0],
@@ -429,7 +432,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
                 [_glocke(_abtasten(i), .8) for i in S.interiors if Polygon(i).area > grenze(i)])
     # Innere Linien: der Rand eines Teils, soweit er über einem anderen liegt
     innen = []
-    schmal, tief = S.buffer(-1.0), S.boundary.buffer(4.6)
+    schmal, tief = S.buffer(-1.0), S.boundary.buffer(ARM_R[2] * 4.6 / 4.7)
     naht = fuge.difference(roh).buffer(.5)
     for i, p in enumerate(folge):
         rand = p["form"].boundary

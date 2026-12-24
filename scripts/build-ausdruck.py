@@ -267,7 +267,7 @@ ARME = {
     "willkommen":    ("weit offen, Schulterhöhe",    [(43, 0.15, 64)]),
     "gestik":        ("Hand vor dem Körper, offen",  [(23, 0.05, 43), (29, 0.42, 57)]),
     "gestik_tief":   ("Hand vor dem Körper, tiefer", [(23, 0.1, 42), (19, 0.5, 46)]),
-    "ohr":           ("Hand hinter dem Ohr",         [(27, -0.05, 50), (19, -0.1, 69)]),
+    "ohr":           ("Hand hinter dem Ohr",         [(33, 0.1, 48), (24, 0.0, 72)]),
     "uhr":           ("Unterarm quer, Blick darauf", [(22, 0.15, 44), (8, 0.42, 50)]),
     "steif":         ("gestreckt, steif nach unten", [(31, 0.03, 31)]),
     "abwehr":        ("Unterarme vor, Hände hoch",   [(25, 0.25, 47), (24, 0.5, 64)]),
@@ -288,7 +288,9 @@ ARME_FERN = {
     "schwingen_zurueck": [(24.5, -0.02, 45), (25, -0.04, 32)],
 }
 # Im Profil läge die Hand am Kinn vor dem Kopf und die Faust vor dem Rumpf: Sie stehen weiter vorn
-ARME_PROFIL = {"kinn": [(23, 0.3, 41), (4.5, 0.5, 60)], "daumen": [(20, -0.1, 41), (18, 0.7, 48)]}
+ARME_PROFIL = {"kinn": [(23, 0.3, 41), (4.5, 0.5, 60)], "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
+               # ein erhobener Arm stünde im Profil wie ein Kamm auf dem Kopf: er geht schräg nach vorn oben
+               **{n: [(18, -0.1, 50), (14, 0.75, 76)] for n in ("melden", "zeigen_oben", "winken", "gruessen")}}
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
 # (nach dem Körper, vor dem Kopf) und vorn (nach dem Gesicht).
 ARM_LAGE = {"kopf": "zwischen", "hinterkopf": "zwischen", "ohr": "zwischen", "gestik": "vorn",
@@ -302,6 +304,12 @@ ARM_HAND = {"faust": "faust", "daumen": "daumen", "verschraenkt": "faust", "vers
             "zeigen_oben": "zeigen", "zeigen_unten": "zeigen", "zeigen_vorn": "zeigen",
             **{n: "offen" for n in ("hoch", "willkommen", "offen", "praesentieren", "winken", "gruessen",
                                     "erklaeren", "erklaeren_tief", "gestik", "stopp", "abwehr", "zucken")}}
+# Haltungen eines Arms, die für den Blick nach rechts gezeichnet sind (der Arm rechts im Bild):
+# Blickt die Figur nach links, trägt sie der andere Arm, sonst läge die Hand als Fleck vor dem
+# Körper oder der Arm hinter dem Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine
+# Richtung im Bild und bleiben, wo sie sind.
+EINARMIG = {"melden", "zeigen_oben", "winken", "gruessen", "faust", "stopp", "daumen", "praesentieren", "uhr",
+            "hinterkopf", "kinn"}
 AM_KOPF = {"kopf", "hinterkopf", "ohr", "haende_brust"}     # das Ziel liegt am Kopf, nicht am Körper
 
 BEINE = {
@@ -411,6 +419,10 @@ def _arme(arme, theta):
         nah = 0 if s > 0 else 1
         if _namen(arme[nah]) == {"haengend"}:
             return arme[1], arme[0]
+    # Nach links ist das Spiegelbild von nach rechts: Die Geste trägt der Arm auf der Seite, zu
+    # der die Figur blickt.
+    if abs(s) > 0.1 and _namen(arme[1 if s < 0 else 0]) <= EINARMIG and _namen(arme[0 if s < 0 else 1]) == {"haengend"}:
+        return arme[1], arme[0]
     return tuple(arme)
 
 

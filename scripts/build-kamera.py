@@ -1965,6 +1965,30 @@ class Szene:
         return [round(x["ort"][0] + a / 2 + o[0] * k - SITZ_TIEFE * vor[0], 3),
                 round(x["ort"][1] + b / 2 + o[1] * k - SITZ_TIEFE * vor[1], 3)], theta
 
+    def _tiefe_im_sitz(self, did, tiefen):
+        """Tiefe einer Figur auf dem Sitz did. Sitze, die bündig nebeneinander stehen, sind ein
+        Möbel (Sofa): Wer auf einem sitzt, liegt vor allen, sonst deckte der vordere Sitz sein Bein."""
+        def flaeche(k):
+            x = self.dinge[k]
+            a, b = D.SITZE[x["ding"]]["flaeche"][::-1] if _links(x) else D.SITZE[x["ding"]]["flaeche"]
+            return x["ort"][0], x["ort"][1], x["ort"][0] + a, x["ort"][1] + b
+        reihe, neu = {did}, True
+        while neu:
+            neu = False
+            for k, x in self.dinge.items():
+                if k in reihe or x["ding"] != self.dinge[did]["ding"] or x["ort"][2] != self.dinge[did]["ort"][2]:
+                    continue
+                r0, l0, r1, l1 = flaeche(k)
+                for m in tuple(reihe):
+                    q0, m0, q1, m1 = flaeche(m)
+                    seite = min(abs(l0 - m1), abs(m0 - l1)) < 0.02 and min(r1, q1) - max(r0, q0) > 0.1
+                    laengs = min(abs(r0 - q1), abs(q0 - r1)) < 0.02 and min(l1, m1) - max(l0, m0) > 0.1
+                    if seite or laengs:
+                        reihe.add(k)
+                        neu = True
+                        break
+        return max(tiefen[k] for k in reihe) + 1e-6 + 1e-7 * (tiefen[did] - min(tiefen[k] for k in reihe))
+
     def sitz(self, fid, i):
         """Kennung des Stuhls, auf dem die Figur in Bild i sitzt, sich setzt oder von dem sie
         aufsteht; sonst None."""
@@ -3028,7 +3052,7 @@ class Szene:
             px, py = ip(r, l, 0, s)
             fr, fl = self.fussort(fid, i)
             did = self.sitz(fid, i)
-            tiefe = tiefen[did] + 1e-6 if did else fr + fl
+            tiefe = self._tiefe_im_sitz(did, tiefen) if did else fr + fl
             if t["beine"] == SITZBEINE or (isinstance(t["beine"], dict) and did):
                 # der Sitz liegt höher als der Hocker der Vorlage: die Figur hebt sich mit ihrer Hüfte
                 heb = t["beine"]["hebung"] if isinstance(t["beine"], dict) else -12
