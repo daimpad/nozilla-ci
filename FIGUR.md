@@ -659,7 +659,7 @@ keinen Wert; neu sind nur Teile, die sich kombinieren lassen. Skript:
 | Arme | `arme=(links, rechts)` | 38 Haltungen je Seite |
 | Beine | `beine` | stehen, breit, gehen, tippen, sitzen, huepfen |
 | Körper | `lehne` | Neigung zur Blickrichtung in Grad |
-| Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung |
+| Zeichen | `zeichen_` | über dem Kopf: frage, ausruf, punkte, haken, kreuz, zickzack; am Körper: stress, puste, sprechen, bewegung, achtung, tippen, sprung; in einer Blase: spricht-frage, spricht-ausruf, spricht-haken, spricht-kreuz, spricht-zeilen, denkt-frage, denkt-punkte |
 
 Daraus sind 30 Ausdrücke in vier Gruppen (positiv, nachdenklich und neutral,
 kritisch und negativ, kommunikativ) und 23 Gesten (Zeigen, Grüßen, Hände und
@@ -678,7 +678,7 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
   schwingenden Armen im Schritt. Die Figur rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
-* **Ein Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
+* **Ein freies Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
   oder Mund liegt hinter dem Kopf. Beides setzt das Skript selbst.
 * **Grün** sitzt höchstens im Häkchen, nie auf dem Körper.
 * **Unter Maß 0,72** trägt das Gesicht kaum noch. Dort spricht die Haltung,
@@ -698,6 +698,29 @@ der Baukasten in sechs Durchläufen: Die Originalposen sind pixelgleich, kein
 Paar von Ausdrücken liegt zu nah, 21.904 Kombinationen sind ohne Fehler in
 den Ebenen. Protokoll im Gesamtinventar der Erklärvideos
 (`master-visual-inventory/production-log/ausdruck-pruefung.md`).
+
+## Sprech- und Gedankenblasen
+
+Entschieden am 24. 12. 2026. Was eine Figur sagt, fragt oder denkt, steht in
+einer Blase am Kopf, nicht als loses Zeichen daneben. Skript:
+[`scripts/blasen.py`](scripts/blasen.py), gesetzt von
+[`scripts/build-ausdruck.py`](scripts/build-ausdruck.py).
+
+* **Form.** Die Blase gehört zum Menschen und ist rund wie die Figur. Wer
+  spricht, hat ein Oval mit Zipfel zum Mund; wer denkt, eine Wolke, die an zwei
+  Kreisen über der Stirn hängt. Weiß, ein durchgehender Umriss wie die Figur,
+  kein Schatten.
+* **Wer eine bekommt.** Sprechblase: Fragen, Warnen, Aufmerksam machen,
+  Überraschung, Zustimmen, Widersprechen, Empfehlen, Erklären, Kommentieren.
+  Gedankenblase: Verwunderung, Verwirrung, Nachdenklichkeit. Drei Zeilen heißen:
+  Die Figur spricht, der Wortlaut zählt nicht.
+* **Wer keine bekommt.** Zeichen am Körper (Aufatmen, Winken, Aufmerken, Tippen,
+  Hüpfen) und das Häkchen neben „Daumen hoch“ bleiben frei.
+* **Höchstens eine Blase je Figur.** Sie ist das eine Zeichen der Figur.
+* **Grün** ist höchstens das Häkchen, wenn es die grüne Stelle des Bildes ist.
+* **Ort.** Neben dem Kopf auf der Seite, zu der die Figur schaut. Liegt dort eine
+  erhobene Hand, steht die Blase über dem Scheitel; über Haar und Hut rückt sie
+  höher. Sie verdeckt kein Gesicht und keine Hand. Das setzt das Skript selbst.
 
 ## Haltung in einer Szene
 

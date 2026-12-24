@@ -369,7 +369,10 @@ def rahmen(bew, k=K):
         xs.append(x)
         zs.append(o[2])
     x0, x1 = min(xs) - 62 * k, max(xs) + 62 * k
-    y0 = -(118 + max(zs)) * k
+    blase = any(z in A.BLASEN for i in range(bew.n + 1) for z in bew.teile(i)["zeichen_"])
+    if blase:                             # Platz für die Blase am Kopf (FIGUR.md, „Sprech- und Gedankenblasen“)
+        x0, x1 = x0 - 14 * k, x1 + 14 * k
+    y0 = -((166 if blase else 118) + max(zs)) * k
     return (x0, y0, x1 - x0, -y0 + 26 * k)
 
 

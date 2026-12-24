@@ -56,6 +56,7 @@ INK, FL, SIG, PAPIER, UMRISS = B.INK, B.FL, B.SIG, B.PAPIER, B.UMRISS
 KO = B.KO
 sys.path.insert(0, os.path.join(CI, "scripts"))
 import aussehen as AU  # noqa: E402
+import blasen as BL  # noqa: E402
 RX, HB, HR, KOPF_Z, HUEFTE, BEIN_S = B.RX, B.HB, B.HR, B.KOPF_Z, B.HUEFTE, B.BEIN_S
 S2 = math.sqrt(2)
 SCHULTER = (15, 0.0, 57)              # Ursprung der Armpunkte in ARME
@@ -529,7 +530,9 @@ def bein_punkte(k, theta, haltung, seite):
 
 # ── Zeichen ─────────────────────────────────────────────────────────────────
 # Eckig wie die Dinge, Strich 2,5 wie der Umriss der Figur, Tinte. Nur das
-# Häkchen darf die grüne Stelle eines Bildes sein.
+# Häkchen darf die grüne Stelle eines Bildes sein. Was die Figur sagt oder denkt,
+# steht in einer Blase (blasen.py, entschieden am 24. 12. 2026): „spricht-frage“,
+# „denkt-punkte“ …; frei bleiben die Zeichen am Körper und das Häkchen am Daumen.
 ZEICHEN = {
     "frage": "Fragezeichen", "ausruf": "Ausrufezeichen", "punkte": "drei Punkte (denken, warten)",
     "haken": "Häkchen (grün möglich)", "kreuz": "Kreuz", "zickzack": "Zickzack (Spannung)",
@@ -537,6 +540,9 @@ ZEICHEN = {
     "bewegung": "Bewegungsbögen an der Hand", "achtung": "zwei Striche über dem Kopf",
     "tippen": "Striche am Fuß", "sprung": "Striche unter den Füßen",
 }
+BLASEN = {f"{a}-{i}": f"{BL.ARTEN[a]}, {BL.INHALTE[i]}" for a, i in (
+    ("spricht", "frage"), ("spricht", "ausruf"), ("spricht", "haken"), ("spricht", "kreuz"), ("spricht", "zeilen"),
+    ("denkt", "frage"), ("denkt", "punkte"))}
 
 
 def _poly(pts, w=UMRISS, farbe=INK, join="miter", cap="butt"):
@@ -703,9 +709,18 @@ def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme
         elif z == "sprung":
             for xx in (-9, 0, 9):
                 s += _linie(xx * k, 4 * k, xx * k, 12 * k, UMRISS, "butt")
+    r = lehne * math.sin(t)
     if lehne:
-        r = lehne * math.sin(t)
         s = f'<g transform="rotate({f(r)} 0 0)">{s}</g>'
+    for z in zeichen_:
+        if z in BLASEN:                   # die Blase steht gerade, auch wenn der Körper lehnt
+            a = math.radians(r)
+            dreh = lambda x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
+            s += BL.zeichne(z, *dreh(hx, hy), hr, 1 if math.sin(t) >= -0.01 else -1,
+                            [dreh(*p) for p in hand.values()], f, INK, FL, SIG, UMRISS, gruen=gruen_haken,
+                            luft=AU.ueberstand(aussehen)[1] * k if aussehen else 0.0)
+        elif z not in ZEICHEN:
+            raise ValueError(f"unbekanntes Zeichen „{z}“ ({', '.join([*ZEICHEN, *BLASEN])})")
     return s
 
 
@@ -739,14 +754,14 @@ AUSDRUECKE = {
                beine="breit"),
     "neugier": A(POS, "Neugier", theta=45, augen="gross", brauen="hoch", mund="klein", blick_y=0.2, lehne=9),
     "ueberraschung": A(POS, "Überraschung", augen="gross", brauen="hoch", mund="staunen",
-                       arme=("abwehr", "abwehr"), zeichen_=("ausruf",)),
+                       arme=("abwehr", "abwehr"), zeichen_=("spricht-ausruf",)),
     "erleichterung": A(POS, "Erleichterung", augen="zu", mund="o", blick_y=-0.4, kopf_dz=1.5,
                        arme=("locker", "locker"), zeichen_=("puste",)),
     "zuversicht": A(POS, "Zuversicht", brauen="gerade", mund="schmunzeln", blick_y=-0.4,
                     arme=("haengend", "faust"), beine="breit"),
     # Nachdenklich und neutral
     "nachdenklichkeit": A(NACH, "Nachdenklichkeit", mund="klein", blick=-0.7, blick_y=-0.6,
-                          arme=("haengend", "kinn"), zeichen_=("punkte",)),
+                          arme=("haengend", "kinn"), zeichen_=("denkt-punkte",)),
     "konzentration": A(NACH, "Konzentration", theta=45, augen="halb", brauen="tief", mund="gerade",
                        blick_y=0.6, arme=("unterarme_vor", "unterarme_vor"), lehne=6),
     "aufmerksamkeit": A(NACH, "Aufmerksamkeit", augen="gross", brauen="hoch", mund="gerade", blick=0.6,
@@ -755,7 +770,7 @@ AUSDRUECKE = {
                  arme=("verschraenkt", "verschraenkt")),
     "unsicherheit": A(NACH, "Unsicherheit", brauen="sorge", mund="welle", neigung=8, blick=-0.3,
                       arme=("haengend", "hinterkopf")),
-    "verwunderung": A(NACH, "Verwunderung", brauen="hoch", mund="o", neigung=13, zeichen_=("frage",)),
+    "verwunderung": A(NACH, "Verwunderung", brauen="hoch", mund="o", neigung=13, zeichen_=("denkt-frage",)),
     "gleichgueltigkeit": A(NACH, "Gleichgültigkeit", augen="halb", mund="gerade", blick=-0.9, neigung=-4,
                            arme=("ruecken", "ruecken")),
     # Kritisch und negativ
@@ -764,7 +779,7 @@ AUSDRUECKE = {
     "enttaeuschung": A(KRIT, "Enttäuschung", augen="halb", brauen="sorge", mund="runter", blick_y=0.9,
                        kopf_dz=2.5, arme=("haengend", "haengend")),
     "verwirrung": A(KRIT, "Verwirrung", brauen="skeptisch", mund="welle", neigung=-6,
-                    arme=("zucken", "zucken"), kopf_dz=2, zeichen_=("frage",)),
+                    arme=("zucken", "zucken"), kopf_dz=2, zeichen_=("denkt-frage",)),
     "besorgnis": A(KRIT, "Besorgnis", brauen="sorge", mund="welle", blick_y=-0.2, neigung=-5,
                    arme=("haende_brust", "haende_brust")),
     "aerger": A(KRIT, "Ärger", theta=45, brauen="aerger", mund="gepresst", lehne=8,
@@ -775,21 +790,21 @@ AUSDRUECKE = {
                         arme=("kopf", "kopf")),
     # Kommunikativ: im Gespräch mit jemandem rechts im Bild (45 Grad)
     "erklaeren": A(KOMM, "Erklären", theta=45, mund="sprechen", arme=("gestik_tief", "gestik"),
-                   zeichen_=("sprechen",)),
+                   zeichen_=("spricht-zeilen",)),
     "zuhoeren": A(KOMM, "Zuhören", theta=45, mund="ruhig", brauen="hoch", neigung=9,
                   arme=("haengend", "ohr")),
     "zustimmen": A(KOMM, "Zustimmen", theta=45, augen="froh", mund="laecheln", blick_y=0.7,
-                   arme=("haengend", "daumen"), zeichen_=("haken",)),
+                   arme=("haengend", "daumen"), zeichen_=("spricht-haken",)),
     "widersprechen": A(KOMM, "Widersprechen", theta=45, brauen="aerger", mund="gerade", neigung=-6,
-                       arme=("haengend", "stopp"), zeichen_=("kreuz",)),
+                       arme=("haengend", "stopp"), zeichen_=("spricht-kreuz",)),
     "fragen": A(KOMM, "Fragen", theta=45, brauen="hoch", mund="o", arme=("haengend", "melden"),
-                zeichen_=("frage",)),
+                zeichen_=("spricht-frage",)),
     "warnen": A(KOMM, "Warnen", theta=45, brauen="aerger", mund="warnen", arme=("haengend", "zeigen_oben"),
-                zeichen_=("ausruf",)),
+                zeichen_=("spricht-ausruf",)),
     "empfehlen": A(KOMM, "Empfehlen", theta=45, mund="laecheln", neigung=6, arme=("haengend", "praesentieren"),
-                   zeichen_=("haken",), gruen_haken=True),
+                   zeichen_=("spricht-haken",), gruen_haken=True),
     "kommentieren": A(KOMM, "Kommentieren", mund="sprechen", brauen="hoch", blick=0.5, neigung=6,
-                      arme=("haengend", "praesentieren"), zeichen_=("sprechen",)),
+                      arme=("haengend", "praesentieren"), zeichen_=("spricht-zeilen",)),
 }
 
 G_ZEIGEN, G_GRUSS, G_HAENDE, G_STAND, G_REAKT = ("Zeigen", "Grüßen", "Hände und Arme",
@@ -817,7 +832,7 @@ GESTEN = {
     "offen-praesentieren": A(G_HAENDE, "Hände offen", mund="laecheln", brauen="hoch", arme=("offen", "offen")),
     "hand-am-kinn": A(G_HAENDE, "Hand am Kinn", theta=315, mund="ruhig", arme=("kinn", "haengend")),
     "aufmerksam-machen": A(G_HAENDE, "Aufmerksam machen", mund="sprechen", brauen="hoch",
-                           arme=("haengend", "melden"), zeichen_=("ausruf",)),
+                           arme=("haengend", "melden"), zeichen_=("spricht-ausruf",)),
     "praesentieren": A(G_HAENDE, "Präsentieren (neben sich)", theta=45, mund="laecheln",
                        arme=("haengend", "praesentieren"), ding="tafel"),
     "stehen": A(G_STAND, "Stehen (Original)", mund="laecheln", augen_r=0.15),
@@ -897,8 +912,8 @@ def befunde(k=1.0, theta=0, arme=("haengend", "haengend"), beine="stehen", kopf_
 # Rahmen im Maß 1,0 um den Fußpunkt (x0, y0, Breite, Höhe). Alle Ausdrücke
 # passen in „ganz“; „portraet“ und „avatar“ zeigen Kopf und Schultern.
 FORMATE = {
-    "ganz": (-64, -140, 128, 156),
-    "oberkoerper": (-64, -140, 128, 108),
+    "ganz": (-76, -166, 152, 182),
+    "oberkoerper": (-76, -166, 152, 134),
     "portraet": (-36, -122, 72, 72),
     "avatar": (-30, -116, 60, 60),
 }
@@ -940,7 +955,7 @@ def _schluessel(key):
 
 def vorlage_uebersicht():
     """Alle Ausdrücke und Gesten in Gruppen, je mit Namen."""
-    sp, ze, li, spalten = 112, 168, 180, 8
+    sp, ze, li, spalten = 128, 188, 180, 8
     zeilen = []
     for gruppen, quelle in ((("Positiv", "Nachdenklich und neutral", "Kritisch und negativ", "Kommunikativ"),
                              AUSDRUECKE), (None, GESTEN)):
@@ -958,8 +973,8 @@ def vorlage_uebersicht():
             s += text(20, y + 20, g.upper(), 9)
         for j, x in enumerate(e):
             cx = li + j * sp + sp / 2
-            s += f'<g transform="translate({f(cx)} {f(y + 128)})">{figur(0.9, **teile_von(x))}</g>'
-            s += text(cx, y + 156, x["name"].upper(), 7.5, "middle", "400")
+            s += f'<g transform="translate({f(cx)} {f(y + 148)})">{figur(0.9, **teile_von(x))}</g>'
+            s += text(cx, y + 176, x["name"].upper(), 7.5, "middle", "400")
     return svg_datei(s, w, h, "Hausfigur, alle Ausdrücke und Gesten")
 
 
