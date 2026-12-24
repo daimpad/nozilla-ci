@@ -3566,13 +3566,17 @@ def _pruefe_oeffnung(sz, wid, x, wer, art, zz, wo, oe, schritte, a, b, fehler):
                           f"oder auf einem Ding (z > 0)")
         # Der Weg von oben ist frei: Über seinem Platz steht im Bild keine Figur, kein Ding und
         # kein anderes Wesen, solange es kommt oder geht (es flöge durch sie hindurch)
+        # Das Ding, auf dem es landet (z > 0 über dessen Grundfläche), ist sein Boden und steht
+        # nicht im Weg (TIERE.md: auch auf ein Ding)
         x0, _, x1, y1 = sz.wesen_rahmen(wid, schritte[0]["ab"] if fassung else None)
         im_weg = {}
+        boden = {did for did in sz.dinge if zz and _abstand_flaeche([wo, wo], sz.ding_flaeche(did)) == 0
+                 and sz.dinge[did]["ort"][2] < zz}
         for e in schritte:
             for i in range(e["ab"], min(e["ab"] + WECHSEL_BILDER, sz.n)):
                 kaesten = [("Figur", fid, sz.figur_rahmen(fid, i)) for fid in sz.figuren
                            if sz.teile(fid, i) is not None]
-                kaesten += [("Ding", did, sz.rahmen(did, i, i + 1)) for did in sz.dinge]
+                kaesten += [("Ding", did, sz.rahmen(did, i, i + 1)) for did in sz.dinge if did not in boden]
                 kaesten += [(sz._art(w2), w2, sz.wesen_rahmen(w2, i)) for w2 in sz.wesen
                             if w2 != wid and sz.wesen_lage(w2, i) is not None]
                 for art2, wer2, k in kaesten:
@@ -4753,6 +4757,11 @@ def selbsttest():
     erwarte("Boden unter den Füßen", ws(ort=[3.4, 2.2]), "von den Füßen von Figur a", wes)
     erwarte("Von oben neben der Platte", ws(von="oben", ort=[8.5, 2.4]), "landet neben der Platte", wes)
     erwarte("Von oben durch die Figur", ws(von="oben", ort=[3.9, 2.9]), "sein Weg führt in Bild 24 durch Figur a", wes)
+    # Auf ein Ding landen: Das Ding darunter ist der Boden, ein anderes steht weiter im Weg
+    hoch = pruefe(szene(ws(von="oben", ort=[1.2, 2.4, 60]), wes))[0]
+    if any("durch Ding tafel" in f for f in hoch):
+        falsch.append(f"Vogel landet auf der Tafel: {hoch}")
+    erwarte("Von oben neben dem Ding", ws(von="oben", ort=[1.6, 3.8, 20]), "durch Ding tafel", wes)
     erwarte("Yeti grün", lambda d: d["wesen"][0].update(wesen="yeti"), "hat keine grüne Stelle", wes)
     erwarte("Schritt doppelt", lambda d: d["wesen"][0]["spur"].append({"schritt": "gruen", "ab": 120}),
             "jeder Schritt höchstens einmal", wes)

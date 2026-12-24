@@ -205,7 +205,8 @@ Rasterweite freie Fläche (`BODEN_RAND` in `scripts/build-kamera.py`): bis zur
 Kante der Platte, zu jedem Ding und zu den Füßen aller, die währenddessen
 stehen. Aus dem Boden steigt es nur auf der Platte, nicht auf einem Ding. Wer
 von oben kommt, hat über seinem Platz einen freien Weg: Keine Figur, kein Ding
-und kein anderes Wesen steht im Bild darüber.
+und kein anderes Wesen steht im Bild darüber. Das Ding, auf dem es landet, ist
+sein Boden und zählt nicht dazu.
 
 Wechsel, wenn das Wesen steht:
 
