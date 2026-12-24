@@ -20,8 +20,12 @@ def fl(g, m):
 
 
 def hemd(K, aerm=1, m=WEISS, unten=T):
-    g = U(K.rumpf(OBEN, unten), K.aermel(min(aerm, 0.9)))
-    return fl(g.intersection(box(-90, OBEN - K.heb, 90, 60)), m)
+    oben = box(-90, OBEN - K.heb, 90, 60)
+    leib = K.rumpf(OBEN, unten).intersection(oben)
+    g = U(leib, K.aermel(min(aerm, 0.9)).intersection(oben))
+    if m != STREIF:
+        return fl(g, m)
+    return [fl(g, WEISS), Streifen(K.streifen(g, leib, min(aerm, 0.9), unten))]
 
 
 def quer(K, y, w=2.5):
@@ -169,17 +173,9 @@ z(
     "Blazer",
     "kleidung",
     lambda K: [hemd(K, 1, RASTER, -33), hose(K, m=WEISS, oben=-33), saum(K, 0.92), quer(K, -33), schuhe(K)],
-    frei(
-        5,
-        # ohne Knopf; schräg und im Sitzen bleibt nur das nahe Revers (druck: schmale Teile entfallen)
-        nach=(
-            # am Hals deckt Weiß die Linie des Ausschnitts: Neben dem Revers bliebe von ihr nur ein kurzer Strich
-            F(V((-12, -70), (12, -70), (12, -63), (6, -58), (-6, -58), (-12, -63)), WEISS, 0, hart=True),
-            F(V((-5.6, -67), (5.6, -67), (0, -46)), WEISS, 0, hart=True),
-            linien(GL((0, -46), (0, -33)), w=2.2),
-            F(beide(V((5.6, -67.4), (10.4, -64), (9.6, -57), (0, -45.6))), WEISS, 2.2, hart=True),
-        ),
-    ),
+    # ohne Knopf und ohne Revers (Auftraggeber, 24. 12. 2026: „vereinfachen oder entfernen“): ein tiefer
+    # spitzer Ausschnitt von Umriss zu Umriss und die Naht darunter
+    frei(18, spitz=True, naht=-33),
 )
 z(
     "Karohemd offen",
@@ -194,17 +190,11 @@ z(
 
 
 def kapuze(K):
+    # der Rand der Kapuze ist ein breiter Kragen aus zwei Bögen, ohne Kordeln (Auftraggeber, 24. 12. 2026:
+    # „vereinfache die Linie oder entfernen“); die Kapuze selbst liegt im Nacken
     hinten = F(G((-10, -66), (0, -67.6), (10, -66), (8, -57), (0, -49), (-8, -57)), WEISS, 2.4)
-    vorn = F(V((-12, -69), (12, -69), (12, -63), (6, -57), (0, -55.4), (-6, -57), (-12, -63)), WEISS, 2.4, hart=True)
-    return [
-        K.druck(hinten, hinten=True),
-        K.druck(
-            vorn,
-            linien(L((-7, -68), (0, -60.6), (7, -68)), w=2),
-            linien(GL((-3, -56), (-3.4, -48)), GL((3, -56), (3.4, -47))),
-            linien(GL((-7, -46), (7, -46), (10, -38.6)), GL((-7, -46), (-10, -38.6)), w=2),
-        ),
-    ]
+    tasche = linien(GL((-7, -46), (7, -46), (10, -38.6)), GL((-7, -46), (-10, -38.6)), w=2)
+    return [K.druck(hinten, hinten=True), K.druck(tasche), K.halsausschnitt(9, band=4.6)]
 
 
 z(

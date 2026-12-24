@@ -233,14 +233,7 @@ z(
         for a in um(78 + d * 5, 282 - d * 5, 10)
     ],
     kurz(2.4),
-    # wenige, klare Scheitel statt vieler feiner Linien (Auftraggeber, 24. 12. 2026: „zu kleinteilig“)
-    Rille(
-        *[[(a, -8 if abs(a) < 60 else 0), (a, -13), (a, -16.6)] for a in range(-144, 181, 36)],
-        r=rund(2.4),
-        farbe=WEISS,
-        w=2,
-        sicht=62
-    )
+    # ohne weiße Scheitel (Auftraggeber, 24. 12. 2026: „Linien weg“): Die Stränge selbst gliedern das Haar
 )
 z(
     "Cornrows",

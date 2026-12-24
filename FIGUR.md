@@ -548,7 +548,8 @@ Die 123 Namen stehen nach Gruppen in
   Streifen, Karo), nie grün. Das Muster endet am Kragen und am Ärmel; Hals und
   Hände bleiben frei. Am erhobenen Arm läuft es bis an die Schulter.
   Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt wie die der Dinge,
-  Streifen und Karo vergrößern sich mit der Figur.
+  Streifen und Karo vergrößern sich mit der Figur; die Streifen eines
+  Oberteils sind Flächen (siehe unten).
 * **Keine Nase und keine Ohren**, auch nichts, was daran hängt (Ohrringe,
   Hörgeräte).
 * **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
@@ -580,11 +581,29 @@ Die 123 Namen stehen nach Gruppen in
   (`_bis_umriss` in `scripts/aussehen/grund.py`). Bündchen sind 4,6 Einheiten
   breit.
 * **Wenige, klare Teile statt vieler kleiner.** Scheitel auf Haar aus Tinte
-  (Locs, Cornrows) sind wenige Linien von 2 px, am Rand des Kopfs stehen
-  keine (`sicht` in `Rille`). Der Blazer trägt keinen Knopf; von schräg und
-  im Sitzen bleibt nur das nahe Revers, ein schmaler Rest eines Teils
+  (Cornrows) sind wenige Linien von 2 px, am Rand des Kopfs stehen keine
+  (`sicht` in `Rille`); Locs tragen keine weißen Linien. Der Blazer hat
+  weder Knopf noch Revers: ein tiefer spitzer Ausschnitt von Umriss zu
+  Umriss und die Naht darunter (`spitz`, `naht` in `halsausschnitt`). Der
+  Kapuzenpullover trägt vorn einen breiten runden Kragen aus zwei Bögen,
+  ohne Kordeln, die Kapuze liegt im Nacken. Ein schmaler Rest eines Teils
   entfällt (`druck`). Ein neues Teil wird schräg und im Sitzen geprüft, nicht
   nur von vorn.
+* **Der Ausschnitt ist ein Bogen von Umriss zu Umriss** (nachgebessert am
+  24. 12. 2026). Schräg dreht er sich nur halb mit dem Körper: Seine tiefste
+  Stelle liegt zwischen Mitte und Rand, beide Enden stehen etwa gleich hoch.
+  Ganz mitgedreht lief er als Band über die Brust bis zur Achsel. An einem
+  erhobenen Arm endet er in der Kehle zwischen Hals und Arm (`_rand`).
+* **Streifen sind Flächen im Maß der Figur**, kein Raster im Bild
+  (nachgebessert am 24. 12. 2026): Sie sind 3,1 Einheiten stark, folgen sich
+  alle 7,5 Einheiten, zählen vom Saum aufwärts und liegen waagerecht, auch
+  auf den Ärmeln. Am Ärmel bleibt ein Streifen nur, wenn er am Rumpf hängt
+  oder den Arm ganz quert; ein Stück, das der Umriss des Arms abschneidet,
+  entfällt (`streifen` in `scripts/aussehen/grund.py`). Socken und
+  Bommelmütze behalten das Muster `streif`.
+* **Ein Punkt im Gesicht bleibt rund oder entfällt.** Das Muttermal sitzt
+  unter dem Mundwinkel; nahe am Rand des Kopfs rückt es ein Stück herein,
+  auf der abgewandten Seite fehlt es (`punkte` in `Druck`).
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
   Schritte, die Füße rutschen nicht.
 
