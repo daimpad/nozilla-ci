@@ -156,6 +156,9 @@ steht der Ellbogen hinten, und der Unterarm geht ein wenig vor (`haengend` in
 `scripts/build-figur.py`). Schräg von vorn (45°, 315°) hängt
 der abgewandte Arm hinter dem Körper, sein Rand steht gleichmäßig über: Er
 steht nicht ab und liegt nicht vor dem Bauch (entschieden am 23. 12. 2026).
+Er setzt an der Schulter an, nicht am Hals: Der Hals schließt sichtbar ab,
+dann kommt die Schulter, dann der Arm, auch bei erhobenem Arm (Auftraggeber,
+24. 12. 2026; `FERNE_TIEFER`, `FERNE_KEHLE`, `FERNER_ANSATZ` in `kontur.py`).
 Beim Gehen schwingt er dort nur wenig. Streckt er sich nach vorn, geht er halb
 zur Seite. Braucht eine Haltung schräg, im Profil oder von vorn eigene Punkte,
 stehen sie in `ARME_FERN`, `ARME_NAH`, `ARME_PROFIL`, `ARME_PROFIL_FERN` und

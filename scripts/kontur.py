@@ -65,6 +65,9 @@ DAUMEN_R = (2.2, 2.1, 2.0, 1.8)
 HAND_MASS = 1.0                   # Größe der Hand
 ELLBOGEN = 3.2                    # so weit vor und nach dem Gelenk rundet sich der Arm: der Knick bleibt sichtbar
 FERNE_SCHULTER = 5.5             # so weit rückt schräg die abgewandte Schulter nach außen
+FERNE_TIEFER = -4.5               # und nach unten: der Hals schließt ab, dann kommt die Schulter, dann der Arm
+FERNE_KEHLE = 5.0                 # Bogen vom Hals auf die abgewandte Schulter
+FERNER_ANSATZ = 8.0               # so weit unter der Schulter beginnt die Linie zwischen Körper und abgewandtem Arm
 SPALT = 1.3                       # halbe Breite eines Spalts zwischen Arm und Körper, der sich noch schließt
 GEBEUGT = 12.0                    # liegt das Ziel der Hand näher an der Schulter, führt der Ellbogen
 
@@ -287,7 +290,7 @@ def _loese(a, seite, theta):
     bild = lambda q: punkt(theta, seite * q[0], q[1] / EINHEIT, q[2])
     s, ts = bild(S)
     if abs(st) > .1 and ts < -.05:            # die abgewandte Schulter sitzt am Rand des Körpers, sonst käme der Arm aus der Brust
-        S = _plus(S, (FERNE_SCHULTER, 0, 0))
+        S = _plus(S, (FERNE_SCHULTER, 0, FERNE_TIEFER))
         s, ts = bild(S)
     if a[0] == "arm":
         _, pts, hand, lage, laengen = a
@@ -479,7 +482,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         g = leib.union(a["ober"])
         oben = Polygon([(-60, y - 1), (60, y - 1), (60, ky), (-60, ky)])
         if not profil:
-            ansatz.append(_schliessen(g, 8).intersection(oben).intersection(kreis(x, y, 26)))
+            ansatz.append(_schliessen(g, FERNE_KEHLE if a["fern"] else 8).intersection(oben).intersection(kreis(x, y, 26)))
         if not a["fern"]:
             ansatz.append(_schliessen(g, 2.2).intersection(kreis(x, y, 16)))
     S = unary_union([leib] + [a["form"] for a in glieder] + ansatz)
@@ -512,7 +515,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             zug = leib.boundary.intersection(a["form"].buffer(4))
             if a["fern"]:
                 oben = [p for p in shapely.get_coordinates(leib.boundary.intersection(a["form"].boundary)).tolist()]
-                gelenk = kreis(*min(oben, key=lambda p: p[1]), 2.6) if oben and not profil else Point()
+                gelenk = kreis(*min(oben, key=lambda p: p[1]), FERNER_ANSATZ) if oben and not profil else Point()
                 if weit and not profil:       # über der Schulter geht der erhobene Arm in den Hals über
                     gelenk = Polygon([(-60, y - 2), (60, y - 2), (60, y - 60), (-60, y - 60)])
             zug = zug.difference(gelenk).difference(vor_leib)

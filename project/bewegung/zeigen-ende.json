@@ -12,18 +12,18 @@
   },
   "schluessel": [
     {
-      "bild": 14,
+      "bild": 16,
       "arme": [
         "haengend",
         "haengend"
       ]
     },
     {
-      "bild": 14,
+      "bild": 16,
       "blick": 0.6
     },
     {
-      "bild": 16,
+      "bild": 18,
       "theta": 0,
       "kurve": "hart"
     },

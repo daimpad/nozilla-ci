@@ -248,8 +248,8 @@ def haengend(theta, seite):
     st, ct = math.sin(t), math.cos(t)
     if abs(ct) < 0.1:                         # im Profil: Ellbogen nach hinten, Unterarm leicht nach vorn
         return KO.arm([(18, -0.2, 45), (18, 0.1, 30)], "haengend", "haengend")
-    if ct > 0.1 and seite * st > 0.1:         # der abgewandte Arm hängt hinter dem Körper und steht wenig über
-        return KO.arm([(24, 0, 40), (23.4, 0, 23)], "abgewandt", "haengend")
+    if abs(ct) > 0.1 and seite * st > 0.1:   # der abgewandte Arm hängt hinter dem Körper und steht gleichmäßig über
+        return KO.arm([(24, 0, 36), (25, 0, 22)], "abgewandt", "haengend")
     if abs(st) < 0.1:
         return KO.arm([(24, 0, 44), (19.4, 0, 29.5)], "haengend" if ct > 0 else "abgewandt", "haengend")
     return KO.arm([(23, -0.1, 45), (21.4, -0.02, 30)], "haengend" if ct > 0 else "abgewandt", "haengend")
