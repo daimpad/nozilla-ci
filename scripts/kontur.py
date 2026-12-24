@@ -453,7 +453,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
             weg.append(naht)
         weg += [q["form"].buffer(2.1) for q in folge[i + 1:]]
         # Ein Bein vor dem Körper (Sitzen) hat eine durchgehende Linie, auch über einem Spalt, der sich schließt
-        feld = Polygon(leib.exterior) if p is vorderstes else leib
+        feld = leib.intersection(S) if p in davor and p is not vorderstes else leib
         innen += [g for g in _linien(p["form"].boundary.difference(unary_union(weg)).intersection(feld.buffer(-1)))
                   if g.length > (8.5 if g.centroid.y < -22 else 4)]
     # Arme: Sie werden genau gezeichnet und nach dem Glätten angesetzt
