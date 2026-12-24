@@ -2018,6 +2018,201 @@ def empfangstresen(regel=True):
     return s, (a, b), 45
 
 
+# ── Dinge der Orte Ausstellung, Bücherei, Werkstatt, Haltestelle und Schule (entschieden am
+#    24. 12. 2026, DINGE.md). Eckig, Kanten 3 px, linke Seite im Punktraster; rund sind nur die
+#    Räder des Bücherwagens.
+
+def vitrine(regel=True):
+    """Vitrine: Sockel mit Leiste, darauf ein Glaskasten nur als Umriss, darin ein Stück."""
+    a, b, h = 0.9, 1.3, 26
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += strecke([(a, 0, 5), (a, b, 5)], FEIN)
+    s += quader(0.24, 0.44, h, 0.42, 0.42, 17, regel=regel, kante=FEIN)
+    s += strecke([(0.66, 0.44, h + 11), (0.66, 0.86, h + 11)], 1.5)
+    s += quader(0, 0, h, a, b, 34, oben="none", rechts="none", links="none", kante=FEIN, schmal=False)
+    return s, (a, b), h + 34
+
+
+def sockel(regel=True):
+    """Sockel mit einem Stück: eine eckige Form aus zwei Körpern, wie ein Pokal oder eine Plastik."""
+    s = quader(0, 0, 0, 0.8, 0.8, 30, regel=regel)
+    s += strecke([(0.8, 0, 5), (0.8, 0.8, 5)], FEIN)
+    s += quader(0.2, 0.2, 30, 0.4, 0.4, 18, regel=regel)
+    s += quader(0.08, 0.08, 48, 0.64, 0.64, 14, regel=regel)
+    return s, (0.8, 0.8), 62
+
+
+def stellwand(regel=True):
+    """Stellwand auf zwei Füßen: zwei gerahmte Blätter, unter jedem eine Zeile."""
+    b, h = 2.4, 56
+    s = _staender(0.15, 0.2, b - 0.2, regel)
+    s += brett(0.15, 0, 10, b, h)
+    for l0 in (0.3, 1.35):
+        s += flaeche_r(0.15, l0, 34, 0.75, 24, fill=PAPIER, w=1.5)
+        s += strecke([(0.15, l0 + 0.75, 40), (0.15, l0 + 0.45, 48), (0.15, l0 + 0.28, 42), (0.15, l0, 50)], 1.5)
+        s += zeilen_r(0.15, l0 + 0.75, ((24, 0.5),), 1.0, feld=(0, b))
+    return s, (0.35, b), h + 10
+
+
+def _buecher(r, l0, z, lang, hoch, regel, schritt=(0.2, 0.26, 0.18, 0.3)):
+    """Eine Reihe Bücher bündig mit der Vorderkante: ein Block, die Rücken als Haarlinien in
+    ungleichem Abstand."""
+    s = quader(r, l0, z, 0.48, lang, hoch, regel=regel, links=FL, kante=FEIN)
+    k, i = l0 + schritt[0], 0
+    while k < l0 + lang - 0.15:
+        s += strecke([(r + 0.48, k, z), (r + 0.48, k, z + hoch)], 1.5)
+        i += 1
+        k += schritt[i % len(schritt)]
+    return s
+
+
+def buecherregal(regel=True):
+    """Bücherregal mit vier Böden, offen zur hellen rechten Seite: je Boden eine Reihe Bücher,
+    ungleich lang, in zwei Fächern liegt ein Stapel daneben."""
+    a, b, h = 0.6, 2.1, 70
+    s = brett(0, 0, 0, b, h)
+    seite = [ip(0, b, 0), ip(a, b, 0), ip(a, b, h), ip(0, b, h)]
+    for z, lang, stapel in ((0, 1.8, 0), (17, 1.25, 1), (34, 1.6, 0), (51, 1.0, 1)):
+        s += oben(0, 0, z, a, b, w=KANTE)
+        s += _buecher(0.12, 0.15, z, lang, 13 if z != 34 else 11, regel)
+        if stapel:
+            s += quader(0.12, 0.15 + lang + 0.2, z, 0.48, 0.42, 6, regel=regel, links=FL, kante=FEIN)
+            s += strecke([(0.6, 0.15 + lang + 0.2, z + 3), (0.6, 0.15 + lang + 0.62, z + 3)], 1.5)
+    s += oben(0, 0, h, a, b, w=KANTE)
+    s += f'<polygon points="{P(seite)}" fill="url(#nz-raster)" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    s += stab((a, 0, 0), (a, 0, h))
+    return s, (a, b), h
+
+
+def buecherwagen(regel=True):
+    """Bücherwagen: zwei Böden mit Büchern auf kleinen runden Rädern, hinten ein Griff."""
+    a, b = 0.6, 1.2
+    s = ""
+    for r in (0.06, a - 0.06):
+        s += stab((r, 0.04, 8), (r, 0.04, 44))
+    s += stab((0.06, 0.04, 44), (a - 0.06, 0.04, 44))
+    s += stab((0.06, b - 0.04, 8), (0.06, b - 0.04, 29))
+    s += quader(0, 0, 8, a, b, 3, regel=regel)
+    s += _buecher(0.06, 0.18, 11, 0.8, 12, regel)
+    s += quader(0, 0, 26, a, b, 3, regel=regel)
+    s += _buecher(0.06, 0.3, 29, 0.6, 11, regel, (0.22, 0.18, 0.28))
+    s += stab((a - 0.06, b - 0.04, 8), (a - 0.06, b - 0.04, 26))
+    for l in (0.22, b - 0.22):
+        s += rad_r(a, l, 4.5, 4.5)
+    return s, (a, b), 44
+
+
+def werkzeugwand(regel=True):
+    """Werkzeugwand an der Wand (z um 30): Lochplatte als Brett, daran Hammer, Säge,
+    Schraubenschlüssel und drei Schraubendreher als einfache Formen."""
+    b, h = 2.2, 40
+    s = brett(0, 0, 0, b, h)
+    # Hammer: Stiel und Kopf
+    s += strecke([(0, 1.9, 8), (0, 1.9, 29)], KANTE) + punkt_r(0, 1.72, 28, 0.36, 6)
+    # Säge: Blatt als Trapez, Griff in Tinte
+    s += vieleck([(0, 1.5, 16), (0, 0.95, 19), (0, 0.95, 24), (0, 1.5, 28)], FL, FEIN)
+    s += punkt_r(0, 1.5, 15, 0.14, 14)
+    # Schraubenschlüssel: Schaft schräg, zwei Mäuler
+    s += strecke([(0, 0.72, 10), (0, 0.42, 30)], KANTE)
+    s += punkt_r(0, 0.64, 7, 0.16, 5) + punkt_r(0, 0.34, 29, 0.16, 5)
+    # Schraubendreher: Griff in Tinte, Klinge als Linie
+    for l in (0.95, 1.2, 1.45):
+        s += punkt_r(0, l - 0.05, 8, 0.1, 5) + strecke([(0, l, 2), (0, l, 8)], FEIN)
+    return s, (0.02, b), h
+
+
+def hocker(regel=True):
+    """Hocker: quadratischer Sitz auf vier Beinen, ohne Lehne; darauf kann eine Figur sitzen."""
+    a = 0.7
+    s = stab((0.08, 0.08, 0), (0.08, 0.08, 12)) + stab((0.08, a - 0.08, 0), (0.08, a - 0.08, 12))
+    s += stab((a - 0.08, 0.08, 0), (a - 0.08, 0.08, 12))
+    s += quader(0, 0, 12, a, a, 3, regel=regel)
+    s += stab((a - 0.08, a - 0.08, 0), (a - 0.08, a - 0.08, 12))
+    return s, (a, a), 15
+
+
+SITZE["hocker"] = dict(hoehe=15, theta=45, flaeche=(0.7, 0.7))
+
+
+def geraet(regel=True):
+    """Gerät zur Reparatur (z um 24, auf einem Tisch): Gehäuse mit aufgeklapptem Deckel,
+    vorn ein Feld mit zwei Zeilen und ein Drehknopf."""
+    a, b, h = 0.55, 0.9, 14
+    s = brett(0, 0, h, b, 11, w=FEIN)
+    s += quader(0, 0, 0, a, b, h, regel=regel)
+    s += flaeche_r(a, min(sl(0.4, 0, b), sl(0.74, 0, b)), 3.5, 0.34, 7, w=1.5)
+    s += punkt_r(a, min(sl(0.14, 0, b), sl(0.24, 0, b)), 5, 0.1, 4)
+    s += oben(0.15, 0.2, h, 0.25, 0.5, fill=PAPIER, w=1.5)
+    return s, (a, b), h + 11
+
+
+def wartehaus(regel=True):
+    """Wartehaus der Haltestelle: Rückwand aus Glas mit zwei Sprossen und einem Fahrplan,
+    hinten eine Seitenwand, innen eine Bank ohne Lehne, flaches Dach auf zwei Pfosten vorn.
+    Offen zur hellen rechten Seite (+r), dort hält der Bus."""
+    a, b, h = 1.4, 3.2, 66
+    s = stab((0.1, 0.1, 0), (0.1, 0.1, 6)) + stab((0.1, b - 0.1, 0), (0.1, b - 0.1, 6))
+    s += flaeche_l(0.1, 0.1, 6, 1.0, h - 6, fill=PAPIER, w=FEIN)
+    s += brett(0.1, 0.1, 6, b - 0.2, h - 6, fill=PAPIER)
+    for l in (1.1, 2.1):
+        s += strecke([(0.1, l, 6), (0.1, l, h)], FEIN)
+    # Fahrplan: Blatt mit Kopf und drei Zeilen, links im Bild
+    l0, l1 = sorted((sl(2.3, 0, b), sl(2.9, 0, b)))
+    s += flaeche_r(0.1, l0, 26, 0.6, 28, w=FEIN)
+    s += zeilen_r(0.1, 2.78, ((47, 0.36), (40, 0.3), (34, 0.36), (28 + 4, 0.24)), 4.0, w=1.5, feld=(0, b))
+    # Bank
+    for l in (0.5, 1.9):
+        s += stab((0.3, l, 0), (0.3, l, 14)) + stab((0.7, l, 0), (0.7, l, 14))
+    s += quader(0.22, 0.35, 14, 0.56, 1.7, 3, regel=regel)
+    # Pfosten vorn, dann das Dach
+    s += stab((a - 0.1, 0.1, 0), (a - 0.1, 0.1, h)) + stab((a - 0.1, b - 0.1, 0), (a - 0.1, b - 0.1, h))
+    s += quader(0, 0, h, a, b, 5, regel=regel)
+    return s, (a, b), h + 5
+
+
+def haltestellenschild(regel=True):
+    """Haltestellenschild: Mast auf einem Fuß, oben eine Tafel mit dem H aus drei geraden
+    Strichen, darunter ein kleiner Fahrplan mit zwei Zeilen."""
+    s = quader(0.1, 0.1, 0, 0.4, 0.4, 4, regel=regel)
+    s += quader(0.2, 0.2, 4, 0.2, 0.2, 52, regel=regel)
+    s += flaeche_r(0.4, 0.1, 30, 0.4, 16, w=FEIN)
+    s += strecke([(0.4, 0.42, 41), (0.4, 0.18, 41)], 1.5) + strecke([(0.4, 0.42, 35), (0.4, 0.26, 35)], 1.5)
+    s += brett(0.4, 0, 56, 0.6, 22)
+    for l in (0.18, 0.42):
+        s += strecke([(0.4, l, 60), (0.4, l, 74)], KANTE)
+    s += strecke([(0.4, 0.18, 67), (0.4, 0.42, 67)], KANTE)
+    return s, (0.6, 0.6), 78
+
+
+def schule(regel=True):
+    """Schule im Maß der Figur: zwei Geschosse mit flachem Dach, breite Fenster in zwei
+    Reihen, Eingang in der Mitte mit Vordach und Stufe, auf dem Dach ein Aufbau."""
+    a, b, h = 2.6, 7.4, 128
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    s += quader(0.9, 2.9, h, 1.3, 1.6, 14, regel=regel)
+    s += strecke([(a, 0, 64), (a, 2.75, 64)], FEIN) + strecke([(a, 4.65, 64), (a, b, 64)], FEIN)
+    for l in (0.4, 1.6, 4.85, 6.05):
+        s += fenster(a, l, 26, 0.95, 30)
+    for l in (0.4, 1.6, 3.22, 4.85, 6.05):
+        s += fenster(a, l, 86, 0.95, 30)
+    s += tuer(a, 3.05, 4, 1.3, 68)
+    s += quader(a, 2.75, 76, 0.5, 1.9, 4, regel=regel)
+    s += quader(a, 2.75, 0, 0.5, 1.9, 4, regel=regel)
+    return s, (a + 0.5, b), h + 14
+
+
+def tischtennisplatte(regel=True):
+    """Tischtennisplatte aus Stein: Platte auf zwei Wangen, Mittellinie und Netz als Brett."""
+    a, b = 1.5, 2.7
+    s = ""
+    for l in (0.5, b - 0.8):
+        s += quader(0.25, l, 0, a - 0.5, 0.3, 20, regel=regel)
+    s += quader(0, 0, 20, a, b, 3, regel=regel)
+    s += strecke([(a / 2, 0.02, 23), (a / 2, b - 0.02, 23)], 1.5)
+    s += flaeche_l(0, b / 2, 23, a, 7, fill=FL, w=FEIN)
+    return s, (a, b), 30
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -2111,6 +2306,18 @@ DINGE = [
     ("stehlampe", "Stehlampe", stehlampe),
     ("wandbild", "Wandbild", wandbild),
     ("empfangstresen", "Empfangstresen", empfangstresen),
+    ("vitrine", "Vitrine", vitrine),
+    ("sockel", "Sockel mit Stück", sockel),
+    ("stellwand", "Stellwand", stellwand),
+    ("buecherregal", "Bücherregal", buecherregal),
+    ("buecherwagen", "Bücherwagen", buecherwagen),
+    ("werkzeugwand", "Werkzeugwand", werkzeugwand),
+    ("hocker", "Hocker", hocker),
+    ("geraet", "Gerät zur Reparatur", geraet),
+    ("wartehaus", "Wartehaus", wartehaus),
+    ("haltestellenschild", "Haltestellenschild", haltestellenschild),
+    ("schule", "Schule", schule),
+    ("tischtennisplatte", "Tischtennisplatte", tischtennisplatte),
 ]
 
 
@@ -2357,7 +2564,7 @@ def vorlage(key, titel, fn):
 SINNBILDER = {"haus": "haus-gross, hauszeile, hof", "baum": "baum-gross", "traktor": "traktor-gross"}
 MINIATUREN = ("wohnhaus", "wohnblock", "hochhaus", "baum-klein")     # nur in der Übersicht quartier
 
-BAUTEN = ("haus-gross", "rathaus", "hauszeile", "hof")      # im Maß der Figur, zu groß für die Übersicht: eigener Bogen
+BAUTEN = ("haus-gross", "rathaus", "hauszeile", "hof", "schule", "wartehaus")      # im Maß der Figur, zu groß für die Übersicht: eigener Bogen
 
 
 def bauten_bogen():

@@ -62,13 +62,18 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 
 - `am-empfang` Am Empfang: Ort `empfang`, 2 Figuren. Am Empfang: Wer empfängt, sitzt hinter dem Tresen und hört zu, wer ankommt, steht davor und fragt.
 - `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, sitzt hinter dem Tresen und hört zu, wer ein Anliegen hat, steht davor und fragt.
+- `an-der-haltestelle` An der Haltestelle: Ort `haltestelle`, 2 Figuren. Zwei Personen warten vor dem Wartehaus, eine blickt zur Straße, die andere fragt.
 - `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
 - `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.
+- `auf-dem-schulhof` Auf dem Schulhof: Ort `schulhof`, 2 Figuren. Zwei Personen sprechen auf dem Hof vor der Schule.
+- `ausleihe` Ausleihe: Ort `buecherei`, 2 Figuren. Wer ausleiht, steht vor dem Tresen und fragt; wer dort arbeitet, sitzt dahinter und hört zu.
 - `bach` Messen am Bach: Ort `bach`, 1 Figur. Eine Person steht draußen an der Messstelle am Bach.
 - `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen sitzen sich im Beratungsraum am Tisch gegenüber: wer berät links und erklärt, wer Rat sucht rechts und hört zu.
+- `fuehrung` Führung: Ort `ausstellung`, 3 Figuren. Eine Person erklärt neben der Vitrine, zwei hören zu.
 - `keller` Suche im Keller: Ort `keller`, 1 Figur. Eine Person steht im Keller vor Regalen und Kartons.
 - `kurs` Kurs mit Tafel: Ort `kursraum`, 3 Figuren. Eine Person erklärt im Kursraum neben der Tafel, zwei sitzen in den Reihen, eine davon fragt.
 - `quartier` Überblick über das Quartier: Ort `quartier`, 1 Figur. Eine Person steht auf dem Platz mitten im Quartier, größer als die meisten Häuser, wie an einem Modell.
+- `reparatur` Reparatur zu zweit: Ort `werkstatt`, 2 Figuren. Zwei Personen sitzen am Tisch mit dem Gerät: eine erklärt, die andere hört zu.
 - `sitzung` Sitzung zu dritt: Ort `sitzungsraum`, 3 Figuren. Drei Personen sitzen im Sitzungsraum am Tisch: eine erklärt, eine hört zu, eine an der Stirnseite zweifelt.
 - `strasse` Begegnung auf der Straße: Ort `strasse`, 2 Figuren. Zwei Personen begegnen sich draußen vor den Häusern.
 - `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal auf dem Feld und zeigt zum Traktor.
@@ -97,6 +102,11 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `saal` Saal (Raum): `leinwand`, `pult`, `stuhl1`, `stuhl2`, `stuhl3`, `stuhl4`, `stuhl5`, `stuhl6`, `stuhl7`, `stuhl8`, `stuhl9`, `stuhl10`, `stuhl11`, `stuhl12`, `stapel`, `pflanze`
 - `wohnzimmer` Wohnzimmer (Raum): `lampe`, `sofa1`, `sofa2`, `bild`, `couchtisch`, `sessel`, `regal`, `pflanze`
 - `empfang` Empfang (Raum): `regal`, `aushang`, `garderobe`, `stuhl`, `tresen`, `wartestuhl1`, `wartestuhl2`, `pflanze`
+- `ausstellung` Ausstellung (Raum): `bild1`, `bild2`, `bild3`, `bild4`, `bild5`, `vitrine1`, `vitrine2`, `sockel`, `absperrung`, `stellwand`, `pflanze`
+- `buecherei` Bücherei (Raum): `regal1`, `regal2`, `regal3`, `regal4`, `stuhl`, `tresen`, `wagen`, `lesestuhl`, `tisch`, `gegenueber`, `buch`, `pflanze`
+- `werkstatt` Werkstatt (Raum): `werkbank`, `werkzeugwand`, `kiste`, `karton`, `regal`, `fahrrad`, `hocker1`, `tisch`, `geraet`, `hocker2`
+- `haltestelle` Haltestelle (draußen): `baum1`, `baum2`, `wartehaus`, `papierkorb`, `schild`, `laterne`, `bus`
+- `schulhof` Schule mit Hof (draußen): `schule`, `platte`, `bank`, `fahrrad`, `baum`
 
 Stimmungen (`stimmung`): `tag`, `abend`, `regen`, `nacht`, `schnee`, `nebel`, `dunkel`. Nicht jede gilt für jeden Ort (ORTE.md).
 
@@ -197,12 +207,24 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `stehlampe` Stehlampe
 - `wandbild` Wandbild
 - `empfangstresen` Empfangstresen
+- `vitrine` Vitrine
+- `sockel` Sockel mit Stück
+- `stellwand` Stellwand
+- `buecherregal` Bücherregal
+- `buecherwagen` Bücherwagen
+- `werkzeugwand` Werkzeugwand
+- `hocker` Hocker
+- `geraet` Gerät zur Reparatur
+- `wartehaus` Wartehaus
+- `haltestellenschild` Haltestellenschild
+- `schule` Schule
+- `tischtennisplatte` Tischtennisplatte
 
 ## Figur (`figuren`, FIGUR.md)
 
 Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik (`mimik`, nur das Gesicht): `ruhig`, `laecheln`, `brauen`, `staunen`, `zu`, `froh`.
 
-Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`.
+Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`, `hocker`.
 
 Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohne das Feld steht die neutrale Figur):
 

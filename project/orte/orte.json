@@ -1,7 +1,7 @@
 {
   "id": "orte",
   "name": "Orte als Bausatz",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "entschieden",
   "beschreibung": "Wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und festen Dingen, in einer Szene per Kennung geladen (\"ort\": \"buero\"); eine Stimmung legt sich darüber (\"stimmung\": \"regen\"). Nur Papier, Weiß, Tinte und Punktraster, kein Grün: das Grün gehört dem Motiv der Szene. Regeln in ORTE.md, gezeichnet von scripts/build-orte.py, entschieden am 21. 12. 2026.",
   "regeln": {
@@ -456,6 +456,122 @@
         {"id": "pflanze", "ding": "pflanze", "ort": [0.5, 6.2, 0]}
       ],
       "figur": [4.7, 2.6]
+    },
+    "ausstellung": {
+      "name": "Ausstellung",
+      "beschreibung": "Zwei Vitrinen, ein Sockel mit Stück hinter einer Absperrung, Stellwand, Bilder an beiden Wänden, ein Fenster, Tür.",
+      "art": "raum",
+      "platte": [10, 8],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 4.1, "bis": 5.9, "unten": 50, "oben": 86},
+        {"art": "tuer", "wand": "links", "von": 6.3, "bis": 7.5, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 5.8, "unten": 36},
+      "dinge": [
+        {"id": "bild1", "ding": "wandbild", "ort": [0.27, 0.9, 42]},
+        {"id": "bild2", "ding": "wandbild", "ort": [0.27, 2.6, 42]},
+        {"id": "bild3", "ding": "wandbild", "ort": [0.27, 4.3, 42]},
+        {"id": "bild4", "ding": "wandbild", "ort": [1.9, 0.27, 42], "blick": "links"},
+        {"id": "bild5", "ding": "wandbild", "ort": [7.0, 0.27, 42], "blick": "links"},
+        {"id": "vitrine1", "ding": "vitrine", "ort": [1.4, 3.0, 0]},
+        {"id": "vitrine2", "ding": "vitrine", "ort": [4.2, 3.0, 0]},
+        {"id": "sockel", "ding": "sockel", "ort": [6.2, 0.9, 0]},
+        {"id": "absperrung", "ding": "absperrung", "ort": [7.5, 0.3, 0]},
+        {"id": "stellwand", "ding": "stellwand", "ort": [2.0, 5.2, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [9.1, 0.5, 0]}
+      ],
+      "figur": [7.0, 4.4]
+    },
+    "buecherei": {
+      "name": "Bücherei",
+      "beschreibung": "Bücherregale an der Wand und in zwei Reihen, Ausleihe mit Tresen, Lesetisch auf dem Teppich, Bücherwagen, ein Fenster, Tür.",
+      "art": "raum",
+      "platte": [10, 8],
+      "boden": "dielen",
+      "teppich": [5.2, 3.7, 4.4, 2.6],
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 5.9, "bis": 7.5, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "rechts", "von": 8.3, "bis": 9.5, "oben": 80}
+      ],
+      "schalter": {"wand": "rechts", "von": 7.8, "unten": 36},
+      "dinge": [
+        {"id": "regal1", "ding": "buecherregal", "ort": [0.3, 0.5, 0]},
+        {"id": "regal2", "ding": "buecherregal", "ort": [0.3, 2.7, 0]},
+        {"id": "regal3", "ding": "buecherregal", "ort": [2.7, 0.6, 0]},
+        {"id": "regal4", "ding": "buecherregal", "ort": [4.7, 0.6, 0]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [0.7, 5.8, 0]},
+        {"id": "tresen", "ding": "empfangstresen", "ort": [1.8, 5.0, 0]},
+        {"id": "wagen", "ding": "buecherwagen", "ort": [6.3, 1.2, 0]},
+        {"id": "lesestuhl", "ding": "stuhl", "ort": [5.5, 4.6, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [6.5, 4.45, 0]},
+        {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [8.7, 4.6, 0]},
+        {"id": "buch", "ding": "buch", "ort": [7.2, 4.8, 24]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [9.1, 7.1, 0]}
+      ],
+      "figur": [4.4, 6.3]
+    },
+    "werkstatt": {
+      "name": "Werkstatt",
+      "beschreibung": "Werkbank, Werkzeugwand über Kiste und Karton, Regal, in der Mitte ein Tisch mit einem Gerät zur Reparatur und zwei Hockern, Fahrrad unter dem Fenster, Tür.",
+      "art": "raum",
+      "platte": [9, 8],
+      "boden": "estrich",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 2.2, "bis": 4.6, "unten": 40, "oben": 84},
+        {"art": "tuer", "wand": "rechts", "von": 7.2, "bis": 8.4, "oben": 80}
+      ],
+      "schalter": {"wand": "rechts", "von": 6.65, "unten": 36},
+      "dinge": [
+        {"id": "werkbank", "ding": "werkbank", "ort": [0.3, 0.6, 0]},
+        {"id": "werkzeugwand", "ding": "werkzeugwand", "ort": [0.27, 3.1, 36]},
+        {"id": "kiste", "ding": "werkzeugkiste", "ort": [0.4, 3.3, 0]},
+        {"id": "karton", "ding": "karton", "ort": [0.4, 4.4, 0]},
+        {"id": "regal", "ding": "regal", "ort": [0.3, 5.7, 0]},
+        {"id": "fahrrad", "ding": "fahrrad", "ort": [2.4, 0.45, 0], "blick": "links"},
+        {"id": "hocker1", "ding": "hocker", "ort": [3.3, 3.5, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [4.3, 3.3, 0]},
+        {"id": "geraet", "ding": "geraet", "ort": [4.9, 3.4, 24]},
+        {"id": "hocker2", "ding": "hocker", "ort": [6.6, 3.5, 0], "blick": "links"}
+      ],
+      "figur": [6.6, 6.0]
+    },
+    "haltestelle": {
+      "name": "Haltestelle",
+      "beschreibung": "Wartehaus mit Bank und Fahrplan am Gehweg, Haltestellenschild, Papierkorb, Laterne, ein Bus auf der Straße, zwei Bäume dahinter.",
+      "art": "draussen",
+      "platte": [11, 9],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "strasse": {"r": 7.3, "von": 0, "bis": 9, "breite": 2.6},
+      "pfuetzen": [[9.4, 5.4, 1.0, 0.7], [4.9, 0.6, 0.9, 0.6]],
+      "dinge": [
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.6, 0.5, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [0.9, 6.4, 0]},
+        {"id": "wartehaus", "ding": "wartehaus", "ort": [3.3, 2.6, 0]},
+        {"id": "papierkorb", "ding": "papierkorb", "ort": [4.9, 2.0, 0]},
+        {"id": "schild", "ding": "haltestellenschild", "ort": [5.0, 8.2, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [9.2, 0.4, 0]},
+        {"id": "bus", "ding": "bus", "ort": [6.2, 0.2, 0]}
+      ],
+      "figur": [5.1, 4.4]
+    },
+    "schulhof": {
+      "name": "Schule mit Hof",
+      "beschreibung": "Schule im Maß der Figur mit zwei Geschossen und Vordach, davor Tischtennisplatte, Bank, Baum und Fahrrad.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[8.6, 1.6, 1.0, 0.7], [5.2, 6.9, 1.1, 0.7]],
+      "dinge": [
+        {"id": "schule", "ding": "schule", "ort": [0.3, 0.3, 0], "hinten": true},
+        {"id": "platte", "ding": "tischtennisplatte", "ort": [5.2, 1.6, 0]},
+        {"id": "bank", "ding": "bank", "ort": [3.8, 5.9, 0]},
+        {"id": "fahrrad", "ding": "fahrrad", "ort": [3.9, 0.5, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [8.3, 0.4, 0]}
+      ],
+      "figur": [5.8, 6.2]
     }
   }
 }

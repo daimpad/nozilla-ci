@@ -1,0 +1,50 @@
+{
+  "id": "motiv.fuehrung",
+  "name": "Führung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person erklärt neben der Vitrine, zwei hören zu.",
+  "bilder": 90,
+  "ort": "ausstellung",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.9,
+        2.9
+      ],
+      "theta": 315,
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        3.9,
+        5.5
+      ],
+      "theta": 45,
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "c",
+      "ort": [
+        5.4,
+        5.6
+      ],
+      "theta": 45,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "c",
+        "vitrine2"
+      ]
+    }
+  ]
+}
