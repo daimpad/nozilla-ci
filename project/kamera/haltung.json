@@ -3,7 +3,7 @@
   "name": "Beratung im Sitzen",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Probe für Ausdruck, Geste, Mimik und Sitzen (FIGUR.md, „Haltung in einer Szene“). Ort Beratung: Eine Person setzt sich auf den Stuhl am Tisch, die andere sitzt von Anfang an gegenüber. Die erste erklärt mit offener Hand und freut sich, die zweite hört zu und hebt am Ende den Daumen: das Häkchen ist der eine grüne Fleck. Jeder Wechsel der Haltung ist eine Bewegung von 15 Bildern auf der Hauskurve, eine nach der anderen. Der Stuhl von hinten zeigt Sitz und Lehne um die Figur, was unter dem Sitz hängt, verdeckt er. Über der Person, die von Anfang an sitzt, steht ihre Rolle als Bezeichnung: Eine Bezeichnung kann an einer Figur stehen, die an ihrem Platz bleibt („an“, entschieden am 23. 12. 2026).",
+  "beschreibung": "Probe für Ausdruck, Geste, Mimik und Sitzen (FIGUR.md, „Haltung in einer Szene“). Ort Beratung: Eine Person setzt sich auf den Stuhl am Tisch, die andere sitzt von Anfang an gegenüber. Die erste erklärt mit offener Hand und freut sich, die zweite hört zu und hebt am Ende den Daumen: das Häkchen ist der eine grüne Fleck. Jeder Wechsel der Haltung ist eine Bewegung von 15 Bildern auf der Hauskurve, eine nach der anderen. Auf dem Stuhl von hinten liegen Körper und Oberschenkel auf dem Sitz, die Unterschenkel hängen davor. Über der Person, die von Anfang an sitzt, steht ihre Rolle als Bezeichnung: Eine Bezeichnung kann an einer Figur stehen, die an ihrem Platz bleibt („an“, entschieden am 23. 12. 2026).",
   "bilder": 330,
   "ort": "beratung",
   "figuren": [

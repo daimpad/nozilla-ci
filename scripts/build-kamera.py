@@ -750,7 +750,25 @@ HALTUNG_FELDER = ("ausdruck", "geste", "mimik", "sagt", "denkt")
 BLASE_FELDER = ("sagt", "denkt")
 SITZ_HEBUNG = 0.0                   # Figureinheiten, um die der Stuhl höher ist als der Hocker
 SITZ_TIEFE = 0.14                   # Bodeneinheiten von der Mitte des Sitzes zur Lehne
+# dasselbe auf dem Stuhl von hinten: ganz (hinter dem Sitz) und nur bis zum Knie (auf dem Sitz)
+SITZBEINE_RUECK, SITZBEINE_OBEN, ARM_RUECK = "sitzen_rueck", "sitzen_rueck_oben", "haende_bauch"
 SITZBEINE = "sitzen_hocker"          # Beine im Sitzen ohne den Hocker der Vorlage (build-bewegung.py)
+
+
+def _hueftanteil(beine):
+    """Wie weit die Hüfte zwischen Stand (0) und Sitz (1) liegt."""
+    heb = beine["hebung"] if isinstance(beine, dict) else -12 if beine == SITZBEINE else 0
+    return min(max(-heb / 12, 0), 1)
+
+
+def _im_schoss(arm, u):
+    """Ein hängender Arm legt beim Hinsetzen (u von 0 bis 1) die Hand in den Schoß; andere Haltungen bleiben."""
+    if arm in ("haengend", "locker"):
+        return ARM_RUECK if u >= 1 else BW.A.KO.uebergang(arm, ARM_RUECK, u)
+    if isinstance(arm, tuple) and arm and arm[0] == "zwischen":
+        return ("zwischen", _im_schoss(arm[1], u), _im_schoss(arm[2], u), arm[3])
+    return arm
+
 NUR_VORLAGE = {"geste": {"sitzen": "Sitzen braucht einen Stuhl: „sitzt“: Kennung des Stuhls an der Figur, "
                                    "oder die Bewegung hinsetzen mit „auf“",
                          "gehen": "Gehen ist eine Bewegung: {\"bewegung\": \"gehen\"} in der Spur"}}
@@ -2013,9 +2031,10 @@ class Szene:
         o = BW.drehe_ort((0.05, 0.05), (theta - 90) % 360)
         k = self.figur_mass(fid) / S0
         # wer sitzt, lehnt an: SITZ_TIEFE von der Mitte des Sitzes zur Lehne hin
+        tiefe = sitz.get("tiefe", SITZ_TIEFE)
         vor = {45: (1, 0), 225: (-1, 0), 315: (0, 1), 135: (0, -1)}[theta]
-        return [round(x["ort"][0] + a / 2 + o[0] * k - SITZ_TIEFE * vor[0], 3),
-                round(x["ort"][1] + b / 2 + o[1] * k - SITZ_TIEFE * vor[1], 3)], theta
+        return [round(x["ort"][0] + a / 2 + o[0] * k - tiefe * vor[0], 3),
+                round(x["ort"][1] + b / 2 + o[1] * k - tiefe * vor[1], 3)], theta
 
     def _tiefe_im_sitz(self, did, tiefen):
         """Tiefe einer Figur auf dem Sitz did. Sitze, die bündig nebeneinander stehen, sind ein
@@ -2225,9 +2244,26 @@ class Szene:
     def _im_sitz(self, t, did):
         """Der Sitz liegt höher als der Hocker der Vorlage: die Figur hebt sich mit ihrer Hüfte."""
         if t["beine"] == SITZBEINE or (isinstance(t["beine"], dict) and did):
-            heb = t["beine"]["hebung"] if isinstance(t["beine"], dict) else -12
-            return dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + SITZ_HEBUNG * min(max(-heb / 12, 0), 1),))
+            u = _hueftanteil(t["beine"])
+            if self._von_hinten(did):
+                # Oberschenkel auf dem Sitz, die Hände im Schoß, sonst hingen sie durch den Sitz;
+                # beim Hinsetzen und Aufstehen gleitet beides mit der Hüfte dorthin
+                t = dict(t, beine=self._auf_den_sitz(t, SITZBEINE_RUECK, u),
+                         arm_l=_im_schoss(t["arm_l"], u), arm_r=_im_schoss(t["arm_r"], u))
+                hoch = BW.RUECK_HEBUNG
+            else:
+                hoch = SITZ_HEBUNG
+            t = dict(t, ort=tuple(t["ort"][:2]) + (t["ort"][2] + hoch * u,))
         return t
+
+    @staticmethod
+    def _auf_den_sitz(t, lage, u):
+        """Die Beine beim Anteil u auf dem Weg zu einer Lage auf dem Stuhl von hinten."""
+        return lage if t["beine"] == SITZBEINE else BW.mische("beine", t["beine"], lage, u, u, False, t["theta"])
+
+    def _von_hinten(self, did):
+        """Ist did ein Stuhl, dessen Lehne vor der Person steht, die darauf sitzt?"""
+        return did is not None and bool(D.SITZE[self.dinge[did]["ding"]].get("lehne_vorn"))
 
     def _blase_form(self, fid, lauf, z=1.0):
         """Die ausgewachsene Blase in Bildpunkten der Bühne beim Zoom z, am Platz aus blasen_plan."""
@@ -3344,22 +3380,27 @@ class Szene:
             fr, fl = self.fussort(fid, i)
             did = self.sitz(fid, i)
             tiefe = self._tiefe_im_sitz(did, tiefen) if did else fr + fl
-            t = self._im_sitz(t, did)
+            roh, t = t, self._im_sitz(t, did)
             if _blase(t):                    # Blasen liegen über allem (blasen_ebene)
                 t = dict(t, zeichen_=tuple(x for x in t["zeichen_"] if not BL.ist_blase(x)))
             bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'
-            if did and D.SITZE[self.dinge[did]["ding"]].get("lehne_vorn") and t["beine"] == SITZBEINE:
-                # von hinten gesehen verdeckt der Sitz, was unter ihm hängt: die Figur endet an seinen
-                # beiden vorderen Kanten
-                x = self.dinge[did]
-                sa, sb = D.SITZE[x["ding"]]["flaeche"]
-                hz = x["ort"][2] + D.SITZE[x["ding"]]["hoehe"]
-                li, vo, re = (ip(x["ort"][0] + u, x["ort"][1] + v, hz, s) for u, v in ((0, sb), (sa, sb), (sa, 0)))
-                weit = 4000
-                pkt = [(li[0] - weit, li[1]), li, vo, re, (re[0] + weit, re[1]), (re[0] + weit, li[1] - weit),
-                       (li[0] - weit, li[1] - weit)]
-                bild = (f'<clipPath id="@@ids@@-sitz-{fid}"><polygon points="{D.P(pkt)}"/></clipPath>'
-                        f'<g clip-path="url(#@@ids@@-sitz-{fid})">{bild}</g>')
+            if self._von_hinten(did):
+                # von hinten gesehen verdeckt der Sitz die Unterschenkel: Die ganze Figur liegt hinter ihm,
+                # Körper und Oberschenkel, eine geschlossene Kontur, liegen auf ihm. Wer sich setzt oder
+                # aufsteht, steht bis zur halben Höhe noch vor dem Stuhl, also ganz hinter dem Sitz.
+                u = _hueftanteil(roh["beine"])
+                if u >= 0.5:                 # Zeichen und Häkchen trägt nur, was auf dem Sitz liegt
+                    unten = BW.zeichne(dict(t, zeichen_=(), gruen_haken=False), KF * z)
+                    bild = f'<g transform="translate({f(px)} {f(py)})">{unten}</g>'
+                teile.append((tiefen[did] - 1e-6, bild))
+                if u < 0.5:
+                    continue
+                oben = BW.beine_dict(SITZBEINE_OBEN, t["theta"])
+                oben["hebung"] = -12 * u
+                for seite in ("links", "rechts"):
+                    oben[seite] = [(oben[seite][0][0], 0, 26 - 12 * u)] + oben[seite][1:]
+                oben = dict(t, beine=oben)
+                bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(oben, KF * z)}</g>'
             teile.append((tiefe, bild))
         for wid in self.wesen:
             w = self._wesen_zeichnen(wid, i, s, z, ox, oy)
@@ -5045,6 +5086,12 @@ def selbsttest():
     g = sp[1]["ab"]
     if sz.sitz("b", 0) != "gegenueber" or sz.sitz("a", 0) is not None or sz.sitz("a", g) != "stuhl":
         falsch.append("haltung.json: b sitzt nicht von Anfang an, oder a sitzt nicht erst nach dem Hinsetzen")
+    # auf dem Stuhl von hinten endet das Bein auf dem Sitz am Knie, die Füße stehen am Boden, kein Arm hängt durch
+    t = sz._im_sitz(sz.teile("b", 0), "gegenueber")
+    fuss = BW.beine_dict(t["beine"], t["theta"])["links"][-1][2] + t["ort"][2]
+    oben = BW.beine_dict(SITZBEINE_OBEN, t["theta"])
+    if abs(fuss - 2) > 0.01 or not BW.A.KO.ohne_fuss(oben["links"]) or "haengend" in (t["arm_l"], t["arm_r"]):
+        falsch.append(f"haltung.json: b auf dem Stuhl von hinten: Fuß bei {fuss}, Arme {t['arm_l']}, {t['arm_r']}")
     if sz.bild(sz.n - 1).count(B.SIG) != 1 or B.SIG in sz.bild(g):
         falsch.append("haltung.json: Das Häkchen der Geste daumen-hoch ist nicht der eine grüne Fleck am Ende")
     if sz.bild(g - 1) == sz.bild(g + 15) or sz.bild(g + 15) != sz.bild(g + 20):

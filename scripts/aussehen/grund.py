@@ -417,8 +417,9 @@ class Koerper:
             lin = KO._dicht(schl[5](tuple(p for p, _ in pp), th))
             fx, fy = lin[-1]
             schuh = Polygon([(fx + x, fy + y) for x, y in schl[4](th)]).buffer(1.5)
-            ganz = U(KO._schlauch(lin, KO.BEIN_R), schuh)
-            s.beine.append(dict(lin=LineString(lin), schuh=schuh, ganz=ganz, tiefe=pp[-1][1]))
+            ohne = KO.ohne_fuss(pts)  # auf dem Stuhl von hinten endet das Bein am Knie
+            ganz = KO._schlauch(lin, KO.BEIN_R[: len(KO.BEIN_R) // 2 + 1]) if ohne else U(KO._schlauch(lin, KO.BEIN_R), schuh)
+            s.beine.append(dict(lin=LineString(lin), schuh=schuh, ganz=ganz, tiefe=pp[-1][1], ohne=ohne))
             s.leib = U(s.leib, ganz)
         s.arme = {}
         for a, h in zip(schl[1], (-1, 1)):
@@ -466,6 +467,8 @@ class Koerper:
     def bein_ende(s, i, oben, nur=False):
         """Fuß und Schienbein des Beins i bis zur Höhe oben (y an der stehenden Figur)."""
         b = s.beine[i]
+        if b["ohne"]:
+            return Polygon()
         l = b["lin"]
         lang = max(-oben - 2, 0.6)
         ende = [l.interpolate(max(l.length - lang + j * lang / 8, 0)) for j in range(9)]
@@ -486,6 +489,8 @@ class Koerper:
         """Quer über beide Beine in der Höhe oben."""
         out = []
         for i, b in enumerate(s.beine):
+            if b["ohne"]:
+                continue
             l = b["lin"]
             if oben > -7:
                 y = l.coords[-1][1] + oben + 2
