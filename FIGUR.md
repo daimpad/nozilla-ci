@@ -137,6 +137,8 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | --- | --- |
 | Schulter | seitlich ± 11,6 · z 57,5 |
 | Oberarm, Unterarm | 15,6 und 13,8, **in jeder Haltung gleich lang** |
+| Armstärke | Radius 4,4 an der Schulter bis 3,0 am Handgelenk, die Hand im Maß 0,8 (schlanker seit 24. 12. 2026: vorher 5,6 bis 3,7, die Arme wirkten dick und knubbelig; `ARM_R`, `HANDGELENK`, `HAND_MASS` in `scripts/kontur.py`) |
+| Geste eines Arms | sie liegt auf der Seite, zu der die Figur blickt: nach links ist das Spiegelbild von nach rechts (`EINARMIG` in `scripts/build-ausdruck.py`); ein erhobener Arm geht im Profil schräg nach vorn oben, nie über den Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine Richtung im Bild und tauschen nicht |
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
 | Breite des Arms | 11,2 an der Schulter, 7,4 am Handgelenk |
 | Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |

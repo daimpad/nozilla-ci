@@ -470,16 +470,17 @@ def baum(regel=True, wind=0.0):
 
 
 def pflanze(regel=True):
-    """Pflanze im eckigen Topf mit Rand; die Blätter sind rund, weil sie leben."""
-    s = ""
-    x, y = ip(0.3, 0.3, 22)
-    for dx, dy, rx, ry in ((-7, -2, 6, 9), (7, -3, 6, 9), (0, -9, 6, 10)):
+    """Pflanze im eckigen Topf mit Rand; die Blätter sind rund, weil sie leben. Sie wachsen
+    aus der Erde in der Mitte des Topfs und stehen vor seinem hinteren Rand."""
+    s = quader(0.04, 0.04, 0, 0.52, 0.52, 10, regel=regel)
+    s += quader(0, 0, 10, 0.6, 0.6, 5, regel=regel)
+    s += oben(0.15, 0.15, 15, 0.3, 0.3, fill=PAPIER, w=1.5)
+    x, y = ip(0.3, 0.3, 15)
+    for dx, dy, rx, ry in ((-7, -6, 6, 9), (7, -7, 6, 9), (0, -10, 6, 11)):
         dx, dy, rx, ry = dx * SK, dy * SK, rx * SK, ry * SK
         s += rund(x + dx, y + dy, rx, ry)
         s += (f'<path d="M{f(x + dx)},{f(y + dy + ry - 2 * SK)} L{f(x + dx)},{f(y + dy - ry + 3 * SK)}" '
               f'stroke="{INK}" stroke-width="1.5" stroke-linecap="round"/>')
-    s += quader(0.04, 0.04, 0, 0.52, 0.52, 10, regel=regel)
-    s += quader(0, 0, 10, 0.6, 0.6, 5, regel=regel)
     return s, (0.6, 0.6), 36
 
 
@@ -911,9 +912,11 @@ def pult(regel=True):
     s += quader(0.2, 0.2, 5, 0.36, 0.45, 32, regel=regel)
     s += strecke([(0.56, 0.55, 27), (0.56, 0.3, 27)], 1.5)
     s += quader(0, 0, 37, 0.76, 0.85, 5, regel=regel)
-    s += stab((0.1, 0.4, 42), (0.1, 0.4, 48), 2) + stab((0.1, 0.4, 48), (0.3, 0.4, 56), 2)
-    s += quader(0.28, 0.35, 55, 0.12, 0.12, 5, regel=regel, links=FL, kante=1.5)
-    return s, (0.76, 0.85), 60
+    # Mikrofon: kurzer Hals mitten auf der Auflage, der Kopf in Tinte (klein genug dafür); es
+    # bleibt über der Auflage, damit es vor nichts anderem im Raum steht
+    s += strecke([(0.38, 0.42, 42), (0.38, 0.42, 51)], 2.5)
+    s += quader(0.32, 0.36, 50, 0.12, 0.12, 7, oben=INK, rechts=INK, links=INK, regel=regel, schmal=False)
+    return s, (0.76, 0.85), 57
 
 
 def telefon(regel=True):
