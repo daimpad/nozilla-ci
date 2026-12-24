@@ -35,6 +35,7 @@ RUMPF = [(20, 14.5, 13, 13), (26, 16.5, 14.5, 14), (38, 17, 15, 14), (50, 16, 13
          (58, 14.6, 12.2, 12.7), (63, 12, 10, 10.6), (67.5, 9.3, 8.8, 9.2), (75, 8.8, 8.8, 9)]
 KOPF_R = 15.5                     # Radius des Kopfes
 KOPF_Z = 81.5                     # Höhe der Kopfmitte
+KINN = .62                         # bis hierher (Anteil des Kopfradius unter der Mitte) steht der Rand des Kopfes vor jedem Arm
 HALS_KEHLE = 9                    # Kehle zwischen Hals und Kopf: weich, der Hals verjüngt sich ohne Trennlinie
 KOPF_VOR = 1.6                    # im Profil sitzt der Kopf so weit vor dem Rumpf
 HUEFTE = 26                       # hier setzen die Beine an
@@ -509,6 +510,9 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     ab = lambda i: unary_union([a["form"] for a in glieder[i + 1:]] or [Point()])
     n_h, n_z = len(lagen["hinten"]), len(lagen["hinten"]) + len(lagen["zwischen"])
     vor_leib = ab(n_h - 1)
+    # Der Kopf behält seinen Rand auch vor und neben einem erhobenen Arm: nur unter dem Kinn öffnet sich die Schulter
+    stirn = kreis(*mitte, r + 1.5).intersection(Polygon([(-60, mitte[1] + r * KINN), (60, mitte[1] + r * KINN),
+                                                         (60, mitte[1] - 60), (-60, mitte[1] - 60)]))
     linien = []
     for g in innen:
         linien += _linien(g.difference(vor_leib))
@@ -521,13 +525,14 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         if math.dist((x, y), a["hand"]) < GEBEUGT:       # stark gebeugt: neben dem Unterarm steht keine zweite Linie
             gelenk = gelenk.union(a["vor"].buffer(3).difference(kreis(*a["ellbogen"], 6)).difference(a["vor"].buffer(.05))
                                   .intersection(a["ober"].buffer(1.5)))
+        gelenk = gelenk.difference(stirn)
         if i < n_h:                       # hinter dem Körper: dessen Rand läuft über den Arm
             zug = leib.boundary.intersection(a["form"].buffer(4))
             if a["fern"]:
                 oben = [p for p in shapely.get_coordinates(leib.boundary.intersection(a["form"].boundary)).tolist()]
                 gelenk = kreis(*min(oben, key=lambda p: p[1]), FERNER_ANSATZ) if oben and not profil else Point()
                 if weit and not profil:       # über der Schulter geht der erhobene Arm in den Hals über
-                    gelenk = Polygon([(-60, y - 2), (60, y - 2), (60, y - 60), (-60, y - 60)])
+                    gelenk = Polygon([(-60, y - 2), (60, y - 2), (60, y - 60), (-60, y - 60)]).difference(stirn)
             zug = zug.difference(gelenk).difference(vor_leib)
         else:
             decke = ab(i) if i >= n_z else ab(i).union(haupt)

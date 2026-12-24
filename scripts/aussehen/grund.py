@@ -442,7 +442,7 @@ class Koerper:
         # frei: Arme vor dem Körper unterhalb der Achsel; hoch: erhobene Unterarme vor dem Körper;
         # fern: was von den Armen dahinter übersteht
         vorn = [a for a in s.arme.values() if a["vorn"]]
-        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 16]).buffer(1.2)
+        s.hoch = U(Point(), *[a["vorarm"] for a in vorn if a["xy"][2][1] < a["xy"][0][1] + 16]).buffer(0.1)
         s.hals = Point().buffer(0)
         s.gehoben = U(
             Point(),
