@@ -182,7 +182,9 @@ z(
 )
 z(
     "Ein Zopf vorn",
-    Schale(rund(2), lambda a: ansatz(a) - (3 if -30 < a < 0 else 0), -17.5, WEISS, 2.5),
+    # An der Seite des Zopfs reicht das Haar bis an sein erstes Glied, der Zopf wächst daraus hervor
+    # (Auftraggeber, 24. 12. 2026: „hängt nicht an den Haaren am Kopf“)
+    Schale(rund(2), lambda a: max(ansatz(a), 9.5 - 16 * _s((abs(norm(a - 100)) - 10) / 26)), -17.5, WEISS, 2.5),
     Rille(
         [(-20, -14), (-60, -13), (-120, -14)],
         [(10, -12), (50, -12), (90, -6)],
@@ -190,8 +192,8 @@ z(
         r=rund(2),
         w=1.7,
     ),
-    *[Kugel(17.4 - i * 0.7, 6 + i * 5.2, 5 + i * 1.6, 4.2 - 0.2 * i, WEISS, 2.2, 3.5) for i in range(6)],
-    Strang([(13.4, 36, 14.6), (12.6, 43, 15)], r=(2.6, 0.5))
+    *[Kugel(17.4 - i * 0.7, 7 + i * 5.2, 1 + i * 2.4, 4.2 - 0.2 * i, WEISS, 2.2, 3.5) for i in range(6)],
+    Strang([(13.4, 37, 14.6), (12.6, 44, 15)], r=(2.6, 0.5))
 )
 z(
     "Irokese",
@@ -316,11 +318,15 @@ z(
     Kugel(0, -20, -8, 5.8),
     Rille([(62, -6), (110, -12), (160, -16)], [(-62, -6), (-110, -12), (-160, -16)], r=langr, farbe=WEISS),
 )
+# Vorn und über den Schläfen kurz, im Nacken lang: eine Hülle mit einem durchgehenden Saum, die unter dem
+# Kopf dem Nacken folgt, ohne Zacken und Strähnen (Auftraggeber, 24. 12. 2026: „Haare sehen komisch aus“)
 z(
     "Vokuhila",
-    kurz(2.4),
-    Strang(*[[p3(a, -4, 14), p3(a, 7, 17.4), p3(a, 18 + 3 * cs(a * 5), 21)] for a in um(100, 260, 9)], r=(4.6, 0.3)),
-    Rille([(-24, -12), (-10, -16)], [(4, -12), (14, -16)], [(30, -10), (40, -14)], r=rund(2.4), farbe=WEISS),
+    Schale(
+        lambda y: rund(2.4)(y) if y < 0 else R + 2.4 - 1.6 * _s(y / 14) + 2.6 * _s((y - 14) / 12),
+        stufe((0, -12), (46, -10.4), (72, -2), (88, 5), (112, 21), (180, 25)),
+        -(R + 2.4),
+    ),
 )
 z("Lockenmähne", *LOCKEN[-2:], Wolke(*[(*q.p, q.r) for q in LOCKEN[:-2]], krause=WEISS))
 z("Glatze mit Glanz", Druck(linien(L((4.6, -11.6), (8.4, -8.8), (10.4, -5.6)), w=1.8)))

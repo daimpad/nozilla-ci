@@ -146,6 +146,7 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | Geste eines Arms | sie liegt auf der Seite, zu der die Figur blickt: nach links ist das Spiegelbild von nach rechts (`EINARMIG` in `scripts/build-ausdruck.py`); ein erhobener Arm geht im Profil schräg nach vorn oben, nie über den Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine Richtung im Bild und tauschen nicht |
 | Gesicht im Kopf | Augen, Brauen und Mund liegen in jeder Richtung und mit jedem Blick ganz im Kopf: Ein Blick zur Seite rückt das Gesicht höchstens bis an den Rand (`innenbreite`, `RAND_LICHT` in `scripts/build-ausdruck.py`; entschieden am 24. 12. 2026) |
 | Kopf neben einem Arm | Der Kopf behält oberhalb des Kinns seinen Umriss, auch wo ein erhobener Arm oder eine Hand ihn berührt; nur der Hals darunter geht weich in die Schulter über (`KINN` in `scripts/kontur.py`; entschieden am 24. 12. 2026) |
+| Erhobener Arm | Beim Winken, Melden und Grüßen geht der Oberarm erst zur Seite, dann der Unterarm hoch: Hals und Schulter bleiben frei, die Hand steht neben dem Kopf und nicht am Haar. Beim Schulterzucken steht auch der nahe Ellbogen neben dem Körper. Im Übergang hebt sich die Hand auf der Seite, auf der sie am Ende steht (`_arme`; Auftraggeber, 24. 12. 2026) |
 | Arme von hinten | In den Rückenansichten führen erhobene Arme zur Seite aus dem Umriss heraus (`ARME_RUECK`), die Kopfneigung ist nach links das Spiegelbild von rechts |
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
 | Breite des Arms | 8,0 an der Schulter, 4,8 am Handgelenk |
@@ -760,7 +761,8 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   der Körper nie abgeschnitten (Auftraggeber, 24. 12. 2026): Körper und Oberschenkel
   liegen als eine geschlossene Kontur auf dem Sitz, vor der Lehne; Unterschenkel und
   Schuhe hängen vor der Vorderkante, der Sitz verdeckt sie. Hängende Arme legen die
-  Hände in den Schoß (`_im_sitz`, Beinlagen `sitzen_rueck` und `sitzen_rueck_oben`). Die Gesten `sitzen` und `gehen` des
+  Hände in den Schoß (`_im_sitz`, Beinlagen `sitzen_rueck` und `sitzen_rueck_oben`). Auf einem Stuhl von vorn
+  liegen sie auf den Oberschenkeln, nie vor Sitz und Stuhlbein. Die Gesten `sitzen` und `gehen` des
   Baukastens sind in einer Szene `sitzt` und die Bewegung `gehen`.
 - **Gemeldet wird:** ein unbekannter Name, ein unbekanntes Feld an der Figur oder in
   ihrer Spur, ein Sitz, der keiner ist, Hinsetzen neben den Stuhl (mit beiden Orten).

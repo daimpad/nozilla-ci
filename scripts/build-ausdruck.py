@@ -267,9 +267,9 @@ ARME = {
     "zeigen_oben":   ("gestreckt schräg nach oben",  [(36, 0.05, 78)]),
     "zeigen_unten":  ("gestreckt schräg nach unten", [(37, 0.15, 37)]),
     "zeigen_vorn":   ("gestreckt nach vorn",         [(20, 0.85, 56)]),
-    "melden":        ("senkrecht hoch",              [(29, 0.3, 86)]),
+    "melden":        ("Unterarm senkrecht hoch",     [(28, 0, 44), (32, 0.05, 71)]),
     "gruessen":      ("schräg hoch, weit",           [(31, 0.1, 82)]),
-    "winken":        ("Unterarm hoch",               [(32, 0, 58), (37, 0.05, 75)]),
+    "winken":        ("Unterarm hoch",               [(28, 0, 44), (35, 0.05, 68)]),
     "erklaeren":     ("Unterarm vor, Hand offen",    [(22, 0.05, 42), (31, 0.3, 56)]),
     "erklaeren_tief": ("Unterarm vor, tiefer",       [(22, 0.05, 42), (30, 0.3, 50)]),
     "praesentieren": ("Hand offen zur Seite",        [(24, 0.05, 44), (40, 0.1, 47)]),
@@ -307,9 +307,11 @@ ARME_FERN = {
     "zeigen_seite": [(40, 0.45, 60)],
     "willkommen": [(40, 0.45, 64)],
     "zeigen_oben": [(40, 0.4, 82)],
-    "melden": [(32, 0.3, 48), (38, 0.4, 78)],
-    "winken": [(34, 0.3, 48), (42, 0.4, 76)],
-    "gruessen": [(34, 0.3, 48), (42, 0.4, 76)],
+    # Der Oberarm geht erst zur Seite, dann der Unterarm hoch: Hals und Schulter bleiben frei, sonst wüchse
+    # der Arm aus dem Hals (Auftraggeber, 24. 12. 2026)
+    "melden": [(28, 0.1, 40), (35, 0.3, 67)],
+    "winken": [(28, 0.1, 40), (38, 0.36, 65)],
+    "gruessen": [(28, 0.1, 40), (38, 0.36, 65)],
     "daumen": [(20, 0, 41), (26, 0.6, 52)],
     "hoch": [(38, 0.3, 84)],
     **{n: [(36, 0.1, 66), (23, 0, 70)] for n in ("kopf", "hinterkopf")},
@@ -324,6 +326,8 @@ ARME_FERN = {
 }
 ARME_NAH = {"kinn": [(18, 0.3, 42), (4, 0.6, 68)],
             "abwehr": [(24, 0.25, 45), (22, 0.5, 63)], "haende_brust": [(20, 0.2, 40), (-3, 0.55, 64)], "haende_bauch": [(22, 0, 43), (6, 0.42, 47)],
+            # der nahe Ellbogen steht neben dem Körper: davor sähe der Unterarm verdreht aus (Auftraggeber, 24. 12. 2026)
+            "zucken": [(27, -0.25, 44), (38, -0.25, 57)],
             "hoch": [(42, 0, 80)], "ohr": [(36, -0.1, 52), (21, -0.1, 81)]}
 # Im Profil gehen Gesten nach vorn: Zur Seite zeigten sie auf den Betrachter oder von ihm weg
 ARME_PROFIL = {"gestik": [(18, 0.2, 43), (16, 0.75, 55)], "kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14, 0.7, 74)],
@@ -336,7 +340,8 @@ ARME_PROFIL = {"gestik": [(18, 0.2, 43), (16, 0.75, 55)], "kinn": [(18, 0, 42), 
                **{n: [(18, 0.35, 44), (14, 0.78, 68)] for n in ("melden", "zeigen_oben", "winken", "gruessen")}}
 ARME_PROFIL_FERN = {"zeigen_seite": [(14, 0.85, 57)], "willkommen": [(14, 0.8, 66)]}
 # Von hinten läge ein Arm, der nach vorn geht, hinter dem Kopf und sähe wie eine Ausbuchtung des Kopfes aus: Er geht zur Seite
-ARME_RUECK = {"ohr": [(36, 0, 52), (23, 0, 81)], "melden": [(36, -0.15, 58), (42, -0.2, 84)], "stopp": [(30, 0, 46), (40, -0.1, 64)],
+ARME_RUECK = {"ohr": [(36, 0, 52), (23, 0, 81)], "melden": [(28, 0, 44), (37, -0.28, 67)],
+              "winken": [(28, 0, 44), (39, -0.3, 65)], "gruessen": [(28, 0, 44), (39, -0.3, 65)], "stopp": [(30, 0, 46), (40, -0.1, 64)],
               "abwehr": [(30, 0, 46), (40, -0.1, 62)], "hoch": [(42, -0.1, 80)], "gestik": [(26, 0, 44), (38, -0.1, 52)],
               "zucken": [(26, 0, 43), (40, -0.1, 56)], "praesentieren": [(26, 0, 43), (40, -0.1, 47)],
               "zeigen_oben": [(40, -0.1, 78)], "haende_brust": [(22, 0, 42), (12, 0.2, 40)]}
@@ -361,6 +366,8 @@ ARM_HAND = {"faust": "faust", "daumen": "daumen", "verschraenkt": "faust", "vers
 # Richtung im Bild und bleiben, wo sie sind.
 EINARMIG = {"melden", "zeigen_oben", "winken", "gruessen", "faust", "stopp", "daumen", "praesentieren", "uhr",
             "hinterkopf", "kinn"}
+# Der andere Arm ruht dabei: Er hängt oder liegt im Sitzen auf dem Schenkel oder im Schoß (build-kamera.py)
+RUHEND = {"haengend", "knie", "haende_bauch"}
 AM_KOPF = {"kopf", "hinterkopf", "ohr", "haende_brust"}     # das Ziel liegt am Kopf, nicht am Körper
 
 BEINE = {
@@ -471,21 +478,27 @@ def _namen(h):
 
 def _arme(arme, theta):
     """Die Hand am Ohr gehört auf die sichtbare Seite: Schräg und im Profil
-    tauschen die Arme, wenn der andere hängt."""
+    tauschen die Arme, wenn der andere hängt. In einem Übergang gilt das für Anfang und Ende je
+    für sich: Die Geste hebt sich auf der Seite, auf der sie am Ende steht, und springt nicht."""
+    e = {h[3] for h in arme if isinstance(h, tuple) and h and h[0] == "zwischen"}
+    if len(e) == 1:
+        zw = [h if isinstance(h, tuple) and h and h[0] == "zwischen" else (None, h, h) for h in arme]
+        von, nach = _arme(tuple(h[1] for h in zw), theta), _arme(tuple(h[2] for h in zw), theta)
+        return tuple(a if a == b else ("zwischen", a, b, *e) for a, b in zip(von, nach))
     s = math.sin(math.radians(round(theta / 45) * 45))
     if abs(s) > 0.1 and "ohr" in _namen(arme[0]) | _namen(arme[1]):
         nah = 0 if s > 0 else 1
-        if _namen(arme[nah]) == {"haengend"}:
+        if _namen(arme[nah]) <= RUHEND:
             return arme[1], arme[0]
     an_kopf = {"kinn"} if abs(s) < 0.9 else {"kinn", "hinterkopf"}
     if abs(s) > 0.1 and math.cos(math.radians(theta)) > -0.3 and an_kopf & (_namen(arme[0]) | _namen(arme[1])):      # nur der nahe Arm hebt sich vor dem Körper ab
         nah = 0 if s > 0 else 1
-        if _namen(arme[nah]) == {"haengend"}:
+        if _namen(arme[nah]) <= RUHEND:
             return arme[1], arme[0]
         return tuple(arme)
     # Nach links ist das Spiegelbild von nach rechts: Die Geste trägt der Arm auf der Seite, zu
     # der die Figur blickt.
-    if abs(s) > 0.1 and _namen(arme[1 if s < 0 else 0]) <= EINARMIG and _namen(arme[0 if s < 0 else 1]) == {"haengend"}:
+    if abs(s) > 0.1 and _namen(arme[1 if s < 0 else 0]) <= EINARMIG and _namen(arme[0 if s < 0 else 1]) <= RUHEND:
         return arme[1], arme[0]
     if s < -0.1 and _namen(arme[0]) | _namen(arme[1]) == {"gestik", "gestik_tief"}:
         return arme[1], arme[0]
