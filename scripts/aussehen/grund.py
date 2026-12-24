@@ -44,6 +44,7 @@ R = KO.KOPF_R
 SCHULTER_Z = KO.SCHULTER[1]
 
 
+
 def sn(a):
     return math.sin(math.radians(a))
 
@@ -175,6 +176,20 @@ def flach(l):
             yield x
 
 
+
+class Streifen(Form):
+    """Streifen eines Stoffs: Tinte ohne Strich, aber Muster und keine Fläche (innere Linien bleiben Tinte)."""
+
+    def __init__(s, reihen):
+        s.reihen = reihen
+        super().__init__(U(Point(), *reihen), INK, 0, hart=True)
+
+    def ohne(s, hals):
+        """Ein Streifen, den der Ausschnitt anschneidet, entfällt ganz: Unter dem Kragen bleibt es weiß."""
+        nah = hals.buffer(1.2)
+        return Streifen([r.difference(hals) for r in s.reihen if r.intersection(nah).area < 0.5])
+
+
 class Kugel:
     def __init__(s, x, y, z, r, fuell=INK, strich=0.6, ry=None):
         s.p, s.r, s.f, s.w, s.ry = (x, y, z), r, fuell, strich, ry
@@ -259,14 +274,27 @@ def ringe(g):
 class Druck:
     """Zeichnung der Vorderansicht auf dem Kopfrund; zug folgt den Augen im Profil."""
 
-    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False):
-        s.offen, s.rand = offen, rand
+    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False, punkte=False):
+        s.offen, s.rand, s.punkte = offen, rand, punkte
         s.f, s.r, s.zug, s.um = formen, r, zug, um
 
     def __call__(s, th):
         for f in s.f:
             teile = []
             mitte = norm(th + s.um)
+            if s.punkte:  # ein Punkt bleibt rund oder entfällt: Am Rand des Kopfs würde er zum Schlitz
+                for c in getattr(f.g, "geoms", [f.g]):
+                    x, y = c.centroid.x, c.centroid.y
+                    rr = s.r or math.sqrt(max(R * R - min(y, 14) ** 2, 30))
+                    a = math.degrees(math.asin(max(-1, min(1, x / rr)))) + mitte
+                    if 58 <= abs(a) < 100:  # nahe am Rand rückt er ein Stück herein, abgewandt fehlt er
+                        a = math.copysign(58, a)
+                    if abs(a) <= 58:
+                        zug = 1 - 0.3 * abs(sn(th)) if s.zug else 1
+                        teile.append(Point(rr * sn(a) * zug, y).buffer(math.sqrt(c.area / math.pi)))
+                if teile:
+                    yield 100, Form(U(*teile), f.fuell, f.strich, f.hart, f.farbe, f.rund)
+                continue
             for l, art in ringe(f.g):
                 n = max(4, int(l.length / 0.7))
                 pts, sicht = [], 0
@@ -519,28 +547,54 @@ class Koerper:
             return s.bein_naht(y)
         return LineString([(-60, y - s.heb), (60, y - s.heb)]).intersection(s.S.difference(s.arm_frei()))
 
-    def aermel(s, bis):
-        t = []
-        for h, a in s.arme.items():
-            n = len(a["lin"])
-            m = max(2, int(n * bis))
-            g = (
-                LineString(a["lin"][:m])
-                .buffer(8.5, cap_style="flat")
-                .union(Point(*a["lin"][0]).buffer(9))
-                .intersection(a["ganz"].buffer(1.2))
+    def _aermel(s, a, bis):
+        n = len(a["lin"])
+        m = max(2, int(n * bis))
+        g = (
+            LineString(a["lin"][:m])
+            .buffer(8.5, cap_style="flat")
+            .union(Point(*a["lin"][0]).buffer(9))
+            .intersection(a["ganz"].buffer(1.2))
+        )
+        if bis < 0.85:  # der Unterarm vor dem Oberarm trägt keinen kurzen Ärmel
+            g = g.difference(U(LineString(a["lin"][m - 1 :]).buffer(5.2, cap_style="flat"), a["hand"]))
+        if bis > 0.85:
+            (x0, y0), (x1, y1) = a["lin"][m - 2], a["lin"][m - 1]
+            q = math.dist((x0, y0), (x1, y1)) or 1
+            weit = LineString([(x1, y1), (x1 + (x1 - x0) / q * 30, y1 + (y1 - y0) / q * 30)])
+            g = g.difference(
+                U(a["hand"].difference(LineString(a["lin"]).buffer(3.4)), weit.buffer(20, cap_style="flat"))
             )
-            if bis < 0.85:  # der Unterarm vor dem Oberarm trägt keinen kurzen Ärmel
-                g = g.difference(U(LineString(a["lin"][m - 1 :]).buffer(5.2, cap_style="flat"), a["hand"]))
-            if bis > 0.85:
-                (x0, y0), (x1, y1) = a["lin"][m - 2], a["lin"][m - 1]
-                q = math.dist((x0, y0), (x1, y1)) or 1
-                weit = LineString([(x1, y1), (x1 + (x1 - x0) / q * 30, y1 + (y1 - y0) / q * 30)])
-                g = g.difference(
-                    U(a["hand"].difference(LineString(a["lin"]).buffer(3.4)), weit.buffer(20, cap_style="flat"))
-                )
-            t.append(s.nur(h, g))
-        return U(*t).intersection(s.S)
+        return g, m
+
+    def aermel(s, bis):
+        return U(*[s.nur(h, s._aermel(a, bis)[0]) for h, a in s.arme.items()]).intersection(s.S)
+
+    def streifen(s, g, leib, bis, unten, schritt=7.5, stark=3.1):
+        """Querstreifen eines Oberteils als Fläche im Maß der Figur, vom Saum aufwärts gezählt. Sie liegen
+        flach im Bild wie ein Raster. Am Ärmel bleibt ein Streifen nur, wenn er am Rumpf hängt oder den Arm
+        ganz quert: Ein Stück, das der Umriss des Arms abschneidet, entfällt (Auftraggeber, 24. 12. 2026:
+        „das sieht komisch aus“)."""
+        achsen = [LineString(a["lin"][: s._aermel(a, bis)[1]]) for a in s.arme.values()]
+        saum = unten - s.heb
+        out, y = [], saum - 2.2 - stark + 3 * schritt  # unter dem Saum liegen nur noch Ärmel
+        while y > saum - 12 * schritt:
+            band, reihe = box(-90, y, 90, y + stark).intersection(g), []
+            for c in getattr(band, "geoms", [band]):
+                if c.geom_type != "Polygon" or c.area < 2:
+                    continue
+                quer = False
+                for achse in achsen:
+                    t = achse.intersection(c)
+                    for q in getattr(t, "geoms", [t]):
+                        if q.geom_type == "LineString" and not q.is_empty and q.length <= stark / 0.42:
+                            quer |= abs(q.coords[0][1] - q.coords[-1][1]) > 0.9 * stark
+                if quer or c.intersection(leib).area > 0.5:
+                    reihe.append(c)
+            if reihe:
+                out.append(U(*reihe))
+            y -= schritt
+        return out
 
     def saum(s, bis):
         t = []
@@ -571,7 +625,7 @@ class Koerper:
             ]
         ).intersection(s.S)
 
-    def _ring(s, hoehe):
+    def _ring(s, hoehe, bis=True):
         """Sichtbare Linie um den Rumpf; hoehe(p, a): Höhe beim Winkel p am Körper (0 vorn) und a zum Betrachter."""
         out = []
         for a in range(-90, 91, 6):
@@ -581,37 +635,86 @@ class Koerper:
             _, w, v, r = min(s.prof, key=lambda q: abs(q[0] - z))
             tief = math.hypot(w * cs(s.th), (v if a * sn(s.th) > 0 else r) * sn(s.th))
             out.append((tief * sn(a), y - s.heb))
-        return s._bis_umriss(out)
+        return s._bis_umriss(out) if bis else out
+
+    def _rand(s, x, y, seite, durch=False):
+        """Um wie viel ein Punkt einer Linie um den Hals nach außen rückt, damit er am Umriss liegt.
+        durch: Liegt hinter dem Ansatz eines erhobenen Arms noch Schulter, zählt deren Umriss."""
+        if abs(x) <= 1:
+            return 1.0
+
+        def strecke(weit, in_):
+            g = LineString([(0, y), (seite * (abs(x) + weit), y)]).intersection(in_)
+            t = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and abs(q.coords[0][0]) < 0.5]
+            return abs(t[0].coords[-1][0]) if t else 0
+
+        e = strecke(4.5, s.S.difference(s.gehoben.buffer(0.3)))
+        if durch:
+            w = strecke(8.5, s.S)
+            arm = LineString([(seite * e, y), (seite * w, y)]).intersection(s.gehoben).length
+            if e < w < abs(x) + 8.4 and arm < 0.8 * (w - e):
+                e = w
+        return max(1.0, e / abs(x))
 
     def _bis_umriss(s, p):
         """Der Hals der Figur ist weicher als das Profil des Rumpfs: Eine Linie um den Hals reicht auf beiden
         Seiten bis an den Umriss, sonst endet ein Kragen davor (Auftraggeber, 24. 12. 2026)."""
-        frei = s.S.difference(s.gehoben.buffer(0.3))
-
-        def rand(x, y, seite):
-            g = LineString([(0, y), (seite * (abs(x) + 4.5), y)]).intersection(frei)
-            t = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and abs(q.coords[0][0]) < 0.5]
-            return max(1.0, abs(t[0].coords[-1][0]) / abs(x)) if t and abs(x) > 1 else 1.0
-
-        li, re_ = min(p), max(p)
-        kl, kr = rand(*li, -1), rand(*re_, 1)
+        kl, kr = s._rand(*min(p), -1), s._rand(*max(p), 1)
         return [(x * (kr if x > 0 else kl), y) for x, y in p]
 
-    def halsausschnitt(s, vorn=5, hinten=1.2, seit=-64, band=0, linie=True):
-        """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei."""
-        h = lambda p, a: seit + (vorn if cs(p) > 0 else hinten) * cs(p) ** 2
-        p = s._ring(h)
-        g = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -78 - s.heb), (-24, -78 - s.heb)])
-        # am erhobenen Arm läuft das Muster bis an die Schulter
-        g = g.buffer(0).intersection(s.S).difference(U(s.frei.buffer(0.2), s.gehoben))
+    def halsausschnitt(s, vorn=5, hinten=1.2, seit=-64, band=0, linie=True, spitz=False, naht=None):
+        """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei. spitz: zwei gerade
+        Kanten bis zur Spitze vorn in der Mitte (Jacke), naht: von dort eine Linie hinab bis zu dieser Höhe."""
+
+        # Schräg dreht sich der Ausschnitt nur halb mit dem Körper: Seine tiefste Stelle liegt dann zwischen Mitte
+        # und Rand, und beide Enden stehen etwa gleich hoch. Ganz mitgedreht lief er als Band quer über die
+        # Brust bis zur Achsel (Auftraggeber, 24. 12. 2026: „das sieht komisch aus“).
+        def h(_, a):
+            p = norm(a - s.th + 22.5 * sn(2 * s.th))
+            return seit + (vorn if cs(p) > 0 else hinten) * cs(p) ** 2
+
+        roh = s._ring(h, bis=False)
+
+        def kurve(hoch=0):
+            """Von Umriss zu Umriss über die tiefste Stelle, als Bogen: Die gerechnete Linie knickt am fernen
+            Rand, wo der Hals schmaler wird, und endete an einem erhobenen Arm in Zacken."""
+            q = [(x, y - hoch) for x, y in roh]
+            (xl, yl), (xr, yr), (xt, yt) = q[0], q[-1], max(q, key=lambda t: t[1])
+            xl, xr = xl * s._rand(xl, yl, -1, True), xr * s._rand(xr, yr, 1, True)
+            xt = min(max(xt * (xr / q[-1][0] if xt > 0 else xl / q[0][0]), xl), xr)
+            anker = [(xl, yl), (xt, yt), (xr, yr)]
+            if min(xt - xl, xr - xt) < 1.5:
+                anker = [anker[0], anker[2]]
+            if spitz:
+                return anker
+            out = []
+            for k, ((x0, y0), (x1, y1)) in enumerate(zip(anker, anker[1:])):
+                for i in range(25):
+                    u = i / 24
+                    v = u if len(anker) == 2 else (1 - (1 - u) ** 2 if k == 0 else u * u)  # Parabel um die Tiefe
+                    out.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * v))
+            return out
+
+        p = kurve()
+        # über den Enden der Linie ist Hals; ein erhobener Arm neben ihr behält sein Muster
+        eng = Polygon([(p[0][0], -99), *p, (p[-1][0], -99)]).buffer(0)
+        weit = Polygon([(p[0][0] - 9, p[0][1]), *p, (p[-1][0] + 9, p[-1][1]), (24, -99), (-24, -99)]).buffer(0)
+        g = U(eng, weit.difference(s.gehoben.buffer(0.3))).intersection(s.S).difference(s.frei.buffer(0.2))
         s.hals = s.hals.union(g)  # hier trägt der Stoff kein Muster, auch nicht am Rand (_schichten)
         g = g.intersection(s.S.buffer(-0.7))
         out = [Form(g, WEISS, 0, hart=True)]
         if linie:
-            q = [p] + ([[(x, y - band) for x, y in p]] if band else [])
+            q = [p] + ([kurve(band)] if band else [])
+            if naht is not None and len(p) == 3:  # die Naht der Jacke folgt der Mitte des Körpers
+                def mitte(y):
+                    _, w, v, r = min(s.prof, key=lambda t: abs(t[0] - max(20.1, min(74.9, -y - s.heb))))
+                    return math.hypot(w * cs(s.th), v * sn(s.th)) * sn(s.th)
+
+                (xt, yt), n = p[1], 8
+                q.append([(xt + mitte(y) - mitte(yt), y) for y in (yt + (naht - s.heb - yt) * i / n for i in range(n + 1))])
             out.append(
                 linien(
-                    *[LineString(l).intersection(s.S.difference(s.frei).buffer(0.6)) for l in q],
+                    *[LineString(l).intersection(s.S.difference(s.frei).buffer(0.6)).intersection(s.S) for l in q],
                     w=2.4 if not band else 2.1,
                 )
             )
