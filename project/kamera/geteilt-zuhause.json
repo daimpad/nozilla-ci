@@ -1,0 +1,11 @@
+{
+  "id": "kamera.szene.geteilt-zuhause",
+  "name": "Geteiltes Bild: zweite Hälfte",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Die zweite Hälfte der Probe geteilt.json: Zu Hause sitzt eine Person auf dem Sofa und hört zu. Die Szene steht (keine Stimme, keine Spur, keine Fahrt), sie lebt nur im Stand.",
+  "bilder": 90,
+  "ort": "wohnzimmer",
+  "figuren": [{"id": "a", "sitzt": "sofa1", "ausdruck": "zuhoeren"}],
+  "kamera": [{"bild": 0, "stufe": "gruppe", "motive": ["a"]}]
+}
