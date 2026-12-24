@@ -103,8 +103,9 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
 ## Bausteine
 
 - **Raum**: zwei Rückwände auf der Platte, Höhe 100 (die Figur ist etwa 70),
-  Stärke 0,25. Die linke Wand ist Papier wie der Boden, die rechte im
-  Punktraster wie jede linke Seitenfläche. Fenster liegen vertieft in der Wand (Glas, Laibung,
+  Stärke 0,25. Die linke Wand ist Papier wie der Boden, die rechte im lichten
+  Punktraster (Abstand 12 px, entschieden am 24. 12. 2026): Vor dem dichten Raster
+  gingen Haar, Kragen und Bezeichnungen unter. Nur im Dunkeln bleibt es dicht. Fenster liegen vertieft in der Wand (Glas, Laibung,
   Brüstung), Türen haben eine Zarge von 3 px, zwei Füllungen und einen Drücker.
 - **Draußen**: Eine Kulisse steht auf den hinteren Ebenen, zwei Reihen mit
   geraden Strecken, hinten im Punktraster, vorn weiß:
@@ -124,7 +125,8 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   Rinne): ein Haus im Maß der Figur an der hinteren Kante der Platte. Es liegt
   hinter allem, was vor ihm steht, und zählt nicht zum Boden: Niemand geht
   hinein oder steigt darin auf.
-- **Böden**: Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
+- **Böden** (Linien in Räumen 1 px, damit der Boden hinter Figuren und Dinge
+  zurücktritt, entschieden am 24. 12. 2026): Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
   Straße ausgespart), Wiese, glatt (Papier ohne
   Muster, für das Quartier); dazu ein Teppich im Raum, im lichten Punktraster.
 - **Stimmungen**:
@@ -164,7 +166,7 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   Tal und Straße in allen drei Stimmungen; Sterne am Himmel draußen wirkten wie
   Schmutz und blieben weg).
 
-Nur Papier, Weiß, Tinte und Punktraster, Striche 3, 2 und 1,5 (näher heran kräftiger wie alle), Ecken
+Nur Papier, Weiß, Tinte und Punktraster, Striche 3, 2 und 1,5, Boden im Raum 1 (näher heran kräftiger wie alle), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
 Figur heben sich so vom Grund ab, ohne Schlagschatten. Auch was flach auf dem
 Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen und Steg;

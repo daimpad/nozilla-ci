@@ -38,10 +38,13 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
 - Sitzen: `"sitzt": Stuhl` (ohne `ort` und `theta`) oder in der Spur `hinsetzen` mit `auf`; dann ist `ort` der Sitz
   und `theta` die Richtung des Stuhls. Stimmt es nicht, nennt die Meldung beide Werte.
 - Kamera: Die erste Einstellung gilt ab Bild 0, jede weitere ist eine Fahrt (`fahrt`: 30 Bilder). `motive` sind
-  `buehne` oder Kennungen; die Stufe muss sie fassen.
+  `buehne` oder Kennungen; die Stufe muss sie fassen. `versatz: [x, y]` rückt sie in Bildpunkten neben eine Karte.
+- Leben: `regung: "hoert"` oder `"spricht"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`
+  (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.
 - Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`
   gibt es nur für `bezeichnung` und `zeichen` an Ding, Wesen oder Tier; an einer Figur nur die `bezeichnung`
-  (Name oder Rolle), wenn die Figur danach an ihrem Platz bleibt.
+  (Name oder Rolle), wenn die Figur danach an ihrem Platz bleibt. `geht: [satz, wort]` schließt sie wieder,
+  dann ist ihr Platz frei; eine Karte steht so lange, wie ihr Gedanke dauert.
   Felder je Art: Kopf von `scripts/build-kamera.py`, Abschnitt `einblendungen`.
 - Eine Bewegung zur selben Zeit: Fahrt, Spur einer Figur, Zustand eines Dings und Einblendung folgen einander.
   Ein Wechsel der Haltung dauert 15 Bilder. Unbekannte Felder an der Figur sind ein Fehler.
@@ -104,6 +107,7 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `stuhl` Stuhl
 - `stuhl-hinten` Stuhl von hinten
 - `laptop` Laptop
+- `laptop-hinten` Laptop von hinten
 - `bildschirm` Bildschirm: `aus`, `an`, `erledigt`, `fast`, `geladen`, `update` (grün: haken); Leben `zeile`, `cursor`
 - `akten` Aktenstapel: `eine-lage`, `zwei-lagen`, `drei-lagen`
 - `regal` Regal mit Ordnern
@@ -282,7 +286,7 @@ Dazu 462 Zeichen `nz-…` in `project/assets/icons/` (ICONS.md).
 
 ## Kamera und Übergänge (VIDEO.md Abschnitt 6)
 
-Bildgrößen (`stufe`): `totale`, `halbtotale`, `halbnah`, `detail`.
+Bildgrößen (`stufe`): `totale`, `gruppe`, `naeher`, `halbtotale`, `halbnah`, `detail`.
 
 Übergänge (höchstens drei je Film, einer je Teil, jeder nur für seinen Zweck):
 

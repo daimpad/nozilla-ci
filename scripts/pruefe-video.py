@@ -29,8 +29,10 @@ Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
   standbild    weniger Stand vor einem Schnitt als das Standbild am Ende einer Szene (1,1 s, Abschnitt 6;
                das Bild, in dem die letzte Bewegung ankommt, zählt mit)
   tinte        Tinte über 8 % des Bildes (4)
-  freizone     Bildinhalt im unteren Fünftel, der kein Untertitel ist (2)
-  rand         Bildinhalt im Sicherheitsrand (2)
+  ruhe         länger als 4 s ohne jede Änderung im Bild (6); Lidschlag und Regung zählen als Leben
+  freizone     etwas zu lesen im unteren Fünftel, das kein Untertitel ist (2): Blatt, Bezeichnung, Zeile;
+               ein Ort darf bis an den Bildrand laufen
+  rand         etwas zu lesen im Sicherheitsrand (2), ein Ort darf hinein
 
 Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
   --woerter  [{"text": "Daten", "start": 0.6, "end": 1.01}, …] aus der Vertonung
@@ -99,6 +101,10 @@ TINTE_HOECHSTENS = 0.08      # VIDEO.md 4
 ZONE_AB, RAND_AB = 0.01, 0.02  # Anteil Inhalt in Freizone und Rand
 UNTERTITEL_MITTE = 24        # so weit (halbe Auflösung) darf die Mitte eines Untertitels neben der Bildmitte liegen
 UNTERTITEL_SCHRIFT = 20      # Bildpunkte Tinte, ab denen ein weißer Kasten Schrift trägt
+KANTE_WAAGERECHT = 50        # Bildpunkte Tinte in einer Zeile, ab denen sie die Kante eines Blatts ist: Die Isometrie
+                             # der Orte kennt keine waagerechten Linien
+RUHE_AENDERUNG = 64          # Unterschied je Kanal, ab dem sich etwas regt: Der Kodierer bessert an ruhigen Kanten darunter nach
+RUHE_HOECHSTENS = ABLAUF["ruheHoechstensS"]   # s ohne Änderung im Bild (VIDEO.md, Abschnitt 6)
 MINDEST_BILDER = 3           # so lange muss ein Zustand bestehen, damit er zählt (Tinte, Rand: 15)
 
 FARBEN = [(255, 254, 229), (255, 255, 255), (0, 0, 0), (0, 255, 156)]   # Papier, Weiß, Tinte, Grün
@@ -213,11 +219,23 @@ def stellen(maske, mindest: int) -> int:
     return n
 
 
+def waagerechte_kante(k) -> bool:
+    """Liegt in der Fläche eine waagerechte Linie aus Tinte (Kante eines Blatts oder einer Bezeichnung)?"""
+    import numpy as np
+
+    n = KANTE_WAAGERECHT
+    if k.shape[1] < n or k.shape[0] == 0:
+        return False
+    summe = np.cumsum(np.pad((k == K_TINTE).astype(np.int32), ((0, 0), (1, 0))), axis=1)
+    return bool((summe[:, n:] - summe[:, :-n] == n).any())
+
+
 def untertitelkasten(zone):
     """Untertitel in der Untertitelzone als (x0, x1, y0, y1) oder None.
 
     Ein Untertitel ist der längste weiße Streifen, mittig im Bild, mit Schrift darin und ohne Kante aus Tinte
     links und rechts. Ein Blatt, das in die Zone ragt, hat eine Kante und ist kein Untertitel (Hinweis freizone).
+    Der Kasten ist ringsum weiß; das unterscheidet ihn von Dingen eines Orts, der in die Zone läuft.
     """
     weiss = zone == K_WEISS
     spalten = list(weiss.sum(0) > 6) + [False]
@@ -239,6 +257,9 @@ def untertitelkasten(zone):
         return None
     kante = [(zone[y0:y1, x] == K_TINTE).mean() for x in (x0 - 1, x1) if 0 <= x < zone.shape[1]]
     if kante and max(kante) > 0.5:
+        return None
+    ring = weiss[y0:y1, x0:x1]
+    if min(ring[:2].mean(), ring[-2:].mean(), ring[:, :2].mean(), ring[:, -2:].mean()) < 0.8:
         return None
     return (x0, x1, y0, y1)
 
@@ -302,7 +323,7 @@ def messen(video: Path, regung=None) -> dict:
     masken = regung_masken(regung)
     tafel = farbtafel()
     reihen = {k: [] for k in ("geaendert", "geaendert_dick", "misch", "fremd", "gruen_stellen",
-                              "tinte", "zone_inhalt", "untertitel", "rand")}
+                              "tinte", "zone_inhalt", "untertitel", "rand", "regt_sich")}
     zellen, dick, inhalt = [], [], []
     vorher = None
     for j, f in enumerate(einzelbilder(video)):
@@ -319,17 +340,24 @@ def messen(video: Path, regung=None) -> dict:
             x0, x1, y0, y1 = kasten
             frei[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4] = False
         reihen["untertitel"].append(1 if kasten else 0)
-        reihen["zone_inhalt"].append(float(frei.mean()))
+        # Ein Ort läuft aus dem Bild darüber in die Zone; zu lesen ist, was eine waagerechte Kante hat
+        # oder ganz in der Zone steht.
+        ort = (frei[0] & (haupt[-1] != K_PAPIER)).any() and not waagerechte_kante(np.where(frei, zone, K_PAPIER))
+        reihen["zone_inhalt"].append(0.0 if ort else float(frei.mean()))
         rand = (haupt[:RAND] != K_PAPIER).sum() + (haupt[RAND:, :RAND] != K_PAPIER).sum() + (haupt[RAND:, -RAND:] != K_PAPIER).sum()
-        reihen["rand"].append(float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
+        aussen = (haupt[0] != K_PAPIER).any() or (haupt[:, [0, -1]] != K_PAPIER).any()
+        ort = aussen and not any(waagerechte_kante(x) for x in (haupt[:RAND], haupt[RAND:, :RAND], haupt[RAND:, -RAND:]))
+        reihen["rand"].append(0.0 if ort else float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
         inhalt.append(np.packbits(raster(haupt != K_PAPIER, ZELLE) >= ZELLE_AB))
         if vorher is None:
-            for k in ("geaendert", "geaendert_dick"):
+            for k in ("geaendert", "geaendert_dick", "regt_sich"):
                 reihen[k].append(0)
             zellen.append(np.zeros((0, 2), int))
             dick.append(np.zeros((0, 2), int))
         else:
-            d = np.abs(f.astype(np.int16) - vorher.astype(np.int16)).max(2) > AENDERUNG
+            unterschied = np.abs(f.astype(np.int16) - vorher.astype(np.int16)).max(2)
+            reihen["regt_sich"].append(int((unterschied > RUHE_AENDERUNG).sum()))
+            d = unterschied > AENDERUNG
             for a, b, zeilen, spalten in masken:
                 if a <= j <= b:
                     d[zeilen, spalten] = False
@@ -540,6 +568,12 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
         neu("Fehler", "untertitel", im_bild[0][0], f"Untertitel im Bild ({len(im_bild)}-mal, zusammen {s(dauer)} s): "
             f"Untertitel gehören als Datei neben den Film (SRT, WebVTT), die Untertitelzone bleibt frei")
 
+    regt = [-1] + [i for i, v in enumerate(r["regt_sich"]) if v >= BEWEGT_AB] + [len(r["regt_sich"])]
+    laengste = max(b - a - 1 for a, b in zip(regt, regt[1:])) / FPS
+    for a, b in zip(regt, regt[1:]):
+        if (ruhe := (b - a - 1) / FPS) > RUHE_HOECHSTENS:
+            neu("Hinweis", "ruhe", a + 1, f"{s(ruhe)} s ohne Änderung im Bild (höchstens {s(RUHE_HOECHSTENS, 0)} s)")
+
     takt = None
     if woerter:
         starts = sorted(round(float(w["start"]) * FPS) for w in woerter)
@@ -553,7 +587,7 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
 
     dauern = [t["bis"] - t["von"] for x in bw for t in x["teile"]]
     return {"video": video.name, "format": fmt, "ton": ton, "bilder": len(r["geaendert"]), "bewegungen": bw,
-            "dauern": dauern, "takt": takt, "regung": len(regung_masken(regung)), "reihen": r,
+            "dauern": dauern, "takt": takt, "ruhe": laengste, "regung": len(regung_masken(regung)), "reihen": r,
             "befunde": sorted(befunde, key=lambda b: (b.bild or 0))}
 
 
@@ -576,6 +610,7 @@ def bericht(e: dict) -> str:
     if e["dauern"]:
         z.append(f"- Dauer der Bewegungen im Median: {statistics.median(e['dauern']) * 1000 / FPS:.0f} ms, "
                  f"{sum(KURZ_AB <= d <= DAUER[1] + 1 for d in e['dauern'])} von {len(e['dauern'])} im Rahmen")
+    z.append(f"- Längste Ruhe im Bild: {zahl(e['ruhe'])} s")
     if e.get("regung"):
         z.append(f"- Regung im Stand und Leben im Hintergrund: {e['regung']} Kästen in der Bewegungsmessung ausgespart")
     if e["takt"] and e["takt"]["versatz"]:
@@ -806,6 +841,22 @@ def _blatt_oeffnet(im, i):
     return im
 
 
+def _ort_bis_zum_rand(im, i):
+    """Ein Ort läuft bis an den Bildrand, auch in die Untertitelzone, mit einem weißen Ding in der Bildmitte:
+    kein Untertitel, kein Befund zu Freizone und Rand. Danach steht das Bild länger als 4 s."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(im)
+    for k in range(-900, 1900, 220):
+        d.line([(k, 0), (k + 2160, 1080)], fill=FARBEN[2], width=2)
+    d.polygon([(860, 850), (1040, 940), (1040, 1060), (860, 970)], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    for z in range(4):
+        d.line([(890, 890 + 20 * z), (1010, 950 + 20 * z)], fill=FARBEN[2], width=3)
+    p = _hauskurve(min(1, i / 15))
+    d.rectangle([700 + 200 * p, 300, 800 + 200 * p, 400], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    return im
+
+
 def selbsttest() -> int:
     import tempfile
 
@@ -819,9 +870,11 @@ def selbsttest() -> int:
         _probevideo(o / "sauber.mp4", 4, _saubere_probe, pegel)
         _probevideo(o / "blatt.mp4", 2, _blatt_oeffnet, None)
         _probevideo(o / "regung.mp4", 3.5, _regung_im_stand, None)
+        _probevideo(o / "ort.mp4", 5, _ort_bis_zum_rand, None)
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
         b = auswerten(o / "blatt.mp4")
+        ort = auswerten(o / "ort.mp4")
         ohne = [x["von"] for x in auswerten(o / "regung.mp4")["bewegungen"]]
         rg = auswerten(o / "regung.mp4", regung=REGUNG_PROBE)
         szene = auswerten(o / "regung.mp4", regung={"fps": FPS, "regung": [
@@ -842,6 +895,9 @@ def selbsttest() -> int:
     if blatt_als_untertitel or sum(b.pruefung == "untertitel" for b in f["befunde"]) != 1:
         fehler.append("Fehlerprobe: Untertitel im Bild nicht genau einmal bei 7 s gemeldet: "
                       + "; ".join(f"{b.zeit} {b.text}" for b in f["befunde"] if b.pruefung == "untertitel"))
+    if [x.pruefung for x in ort["befunde"] if x.pruefung in ("untertitel", "freizone", "rand", "ruhe")] != ["ruhe"]:
+        fehler.append("Ort bis zum Bildrand: allein „ruhe“ erwartet, gemeldet: "
+                      + "; ".join(f"{x.pruefung} {x.zeit} {x.text}" for x in ort["befunde"]))
     if doppelt:
         fehler.append("Fehlerprobe: Überblendung zusätzlich als Zwischenton-Fläche gemeldet")
     if s["befunde"]:
@@ -881,7 +937,7 @@ def selbsttest() -> int:
         print("Selbsttest fehlgeschlagen:\n- " + "\n- ".join(fehler))
         return 1
     print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
-          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Regung im Stand "
+          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Ort bis zum Bildrand, Ruhe, Regung im Stand "
           "ausgespart, stiller Ton, Format und Klang wie erwartet")
     return 0
 

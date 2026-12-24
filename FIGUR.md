@@ -726,7 +726,19 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   sitzen. Höchstens ein Zeichen je Figur, das grüne Häkchen zählt als der eine
   grüne Fleck des Bildes.
 
-Probe: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`.
+- **An einem Ort ohne Strichzeichen** (entschieden am 24. 12. 2026): Vor Wand,
+  Fenster und Möbeln liest sich ein Strichzeichen nicht. Steht die Szene an einem
+  `ort`, tragen Haltung und Gesicht den Ausdruck allein; nur das Feld mit dem
+  grünen Häkchen bleibt. Auf der leeren Bühne gilt der Baukasten unverändert.
+- **Regung im Stand** (entschieden am 24. 12. 2026): Jede Figur blinzelt, solange sie
+  stillsteht, je Figur versetzt. `"regung": "hoert"` lässt sie alle 7,5 s beim
+  Zuhören nicken (6°), `"spricht"` alle 5,5 s schwächer im Reden (4°). Die Regung
+  zählt nicht als Bewegung und hält 3 Bilder Abstand zu den eigenen
+  (`figur_im_stand` in `project/kamera/regeln.json`). `scripts/build-kamera.py`
+  nennt ihre Kästen unter `regung` in der Bilddatei, für `pruefe-video.py --regung`.
+
+Proben: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`;
+`project/kamera/bildregeln.json` (Regung, Zwischengröße, Karte, die wieder geht).
 
 ## Was die Figur nicht hat
 
