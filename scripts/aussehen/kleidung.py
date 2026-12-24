@@ -64,7 +64,10 @@ def weste(K, m, oben=OBEN, unten=-34, rand=True):
     if not rand:
         return [fl(g, m)]
     kante = g.boundary.intersection(K.S.buffer(-0.8))
-    return [fl(g, m), linien(kante.intersection(box(-60, oben + 0.3 - K.heb, 60, unten - 0.3 - K.heb)), w=2)]
+    # schräg liefe die Kante am fernen Rand dicht neben Umriss, Ausschnitt und Naht: Sie entfällt dort
+    fern = sn(K.th) if abs(sn(K.th)) > 0.5 else 0
+    feld = box(-60 if fern >= 0 else 0, oben + 0.3 - K.heb, 60 if fern <= 0 else 0, unten - 0.3 - K.heb)
+    return [fl(g, m), linien(kante.intersection(feld).difference(K.gehoben.buffer(1.6)), w=2)]  # nicht über einen erhobenen Arm
 
 
 def rock(K, oben, unten, breit, m, falten=()):
@@ -118,14 +121,10 @@ def schnalle(y=T):
     return F(box(-3.4, y - 3.2, 3.4, y + 3.2), WEISS, 2, hart=True)
 
 
-SPITZ = F(
-    U(V((0, -62.6), (-9.6, -69), (-10.6, -64), (-5, -57)), V((0, -62.6), (9.6, -69), (10.6, -64), (5, -57))),
-    WEISS,
-    2,
-    hart=True,
-)
 KRAWATTE = F(V((-2, -61), (2, -61), (3.6, -43), (0, -38.6), (-3.6, -43)), INK, 0, hart=True)
-KNOTEN = F(V((-2.6, -63), (2.6, -63), (1.8, -59.4), (-1.8, -59.4)), INK, 1)
+KNOTEN = F(V((-2.6, -61.4), (2.6, -61.4), (1.8, -58), (-1.8, -58)), INK, 1)
+# Hemdkragen: ein Linienzug von Umriss zu Umriss, Kerbe in der Mitte auf Höhe −62, Zipfel 5 tiefer (halsausschnitt)
+KRAGEN = dict(seit=-66.5, kragen=5)
 FLIEGE = F(beide(V((0, -61.6), (7, -65), (7, -58))), INK, 1)
 KNOPFLEISTE = linien(GL((0, -62), (0, T)))
 
@@ -141,13 +140,13 @@ z(
     "Hemd",
     "kleidung",
     lambda K: [hemd(K), hose(K, m=FEIN), saum(K, 0.9), quer(K, T)],
-    frei(4.4, KNOPFLEISTE, knoepfe((-56, -50, -44)), nach=(SPITZ,)),
+    frei(4.5, KNOPFLEISTE, knoepfe((-56, -50, -44)), **KRAGEN),
 )
 z(
     "Hemd, Krawatte",
     "kleidung",
     lambda K: [hemd(K), hose(K, m=RASTER), saum(K, 0.9), guertel(K), schuhe(K)],
-    frei(4.4, KRAWATTE, nach=(SPITZ, KNOTEN)),
+    frei(4.5, KRAWATTE, nach=(KNOTEN,), **KRAGEN),
 )
 
 
@@ -163,7 +162,7 @@ def hosentraeger(K):
         0,
         hart=True,
     )
-    return [K.halsausschnitt(4.4), K.druck(vorn), K.druck(hinten, hinten=True), K.druck(SPITZ, FLIEGE)]
+    return [K.druck(vorn), K.druck(hinten, hinten=True), K.halsausschnitt(4.5, **KRAGEN), K.druck(FLIEGE)]
 
 
 z("Fliege, Hosenträger", "kleidung", lambda K: [hemd(K), hose(K, m=FEIN), saum(K, 0.9)], hosentraeger)
@@ -255,10 +254,10 @@ z(
         quer(K, -34),
     ],
     frei(
-        4.4,
-        linien(GL((-8, -66), (0, -50), (8, -66)), GL((0, -50), (0, -34)), w=2.2),
+        4.5,
+        linien(GL((-8, -68), (0, -50), (8, -68)), GL((0, -50), (0, -34)), w=2.2),
         knoepfe((-46, -41), 2.6, 1.1),
-        nach=(SPITZ,),
+        **KRAGEN,
     ),
 )
 z(
@@ -284,15 +283,12 @@ z(
     "kleidung",
     lambda K: [hemd(K, 1, -16), hose(K, m=FEIN, oben=-16) if not K.sitzt else [], saum(K, 0.92), quer(K, -16)],
     lambda K: [
+        # wie der Blazer ohne Revers und ohne Knöpfe: spitzer Ausschnitt, Naht, als einziges Teil die Brusttasche
         frei(
-            4.4,
-            F(V((-5, -68), (5, -68), (0, -50)), WEISS, 0, hart=True),
-            nach=(
-                linien(GL((0, -50), (0, -24 if K.sitzt else -16)), w=2.2),
-                F(beide(V((5, -67.6), (9.8, -65), (8, -57), (0, -49.6))), WEISS, 2, hart=True),
-                knoepfe((-44, -37, -30), 2.8, 1.1),
-                linien(GL((5, -45), (10, -45), (10, -39), (5, -39), (5, -45))),
-            ),
+            14,
+            linien(GL((5, -45), (10, -45), (10, -39), (5, -39), (5, -45))),
+            spitz=True,
+            naht=-24 if K.sitzt else -16,
         )(K),
         K.druck(linien(GL((-7, -38), (7, -38)), GL((0, -38), (0, -24 if K.sitzt else -16)), w=2), hinten=True),
     ],
