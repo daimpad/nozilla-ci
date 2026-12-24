@@ -24,10 +24,17 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
   konkreten Problem, die Teile lösen es Schritt für Schritt, die
   Zusammenfassung schließt den Bogen zum Anfang. Die Leitfrage bekommt eine
   klare Antwort.
-* **Hörbarkeit.** Sätze meist mit 8 bis 15 Wörtern, kurz und mittel im
-  Wechsel, das Wichtige am Satzende. Ganze Sätze statt Satzfetzen, Kommas an
-  Atemstellen. `scripts/pruefe-serie.py` meldet Sätze ab 20 Wörtern als
-  Hinweis.
+* **Hörbarkeit und Lesefluss.** Der Text fließt wie erzählte Prosa: Kurze,
+  mittlere und einzelne längere Sätze wechseln, im Mittel etwa 10 bis 16
+  Wörter. Was zusammengehört, steht in einem Satz, verbunden durch Nebensatz
+  oder Bindewort (weil, damit, obwohl, sodass, denn, doch). Eine Reihe kurzer
+  Hauptsätze ist die Ausnahme und trägt dann eine Pointe oder einen Schluss.
+  Ein längerer Satz hat einen klaren Bau ohne Schachtelung, das Wichtige steht
+  am Satzende. Ganze Sätze statt Satzfetzen, Kommas an Atemstellen.
+  `scripts/pruefe-serie.py` meldet als Hinweis Sätze ab 25 Wörtern (`satz`)
+  und abgehackte Reihen in einem Absatz (`stakkato`): drei Sätze in Folge mit
+  höchstens 7 Wörtern oder vier mit höchstens 10 (entschieden am
+  24. 12. 2026, ersetzt „meist 8 bis 15 Wörter“ und den Hinweis ab 20).
 
 ## 2 Witz
 
@@ -133,7 +140,7 @@ Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
 | Problem früh | Das Problem der Fallgeschichte steht in der ersten Szene nach der Leitfrage. |
 | Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
 | Begriffe verständlich | Jeder Fachbegriff erschließt sich aus der Szene, ein erklärender Halbsatz nur, wo der Kaltleser sonst nicht folgt; keine Definitionen; ein Ding heißt immer gleich; höchstens drei neue je Teil. |
-| Rhythmus | Kurze und mittlere Sätze wechseln, keiner ohne Grund über 20 Wörtern, das Wichtige am Satzende. |
+| Rhythmus | Der Text fließt: kurze, mittlere und einzelne längere Sätze wechseln, Zusammengehöriges ist verbunden, keine abgehackten Reihen kurzer Hauptsätze, kein Satz ohne Grund über 25 Wörtern, das Wichtige am Satzende. |
 | Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. Text und Bild am selben Moment zählen als eine Stelle. |
 | Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
 
