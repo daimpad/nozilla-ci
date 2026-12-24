@@ -14,7 +14,7 @@ solches Blatt aussieht. Farben, Schriften und Formen kommen aus
   im Film.
 * Dient der Film nur der Einordnung, gibt es keins. Ein Blatt ohne Aufgabe
   entfällt.
-* Höchstens zwei Blätter je Film.
+* Meist ein Blatt je Film, höchstens drei.
 
 ## 2 Aufbau
 
