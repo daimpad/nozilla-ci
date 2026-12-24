@@ -125,7 +125,7 @@
       "dinge": [
         {"id": "regal", "ding": "regal", "ort": [0.3, 0.5, 0]},
         {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.0, 0]},
-        {"id": "laptop", "ding": "laptop", "ort": [3.4, 2.1, 24]},
+        {"id": "laptop", "ding": "laptop-hinten", "ort": [3.4, 2.1, 24]},
         {"id": "akten", "ding": "akten", "ort": [4.1, 2.3, 24]},
         {"id": "stuhl", "ding": "stuhl", "ort": [2.1, 2.15, 0]},
         {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [5.1, 2.15, 0]},

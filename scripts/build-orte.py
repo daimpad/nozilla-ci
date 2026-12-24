@@ -38,6 +38,7 @@ Vorlagen:
 """
 import importlib.util
 import json
+import math
 import os
 import random
 import sys
@@ -346,7 +347,7 @@ def raum(o, st, s):
     T, H = WAND_T, WAND_H
     A = lambda r, l, z: ip(r, l, z, s)
     out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], RASTER if st == "dunkel" else BODEN),
-           poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER),
+           poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER if st == "dunkel" else LICHT),
            poly([A(0, b, 0), A(T, b, 0), A(T, b, H), A(0, b, H)], RASTER),
            poly([A(a, 0, 0), A(a, T, 0), A(a, T, H), A(a, 0, H)], FL),
            poly([A(0, 0, H), A(a, 0, H), A(a, T, H), A(T, T, H), A(T, b, H), A(0, b, H)], FL)]
@@ -534,13 +535,13 @@ def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None, wind=None):
     A = lambda r, l: ip(r, l, 0, s)
     out = []
     if art == "dielen":
-        n = int(round((b - l0) / 0.5))
+        n = math.ceil((b - l0) / 0.5 - 1e-9)
         for k in range(1, n):
             out.append(linie([A(r0, l0 + 0.5 * k), A(a, l0 + 0.5 * k)]))
         for k in range(n):
             l, r = l0 + 0.5 * k, r0 + (k % 4) * 0.5 + 0.6
             while r < a - 0.2:
-                out.append(linie([A(r, l), A(r, l + 0.5)]))
+                out.append(linie([A(r, l), A(r, min(l + 0.5, b))]))
                 r += 2.0
     elif art == "fliesen":
         out += [linie([A(r, l0), A(r, b)]) for r in range(1, int(a)) if r > r0]
@@ -921,7 +922,8 @@ def hinten(o, st, h, s, mit_schalter=False, wind=None):
         if st == "dunkel":      # Licht aus: Boden im Raster, sein Muster sieht man nicht
             out = [quader(s, 0, 0, -h, a, b, h, oben=RASTER)]
         else:
-            out = [quader(s, 0, 0, -h, a, b, h, oben=BODEN), boden(o["boden"], a, b, s, WAND_T, WAND_T)]
+            out = [quader(s, 0, 0, -h, a, b, h, oben=BODEN),
+                   boden(o["boden"], a, b, s, WAND_T, WAND_T).replace(f'stroke-width="{f(HAAR)}"', 'stroke-width="1"')]
         if "teppich" in o:
             out.append(teppich(o["teppich"], s, st))
         if st == "dunkel":

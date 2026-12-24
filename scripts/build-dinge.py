@@ -341,6 +341,16 @@ def laptop(regel=True):
     return s, (0.65, 0.9), 18
 
 
+def laptop_hinten(regel=True):
+    """Laptop für alle, die mit dem Gesicht zur Kamera sitzen (stuhl, theta 45): Der Bildschirm zeigt
+    nach links hinten zu ihnen, im Bild steht die Rückseite des Deckels, sie verdeckt die Tastatur."""
+    s = quader(0, 0, 0, 0.65, 0.9, 2, regel=regel)
+    deckel = [ip(0.65, 0, 2), ip(0.65, 0.9, 2), ip(0.77, 0.9, 18), ip(0.77, 0, 18)]
+    s += f'<polygon points="{P(deckel)}" fill="{FL}" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    s += strecke([(0.713, 0.33, 10.4), (0.713, 0.57, 10.4)], FEIN)
+    return s, (0.77, 0.9), 18
+
+
 def bildschirm(regel=True, zeilen=3.0, haken=0.0, balken=0.0, gruen=False, cursor=False):
     """zeilen: 0 (aus) bis 3; haken: 0 bis 1, ein Feld schiebt sich von links
     über die Zeilen, das Häkchen erscheint am Ende (wie ein Zeichen der Figur).
@@ -2012,6 +2022,7 @@ DINGE = [
     ("stuhl", "Stuhl", stuhl),
     ("stuhl-hinten", "Stuhl von hinten", stuhl_hinten),
     ("laptop", "Laptop", laptop),
+    ("laptop-hinten", "Laptop von hinten", laptop_hinten),
     ("bildschirm", "Bildschirm", bildschirm),
     ("akten", "Aktenstapel", akten),
     ("regal", "Regal mit Ordnern", regal),

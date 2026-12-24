@@ -30,6 +30,9 @@ und [`FIGUR.md`](FIGUR.md).
 * Sicherheitsrand 96 px links, rechts und oben.
 * Freizone für Untertitel: unteres Fünftel (216 px). Dort steht nichts im
   Bild, denn der Abspieler blendet die Untertitel an dieser Stelle ein.
+  Ein Ort ([`ORTE.md`](ORTE.md)) läuft bis an den Bildrand, auch durch diese
+  Zone und den Sicherheitsrand; dort steht nur nichts zu lesen (entschieden am
+  24. 12. 2026). Eine Bühne ohne Ort endet weiter über der Zone.
 * Untertitel stehen nie im Bild (entschieden am 18. 12. 2026): Jeder Film
   entsteht ohne eingebrannte Untertitel. Die Untertitel liegen als Datei
   daneben (SRT, für die Webseite als WebVTT je Sprache), das MP4 hat
@@ -64,7 +67,7 @@ und [`FIGUR.md`](FIGUR.md).
   im Videobild: doppelte Striche wirkten zu fett und zu klobig.
 * **Näher heran werden alle Striche der Bühne gemeinsam kräftiger** (entschieden
   am 23. 12. 2026): Figuren, Dinge, Wesen, Tiere und Orte im selben Verhältnis,
-  in der Totale wie oben, in der Halbtotale 1,26-fach, in Halbnah und Detail
+  in der Totale wie oben, in der Halbtotale 1,26-fach, in den Zwischengrößen dazwischen, in Halbnah und Detail
   1,6-fach (Umriss der Figur 4 px). In einer Fahrt wachsen sie mit dem Zoom.
   Einblendungen, Text und Raster bleiben fest. `scripts/build-kamera.py`
   rechnet das für jede Szene (`strich_nah` in `project/kamera/regeln.json`).
@@ -94,9 +97,15 @@ und [`FIGUR.md`](FIGUR.md).
 | Titel | Zilla Slab Bold | 96–136 px |
 | Zwischentitel | Zilla Slab Bold | 64 px |
 | Text | Inter Regular, Zeilenabstand 1,4 | 32 px |
+| Text auf einer Karte | Inter Regular, Zeilenabstand 1,4 | 40 px |
+| Text der Zusammenfassung | Inter Regular | 52 px |
 | Bezeichnung | Space Mono Bold, Versalien, Sperrung 0,12 em | 24 px |
+| Bezeichnung über Ding oder Figur | Space Mono Bold wie oben | 32 px |
+| Bezeichnung auf einer Karte | Space Mono Bold wie oben | 28 px |
 | Untertitel | Inter Regular, schwarz auf Weiß | 40 px |
 
+* Karten, Bezeichnungen im Bild und Zusammenfassung sind größer als Tabelle und
+  Grafik, damit sie auf dem Telefon lesbar bleiben (entschieden am 24. 12. 2026).
 * Titel als Satz mit Satzpunkt. Untertitel höchstens zwei Zeilen zu je
   42 Zeichen; so stehen sie in der Datei, und so blendet der Abspieler sie ein
   (Abschnitt 2).
@@ -142,6 +151,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   (Abschnitt Übergänge).
 * Eine Bewegung zur selben Zeit; die nächste beginnt, wenn die vorige steht.
 * Jede Szene endet auf einem Standbild, das allein trägt.
+* Ruhe höchstens 4 s (entschieden am 24. 12. 2026): Länger steht kein Bild ohne
+  Änderung. Was die Zeit füllt, kommt aus der Sache: eine Geste, ein
+  Wechsel des Ausdrucks, eine Karte, die kommt oder geht, eine Fahrt zum Ding,
+  um das es geht. `scripts/pruefe-video.py` meldet längere Ruhe als Hinweis.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung. Ausgenommen sind die
   Figur (nächster Punkt), die Regung im Stand der Wesen und Tiere und das
   Leben im Hintergrund (unten).
@@ -153,6 +166,11 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Die Figur bewegt sich nach [`FIGUR.md`](FIGUR.md), Abschnitte Bewegung und
   Ausdruck und Gestik. Ein Wechsel des Ausdrucks ist eine Bewegung wie jede
   andere.
+* Regung im Stand der Figur (entschieden am 24. 12. 2026): Wer stillsteht,
+  blinzelt; mit `"regung": "hoert"` nickt die Figur beim Zuhören, mit
+  `"spricht"` schwächer beim Reden. Das zählt nicht als Bewegung, wie die
+  Regung der Wesen (unten). Takte in `project/kamera/regeln.json`
+  (`figur_im_stand`), Regeln in [`FIGUR.md`](FIGUR.md), Haltung in einer Szene.
 * Fabelwesen bewegen sich nach [`WESEN.md`](WESEN.md), Abschnitt Bewegung,
   ohne die Ausnahme der Figur. Fabelwesen und Tiere tauchen aus dem Boden auf,
   wo genug freie Fläche der Bühne um sie liegt, nie von der Seite; wo es
@@ -179,7 +197,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   `scripts/build-kamera.py` legt sie und nennt ihre Kästen wie die der Regung.
 * Kamera: Bildgrößen sind feste Stufen, jede wird neu gezeichnet statt
   vergrößert, die Striche wachsen gemeinsam und langsamer (Abschnitt 4). Eine Fahrt ist eine Bewegung wie
-  jede andere; während sie läuft, steht die Figur. Stufen, Anschnitt und
+  jede andere; während sie läuft, steht die Figur. Zwischen Halbtotale (2) und
+  Halbnah (4) liegen `gruppe` (2,8: zwei oder drei Personen mit ihrem Ding) und
+  `naeher` (3,6: eine Person mit ihrem Ding). Mit `versatz` rückt die Kamera
+  ihre Motive neben eine Karte (entschieden am 24. 12. 2026). Stufen, Anschnitt und
   Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
   `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:
   experimentell.
@@ -290,8 +311,12 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   verdecken sie keine Figur und kein Ding, auch nicht nach einer Fahrt oder
   wenn eine Figur unter sie geht. Ein Marker wächst 9 Bilder nach dem Erscheinen in einer zweiten
   Bewegung; trägt ein Ding das Grün, steht in der Einblendung kein Marker.
-  Eine Bezeichnung an einem Ding fährt nicht mit, nach ihr fährt die Kamera
-  in dieser Szene nicht mehr. Eine Bezeichnung kann auch an einer Figur
+  Eine Einblendung kann wieder gehen (`geht`, entschieden am 24. 12. 2026): Sie
+  schließt sich, wie sie kam, in 500 ms, frühestens wenn sie samt Marker steht.
+  Was mit demselben Stichwort geht, geht gemeinsam; danach ist ihr Platz frei.
+  Eine Karte steht so lange, wie ihr Gedanke dauert.
+  Eine Bezeichnung an einem Ding fährt nicht mit: Solange sie steht, fährt die
+  Kamera nicht. Eine Bezeichnung kann auch an einer Figur
   stehen, als Name oder Rolle über ihrem Kopf (entschieden am 23. Dezember
   2026): Die Figur steht oder sitzt dann schon und bleibt bis zum Ende der
   Szene an ihrem Platz; ein Zeichen steht nicht an einer Figur. Eine Zeile ist ein Zwischentitel, wahlweise mit
@@ -349,7 +374,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Was eine Figur sagt, fragt oder denkt, steht in einer Sprech- oder
   Gedankenblase an ihrem Kopf (`FIGUR.md`, „Sprech- und Gedankenblasen“;
   entschieden am 24. 12. 2026, vorher ausgeschlossen). Darin steht ein Zeichen,
-  nie ein ganzer Satz des Sprechers. Höchstens eine Blase je Figur, eine nach der
+  ein Bild aus dem Zeichensatz oder ein Stichwort mit höchstens drei Wörtern (`"sagt"`,
+  `"denkt"` in `project/kamera/`), nie ein ganzer Satz des Sprechers. Höchstens eine Blase je Figur, eine nach der
   anderen. Eine Aussage ohne Person steht weiter als Karte mit Stichwort
   (Abschnitt 6).
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
@@ -416,8 +442,8 @@ einen Bericht.
 `scripts/pruefe-video.py <video.mp4>` misst ein fertiges Video: Format und
 Lautheit, fremde Farben, Zwischentöne als Fläche (Grau, Verlauf, Unschärfe,
 Transparenz), Überblendungen, mehr als eine grüne Stelle, Dauer und Folge der
-Bewegungen, Ruhe vor dem Schnitt, Tinte, Untertitel im Bild, Freizone und
-Sicherheitsrand. Mit den Wortzeiten der Vertonung (`--woerter`) und der
+Bewegungen, Ruhe vor dem Schnitt, Ruhe über 4 s, Tinte, Untertitel im Bild, Freizone und
+Sicherheitsrand (dort nur, was zu lesen ist; ein Ort darf hinein). Mit den Wortzeiten der Vertonung (`--woerter`) und der
 Klangliste mit Einsatz und Ausklang bis 30 dB unter dem Einsatz (`--klaenge`)
 prüft es, dass Klänge nur in Sprechpausen erklingen. Format, Lautheit, Farbe,
 Zwischentöne, Überblendung, Grün und Klang sind Fehler, alles andere Hinweise

@@ -20,7 +20,7 @@
   "kamera": [
     {"bild": 0, "stufe": "totale", "motive": ["buehne"]},
     {"bild": 40, "stufe": "halbtotale", "motive": ["a", "b", "tafel"], "fahrt": 30},
-    {"bild": 85, "stufe": "halbnah", "motive": ["a", "b"], "fahrt": 30},
+    {"bild": 85, "stufe": "gruppe", "motive": ["a", "b"], "fahrt": 30},
     {"bild": 165, "stufe": "detail", "motive": ["karteikasten"], "fahrt": 30},
     {"bild": 215, "stufe": "totale", "motive": ["buehne"], "fahrt": 30}
   ]

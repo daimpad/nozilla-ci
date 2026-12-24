@@ -721,6 +721,20 @@ einer Blase am Kopf, nicht als loses Zeichen daneben. Skript:
 * **Ort.** Neben dem Kopf auf der Seite, zu der die Figur schaut. Liegt dort eine
   erhobene Hand, steht die Blase über dem Scheitel; über Haar und Hut rückt sie
   höher. Sie verdeckt kein Gesicht und keine Hand. Das setzt das Skript selbst.
+* **Inhalt in einer Szene.** `"sagt"` oder `"denkt"` steht an der Figur oder in
+  ihrer `spur`, allein oder neben `ausdruck` und `geste`: ein Zeichen (`?` `!` `…`
+  `✓` `✗`), `zeilen`, ein Name aus dem Zeichensatz (`icon-calendar`) oder ein
+  Stichwort mit höchstens drei Wörtern (`Ab Montag!`), breit in zwei Zeilen. Nie ein
+  ganzer Satz. `""` nimmt die Blase weg, eine neue Haltung auch.
+* **Bewegung.** Die Blase wächst in 15 Bildern aus ihrer Spitze, der Gedanke
+  Kreis für Kreis, zusammen mit der Haltung als eine Bewegung; ebenso geht sie
+  zurück. Löst eine Blase die andere ab, teilen sie sich diese Zeit.
+* **Geprüft wird** in `scripts/build-kamera.py`: Die Blase liegt über allem auf der
+  Bühne, in der freien Fläche und nicht in der Untertitelzone, trifft kein Gesicht,
+  keine Hand, kein Wesen, keine Einblendung und keine andere Blase; passt der Platz
+  neben dem Kopf nicht, nimmt sie den über dem Scheitel oder die andere Seite. Ein
+  Stichwort ist mindestens 32 px groß, also ab der Halbtotale. Probe:
+  `project/kamera/blasen.json`.
 
 ## Haltung in einer Szene
 
@@ -749,7 +763,19 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
   sitzen. Höchstens ein Zeichen je Figur, das grüne Häkchen zählt als der eine
   grüne Fleck des Bildes.
 
-Probe: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`.
+- **An einem Ort ohne Strichzeichen** (entschieden am 24. 12. 2026): Vor Wand,
+  Fenster und Möbeln liest sich ein Strichzeichen nicht. Steht die Szene an einem
+  `ort`, tragen Haltung und Gesicht den Ausdruck allein; nur das Feld mit dem
+  grünen Häkchen bleibt, dazu jede Blase, denn sie hat eine eigene weiße Fläche. Auf der leeren Bühne gilt der Baukasten unverändert.
+- **Regung im Stand** (entschieden am 24. 12. 2026): Jede Figur blinzelt, solange sie
+  stillsteht, je Figur versetzt. `"regung": "hoert"` lässt sie alle 7,5 s beim
+  Zuhören nicken (6°), `"spricht"` alle 5,5 s schwächer im Reden (4°). Die Regung
+  zählt nicht als Bewegung und hält 3 Bilder Abstand zu den eigenen
+  (`figur_im_stand` in `project/kamera/regeln.json`). `scripts/build-kamera.py`
+  nennt ihre Kästen unter `regung` in der Bilddatei, für `pruefe-video.py --regung`.
+
+Proben: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`;
+`project/kamera/bildregeln.json` (Regung, Zwischengröße, Karte, die wieder geht).
 
 ## Was die Figur nicht hat
 

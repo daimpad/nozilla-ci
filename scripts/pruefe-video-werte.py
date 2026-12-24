@@ -47,6 +47,11 @@ erwartet = {
     "Zwischentitel": f"| {s['zwischentitel']['px']} px |",
     "Text": f"Zeilenabstand {str(s['text']['zeilenabstand']).replace('.', ',')} | {s['text']['px']} px |",
     "Bezeichnung": f"Sperrung {str(s['bezeichnung']['sperrungEm']).replace('.', ',')} em | {s['bezeichnung']['px']} px |",
+    "Text auf einer Karte": f"| Text auf einer Karte | Inter Regular, Zeilenabstand 1,4 | {s['textAufKarte']['px']} px |",
+    "Text der Zusammenfassung": f"| Text der Zusammenfassung | Inter Regular | {s['textZusammenfassung']['px']} px |",
+    "Bezeichnung im Bild": f"| Bezeichnung über Ding oder Figur | Space Mono Bold wie oben | {s['bezeichnung']['imBildPx']} px |",
+    "Bezeichnung auf einer Karte": f"| Bezeichnung auf einer Karte | Space Mono Bold wie oben | {s['bezeichnung']['aufKartePx']} px |",
+    "Ruhe": f"Ruhe höchstens {a['ruheHoechstensS']} s",
     "Untertitel": f"| {s['untertitel']['px']} px |",
     "Untertitelzeilen": f"{s['untertitel']['zeichenJeZeile']} Zeichen",
     "Kurve": f"`{w['bewegung']['kurve']}`",
@@ -123,6 +128,12 @@ if kamera["rahmenkarte"]["pause_bilder"] != a["rahmenkartePauseBilder"]:
     fehlt.append("project/kamera/regeln.json rahmenkarte.pause_bilder weicht von ablauf.rahmenkartePauseBilder ab")
 if kamera["rahmenkarte"]["leer_hinweis_bilder"] != g["leerHinweisBilder"]:
     fehlt.append("project/kamera/regeln.json rahmenkarte.leer_hinweis_bilder weicht von ablauf.gesprocheneRahmenkarte.leerHinweisBilder ab")
+for wo, ist, soll in (("bezeichnung.schrift", kamera["einblendungen"]["bezeichnung"]["schrift"], s["bezeichnung"]["imBildPx"]),
+                      ("karte.bezeichnung_schrift", kamera["einblendungen"]["karte"]["bezeichnung_schrift"], s["bezeichnung"]["aufKartePx"]),
+                      ("karte.zeilen_schrift", kamera["einblendungen"]["karte"]["zeilen_schrift"], s["textAufKarte"]["px"]),
+                      ("rahmenkarte zusammenfassung.schrift", kamera["rahmenkarte"]["mass"]["zusammenfassung"]["schrift"], s["textZusammenfassung"]["px"])):
+    if ist != soll:
+        fehlt.append(f"project/kamera/regeln.json {wo} ist {ist}, VIDEO.json nennt {soll}")
 fahrt_bilder = a["fahrtMs"] * 30 // 1000
 if kamera["fahrt"]["bilder"] != [fahrt_bilder, fahrt_bilder]:
     fehlt.append(f"project/kamera/regeln.json fahrt.bilder weicht von ablauf.fahrtMs ab (erwartet [{fahrt_bilder}, {fahrt_bilder}])")

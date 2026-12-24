@@ -1,0 +1,75 @@
+{
+  "id": "kamera.szene.blasen",
+  "name": "Sprech- und Gedankenblasen",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für „sagt“ und „denkt“ (FIGUR.md, „Sprech- und Gedankenblasen“): Eine Person nennt den Termin als Stichwort, die andere fragt sich etwas und denkt dann an den Kalender. Die Blase wächst in 15 Bildern aus ihrer Spitze, eine Blase löst die andere ab, „\"\"“ nimmt sie weg.",
+  "bilder": "auto",
+  "ort": "beratung",
+  "ohne": [
+    "akten"
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "stuhl",
+      "spur": [
+        {
+          "geste": "erklaeren",
+          "sagt": "Ab Montag!",
+          "wort": [0, 6]
+        },
+        {
+          "sagt": "",
+          "wort": [1, 0]
+        }
+      ],
+      "regung": "spricht"
+    },
+    {
+      "id": "b",
+      "sitzt": "gegenueber",
+      "spur": [
+        {
+          "ausdruck": "verwunderung",
+          "wort": [1, 4]
+        },
+        {
+          "denkt": "icon-calendar",
+          "wort": [2, 4]
+        }
+      ]
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "gruppe",
+      "versatz": [0, 60],
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ]
+    }
+  ],
+  "stimme": {
+    "ab": 18,
+    "saetze": [
+      {
+        "text": "Das Angebot steht, los geht es ab Montag.",
+        "woerter": [12, 12, 12, 12, 12, 12, 12, 12],
+        "pause": 30
+      },
+      {
+        "text": "Doch passt das zu den anderen Terminen?",
+        "woerter": [12, 12, 12, 12, 12, 12, 12],
+        "pause": 30
+      },
+      {
+        "text": "Ein Blick in den Kalender klärt die Frage.",
+        "woerter": [12, 12, 12, 12, 12, 12, 12, 12]
+      }
+    ]
+  }
+}

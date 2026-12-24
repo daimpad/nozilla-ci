@@ -642,8 +642,22 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
                   augen_r, gruen_haken)
 
 
+def kopf_lage(k=1.0, theta=0, neigung=0.0, kopf_dz=0.0, arme=("haengend", "haengend"), beine="stehen", lehne=0.0,
+              aussehen=(), **_):
+    """Wo eine Blase ansetzt, in den Maßen von figur(): Kopf, Radius, Blickseite, Handgelenke und
+    der Überstand von Haar oder Hut. Eine Szene legt ihre Blasen damit über alles andere."""
+    if math.sin(math.radians(theta)) < -0.1:
+        neigung = -neigung
+    aussehen = tuple(aussehen)
+    rest = ("punkt", "keine", "ruhig", 0.0, 0.0, neigung, kopf_dz, arme, beine, lehne, (), None, None, False, aussehen, True)
+    if aussehen:
+        with AU.masse(aussehen):
+            return _figur(k * AU.skala(aussehen), theta, *rest)
+    return _figur(k, theta, *rest)
+
+
 def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme, beine, lehne, zeichen_, merkmal,
-           augen_r, gruen_haken, aussehen=()):
+           augen_r, gruen_haken, aussehen=(), _nur_lage=False):
     t = math.radians(round(theta / 45) * 45)
     frei = isinstance(beine, dict)          # Beine als Punkte (Bewegungen)
     hebung = beine["hebung"] if frei else BEINE[beine][2]
@@ -712,13 +726,18 @@ def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme
     r = lehne * math.sin(t)
     if lehne:
         s = f'<g transform="rotate({f(r)} 0 0)">{s}</g>'
+    # Die Blase steht gerade, auch wenn der Körper lehnt
+    a = math.radians(r)
+    dreh = lambda x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
+    am_kopf = dict(kopf=dreh(hx, hy), hr=hr, sx=1 if math.sin(t) >= -0.01 else -1,
+                   haende=[dreh(*p) for p in hand.values()],
+                   luft=AU.ueberstand(aussehen)[1] * k if aussehen else 0.0)
+    if _nur_lage:
+        return am_kopf
     for z in zeichen_:
-        if z in BLASEN:                   # die Blase steht gerade, auch wenn der Körper lehnt
-            a = math.radians(r)
-            dreh = lambda x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
-            s += BL.zeichne(z, *dreh(hx, hy), hr, 1 if math.sin(t) >= -0.01 else -1,
-                            [dreh(*p) for p in hand.values()], f, INK, FL, SIG, UMRISS, gruen=gruen_haken,
-                            luft=AU.ueberstand(aussehen)[1] * k if aussehen else 0.0)
+        if z in BLASEN:
+            s += BL.zeichne(z, *am_kopf["kopf"], hr, am_kopf["sx"], am_kopf["haende"], f, INK, FL, SIG, UMRISS,
+                            gruen=gruen_haken, luft=am_kopf["luft"])
         elif z not in ZEICHEN:
             raise ValueError(f"unbekanntes Zeichen „{z}“ ({', '.join([*ZEICHEN, *BLASEN])})")
     return s
