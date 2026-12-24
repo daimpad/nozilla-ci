@@ -610,9 +610,27 @@ class Koerper:
         kl, kr = s._rand(*min(p), -1), s._rand(*max(p), 1)
         return [(x * (kr if x > 0 else kl), y) for x, y in p]
 
-    def halsausschnitt(s, vorn=5, hinten=1.2, seit=-64, band=0, linie=True, spitz=False, naht=None):
+    def _kehle(s, x, y, seite):
+        """Das Ende einer Linie um den Hals, das neben einem erhobenen Arm frei auf dem Rumpf läge: Es rückt in
+        die Kehle zwischen Hals und Schulter, die tiefste Stelle des Umrisses dort. So läuft die Linie von
+        Umriss zu Umriss durch (Auftraggeber, 24. 12. 2026: „Linien durchgehend“)."""
+        if s.gehoben.is_empty or s.S.exterior.distance(Point(x, y)) < 1.4 or s.gehoben.distance(Point(x, y)) > 3.5:
+            return x, y
+        ky, tief = s.kopf[1], None
+        for i in range(8, int(2 * abs(x)) + 13):
+            u = seite * i / 2
+            g = LineString([(u, ky), (u, y + 4)]).intersection(s.S)
+            t = sorted(q.coords[0][1] for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and not q.is_empty)
+            t = [v for v in t if v > ky + 0.5]  # der Kopf selbst zählt nicht
+            if t and (tief is None or t[0] > tief[1]):
+                tief = (u, t[0])
+        return tief if tief and tief[1] < y else (x, y)
+
+    def halsausschnitt(s, vorn=5, hinten=1.2, seit=-64, band=0, linie=True, spitz=False, naht=None, kragen=0):
         """Das Muster endet an einer geschwungenen Linie, darüber ist der Hals frei. spitz: zwei gerade
-        Kanten bis zur Spitze vorn in der Mitte (Jacke), naht: von dort eine Linie hinab bis zu dieser Höhe."""
+        Kanten bis zur Spitze vorn in der Mitte (Jacke), naht: von dort eine Linie hinab bis zu dieser Höhe.
+        kragen: Hemdkragen, ein Linienzug von Umriss zu Umriss mit zwei Zipfeln, die so tief unter der Kerbe
+        in der Mitte hängen."""
 
         # Schräg dreht sich der Ausschnitt nur halb mit dem Körper: Seine tiefste Stelle liegt dann zwischen Mitte
         # und Rand, und beide Enden stehen etwa gleich hoch. Ganz mitgedreht lief er als Band quer über die
@@ -628,8 +646,25 @@ class Koerper:
             Rand, wo der Hals schmaler wird, und endete an einem erhobenen Arm in Zacken."""
             q = [(x, y - hoch) for x, y in roh]
             (xl, yl), (xr, yr), (xt, yt) = q[0], q[-1], max(q, key=lambda t: t[1])
-            xl, xr = xl * s._rand(xl, yl, -1, True), xr * s._rand(xr, yr, 1, True)
+            kl, kr = s._rand(xl, yl, -1, True), s._rand(xr, yr, 1, True)
+            xl, xr = xl * kl, xr * kr
             xt = min(max(xt * (xr / q[-1][0] if xt > 0 else xl / q[0][0]), xl), xr)
+            (xl, yl), (xr, yr) = s._kehle(xl, yl, -1), s._kehle(xr, yr, 1)
+            if kragen and cs(s.th) > -0.02:
+                # Der Hemdkragen dreht sich ganz mit dem Körper, an seiner Kerbe hängen Knopfleiste und Krawatte:
+                # Ende, Zipfel, Kerbe, Zipfel, Ende. Ein Zipfel am fernen Rand entfällt.
+                def am_hals(x, y, grenze):  # ein Punkt der Vorderansicht auf dem Rumpf, wie in druck()
+                    _, w, v, r = min(s.prof, key=lambda t: abs(t[0] - max(20.1, min(74.9, -y))))
+                    u = max(-1, min(1, x / w))
+                    if abs(math.degrees(math.asin(u)) + norm(s.th)) > grenze:
+                        return None  # am fernen Rand entfällt der Zipfel, sonst liefe er als zweite Linie am Umriss
+                    x = w * u * cs(s.th) + v * math.sqrt(1 - u * u) * sn(s.th)
+                    return min(max(x, xl + 1.2), xr - 1.2), y - s.heb - hoch
+
+                yk = seit + vorn
+                mitte = [am_hals(x, y, g) for x, y, g in ((-5.5, yk + kragen, 62), (0, yk, 80), (5.5, yk + kragen, 62))]
+                mitte = [m for m in mitte if m]
+                return [(xl, yl), *mitte, (xr, yr)]
             anker = [(xl, yl), (xt, yt), (xr, yr)]
             if min(xt - xl, xr - xt) < 1.5:
                 anker = [anker[0], anker[2]]
@@ -695,8 +730,12 @@ class Koerper:
         out = []
 
         def tief(y):
+            # zwischen den Stützstellen des Profils gemittelt: Mit der nächsten Stützstelle allein lief eine
+            # gerade Kante (Krawatte, Naht) in kleinen Stufen
             z = max(20.1, min(74.9, -y))
-            return min(s.prof, key=lambda p: abs(p[0] - z))[1:]
+            a, b = sorted(sorted(s.prof, key=lambda p: abs(p[0] - z))[:2])
+            u = 0 if a[0] == b[0] else max(0, min(1, (z - a[0]) / (b[0] - a[0])))
+            return tuple(p + (q - p) * u for p, q in zip(a[1:], b[1:]))
 
         sicht = s.S.difference(s.frei).buffer(-0.3)
         for f in formen:
@@ -738,7 +777,13 @@ class Koerper:
                 profil = abs(cs(th)) < 0.1
                 eng, spitz = s.S.buffer(-2.2 if profil else -1.5), 1.1  # schmaler als der Strich breit ist: zwei Linien aneinander
                 if f.fuell == INK and not f.strich:  # Knöpfe stehen ganz im Bild oder gar nicht
-                    teile = [t for t in teile if t.area > 14 or eng.contains(t)]
+                    # auch kein schmaler Rest einer Fläche am fernen Rand (Hosenträger)
+                    breit = lambda t: t.area <= 6 or 2 * t.area / t.length > 1.5
+                    teile = [
+                        t
+                        for t in teile
+                        if breit(t) and (eng.contains(t) or (t.area > 14 and t.intersection(eng).area > 0.5 * t.area))
+                    ]
                 elif f.strich:
                     teile = [t.intersection(eng) for t in teile]
                     if f.fuell != "none":

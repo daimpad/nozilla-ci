@@ -605,7 +605,8 @@ Die 122 Namen stehen nach Gruppen in
   (Cornrows) sind wenige Linien von 2 px, am Rand des Kopfs stehen keine
   (`sicht` in `Rille`); Locs tragen keine weißen Linien. Der Blazer hat
   weder Knopf noch Revers: ein tiefer spitzer Ausschnitt von Umriss zu
-  Umriss und die Naht darunter (`spitz`, `naht` in `halsausschnitt`). Der
+  Umriss und die Naht darunter (`spitz`, `naht` in `halsausschnitt`), der
+  Kittel ebenso, mit der Brusttasche als einzigem Teil. Der
   Kapuzenpullover trägt vorn einen breiten runden Kragen aus zwei Bögen,
   ohne Kordeln, die Kapuze liegt im Nacken. Ein schmaler Rest eines Teils
   entfällt (`druck`). Ein neues Teil wird schräg und im Sitzen geprüft, nicht
@@ -614,7 +615,15 @@ Die 122 Namen stehen nach Gruppen in
   24. 12. 2026). Schräg dreht er sich nur halb mit dem Körper: Seine tiefste
   Stelle liegt zwischen Mitte und Rand, beide Enden stehen etwa gleich hoch.
   Ganz mitgedreht lief er als Band über die Brust bis zur Achsel. An einem
-  erhobenen Arm endet er in der Kehle zwischen Hals und Arm (`_rand`).
+  erhobenen Arm endet er in der Kehle zwischen Hals und Schulter, der
+  tiefsten Stelle des Umrisses dort, und nie frei auf dem Rumpf (`_kehle`).
+* **Der Hemdkragen ist ein Linienzug von Umriss zu Umriss** (24. 12. 2026):
+  Ende, Zipfel, Kerbe in der Mitte, Zipfel, Ende (`kragen` in
+  `halsausschnitt`, `KRAGEN` in `kleidung.py`), keine Flächen mit eigenem
+  Rand. Er dreht sich ganz mit dem Körper, an seiner Kerbe hängen
+  Knopfleiste, Krawatte und Fliege. Am fernen Rand entfällt der Zipfel, im
+  Profil und von hinten ist der Kragen eine Linie. Die Kante der Weste am
+  Arm entfällt schräg auf der fernen Seite und über einem erhobenen Arm.
 * **Kein einzelner Punkt im Gesicht** (entschieden am 24. 12. 2026): Das
   Muttermal ist entfallen.
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
