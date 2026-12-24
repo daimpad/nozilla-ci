@@ -210,7 +210,7 @@ Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neu
 - Kopfbedeckung: `bommelmuetze`, `beanie`, `schirmmuetze`, `schiebermuetze`, `fedora`, `strohhut`, `zylinder`, `melone`, `baskenmuetze`, `bauhelm`, `fahrradhelm`, `kopftuch`, `kopftuch-gemustert`, `turban`, `kippa`, `stirnband`, `haarreif-mit-schleife`, `kochmuetze`, `kopfhoerer`
 - Arm: `taetowierung`
 - Prothese: `armprothese`, `beinprothese`
-- Kleidung: `t-shirt-hose`, `pullover`, `hemd`, `hemd-krawatte`, `fliege-hosentraeger`, `blazer`, `karohemd-offen`, `kapuzenpullover`, `rollkragen`, `latzhose`, `strickjacke`, `weste`, `rock`, `kleid`, `langes-kleid`, `kittel`, `warnweste`, `regenmantel`, `schuerze`, `sporttrikot`, `shorts-sandalen`, `poncho`
+- Kleidung: `t-shirt-hose`, `pullover`, `hemd`, `hemd-krawatte`, `fliege-hosentraeger`, `blazer`, `hemd-offen`, `kapuzenpullover`, `rollkragen`, `latzhose`, `strickjacke`, `weste`, `rock`, `kleid`, `langes-kleid`, `kittel`, `warnweste`, `regenmantel`, `schuerze`, `sporttrikot`, `shorts-sandalen`, `poncho`
 - Schuhe: `turnschuhe`, `halbschuhe-socken`, `stiefel`, `gummistiefel`, `schnuerschuhe-hoch`
 - Gürtel: `guertel`, `werkzeugguertel`
 - Handschuhe: `faeustlinge`, `handschuhe-lang`

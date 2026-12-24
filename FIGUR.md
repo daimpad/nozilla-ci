@@ -557,11 +557,17 @@ Die 122 Namen stehen nach Gruppen in
   Bewegung. Es gibt keine eigenen Zeichnungen für Seitenansichten.
 * **Eine Person sieht im ganzen Film gleich aus.** Benannte Figuren einer
   Serie behalten ihre Teile in jeder Folge.
-* **Nur Weiß, Tinte und Muster aus Tinte** (Punktraster, feines Raster,
-  Streifen, Karo), nie grün. Das Muster endet am Kragen und am Ärmel; Hals und
-  Hände bleiben frei. Am erhobenen Arm läuft es bis an die Schulter.
-  Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt wie die der Dinge,
-  Streifen und Karo vergrößern sich mit der Figur.
+* **Nur Weiß und Tinte, als Ton das Punktraster** (grob und fein), nie grün.
+  Das Raster endet am Bund und am Saum; Hals und Hände bleiben frei.
+  Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt
+  wie die der Dinge.
+* **Kleidung so einfach wie möglich** (entschieden am 24. 12. 2026): keine
+  Streifen, kein Karo und kein anderes besonderes Muster, an keinem
+  Kleidungsstück. Jedes Oberteil ist weiß mit Umriss (`hemd` in
+  `scripts/aussehen/kleidung.py`); den Ton des Rasters tragen nur Hose, Rock,
+  Schuhe, Handschuhe und Kopfbedeckung. Ein Stück erkennt man an Schnitt,
+  Kragen und einem einzelnen Teil (Krawatte, Latz, Tasche, Nummer), nicht am
+  Stoff. Linien laufen durch, von Umriss zu Umriss.
 * **Keine Nase und keine Ohren**, auch nichts, was daran hängt (Ohrringe,
   Hörgeräte).
 * **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
@@ -606,10 +612,6 @@ Die 122 Namen stehen nach Gruppen in
   Stelle liegt zwischen Mitte und Rand, beide Enden stehen etwa gleich hoch.
   Ganz mitgedreht lief er als Band über die Brust bis zur Achsel. An einem
   erhobenen Arm endet er in der Kehle zwischen Hals und Arm (`_rand`).
-* **Kein Oberteil trägt Streifen** (entschieden am 24. 12. 2026): Streifen
-  laufen über den Arm und passen dort nicht. Der Pullover und das Hemd unter
-  Latzhose und Schürze sind weiß. Socken und Bommelmütze behalten das Muster
-  `streif`.
 * **Kein einzelner Punkt im Gesicht** (entschieden am 24. 12. 2026): Das
   Muttermal ist entfallen.
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere

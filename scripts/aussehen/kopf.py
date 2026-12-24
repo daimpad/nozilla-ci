@@ -164,7 +164,7 @@ def band(r, y0, y1, m=WEISS, s=2.5):
     return Schale(lambda y: r, lambda a: y1, y0, m, s if m != INK else 0.6)
 
 
-z("Bommelmütze", haube(16.6, -5, -23.6, STREIF), band(17.6, -10.6, -4.6), Kugel(0, -26, 0, 5, WEISS, 2.5), hut=-5)
+z("Bommelmütze", haube(16.6, -5, -23.6, WEISS), band(17.6, -10.6, -4.6), Kugel(0, -26, 0, 5, WEISS, 2.5), hut=-5)
 z(
     "Beanie",
     haube(17, -4.4, -25.4, INK, 2.2),
@@ -196,7 +196,7 @@ z(
         lambda y: 19.4 * max(0, 1 - ((-9 - y) / 11.6) ** 2.6) ** 0.5 if y < -9 else 19.4 - (y + 9) * 0.9,
         lambda a: -6,
         -20.6,
-        KARO,
+        FEIN,
         2.5,
         mitte=lambda y: 1.5,
     ),
@@ -230,7 +230,7 @@ z(
         lambda y: 12.8 * max(0, 1 - ((-11 - y) / 13.6) ** 3) ** 0.5 if y < -11 else 12.8,
         lambda a: -10.8,
         -24.5,
-        KARO,
+        FEIN,
         2.5,
     ),
     Schale(lambda y: 13.2, lambda a: -11.4, -14.6),
