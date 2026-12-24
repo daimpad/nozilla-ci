@@ -22,10 +22,7 @@ def fl(g, m):
 def hemd(K, aerm=1, m=WEISS, unten=T):
     oben = box(-90, OBEN - K.heb, 90, 60)
     leib = K.rumpf(OBEN, unten).intersection(oben)
-    g = U(leib, K.aermel(min(aerm, 0.9)).intersection(oben))
-    if m != STREIF:
-        return fl(g, m)
-    return [fl(g, WEISS), Streifen(K.streifen(g, leib, min(aerm, 0.9), unten))]
+    return fl(U(leib, K.aermel(min(aerm, 0.9)).intersection(oben)), m)
 
 
 def quer(K, y, w=2.5):
@@ -134,9 +131,9 @@ KNOPFLEISTE = linien(GL((0, -62), (0, T)))
 # ── Oberteile, mit passender Hose ───────────────────────────────────────────
 z("T-Shirt, Hose", "kleidung", lambda K: [hemd(K, 0.5), hose(K), saum(K, 0.5), quer(K, T)], frei())
 z(
-    "Streifenpullover",
+    "Pullover",
     "kleidung",
-    lambda K: [hemd(K, 1, STREIF), saum(K, 0.94), quer(K, T), schuhe(K)],
+    lambda K: [hemd(K, 1), saum(K, 0.94), quer(K, T), schuhe(K)],
     frei(6, band=3.2),
 )
 z(
@@ -224,7 +221,7 @@ def latz(K):
 z(
     "Latzhose",
     "kleidung",
-    lambda K: [hemd(K, 0.5, STREIF), hose(K, -8, WEISS, -38), saum(K, 0.5), quer(K, -38), schuhe(K)],
+    lambda K: [hemd(K, 0.5), hose(K, -8, WEISS, -38), saum(K, 0.5), quer(K, -38), schuhe(K)],
     latz,
 )
 z(
@@ -329,7 +326,7 @@ z(
 z(
     "Schürze",
     "kleidung",
-    lambda K: [hemd(K, 0.72, STREIF), hose(K, m=RASTER), saum(K, 0.72)],
+    lambda K: [hemd(K, 0.72), hose(K, m=RASTER), saum(K, 0.72)],
     frei(
         5,
         F(

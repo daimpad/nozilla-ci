@@ -103,8 +103,8 @@ z(
 
 
 # ── Zeichnungen auf dem Kopf ────────────────────────────────────────────────
-def kopf(*f, **mehr):
-    return dict(kopf=[Druck(*f, zug=True, **mehr)])
+def kopf(*f):
+    return dict(kopf=[Druck(*f, zug=True)])
 
 
 z(
@@ -112,7 +112,6 @@ z(
     "haut",
     **kopf(F(beide(U(*[C(x, y, 0.72) for x, y in ((6, 2.6), (8.4, 1.4), (10.8, 2.6), (8.6, 4), (11.4, 0.2))])), INK, 0))
 )
-z("Muttermal", "haut", **kopf(F(C(8, 10, 1.1), INK, 0), punkte=True))  # unter dem Mundwinkel, frei vom Mund
 z("Wangen", "haut", **kopf(F(beide(C(9.6, 3.4, 3.1)), FEIN, 0)))
 z(
     "Falten",

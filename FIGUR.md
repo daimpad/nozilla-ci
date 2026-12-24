@@ -533,7 +533,7 @@ In einer Szene unter `project/kamera/` steht das Feld an der Figur:
  "aussehen": ["grau-gewellt", "lesebrille", "falten", "strickjacke"]}
 ```
 
-Die 123 Namen stehen nach Gruppen in
+Die 122 Namen stehen nach Gruppen in
 [`aussehen.json`](project/assets/figur/aussehen/aussehen.json).
 
 * **Je Gruppe höchstens ein Teil** (Frisur, Bart, Brille, Kopfbedeckung,
@@ -548,8 +548,7 @@ Die 123 Namen stehen nach Gruppen in
   Streifen, Karo), nie grün. Das Muster endet am Kragen und am Ärmel; Hals und
   Hände bleiben frei. Am erhobenen Arm läuft es bis an die Schulter.
   Rollkragen und Schal liegen am Hals an. Punktraster wachsen in einer Fahrt wie die der Dinge,
-  Streifen und Karo vergrößern sich mit der Figur; die Streifen eines
-  Oberteils sind Flächen (siehe unten).
+  Streifen und Karo vergrößern sich mit der Figur.
 * **Keine Nase und keine Ohren**, auch nichts, was daran hängt (Ohrringe,
   Hörgeräte).
 * **Kein Teil steht für eine Rolle.** Kopftuch, Prothese, Bart, Rock oder
@@ -594,16 +593,12 @@ Die 123 Namen stehen nach Gruppen in
   Stelle liegt zwischen Mitte und Rand, beide Enden stehen etwa gleich hoch.
   Ganz mitgedreht lief er als Band über die Brust bis zur Achsel. An einem
   erhobenen Arm endet er in der Kehle zwischen Hals und Arm (`_rand`).
-* **Streifen sind Flächen im Maß der Figur**, kein Raster im Bild
-  (nachgebessert am 24. 12. 2026): Sie sind 3,1 Einheiten stark, folgen sich
-  alle 7,5 Einheiten, zählen vom Saum aufwärts und liegen waagerecht, auch
-  auf den Ärmeln. Am Ärmel bleibt ein Streifen nur, wenn er am Rumpf hängt
-  oder den Arm ganz quert; ein Stück, das der Umriss des Arms abschneidet,
-  entfällt (`streifen` in `scripts/aussehen/grund.py`). Socken und
-  Bommelmütze behalten das Muster `streif`.
-* **Ein Punkt im Gesicht bleibt rund oder entfällt.** Das Muttermal sitzt
-  unter dem Mundwinkel; nahe am Rand des Kopfs rückt es ein Stück herein,
-  auf der abgewandten Seite fehlt es (`punkte` in `Druck`).
+* **Kein Oberteil trägt Streifen** (entschieden am 24. 12. 2026): Streifen
+  laufen über den Arm und passen dort nicht. Der Pullover und das Hemd unter
+  Latzhose und Schürze sind weiß. Socken und Bommelmütze behalten das Muster
+  `streif`.
+* **Kein einzelner Punkt im Gesicht** (entschieden am 24. 12. 2026): Das
+  Muttermal ist entfallen.
 * **Statur ändert Maß und Schritt.** „Kind“ ist kleiner und macht kleinere
   Schritte, die Füße rutschen nicht.
 
