@@ -115,8 +115,10 @@ Arbeitsschritt nach.
 Namen stehen auch im Text für die Vertonung in ihrer richtigen Schreibung
 (Ayşe, Tomasz, Jovanović). Die Hörprobe vom 18. 12. 2026 mit der Stimme der
 Serien (eleven_multilingual_v2, Sprache de, Tempo 0,90) klang so besser als mit
-deutscher Umschrift; Umschrift und Aussprachewörterbuch entfallen. Ein neuer
-internationaler Name kommt erst nach einer Hörprobe in den Pool. Spricht die
+deutscher Umschrift; Umschrift und Aussprachewörterbuch entfallen. Seit dem
+24. 12. 2026 spricht Eleven v4 (VIDEO.md Abschnitt 8); eine Messung der Laute
+an 20 internationalen Vor- und Nachnamen aus dem Pool ergab dort keine
+deutsche Lesart. Ein neuer internationaler Name kommt erst nach einer Hörprobe in den Pool. Spricht die
 Stimme einen Namen in einer Szene falsch, wird die Szene neu aufgenommen oder
 ein anderer Name aus dem Pool gewählt (entschieden am 18. 12. 2026).
 

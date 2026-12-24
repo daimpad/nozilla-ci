@@ -82,11 +82,24 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
-  Stimme mit Speed 0,90 (etwa 145 Wörter pro Minute).
+  Stimme mit Eleven v4 (etwa 150 Wörter pro Minute).
 * `sprache.json` führt Anglizismen mit deutscher Entsprechung, Abkürzungen,
   Floskeln und Wörter ohne Zeitbezug. `scripts/pruefe-serie.py` meldet
   Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
   ihre `begriffsliste.md` aufnimmt (etwa „Hackathon“).
+* **Englische Wörter werden englisch ausgesprochen** (entschieden am
+  24. 12. 2026): „Hackathon“ [ˈhækəθɒn], nicht „Hakaton“, „Open Data“
+  [ˈdeɪtə], nicht „Dahta“. Im Sprechertext und in den Untertiteln bleibt die
+  richtige Schreibung. Wie ein Modell ein Wort spricht, zeigt die Hörprobe
+  (Abschnitt 5, Schritt 6): Sie enthält jedes englische Wort des Clips
+  mindestens einmal. Gemessen am 24. 12. 2026 mit der Stimme der Serien und
+  Sprache de: Eleven v4 spricht „Hackathon“, „Team“, „Workshop“, „Software“,
+  „online“, „App“, „E-Government“ und „Open Data“ von sich aus englisch.
+  eleven_multilingual_v2 spricht „Hackathon“ und „Data“ deutsch, und eine
+  Umschrift („Häckeßonn“) trifft das englische „th“ nicht. Spricht Eleven v4
+  ein Wort falsch, steht nur im Text für die Vertonung die Lautschrift
+  zwischen Schrägstrichen: `/ˈhækəθɒn/`. Für Namen gilt weiter NAMEN.md
+  Abschnitt 6.
 
 ## 5 Prüfweg
 
@@ -96,7 +109,8 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 3. Faktenprüfung in einer getrennten Sitzung (Auftrag unten).
 4. Kaltleser und Bewertungsbogen (Auftrag unten).
 5. Freigabe durch Damian.
-6. Eine Szene mit Witzstelle vertonen und anhören.
+6. Eine Szene mit Witzstelle vertonen und anhören, dazu jedes englische Wort
+   des Clips (Abschnitt 4).
 7. Den ganzen Clip vertonen.
 
 ### Bewertungsbogen

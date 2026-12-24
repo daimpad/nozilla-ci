@@ -125,7 +125,8 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 - Short verbs over long noun chains
 - No buzzwords: never "seamless", "disruptive", "synergy"
 - Always: "Gute digitale Dienste." (with period)
-- Voice-over natural, calm, never rushed or choppy; rather slightly slower (ElevenLabs speed 0.90, chosen after a listening test on 18.12.2026, stability about 50, style 0), pacing comes from the text first, audio is never time-stretched (VIDEO.md §8, decided 17.12.2026)
+- Voice-over natural, calm, never rushed or choppy; rather slightly slower (ElevenLabs `eleven_v4`, language de, stability 0.8, each scene text opens with the tags `[calm] [slowly]`, about 150 words per minute, chosen after a listening test on 24.12.2026; the tags never appear in speaker text or subtitles), pacing comes from the text first, audio is never time-stretched (VIDEO.md §8, decided 17.12.2026)
+- English words are pronounced in English („Hackathon“ [ˈhækəθɒn], SPRACHE.md §4, decided 24.12.2026); the spelling in text and subtitles stays, the listening test covers every English word of the clip
 
 **Green Marker Element**
 - Use `<mark class="g">keyword</mark>` for 1–3 key terms per paragraph
