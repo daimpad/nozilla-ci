@@ -246,9 +246,23 @@ mehrere stehen bündig nebeneinander; wer sitzt, blickt nach rechts vorn),
 Couchtisch, Stehlampe mit eckigem Schirm, Wandbild (z um 46) und
 Empfangstresen. Probe:
 [`project/kamera/lueckenliste.json`](project/kamera/lueckenliste.json).
+Seit 24. Dezember 2026 die Dinge der Orte Ausstellung, Bücherei, Werkstatt,
+Haltestelle und Schule (freigegeben nach Musterbogen): Vitrine (Sockel, der
+Glaskasten nur als Umriss, darin ein Stück), Sockel mit Stück (eine eckige Form
+aus zwei Körpern), Stellwand (zwei gerahmte Blätter auf zwei Füßen),
+Bücherregal (vier Böden, die Bücher als Block mit Rücken in ungleichem
+Abstand), Bücherwagen (zwei Böden auf kleinen runden Rädern), Werkzeugwand
+(Brett an der Wand, z um 36, mit Hammer, Säge, Schlüssel und Schraubendrehern
+als einfache Formen), Hocker (ein Sitz ohne Lehne, eine Figur kann darauf
+sitzen), Gerät zur Reparatur (Gehäuse mit aufgeklapptem Deckel, steht auf
+einem Tisch, z = 24), Wartehaus (Rückwand aus Glas mit Fahrplan, Bank, flaches
+Dach auf zwei Pfosten, offen nach rechts vorn), Haltestellenschild (Mast mit
+Tafel, das H aus drei geraden Strichen wie die Ziffern der Aufrufanzeige),
+Schule (Bau im Maß der Figur mit zwei Geschossen, flachem Dach und Vordach)
+und Tischtennisplatte. Sie tragen keinen Zustand.
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg),
-die beiden Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).
+die Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).
 Im Video werden die Dinge mit dem Maßstab 2 aus [`VIDEO.md`](VIDEO.md) in
 ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`
 schreibt sie dorthin, in Python liefert `im_mass(name, 2)` ein einzelnes Ding.

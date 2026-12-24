@@ -1,0 +1,36 @@
+{
+  "id": "motiv.ausleihe",
+  "name": "Ausleihe",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Wer ausleiht, steht vor dem Tresen und fragt; wer dort arbeitet, sitzt dahinter und hört zu.",
+  "bilder": 90,
+  "ort": "buecherei",
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "stuhl",
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        3.5,
+        6.2
+      ],
+      "theta": 270,
+      "ausdruck": "fragen"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tresen"
+      ]
+    }
+  ]
+}

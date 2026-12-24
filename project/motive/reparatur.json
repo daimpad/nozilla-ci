@@ -1,0 +1,32 @@
+{
+  "id": "motiv.reparatur",
+  "name": "Reparatur zu zweit",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen sitzen am Tisch mit dem Gerät: eine erklärt, die andere hört zu.",
+  "bilder": 90,
+  "ort": "werkstatt",
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "hocker1",
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "sitzt": "hocker2",
+      "ausdruck": "zuhoeren"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "motiv.auf-dem-schulhof",
+  "name": "Auf dem Schulhof",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen sprechen auf dem Hof vor der Schule.",
+  "bilder": 90,
+  "ort": "schulhof",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.4,
+        6.4
+      ],
+      "theta": 45,
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.9,
+        5.9
+      ],
+      "theta": 315,
+      "ausdruck": "zuhoeren"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "platte",
+        "bank"
+      ]
+    }
+  ]
+}

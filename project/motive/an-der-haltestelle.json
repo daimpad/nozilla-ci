@@ -1,0 +1,41 @@
+{
+  "id": "motiv.an-der-haltestelle",
+  "name": "An der Haltestelle",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen warten vor dem Wartehaus, eine blickt zur Straße, die andere fragt.",
+  "bilder": 90,
+  "ort": "haltestelle",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.3,
+        3.4
+      ],
+      "theta": 45,
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.2,
+        5.0
+      ],
+      "theta": 315,
+      "ausdruck": "fragen"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "wartehaus",
+        "bus"
+      ]
+    }
+  ]
+}

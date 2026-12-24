@@ -226,6 +226,11 @@ die Fehlerfälle.
 | `saal` | Saal | 11 × 9 | Dielen | Leinwand und Rednerpult vorn, drei Reihen mit je vier Stühlen von hinten, Stuhlstapel, Pflanze; drei Fenster, Tür |
 | `wohnzimmer` | Wohnzimmer | 7 × 6 | Dielen, Teppich | Sofa aus zwei Sitzen, Wandbild, ein dritter Sitz unter dem Fenster, Couchtisch, Stehlampe, Regal, Pflanze; ein Fenster, Tür |
 | `empfang` | Empfang | 8 × 7 | Fliesen | Empfangstresen mit Stuhl dahinter, Regal, Aushang, Garderobe, zwei Wartestühle, Pflanze; ein Fenster, Tür |
+| `ausstellung` | Ausstellung | 10 × 8 | Dielen | zwei Vitrinen, Sockel mit Stück hinter einer Absperrung, Stellwand, fünf Wandbilder an beiden Wänden, Pflanze; ein Fenster, Tür in der linken Wand |
+| `buecherei` | Bücherei | 10 × 8 | Dielen, Teppich | Bücherregale an der Wand und in zwei Reihen, Empfangstresen als Ausleihe mit Stuhl dahinter, Lesetisch mit zwei Stühlen und Buch, Bücherwagen, Pflanze; ein Fenster, Tür |
+| `werkstatt` | Werkstatt | 9 × 8 | Estrich | Werkbank, Werkzeugwand über Kiste und Karton, Regal, Tisch mit einem Gerät zur Reparatur und zwei Hockern, Fahrrad unter dem Fenster; ein Fenster, Tür |
+| `haltestelle` | Haltestelle | 11 × 9 | Pflaster | Wartehaus mit Bank und Fahrplan, Haltestellenschild, Papierkorb, Laterne, Kleinbus auf der Straße, zwei große Bäume; Stadt als Kulisse |
+| `schulhof` | Schule mit Hof | 10 × 8 | Pflaster | Schule als Bau mit zwei Geschossen, Tischtennisplatte, Bank, Fahrrad, großer Baum; Stadt als Kulisse |
 
 `vereinsraum`, `vorplatz`, `quartier`, `amt` und `rathausplatz` stehen seit
 23. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alle fünf“).
@@ -241,6 +246,17 @@ Möbel (`sofa`, `couchtisch`, `stehlampe`, `wandbild`, `empfangstresen` in
 [`DINGE.md`](DINGE.md)). Ein Sofa besteht aus Sitzen, die bündig nebeneinander
 stehen: Jeder Sitz ist ein eigenes Ding, auf jedem kann eine Figur sitzen
 (`"sitzt": "sofa1"`). Vorlagen-Szenen: `vortrag`, `zu-hause`, `am-empfang`.
+
+`ausstellung`, `buecherei`, `werkstatt`, `haltestelle` und `schulhof` stehen seit
+24. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alles
+einbauen“). Zwei bis sieben Serien nennen sie. Die Schule ist ein Ort von
+außen, ein Bau im Maß der Figur wie das Rathaus (`hinten`); Unterricht spielt
+im `kursraum`. An der Haltestelle öffnet sich das Wartehaus zur Straße, der
+Kleinbus zeigt Tür und Fenster zum Betrachter wie in der Bibliothek; eine Szene
+lässt ihn mit `ohne` weg. In der Werkstatt sitzen Figuren auf den Hockern
+(`"sitzt": "hocker1"`). Neu gezeichnet sind zwölf Dinge
+([`DINGE.md`](DINGE.md)). Vorlagen-Szenen: `fuehrung`, `ausleihe`, `reparatur`,
+`an-der-haltestelle`, `auf-dem-schulhof`.
 
 ## Neuer Ort
 
