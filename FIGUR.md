@@ -728,7 +728,8 @@ einer Blase am Kopf, nicht als loses Zeichen daneben. Skript:
   ganzer Satz. `""` nimmt die Blase weg, eine neue Haltung auch.
 * **Bewegung.** Die Blase wächst in 15 Bildern aus ihrer Spitze, der Gedanke
   Kreis für Kreis, zusammen mit der Haltung als eine Bewegung; ebenso geht sie
-  zurück. Löst eine Blase die andere ab, teilen sie sich diese Zeit.
+  zurück. Löst eine Blase die andere ab, teilen sie sich diese Zeit. Bei der
+  Bewegung „Staunen“ kommt sie zuletzt und wächst in 7 Bildern.
 * **Geprüft wird** in `scripts/build-kamera.py`: Die Blase liegt über allem auf der
   Bühne, in der freien Fläche und nicht in der Untertitelzone, trifft kein Gesicht,
   keine Hand, kein Wesen, keine Einblendung und keine andere Blase; passt der Platz

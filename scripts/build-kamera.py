@@ -2171,7 +2171,8 @@ class Szene:
     def blasen_laeufe(self, fid):
         """Jede Blase der Figur mit ihrer Zeit: [{name, gruen, ab, steht, geht, weg}]. Sie wächst von ab
         bis steht, geht von geht bis weg zu ihrer Spitze zurück; beides gehört zu der Bewegung, die sie
-        bringt oder nimmt. Löst eine Blase eine andere ab, teilen sie sich diese Zeit."""
+        bringt oder nimmt. Löst eine Blase eine andere ab, teilen sie sich diese Zeit. In einer Bewegung
+        wie staunen kommt sie am Schluss, wenn der Körper schon steht, und wächst in der halben Zeit."""
         halb = WECHSEL_BILDER // 2
         laeufe, offen = [], None
 
@@ -2206,7 +2207,7 @@ class Szene:
                     zu(offen, ab + j, ab + j)
                     offen = None
                 if not offen and _blase(t):
-                    offen = auf(t, ab + j, max(ab + j, min(ab + j + WECHSEL_BILDER, ende)))
+                    offen = auf(t, ab + j, max(ab + j, min(ab + j + halb, ende)))
         return laeufe
 
     def kopf_lage(self, fid, i, z=1.0):
@@ -5115,6 +5116,10 @@ def selbsttest():
         falsch.append(f"blasen.json: Wachsen, Ablösen oder Gehen der Blasen falsch ({plan})")
     if sz.blasen_ebene(a_["ab"]) or not sz.blasen_ebene(a_["steht"]) or sz.blasen_ebene(a_["weg"]):
         falsch.append("blasen.json: Die Blase steht nicht genau in ihrer Zeit im Bild")
+    st = szene(lambda d: d["figuren"].__setitem__(0, {"id": "a", "ort": [4.0, 3.4], "theta": 0, "spur": [
+        {"bewegung": "staunen", "ab": 125}]})).blasen_plan()["a"][0]
+    if st["steht"] - st["ab"] != WECHSEL_BILDER // 2 or st["steht"] >= 125 + 29:
+        falsch.append(f"Staunen: Die Blase wächst nicht in der halben Zeit vor dem Ende der Bewegung ({st})")
     ohne_versatz = lambda d: d["kamera"][0].pop("versatz")
     erwarte("Blase außerhalb", ohne_versatz, "liegt außerhalb der freien Fläche", bl)
     erwarte("Blase mit Satz", lambda d: d["figuren"][0]["spur"][0].update(sagt="Los geht es ab Montag"), "mehr als 3 Wörter", bl)
