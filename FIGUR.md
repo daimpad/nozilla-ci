@@ -144,6 +144,9 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | Armstärke | Radius 4,0 an der Schulter, 3,5, am Ellbogen 3,1, 2,7, am Handgelenk 2,4 (`ARM_R` in `scripts/kontur.py`, 24. 12. 2026) |
 | Ellbogen | sichtbar in jeder Richtung: Die Mittellinie knickt mit einer Rundung von 3,2 (`ELLBOGEN`), ist der Arm nicht gestreckt |
 | Geste eines Arms | sie liegt auf der Seite, zu der die Figur blickt: nach links ist das Spiegelbild von nach rechts (`EINARMIG` in `scripts/build-ausdruck.py`); ein erhobener Arm geht im Profil schräg nach vorn oben, nie über den Kopf. Zeigen zur Seite, nach vorn und nach unten meinen eine Richtung im Bild und tauschen nicht |
+| Gesicht im Kopf | Augen, Brauen und Mund liegen in jeder Richtung und mit jedem Blick ganz im Kopf: Ein Blick zur Seite rückt das Gesicht höchstens bis an den Rand (`innenbreite`, `RAND_LICHT` in `scripts/build-ausdruck.py`; entschieden am 24. 12. 2026) |
+| Kopf neben einem Arm | Der Kopf behält oberhalb des Kinns seinen Umriss, auch wo ein erhobener Arm oder eine Hand ihn berührt; nur der Hals darunter geht weich in die Schulter über (`KINN` in `scripts/kontur.py`; entschieden am 24. 12. 2026) |
+| Arme von hinten | In den Rückenansichten führen erhobene Arme zur Seite aus dem Umriss heraus (`ARME_RUECK`), die Kopfneigung ist nach links das Spiegelbild von rechts |
 | Arm bei Händen an der Hüfte | 18,6 und 16,4, die einzige Ausnahme |
 | Breite des Arms | 8,0 an der Schulter, 4,8 am Handgelenk |
 | Bein | seitlich ± 8,5 · von z 26 bis z 2 · Breite 13,6 an der Hüfte, 10 am Knöchel |

@@ -74,6 +74,7 @@ AUGEN = {
     "kneifen": "Winkel zur Mitte",
 }
 AUGEN_R = {"punkt": 0.14, "gross": 0.19, "klein": 0.09}
+RAND_LICHT = 0.17                          # so weit (in hr) bleiben Augen, Brauen und Mund vom Rand des Kopfes weg
 BRAUEN = {
     "keine": "ohne",
     "hoch": "Bogen, gehoben (Grundform)",
@@ -121,6 +122,11 @@ def _zahnluecke(mx, Y, B_, hr, seite, strich):
     return s
 
 
+def innenbreite(v):
+    """Halbe Breite des Kopfes auf der Höhe v (in hr, nach unten), abzüglich Umriss und Licht."""
+    return math.sqrt(max(0.0, 1 - v * v)) - RAND_LICHT
+
+
 def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
             theta=0, gross=True, augen_r=None):
     """Wie gesicht() in build-figur.py, aber aus Teilen. blick_y: −1 oben bis
@@ -139,6 +145,17 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
         c = math.cos(t + e) / math.cos(al)
         if c > 0.13:
             pos.append((cx + dx + hr * math.sin(t + e) * zug, min(c, 1.0)))
+    # Der Blick schiebt das Gesicht nie über den Rand des Kopfes: Rückt ein Auge zu nah, rückt das ganze Gesicht zurück
+    zurueck = 0.0
+    for ex, c in pos:
+        platz = innenbreite(-0.12 + blick_y * 0.22) * hr - (AUGEN_R["gross"] if augen == "gross" else 0.15) * hr * max(c, 0.7)
+        zurueck = max(zurueck, abs(ex - cx) - platz)
+    if zurueck > 0:
+        zurueck = math.copysign(zurueck, pos[0][0] + pos[-1][0] - 2 * cx)
+        pos, mx = [(ex - zurueck, c) for ex, c in pos], mx - zurueck
+    # Brauen sitzen höher, dort ist der Kopf schmaler: Sie rücken gemeinsam zurück und behalten ihren Abstand
+    brauen_zurueck = max([abs(ex - cx) + 0.16 * hr * max(c, 0.35) - innenbreite(-0.55 + blick_y * 0.22) * hr for ex, c in pos] + [0.0])
+    brauen_zurueck = math.copysign(brauen_zurueck, mx - cx)
     s = ""
     for i, (ex, c) in enumerate(pos):
         innen = 1 if mx > ex + 0.01 else -1        # Richtung zur Gesichtsmitte
@@ -170,8 +187,9 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
             s += (f'<path d="M{f(hi)},{f(Y(-0.25))} L{f(sp)},{f(Y(-0.12))} L{f(hi)},{f(Y(0.01))}" '
                   f'fill="none" stroke="{INK}" stroke-width="{f(w_froh)}" stroke-linecap="round" '
                   f'stroke-linejoin="round"/>')
-        # Brauen: Breite ± 0,16 · hr wie im Original
+        # Brauen: Breite ± 0,16 · hr wie im Original, schräg höchstens bis kurz vor den Rand des Kopfes
         bb = 0.16 * hr * max(c, 0.35)
+        ex -= brauen_zurueck
         aussen, inn = ex - innen * bb, ex + innen * bb
         art = brauen
         if brauen == "skeptisch":
@@ -191,6 +209,9 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
     if cm <= -0.05:
         return s
     q = 1.0 if cm >= 0.999 else max(cm, 0.45)
+    # Im Profil und schräg endet auch der Mund vor dem Rand
+    platz = max(0.0, innenbreite(0.45 + blick_y * 0.22) - {"laecheln": 0.42, "froh": 0.44, "lachen": 0.4, "ruhig": 0.38}.get(mund, 0.3) * q) * hr
+    mx = cx + max(-platz, min(platz, mx - cx))
     B_ = lambda w: w * hr * q
     if mund in ("ruhig", "laecheln", "klein", "froh"):
         w, y0, y1 = {"ruhig": (0.38, 0.28, 0.58), "laecheln": (0.42, 0.24, 0.66),
@@ -302,10 +323,10 @@ ARME_FERN = {
 }
 ARME_NAH = {"kinn": [(18, 0.3, 42), (4, 0.6, 68)],
             "abwehr": [(24, 0.25, 45), (22, 0.5, 63)], "haende_brust": [(20, 0.2, 40), (-3, 0.55, 64)], "haende_bauch": [(22, 0, 43), (6, 0.42, 47)],
-            "hoch": [(42, 0, 80)]}
+            "hoch": [(42, 0, 80)], "ohr": [(36, -0.1, 52), (21, -0.1, 81)]}
 # Im Profil gehen Gesten nach vorn: Zur Seite zeigten sie auf den Betrachter oder von ihm weg
-ARME_PROFIL = {"kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14, 0.7, 74)],
-               **{n: [(16, -0.4, 62), (14, -0.12, 74)] for n in ("ohr", "kopf", "hinterkopf")}, "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
+ARME_PROFIL = {"gestik": [(18, 0.2, 43), (16, 0.75, 55)], "kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14, 0.7, 74)],
+               **{n: [(16, -0.6, 62), (12, -0.22, 82)] for n in ("ohr", "kopf", "hinterkopf")}, "daumen": [(20, -0.1, 41), (18, 0.7, 48)],
                "zucken": [(18, 0, 43), (18, 0.75, 52)], "praesentieren": [(18, 0, 43), (18, 0.8, 47)],
                "abwehr": [(18, 0.2, 42), (16, 0.72, 58)], "haende_brust": [(18, 0.2, 42), (12, 0.6, 62)],
                "faust": [(18, 0.05, 42), (16, 0.6, 56)], "stopp": [(18, 0.2, 43), (16, 0.75, 60)],
@@ -313,6 +334,11 @@ ARME_PROFIL = {"kinn": [(18, 0, 42), (14, 0.5, 64)], "hoch": [(18, 0.3, 48), (14
                # ein erhobener Arm stünde im Profil wie ein Kamm auf dem Kopf: er geht schräg nach vorn oben
                **{n: [(18, 0.35, 44), (14, 0.78, 68)] for n in ("melden", "zeigen_oben", "winken", "gruessen")}}
 ARME_PROFIL_FERN = {"zeigen_seite": [(14, 0.85, 57)], "willkommen": [(14, 0.8, 66)]}
+# Von hinten läge ein Arm, der nach vorn geht, hinter dem Kopf und sähe wie eine Ausbuchtung des Kopfes aus: Er geht zur Seite
+ARME_RUECK = {"ohr": [(36, 0, 52), (23, 0, 81)], "melden": [(36, -0.15, 58), (42, -0.2, 84)], "stopp": [(30, 0, 46), (40, -0.1, 64)],
+              "abwehr": [(30, 0, 46), (40, -0.1, 62)], "hoch": [(42, -0.1, 80)], "gestik": [(26, 0, 44), (38, -0.1, 52)],
+              "zucken": [(26, 0, 43), (40, -0.1, 56)], "praesentieren": [(26, 0, 43), (40, -0.1, 47)],
+              "zeigen_oben": [(40, -0.1, 78)], "haende_brust": [(22, 0, 42), (12, 0.2, 40)]}
 # Von vorn zeigte der Unterarm auf den Betrachter: Die Hand geht zur Seite, sonst steht der Ellbogen ab
 ARME_VORN = {"kinn": [(10, 0.3, 42), (4, 0.3, 60)], "gestik_tief": [(22, 0, 42), (33, 0, 42)]}
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
@@ -406,7 +432,7 @@ def _armform(h, theta, seite):
     elif math.cos(t) > 0.1:
         eigen = (ARME_FERN if fern else ARME_NAH).get(name)
     else:
-        eigen = None
+        eigen = ARME_RUECK.get(name)
     if eigen:
         h = eigen
         if name.startswith("schwingen"):
@@ -599,6 +625,8 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
     Blickrichtung (sichtbar nur schräg und im Profil). Körper, Kopf und Glieder
     sind eine Kontur (kontur.py). aussehen: Namen aus scripts/aussehen (Haare,
     Kleidung, Statur …); ohne Angabe ist es die Grundfigur."""
+    if math.sin(math.radians(theta)) < -0.1:      # nach links ist das Spiegelbild von nach rechts, auch die Neigung des Kopfes
+        neigung = -neigung
     if aussehen:
         aussehen = tuple(aussehen)
         with AU.masse(aussehen):
