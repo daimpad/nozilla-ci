@@ -11,7 +11,8 @@
     "17.12.2026 entschieden: Ein Zustand wechselt auf der Hauskurve in 500 ms, nicht hart.",
     "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße.",
     "21.12.2026 vorgeschlagen: Filmklappe, Vorhang und Bauklötze für Vorspann und Abspann der Erklärfilme; der Bildschirm bekommt einen Ladebalken (balken). Zur Freigabe.",
-    "23.12.2026 entschieden: Blatt, Aushang, Wandkarte, Truhe, Tresor, Türschild, Ortsschild, Wegweiser und Kartenstapel; Deckel und Tür drehen sich um ihre Kante."
+    "23.12.2026 entschieden: Blatt, Aushang, Wandkarte, Truhe, Tresor, Türschild, Ortsschild, Wegweiser und Kartenstapel; Deckel und Tür drehen sich um ihre Kante.",
+    "24.12.2026 ergänzt (Rest der Lückenliste, Damian „Weiter“): Stempel mit Kissen, Haftnotizen, Briefumschlag, Kaffeemaschine, Eingangstür."
   ],
   "wechsel": {
     "kurve": "haus",
@@ -254,6 +255,55 @@
         "zwei-karten": {"gelegt": 2, "marker": 0},
         "ausgelegt": {"gelegt": 3, "marker": 0},
         "markiert": {"gelegt": 3, "marker": 1}
+      }
+    },
+    "stempel": {
+      "werte": {"abdruck": [0, 1]},
+      "gruen": "abdruck",
+      "grund": "bereit",
+      "zustaende": {
+        "bereit": {"abdruck": 0},
+        "gestempelt": {"abdruck": 1}
+      }
+    },
+    "haftnotizen": {
+      "werte": {"zettel": [0, 4], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "vier",
+      "zustaende": {
+        "leer": {"zettel": 0, "marker": 0},
+        "eine": {"zettel": 1, "marker": 0},
+        "zwei": {"zettel": 2, "marker": 0},
+        "drei": {"zettel": 3, "marker": 0},
+        "vier": {"zettel": 4, "marker": 0},
+        "markiert": {"zettel": 4, "marker": 1}
+      }
+    },
+    "umschlag": {
+      "werte": {"offen": [0, 1], "brief": [0, 1]},
+      "gruen": "brief",
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0, "brief": 0},
+        "offen": {"offen": 1, "brief": 0},
+        "brief": {"offen": 1, "brief": 1}
+      }
+    },
+    "kaffeemaschine": {
+      "werte": {"kaffee": [0, 1]},
+      "grund": "leer",
+      "zustaende": {
+        "leer": {"kaffee": 0},
+        "halb": {"kaffee": 0.5},
+        "voll": {"kaffee": 1}
+      }
+    },
+    "eingangstuer": {
+      "werte": {"offen": [0, 1]},
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0},
+        "offen": {"offen": 1}
       }
     }
   }

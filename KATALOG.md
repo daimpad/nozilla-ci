@@ -55,6 +55,7 @@ Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne E
 Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).
 Übersicht: `project/assets/motive/motive-uebersicht.svg`.
 
+- `am-empfang` Am Empfang: Ort `empfang`, 2 Figuren. Am Empfang: Wer empfängt, sitzt hinter dem Tresen und hört zu, wer ankommt, steht davor und fragt.
 - `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, sitzt hinter dem Tresen und hört zu, wer ein Anliegen hat, steht davor und fragt.
 - `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
 - `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.
@@ -69,6 +70,8 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen reden nebenbei in der Teeküche: eine sitzt am Tisch, die andere steht daneben und erzählt.
 - `vereinstreffen` Treffen im Verein: Ort `vereinsraum`, 3 Figuren. Im Vereinsraum sitzen drei Personen im Stuhlkreis: eine erzählt, zwei hören zu.
 - `vor-dem-rathaus` Vor dem Rathaus: Ort `rathausplatz`, 2 Figuren. Zwei Personen sprechen auf dem Platz vor den Stufen des Rathauses.
+- `vortrag` Vortrag im Saal: Ort `saal`, 3 Figuren. Im Saal: Eine Person steht vorn am Pult und erklärt, zwei sitzen in den Reihen und hören zu.
+- `zu-hause` Zu Hause: Ort `wohnzimmer`, 2 Figuren. Im Wohnzimmer sitzen zwei Personen: eine auf dem Sofa erzählt, die andere im Sitz unter dem Fenster hört zu.
 
 ## Orte (`ort`, ORTE.md)
 
@@ -86,6 +89,9 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `quartier` Quartier als Übersicht (draußen): `hochhaus`, `block1`, `block2`, `haus10`, `haus11`, `haus1`, `haus2`, `haus3`, `haus4`, `haus5`, `haus6`, `haus7`, `block4`, `haus8`, `haus9`, `baum1`, `baum2`, `baum3`, `baum4`, `baum5`, `baum6`, `baum7`, `baum8`, `baum9`, `baum10`, `baum11`, `baum12`
 - `amt` Amt mit Schalter (Raum): `regal`, `schrank`, `anzeige`, `stuhl1`, `stuhl2`, `platz1`, `platz2`, `wartestuhl1`, `wartestuhl2`, `wartestuhl3`, `absperrung`, `pflanze`
 - `rathausplatz` Rathaus mit Platz (draußen): `rathaus`, `fahne`, `baum`, `bank`, `laterne`
+- `saal` Saal (Raum): `leinwand`, `pult`, `stuhl1`, `stuhl2`, `stuhl3`, `stuhl4`, `stuhl5`, `stuhl6`, `stuhl7`, `stuhl8`, `stuhl9`, `stuhl10`, `stuhl11`, `stuhl12`, `stapel`, `pflanze`
+- `wohnzimmer` Wohnzimmer (Raum): `lampe`, `sofa1`, `sofa2`, `bild`, `couchtisch`, `sessel`, `regal`, `pflanze`
+- `empfang` Empfang (Raum): `regal`, `aushang`, `garderobe`, `stuhl`, `tresen`, `wartestuhl1`, `wartestuhl2`, `pflanze`
 
 Stimmungen (`stimmung`): `tag`, `abend`, `regen`, `nacht`, `schnee`, `nebel`, `dunkel`. Nicht jede gilt für jeden Ort (ORTE.md).
 
@@ -175,12 +181,22 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `ortsschild` Ortsschild: `leer`, `beschriftet`, `markiert` (grün: marker)
 - `wegweiser` Wegweiser: `leer`, `ein-arm`, `zwei-arme`, `drei-arme`, `markiert` (grün: marker)
 - `kartenstapel` Kartenstapel: `stapel`, `eine-karte`, `zwei-karten`, `ausgelegt`, `markiert` (grün: marker)
+- `stempel` Stempel mit Kissen: `bereit`, `gestempelt` (grün: abdruck)
+- `haftnotizen` Haftnotizen: `leer`, `eine`, `zwei`, `drei`, `vier`, `markiert` (grün: marker)
+- `umschlag` Briefumschlag: `zu`, `offen`, `brief` (grün: brief)
+- `kaffeemaschine` Kaffeemaschine: `leer`, `halb`, `voll`
+- `eingangstuer` Eingangstür: `zu`, `offen`
+- `sofa` Sofa, ein Sitz
+- `couchtisch` Couchtisch
+- `stehlampe` Stehlampe
+- `wandbild` Wandbild
+- `empfangstresen` Empfangstresen
 
 ## Figur (`figuren`, FIGUR.md)
 
 Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik (`mimik`, nur das Gesicht): `ruhig`, `laecheln`, `brauen`, `staunen`, `zu`, `froh`.
 
-Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`.
+Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`.
 
 Aussehen (`aussehen`, höchstens ein Teil je Gruppe; ohne das Feld steht die neutrale Figur):
 

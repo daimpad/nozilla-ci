@@ -1,0 +1,58 @@
+{
+  "id": "kamera.szene.lueckenliste",
+  "name": "Kaffee und Brief",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für Dinge aus dem Rest der Lückenliste (DINGE.md). In der Teeküche läuft der Kaffee in die Kanne; dann dreht sich auf dem Tisch die Klappe des Umschlags um ihre Kante, und ein Brief gleitet heraus, grün als Motiv.",
+  "bilder": 145,
+  "ort": "teekueche",
+  "dinge": [
+    {
+      "id": "kaffeemaschine",
+      "ding": "kaffeemaschine",
+      "ort": [
+        0.34,
+        1.2,
+        44
+      ],
+      "zustand": "leer",
+      "spur": [
+        {
+          "zustand": "voll",
+          "ab": 20
+        }
+      ]
+    },
+    {
+      "id": "umschlag",
+      "ding": "umschlag",
+      "ort": [
+        3.2,
+        3.08,
+        24
+      ],
+      "zustand": "zu",
+      "spur": [
+        {
+          "zustand": "offen",
+          "ab": 60
+        },
+        {
+          "zustand": "brief",
+          "ab": 90
+        }
+      ]
+    }
+  ],
+  "figuren": [],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "kaffeemaschine",
+        "umschlag"
+      ]
+    }
+  ]
+}

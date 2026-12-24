@@ -1,0 +1,40 @@
+{
+  "id": "motiv.vortrag",
+  "name": "Vortrag im Saal",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Im Saal: Eine Person steht vorn am Pult und erklärt, zwei sitzen in den Reihen und hören zu.",
+  "bilder": 90,
+  "ort": "saal",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.3,
+        4.2
+      ],
+      "theta": 45,
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "sitzt": "stuhl2",
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "c",
+      "sitzt": "stuhl7"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

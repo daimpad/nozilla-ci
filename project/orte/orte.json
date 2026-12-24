@@ -1,7 +1,7 @@
 {
   "id": "orte",
   "name": "Orte als Bausatz",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "entschieden",
   "beschreibung": "Wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und festen Dingen, in einer Szene per Kennung geladen (\"ort\": \"buero\"); eine Stimmung legt sich darüber (\"stimmung\": \"regen\"). Nur Papier, Weiß, Tinte und Punktraster, kein Grün: das Grün gehört dem Motiv der Szene. Regeln in ORTE.md, gezeichnet von scripts/build-orte.py, entschieden am 21. 12. 2026.",
   "regeln": {
@@ -376,6 +376,86 @@
         {"id": "laterne", "ding": "laterne", "ort": [7.8, 6.6, 0]}
       ],
       "figur": [5.0, 5.7]
+    },
+    "saal": {
+      "name": "Saal",
+      "beschreibung": "Leinwand und Rednerpult vorn an der linken Wand, drei Stuhlreihen blicken dorthin, Stuhlstapel, drei Fenster, Tür.",
+      "art": "raum",
+      "platte": [11, 9],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.6, "bis": 3.4, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 4.4, "bis": 6.2, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 7.2, "bis": 9.0, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 7.2, "bis": 8.4, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 6.65, "unten": 36},
+      "dinge": [
+        {"id": "leinwand", "ding": "leinwand", "ort": [0.3, 2.3, 0]},
+        {"id": "pult", "ding": "pult", "ort": [1.4, 5.0, 0]},
+        {"id": "stuhl1", "ding": "stuhl-hinten", "ort": [4.2, 1.5, 0]},
+        {"id": "stuhl2", "ding": "stuhl-hinten", "ort": [4.2, 2.6, 0]},
+        {"id": "stuhl3", "ding": "stuhl-hinten", "ort": [4.2, 3.7, 0]},
+        {"id": "stuhl4", "ding": "stuhl-hinten", "ort": [4.2, 4.8, 0]},
+        {"id": "stuhl5", "ding": "stuhl-hinten", "ort": [5.6, 1.5, 0]},
+        {"id": "stuhl6", "ding": "stuhl-hinten", "ort": [5.6, 2.6, 0]},
+        {"id": "stuhl7", "ding": "stuhl-hinten", "ort": [5.6, 3.7, 0]},
+        {"id": "stuhl8", "ding": "stuhl-hinten", "ort": [5.6, 4.8, 0]},
+        {"id": "stuhl9", "ding": "stuhl-hinten", "ort": [7.0, 1.5, 0]},
+        {"id": "stuhl10", "ding": "stuhl-hinten", "ort": [7.0, 2.6, 0]},
+        {"id": "stuhl11", "ding": "stuhl-hinten", "ort": [7.0, 3.7, 0]},
+        {"id": "stuhl12", "ding": "stuhl-hinten", "ort": [7.0, 4.8, 0]},
+        {"id": "stapel", "ding": "stuhlstapel", "ort": [9.7, 0.35, 0], "blick": "links"},
+        {"id": "pflanze", "ding": "pflanze", "ort": [0.4, 0.5, 0]}
+      ],
+      "figur": [2.3, 4.2]
+    },
+    "wohnzimmer": {
+      "name": "Wohnzimmer",
+      "beschreibung": "Sofa mit zwei Sitzen und Wandbild an der linken Wand, ein dritter Sitz unter dem Fenster, Couchtisch auf dem Teppich, Stehlampe, Regal, Pflanze, Tür.",
+      "art": "raum",
+      "platte": [7, 6],
+      "boden": "dielen",
+      "teppich": [1.7, 1.4, 2.6, 2.9],
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 1.9, "bis": 3.7, "unten": 40, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 4.4, "bis": 5.6, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 3.85, "unten": 36},
+      "dinge": [
+        {"id": "lampe", "ding": "stehlampe", "ort": [0.35, 0.4, 0]},
+        {"id": "sofa1", "ding": "sofa", "ort": [0.35, 1.5, 0]},
+        {"id": "sofa2", "ding": "sofa", "ort": [0.35, 2.45, 0]},
+        {"id": "bild", "ding": "wandbild", "ort": [0.27, 1.9, 48]},
+        {"id": "couchtisch", "ding": "couchtisch", "ort": [2.1, 1.8, 0]},
+        {"id": "sessel", "ding": "sofa", "ort": [2.3, 0.35, 0], "blick": "links"},
+        {"id": "regal", "ding": "regal", "ort": [4.3, 0.3, 0], "blick": "links"},
+        {"id": "pflanze", "ding": "pflanze", "ort": [0.4, 5.2, 0]}
+      ],
+      "figur": [4.6, 3.6]
+    },
+    "empfang": {
+      "name": "Empfang",
+      "beschreibung": "Empfangstresen mit Stuhl dahinter, Regal, Aushang und Garderobe an der linken Wand, Wartestühle unter dem Fenster, Pflanze, Tür.",
+      "art": "raum",
+      "platte": [8, 7],
+      "boden": "fliesen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 3.9, "bis": 5.7, "unten": 44, "oben": 84},
+        {"art": "tuer", "wand": "rechts", "von": 6.4, "bis": 7.6, "oben": 80}
+      ],
+      "schalter": {"wand": "rechts", "von": 5.85, "unten": 36},
+      "dinge": [
+        {"id": "regal", "ding": "regal", "ort": [0.3, 0.5, 0]},
+        {"id": "aushang", "ding": "aushang", "ort": [0.27, 3.0, 40]},
+        {"id": "garderobe", "ding": "garderobe", "ort": [0.27, 4.5, 0]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [1.7, 2.0, 0]},
+        {"id": "tresen", "ding": "empfangstresen", "ort": [2.9, 1.2, 0]},
+        {"id": "wartestuhl1", "ding": "stuhl", "ort": [4.2, 0.4, 0], "blick": "links"},
+        {"id": "wartestuhl2", "ding": "stuhl", "ort": [5.2, 0.4, 0], "blick": "links"},
+        {"id": "pflanze", "ding": "pflanze", "ort": [0.5, 6.2, 0]}
+      ],
+      "figur": [4.7, 2.6]
     }
   }
 }

@@ -1,0 +1,36 @@
+{
+  "id": "motiv.am-empfang",
+  "name": "Am Empfang",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Am Empfang: Wer empfängt, sitzt hinter dem Tresen und hört zu, wer ankommt, steht davor und fragt.",
+  "bilder": 90,
+  "ort": "empfang",
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "stuhl",
+      "ausdruck": "zuhoeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        4.7,
+        2.6
+      ],
+      "theta": 270,
+      "ausdruck": "fragen"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tresen"
+      ]
+    }
+  ]
+}

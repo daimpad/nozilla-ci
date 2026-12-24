@@ -229,6 +229,19 @@ Kartenstapel liegen auf einem Tisch (z = 24); Aushang (z um 38), Wandkarte (z um
 rechten gespiegelt. Ihr Inhalt ist nur angedeutet: Was man lesen soll, ist eine
 Einblendung ([`VIDEO.md`](VIDEO.md) Abschnitt 5). Eine Zeile, die stärker ist als
 eine Kante, ist ein Band in Tinte und kein dicker Strich.
+Seit 24. Dezember 2026 der Rest der Lückenliste (zwei bis vier Serien nennen
+sie): Stempel mit Kissen (ein Abdruck wächst auf dem Blatt daneben, grün als
+Motiv), Haftnotizen (bis zu vier Zettel an der Wand, z um 36, der zweite wird
+markiert), Briefumschlag (die Klappe dreht um ihre Kante um 180°, ein Brief
+gleitet heraus, grün als Motiv), Kaffeemaschine (der Kaffee steigt in der
+Kanne; sie steht auf der Küchenzeile, z = 44) und Eingangstür (frei stehend im
+Rahmen für eine Szene ohne Raum, das Blatt dreht um 90° und reicht offen 1,1
+Einheiten nach vorn). Stempel und Umschlag liegen auf einem Tisch (z = 24).
+Dazu die Möbel der Orte Wohnzimmer und Empfang: Sofa (ein Sitz je Ding,
+mehrere stehen bündig nebeneinander; wer sitzt, blickt nach rechts vorn),
+Couchtisch, Stehlampe mit eckigem Schirm, Wandbild (z um 46) und
+Empfangstresen. Probe:
+[`project/kamera/lueckenliste.json`](project/kamera/lueckenliste.json).
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg),
 die beiden Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).
