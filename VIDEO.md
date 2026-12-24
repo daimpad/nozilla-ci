@@ -112,6 +112,8 @@ und [`FIGUR.md`](FIGUR.md).
 * Im Bild stehen nur Stichworte und Zahlen: Titel, Zwischentitel,
   Bezeichnungen, Zahlen und kurze Listen. Ganze Sätze des Sprechers stehen nur
   im Untertitel, sonst liest man sie zweimal (entschieden am 17. 12. 2026).
+  Einzige Ausnahme ist die Zitatkarte (siehe unten, entschieden am
+  24. 12. 2026).
 * Listen und Text stehen auf einem weißen Blatt mit Kante und Schatten
   (Abschnitte 3 und 4). Schrittzahlen weiß auf Schwarz.
 * Ein Marker liegt an einem Stichwort oder an einem Wert, nie an einem ganzen
@@ -158,6 +160,18 @@ und [`FIGUR.md`](FIGUR.md).
   Bezeichnung, ein Feld ohne Wert gestrichelt, der Knopf ist die Handlung und
   darf das Grün tragen. Flächen sind weiß mit Kante; das Grün trägt der Marker
   an einem Stichwort, das eine Kästchen oder der Knopf.
+* Drei Karten (entschieden am 24. 12. 2026) sind das ganze Bild einer Szene
+  ohne Bühne, links an der Satzkante (120 px), in der Höhe mittig wie die
+  Rahmenkarten. Begriffskarte: die Bezeichnung „Begriff“ in Space Mono 28 px,
+  der Begriff in Zilla Slab 128 px mit einer Linie 3 px darunter, bis zu zwei
+  Zeilen in Inter 52 px. Zahlkarte: Bezeichnung, die Zahl in Zilla Slab
+  240 px, eine Zeile in Inter 52 px. Zitatkarte: ein weißes Blatt mit Kante
+  und Schatten, das Zitat in bis zu zwei Zeilen Zilla Slab 80 px, darunter
+  eine kurze Linie und die Herkunft als Bezeichnung. Die Zitatkarte ist die
+  entschiedene Ausnahme von „nur Stichworte im Bild“: Sie trägt einen kurzen
+  Satz, der so gesagt oder geschrieben wurde, und nennt seine Herkunft; ein
+  echtes Zitat hat eine Quelle, ein erfundenes gehört einer Figur des Films.
+  Jede Karte trägt höchstens einen Marker.
 
 ## 6 Bewegung
 
@@ -370,6 +384,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   9 Bilder nach seinem Teil. Maße, Lagen und das Bild jeder Form rechnet
   `scripts/formen.py` für `scripts/build-kamera.py`, der Film zeichnet nur
   Linie, Feld und Text.
+* Begriffs-, Zahl- und Zitatkarte (entschieden am 24. 12. 2026) bauen sich
+  von oben nach unten auf, jede Zeile mit ihrem Stichwort: Die Bezeichnung
+  steigt mit dem Schnitt, der Begriff steigt, während seine Linie gezogen
+  wird, die Zahl steigt mit ihrem Wert und zählt nie hoch, die Zeilen
+  steigen einzeln. Das Blatt des Zitats öffnet sich von oben, seine Zeilen
+  steigen, die Linie wird mit der Herkunft gezogen. Der Marker wächst
+  9 Bilder nach seiner Zeile.
 
 ## 7 Menschen und Szenen
 
