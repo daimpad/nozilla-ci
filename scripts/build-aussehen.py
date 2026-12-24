@@ -40,7 +40,7 @@ BOEGEN = (
     ("koerper", "STATUREN UND MERKMALE", ("statur", "haut", "augenpartie", "zaehne", "arm", "prothese")),
 )
 # Teile, die man von vorn nicht oder kaum sieht
-ANSICHT = {"schwanger": 90, "ruecken-gebeugt": 90, "kippa": 135, "pferdeschwanz": 45, "vokuhila": 135}
+ANSICHT = {"schwanger": 90, "ruecken-gebeugt": 90, "kippa": 135, "pferdeschwanz": 45, "taetowierung": 45, "armprothese": 315, "vokuhila": 135}
 PERSONEN = (
     ("afro", "runde-brille", "rollkragen", "turnschuhe"),
     ("vollbart", "schiebermuetze", "fliege-hosentraeger", "halbschuhe-socken"),

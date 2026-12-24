@@ -16,7 +16,7 @@ Leinen los) und klein in `web/src/lib/szenen-bau.ts` (alle übrigen Szenen).
 Dieses Skript rechnet nach denselben Formeln. Ändert sich drüben etwas, wird es
 hier nachgetragen, nicht umgekehrt: Bei einem Unterschied gilt die Seite
 (Auftraggeber, 7. August 2026). Ausgenommen ist die Form der Figur, Fassung
-„Guss“ (Auftraggeber, 23. Dezember 2026, `kontur.py`): Sie gilt hier, die Seite
+„Gliederfigur“ (Auftraggeber, 24. Dezember 2026, `kontur.py`): Sie gilt hier, die Seite
 wird nachgezogen. Die Beschreibung steht in `FIGUR.md`.
 
 Die Figur ist nie grün (Auftraggeber, 17. Dezember 2026). Ältere Skripte, die
@@ -45,14 +45,14 @@ PAPIER = "#FFFEE5"
 MONO = "'Space Mono', ui-monospace, monospace"
 
 # ── Maße im Grundmaß 1,0 (Bildpunkte) ───────────────────────────────────────
-# Fassung „Guss“ (Auftraggeber, 23. Dezember 2026): ein Umriss für die ganze
-# Figur, weiche Schultern, Hals ohne Kinnlinie, Fäustling mit Daumen. Die Form
-# rechnet `kontur.py`; hier stehen Schuh, Beinlage und die Maße, an denen
+# Fassung „Gliederfigur“ (Auftraggeber, 24. Dezember 2026): Kopf, Rumpf, Arme,
+# Hände, Beine und Schuhe als eigene Teile mit eigenem Rand. Die Form rechnet
+# `kontur.py`; hier stehen Schuh, Beinlage und die Maße, an denen
 # Merkmale, Zeichen und andere Skripte sich ausrichten.
 HR = KO.KOPF_R   # Radius des Kopfes
 KOPF_Z = KO.KOPF_Z  # Höhe der Kopfmitte
 RX = 17          # halbe Breite des Körpers an der breitesten Stelle
-HB = 44          # Höhe des Körpers bis zum Hals
+HB = 44          # Höhe des Körpers bis unter den Kopf
 HUEFTE = 24      # Unterkante des Körpers über dem Boden
 SCHWUNG = 0.14   # ein gestrecktes Bein biegt sich um diesen Anteil seiner Länge
 SCHUH = (0.30, 0.21, 5.2, 0.15)  # halbe Länge, halbe Breite (Einheiten), Höhe (Bildpunkte), Versatz nach vorn
@@ -151,6 +151,9 @@ def _quad_punkte(a, c, b, r):
     return out
 
 
+KNIE = 4.5                       # so weit vor und nach dem Knie rundet sich ein gebeugtes Bein
+
+
 def _linie(punkte, k, theta, r=0.0):
     """Die Mittellinie eines Beins als Streckenzug (Bildpunkte); r ist der
     größte Abstand des Umrisses von ihr."""
@@ -171,6 +174,13 @@ def _linie(punkte, k, theta, r=0.0):
         vor = (nx * fx + ny * fy) / fl           # wie weit die Senkrechte nach vorn zeigt
         off = SCHWUNG * L * 0.9 * vor            # Knie nach vorn
         pts = [a, (m[0] + nx * off, m[1] + ny * off), b]
+    if len(punkte) == 3:                         # Knie: enger Bogen zwischen zwei geraden Stücken
+        a, b, c = pts if len(pts) == 3 else (pts[0], _mitte(pts[0], pts[-1]), pts[-1])
+        la, lc = math.dist(a, b) or 1, math.dist(b, c) or 1
+        w = min(KNIE, la * 0.45, lc * 0.45)
+        p = (b[0] + (a[0] - b[0]) * w / la, b[1] + (a[1] - b[1]) * w / la)
+        q = (b[0] + (c[0] - b[0]) * w / lc, b[1] + (c[1] - b[1]) * w / lc)
+        return [a, p] + _quad_punkte(p, b, q, r) + [c]
     stuetz = [pts[0]] + [_mitte(a, b) for a, b in zip(pts[1:-2], pts[2:-1])] + [pts[-1]]
     linie = [pts[0]]
     for i, c in enumerate(pts[1:-1]):
@@ -230,7 +240,8 @@ def _schuh_form(k, theta):
 
 
 def beinlinie(punkte, theta):
-    """Mittellinie eines Beins im Grundmaß, für kontur.form()."""
+    """Mittellinie eines Beins im Grundmaß, für kontur.form(). Im Sitzen liegt der Oberschenkel waagerecht, das
+    Knie ist ein enger Bogen und der Unterschenkel steht gerade."""
     return tuple(_linie(punkte, 1.0, theta, 6))
 
 
@@ -249,7 +260,7 @@ def haengend(theta, seite):
     if abs(ct) < 0.1:                         # im Profil: Ellbogen nach hinten, Unterarm leicht nach vorn
         return KO.arm([(18, -0.2, 45), (18, 0.1, 30)], "haengend", "haengend")
     if abs(ct) > 0.1 and seite * st > 0.1:   # der abgewandte Arm hängt hinter dem Körper und steht gleichmäßig über
-        return KO.arm([(24, 0, 36), (25, 0, 22)], "abgewandt", "haengend")
+        return KO.arm([(21, -0.03, 36), (20.5, 0.05, 19.5)], "abgewandt", "haengend")
     if abs(st) < 0.1:
         return KO.arm([(24, 0, 44), (19.4, 0, 29.5)], "haengend" if ct > 0 else "abgewandt", "haengend")
     return KO.arm([(23, -0.1, 45), (21.4, -0.02, 30)], "haengend" if ct > 0 else "abgewandt", "haengend")
@@ -451,6 +462,9 @@ def _merkmal_kontur(name, k, theta, form):
         ende = (vieleck([(x - b, -64), (x + b, -64), (x + b + 0.8, -45), (x - b + 0.2, -45)])
                 + linie([(x - b + 0.2, -48.2), (x + b + 0.7, -48.2)]))
         return "", ende + ring, ""
+    if name == "tasche" and abs(ct) < 0.1:    # die Tasche hängt drüben, der Riemen läuft unter dem Arm hindurch
+        riemen = KO.LineString([(0, -72), (0, -34)]).buffer(1.9, cap_style="flat").difference(form["arme_ganz"])
+        return "", flaechen(max(getattr(riemen, "geoms", [riemen]), key=lambda g: -g.bounds[1])), ""
     if name == "tasche":                      # abgewandte Hüfte: Arm und Hand liegen davor
         riemen = KO.LineString([(-11.6, -75), (15, -34)]).buffer(1.9, cap_style="flat").intersection(umriss)
         beutel = KO.Polygon([(7, -35), (21, -35), (21, -21), (7, -21)])
@@ -495,7 +509,7 @@ def _merkmal_kontur(name, k, theta, form):
     # Schräg liegt der abgewandte Träger hinter der Rundung. Der nahe endet am Rand des Arms, unter dem er hindurchläuft.
     if abs(st) > 0.1:
         arme = form["arme_ganz"].intersection(KO.Polygon([(-60, -58), (60, -58), (60, 20), (-60, 20)]))
-    band = KO.unary_union(traeger).difference(arme.buffer(0.2)).intersection(umriss)
+    band = KO.unary_union(traeger).difference(arme.buffer(0.2)).intersection(form["rumpf"])
     if abs(st) > 0.1:                         # hinter dem Arm taucht kein Rest wieder auf
         band = min(getattr(band, "geoms", [band]), key=lambda g: g.bounds[1])
     return sack, flaechen(band), ""
@@ -505,7 +519,7 @@ def merkmal(name, k, theta, form):
     """Ein Merkmal zur Figur im Maß k und in Richtung theta. Gibt drei Teile
     zurück: hinter dem Körper, auf dem Körper, auf dem Kopf. form ist das
     Ergebnis von kontur.form(): Bänder enden an der Kontur und unter den Armen."""
-    if name in ("kopfhoerer", "muetze", "schal", "rucksack") or name == "tasche" and theta % 360 == 45:
+    if name in ("kopfhoerer", "muetze", "schal", "rucksack") or name == "tasche" and theta % 360 in (45, 90):
         return _merkmal_kontur(name, k, theta, form)
     t = math.radians(round(theta / 45) * 45)
     st, ct = math.sin(t), math.cos(t)
@@ -585,7 +599,7 @@ def merkmal(name, k, theta, form):
 
 def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0, merkmal_name=None):
     """Die ganze Figur, Fußpunkt bei (0, 0), Blick in Richtung theta (Grad,
-    0 vorn, 90 Profil rechts, 180 Rücken): eine Kontur aus `kontur.py`, darauf
+    0 vorn, 90 Profil rechts, 180 Rücken): die Form aus `kontur.py`, darauf
     das Gesicht und ein Merkmal."""
     if gruen:
         nie_gruen(gruen)
@@ -595,6 +609,9 @@ def figur(k=1.0, haltung="stehend", mimik=None, blick=0.0, gruen=False, theta=0,
     form = KO.form(*schluessel)
     hx, hy = form["kopf"]
     m_hinten, m_koerper, m_kopf = merkmal(merkmal_name, k, theta, form) if merkmal_name else ("", "", "")
+    if merkmal_name in ("tasche", "ausweis"):  # Bänder kommen unter dem Kopf hervor
+        m_koerper += (f'<circle cx="{f(hx * k)}" cy="{f(hy * k)}" r="{f(HR * k)}" fill="{FL}" stroke="{INK}" '
+                      f'stroke-width="{f(UMRISS)}"/>')
     return (m_hinten + KO.zeichne(schluessel, k, INK, FL) + m_koerper
             + gesicht(hx * k, hy * k, HR * k, mimik, blick, gross=k >= 0.9, theta=theta) + m_kopf)
 
@@ -753,15 +770,15 @@ def vorlage_konstruktion():
     form = KO.form(*_schluessel("stehend", 0))
     (hx, hy), hand = form["kopf"], form["haende"][-1]
     schulter, ellbogen = (-KO.SCHULTER[0], -KO.SCHULTER[1]), KO.arm_im_bild(haengend(0, -1), -1, 0)[0][1]
-    rumpf_rand = (-RX, -38)
+    rumpf_rand = (-RX, -42)
     beine = [[KO.punkt(0, *p)[0] for p in b] for b in beine_stehend(0)]
     # Links: Ankerpunkte, je mit einer Führungslinie zur Beschriftung
     lx = ox - 190
     anker = [
-        (schulter, -262, "Schulter · seitlich ± 11,6 · z 57,5"),
+        (schulter, -262, "Schulter · seitlich ± 14 · z 57"),
         (ellbogen, -222, "Ellbogen · Oberarm 15,6 · Unterarm 13,8"),
-        (rumpf_rand, -184, "breiteste Stelle · halbe Breite 17 · z 38"),
-        (hand, -146, "Handgelenk · Fäustling: Ballen und Daumen"),
+        (rumpf_rand, -184, "breiteste Stelle · halbe Breite 16,8 · z 42"),
+        (hand, -146, "Handgelenk · Hand: Ballen und Daumen"),
         (beine[0][0], -104, "Hüfte · seitlich ± 8,5 · z 26"),
         (beine[0][1], -40, "Schuh · 0,30 × 0,21 · Höhe 5,2"),
         ((0, 0), 0, "Fußpunkt · (0, 0, 0)"),
@@ -780,14 +797,14 @@ def vorlage_konstruktion():
     def hilfslinie(x0, x1, y):
         return f'<path d="M{f(x0)},{f(y)} L{f(x1)},{f(y)}" {fein} stroke-dasharray="2 3"/>'
     k1, k2 = ox + 150, ox + 250
-    s += hilfslinie(X(7), k1, Y(-KO.HUEFTE)) + hilfslinie(X(11), k1, Y(-69.5))
+    s += hilfslinie(X(7), k1, Y(-KO.HUEFTE)) + hilfslinie(X(11), k1, Y(-67.5))
     s += hilfslinie(X(4), k2, Y(hy - HR)) + hilfslinie(X(HR) + 4, k2, Y(hy)) + hilfslinie(X(18), k2, Y(0))
-    s += senkrecht(k1, Y(-69.5), Y(-KO.HUEFTE)) + senkrecht(k1, Y(-KO.HUEFTE), Y(0))
+    s += senkrecht(k1, Y(-67.5), Y(-KO.HUEFTE)) + senkrecht(k1, Y(-KO.HUEFTE), Y(0))
     s += senkrecht(k2, Y(hy - HR), Y(hy)) + senkrecht(k2, Y(hy), Y(0))
-    s += text(k1 + 8, (Y(-69.5) + Y(-KO.HUEFTE)) / 2 + 4, "Rumpf bis z 69,5", 10)
+    s += text(k1 + 8, (Y(-67.5) + Y(-KO.HUEFTE)) / 2 + 4, "Rumpf bis z 67,5", 10)
     s += text(k1 + 8, (Y(-KO.HUEFTE) + Y(0)) / 2 + 4, "Hüfte z 26", 10)
     s += text(k2 + 8, (Y(hy - HR) + Y(hy)) / 2 + 4, "Kopf · Radius 15,5", 10)
-    s += text(k2 + 8, Y(-52), "Kopfmitte z 81,5", 10)
+    s += text(k2 + 8, Y(-52), "Kopfmitte z 81,4", 10)
     # Unten: Breite des Körpers
     yb = oy + 102
     for x in (-RX, RX):
@@ -796,7 +813,7 @@ def vorlage_konstruktion():
     s += text(ox, yb + 18, "Körper 34 breit", 10, "middle")
     s += text(30, 34, "HAUSFIGUR · KONSTRUKTION", 12)
     s += text(30, 52, "Grundmaß 1,0 · vierfach vergrößert · Maße in Bildpunkten", 10, gewicht="400")
-    s += text(30, 574, "Umriss 2,5 · eine Kontur, Gelenke weich überblendet · innere Linien nur bei Überdeckung", 10,
+    s += text(30, 574, "Umriss 2,5 · Kopf, Rumpf, Arme, Hände, Beine und Schuhe sind eigene Teile, jedes mit seinem Rand", 10,
               gewicht="400")
     s += text(30, 592, "Isometrie 2 : 1 · eine Einheit r = (24, 12) · l = (−24, 12) · z nach oben", 10, gewicht="400")
     return datei(s, 0, 0, 900, 610, "Hausfigur, Konstruktion mit allen Maßen", 0)

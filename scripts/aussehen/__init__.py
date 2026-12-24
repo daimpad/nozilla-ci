@@ -311,7 +311,7 @@ def _verbinden(formen):
 
 def _kontur(form, k, flaeche):
     S = form["flaeche"]
-    d = " ".join(KO._pfad(r.coords, k, True) for r in [S.exterior, *S.interiors])
+    d = " ".join(KO.umriss_pfad(r, k) for r in [S.exterior, *S.interiors])
     s = (
         f'<path d="{d}" fill="{flaeche}" fill-rule="evenodd" stroke="{INK}" stroke-width="{KO.UMRISS}" '
         f'stroke-linejoin="round"/>'
@@ -332,7 +332,12 @@ def zeichne(schl, namen, k):
     s = svg(hinten) + _kontur(form, k, WEISS)
     if kleid:
         s += svg(kleid) + _kontur(form, k, "none")
-    return form, s + svg(davor) + svg(vorn)
+    if davor:  # Der Kopf liegt vor Ausschnitt und Kragen: Sein Rand bleibt geschlossen
+        d = " ".join(KO._pfad(l.coords, k, False) for l in form["kopfrand"])
+        davor = svg(davor) + (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{KO.UMRISS}" stroke-linecap="round"/>' if d else "")
+    else:
+        davor = ""
+    return form, s + davor + svg(vorn)
 
 
 @functools.lru_cache(maxsize=None)

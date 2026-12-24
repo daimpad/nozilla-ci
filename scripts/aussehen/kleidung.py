@@ -74,7 +74,9 @@ def rock(K, oben, unten, breit, m, falten=()):
     """Ein Rock hängt vom Bund; im Sitzen liegt er auf den Beinen."""
     if K.sitzt:
         unten = min(unten, -10)
-        return [fl(K.rumpf(oben, unten), m), quer(K, unten), quer(K, oben)]
+        g = K.rumpf(oben, unten).buffer(2).buffer(-2).difference(K.frei)
+        rand = K.S.boundary.intersection(g.buffer(0.4))  # der Stoff deckt sonst den halben Umriss
+        return [fl(g, m), linien(rand, w=2.5), quer(K, unten), quer(K, oben)]
     h, b = K.heb, breit * (1 - 0.1 * abs(sn(K.th)))
     x0, _, x1, _ = K.leib.intersection(box(-60, oben - 1 - h, 60, oben + 1 - h)).bounds
     x0, x1, mitte = x0 - 0.6, x1 + 0.6, (oben + unten) / 2
