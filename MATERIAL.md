@@ -26,7 +26,7 @@ solches Blatt aussieht. Farben, Schriften und Formen kommen aus
 * Vier Arten von Blöcken: Felder, Tabelle, Prüfliste, Textvorlage mit
   `[PLATZHALTERN]`.
 * Kopf: Wortmarke links, Serie und Folge rechts. Fuß: „Gute digitale Dienste.“
-  links, Seitenzahl rechts.
+  und Lizenz links, Seitenzahl rechts.
 
 ## 3 Gestaltung
 
@@ -51,6 +51,7 @@ solches Blatt aussieht. Farben, Schriften und Formen kommen aus
 * Word zum Bearbeiten und PDF zum Drucken, bei Listen und Tabellen auch Excel.
   Alle kommen aus einer Quelle und haben denselben Dateinamen.
 * Schriften sind eingebettet, das PDF ist getaggt, die Sprache ist Deutsch.
+* Lizenz CC BY 4.0, Namensnennung „nozilla“ (entschieden am 24. 12. 2026).
 * Dokumenteigenschaften nennen „nozilla“, keine Personen.
 
 ## 5 Inhalt
