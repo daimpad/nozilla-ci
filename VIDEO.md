@@ -406,11 +406,14 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * Stimme: natürlich, ruhig, nicht gehetzt und nicht abgehackt. Lieber etwas
   langsamer, solange es natürlich klingt. Das Tempo kommt zuerst aus dem Text:
   ganze Sätze statt Satzfetzen, Kommas an Atemstellen, die Pausen zwischen den
-  Sätzen werden nur gedehnt. Bei ElevenLabs Speed 0,90 (Regler 0,7–1,2, weiter
-  unten klingt die Stimme gedehnt), Stability um 50, Style 0; Modelle ohne
-  Regler (Eleven v3) steuern das Tempo nur über den Text. Den Ton nie
-  nachträglich strecken oder stauchen (entschieden am 17. 12. 2026, Wert 0,90
-  nach Hörprobe am 18. 12. 2026).
+  Sätzen werden nur gedehnt. Den Ton nie nachträglich strecken oder stauchen
+  (entschieden am 17. 12. 2026).
+* Modell und Einstellung: ElevenLabs v4 (`eleven_v4`), Sprache de, Stability
+  0,8, vor dem Text jeder Szene die Marken `[calm] [slowly]`. Das Modell hat
+  keinen Regler für das Tempo, es ergibt etwa 150 Wörter pro Minute. Die
+  Marken stehen nur im Text für die Vertonung, nie im Sprechertext oder in
+  den Untertiteln (entschieden nach Hörprobe am 24. 12. 2026, vorher
+  multilingual v2 mit Speed 0,90).
 * Englische Wörter werden englisch ausgesprochen, „Hackathon“ also
   [ˈhækəθɒn] (`SPRACHE.md` Abschnitt 4, entschieden am 24. 12. 2026).
 * Ausgeschlossen: seamless, disruptiv, Synergie, innovativ, cutting-edge,
