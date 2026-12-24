@@ -27,18 +27,14 @@ import kontur as KO  # noqa: E402
 INK, WEISS = "#000000", "#FFFFFF"
 STRICHE = (1.5, 1.8, 2, 2.5, 3)  # erlaubte Strichstärken, in jeder Größe gleich (project/kamera/regeln.json)
 # Muster der Kleidung: feste Schritte in Bildpunkten, nur Tinte auf Weiß
-RASTER, FEIN, STREIF, KARO = (f"url(#nz-au-{n})" for n in ("punkt", "fein", "streif", "karo"))
+# (Stoff trägt keine Streifen, kein Karo und kein anderes besonderes Muster: Auftraggeber, 24. 12. 2026)
+RASTER, FEIN = (f"url(#nz-au-{n})" for n in ("punkt", "fein"))
 _W = 'patternUnits="userSpaceOnUse"'
 MUSTER = {
     "punkt": f'<pattern id="nz-au-punkt" width="6" height="6" {_W}><rect width="6" height="6" fill="#FFFFFF"/>'
     '<circle cx="3" cy="3" r="1.15" fill="#000000"/></pattern>',
     "fein": f'<pattern id="nz-au-fein" width="4.4" height="4.4" {_W}><rect width="4.4" height="4.4" fill="#FFFFFF"/>'
     '<circle cx="2.2" cy="2.2" r="0.85" fill="#000000"/></pattern>',
-    "streif": f'<pattern id="nz-au-streif" width="12" height="12" {_W}><rect width="12" height="12" fill="#FFFFFF"/>'
-    '<rect width="12" height="5" fill="#000000"/></pattern>',
-    "karo": f'<pattern id="nz-au-karo" width="14" height="14" {_W}><rect width="14" height="14" fill="#FFFFFF"/>'
-    '<path d="M4,0 V14 M0,4 H14" stroke="#000000" stroke-width="2.4"/>'
-    '<path d="M10,0 V14 M0,10 H14" stroke="#000000" stroke-width="1"/></pattern>',
 }
 R = KO.KOPF_R
 SCHULTER_Z = KO.SCHULTER[1]
@@ -668,8 +664,8 @@ class Koerper:
             )
         return out
 
-    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=0.3, streifen=()):
-        """Kragen, Schal: ein Ring um den Hals, leicht von oben gesehen; seine Streifen folgen dem Hals."""
+    def halsband(s, y0, y1, m=WEISS, w=2.5, durchhang=2.6, weit=0.3):
+        """Kragen, Schal: ein Ring um den Hals, leicht von oben gesehen."""
 
         def kante(t):
             y = y0 + (y1 - y0) * t
@@ -685,7 +681,6 @@ class Koerper:
         return [
             *s.halsausschnitt(1.5, 1.5, seit=y1 - 1.5, linie=False),
             Form(ganz, m, 0),
-            *[Form(f(a, b).intersection(ganz), INK, 0, hart=True) for a, b in streifen],
             Form(ganz, "none", w),
         ]
 

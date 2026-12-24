@@ -359,15 +359,13 @@ def muster(svg):
     return f"<defs>{d}</defs>" if d else ""
 
 
-def muster_defs(svg, ids, raster=1.0, stoff=1.0):
+def muster_defs(svg, ids, raster=1.0):
     """Die Muster eines Szenenbilds mit den Kennungen des Bildes. Punkte sind Raster: Sie wachsen in
-    einer Fahrt und verdichten sich am Halt (raster). Streifen und Karo gehören zum Stoff und
-    vergrößern sich mit der Figur (stoff, Maß der Figur im Bild); ihr Schritt gilt bei Maß 1,6."""
+    einer Fahrt und verdichten sich am Halt (raster)."""
     out = ""
     for n, m in MUSTER.items():
         if f"url(#nz-au-{n})" in svg:
-            g = raster if n in ("punkt", "fein") else stoff / 1.6
             out += m.replace('id="nz-au-', f'id="{ids}-au-').replace(
-                " patternUnits", f' patternTransform="scale({g:.4f})" patternUnits', 1
+                " patternUnits", f' patternTransform="scale({raster:.4f})" patternUnits', 1
             )
     return out

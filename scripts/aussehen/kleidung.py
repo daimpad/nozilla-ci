@@ -19,10 +19,11 @@ def fl(g, m):
     return F(g, m, 0, hart=True)
 
 
-def hemd(K, aerm=1, m=WEISS, unten=T):
+def hemd(K, aerm=1, unten=T):
+    """Ein Oberteil ist immer weiß mit Umriss: keine Streifen, kein Karo, kein Raster (24. 12. 2026)."""
     oben = box(-90, OBEN - K.heb, 90, 60)
     leib = K.rumpf(OBEN, unten).intersection(oben)
-    return fl(U(leib, K.aermel(min(aerm, 0.9)).intersection(oben)), m)
+    return fl(U(leib, K.aermel(min(aerm, 0.9)).intersection(oben)), WEISS)
 
 
 def quer(K, y, w=2.5):
@@ -169,15 +170,15 @@ z("Fliege, Hosenträger", "kleidung", lambda K: [hemd(K), hose(K, m=FEIN), saum(
 z(
     "Blazer",
     "kleidung",
-    lambda K: [hemd(K, 1, RASTER, -33), hose(K, m=WEISS, oben=-33), saum(K, 0.92), quer(K, -33), schuhe(K)],
+    lambda K: [hemd(K, 1, -33), hose(K, m=FEIN, oben=-33), saum(K, 0.92), quer(K, -33), schuhe(K)],
     # ohne Knopf und ohne Revers (Auftraggeber, 24. 12. 2026: „vereinfachen oder entfernen“): ein tiefer
     # spitzer Ausschnitt von Umriss zu Umriss und die Naht darunter
     frei(18, spitz=True, naht=-33),
 )
 z(
-    "Karohemd offen",
+    "Hemd offen",
     "kleidung",
-    lambda K: [hemd(K, 0.72, KARO, -34), hose(K, m=FEIN, oben=-34), saum(K, 0.72), quer(K, -34)],
+    lambda K: [hemd(K, 0.72, -34), hose(K, m=FEIN, oben=-34), saum(K, 0.72), quer(K, -34)],
     frei(
         5.4,
         F(V((-4.6, -68), (4.6, -68), (6, -34.6), (-6, -34.6)), WEISS, 0, hart=True),
@@ -197,13 +198,13 @@ def kapuze(K):
 z(
     "Kapuzenpullover",
     "kleidung",
-    lambda K: [hemd(K, 1, WEISS, -33), hose(K, m=RASTER, oben=-33), saum(K, 0.92), quer(K, -37.6, 2), quer(K, -33)],
+    lambda K: [hemd(K, 1, -33), hose(K, m=RASTER, oben=-33), saum(K, 0.92), quer(K, -37.6, 2), quer(K, -33)],
     kapuze,
 )
 z(
     "Rollkragen",
     "kleidung",
-    lambda K: [hemd(K, 1, FEIN, -34), hose(K, m=WEISS, oben=-34), saum(K, 0.92), quer(K, -34)],
+    lambda K: [hemd(K, 1, -34), hose(K, m=FEIN, oben=-34), saum(K, 0.92), quer(K, -34)],
     lambda K: K.halsband(-70, -63.5),
 )
 
@@ -228,7 +229,7 @@ z(
     "Strickjacke",
     "kleidung",
     lambda K: [
-        hemd(K, 1, WEISS, -32),
+        hemd(K, 1, -32),
         hose(K, m=RASTER, oben=-32),
         saum(K, 0.9),
         saum(K, 0.78, 1.6),
@@ -237,7 +238,7 @@ z(
     ],
     frei(
         4.4,
-        F(V((-7, -68), (7, -68), (0, -48)), FEIN, 0, hart=True),
+        F(V((-7, -68), (7, -68), (0, -48)), WEISS, 0, hart=True),
         linien(GL((-8.6, -66), (0, -48), (8.6, -66)), GL((0, -48), (0, -32)), w=2.2),
         knoepfe((-44, -39.4), 2.8, 1.1),
     ),
@@ -248,7 +249,7 @@ z(
     lambda K: [
         hemd(K),
         hose(K, m=FEIN, oben=-33.6),
-        weste(K, RASTER),
+        weste(K, WEISS),
         K.druck(F(V((-8, -70), (8, -70), (0, -50)), WEISS, 0, hart=True)),
         saum(K, 0.9),
         quer(K, -34),
@@ -264,28 +265,28 @@ z(
     "Rock",
     "kleidung",
     lambda K: [hemd(K, 0.5), saum(K, 0.5), schuhe(K)],
-    lambda K: [rock(K, -40, -16, 22, KARO), guertel(K, -40, 4), K.halsausschnitt()],
+    lambda K: [rock(K, -40, -16, 22, FEIN), guertel(K, -40, 4), K.halsausschnitt()],
 )
 z(
     "Kleid",
     "kleidung",
-    lambda K: [hemd(K, 0.3, RASTER, -40), saum(K, 0.3), schuhe(K, -5)],
-    lambda K: [rock(K, -42, -13, 24, RASTER), quer(K, -42), K.halsausschnitt(7.4)],
+    lambda K: [hemd(K, 0.3, -40), saum(K, 0.3), schuhe(K, -5)],
+    lambda K: [rock(K, -42, -13, 24, WEISS), quer(K, -42), K.halsausschnitt(7.4)],
 )
 z(
     "Langes Kleid",
     "kleidung",
-    lambda K: [hemd(K, 1, WEISS, -40), saum(K, 0.92)],
+    lambda K: [hemd(K, 1, -40), saum(K, 0.92)],
     lambda K: [rock(K, -44, -4, 23, WEISS, (-7, 0, 7)), K.halsausschnitt()],
 )
 z(
     "Kittel",
     "kleidung",
-    lambda K: [hemd(K, 1, WEISS, -16), hose(K, m=FEIN, oben=-16) if not K.sitzt else [], saum(K, 0.92), quer(K, -16)],
+    lambda K: [hemd(K, 1, -16), hose(K, m=FEIN, oben=-16) if not K.sitzt else [], saum(K, 0.92), quer(K, -16)],
     lambda K: [
         frei(
             4.4,
-            F(V((-5, -68), (5, -68), (0, -50)), RASTER, 0, hart=True),
+            F(V((-5, -68), (5, -68), (0, -50)), WEISS, 0, hart=True),
             nach=(
                 linien(GL((0, -50), (0, -24 if K.sitzt else -16)), w=2.2),
                 F(beide(V((5, -67.6), (9.8, -65), (8, -57), (0, -49.6))), WEISS, 2, hart=True),
@@ -296,24 +297,23 @@ z(
         K.druck(linien(GL((-7, -38), (7, -38)), GL((0, -38), (0, -24 if K.sitzt else -16)), w=2), hinten=True),
     ],
 )
-STREIFEN = F(beide(box(6, -70, 9.6, -33)), INK, 0, hart=True)
 z(
     "Warnweste",
     "kleidung",
     lambda K: [
-        hemd(K, 1, RASTER),
+        hemd(K, 1),
         hose(K, m=FEIN, oben=-33.6),
         weste(K, WEISS, unten=-33),
         weste(K, INK, -44, -40, False),
         saum(K, 0.92),
         quer(K, -33),
     ],
-    frei(6, STREIFEN, linien(GL((0, -66), (0, -33)), w=2), h=(STREIFEN,)),
+    frei(6, linien(GL((0, -66), (0, -33)), w=2)),
 )
 z(
     "Regenmantel",
     "kleidung",
-    lambda K: [hemd(K, 1, WEISS, -19), saum(K, 0.9), quer(K, -19), schuhe(K, -13)],
+    lambda K: [hemd(K, 1, -19), saum(K, 0.9), quer(K, -19), schuhe(K, -13)],
     lambda K: [
         K.halsband(-69, -61.6),
         K.druck(
@@ -357,7 +357,7 @@ z(
     "Sporttrikot",
     "kleidung",
     lambda K: [
-        hemd(K, 0.42, WEISS, -34),
+        hemd(K, 0.42, -34),
         hose(K, -20, FEIN, -34),
         saum(K, 0.42),
         quer(K, -34),
@@ -370,8 +370,8 @@ z(
     "Shorts, Sandalen",
     "kleidung",
     lambda K: [
-        hemd(K, 0.5, FEIN),
-        hose(K, -17, WEISS),
+        hemd(K, 0.5),
+        hose(K, -17, FEIN),
         saum(K, 0.5),
         quer(K, T),
         naht(K, -17, w=2.5),
@@ -384,7 +384,6 @@ z(
 def poncho(K):
     s = 1 - 0.14 * abs(sn(K.th))
     q = lambda *p: [(x * s, y - K.heb) for x, y in p]  # noqa: E731
-    zick = [(x, -38.6 - abs(x) * 0.26 + (2.4 if i % 2 else -1)) for i, x in enumerate(range(-20, 21, 5))]
     return [
         F(
             G(
@@ -406,8 +405,6 @@ def poncho(K):
         ),
         linien(
             L(*q((-30.4, -38), (0, -31.6), (30.4, -38))),
-            L(*q((-28.4, -42.6), (0, -36), (28.4, -42.6))),
-            GL(*q(*zick)),
             w=2,
         ),
         K.halsband(-69.4, -63.6),
@@ -434,21 +431,8 @@ z(
     "schal",
     None,
     lambda K: [
-        K.druck(
-            F(ENDE, WEISS, 2.4),
-            fl(
-                U(
-                    *[
-                        LineString([(3.6, y), (8.4, y + 1.3), (13, y)])
-                        .buffer(1.25, cap_style="flat")
-                        .intersection(ENDE)
-                        for y in (-55, -49.6, -44.2)
-                    ]
-                ),
-                INK,
-            ),
-        ),
-        K.halsband(-70, -61.6, WEISS, 2.4, streifen=((0.2, 0.42), (0.64, 0.86))),
+        K.druck(F(ENDE, WEISS, 2.4)),
+        K.halsband(-70, -61.6, WEISS, 2.4),
     ],
 )
 z("Fäustlinge", "handschuhe", lambda K: [fl(K.haende(), RASTER), saum(K, 0.97)])
@@ -477,7 +461,7 @@ def senkel(K, ys, b=3, **t):
 
 
 z("Turnschuhe", "schuhe", lambda K: [schuhe(K, -8, WEISS), naht(K, 2.4, -8), *senkel(K, (-5.4, -2.6), w=1.7)])
-z("Halbschuhe, Socken", "schuhe", lambda K: [socken(K, -13, -3.4, STREIF), schuhe(K, -4), naht(K, -13, w=1.8)])
+z("Halbschuhe, Socken", "schuhe", lambda K: [socken(K, -13, -3.4, WEISS), schuhe(K, -4), naht(K, -13, w=1.8)])
 z("Stiefel", "schuhe", lambda K: [schuhe(K, -15, FEIN), *senkel(K, (-11, -7.6, -4.2), w=1.8)])
 z("Gummistiefel", "schuhe", lambda K: [schuhe(K, -17, WEISS), naht(K, -17, w=2.5), naht(K, -14, w=1.8), naht(K, 2.6)])
 z("Schnürschuhe hoch", "schuhe", lambda K: [schuhe(K, -11, RASTER), naht(K, -11, w=2.5)])
