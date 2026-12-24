@@ -589,7 +589,11 @@ class Koerper:
 
         def strecke(weit, in_):
             g = LineString([(0, y), (seite * (abs(x) + weit), y)]).intersection(in_)
-            t = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and abs(q.coords[0][0]) < 0.5]
+            t = [
+                q
+                for q in getattr(g, "geoms", [g])
+                if q.geom_type == "LineString" and not q.is_empty and abs(q.coords[0][0]) < 0.5
+            ]
             return abs(t[0].coords[-1][0]) if t else 0
 
         e = strecke(4.5, s.S.difference(s.gehoben.buffer(0.3)))
