@@ -171,6 +171,10 @@ Stamm des Baums ist seitdem ein schmaler Körper statt eines Strichs von 5 px.
 Seit 21. Dezember 2026 außerdem für weitere Orte: Stuhl von hinten (die Lehne
 steht vorn, wer sitzt, blickt nach −r: zwei Stühle einander gegenüber, eine
 Stuhlreihe vor der Tafel), Küchenzeile, Laterne und Bank.
+Seit 24. Dezember 2026: Laptop von hinten (`laptop-hinten`) für eine Person, die mit
+dem Gesicht zur Kamera am Tisch sitzt. Der Bildschirm zeigt zu ihr, im Bild
+steht die Rückseite des Deckels (`laptop` zeigt seinen Bildschirm der Kamera). Der Ort
+`beratung` nutzt ihn.
 Am 21. Dezember 2026 nach Anmerkungen des Auftraggebers verfeinert: Tisch (Beine
 eingerückt, Stege an den kurzen Seiten statt einer Zarge an nur einer Seite,
 die sich als zweite Platte las), Traktor (auch die Räder der fernen Seite, das

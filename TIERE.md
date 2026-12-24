@@ -106,6 +106,11 @@ stehen. Probe mit Kiebitz:
 Nest (Ort mit Höhe z), ein zweiter kommt von oben und landet neben der Figur.
 Ein Wechsel der Pose (stehend zu brütend) ist noch nicht vorgesehen.
 
+Die Tiere sind im Maß des Zeichens gezeichnet, eine Katze reicht der Figur so bis
+zur Hüfte. Neben Menschen und Möbeln macht `"groesse"` (0,5 bis 1) ein Tier
+kleiner, etwa die Katze auf dem Tisch mit 0,62; die Striche bleiben im Maß der
+Szene (entschieden am 24. 12. 2026). Mit `"fassung"` gibt es das noch nicht.
+
 Mit `"fassung"` steht ein Tier als Fassung auf seinem Gerüst. Es hat dann eine
 `"ansicht"` statt `"blick"`, lebt im Stand und kann handeln, sich drehen und
 gehen, ohne `gruen` (entschieden am 18. 12. 2026). Regeln und Probe stehen in

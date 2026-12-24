@@ -1,10 +1,11 @@
 {
   "id": "kamera.regeln",
   "name": "Kamera und Bildgrößen im Film",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "status": "experimentell",
   "geltung": "Erklärvideos nach VIDEO.md. Die Kamera bewegt sich nach Abschnitt 6 ohne Ausnahme: Hauskurve, 400–600 ms, eine Bewegung zur selben Zeit. Innerhalb einer Bühne fährt die Kamera, zwischen Bühnen wird hart geschnitten.",
   "entscheidungen": [
+    "24.12.2026 entschieden (Musterfilm Folge 1 der KI-Serie): Zwischengrößen gruppe (2,8) und naeher (3,6); an einem Ort läuft der Raum bis an den Bildrand, auch ins untere Fünftel, dort steht nur nichts zu lesen; eine Einblendung darf wieder gehen („geht“) und steht vor dem Ort; die Kamera setzt ihre Motive mit „versatz“ neben die Karte; Figuren blinzeln und nicken im Stand; Bezeichnungen 32 px, Kartentext 40 px.",
     "16.12.2026 entschieden: Bewegungen sind Daten, ein Skript zeichnet jedes Bild, Remotion spielt ab.",
     "16.12.2026 entschieden: Ausnahme vom strengen Bewegungsstil nur für die Figur; Flächen, Text und Kamera bleiben bei VIDEO.md Abschnitt 6.",
     "16.12.2026 entschieden: nächster Baustein Kamera und Bildgrößen, Figur in größerem Maß neu gezeichnet statt skaliert.",
@@ -35,6 +36,8 @@
   },
   "stufen": {
     "totale": {"zoom": 1, "zeigt": "die ganze Bühne"},
+    "gruppe": {"zoom": 2.8, "zeigt": "zwei oder drei Personen mit ihrem Ding"},
+    "naeher": {"zoom": 3.6, "zeigt": "eine Person mit ihrem Ding"},
     "halbtotale": {"zoom": 2, "zeigt": "eine Gruppe mit ihren Dingen"},
     "halbnah": {"zoom": 4, "zeigt": "eine oder zwei Figuren ganz im Bild, nebeneinander auf gleicher Tiefe"},
     "detail": {"zoom": 4, "zeigt": "ein Ding allein, keine Figur als Motiv"}
@@ -46,7 +49,13 @@
     "bilder": [30, 30],
     "zoom": "logarithmisch um den Punkt, der in beiden Einstellungen an derselben Stelle im Bild steht; dadurch läuft jeder Punkt auf einer Geraden"
   },
-  "striche": [1.5, 1.8, 2, 2.5, 3],
+  "figur_im_stand": {
+    "abstand": 3,
+    "lidschlag": {"bilder": 4, "takte": [[101, 60], [303, 70]], "versatz": 41},
+    "nicken": {"arten": ["hoert", "spricht"], "erst": 30, "versatz": 75, "hoert": {"takt": 225, "bilder": 26, "grad": 6}, "spricht": {"takt": 165, "bilder": 30, "grad": 4}},
+    "erklaerung": "Regung im Stand der Hausfigur: Jede Figur blinzelt, solange sie stillsteht (abstand: Bilder Ruhe davor und danach). Mit „regung“: „hoert“ nickt sie beim Zuhören, mit „spricht“ schwächer im Reden. Sie zählt nicht als Bewegung und läuft neben anderen und in den letzten Bildern Stand."
+  },
+  "striche": [1, 1.5, 1.8, 2, 2.5, 3],
   "striche_erklaerung": "Linien unter 9 px Breite sind Striche; das Maß gilt in der Totale, näher heran wachsen sie nach strich_nah. Breitere Pfade sind gezeichnete Glieder der Figur und wachsen mit.",
   "strich_nah": {
     "faktor": {"1": 1, "4": 1.6},
@@ -74,9 +83,9 @@
     "felder": ["text", "bezeichnung", "titel", "zeilen", "nummer", "bis", "gestrichelt", "tabelle", "balken", "stapelbalken", "liniendiagramm", "max", "laenge", "hoehe", "marker", "schritte", "zeichen", "groesse", "gruen"],
     "am_ding": ["bezeichnung", "zeichen"],
     "abstand_zum_ding": 2,
-    "hoehe_bezeichnung": 52,
-    "bezeichnung": {"schrift": 24, "polster": 14, "kante": 2},
-    "karte": {"polster": [28, 36, 32], "kante": 3, "schatten": 12, "breite_hoechstens": 760, "abstand": 12, "bezeichnung_schrift": 24, "bezeichnung_zeile": 1.5, "titel_schrift": 64, "titel_zeile": 1.1, "zeilen_schrift": 32, "zeilen_zeile": 1.4},
+    "hoehe_bezeichnung": 64,
+    "bezeichnung": {"schrift": 32, "polster": 14, "kante": 2},
+    "karte": {"polster": [28, 36, 32], "kante": 3, "schatten": 12, "breite_hoechstens": 760, "abstand": 12, "bezeichnung_schrift": 28, "bezeichnung_zeile": 1.5, "titel_schrift": 64, "titel_zeile": 1.1, "zeilen_schrift": 40, "zeilen_zeile": 1.4},
     "zeile": {"schrift": 64, "zeile": 1.2, "zahl": 64, "abstand_zahl": 24},
     "schritt": {"zahl": 96, "abstand": 16, "schrift": 24, "zeile": 1.5},
     "zeichen": {"groessen": [64, 96, 128], "groesse": 96, "strich": 4, "raster": 64, "ordner": {"icon-": "project/assets", "nz-": "project/assets/icons"}, "farben": ["#000000", "currentColor", "#00FF9C"], "signatur": [54, 54, 6, 6], "erklaerung": "Ein Zeichen aus project/assets (icon-*.svg) oder project/assets/icons (nz-*.svg) als Einblendung, quadratisch in einer der Größen, die Striche in jeder Größe 4 px wie im Zeichensatz. Es öffnet sich wie ein Blatt von oben in 15 Bildern. Ohne „gruen“ ist es ganz Tinte: Die Signatur unten rechts fällt weg, grüne Flächen (Pixelzeichen) werden Tinte. Mit „gruen“ wird nur die Signatur grün und wächst 9 Bilder nach dem Zeichen wie ein Marker; sie ist die grüne Stelle des Bilds. Zeichen mit Farben außerhalb der Videopalette (VIDEO.md Abschnitt 3) und Zeichen mit Text gibt es im Film nicht."},
@@ -95,7 +104,7 @@
     "arten": {"leitfrage": 3, "zusammenfassung": 4},
     "pause_bilder": 9,
     "leer_hinweis_bilder": 30,
-    "mass": {"rand": 120, "leitfrage_schrift": 96, "zusammenfassung": {"polster": [48, 64, 48, 48], "kante": 3, "zahl": 48, "abstand_zahl": 24, "schrift": 32}, "zeile_rand_rechts": 12},
+    "mass": {"rand": 120, "leitfrage_schrift": 96, "zusammenfassung": {"polster": [48, 64, 48, 48], "kante": 3, "zahl": 80, "abstand_zahl": 32, "schrift": 52}, "zeile_rand_rechts": 12},
     "erklaerung": "Gesprochene Leitfrage oder Zusammenfassung (VIDEO.md Abschnitt 6, Rahmen): eine Szene ohne Bühne mit Stimme und dem Block „karte“, ohne Einblendungen. Sie sieht aus wie die stille Rahmenkarte; arten nennt die größte Zahl der Zeilen. Jede Zeile steigt takt.vorlauf_bilder vor ihrem Stichwort, frühestens pause_bilder nach der vorigen Bewegung, von oben nach unten; der Marker wächst einblendungen.marker_pause_bilder nach seiner Zeile; das Blatt der Zusammenfassung öffnet sich mit dem Schnitt. Der Sprechertext beginnt mit der Frage oder dem ersten Punkt: Steigt die erste Zeile später als leer_hinweis_bilder nach dem ersten Wort, gibt es einen Hinweis. Untertitel stehen wie in jeder Szene. Jede Zeile bleibt einzeilig: mass nennt den Rand und die Schrift, wie der Film die Karte zeichnet."
   },
   "grenzen": {

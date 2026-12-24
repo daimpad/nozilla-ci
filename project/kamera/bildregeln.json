@@ -1,0 +1,190 @@
+{
+  "id": "kamera.szene.bildregeln",
+  "name": "Bild, Karte und Regung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für die Bildregeln vom 24. 12. 2026 (VIDEO.md, Abschnitte 2, 4, 5 und 6): Ort Beratung bis an den Bildrand, die Kamera setzt ihre Motive mit „versatz“ neben die Karte, Stufen gruppe und naeher, zwei Karten kommen und gehen zusammen („geht“), eine Person spricht, die andere hört zu (Regung: Lidschlag und Nicken), ein Laptop von hinten vor der Person, die zur Kamera blickt, eine Katze in der Größe 0,6.",
+  "bilder": "auto",
+  "ort": "beratung",
+  "ohne": [
+    "akten"
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "stuhl",
+      "regung": "spricht",
+      "spur": [
+        {
+          "geste": "erklaeren",
+          "wort": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "sitzt": "gegenueber",
+      "regung": "hoert"
+    }
+  ],
+  "tiere": [
+    {
+      "id": "katze",
+      "tier": "katze",
+      "ort": [
+        4.4,
+        2.4,
+        24
+      ],
+      "groesse": 0.6
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ],
+      "versatz": [
+        260,
+        80
+      ]
+    },
+    {
+      "wort": [
+        1,
+        0
+      ],
+      "fahrt": 30,
+      "stufe": "gruppe",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ],
+      "versatz": [
+        300,
+        70
+      ]
+    },
+    {
+      "wort": [
+        2,
+        0
+      ],
+      "fahrt": 30,
+      "stufe": "naeher",
+      "motive": [
+        "a",
+        "tisch"
+      ],
+      "versatz": [
+        300,
+        60
+      ]
+    }
+  ],
+  "einblendungen": [
+    {
+      "id": "pegel",
+      "art": "karte",
+      "titel": "Pegel",
+      "ort": [
+        96,
+        120
+      ],
+      "wort": [
+        0,
+        3
+      ],
+      "geht": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "plan",
+      "art": "karte",
+      "titel": "Planung",
+      "ort": [
+        96,
+        280
+      ],
+      "wort": [
+        0,
+        5
+      ],
+      "geht": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "bruecke",
+      "art": "karte",
+      "titel": "*Fluss-Brücke*",
+      "zeilen": [
+        "Prüfung im Frühjahr"
+      ],
+      "ort": [
+        96,
+        120
+      ],
+      "wort": [
+        2,
+        2
+      ]
+    }
+  ],
+  "stimme": {
+    "ab": 18,
+    "saetze": [
+      {
+        "text": "Zuerst nennt die Beratung Pegel und Planung, beides kurz und klar.",
+        "woerter": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "pause": 40
+      },
+      {
+        "text": "Dann rückt die Kamera näher heran.",
+        "woerter": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "pause": 40
+      },
+      {
+        "text": "Geprüft wird die Fluss-Brücke im Frühjahr.",
+        "woerter": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      }
+    ]
+  }
+}
