@@ -14,11 +14,14 @@ ruhig bleibt (entschieden am 25. 12. 2026).
    einer gewöhnlichen Szene.
 3. Vor und nach der Szene steht kein Übergang. Der harte Schnitt genügt, und einige Effekte sind selbst der Szenenwechsel.
 4. Wer eine Folge plant, trägt den Effekt mit seinem Grund in den Szenenplan ein.
+5. **Laufende Witze** ziehen sich über eine Serie: `handwerker-1` bis `-4`, `wanderkabel`, `aktenstapel`, `leerer-stuhl`, `konfetti`.
+   Jeder Film nimmt höchstens einen Teil, in der Reihenfolge; der vierte löst den Witz auf und gehört in den letzten Film der Serie.
 
 ## Was er darf
 
 Solange der Effekt läuft, gelten für sein Bild diese Regeln aus [`VIDEO.md`](./VIDEO.md) nicht: eine Bewegung zur selben Zeit, Dauer der
-Bewegung, kein Pulsieren und Wackeln, Verlauf und Unschärfe (nur für Licht), schwarze Flächen und die freie Zone unten.
+Bewegung, kein Pulsieren und Wackeln, Verlauf und Unschärfe (nur für Licht), schwarze Flächen und die freie Zone unten. Wo das Motiv es verlangt,
+sind auch runde Dinge (Münze, Knopf, Torte), Gesichter und Beine an Dingen, ein Schlagschatten und Ziffern erlaubt.
 
 Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, höchstens drei Figuren, keine Sätze im Bild, keine
 Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
@@ -34,7 +37,9 @@ Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekun
 | `art` | Kennung aus dem Katalog |
 | `ab` oder `wort` | Beginn als Bild oder Stichwort `[satz, wort]`; ohne Angabe Bild 0 |
 | `motiv`, `motive` | Ding oder Figur, an dem er ansetzt, wo der Katalog es verlangt |
-| `zu` | Datei der nächsten Szene, wo der Katalog es verlangt; der Effekt endet auf ihrem ersten Bild |
+| `zu` | Datei der nächsten Szene, wo der Katalog es verlangt; der Effekt endet auf ihrem ersten Bild. Bei manchen Effekten ist es ein zweites Bild, das im Effekt vorkommt; der Katalog sagt es |
+| `unter` | das Ding, auf dem das Motiv steht, wo der Katalog es anbietet |
+| `weg` | nur `zeitlinie`: Dinge, die im früheren Bild noch fehlen, wenn es keine eigene Szene dafür gibt |
 | `variante` | eine der Fassungen, sonst die erste |
 | `ende` | einer der Schlüsse, sonst der erste |
 

@@ -97,9 +97,6 @@ jobs:
       - name: Katalog — alle Namen für Szenen, aktuell
         run: python3 scripts/build-katalog.py --check
 
-      - name: Spezialeffekte — Angaben geprüft, Register und Katalog aktuell
-        run: python3 scripts/build-effekte.py --check
-
       - name: VIDEO.json passt zu VIDEO.md
         run: python3 scripts/pruefe-video-werte.py
 
@@ -180,6 +177,9 @@ jobs:
           set -e
           pip install --quiet -r scripts/requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install -g --silent playwright@1.63.0
+
+      - name: Angaben geprüft, Register und Katalog aktuell
+        run: python3 scripts/build-effekte.py --check
 
       # Bricht ab, wenn ein Effekt nicht lädt, ungültige Werte zeichnet oder nicht allein aus dem Bild gerechnet ist.
       - name: Jeder Effekt zeichnet und zeichnet zweimal dasselbe

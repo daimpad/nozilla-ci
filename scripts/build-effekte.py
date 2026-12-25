@@ -39,8 +39,9 @@ KATALOG = os.path.join(CI, "KATALOG-EFFEKTE.md")
 FPS = 30
 LAEUFE = ("einmal", "schleife")
 DANACH = ("steht", "szene")
+ZWEITES = ("bild", "frei")      # `zu` ist nicht die nächste Szene, sondern ein zweites Bild im Effekt; „frei“ heißt freiwillig
 # Länge eines Effekts in Bildern: kürzer sieht ihn niemand, länger trägt er keinen Satz mehr
-LAENGE = (30, 360)
+LAENGE = (30, 400)
 
 
 def lies(pfad):
@@ -81,7 +82,7 @@ def baue_szenen(paket, summe=None):
     if os.path.isfile(ziel) and os.path.isfile(merke) and open(merke, encoding="utf-8").read() == summe:
         return None
     r = subprocess.run([sys.executable, quelle], cwd=ORT, capture_output=True, text=True, encoding="utf-8",
-                       env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1"))
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
     if r.returncode or not os.path.isfile(ziel):
         return f"{paket}: quelle.py scheitert\n{(r.stderr or r.stdout).strip()[-1200:]}"
     with open(merke, "w", encoding="utf-8") as fh:
@@ -117,7 +118,7 @@ def eintrag(paket, k, js, fehler):
         neu("Feld film fehlt")
         return None
     n, vorlage = js["n"], js.get("vorlage")
-    fremd = set(f) - {"lauf", "ende", "enden", "danach", "gruen", "vorher", "motiv", "zweck"}
+    fremd = set(f) - {"lauf", "ende", "enden", "danach", "gruen", "vorher", "motiv", "zu", "weg", "zweck"}
     if fremd:
         neu(f"film: unbekanntes Feld „{sorted(fremd)[0]}“")
     if f.get("lauf") not in LAEUFE:
@@ -133,12 +134,14 @@ def eintrag(paket, k, js, fehler):
         for name, e in enden.items():
             if type(e) is not int or not 1 <= e <= n:
                 neu(f"film: ende{' ' + name if name else ''} ist ein Bild von 1 bis {n}")
-        if f.get("danach") not in (None, *DANACH) or f.get("danach") == "szene" and not vorlage:
-            neu("film: danach ist steht oder, auf einer Szene, szene")
+        # `danach` gilt für alle Schlüsse oder nennt es je Schluss
+        danach = f["danach"] if isinstance(f.get("danach"), dict) else dict.fromkeys(enden, f.get("danach"))
+        if set(danach) != set(enden) or set(danach.values()) - {None, *DANACH} or "szene" in danach.values() and not vorlage:
+            neu("film: danach ist steht oder, auf einer Szene, szene; je Schluss: {schluss: …}")
         if "enden" in f:
-            aus["enden"] = {name: schluss(e, f.get("danach")) for name, e in enden.items()}
+            aus["enden"] = {name: schluss(e, danach.get(name)) for name, e in enden.items()}
         else:
-            aus["ende"], aus["danach"] = schluss(f.get("ende"), f.get("danach"))
+            aus["ende"], aus["danach"] = schluss(f.get("ende"), danach.get(""))
     elif "ende" in f or "enden" in f:
         neu("film: Eine Schleife hat kein ende")
     if not LAENGE[0] <= n <= LAENGE[1]:
@@ -154,10 +157,18 @@ def eintrag(paket, k, js, fehler):
     if js["leinwand"]:
         aus["leinwand"] = True
     if vorlage:
+        # „fehlt“ und „nach“ gelten nur für die eigene Musterszene
+        vorlage = {x: y for x, y in vorlage.items() if x not in ("fehlt", "nach")}
         fremd = set(vorlage) - {"bild", "motiv", "motive", "zu", "unter"}
         if fremd or "bild" not in vorlage:
             neu("vorlage: {bild, motiv?, motive?, zu?, unter?}")
-        aus["vorlage"] = vorlage
+        aus["vorlage"] = vorlage = {x: y for x, y in vorlage.items() if x != "zu" or f.get("zu") != "nein"}
+        if "zu" in f and (f["zu"] not in (*ZWEITES, "nein") or "zu" not in js["vorlage"]):
+            neu(f"film: zu ist {', '.join(ZWEITES)} oder nein, und nur mit vorlage.zu")
+        elif f.get("zu") in ZWEITES:
+            aus["zu"] = f["zu"]
+        if f.get("weg"):
+            aus["weg"] = True
         wer_ = [vorlage[x] for x in ("motiv",) if x in vorlage] + list(vorlage.get("motive", []))
         if wer_:
             # Figuren heißen in den Musterszenen a, b, c
@@ -218,7 +229,8 @@ def katalog_text(r):
                 teile += [f"`motiv`: {e['motiv'] if e['motiv'] != 'beides' else 'Ding oder Figur'}".replace(": figur", ": Figur").replace(": ding", ": Ding")] if "motiv" in v else []
                 teile += [f"`motive`: {len(v['motive'])}"] if "motive" in v else []
                 teile += ["`unter`: worauf es steht, freiwillig"] if "unter" in v else []
-                teile += ["`zu`"] if "zu" in v else []
+                teile += [{"bild": "`zu`: zweites Bild", "frei": "`zu`: zweites Bild, freiwillig"}.get(e.get("zu"), "`zu`: nächste Szene")] if "zu" in v else []
+                teile += ["`weg`: Dinge, die noch fehlen, freiwillig"] if e.get("weg") else []
             if e["lauf"] == "schleife":
                 teile.append("Schleife")
             elif "enden" in e:

@@ -5812,6 +5812,12 @@ def selbsttest():
     erwarte("Effekt: Motiv nicht da", ef(motiv="kiste"), "kiste steht nicht auf der Bühne", e4)
     erwarte("Effekt: Figur statt Ding", ef(motiv="a"), "setzt an einem Ding an, a ist eine Figur", e4)
     erwarte("Effekt: Ziel fehlt", lambda d: d["effekt"].pop("zu"), "die Datei der nächsten Szene", e2)
+    erwarte("Effekt: zweites Bild fehlt", ef(art="flicken"), "die Datei einer zweiten Szene", e1)
+    erwarte("Effekt: weg unbekannt", ef(weg=["tisch"]), "stoerung kennt es nicht", e1)
+    erwarte("Effekt: weg neben zu", lambda d: d["effekt"].update(art="zeitlinie", weg=["tisch"]), "zeitlinie kennt beides", e2)
+    erwarte("Effekt: weg nicht da", ef(art="zeitlinie", weg=["kiste"]), "kiste ist kein Ding auf der Bühne", e1)
+    if szene(ef(art="zeitlinie", weg=["tisch"]), e1).effekt["_danach"] != "szene":
+        falsch.append("Die Zeitlinie gibt die Szene nicht zurück")
     erwarte("Effekt: Ziel gibt es nicht", ef(zu="fehlt.json"), "Die nächste Szene fehlt.json gibt es nicht", e2)
     erwarte("Effekt: Ziel mit Effekt", ef(zu=os.path.join(QUELLE, "effekt.json")), "ein Film hat höchstens einen", e2)
     erwarte("Effekt: eigene Bühne am Ort", lambda d: d.update(ort="buero"), "bringt seine Bühne mit", e3)

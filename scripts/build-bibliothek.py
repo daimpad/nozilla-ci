@@ -615,7 +615,7 @@ def fehlende(s, karten):
     soll += [("bewegung", k) for k in s["bewegungen"]] + [("tier", x[0]) for x in s["tiere"]] + [("wesen", x[0]) for x in s["wesen"]]
     soll += [("einblendung", k) for k in s["einblendungen"]] + [("stufe", k) for k in s["stufen"]]
     soll += [("uebergang", k) for k, _ in s["uebergaenge"]] + [("zeichen", k) for k in s["zeichen"]]
-    soll += [("motiv", k) for k, _ in s["motive"]] + [("szene", x.name) for x in K.szenen()]
+    soll += [("motiv", k) for k, _ in s["motive"]] + [("szene", x.name) for x in K.szenen() if not x.effekt]
     fehlt = [f"{feld} {k}" for feld, k in soll if (feld, k) not in da]
     nz = sum(1 for k in karten if k["feld"] == "zeichen" and k["key"].startswith("nz-"))
     if nz != s["zeichen_nz"]:

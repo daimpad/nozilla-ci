@@ -13,7 +13,9 @@ scripts/effekt-bilder.mjs setzt die Bilder danach ein.
     motive     mehrere davon, als Liste
     unter      das Ding, auf dem das Motiv steht (nur wo der Katalog es nennt, freiwillig)
     zu         Datei der nächsten Szene, relativ zu dieser (wo der Katalog sie verlangt):
-               Der Effekt endet auf ihrem ersten Bild
+               Der Effekt endet auf ihrem ersten Bild. Bei manchen ist es ein zweites Bild,
+               das im Effekt vorkommt; der Katalog sagt, welches von beiden
+    weg        Dinge, die im früheren Bild noch fehlen (zeitlinie ohne `zu`, freiwillig)
     variante   eine der Fassungen, sonst die erste
     ende       einer der Schlüsse, sonst der erste
 
@@ -28,7 +30,7 @@ import tempfile
 
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "variante", "ende")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende")
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
 SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist sie nur ein Zucken
 
@@ -51,7 +53,7 @@ def vorbereiten(sz):
     if x is None:
         return None
     if not isinstance(x, dict) or "art" not in x or set(x) - set(FELDER):
-        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, variante?, ende?} (EFFEKTE.md)")
+        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?} (EFFEKTE.md)")
     if x["art"] not in register():
         raise ValueError(f"effekt: „{x['art']}“ gibt es nicht (KATALOG-EFFEKTE.md)")
     if sz.teil is not None or sz.karte is not None:
@@ -74,9 +76,9 @@ def vorbereiten(sz):
     for feld in ("motiv", "motive", "unter", "zu"):
         if feld in x and feld not in v:
             raise ValueError(f"effekt: {x['art']} kennt kein „{feld}“")
-        if feld in v and feld not in x and feld != "unter":
+        if feld in v and feld not in x and feld != "unter" and not (feld == "zu" and e.get("zu") == "frei"):
             raise ValueError(f"effekt: {x['art']} braucht „{feld}“ "
-                             + ("(die Datei der nächsten Szene)" if feld == "zu" else "(" + e.get("motiv", "Ding") + " der Szene)"))
+                             + ("(die Datei einer zweiten Szene)" if feld == "zu" and "zu" in e else "(die Datei der nächsten Szene)" if feld == "zu" else "(" + e.get("motiv", "Ding") + " der Szene)"))
     wer = [x["motiv"]] if "motiv" in x else []
     if "motive" in x:
         if not isinstance(x["motive"], list) or not x["motive"]:
@@ -90,8 +92,12 @@ def vorbereiten(sz):
         if art not in ("beides", ist):
             raise ValueError(f"effekt: {x['art']} setzt an {'einer Figur' if art == 'figur' else 'einem Ding'} an, "
                              f"{m} ist {'eine Figur' if ist == 'figur' else 'ein Ding'}")
-    if "unter" in x and x["unter"] not in sz.dinge:
-        raise ValueError(f"effekt: {x['unter']} ist kein Ding auf der Bühne")
+    if "weg" in x and (not e.get("weg") or "zu" in x or not isinstance(x["weg"], list) or not x["weg"]):
+        raise ValueError(f"effekt: „weg“ ist eine Liste von Dingen und steht statt „zu“, {x['art']} "
+                         + ("kennt beides" if e.get("weg") else "kennt es nicht"))
+    for ding in [x[k] for k in ("unter",) if k in x] + x.get("weg", []):
+        if ding not in sz.dinge:
+            raise ValueError(f"effekt: {ding} ist kein Ding auf der Bühne")
     if "variante" in x and x["variante"] not in e.get("varianten", {}):
         raise ValueError(f"effekt: {x['art']} hat keine Fassung „{x['variante']}“"
                          + (f" ({', '.join(e['varianten'])})" if e.get("varianten") else ""))
@@ -174,7 +180,7 @@ def aus(sz, kurve):
     e = x["_e"]
     o, szenen = {}, {}
     if e.get("vorlage"):
-        o = {"bild": "film", "ort": bool(sz.ort), **{k: x[k] for k in ("motiv", "motive", "unter") if k in x}}
+        o = {"bild": "film", "ort": bool(sz.ort), **{k: x[k] for k in ("motiv", "motive", "unter", "weg") if k in x}}
         szenen["film"] = grund(sz, x["ab"], "film")
     if sz.zu is not None:
         o["zu"], szenen["danach"] = "danach", grund(sz.zu, 0, "danach")
