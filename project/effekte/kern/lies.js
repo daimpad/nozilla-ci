@@ -2,10 +2,12 @@
      node project/effekte/kern/lies.js <paket> …                    (build-effekte.py ruft es auf) */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const kern = fs.readFileSync(path.join(__dirname, "kern.js"), "utf8"), aus = {};
+const bausteine = fs.readdirSync(__dirname).filter(d => d.endsWith(".js") && !["kern.js", "lies.js", "szenen.js"].includes(d)).sort();
 for (const paket of process.argv.slice(2)) {
   const c = { document: {}, Image: function () {}, console };
   vm.createContext(c);
   vm.runInContext(kern, c, { filename: "kern.js" });
+  for (const d of bausteine) vm.runInContext(fs.readFileSync(path.join(__dirname, d), "utf8"), c, { filename: d });
   vm.runInContext("const SZENEN = {}, TEILE = {};", c);
   const datei = path.join(__dirname, "..", "pakete", paket, "effekte.js");
   vm.runInContext(fs.readFileSync(datei, "utf8"), c, { filename: datei });

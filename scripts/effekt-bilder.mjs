@@ -61,6 +61,8 @@ async function zeichne({ auftrag, schriften }) {
   return probe ? [] : aus;
 }
 
+/* gemeinsame Bausteine neben kern.js, etwa hand.js: alle, nach Namen geordnet */
+const BAUSTEINE = fs.readdirSync(path.join(ORT, "kern")).filter(d => d.endsWith(".js") && !["kern.js", "lies.js", "szenen.js"].includes(d)).sort();
 const [von, nach] = process.argv.slice(2);
 if (!nach) { console.error("Aufruf: node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>"); process.exit(2); }
 const { effekte } = JSON.parse(fs.readFileSync(von, "utf8"));
@@ -77,7 +79,7 @@ const arbeite = async () => {
     seite.on("pageerror", x => fehler.push(x.message));
     await seite.goto(pathToFileURL(path.join(ORT, "blatt.html")).href);
     const paket = path.join(ORT, "pakete", auftrag.paket);
-    for (const s of [path.join(ORT, "kern", "kern.js"), path.join(ORT, "kern", "szenen.js"), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
+    for (const s of [...["kern.js", ...BAUSTEINE, "szenen.js"].map(d => path.join(ORT, "kern", d)), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });

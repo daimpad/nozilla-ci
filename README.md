@@ -63,6 +63,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Motive | `project/motive/` · `project/assets/motive/motive-uebersicht.svg` | Siebzehn Vorlagen-Szenen für wiederkehrende Situationen (Ort, Besetzung, Einstellung), zum Kopieren in eine Serie. Quelle: `scripts/build-motive.py` |
 | Katalog für Szenen | [`KATALOG.md`](./KATALOG.md) | Alle Namen, die eine Szene aufrufen kann (Orte, Dinge mit Zuständen, Aussehen, Ausdruck, Gesten, Tiere, Wesen, Einblendungen, Übergänge), eine Datei von rund 15 KB. Quelle: `scripts/build-katalog.py` |
 | Spezialeffekte | [`EFFEKTE.md`](./EFFEKTE.md) | Über 300 Motive, die eine Aussage als Metapher zeigen und den Stil brechen dürfen; im Film normale Szenen. Namen: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), Quelle: `scripts/build-effekte.py` |
+| Große Hand | [`HAND.md`](./HAND.md) | Hand in Nahaufnahme aus Gelenken: neun Haltungen, fünf Ansichten, jede Größe. Vorlagen: `project/hand/`, Quelle: `scripts/build-hand.mjs` |
 | Bibliothek | [Bibliotheksseite](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html) | Alle Bausteine gerendert und abspielbar; entsteht bei jedem Deploy neu (`scripts/build-bibliothek.py`, lokal nach `_site/`) |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 
