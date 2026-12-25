@@ -182,6 +182,7 @@ try {
     const klein = await p.locator(".nz-player__btn:visible, .nz-player__seek").evaluateAll((n) => n.map((x) => x.getBoundingClientRect()).filter((b) => b.width < 44 || b.height < 44).length);
     pruefe(`${breite} px: Tippflächen mindestens 44 px`, klein === 0, klein);
     await foto(p, `6-handy-${breite}`);
+    if (breite >= 390) pruefe(`${breite} px: alle Knöpfe in einer Reihe`, await p.locator(".nz-player__bar .nz-player__btn:visible").evaluateAll((n) => new Set(n.map((x) => Math.round(x.getBoundingClientRect().top))).size) === 1);
     await cc.tap();
     pruefe(`${breite} px: Schalter nimmt auch die Fläche weg`, (await p.boundingBox()).height < voll.height - 40);
     await kontext.close();
@@ -196,6 +197,91 @@ try {
     pruefe("iPhone (nachgestellt): System zeigt die Untertitel im Vollbild", (await bild(seite)).modi.join() === "showing,disabled", (await bild(seite)).modi);
     await seite.evaluate(() => { const v = document.querySelector(".nz-player video"); v.textTracks[0].mode = "disabled"; v.dispatchEvent(new Event("webkitendfullscreen")); });
     pruefe("iPhone (nachgestellt): Wahl aus dem Vollbild gilt danach", (await cc.getAttribute("aria-pressed")) === "false");
+    await kontext.close();
+  }
+  // ── Hinweis auf die KI-Stimme ─────────────────────────────────────────
+  {
+    // Die Probe ist stumm und trägt keinen Hinweis; hier bekommt sie ihn: Intro bis 1 s, Stimme ab 1,5 s.
+    const mitStimme = (wert) => async (s) => s.route("**/components.html", async (r) => {
+      const a = await r.fetch();
+      await r.fulfill({ response: a, body: (await a.text()).replace("data-nz-player ", `data-nz-player data-nz-voice="${wert}" `) });
+    });
+    const spiele = (seite) => seite.evaluate(() => document.querySelector(".nz-player video").play());
+    const halte = (seite) => seite.evaluate(() => document.querySelector(".nz-player video").pause());
+    {
+      const { kontext, p } = await oeffne();
+      pruefe("Ohne Angabe gibt es keinen Hinweis auf die Stimme", (await p.locator(".nz-player__voice").count()) === 0);
+      await kontext.close();
+    }
+    {
+      const { kontext, seite, p } = await oeffne({}, mitStimme("1 1.5"));
+      const hinweis = p.locator(".nz-player__voice");
+      const zeit = async () => (await bild(seite)).zeit;
+      pruefe("KI-Stimme: vor dem Abspielen bleibt das Vorschaubild frei", (await hinweis.textContent()) === "");
+      await spiele(seite);
+      await seite.waitForFunction(() => document.querySelector(".nz-player video").currentTime > 0.4);
+      pruefe("KI-Stimme: im Intro steht nichts", (await hinweis.textContent()) === "" || (await zeit()) >= 1, await zeit());
+      await seite.waitForFunction(() => document.querySelector(".nz-player__voice").textContent !== "");
+      const an = await zeit();
+      pruefe("KI-Stimme: Hinweis kommt nach dem Intro", an >= 1 && an < 1.8 && (await hinweis.textContent()).trim() === "Voice Clone Damian Paderta", an);
+      const lage = await hinweis.boundingBox(), film = await p.locator("video").boundingBox();
+      pruefe("KI-Stimme: oben rechts im Bild", lage.y >= film.y && lage.y + lage.height < film.y + film.height * 0.2 && lage.x > film.x + film.width / 2 && lage.x + lage.width <= film.x + film.width, lage);
+      await foto(p, "8-ki-stimme");
+      await halte(seite);
+      await seite.waitForTimeout(5500);
+      pruefe("KI-Stimme: Pause zählt nicht mit", (await hinweis.textContent()) !== "");
+      await spiele(seite);
+      await seite.waitForFunction(() => document.querySelector(".nz-player__voice").textContent === "", null, { timeout: 8000 });
+      const aus = await zeit();
+      pruefe("KI-Stimme: Hinweis steht 5 Sekunden", aus - an > 4.5 && aus - an < 6.5, [an, aus]);
+      await springe(seite, 2);
+      await spiele(seite);
+      await seite.waitForTimeout(700);
+      pruefe("KI-Stimme: nur einmal", (await hinweis.textContent()) === "");
+      await kontext.close();
+    }
+    {
+      const { kontext, seite, p } = await oeffne({ viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, mitStimme("1 1.5"));
+      await springe(seite, 6);
+      pruefe("KI-Stimme: Sprung im angehaltenen Film zeigt noch nichts", (await p.locator(".nz-player__voice").textContent()) === "");
+      await spiele(seite);
+      await seite.waitForTimeout(500);
+      await halte(seite);
+      const lage = await p.locator(".nz-player__voice").boundingBox();
+      pruefe("KI-Stimme: Einstieg mitten im Film zeigt den Hinweis, auch auf dem Handy", (await p.locator(".nz-player__voice").textContent()) !== "" && lage.x >= 0 && lage.x + lage.width <= 320 && lage.height < 40, lage);
+      await foto(p, "8-ki-stimme-320");
+      await kontext.close();
+    }
+  }
+  // ── Lizenzzeile ───────────────────────────────────────────────────────
+  {
+    const { kontext, seite, p } = await oeffne({ permissions: ["clipboard-read", "clipboard-write"] });
+    const zeile = p.locator(".nz-player__license");
+    const knopf = p.getByRole("button", { name: "Lizenzangabe kopieren" });
+    pruefe("Lizenz: Zeile nennt Lizenz und Namen, keine KI", /^CC BY 4\.0 Damian Paderta, nozilla Kopieren$/.test((await zeile.innerText()).replace(/\s+/g, " ").trim().replace(/kopieren$/i, "Kopieren")), await zeile.innerText());
+    await knopf.click();
+    await p.getByRole("button", { name: "Kopiert" }).waitFor({ timeout: 2000 });
+    const text = await seite.evaluate(() => navigator.clipboard.readText());
+    pruefe("Lizenz: Knopf kopiert die ganze Angabe", text === "„Probe des Video-Players“ von Damian Paderta, nozilla, https://daimpad.github.io/nozilla-ci/components.html, Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de", text);
+    await foto(p, "9-lizenz-kopiert");
+    await knopf.waitFor({ timeout: 4000 });
+    pruefe("Lizenz: Knopf sagt danach wieder „Kopieren“", (await knopf.innerText()).trim().toLowerCase() === "kopieren");
+    await p.getByRole("button", { name: "Vollbild" }).click();
+    await seite.waitForFunction(() => document.fullscreenElement);
+    pruefe("Lizenz: im Vollbild ausgeblendet", !(await zeile.isVisible()));
+    await kontext.close();
+  }
+  {
+    const { kontext, seite, p } = await oeffne({}, (s) => s.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined })));
+    await seite.evaluate(() => document.addEventListener("copy", () => { window.kopiert = document.activeElement.value; }));
+    await p.getByRole("button", { name: "Lizenzangabe kopieren" }).click();
+    pruefe("Lizenz: kopiert auch ohne Zwischenablage-API", await seite.waitForFunction(() => (window.kopiert ?? "").startsWith("„Probe"), null, { timeout: 2000 }).then(() => true, () => false));
+    await kontext.close();
+  }
+  for (const breite of [320, 390]) {
+    const { kontext, p } = await oeffne({ viewport: { width: breite, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const z = await p.locator(".nz-player__license").evaluate((n) => ({ h: n.getBoundingClientRect().height, ueber: n.scrollWidth - n.clientWidth }));
+    pruefe(`${breite} px: Lizenzzeile höchstens zwei Zeilen hoch, nichts läuft heraus`, z.h <= 62 && z.ueber <= 0, z);
     await kontext.close();
   }
   // ── Fehlende Dateien, dunkles Thema, ohne JavaScript ──────────────────
@@ -225,6 +311,7 @@ try {
   {
     const { kontext, p } = await oeffne({ javaScriptEnabled: false });
     pruefe("Ohne JavaScript bleibt die Leiste des Browsers", (await p.locator("video[controls]").count()) === 1 && (await p.locator(".nz-player__bar").count()) === 0);
+    pruefe("Ohne JavaScript steht die Lizenz trotzdem da", (await p.getByRole("link", { name: "CC BY 4.0" }).count()) === 1);
     await kontext.close();
   }
 } finally {

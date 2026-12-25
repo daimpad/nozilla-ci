@@ -180,6 +180,10 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
     <track kind="subtitles" src="untertitel.de.vtt" srclang="de" label="Deutsch" default/>
     <track kind="subtitles" src="untertitel.en.vtt" srclang="en" label="English"/>
   </video>
+  <figcaption class="nz-player__license" data-nz-title="Titel des Films" data-nz-source="https://nozilla.de/…">
+    <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>
+    <span class="nz-player__author">Damian Paderta, nozilla</span>
+  </figcaption>
 </figure>
 ```
 
@@ -187,12 +191,14 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
 - **Aussehen:** Inter Regular, Schwarz auf Weiß, 40 px bezogen auf 1920 px Breite, mittig in der Freizone (VIDEO.md, Abschnitt 2), harter Wechsel. Ist der Player schmaler als 560 px, stehen sie mit 16 px unter dem Bild.
 - **Tasten im Player:** Leertaste oder K abspielen, ← und → 5 Sekunden, U oder C Untertitel, M Ton, F Vollbild.
 - **Vorschaubild:** 16:9. Unten rechts steht der Startknopf, dort bleiben 320 × 320 px (bei 1920 × 1080) frei von Text.
+- **Hinweis auf die KI-Stimme:** `data-nz-voice="7.2 11.4"` an der `figure`, nur bei Filmen mit KI-Stimme. Oben rechts im Bild erscheint einmal „AI · Voice Clone Damian Paderta“: ab der ersten Zahl (Titelkarte nach dem Intro, in Sekunden), mindestens 5 Sekunden und bis 2 Sekunden nach der zweiten Zahl (erstes gesprochenes Wort, kann entfallen). Wer später einsteigt, sieht ihn dort. Der Hinweis steht nur hier, nicht in der Filmdatei und nicht in der Lizenzzeile. Im Vollbild des iPhones ist er nicht zu sehen und wartet, bis der Film wieder auf der Seite läuft.
+- **Lizenzzeile:** `<figcaption class="nz-player__license">` steht unter der Leiste, auch ohne JavaScript. Das Skript ergänzt die Zeichen von Creative Commons und den Knopf, der Titel, Name, Adresse und Lizenz als einen Satz kopiert. Ohne `data-nz-source` gilt die Adresse der Seite, ohne `data-nz-title` das `aria-label` des Players.
 - **Sprache der Knöpfe:** folgt dem nächsten `lang` (Deutsch, Englisch). Später eingefügte Player startet `nz.player(figure)`.
 - **Andere Domain:** Liegen die Untertitel auf einer anderen Domain als die Seite, braucht `<video>` das Attribut `crossorigin="anonymous"` und der Server die passende CORS-Freigabe.
 - **Lokal ansehen:** nur über einen Webserver (`python3 -m http.server`). Öffnet man die Seite als Datei, sperrt der Browser die Untertitel, und der Schalter fehlt.
 - **iPhone:** Im Vollbild zeigt iOS nur das Video selbst; dort zeichnet das System die Untertitel in seinem eigenen Stil.
 
-`node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Handy und Vollbild im Browser.
+`node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Hinweis auf die KI-Stimme, Lizenzzeile, Handy und Vollbild im Browser.
 
 ## 🎨 Farben
 
