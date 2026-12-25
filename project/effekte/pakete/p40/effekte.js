@@ -127,6 +127,12 @@ const finger = (o, w = "ab") => nur(o, w, { lage: "hinten", haelt: true });
 const ab_ = (ziel, u, mehr = {}) => u <= 0 ? undefined : { von: {}, nach: Array.isArray(ziel) ? { zu: ziel } : ziel, t: Math.min(u, 1), ...mehr };
 /* Kopfwendung und Drehung: Blick von a nach b (Grad) in n Bildern */
 const wende = (f, ab, n, a, b) => a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * anteil(f, ab, n)));
+/* Übergang ohne Sprung: Die Hände laufen ab Bild ab in n Bildern von ihrem letzten Ort (zum Fußpunkt der Figur) zur neuen Haltung */
+const gleite = (o, f, ab, n, orte) => {
+  if (f < ab || f >= ab + n) return o;
+  const p = mensch(o), h = MENSCH.stelle({ ...p, ding: "@@" }).haende, u = sanft(f, ab - 1, n + 1);
+  return { ...o, a: undefined, b: undefined, ha: undefined, hb: undefined, mehr: { ...(o.mehr || {}), arme: p.arme.map((q, i) => orte[i] ? { zu: punkt([p.x + orte[i][0], p.y + orte[i][1]], h[i], u), hand: q.hand || (q.nach || {}).hand, lage: q.lage } : q) } };
+};
 const SCHULTERN = { 0: [[-56, -243], [56, -243]], 45: [[-46, -238], [46, -246]], 90: [[0, -238], [0, -250]], 135: [[46, -238], [-46, -246]], 180: [[-56, -243], [56, -243]] };
 /* Ort am Körper in Bildpunkten, für Dinge, die mitgehen */
 const am = (o, px, py) => { const w = (o.dreh || 0) * Math.PI / 180, X = (o.sp ? -1 : 1) * (o.m || 1) * px, Y = (o.m || 1) * py; return [o.x + Math.cos(w) * X - Math.sin(w) * Y, o.y - (o.hoch || 0) + Math.sin(w) * X + Math.cos(w) * Y]; };
@@ -212,7 +218,7 @@ const p40Karte = (() => {
     const kx = mische(600, 122, sanft(f, 22, 16)), ky = mische(690, 836, sanft(f, 22, 16)), ks = mische(1, 0.6, sanft(f, 22, 16)), karte = `<g transform="translate(${r1(kx)} ${r1(ky)}) scale(${r1(ks * 100) / 100})">${eck(-190, -100, 380, 210, WEISS, 6)}${linie("M0,-100V110", 4)}${[0, 1, 2, 3, 4, 5].map(i => { const x = i < 3 ? -170 : 20, y = -76 + (i % 3) * 62; return kreis(x + 24, y + 18, 19, WEISS, 4) + linie(`M${x + 12},${y + 18}h24M${x + 56},${y + 10}h48M${x + 56},${y + 26}h30`, 4) + eck(x + 116, y + 2, 32, 32, WEISS, 4) + haken(x + 133, y + 18, 30, 7); }).join("")}</g>`;
     // Kellner mit Tablett
     const da = f >= 86, G = f < 160 ? MENSCH.gang(f, { von: 2060, bis: 1370, y: 940, ab: 86, g: 4.8, takt: 5, schritt: 24 }) : MENSCH.gang(f, { von: 1370, bis: 2120, y: 940, ab: 206, g: 4.8, takt: 5, schritt: 24 }), blick = f < 160 ? wende(f, 118, 8, 270, 315) : wende(f, 196, 10, 315, 450), B = { wer: "vollbart", bild: f < 190 ? "45ernst" : "45froh", x: G.x, y: 940, m: 1.2, geht: G, blick }, sum = f > 130 ? 2.4 * Math.sin(f * 0.23) : 0;
-    const T = [G.x - 150 * Math.cos(Math.PI * sanft(f, 196, 12)), 620 + G.huefte[1] * 4]; B[f < 201 ? "a" : "b"] = undefined; B.mehr = { arme: [0, 1].map(i => i === (f < 201 ? 1 : 0) ? { zu: [T[0] + (f < 201 ? 14 : -14), T[1] + 12], hand: "offen", lage: "vorn" } : G.arme[i]) };
+    const T = [G.x - 150 * Math.cos(Math.PI * sanft(f, 196, 12)), 620 + G.huefte[1] * 4]; B[f < 201 ? "a" : "b"] = undefined; B.mehr = { arme: [0, 1].map(i => i === (f < 201 ? 1 : 0) ? { zu: [T[0] + (f < 201 ? 14 : -14), T[1] + 12], hand: "offen", lage: "vorn" } : G.arme[i]) }; Object.assign(B, gleite(B, f, 201, 7, [[-81, -134], [-92, -308]]));
     // Teller: wer wann geht
     const liegt = [], fliegt = [], stapel = []; let k = 0;
     ORT.forEach(([x, y], i) => {
@@ -381,7 +387,7 @@ const p40Kuehl = (() => {
     if (f >= 126 && f < 147) P.a = ab_({ winkel: [96, 60], hand: "offen" }, schreck);
     const armeG = P.geht ? P.geht.arme : [];
     if (druck_ > 0) P.mehr = { lehne: 12 * druck_, arme: [[V(tu, 0.68), 1], [V(tu, 0.745), 0]].map(([z, i]) => ({ von: armeG[1 - i] || {}, nach: { zu: [Math.min(z[0], tx + 30), z[1]], hand: "offen" }, t: druck_, lage: i ? "hinten" : "vorn" })) };
-    if (f >= 221) { const u = sanft(f, 226, 12), k = Math.max(0, stoss); P.mehr = { ...(P.mehr || {}), huefte: [2 * k, 3.5 * u + 2.5 * k], kopf: { neig: 3 * k }, arme: [[-52, 18], [-52, 18]].map(w => ({ winkel: [w[0] * -1 * u + 10, -8 + 22 * u], hand: "offen" })), beine: [[-42 - 6 * u, 0], [42 + 6 * u, 0]].map(([d]) => ({ fuss: [P.x + d, 884] })) }; }
+    if (f >= 221) { const u = sanft(f, 226, 12), k = Math.max(0, stoss); P.mehr = { ...(P.mehr || {}), huefte: [2 * k, 3.5 * u + 2.5 * k], kopf: { neig: 3 * k }, arme: [[-52, 18], [-52, 18]].map(w => ({ winkel: [w[0] * -1 * u + 10, -8 + 22 * u], hand: "offen" })), beine: [[-42 - 6 * u, 0], [42 + 6 * u, 0]].map(([d]) => ({ fuss: [P.x + d, 884] })) }; Object.assign(P, gleite(P, f, 221, 8, [[-128, -282], [-128, -236]])); }
     const buesch = f >= 220 ? `<g transform="translate(${r1(X0 - 10)} 560)">${pelz(-14 + 4 * Math.sin(f * 0.5), 0, 40 + 8 * Math.max(0, stoss), 34, f)}</g>` : "", knall = f >= 220 && f < 227 ? funken(X0 - 10, 230, 40, 84, 0.36, 0.64, 5, 8) : [246, 262, 282].some(q => f >= q && f < q + 5) ? funken(1080, 250, 60, 92, 0.6, 0.9, 4, 7) : "";
     const drin = win > 1 ? (da > 0 ? ding : "") + akten + (f < 124 ? glas : "") + eck(X0 + 14, 648, B - 28, 14, WEISS, 5) : "";
     return drin + buesch + tuer + (f >= 124 ? glas : "") + nass + puppe(P) + knall;
@@ -426,10 +432,10 @@ const p40Abwasch = (() => {
       const G = MENSCH.gang(f, { von: q.x, bis: -240, y: 950, ab: q.los, g: 4.8, takt: 7, schritt: 23 }), lauf = f >= q.los, P = { wer: q.wer, bild: f < 66 ? "0froh" : "45froh", x: G.x, y: 950, m: 1.2, saat: j + 3 }, frei = sanft(f, 60, 10);
       P.blick = f < q.los - 12 ? wende(f, 60, 9, 0, 45) : wende(f, q.los - 12, 12, 45, -90); if (lauf) P.geht = G;
       else { const fr = MENSCH.freude(f + 9 * j, { blick: 0 }), holt = sanft(f, q.ab - 14, 9), wirft = sanft(f, q.ab - 4, 6), zu = sanft(f, q.ab + 5, 9); if (f < 60) P.mehr = fr; else P.b = zu > 0 ? ab_(am(P, 118, -300), 1 - zu) : punkt(punkt([P.x + 168, 640], am(P, 96, -170), holt), am(P, 118, -300), wirft); if (f >= 60 && f < 70) P.mehr = { ...fr, arme: fr.arme.map(a => ({ von: a, nach: {}, t: frei })) }, P.b = undefined; }
-      return [P, f >= q.ab - 12 && f < q.ab, G.x < -180];
+      return [gleite(gleite(P, f, 66, 8, [j ? [-223, -241] : [-228, -266], null]), f, 70, 8, [null, j ? [101, -141] : null]), f >= q.ab - 12 && f < q.ab, G.x < -180];
     });
     const C = { wer: "runde-brille", bild: "45", x: 1130, y: 950, m: 1.2, saat: 6, blick: wende(f, 60, 10, 0, 45) }, nass = sanft(f, 196, 14); C.bild = f < 62 ? "0froh" : "45" + (f < 100 ? "ruhig" : f < 150 ? "staunt" : f < 194 ? "sorge" : f < 236 ? "ernst" : "sorge");
-    const reib = f >= 212 ? 14 * Math.sin((f - 212) * 0.5) * (f < 240 ? 1 : Math.exp(-(f - 240) / 4)) : 0; if (f < 70) { const fr = MENSCH.freude(f + 5, { blick: 0 }), u = sanft(f, 60, 10); C.mehr = u > 0 ? { arme: fr.arme.map(a => ({ von: a, nach: {}, t: u })) } : fr; } else C.b = ab_([1250 + reib, 746 - reib * 0.5], nass);
+    const reib = f >= 212 ? 14 * Math.sin((f - 212) * 0.5) * (f < 240 ? 1 : Math.exp(-(f - 240) / 4)) : 0; if (f < 70) { const fr = MENSCH.freude(f + 5, { blick: 0 }), u = sanft(f, 60, 10); C.mehr = u > 0 ? { arme: fr.arme.map(a => ({ von: a, nach: {}, t: u })) } : fr; } else C.b = ab_([1250 + reib, 746 - reib * 0.5], nass); Object.assign(C, gleite(C, f, 67, 8, [[-194, -189], null]));
     const wackel = WURF.map(([ab]) => f >= ab + FLUG ? Math.sin((f - ab - FLUG) * 1.2) * Math.exp(-(f - ab - FLUG) / 4) : 0).reduce((a, b) => a + b, 0);
     const berg = LAGE.map(([x, y, k], i) => `<g transform="translate(${x} ${y}) rotate(${r1((zufall(i + 3) - 0.5) * 10)})">${teil(k, i)}</g>`).join("");
     let oben = "", flug = ""; WURF.forEach(([ab, x, y, k], i) => { const u = anteil(f, ab, FLUG), w = (zufall(i + 60) - 0.5) * 14; if (f < ab) return; const von = i === 0 ? [470, 605] : i === 1 ? [932, 605] : [-120, 420 + 60 * zufall(i)]; if (u < 1) flug += `<g transform="translate(${r1(mische(von[0], x, u))} ${r1(mische(von[1], y, u) - 4 * (i < 2 ? 260 : 300) * u * (1 - u) * (y < 560 ? 0.75 : 1))}) rotate(${r1(mische(-380, w, u))})">${teil(k, i)}</g>`; else oben += `<g transform="translate(${r1(x + wackel * (820 - y) * 0.012)} ${y}) rotate(${r1(w + wackel * 1.5)})">${teil(k, i)}</g>`; });
@@ -491,6 +497,7 @@ const p40Rezept = (() => {
     const wirft = sanft(f, 84, 5) - sanft(f, 90, 5), griffB = punkt(punkt([1160, 500], [1186, 456], gies), [1196, 440], wirft), HB = punkt(griffB, [1150 + 34 * Math.cos(f * 0.7), 556 + 10 * Math.sin(f * 0.7)], ruehrB);
  if (!vor) { B.b = w1 < 1 ? { von: { zu: HB }, nach: { winkel: [122, 26], hand: "offen" }, t: w1 } : { winkel: [122, 26], hand: "offen" }; B.a = ab_({ winkel: [122, 26], hand: "offen" }, w1); if (f >= 142) { B.a = ab_({ winkel: [122, 26], hand: "offen" }, 1 - sanft(f, 140, 10)); B.b = ab_({ winkel: [122, 26], hand: "offen" }, 1 - sanft(f, 140, 10)); } }
     else if (stemmt > 0 || f >= 232) { const hx = kx - kr * sq; B.dreh = (15 + 6 * druck) * stemmt; if (f < 236) { B.a = ab_([hx + 4, ky - 22], stemmt); B.b = ab_([hx + 12, ky - 66], stemmt); } else B.b = [hx + 12, ky - 66]; const zr = [sanft(f, 166, 8), sanft(f, 172, 8)]; B.fa = [1072 - 40 * zr[0], 888]; B.fb = [1072 + 16 * zr[1], 878]; if (f >= 232) { const u = sanft(f, 232, 10); B.fa = [1032 + 6 * u, 888]; B.fb = [1088 + 12 * u, 878]; } }
+    Object.assign(B, gleite(gleite(B, f, 147, 7, [[-202, -194], null]), f, 236, 7, [[135, -275], null]));
     const leer = anteil(f, 89, 16), sackB = leer <= 0 ? sack(griffB[0] + mische(48, 76, gies), griffB[1] + mische(66, 30, gies), -118 * gies, 0.9) : sack(mische(1262, 1470, leer), mische(530, 850, leer * leer) - 130 * Math.sin(Math.PI * leer), mische(0, 90, leer), 0.9), strahl = gies > 0.85 ? linie(Array.from({ length: 5 }, (_, i) => `M${1124 + i * 13},${r1(500 + ((f * 9 + i * 23) % 40))}v26`).join(""), 5) : "";
     const presse = DR.slice(0, 3).some(q => f >= q + 3 && f < q + 10) ? funken(TX[0] - 6, 330, 60, 96, 0.5, 0.86, 4, 7) + funken(TX[0] + 60, 800, 50, 84, 0.86, 1.12, 3, 7) : "";
     const pfosten = eck(TX[0] - 34, TY - 34, 34, BODEN_ - TY + 34, WEISS, 6);

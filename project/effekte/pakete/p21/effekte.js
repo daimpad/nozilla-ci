@@ -59,6 +59,13 @@ const RUND = Math.PI / 180;
 const tischFlach = (x0, x1, y, h, w = 5) => [x0 + 16, x1 - 34].map(x => kasten4(x, y - h + 20, 18, h - 20, WEISS, w)).join("") + kasten4(x0 + 34, y - h + 20, x1 - x0 - 68, 22, WEISS, w - 1.5) + kasten4(x0, y - h, x1 - x0, 22, WEISS, w);
 /* Figur mit Augenmerk: Lidschlag dazu, wenn nichts anderes gesagt ist */
 const M = (f, p) => MENSCH.stelle({ lid: MENSCH.lid(f, 2), ...p });
+/* Wechsel zwischen zwei Haltungen über eine Drehung hinweg: Die Hände gehen auf gerader Bahn, die Füße setzen nacheinander um ("@@": nur Maß, wird nicht gezeichnet) */
+function wechsel(a, b, g, t) {
+  if (t <= 0) return a; if (t >= 1) return b;
+  const A = MENSCH.stelle({ ...a, g, ding: "@@" }), B = MENSCH.stelle({ ...b, g, ding: "@@" }), nun = MENSCH.misch(a, b, t), arme = b.arme || [];
+  return { ...nun, arme: [0, 1].map(i => ({ zu: [mische(A.haende[i][0], B.haende[i][0], t), mische(A.haende[i][1], B.haende[i][1], t)], hand: (arme[i] || {}).hand || "locker" })),
+    beine: [0, 1].map(i => { const u = sanft(klemme(t * 2 - i)); return { fuss: [mische(A.fuesse[i][0], B.fuesse[i][0], u), mische(A.fuesse[i][1], B.fuesse[i][1], u) - 5 * g * Math.sin(Math.PI * u)], winkel: 0 }; }) };
+}
 /* <<< */
 
 /* ---- 154 Nachbilder ------------------------------------------------------ */
@@ -119,7 +126,7 @@ const schleife = {
 
 /* ---- 156 Zwei Geschwindigkeiten ------------------------------------------- */
 const tempo = {
-  n: 200,
+  n: 228,
   baue(svg) {
     const raum = NATUR.platte(40, 920, 870, { tiefe: 60 }) + "<g></g>" + tischFlach(30, 176, 862, 140) + tischFlach(700, 926, 862, 180) + "<g></g>";
     svg.innerHTML = grund("p21-r-tempo", `<clipPath id="p21-l"><rect width="960" height="${H}"/></clipPath><g clip-path="url(#p21-l)">${raum}</g><g transform="translate(960 0)"><g clip-path="url(#p21-l)">${raum}</g></g>` + linie(`M960,-10V${H + 10}`, 8));
@@ -133,20 +140,25 @@ const tempo = {
     // Eine Runde: mit der Mappe zum Tisch, ablegen, leer zurück, die nächste nehmen
     const { takt, schritt, lauf, runden, vorrat, stunden } = o, G = 3.5, Y = 870, A = 262, B = 640, wegN = MENSCH.gang(0, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }).dauer, LEG = o.leg, R = 2 * (wegN + LEG), r = Math.min(Math.floor(Math.max(f, 0) / R), runden), t = Math.max(f, 0) - r * R, fertig = r >= runden;
     const oben = n => 682 - 28 * n - 15, quelle = n => 722 - 28 * n - 15, trag = (q, s) => [q.x + s * 36 * G, q.y + (q.huefte[1] - 45) * G];
-    let q, mitte = null, abgelegt = r, noch = vorrat - r - 1, arme, mehr = {};
+    let q, w = 1, dr = null, rueck = null, mitte = null, abgelegt = r, noch = vorrat - r - 1, arme, mehr = {};
     if (!fertig && t < wegN) { q = MENSCH.gang(t, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); mitte = trag(q, 1); }
-    else if (!fertig && t < wegN + LEG) { q = MENSCH.gang(999, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); const u = (t - wegN) / LEG, v = klemme(u / 0.7), a = trag(q, 1), z = [786, oben(r) + 15]; mitte = [mische(a[0], z[0], sanft(v)), mische(a[1], z[1], sanft(v)) - 46 * Math.sin(Math.PI * v)]; q = { ...q, lehne: 14 * Math.sin(Math.PI * u) + 4 }; }
+    else if (!fertig && t < wegN + LEG) { // ablegen, loslassen, umdrehen
+      q = MENSCH.gang(999, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); const u = (t - wegN) / LEG, v = klemme(u / 0.5), a = trag(q, 1), z = [786, oben(r) + 15], d = sanft(klemme((u - 0.55) / 0.45));
+      if (u < 0.55) mitte = [mische(a[0], z[0], sanft(v)), mische(a[1], z[1], sanft(v)) - 46 * Math.sin(Math.PI * v)]; else { abgelegt++; rueck = [z[0], z[1]]; w = 1 - klemme((u - 0.5) / 0.4); }
+      q = { ...q, lehne: 14 * Math.sin(Math.PI * klemme(u / 0.8)) + 4 * (1 - d), blick: 90 - 180 * d }; }
     else if (!fertig && t < 2 * wegN + LEG) { q = MENSCH.gang(t - wegN - LEG, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); abgelegt++; }
-    else if (!fertig) { q = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); abgelegt++; const u = (t - 2 * wegN - LEG) / LEG; if (noch > 0) { const a = trag(q, -1), z = [102, quelle(noch - 1) + 15]; noch--; mitte = [mische(z[0], a[0], sanft(u)), mische(z[1], a[1], sanft(u)) - 30 * Math.sin(Math.PI * u)]; } }
-    else { q = { ...MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }), blick: 0 }; q = { ...q, beine: [], arme: [] }; noch = 0; mehr = { augen: "froh", mund: "froh" }; }
+    else if (!fertig) { // greifen, heben, umdrehen
+      q = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); abgelegt++; const u = (t - 2 * wegN - LEG) / LEG;
+      if (noch > 0) { const d = sanft(klemme((u - 0.6) / 0.4)), v = klemme((u - 0.35) / 0.35), a = [mische(trag(q, -1)[0], trag(q, 1)[0], d), trag(q, 1)[1]], z = [102, quelle(noch - 1) + 15]; noch--; w = klemme((u + 0.06) / 0.4); mitte = [mische(z[0], a[0], sanft(v)), mische(z[1], a[1], sanft(v)) - 30 * Math.sin(Math.PI * v)]; dr = d; q = { ...q, blick: 270 + 180 * d }; } }
+    else { const e = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); q = wechsel(e, { x: e.x, y: Y, blick: 0, huefte: [0, 0], beine: [], arme: [] }, G, sanft(klemme((f - runden * R + 1) / 10))); noch = 0; mehr = { augen: "froh", mund: "froh" }; }
     // Beide Hände fassen die Mappe von unten; sie liegt vor dem Körper und unter der nahen Hand
-    const s = q.blick === 270 ? -1 : 1, nr = r % 2, haltend = mitte ? { arme: [{ zu: [mitte[0] - s * 56, mitte[1] + 6] }, { zu: [mitte[0] - s * 30, mitte[1] + 12] }], ding: `<g transform="translate(${r1(mitte[0])} ${r1(mitte[1] + 15)}) scale(.94)">${mappe(q.blick === 270 && t >= wegN + LEG ? r + 1 : r)}</g>` } : {};
-    g[0].innerHTML = this.uhr(stunden * f / 176);
+    const s = dr !== null ? 2 * dr - 1 : q.blick === 270 ? -1 : 1, nr = r % 2, fasst = mitte || rueck, arm = i => ({ von: (q.arme || [])[i] || {}, nach: { zu: [fasst[0] + -s * (i ? 30 : 56), fasst[1] + (i ? 12 : 6)] }, t: sanft(w) }), haltend = rueck ? { arme: [arm(0), arm(1)] } : mitte ? { arme: [arm(0), arm(1)], ding: `<g transform="translate(${r1(mitte[0])} ${r1(mitte[1] + 15)}) scale(.94)">${mappe(t >= wegN + LEG ? r + 1 : r)}</g>` } : {};
+    g[0].innerHTML = this.uhr(stunden * f / 205);
     g[1].innerHTML = Array.from({ length: Math.max(noch, 0) }, (_, i) => `<g transform="translate(102 ${722 - i * 28}) scale(.94)">${mappe(vorrat - 1 - i)}</g>`).join("") + Array.from({ length: abgelegt }, (_, i) => `<g transform="translate(${786 + (i * 7) % 11 - 5} ${682 - i * 28}) scale(.94)">${mappe(i)}</g>`).join("") + MENSCH.zeichne({ ...q, g: G, lid: MENSCH.lid(f, lauf ? 1 : 5), ...mehr, ...haltend });
   },
   zeige(f) {
     MUSTER = "p21-r-tempo";
-    this.haelfte(this.s[0], f - 6, { takt: 3, schritt: 30, lauf: true, leg: 5, runden: 4, vorrat: 4, stunden: 8 });
+    this.haelfte(this.s[0], f - 6, { takt: 3, schritt: 30, lauf: true, leg: 10, runden: 4, vorrat: 4, stunden: 8 });
     this.haelfte(this.s[1], f - 6, { takt: 17, schritt: 17, lauf: false, leg: 22, runden: 4, vorrat: 4, stunden: 0.55 });
   }
 };
@@ -166,8 +178,8 @@ const leben = {
       const t = f - 8, L = 7 * S, q = MENSCH.gang(t, { von: 215, bis: 215 + L, ...o }), k = t - q.dauer, x = q.x;
       if (k < 0) a = M(f, { ...q, g }).svg;
       else {
-        const F = 11, fall = Math.max(k - F, 0), y = Y + 0.95 * fall * fall, ru = k * 0.9, kipp = 6 + 10 * sanft(klemme(k / F)) + fall * 1.6;
-        a = M(f, { x: x + 4 * fall, y, g, blick: 90, lehne: kipp, huefte: [k < F ? 5 * sanft(k / F) : 0, 0], augen: "gross", brauen: "weit", mund: "staunen", lid: 0, arme: [{ winkel: [95 + 60 * Math.sin(ru), 14], hand: "offen" }, { winkel: [-70 + 45 * Math.sin(ru + 1), 14], hand: "offen" }], beine: fall ? [{ winkel: [38 + 14 * Math.sin(k), 40], fusswinkel: 20 }, { winkel: [-12 - 14 * Math.sin(k), 46], fusswinkel: 30 }] : [] }).svg; dahinter = fall > 0;
+        const F = 11, fall = Math.max(k - F, 0), y = Y + 0.95 * fall * fall, ru = k * 0.5, kipp = 6 + 10 * sanft(klemme(k / F)) + fall * 1.6;
+        const rudert = { x: x + 4 * fall, y, blick: 90, lehne: kipp, huefte: [k < F ? 5 * sanft(k / F) : 0, 0], augen: "gross", brauen: "weit", mund: "staunen", lid: 0, arme: [{ winkel: [95 + 60 * Math.sin(ru), 14], hand: "offen" }, { winkel: [-70 + 45 * Math.sin(ru + 1), 14], hand: "offen" }], beine: fall ? [{ winkel: [38 + 14 * Math.sin(k), 40], fusswinkel: 20 }, { winkel: [-12 - 14 * Math.sin(k), 46], fusswinkel: 30 }] : [] }; a = M(f, { ...(fall ? rudert : wechsel({ ...q, blick: 90 }, rudert, g, sanft(klemme((k + 1) / 8)))), g }).svg; dahinter = fall > 0;
       }
     } else {
       // zweiter Versuch: erst das Brett über die Lücke legen, dann hinübergehen
@@ -182,7 +194,7 @@ const leben = {
         const q = MENSCH.gang(t - W0, { von: X - 28, bis: 1530, ...o }), n = t - W0 - q.dauer, hoch = x => -26 * sanft(klemme((x - 762) / 40)) * (1 - sanft(klemme((x - 1150) / 40)));
         // auf dem Brett liegen die Füße um seine Dicke höher
         q.y += hoch(q.x); q.beine = q.beine.map(b => ({ ...b, fuss: [b.fuss[0], b.fuss[1] + hoch(b.fuss[0])] }));
-        a = M(f, n < 0 ? { ...q, g } : { ...MENSCH.misch(q, { x: q.x, y: Y, ...MENSCH.freude(Math.min(n, 60)) }, sanft(klemme(n / 10))), beine: n < 2 ? q.beine : [], g, augen: "froh", mund: "froh" }).svg;
+        a = M(f, n < 0 ? { ...q, g } : { ...wechsel({ ...q, blick: 90 }, { x: q.x, y: Y, blick: 0, ...MENSCH.freude(Math.min(n, 60)) }, g, sanft(klemme(n / 12))), g, augen: "froh", mund: "froh" }).svg;
       }
     }
     const gr = zwei && f >= R + 8 + 62 + MENSCH.gang(0, { von: 672, bis: 1530, ...o }).dauer - 6;
@@ -209,8 +221,8 @@ const klappenwechsel = {
       const F = 56, q = MENSCH.gang(f - 6, { von: 250, bis: 250 + 6 * 21 * g, ...o }), t = f - F, kipp = klemme((f - 42) / (F - 42)), turm = { w: (4 + 3 * klemme(f / 40)) * Math.sin(f * 0.22) * klemme(f / 14) * (1 - kipp) + 15 * kipp * kipp, schub: 1.15 * kipp * kipp };
       if (t < 0) { const p = M(f, { ...balance(q, f), g, kopf: { neig: -1.5 * Math.sin(f * 0.22) }, augen: f > 40 ? "gross" : "punkt", mund: f > 40 ? "welle" : "laecheln", seh: [0, f > 40 ? -0.8 : -0.3] }); a = p.svg + this.stapel(p, 9, turm.w, turm.schub).svg; }
       else {
-        const vor = MENSCH.stelle({ ...MENSCH.gang(F - 6, { von: 250, bis: 250 + 6 * 21 * g, ...o }), g }), st = this.stapel(vor, 9, 15, 1.15).orte, wendet = sanft(klemme((t - 20) / 12)), zuckt = { x: q.x, y: Y, blick: 0, arme: [{ winkel: [38, 88], hand: "offen" }, { winkel: [38, 88], hand: "offen" }], kopf: { neig: 7 } }, greift = { ...q, beine: [], arme: [{ winkel: [104, 20], hand: "offen" }, { winkel: [118, 16], hand: "offen" }], lehne: 7 };
-        a = M(f, { ...MENSCH.misch(MENSCH.misch(balance(q, F), greift, sanft(klemme(t / 8))), zuckt, wendet), beine: [], x: q.x, y: Y, g, augen: t < 26 ? "gross" : "punkt", brauen: t < 26 ? "weit" : "sorge", mund: t < 26 ? "staunen" : "schief", lid: t < 26 ? 0 : MENSCH.lid(f, 2) }).svg;
+        const vor = MENSCH.stelle({ ...MENSCH.gang(F - 6, { von: 250, bis: 250 + 6 * 21 * g, ...o }), g, ding: "@@" }), st = this.stapel(vor, 9, 15, 1.15).orte, wendet = sanft(klemme((t - 20) / 12)), zuckt = { x: q.x, y: Y, blick: 0, arme: [{ winkel: [38, 88], hand: "offen" }, { winkel: [38, 88], hand: "offen" }], kopf: { neig: 7 } }, greift = { ...q, beine: [], arme: [{ winkel: [104, 20], hand: "offen" }, { winkel: [118, 16], hand: "offen" }], lehne: 7 };
+        a = M(f, { ...wechsel({ ...MENSCH.misch(balance(q, F), greift, sanft(klemme(t / 8))), blick: 90, beine: [] }, { ...zuckt, beine: [] }, g, wendet), x: q.x, y: Y, g, augen: t < 26 ? "gross" : "punkt", brauen: t < 26 ? "weit" : "sorge", mund: t < 26 ? "staunen" : "schief", lid: t < 26 ? 0 : MENSCH.lid(f, 2) }).svg;
         for (let i = 0; i < 9; i++) {
           // Wurf je Mappe: oben schneller als unten, fällt, federt einmal, liegt flach
           const n = Math.max(t - (8 - i) * 0.6, 0), [x0, y0, w0] = st[i], vx = 5 + i * 2.1, vy = -1.5 - i * 0.25, ziel = Y - 6 + (i * 7) % 22 - (i % 3 === 2 ? 30 : 0), G = 1.35, T = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(ziel - y0, 1))) / G, l = n - T, y = l < 0 ? y0 + vy * n + G * n * n / 2 : ziel - (l < 9 ? 20 * Math.sin(Math.PI * l / 9) : 0), x = x0 + vx * Math.min(n, T) + (l > 0 ? vx * 1.3 * (1 - Math.exp(-l / 6)) : 0), ruhe = ((i * 5) % 7 - 3) * 1.6, w = l < 0 ? mische(w0, [360, 180, 540, 180, 360][i % 5] + ruhe - 14, n / T) : ruhe - 14 * Math.exp(-l / 5);
@@ -225,7 +237,7 @@ const klappenwechsel = {
         const kopf = [p0.kopf[0], p0.kopf[1] - 3.9 * 15.5 - 1], ziel = [1338, 682], heb = klemme(n / 9), v = klemme((n - 9) / 20), u = sanft(v), m = [mische(kopf[0], ziel[0], u), mische(kopf[1], ziel[1], u) - 60 * Math.sin(Math.PI * Math.min(u * 1.2, 1)) * (v < 1 ? 1 : 0)], frei = sanft(klemme((n - 31) / 14));
         const fasst = { x: q.x, y: Y, blick: 90, lehne: 13 * u, arme: [{ zu: [m[0] - mische(34, 62, u), m[1] - 12] }, { zu: [m[0] + mische(30, -40, u), m[1] - mische(12, 34, u)] }] }, stapel = `<g transform="translate(${r1(m[0])} ${r1(m[1])})">${[0, 1, 2].map(i => `<g transform="translate(0 ${-30 * i})">${mappe(i)}</g>`).join("")}</g>`;
         const froh = { x: q.x, y: Y, blick: 0, ...MENSCH.freude(Math.min(n, 60)) }, halt = MENSCH.misch({ ...balance(q, t), x: q.x, y: Y, beine: [] }, fasst, sanft(heb));
-        a = frei > 0 ? stapel + M(f, { ...MENSCH.misch(fasst, froh, frei), g, augen: "froh", mund: "froh" }).svg : M(f, { ...halt, beine: [], g, ding: stapel }).svg;
+        a = frei > 0 ? stapel + M(f, { ...wechsel(fasst, froh, g, frei), g, augen: "froh", mund: "froh" }).svg : M(f, { ...halt, beine: [], g, ding: stapel }).svg;
       }
     }
     this.a.innerHTML = a;
@@ -280,10 +292,10 @@ const zeitlupe = {
   vorn(z, k = 1, c = [960, 540], jubel = -1, f = 0) {
     const X = x => (x - c[0]) * k + 960, Y = y => (y - c[1]) * k + 540, g = 4 * k, haelt = { x: X(470), y: Y(880), blick: 90, arme: [{ winkel: [26, 62] }, { winkel: [8, 24] }] }, hol = { ...haelt, lehne: 10, huefte: [-2, 2], arme: [{ winkel: [-62, 22] }, { winkel: [40, 24] }] }, wirf = { ...haelt, lehne: 7, arme: [{ winkel: [92, 12], hand: "offen" }, { winkel: [-22, 18] }] }, nach = { ...haelt, lehne: 5, arme: [{ winkel: [126, 14], hand: "offen" }, { winkel: [-26, 18] }] };
     const h = z < 14 ? MENSCH.misch(haelt, hol, sanft(klemme((z - 3) / 11))) : z < 22 ? MENSCH.misch(hol, wirf, Math.pow(klemme((z - 14) / 8), 1.6)) : MENSCH.misch(wirf, nach, sanft(klemme((z - 22) / 9)));
-    const da = jubel < 0 ? h : MENSCH.misch(nach, { x: X(470), y: Y(880), ...MENSCH.freude(Math.min(jubel, 60)) }, sanft(klemme(jubel / 11))), los = MENSCH.stelle({ ...wirf, g }).haende[0], p = MENSCH.stelle({ ...da, beine: [], g, lid: jubel < 0 && z > 12 ? 0 : MENSCH.lid(f, 2), mund: jubel >= 0 ? "froh" : z > 14 && z < 47 ? "o" : "laecheln", augen: jubel >= 0 ? "froh" : "punkt", brauen: jubel < 0 && z > 5 && z < 30 ? "tief" : "keine" });
+    const da = jubel < 0 ? h : wechsel({ ...nach, beine: [] }, { x: X(470), y: Y(880), blick: 0, beine: [], ...MENSCH.freude(Math.min(jubel, 60)) }, g, sanft(klemme(jubel / 12))), los = MENSCH.stelle({ ...wirf, g, ding: "@@" }).haende[0], p = MENSCH.stelle({ ...da, g, lid: jubel < 0 && z > 12 ? 0 : MENSCH.lid(f, 2), mund: jubel >= 0 ? "froh" : z > 14 && z < 47 ? "o" : "laecheln", augen: jubel >= 0 ? "froh" : "punkt", brauen: jubel < 0 && z > 5 && z < 30 ? "tief" : "keine" });
     const u = klemme((z - 22) / 26), r = 31 * k, start = [los[0] + 6 * k, los[1] - 26 * k], ende = [X(1456), Y(700)], frei = z >= 22, tief = Math.max(z - 48, 0), ort = frei ? [mische(start[0], ende[0], u), mische(start[1], ende[1], u) - 4 * 250 * k * u * (1 - u) + (tief ? Math.min(tief * 17, 120) * k : 0)] : null;
     const b = frei ? this.ball(ort[0], ort[1], r, (z - 22) * 17) : "", drin = z > 47;
-    const hand = !frei ? MENSCH.stelle({ ...da, beine: [], g }).haende[0] : null, svg = frei ? p.svg : MENSCH.zeichne({ ...da, beine: [], g, lid: 0, brauen: z > 5 ? "tief" : "keine", mund: z > 14 ? "o" : "laecheln", ding: this.ball(hand[0] + 5 * k, hand[1] + 8 * k, r, 0) });
+    const hand = !frei ? MENSCH.stelle({ ...da, g, ding: "@@" }).haende[0] : null, svg = frei ? p.svg : MENSCH.zeichne({ ...da, beine: [], g, lid: 0, brauen: z > 5 ? "tief" : "keine", mund: z > 14 ? "o" : "laecheln", ding: this.ball(hand[0] + 5 * k, hand[1] + 8 * k, r, 0) });
     return (k === 1 ? NATUR.platte(170, 1760, 880, { tiefe: 72 }) : "") + svg + this.korb(true, k, X, Y) + (drin ? b : "") + this.korb(false, k, X, Y) + (drin ? "" : b);
   },
   zeige(f) {
