@@ -100,6 +100,9 @@ jobs:
       - name: VIDEO.json passt zu VIDEO.md
         run: python3 scripts/pruefe-video-werte.py
 
+      - name: Verweise in CLAUDE.md und KURZREFERENZ.md
+        run: python3 scripts/pruefe-verweise.py
+
       - name: Prüfskript für Serien — Selbsttest
         run: python3 scripts/pruefe-serie.py --selbsttest
 
