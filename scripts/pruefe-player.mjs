@@ -223,7 +223,7 @@ try {
       pruefe("KI-Stimme: im Intro steht nichts", (await hinweis.textContent()) === "" || (await zeit()) >= 1, await zeit());
       await seite.waitForFunction(() => document.querySelector(".nz-player__voice").textContent !== "");
       const an = await zeit();
-      pruefe("KI-Stimme: Hinweis kommt nach dem Intro", an >= 1 && an < 1.8 && (await hinweis.textContent()).trim() === "KI-Stimme: Voice Clone", an);
+      pruefe("KI-Stimme: Hinweis kommt nach dem Intro", an >= 1 && an < 1.8 && (await hinweis.textContent()).trim() === "Voice Clone Damian Paderta", an);
       const lage = await hinweis.boundingBox(), film = await p.locator("video").boundingBox();
       pruefe("KI-Stimme: oben rechts im Bild", lage.y >= film.y && lage.y + lage.height < film.y + film.height * 0.2 && lage.x > film.x + film.width / 2 && lage.x + lage.width <= film.x + film.width, lage);
       await foto(p, "8-ki-stimme");

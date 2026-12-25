@@ -41,7 +41,7 @@
       cc: "Untertitel", lang: "Sprache der Untertitel", mute: "Ton ausschalten", unmute: "Ton einschalten",
       full: "Vollbild", exit: "Vollbild beenden", space: "Leertaste",
       error: "Das Video lädt nicht. Bitte laden Sie die Seite neu.",
-      voice: "KI-Stimme: Voice Clone",
+      voice: "Voice Clone Damian Paderta",
       copy: "Kopieren", copyLabel: "Lizenzangabe kopieren", copied: "Kopiert", copyFailed: "Geht hier nicht",
       by: " von ", license: "Lizenz: ", quotes: ["„", "“"]
     },
@@ -50,7 +50,7 @@
       cc: "Subtitles", lang: "Subtitle language", mute: "Mute", unmute: "Unmute",
       full: "Full screen", exit: "Exit full screen", space: "Space",
       error: "The video does not load. Please reload the page.",
-      voice: "AI voice: voice clone",
+      voice: "Voice clone Damian Paderta",
       copy: "Copy", copyLabel: "Copy licence notice", copied: "Copied", copyFailed: "Not possible here",
       by: " by ", license: "Licence: ", quotes: ["“", "”"]
     }
