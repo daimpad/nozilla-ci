@@ -28,7 +28,7 @@ Core rules that always hold:
 - People are always the house figure: white with ink outline, never green, the only round form (things are square, radius 0, except wheels and lenses); exactly one mark per person, no clothing; at most three figures per picture
 - One green spot per picture, and only for the thing the shot is about or a check sign; no gradients, no opacity fades, no blur, no cast shadows
 - Creatures and animals only with a purpose, at most one creature per picture, one to two per film; never as decoration
-- Metaphor before place: a film shows more than houses and interiors; look for a motif in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) for every scene, use as many as fit
+- Everyday life frames, fantasy explains (VIDEO.md §7, Regie): about one third of the scenes shows an everyday place, never two interiors in a row; for every scene look for a motif in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) first, one metaphor returns changed two or three times
 - Only keywords and numbers in the picture; subtitles never burned in, the lower fifth (216 px) stays free; text appears on the house curve in 500 ms, numbers never count up
 - A scene draws nothing new: every name comes from [`KATALOG.md`](./KATALOG.md); a missing part is reported as a gap
 - Places, organisations and people are invented and come from the name pool

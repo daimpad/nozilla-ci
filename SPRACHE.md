@@ -43,6 +43,8 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
   angesagte Pointe.
 * **Dosis.** Zwei bis vier Stellen je Clip, höchstens eine je Teil, nie in
   der Kernaussage. Der Auftritt eines Wesens (WESEN.md, TIERE.md) zählt mit.
+  Die Dosis gilt dem gesprochenen Text; Metaphern im Bild folgen der Regie
+  in VIDEO.md §7 und zählen nicht mit.
 * **Grenzen.** Witz nur über Dinge, Abläufe und Situationen. Nie über
   Menschen, die Zielgruppe, Verwaltung oder Politik.
 * **Streichtest.** Eine Stelle bleibt nur, wenn sie ohne Erklärung trägt und

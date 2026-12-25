@@ -11,11 +11,13 @@ Szenen (entschieden am 25. 12. 2026; vorher galt: höchstens einer je Film).
 
 1. **Ein Film nimmt so viele, wie passen.** Es soll mehr geschehen als ein Haus oder ein Innenraum, in dem jemand sitzt. Bei jeder Szene
    steht deshalb zuerst die Frage: Welches Bild zeigt diese Aussage als Metapher? Erst danach kommt der Ort.
-2. Richtwert: Nach höchstens zwei Szenen mit Haus oder Innenraum folgt ein anderes Bild, also ein Motiv von hier, eine Karte oder ein
-   geteiltes Bild.
+2. Der Alltag rahmt, die Fantasie erklärt ([`VIDEO.md`](./VIDEO.md) §7, Regie): etwa ein Drittel der Szenen zeigt Alltag, nie folgen zwei
+   Innenräume aufeinander, und eine Metapher kehrt als Leitbild zwei- bis dreimal verändert wieder. Überspitzung darf auch Figuren treffen,
+   sie bleiben unverletzt; Betroffene werden nie zur Pointe.
 3. Das Motiv trägt den Satz. Der Katalog nennt zu jedem, wofür es steht. Passen mehrere, gewinnt das, das ohne Ton zu verstehen ist. Passt
    keines, bleibt es beim Ort, und die Lücke wird gemeldet.
-4. Dasselbe Motiv kommt im selben Film nur dann ein zweites Mal, wenn es mit Absicht wiederkehrt, etwa am Schluss.
+4. Dasselbe Motiv kommt im selben Film nur dann ein zweites Mal, wenn es mit Absicht wiederkehrt, vor allem als Leitbild. Es hat sich dann
+   verändert: ein anderer `ende` oder eine andere `variante`, wo der Katalog sie anbietet, sonst ein verwandtes Motiv aus derselben Bildwelt.
 5. Der Szenenplan nennt jedes Motiv mit seinem Grund.
 6. Eine Szene trägt höchstens einen Effekt. Zwei Szenen mit Motiv dürfen aufeinander folgen.
 7. **Übergänge** sind wie bei jeder Szene möglich, mit zwei Ausnahmen: Nach einem Motiv, das selbst in die nächste Szene führt (`zu`), folgt
