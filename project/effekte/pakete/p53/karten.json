@@ -1,0 +1,152 @@
+[
+ {
+  "id": "formular-auf-der-waage",
+  "js": "p53Waage",
+  "nr": 496,
+  "name": "Formular auf der Waage",
+  "kategorie": "themenbilder",
+  "text": "Ein Formular steigt auf die Waage, und der Zeiger schlägt weit aus. Verlegen leert es seine Taschen, Kuchen, Hausschlüssel und Schuhgröße, bis der Zeiger im grünen Feld steht. Es passt zu Datensparsamkeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur nötige Angaben"
+  }
+ },
+ {
+  "id": "gelenkige-regel",
+  "js": "p53Regel",
+  "nr": 497,
+  "name": "Dehnübungen einer Vorschrift",
+  "kategorie": "themenbilder",
+  "text": "Ein steifes Blatt mit Paragrafenzeichen kommt nicht an seine Füße. Es knackt, es versucht es weiter, und am Ende berührt es die Zehen. Es passt zu Regeln, die angepasst werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Regeln anpassen"
+  }
+ },
+ {
+  "id": "limbo",
+  "js": "p53Limbo",
+  "nr": 498,
+  "name": "Limbo der Dateien",
+  "kategorie": "themenbilder",
+  "text": "Die Stange sinkt: Der dicke Ordner bleibt hängen, die schlanke Datei biegt sich durch, die gepackte legt sich flach und rutscht darunter weg. Es passt zu Dateigröße und Komprimieren.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 304,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Dateigröße"
+  }
+ },
+ {
+  "id": "antrag-im-training",
+  "js": "p53Training",
+  "nr": 499,
+  "name": "Antrag im Trainingslager",
+  "kategorie": "themenbilder",
+  "text": "Ein zerknittertes Blatt läuft, stemmt Stempel und bekommt vom Trainer die fehlende Anlage. Am Ziel steht es glatt und aufrecht. Es passt zu gut vorbereiteten Anträgen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 294,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antrag gut vorbereiten"
+  }
+ },
+ {
+  "id": "datensatz-beim-friseur",
+  "js": "p53Friseur",
+  "nr": 500,
+  "name": "Datensatz beim Friseur",
+  "kategorie": "themenbilder",
+  "text": "Einer Tabelle hängen überlange Spalten über die Augen. Nach ein paar Schnitten und einem Blick in den Handspiegel sieht sie zum ersten Mal etwas. Es passt zur Datenbereinigung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 284,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datenbereinigung"
+  }
+ },
+ {
+  "id": "kopien-im-gleichschritt",
+  "js": "p53Kopien",
+  "nr": 501,
+  "name": "Kopien im Gleichschritt",
+  "kategorie": "themenbilder",
+  "text": "Vorn marschiert das Original, dahinter seine Kopien. Das Original stolpert, und alle stolpern der Reihe nach an derselben Stelle und haben danach dieselbe geknickte Ecke. Es passt zu Fehlern, die sich mit jeder Kopie vervielfältigen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 224,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fehler vervielfältigen sich"
+  }
+ },
+ {
+  "id": "passwort-an-der-hantel",
+  "js": "p53Hantel",
+  "nr": 502,
+  "name": "Passwort an der Hantel",
+  "kategorie": "themenbilder",
+  "text": "Vier Punkte zittern unter der Hantel. Mit jedem Training kommen Punkte und Zeichen dazu, am Ende hebt die lange Reihe sie mit einem Finger. Es passt zu starken Passwörtern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "starkes Passwort"
+  }
+ },
+ {
+  "id": "anhang-auf-der-treppe",
+  "js": "p53Treppe",
+  "nr": 503,
+  "name": "Anhang auf der Treppe",
+  "kategorie": "themenbilder",
+  "text": "Ein kleiner Brief zerrt einen Schrankkoffer Stufe um Stufe hinauf und lässt ihn oben stehen. Beim nächsten Mal kommt er nur mit einem Schlüssel. Es passt zu Links statt Anhängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 314,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Link statt Anhang"
+  }
+ },
+ {
+  "id": "tabelle-am-springseil",
+  "js": "p53Seil",
+  "nr": 504,
+  "name": "Tabelle am Springseil",
+  "kategorie": "themenbilder",
+  "text": "Drei Spalten springen im Takt, die vierte immer einen Schlag später. Sie zählt an den Fingern mit und findet hinein. Es passt zum Abgleich von Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 306,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten abgleichen"
+  }
+ },
+ {
+  "id": "bericht-zieht-bauch-ein",
+  "js": "p53Bericht",
+  "nr": 505,
+  "name": "Bericht zieht den Bauch ein",
+  "kategorie": "themenbilder",
+  "text": "Ein dicker Bericht passt nicht durch die Tür der Leserin. Er holt tief Luft und kommt als eine Seite hindurch, der Rest wartet als Anhang davor. Es passt zur Zusammenfassung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 288,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zusammenfassung"
+  }
+ }
+]

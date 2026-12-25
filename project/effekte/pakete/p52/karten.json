@@ -1,0 +1,122 @@
+[
+ {
+  "id": "bodennebel",
+  "js": "p52boden",
+  "nr": 488,
+  "name": "Bodennebel",
+  "kategorie": "themenbilder",
+  "text": "Runde Schwaden stehen kniehoch, zu sehen sind nur Oberkörper und Dächer. Die Figur ertastet mit dem Fuß eine Stufe, und dort hebt sich der Nebel. Es passt zu Entscheidungen auf unsicherer Grundlage.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unsichere Grundlage"
+  }
+ },
+ {
+  "id": "rasternebel",
+  "js": "p52punkte",
+  "nr": 489,
+  "name": "Nebel aus Punkten",
+  "kategorie": "themenbilder",
+  "text": "Das Bild ist voller Druckpunkte. Mit jeder Frage der Figur verschwindet jeder zweite, bis eine Gießkanne dasteht. Es passt zum Nachfragen, das Klarheit schafft.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nachfragen schafft Klarheit"
+  }
+ },
+ {
+  "id": "nebelmaschine",
+  "js": "p52maschine",
+  "nr": 490,
+  "name": "Nebelmaschine",
+  "kategorie": "themenbilder",
+  "text": "Unter dem Rednerpult quillt Nebel hervor, bis niemand mehr etwas sieht. Jemand folgt dem Schlauch und zieht den Stecker. Es passt zu Unklarheit, die mit Absicht entsteht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 288,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "absichtliche Unklarheit"
+  }
+ },
+ {
+  "id": "hauch-auf-der-scheibe",
+  "js": "p52hauch",
+  "nr": 491,
+  "name": "Hauch auf der Scheibe",
+  "kategorie": "themenbilder",
+  "text": "Die Figur haucht gegen das Glas, und im Beschlag erscheint ein Pfeil, den jemand früher mit dem Finger gemalt hat. Er zeigt auf einen Schlüssel, der immer schon da hing. Es passt zu Hinweisen, die schon da sind und niemand sieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 114,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "verborgene Hinweise"
+  }
+ },
+ {
+  "id": "sitzung-im-dampfbad",
+  "js": "p52dampf",
+  "nr": 492,
+  "name": "Sitzung im Dampfbad",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen sitzen im Dampf, das Protokoll wellt sich und tropft. Jemand öffnet die Tür, und der Raum ist erstaunlich klein. Es passt zu Besprechungen, nach denen niemand klarer sieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Besprechung ohne Klarheit"
+  }
+ },
+ {
+  "id": "blasennebel",
+  "js": "p52blasen",
+  "nr": 493,
+  "name": "Nebel aus Sprechblasen",
+  "kategorie": "themenbilder",
+  "text": "Leere Sprechblasen steigen auf, schieben sich ineinander und werden eine dicke Wand. Eine kleine Blase mit einem Haken macht ein Loch hinein. Es passt zum Unterschied zwischen Fachsprache und klarer Sprache.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fachsprache und klare Sprache"
+  }
+ },
+ {
+  "id": "nebelhorn",
+  "js": "p52horn",
+  "nr": 494,
+  "name": "Nebelhorn",
+  "kategorie": "themenbilder",
+  "text": "Ein Boot steckt im Nebel. Ein tiefer Ton rollt als Bögen heran und schiebt eine Gasse frei. Es passt zu Orientierung durch ein klares Signal.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 278,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Orientierung durch ein klares Signal"
+  }
+ },
+ {
+  "id": "nebel-im-glas",
+  "js": "p52glas",
+  "nr": 495,
+  "name": "Nebel im Einmachglas",
+  "kategorie": "themenbilder",
+  "text": "Die Figur fängt den Nebel mit einem Glas ein und schraubt es zu. Der Raum ist klar, der Rest an Ungewissheit steht sichtbar im Regal. Es passt dazu, Unsicherheit offen zu benennen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Unsicherheit benennen"
+  }
+ }
+]
