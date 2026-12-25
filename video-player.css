@@ -1,0 +1,163 @@
+/* ============================================================================
+   nozilla Video-Player — subtitles that can be switched, in the CI look
+
+   Works with design-system.css and on its own (every token has a fallback);
+   the fonts come from project/fonts.css. Without video-player.js the browser
+   shows its own controls and the ::cue rule below.
+
+   Subtitles follow VIDEO.md §2 and §5: Inter Regular, black on white, 40 px in
+   a 1920 px picture, two lines of 42 characters, centred in the lower fifth
+   (216 px) that every film leaves empty, hard cut. All sizes are container
+   units of the picture, so they scale with it. Below 16 px nobody can read
+   them: from 560 px downwards the text stands under the picture instead.
+============================================================================ */
+.nz-player {
+  --_bg:      var(--nz-c-paper, #FFFEE5);
+  --_surface: var(--nz-surface, #FFFFFF);
+  --_text:    var(--nz-text, #000000);
+  --_line:    var(--nz-line, #000000);
+  --_focus:   var(--nz-focus, #00E88D);
+  --_rule:    var(--nz-stroke-rule, 2px);
+  --_bar:     52px;               /* height of the control bar */
+  position: relative;
+  margin: 0;
+  color: var(--_text);
+  background: var(--_surface);
+  border: var(--_rule) solid var(--_line);
+  box-shadow: 6px 6px 0 0 var(--nz-shadow-color, #000000);
+}
+.nz-player *, .nz-player *::before { box-sizing: border-box; }
+.nz-player [hidden] { display: none !important; }
+
+/* ── Picture ─────────────────────────────────────────────────────────────── */
+.nz-player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--_bg); }
+.nz-player video::cue { font-family: "Inter", system-ui, sans-serif; color: #000000; background: #FFFFFF; }
+.nz-player__stage { position: relative; container-type: inline-size; cursor: pointer; }
+
+/* Start sign: the one green spot, gone with the first play. It stands in the
+   lower right corner, so that title and motif of the preview stay whole. */
+.nz-player__start {
+  position: absolute; right: 24px; bottom: 24px;
+  right: 3cqw; bottom: 3cqw;
+  width: 72px; height: 72px;
+  width: clamp(48px, 9cqw, 112px); height: clamp(48px, 9cqw, 112px);
+  display: grid; place-items: center;
+  color: #000000;
+  background: var(--nz-signal, #00FF9C);
+  border: 3px solid #000000;
+  pointer-events: none;
+}
+.nz-player__start svg { width: 56%; height: 56%; }
+
+/* On the phone the subtitles stand below: the sign stays with the picture */
+@container (max-width: 559.98px) {
+  .nz-player__start { bottom: auto; top: calc(56.25cqw - 48px - 3cqw); }
+}
+
+.nz-player__message {
+  position: absolute; inset: 0; margin: auto;
+  width: fit-content; height: fit-content; max-width: 80%;
+  padding: 16px 24px;
+  font: 400 16px/1.55 "Inter", system-ui, sans-serif;
+  color: #000000; background: #FFFFFF; border: 2px solid #000000;
+}
+
+/* ── Subtitles ───────────────────────────────────────────────────────────── */
+.nz-player__caption {
+  position: absolute; left: 5%; right: 5%; bottom: 0;
+  min-height: 20%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.nz-player__caption p {
+  margin: 0;
+  padding: .25em .6em;
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 20px;                       /* browsers without container units */
+  font-size: max(16px, 2.0833cqw);       /* 40 px of 1920 px */
+  line-height: 1.3;
+  text-align: center;
+  white-space: pre-line;
+  color: #000000; background: #FFFFFF;
+}
+.nz-player__caption p:empty { display: none; }
+
+@container (max-width: 559.98px) {
+  .nz-player__caption {
+    position: static;
+    min-height: calc(2 * 1.35 * 16px + 24px);   /* two lines, the page does not jump */
+    background: #FFFFFF; border-top: 2px solid #000000;
+    cursor: default;
+  }
+  .nz-player__caption p { font-size: 16px; line-height: 1.35; padding: 8px 12px; white-space: normal; text-wrap: balance; }
+}
+
+/* ── Control bar: under the picture, never on it ─────────────────────────── */
+.nz-player__bar { display: flex; align-items: stretch; background: var(--_surface); border-top: var(--_rule) solid var(--_line); }
+.nz-player__btn {
+  flex: none;
+  min-width: var(--_bar); height: var(--_bar);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 0; padding: 0 12px;
+  font: 700 12px/1 "Space Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--_text); background: var(--_surface);
+  border: 0; border-left: var(--_rule) solid var(--_line); border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nz-player__btn:first-child { border-left: 0; border-right: var(--_rule) solid var(--_line); }
+.nz-player__btn svg { width: 28px; height: 28px; flex: none; }
+.nz-player__btn[aria-pressed="true"] { color: var(--_surface); background: var(--_text); }
+@media (hover: hover) {
+  .nz-player__btn:hover { box-shadow: inset 0 -4px 0 0 currentColor; }
+}
+.nz-player__btn:focus-visible, .nz-player__seek:focus-visible { outline: 3px solid var(--_text); outline-offset: -6px; box-shadow: inset 0 0 0 3px var(--_focus); }
+.nz-player__btn[aria-pressed="true"]:focus-visible { outline-color: var(--_surface); }
+
+.nz-player__seek {
+  -webkit-appearance: none; appearance: none;
+  flex: 1 1 0; min-width: 0; height: var(--_bar);
+  margin: 0; padding: 0 16px;
+  background: transparent; border-radius: 0; cursor: pointer;
+}
+/* A hard edge at the played share, no visible gradient */
+.nz-player__seek::-webkit-slider-runnable-track { height: 10px; border: var(--_rule) solid var(--_line); background: linear-gradient(to right, var(--_line) var(--_played, 0%), transparent 0); }
+.nz-player__seek::-moz-range-track { height: 10px; box-sizing: border-box; border: var(--_rule) solid var(--_line); background: linear-gradient(to right, var(--_line) var(--_played, 0%), transparent 0); }
+.nz-player__seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -9px; background: var(--_line); border: 0; border-radius: 0; }
+.nz-player__seek::-moz-range-thumb { width: 14px; height: 24px; background: var(--_line); border: 0; border-radius: 0; }
+
+.nz-player__time { flex: none; align-self: center; padding-right: 16px; font: 400 13px/1 "Space Mono", ui-monospace, Menlo, monospace; white-space: nowrap; }
+
+/* Narrow player: the time line gets a row of its own */
+.nz-player__controls { container-type: inline-size; }
+@container (max-width: 719.98px) {
+  .nz-player__bar { flex-wrap: wrap; }
+  .nz-player__seek { order: -1; flex: 1 0 100%; height: 44px; border-bottom: var(--_rule) solid var(--_line); }
+  .nz-player__time { margin-right: auto; padding-left: 12px; padding-right: 8px; }
+}
+@container (max-width: 439.98px) {
+  .nz-player__btn { min-width: 48px; padding: 0 8px; }
+  .nz-player__btn--cc svg { display: none; }
+  .nz-player__btn--cc { letter-spacing: .04em; }
+}
+@container (max-width: 339.98px) {
+  .nz-player__time span { display: none; }
+}
+
+/* ── Full screen: paper around the picture, the bar lies on its lower edge ── */
+.nz-player:fullscreen { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--_bg); border: 0; box-shadow: none; overflow: hidden; }
+.nz-player:fullscreen .nz-player__stage { flex: none; width: min(100vw, 100vh * 16 / 9); }
+.nz-player:fullscreen .nz-player__controls { position: absolute; left: 0; right: 0; bottom: 0; }
+.nz-player:fullscreen .nz-player__caption { bottom: var(--_bar); min-height: calc(20% - var(--_bar)); }
+.nz-player:fullscreen.is-idle { cursor: none; }
+.nz-player:fullscreen.is-idle .nz-player__stage { cursor: none; }
+/* Moved out, not hidden: a hidden button would lose the focus, and with it the keys */
+.nz-player:fullscreen.is-idle .nz-player__controls { transform: translateY(101%); }
+.nz-player:fullscreen.is-idle .nz-player__caption { bottom: 0; min-height: 20%; }
+
+@media (forced-colors: active) {
+  .nz-player__btn[aria-pressed="true"] { forced-color-adjust: none; color: Canvas; background: CanvasText; }
+  .nz-player__caption p { border: 1px solid CanvasText; }
+}

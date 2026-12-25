@@ -201,6 +201,21 @@ jobs:
       - name: Portalseite entsteht
         run: python3 scripts/build-effekte.py --seite "$RUNNER_TEMP/site"
 
+  player:
+    name: Video-Player
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Playwright (mit dem Chrome des Runners)
+        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install -g --silent playwright@1.63.0
+
+      - name: Untertitel, Tasten, Handy und Vollbild im Browser
+        env:
+          EFFEKTE_BROWSER: chrome
+        run: node scripts/pruefe-player.mjs
+
   video:
     name: Prüfung fertiger Videos
     runs-on: ubuntu-latest

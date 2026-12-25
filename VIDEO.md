@@ -39,6 +39,9 @@ und [`FIGUR.md`](FIGUR.md).
   `faststart`. Das ersetzt die Web-Fassung vom 17. 12. 2026, die als einzige
   ohne eingebrannte Untertitel war. Im VideoStudio ist es die Vorgabe von
   `studio erklaer`.
+* Auf der Webseite zeigt sie der Video-Player des CI (`video-player.js`,
+  Einbau in [`README.md`](README.md#video-player)): an und aus schaltbar, in
+  der Freizone, auf dem Handy unter dem Bild.
 
 ## 3 Farbe und Fläche
 
