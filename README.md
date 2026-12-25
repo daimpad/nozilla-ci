@@ -356,7 +356,7 @@ die sich gegenseitig stützen.</p>
 
 ## 🎨 Ikonografie
 
-Drei Dialekte, eine Familie — und in jedem Icon derselbe grüne Signaturpunkt.
+Drei Dialekte, eine Familie.
 
 ### Dialekt A: Heavy-Stroke
 
@@ -380,17 +380,9 @@ Drei Dialekte, eine Familie — und in jedem Icon derselbe grüne Signaturpunkt.
 
 Alle Icons sind **Custom SVGs** von nozilla.
 
-### Die Signatur — in jedem Icon
+### Kein Punkt neben dem Icon
 
-Jedes nozilla-Icon trägt unten rechts denselben Signal-Grün-Punkt — dieselbe 6 × 6-Marke, die die Wortmarke am Wortende und das Favicon tragen:
-
-```svg
-<rect x="54" y="54" width="6" height="6" fill="#00FF9C" stroke="none"/>
-```
-
-Immer dieselbe Stelle, immer dieselbe Größe, immer als letztes Element. Kein semantischer Marker, sondern das Erkennungszeichen des Sets: ein Punkt am Satzende. Sie gilt für **alle 523 Icons** — Kernset wie Katalog. Nicht für Wortmarke und Favicon, die tragen ihren Punkt selbst.
-
-`stroke="none"` ist Pflicht, sonst erbt der Punkt die 4-px-Kontur des Wurzelelements. Beide Builds setzen die Signatur automatisch — **nicht von Hand in einzelne Icons schreiben**, sonst läuft sie beim nächsten Export auseinander.
+Grün liegt nur **in** der Zeichnung, als gefüllte Fläche, wo es etwas bedeutet. Einen grünen Punkt neben dem Icon gibt es nicht (entschieden am 25. Dezember 2026). Bis dahin trug jedes Icon unten rechts eine Signatur von 6 × 6; die CI schlägt fehl, wenn sie zurückkommt. Der Punkt der Wortmarke und das Favicon bleiben, wie sie sind.
 
 ### Das Kernset — 61 Icons
 
@@ -402,7 +394,7 @@ Immer dieselbe Stelle, immer dieselbe Größe, immer als letztes Element. Kein s
 | Export & Prüfung | `python3 scripts/build-core-icons.py` (`--check` prüft nur) |
 | Decks | `SCRATCH=.. python3 mkdeck.py` in `templates/google-slides/build/` |
 
-Ein Icon wird genau einmal definiert und wahlweise als PPTX-Form oder als SVG gerendert — Deck und Web können so nicht auseinanderlaufen. Wer eine Geometrie ändert, führt den Export aus; die CI schlägt sonst fehl. Sie prüft dabei dreierlei: Signatur vorhanden, Freihaltezone unten rechts respektiert, committete Dateien auf dem Stand der Quelle.
+Ein Icon wird genau einmal definiert und wahlweise als PPTX-Form oder als SVG gerendert — Deck und Web können so nicht auseinanderlaufen. Wer eine Geometrie ändert, führt den Export aus; die CI schlägt sonst fehl. Sie vergleicht die committeten Dateien mit dem Stand der Quelle.
 
 ### Das große Set — 462 Icons
 

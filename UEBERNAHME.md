@@ -144,10 +144,9 @@ wie für Zeichen.
    zeichnet auch die Formen im Foliensatz, und das CI sagt zur Formsprache
    „Kanten. Immer." Ein Motiv der Webseite, das einen Bogen benutzt, wird hier
    zu einem Kantenzug.
-3. **Jedes Zeichen trägt die Signatur.** Ein grünes Quadrat bei 54,54, 6 × 6.
-   Der Generator setzt es selbst; du zeichnest es nicht mit. Dafür muss das
-   Motiv aus dieser Ecke herausbleiben, und `build-core-icons.py --check`
-   prüft genau das mit einer eigenen Freihaltezone.
+3. **Neben dem Zeichen steht kein Punkt.** Bis zum 25. Dezember 2026 saß unten
+   rechts ein grünes Quadrat, die Signatur. Es ist abgeschafft. Grün liegt nur in
+   der Zeichnung.
 4. **Fremde Markenlogos werden nicht nachgebaut.** Steht in `ICONS.md` und gilt
    ohne Ausnahme: Die 495 `brands`-Icons von Font Awesome sind Logos fremder
    Unternehmen, markenrechtlich geschützt, und ein Nachbau im Hausstil wäre eine
@@ -169,9 +168,9 @@ node scripts/build-icons.mjs --check
 node scripts/build-icons.mjs && git diff --quiet -- project/assets/icons ICONS.md icons.html
 ```
 
-Dazu die Signaturprüfung über beide Sätze: Jede Datei unter
-`project/assets/icon-*.svg` und `project/assets/icons/*.svg` muss die Zeichenkette
-`x="54" y="54" width="6" height="6" fill="#00FF9C"` enthalten.
+Dazu die Gegenprobe über beide Sätze: Keine Datei unter
+`project/assets/icon-*.svg` und `project/assets/icons/*.svg` enthält die
+Zeichenkette `x="54" y="54" width="6" height="6"`.
 
 **Sprache.** Antworten, Erklärungen und Pull-Request-Beschreibungen auf Deutsch.
 Kommentare im Code auf Deutsch; sie erklären, warum etwas so ist, nicht was die

@@ -214,11 +214,10 @@ Schema einer Szene:
                 bezeichnung?, zeilen?}, zeile {text, nummer?}, schritt {nummer,
                 text?}, linie {bis, gestrichelt?}, tabelle, balken,
                 stapelbalken und liniendiagramm (unten), zeichen {zeichen,
-                groesse?, gruen?}: ein Zeichen aus project/assets (icon-*) oder
+                groesse?}: ein Zeichen aus project/assets (icon-*) oder
                 project/assets/icons (nz-*), quadratisch 64, 96 (Vorgabe) oder
                 128 px, die Striche 4 px wie im Zeichensatz; es öffnet sich von
-                oben wie ein Blatt. Ohne gruen ganz Tinte, mit gruen wächst die
-                Signatur 9 Bilder danach grün wie ein Marker. Zeichen mit
+                oben wie ein Blatt, ganz in Tinte, ohne Grün. Zeichen mit
                 Schrift oder Farben außerhalb VIDEO.md Abschnitt 3 sind ein
                 Fehler (regeln.json, einblendungen.zeichen).
                 geht: ein Bild oder ein Stichwort [satz, wort], ab dem sie sich in
@@ -1158,12 +1157,11 @@ def zeichen_datei(name):
     return None
 
 
-def zeichen_svg(name, groesse, gruen=False):
+def zeichen_svg(name, groesse):
     """Ein Zeichen, wie der Film es zeichnet: <svg> groesse × groesse, alles Tinte, Striche in jeder
-    Größe 4 px wie im Zeichensatz. Ohne Grün fällt die Signatur weg und grüne Flächen werden Tinte;
-    mit Grün bleibt nur die Signatur grün (regeln.json, einblendungen.zeichen). Wirft ValueError,
-    wenn das Zeichen fremde Farben oder Text trägt."""
-    schluessel = (name, groesse, gruen)
+    Größe 4 px wie im Zeichensatz; grüne Flächen werden Tinte (regeln.json,
+    einblendungen.zeichen). Wirft ValueError, wenn das Zeichen fremde Farben oder Text trägt."""
+    schluessel = (name, groesse)
     if schluessel in _ZEICHEN:
         return _ZEICHEN[schluessel]
     pfad = zeichen_datei(name)
@@ -1176,16 +1174,7 @@ def zeichen_svg(name, groesse, gruen=False):
     if fremd:
         raise ValueError(f"{name}: Farben {', '.join(fremd)} gibt es im Film nicht (VIDEO.md Abschnitt 3)")
     innen = re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1)
-    sx, sy, sb, sh = ZEICHEN["signatur"]
-    sig = re.compile(rf'<rect x="{sx}(?:\.0)?" y="{sy}(?:\.0)?" width="{sb}(?:\.0)?" height="{sh}(?:\.0)?" '
-                     rf'fill="{B.SIG}" stroke="none"\s*/>')
-    hat_sig = bool(sig.search(innen))
-    innen = sig.sub("", innen)
     innen = re.sub(B.SIG, B.INK, innen, flags=re.I).replace("currentColor", B.INK)
-    if gruen:
-        if not hat_sig:
-            raise ValueError(f"{name}: das Zeichen hat keine Signatur, die grün werden kann")
-        innen += f'<rect x="{sx}" y="{sy}" width="{sb}" height="{sh}" fill="{B.SIG}" stroke="none"/>'
     k = ZEICHEN["raster"] / groesse
     innen = re.sub(r'stroke-width="([\d.]+)"', lambda m: f'stroke-width="{f(float(m.group(1)) * k)}"', innen)
     _ZEICHEN[schluessel] = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ZEICHEN["raster"]} '
@@ -1200,7 +1189,7 @@ NUR_FUER = {"tabelle": ("tabelle",), "balken": ("balken",), "stapelbalken": ("st
             "liniendiagramm": ("liniendiagramm",), "max": ("balken", "stapelbalken", "liniendiagramm"),
             "laenge": ("balken", "stapelbalken", "liniendiagramm"), "hoehe": ("liniendiagramm",),
             "marker": ("balken", "stapelbalken", "liniendiagramm"), "schritte": GRAFIK,
-            "zeichen": ("zeichen",), "groesse": ("zeichen",), "gruen": ("zeichen",),
+            "zeichen": ("zeichen",), "groesse": ("zeichen",),
             **{art: (art,) for art in FORMEN}}
 EIGENE_FELDER = {art: {k for k, arten in NUR_FUER.items() if art in arten} for art in (*GRAFIK, "zeichen")}
 # Teile, die ein Schritt je Art nennen kann
@@ -1761,10 +1750,8 @@ class Szene:
             g = x.get("groesse", ZEICHEN["groesse"])
             if g not in ZEICHEN["groessen"]:
                 raise ValueError(f"{eid}: „groesse“ ist {' oder '.join(map(str, ZEICHEN['groessen']))} Bildpunkte")
-            if type(x.get("gruen", False)) is not bool:
-                raise ValueError(f"{eid}: „gruen“ ist true oder false")
             try:
-                zeichen_svg(x["zeichen"], g, x.get("gruen", False))
+                zeichen_svg(x["zeichen"], g)
             except ValueError as e:
                 raise ValueError(f"{eid}: {e}")
         if x["art"] == "tabelle":
@@ -3704,10 +3691,8 @@ def _einblendung_aus(sz, eid, x):
         # Blätter und Gruppen aus Linie, Feld und Text, jede mit ihrem Bild; der Film zeichnet nur
         aus["formen"] = F.aus(x, x["ab"], [s["ab"] for s in x.get("schritte", [])], sz.marker_start(x))
     elif x["art"] == "zeichen":
-        g, gruen = x.get("groesse", ZEICHEN["groesse"]), x.get("gruen", False)
-        aus.update(zeichen=x["zeichen"], groesse=g, gruen=gruen, svg=zeichen_svg(x["zeichen"], g, gruen))
-        if gruen:
-            aus["gruen_ab"] = sz.marker_start(x)
+        g = x.get("groesse", ZEICHEN["groesse"])
+        aus.update(zeichen=x["zeichen"], groesse=g, svg=zeichen_svg(x["zeichen"], g))
     else:
         aus.update({k: x[k] for k in EINBLENDUNG_FELDER if k in x})
     if x["art"] in GRAFIK and sz.marker_start(x) is not None:
@@ -3723,8 +3708,8 @@ def _texte(x):
 
 
 def _hat_marker(x):
-    """Wächst nach dem Erscheinen etwas Grünes: ein Marker *wort* oder die Signatur eines Zeichens?"""
-    return any("*" in t for t in _texte(x)) or (x["art"] == "zeichen" and x.get("gruen", False))
+    """Wächst nach dem Erscheinen etwas Grünes: ein Marker *wort*?"""
+    return any("*" in t for t in _texte(x))
 
 
 def _ding_rahmen(key, werte=None, spiegel=False):
@@ -5317,12 +5302,7 @@ def selbsttest():
         falsch.append(f"Igel blickt nach links: nicht gespiegelt oder geprüft mit Fehlern {pruefe(links)[0]}")
     aus = _einblendung_aus(sz, "konsole", sz.einblendungen["konsole"])
     if B.SIG in aus["svg"] or "currentColor" in aus["svg"] or 'width="96"' not in aus["svg"]:
-        falsch.append("Zeichen ohne Grün: Signatur bleibt grün oder Größe falsch")
-    gr = szene(lambda d: (d["tiere"][0]["spur"].pop(1), d["tiere"][0]["spur"][0].update(ab=72),
-                          d["einblendungen"][0].update(gruen=True)), tie)
-    aus = _einblendung_aus(gr, "konsole", gr.einblendungen["konsole"])
-    if aus["svg"].count(B.SIG) != 1 or aus.get("gruen_ab") != 24 + WECHSEL_BILDER + MARKER_PAUSE or pruefe(gr)[0]:
-        falsch.append(f"Zeichen mit Grün: Signatur, Takt oder Prüfung falsch ({pruefe(gr)[0]})")
+        falsch.append("Zeichen: nicht ganz in Tinte oder Größe falsch")
     pixel = zeichen_svg("icon-pixel-skull", 128)
     if B.SIG in pixel or 'stroke-width="2"' not in pixel:
         falsch.append("Pixelzeichen: Grün wird nicht Tinte oder Strich ist in 128 px nicht 4 px")
@@ -5346,7 +5326,7 @@ def selbsttest():
     erwarte("Zeichen fremde Farbe", zc(0, zeichen="icon-cucumber"), "gibt es im Film nicht", tie)
     erwarte("Zeichen Größe", zc(0, groesse=100), "„groesse“ ist", tie)
     erwarte("Zeichen mit Text", zc(0, text="root"), "zeichen hat kein Feld „text“", tie)
-    erwarte("Zwei grüne Stellen", zc(0, gruen=True), "2 grüne Stellen", tie)
+    erwarte("Zeichen mit Grün", zc(0, gruen=True), "gruen", tie)
     erwarte("Zeichen verdeckt Tier", lambda d: (d["einblendungen"][1].update(ort=[1180, 600]),
                                                 d["einblendungen"][1].pop("an")), "verdeckt Tier igel", tie)
     erwarte("Zeichen außerhalb", zc(0, ort=[1900, 140]), "außerhalb der freien Fläche", tie)

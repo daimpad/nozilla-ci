@@ -4,5 +4,4 @@
   <circle cx="41" cy="25" r="10"/>
   <path d="M48 32 L51 35"/>
   <circle cx="41" cy="25" r="3.4" fill="#00FF9C" stroke="none"/>
-  <rect x="54" y="54" width="6" height="6" fill="#00FF9C" stroke="none"/>
 </svg>

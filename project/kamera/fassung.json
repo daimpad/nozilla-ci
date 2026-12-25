@@ -3,7 +3,7 @@
   "name": "Fassung mit Loop, Handlung und Gang",
   "version": "0.1.0",
   "status": "experimentell",
-  "beschreibung": "Ein Fabelwesen und ein Tier in ihrer Fassung auf dem Gerüst (WESEN.md, TIERE.md, Abschnitt Bewegung in Szenen): Der Datenhamster (verfeinert) steigt aus dem Boden auf und regt sich im Stand (Loop: Regung, Blinzeln, Atem), dann taucht ein Dokument auf und er stopft es in die Backe (Handlung). Er dreht sich nach rechts, trippelt seitlich zur Katze und dreht sich wieder nach vorn. Die Katze (Umriss) steht halb zu ihm gedreht, regt sich und sinkt am Ende wieder in den Boden. Das Grün steht als Zeichen am Hamster, die Fassungen bleiben ohne Grün (entschieden am 18. 12. 2026). Eine Bewegung zur selben Zeit, 9 Bilder Stand dazwischen, 33 Bilder Stand vor dem Abgang; Wesen und Tier im Maß der Figur, die Striche fest.",
+  "beschreibung": "Ein Fabelwesen und ein Tier in ihrer Fassung auf dem Gerüst (WESEN.md, TIERE.md, Abschnitt Bewegung in Szenen): Der Datenhamster (verfeinert) steigt aus dem Boden auf und regt sich im Stand (Loop: Regung, Blinzeln, Atem), dann taucht ein Dokument auf und er stopft es in die Backe (Handlung). Er dreht sich nach rechts, trippelt seitlich zur Katze und dreht sich wieder nach vorn. Die Katze (Umriss) steht halb zu ihm gedreht, regt sich und sinkt am Ende wieder in den Boden. Das Zeichen am Hamster ist ganz Tinte, die Fassungen bleiben ohne Grün (entschieden am 18. 12. 2026). Eine Bewegung zur selben Zeit, 9 Bilder Stand dazwischen, 33 Bilder Stand vor dem Abgang; Wesen und Tier im Maß der Figur, die Striche fest.",
   "bilder": "auto",
   "buehne": {"platte": [8, 7], "hoehe": 12},
   "tiere": [
@@ -17,7 +17,7 @@
               {"schritt": "drehen", "ansicht": 0, "ab": 290}]}
   ],
   "einblendungen": [
-    {"id": "akte", "art": "zeichen", "zeichen": "nz-file-lines", "groesse": 64, "an": "hamster", "gruen": true, "ab": 314}
+    {"id": "akte", "art": "zeichen", "zeichen": "nz-file-lines", "groesse": 64, "an": "hamster", "ab": 314}
   ],
   "kamera": [
     {"bild": 0, "stufe": "halbnah", "motive": ["hamster", "katze"]}
