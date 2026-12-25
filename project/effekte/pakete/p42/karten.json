@@ -1,0 +1,152 @@
+[
+ {
+  "id": "zelt-statt-haus",
+  "js": "p42zelt",
+  "nr": 315,
+  "name": "Zelt statt Haus",
+  "kategorie": "themenbilder",
+  "text": "Drinnen wird gearbeitet, und freitags holt jemand die Stange aus dem Zelt. Beim zweiten Mal kommt eine Schubkarre mit Beton, und auf dem Fundament steht ein Haus. Es passt zu Aufgaben, die dauerhaft sind und als Projekt bezahlt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Projekt statt Daueraufgabe"
+  }
+ },
+ {
+  "id": "leiter-ohne-sprossen",
+  "js": "p42leiter",
+  "nr": 359,
+  "name": "Leiter ohne Sprossen",
+  "kategorie": "themenbilder",
+  "text": "An der Wand lehnen zwei Holme ohne Sprossen, und die Tür liegt weit oben. Drei Personen setzen Sprosse um Sprosse ein, bis eine von ihnen oben ankommt. Es passt zu Kompetenzen, die gemeinsam aufgebaut werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kompetenzen aufbauen"
+  }
+ },
+ {
+  "id": "bildhauerei",
+  "js": "p42stein",
+  "nr": 362,
+  "name": "Bildhauerei",
+  "kategorie": "themenbilder",
+  "text": "Von einem großen Block fällt Stück um Stück, und lange ist nicht zu erkennen, was daraus wird. Der letzte Schlag zeigt einen einfachen Stuhl, und die Person setzt sich darauf. Es passt zum Weglassen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weglassen"
+  }
+ },
+ {
+  "id": "hammer-fuer-alles",
+  "js": "p42hammer",
+  "nr": 407,
+  "name": "Hammer für alles",
+  "kategorie": "themenbilder",
+  "text": "Der große Hammer trifft den Nagel, dann die Schraube und schließlich das Frühstücksei. Der Löffel lag die ganze Zeit daneben. Es passt zu einem Werkzeug, das jedes Problem lösen soll.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Werkzeug für jedes Problem"
+  }
+ },
+ {
+  "id": "geruest-ohne-haus",
+  "js": "p42geruest",
+  "nr": 416,
+  "name": "Gerüst ohne Haus",
+  "kategorie": "themenbilder",
+  "text": "Jede Verbindung am Gerüst ist geprüft und bekommt ihr Häkchen. Dann fällt die Plane mit der aufgedruckten Fassade, und dahinter steht nichts. Es passt zu Verfahren ohne Ergebnis.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Verfahren ohne Ergebnis"
+  }
+ },
+ {
+  "id": "loch-auf-loch-zu",
+  "js": "p42loch",
+  "nr": 417,
+  "name": "Loch auf, Loch zu",
+  "kategorie": "themenbilder",
+  "text": "Eine Person gräbt, die zweite schüttet hinter ihr alles wieder zu. Die dritte, die das Rohr legen sollte, liegt im Urlaub, und das Rohr liegt neben ihr. Es passt zu Abläufen, in denen ein Glied fehlt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "fehlendes Glied im Ablauf"
+  }
+ },
+ {
+  "id": "klotz-im-weg",
+  "js": "p42klotz",
+  "nr": 418,
+  "name": "Klotz im Weg",
+  "kategorie": "themenbilder",
+  "text": "Tag für Tag ärgert sich jemand über einen Betonklotz, klettert darüber, tritt dagegen und schiebt. Dann senkt sich ein Haus darauf, und der Klotz war das Fundament. Es passt zu Grundlagenarbeit, deren Nutzen erst spät sichtbar wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Grundlagenarbeit"
+  }
+ },
+ {
+  "id": "klinke-ohne-tuer",
+  "js": "p42klinke",
+  "nr": 419,
+  "name": "Klinke ohne Tür",
+  "kategorie": "themenbilder",
+  "text": "Eine Person bekommt eine glänzende Klinke überreicht und probiert sie an Baum, Zaun und Laterne. Am Ende kommt eine ganze Kiste Klinken nach. Es passt zu Lösungen, die ihr Problem noch suchen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Lösung sucht Problem"
+  }
+ },
+ {
+  "id": "falsche-wand",
+  "js": "p42wand",
+  "nr": 452,
+  "name": "Leiter an der falschen Wand",
+  "kategorie": "themenbilder",
+  "text": "Sprosse um Sprosse geht es an einer hohen Wand hinauf. Oben zeigt der Blick zurück, dass die Fahne auf dem Haus nebenan steht, und dort ist unten die Tür offen. Es passt zu Vorhaben, die schnell vorankommen und das falsche Ziel haben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ziel vor Tempo"
+  }
+ },
+ {
+  "id": "wasserwaage",
+  "js": "p42waage",
+  "nr": 462,
+  "name": "Wasserwaage",
+  "kategorie": "themenbilder",
+  "text": "Haus, Baum und Mensch stehen schief auf einer großen Wasserwaage. Eine Person hebt das tiefe Ende an, die Blase rückt in die Mitte, und alles steht gerade. Es passt zum Ausgleich.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 108,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ausgleich"
+  }
+ }
+]

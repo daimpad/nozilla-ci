@@ -58,6 +58,17 @@ jobs:
           pip install --quiet -r scripts/requirements.txt
           python3 scripts/build-bibliothek.py --ziel _site
 
+      # Die Musterszenen entstehen aus quelle.py und brauchen je Paket bis zu einer Minute. Der Zwischenspeicher
+      # hebt sie auf; build-effekte.py vergleicht die Prüfsumme der Quellen und baut nur neu, was sich geändert hat.
+      - name: Musterszenen aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: |
+            project/effekte/**/szenen.js
+            project/effekte/**/szenen.stand
+          key: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-${{ hashFiles('scripts/**/*.py', 'scripts/**/*.json', 'project/**/*.json', 'project/effekte/**/*.py') }}
+          restore-keys: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-
+
       - name: Seite der Spezialeffekte bauen
         run: python3 scripts/build-effekte.py --seite _site
 

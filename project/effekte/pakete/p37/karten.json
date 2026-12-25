@@ -1,0 +1,152 @@
+[
+ {
+  "id": "zug-der-vorlage",
+  "js": "p37zug",
+  "nr": 328,
+  "name": "Zugfahrt einer Vorlage",
+  "text": "Ein Blatt fährt mit dem Zug zum Rat. An jedem Halt bekommt es Anmerkungen ins Gepäck, bis der Koffer nicht mehr durch die Tür passt. Es passt zum Weg einer Vorlage durch die Gremien.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weg einer Vorlage durch die Gremien"
+  }
+ },
+ {
+  "id": "probefahrt",
+  "js": "p37probe",
+  "nr": 331,
+  "name": "Probefahrt auf dem Feldweg",
+  "text": "Das glänzende Auto bleibt im Acker stecken, das unscheinbare fährt vorbei. Es passt zu Erprobungen unter echten Bedingungen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unter echten Bedingungen testen"
+  }
+ },
+ {
+  "id": "tandem",
+  "js": "p37tandem",
+  "nr": 336,
+  "name": "Tandem mit zwei Lenkern",
+  "text": "Zwei sitzen Rücken an Rücken und treten in entgegengesetzte Richtungen, bis sich eine Person umdreht. Es passt zur Zusammenarbeit von Verwaltung und Zivilgesellschaft.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 222,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Verwaltung und Zivilgesellschaft"
+  }
+ },
+ {
+  "id": "fahrschule",
+  "js": "p37schule",
+  "nr": 349,
+  "name": "Fahrschule",
+  "text": "Die KI lenkt, der Mensch hat die zweite Bremse und braucht sie auch. Es passt zur menschlichen Aufsicht über KI-Systeme.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 150,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "menschliche Aufsicht über KI"
+  }
+ },
+ {
+  "id": "parkuhr",
+  "js": "p37parkuhr",
+  "nr": 357,
+  "name": "Parkuhr am Projekt",
+  "text": "Statt zu bauen, läuft die Figur mit Münzen zur Parkuhr und zurück, bis das Projekt eine Kralle trägt. Es passt zu befristeter Förderung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 206,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "befristete Förderung"
+  }
+ },
+ {
+  "id": "ampel-im-nichts",
+  "js": "p37ampel",
+  "nr": 409,
+  "name": "Ampel im Nichts",
+  "text": "Weit und breit keine Straße und kein Auto, die Figur wartet trotzdem auf Grün. Es passt zu Regeln, deren Anlass verschwunden ist.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 98,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Regel ohne Grund"
+  }
+ },
+ {
+  "id": "stuetzraeder",
+  "js": "p37stuetz",
+  "nr": 438,
+  "name": "Stützräder in der Luft",
+  "text": "Die Figur fährt längst allein, die Stützräder drehen sich in der Luft. Jemand schraubt sie ab, und nichts geschieht. Es passt zu Übergangslösungen, die enden dürfen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Übergangslösungen beenden"
+  }
+ },
+ {
+  "id": "reifenwechsel",
+  "js": "p37reifen",
+  "nr": 439,
+  "name": "Reifenwechsel bei voller Fahrt",
+  "text": "Zwei fahren, eine Person hängt am Trittbrett und wechselt das Rad. Es passt zur Modernisierung im laufenden Betrieb.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Modernisierung im laufenden Betrieb"
+  }
+ },
+ {
+  "id": "bahnsteiguhren",
+  "js": "p37bahnsteig",
+  "nr": 441,
+  "name": "Zwei Uhren am Bahnsteig",
+  "text": "Ein Zug fährt ab, während der andere einrollt. Jemand stellt beide Uhren gleich, und der Umstieg gelingt. Es passt zu Terminen, die aufeinander abgestimmt sind.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 238,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Abstimmung zwischen Stellen"
+  }
+ },
+ {
+  "id": "strasse-aus-der-tube",
+  "js": "p37tube",
+  "nr": 460,
+  "name": "Straße aus der Tube",
+  "text": "Die Figur drückt sich die Straße selbst vor die Füße, genau so weit, wie sie gekommen ist. Es passt zu Infrastruktur, die im Gehen entsteht.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Infrastruktur im Entstehen"
+  }
+ }
+]
