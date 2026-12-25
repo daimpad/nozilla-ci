@@ -26,7 +26,7 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 | Beine | gerade Röhren (`glied()` aus `scripts/build-figur.py`), vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
 | Beine der Katze | Leib und Beine sind eine Form (23.12.2026): Keule oder Schulter, Gelenk, schmaler Lauf, Pfote, ohne Knick am Leib; ferne Beine liegen dahinter. Dieselbe Form (`katze_leib()` in `scripts/wesen/modelle_probe.py`) tragen Vorlage, Fassungen, Ansichten und Gang |
 | Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`); auf dem Gerüst auch von vorn und schräg (Abschnitt Fassungen und Ansichten) |
-| Mimik | ein Auge, kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
+| Mimik | ein Auge, das auf- und zugehen kann (Abschnitt Miene); kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
 | Größe | Grundmaß der Figur (Figur 1,0 ist 96 hoch). Kleine Tiere sind größer, als sie wären |
 | Stacheln, Federn, Fell | als runde Buckel im Umriss, nie als Bündel einzelner Striche |
 
@@ -119,11 +119,37 @@ gehen, ohne `gruen` (entschieden am 18. 12. 2026). Regeln und Probe stehen in
 ein Tier im Profil (90°), wie es gezeichnet ist. Der Kiebitz brütend bleibt
 stehen, Fisch und Biene schwimmen und fliegen in ihrer Gangart.
 
+## Miene, Maul und Lauf (25. Dezember 2026)
+
+Jedes Tier öffnet und schließt die Augen und zeigt damit, wie es ihm geht. Bogen:
+[`tiere-miene.svg`](project/assets/tiere/tiere-miene.svg). In der Szene steht `"miene"` am Tier. Ohne
+Schritt trägt es sie von Anfang an; mit dem Schritt `gesicht` sieht es erst normal aus und wechselt
+dann, dazwischen ist das Auge zu. Mit `"fassung"` gibt es das nicht. Probe:
+[`project/kamera/tiere-miene.json`](project/kamera/tiere-miene.json).
+
+| Miene | Bedeutung |
+| --- | --- |
+| `offen` | wach, so ist die Vorlage gezeichnet |
+| `zu` | schläft, genießt |
+| `froh` | freut sich; der Hund öffnet dabei das Maul |
+| `staunt` | staunt, erschrickt |
+| `muede` | müde, gelangweilt |
+| `skeptisch` | zweifelt, kneift das Auge zusammen |
+
+Der Hund hat ein Maul, das sich öffnet, und trägt darin etwas: `"traegt": "stock"` oder `"blatt"`.
+Für den Lauf gibt es Trab und Galopp (`hund_bild(lauf=…)`). Die Pfote steht am Boden, während der Leib
+darüber nach vorn geht, und schwingt erst in der Luft nach vorn. Die Phase kommt aus dem Weg
+(`hund_schritt`), sonst rutschen die Pfoten; `--check` prüft beides. Bogen:
+[`tiere-hund.svg`](project/assets/tiere/tiere-hund.svg).
+
+Schwein und Elefant gibt es von vorn, nur für die Motive ([`EFFEKTE.md`](EFFEKTE.md)): `schwein()` und
+`elefant()` in `project/effekte/kern/tiere.js`, mit denselben Mienen, Blick, Blinzeln, Ohren und Rüssel.
+
 ## Regung im Stand (entschieden am 18. Dezember 2026)
 
 Ein Tier, das steht, regt sich wie ein Fabelwesen ([`WESEN.md`](WESEN.md),
 Abschnitt Regung im Stand): in kurzen Stößen das, wofür es bekannt ist, wenige
-Schläge im Rhythmus, dann Ruhe. Tiere blinzeln nicht (ihre Augen sind Punkte).
+Schläge im Rhythmus, dann Ruhe. Dazwischen blinzeln Tiere (seit dem 25. 12. 2026).
 Die Regung zählt nicht als Bewegung ([`VIDEO.md`](VIDEO.md), Abschnitt 6).
 Takt und Teile in `scripts/build-tiere.py` (`REGUNG`, `regt`), Bogen:
 [`tiere-regung.svg`](project/assets/tiere/tiere-regung.svg).

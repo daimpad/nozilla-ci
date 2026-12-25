@@ -319,13 +319,75 @@ def hund_beine():
     return [hinterbein(4.6, -20.5), hinterbein(-4.6, -15.5), vorderbein(4.6, 10.5), vorderbein(-4.6, 16.5)]
 
 
-def hund_leib(mach, **k):
+# Lauf der Seitenzeichnung (25.12.2026: im Motiv stoeckchen liefen die Beine rückwärts). Je Gang: halbe Schrittweite
+# am Boden, Anteil des Stands, Hub der Pfote, Phase der Beine (hinten fern, hinten nah, vorn fern, vorn nah),
+# Wippen des Leibs, Nicken in Grad. Ein Durchlauf bringt den Hund um 2 · weite / stand nach vorn (hund_schritt).
+HUND_GANG = {"trab": dict(weite=10.5, stand=0.45, hub=6.5, phasen=(0.0, 0.5, 0.5, 0.0), wippen=1.6, nicken=0.0),
+             "galopp": dict(weite=14.0, stand=0.24, hub=8.0, phasen=(0.0, 0.09, 0.50, 0.59), wippen=4.5, nicken=6.0)}
+HUND_DREH = (0.0, -28.0)     # um diesen Punkt (z, y) nickt der Leib
+
+
+def hund_schritt(gang):
+    """Weg eines Durchlaufs im Maß der Zeichnung: Wer die Phase aus dem Weg rechnet, dessen Pfoten rutschen nicht."""
+    g = HUND_GANG[gang]
+    return 2 * g["weite"] / g["stand"]
+
+
+def hund_haltung(phase, gang):
+    """(dy, Grad): wie hoch der Leib im Lauf liegt und wie weit er nickt (negativ: Nase hoch)."""
+    g = HUND_GANG[gang]
+    dy = -g["wippen"] * (0.5 - 0.5 * math.cos(4 * math.pi * (phase - 0.14)))
+    return dy, -g["nicken"] * math.cos(2 * math.pi * (phase - 0.28))
+
+
+def hund_lauf_beine(phase, gang):
+    """Vier Beine im Lauf nach rechts, Phase 0 … 1. Die Pfote steht am Boden und wandert dabei unter dem Leib nach
+    hinten, dann hebt sie sich und schwingt nach vorn. Knie, Sprunggelenk und Handwurzel folgen der Pfote."""
+    g = HUND_GANG[gang]
+    dy, grad = hund_haltung(phase, gang)
+    w = math.radians(-grad)
+    beine = []
+    for nr, bein in enumerate(hund_beine()):
+        hinten = nr < 2
+        K = bein.K
+        (x0, yh, zh), _ = K[0]
+        q = (phase - g["phasen"][nr]) % 1.0
+        if q < g["stand"]:
+            zf, hub, kipp = g["weite"] * (1 - 2 * q / g["stand"]), 0.0, 0.0
+        else:
+            v = (q - g["stand"]) / (1 - g["stand"])
+            u = v * v * (3 - 2 * v)
+            zf, hub = g["weite"] * (2 * u - 1), g["hub"] * math.sin(math.pi * v) ** 0.8
+            kipp = math.radians(70 * math.sin(math.pi * min(1.0, v / 0.75)))
+        # Pfote am Boden, zurückgerechnet in den nickenden Leib
+        zb, yb = zh + (1.5 if hinten else 0.5) + zf, K[3][0][1] - hub - dy
+        rz, ry = zb - HUND_DREH[0], yb - HUND_DREH[1]
+        zb, yb = HUND_DREH[0] + rz * math.cos(w) - ry * math.sin(w), HUND_DREH[1] + rz * math.sin(w) + ry * math.cos(w)
+        lang = K[3][0][1] - yh
+        ist = math.hypot(zb - zh, yb - yh)
+        nz, ny = (yb - yh) / ist, -(zb - zh) / ist          # quer zum Bein, nach vorn
+        beuge = math.sqrt(max(0.0, lang * lang - ist * ist)) * 0.5
+        punkte = [K[0]]
+        for i, kraft in ((1, 0.45 if hinten else -0.35), (2, -0.6 if hinten else 0.75)):
+            (x, y, z), r = K[i]
+            t = (y - yh) / lang
+            quer = (z - zh) - (K[3][0][2] - zh) * t + beuge * kraft
+            punkte.append(((x, yh + (yb - yh) * t + ny * quer, zh + (zb - zh) * t + nz * quer), r))
+        x = K[3][0][0]
+        punkte.append(((x, yb, zb), K[3][1]))
+        c, d = math.cos(kipp + w), math.sin(kipp + w)
+        punkte.append(((x, yb + 1.1 * c + 3.0 * d, zb + 3.0 * c - 1.1 * d), K[4][1]))
+        beine.append(Kugelzug(punkte))
+    return beine
+
+
+def hund_leib(mach, lauf=None, **k):
     """Leib mit Kopf und Beine des Hundes als eine Form: (Leib, Beine). Der Leib folgt dem Umriss der Zeichnung
-    (relief.VerbundZ), auch in der Kehle zwischen Rücken und Kopf."""
+    (relief.VerbundZ), auch in der Kehle zwischen Rücken und Kopf. lauf: (Phase, Gang) statt Stand."""
     import relief
     zs = [-27.95 + 75.9 * i / 50 for i in range(51)]
     H = hoehen(HUND_LEIB, zs)
-    beine = hund_beine()
+    beine = hund_lauf_beine(*lauf) if lauf else hund_beine()
     S = [(z, hund_breite(z, (H[z][1] - H[z][0]) / 2), (H[z][0] + H[z][1]) / 2, H[z][0], H[z][1])
          for z in zs if H[z] and H[z][1] - H[z][0] > 0.02]
     return relief.VerbundZ(S, mach).binde(beine, **k), beine

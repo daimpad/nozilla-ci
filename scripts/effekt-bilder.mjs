@@ -69,6 +69,8 @@ const { chromium } = playwright();
 const kanal = process.env.EFFEKTE_BROWSER;      // z. B. „chrome“: der installierte Browser statt des mitgelieferten
 const browser = await chromium.launch(kanal ? { channel: kanal } : {});
 const ergebnis = [];
+// Gemeinsame Zeichnungen (kern/*.js) laden nach dem Kern, in der Reihenfolge der Namen
+const HILFEN = fs.readdirSync(path.join(ORT, "kern")).filter(n => n.endsWith(".js") && !["kern.js", "lies.js", "szenen.js"].includes(n)).sort().map(n => path.join(ORT, "kern", n));
 let schlecht = 0, dran = 0;
 const arbeite = async () => {
   while (dran < effekte.length) {
@@ -77,7 +79,7 @@ const arbeite = async () => {
     seite.on("pageerror", x => fehler.push(x.message));
     await seite.goto(pathToFileURL(path.join(ORT, "blatt.html")).href);
     const paket = path.join(ORT, "pakete", auftrag.paket);
-    for (const s of [path.join(ORT, "kern", "kern.js"), path.join(ORT, "kern", "szenen.js"), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
+    for (const s of [path.join(ORT, "kern", "kern.js"), ...HILFEN, path.join(ORT, "kern", "szenen.js"), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });

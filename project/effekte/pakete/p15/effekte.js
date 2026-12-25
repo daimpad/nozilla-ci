@@ -116,7 +116,7 @@ const p15Elefant = {
   n: 240,
   baue(svg) {
     svg.innerHTML = grund("p15e-r", `<g transform="translate(0 40)">${szene("p15-raum", "p15e")}</g>`);
-    const raum = svg.lastElementChild; raum.querySelector("g[clip-path]").removeAttribute("clip-path");
+    const raum = this.raum = neu(svg, ""); raum.append(raum.previousElementSibling); raum.querySelector("g[clip-path]").removeAttribute("clip-path");
     const w = this.w = weltIn(svg), s = this.s = MASS["p15-raum"].s, erste = w.querySelector("[data-id]");
     this.e = neu(w, "", erste); this.o = ipw(2.35, 2.35, 0, s);
     // Drei Personen, je ruhig, redend und erstaunt; jede hat zwei Teile vor und hinter dem Stuhl
@@ -129,23 +129,19 @@ const p15Elefant = {
     this.p.forEach((q, i) => { const k = stille ? 2 : wer && wer[2] === i ? 1 : 0; q.forEach((g, j) => g.forEach(x => zeig(x, j === k))); });
     let bl = ""; if (wer) { const [x, y] = this.kopf[wer[2]], v = haus(anteil(f, wer[0], 8)), t = anteil(f, wer[0] + 4, 20), li = wer[2] !== 1, d = [0, 1, 2].map(i => { const l = [96, 120, 60][i], u = Math.min(Math.max(t * 3 - i, 0), 1); return u > 0 ? `M${li ? -160 : 44},${-104 + i * 25}h${r1(l * u)}` : ""; }).join(""); bl = `<g transform="translate(${r1(x + (li ? -34 : 34))} ${r1(y + 14)}) scale(${v.toFixed(3)})">${blase(li ? -100 : 104, -80, 96, 60)}${d ? strich(d, 8) : ""}</g>`; }
     setze(this.b, bl);
-    // Elefant: atmet, schaut den Redenden zu, hebt zuletzt den Rüssel
-    const heb = weg(f, 128, 14) - weg(f, 200, 20), hust = [R, R + 14].some(t => f >= t && f < t + 8), ruck = hust ? 10 * Math.sin((f - R) * 1.9) : 0, atem = 1 + 0.008 * Math.sin(f / 40 * PI2);
-    const bk = f < 122 ? (wer ? [-9, 8, 5][wer[2]] : 0) : 0, by = f < 122 ? 5 : 0, ohr = 7 * Math.sin(f / 30 * PI2) + (hust ? 16 : 0), lid = f % 61 > 56;
-    const k7 = ` stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
-    const ohrp = q => { const P = [[80, -470], [150, -545 - ohr], [262, -540 - ohr], [312 + ohr, -440], [290 + ohr, -330], [214, -262], [140, -300], [92, -360]].map(([x, y]) => [q * x, y]); return `<path d="${kurve(P, true)}" fill="${WEISS}"${k7}/><path d="${kurve([[128, -462], [196, -488 - ohr], [252 + ohr * 0.6, -424], [214, -330]].map(([x, y]) => [q * x, y]))}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`; };
-    const bein = x => `<path d="M${x - 62},-190V-22Q${x - 62},0 ${x - 40},0H${x + 44}Q${x + 66},0 ${x + 66},-22V-190" fill="${WEISS}"${k7}/><path d="M${x - 40},-4v-16a13,13 0 0 1 26,0v16M${x - 12},-4v-18a13,13 0 0 1 26,0v18M${x + 16},-4v-16a13,13 0 0 1 26,0v16" fill="none" stroke="${INK}" stroke-width="5"/>`;
-    // Rüssel: Mittellinie von der Stirn, hängt oder rollt sich vor den Mund
-    const A = [[0, -430], [0, -360], [-3, -290], [-10, -220], [-26, -160], [-62, -128]], B = [[0, -430], [4, -330], [44, -250], [124, -232], [176, -290], [138, -352]], m = A.map((q, i) => T3(q, B[i], heb)), breit = [104, 88, 74, 62, 52, 46];
-    const fein = []; for (let i = 0; i < m.length - 1; i++) for (let j = 0; j < 6; j++) { const t = j / 6, [a, b, c, d] = [m[Math.max(i - 1, 0)], m[i], m[i + 1], m[Math.min(i + 2, m.length - 1)]]; fein.push([...[0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3)), mische(breit[i], breit[i + 1], t)]); } fein.push([...m[5], breit[5]]);
-    const rand = q => fein.map((p, i) => { const a = fein[Math.max(i - 1, 0)], b = fein[Math.min(i + 1, fein.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + q * (b[1] - a[1]) / l * p[2] / 2, p[1] - q * (b[0] - a[0]) / l * p[2] / 2]; });
-    const li = rand(1), re = rand(-1), ende = kurve([...li.slice(3), ...re.slice(3).reverse()]);
-    let falten = ""; for (const i of [9, 13, 17, 21]) falten += `M${ecken([T3(li[i], re[i], 0.16)])}L${ecken([T3(li[i], re[i], 0.62)])}`;
-    const augen = [-1, 1].map(q => lid || hust ? strich(`M${q * 82 - 15},-432h30`, 7) : `<circle cx="${q * 82}" cy="-432" r="21" fill="${WEISS}" stroke="${INK}" stroke-width="6"/><circle cx="${q * 82 + bk}" cy="${-432 + by}" r="10"/>`).join("") + strich(`M-112,${-468 - 8 * heb}l46,${heb > 0.5 ? 6 : -8}M112,${-468 - 8 * heb}l-46,${heb > 0.5 ? 6 : -8}`, 8);
-    const zahn = q => `<path d="M${q * 58},-352q${q * 8},56 ${q * 46},70q${q * -8},-40 ${q * -4},-84Z" fill="${WEISS}"${k7}/>`;
-    const leib = [[-150, -400], [-232, -300], [-250, -180], [-205, -84], [-100, -62], [100, -62], [205, -84], [250, -180], [232, -300], [150, -400]];
-    this.e.setAttribute("transform", `translate(${r1(this.o[0] + ruck)} ${r1(this.o[1])}) scale(${(0.82 / atem).toFixed(4)} ${(0.82 * atem).toFixed(4)})`);
-    this.e.innerHTML = bein(-150) + bein(146) + `<path d="${kurve(leib, true)}" fill="${WEISS}"${k7}/>` + ohrp(-1) + ohrp(1) + `<path d="${kurve([[-128, -470], [-96, -552], [0, -584], [96, -552], [128, -470], [132, -392], [92, -330], [0, -306], [-92, -330], [-132, -392]], true)}" fill="${WEISS}"${k7}/>` + zahn(-1) + zahn(1) + `<path d="${ende}" fill="${WEISS}"${k7}/><path d="${falten}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` + augen + (hust ? `<g transform="translate(110 -330)">${ausrufe(130, 200, -50, 22, 3, 11)}</g>` : "");
+    // Elefant: atmet, schaut den Redenden zu, verliert die Geduld, räuspert sich und freut sich über die Stille
+    const T = [R, R + 14], beben = T.reduce((x, t) => x + (f < t ? 0 : Math.min((f - t) / 2, 1) * Math.exp(-Math.max(f - t - 6, 0) / 4)), 0), hust = T.some(t => f >= t && f < t + 8);
+    const heb = weg(f, 128, 14) - weg(f, 204, 22), ruck = 13 * beben * Math.sin((f - R) * 1.9), atem = 1 + 0.008 * Math.sin(f / 40 * PI2);
+    const ziel = [[-0.85, 0.75], [0.7, 0.8], [0.55, 0.8]]; let blick = [0, 0.55];
+    for (const [ab, bis, i] of folge) { if (f >= ab) blick = blick.map((x, j) => mische(x, ziel[i][j], weg(f, ab + 3, 10))); if (f >= bis && i === 0 && ab > 100) blick = blick.map(x => x * (1 - weg(f, bis, 8))); }
+    const miene = f < 88 ? tiermiene("offen") : f < R - 6 ? tiermiene("offen", "skeptisch", weg(f, 88, 12)) : f < R + 24 ? tiermiene("skeptisch", "zu", weg(f, R - 6, 5)) : f < 196 ? tiermiene("zu", "staunt", weg(f, R + 24, 8)) : tiermiene("staunt", "froh", weg(f, 196, 12));
+    const ohr = 7 * Math.sin(f / 30 * PI2) + 22 * beben * Math.abs(Math.sin((f - R) * 0.95));
+    this.e.setAttribute("transform", `translate(${r1(this.o[0] + ruck)} ${r1(this.o[1])}) rotate(${r1(ruck * 0.12)}) scale(${(0.845 / atem).toFixed(4)} ${(0.845 * atem).toFixed(4)})`);
+    this.e.innerHTML = elefant({ miene, blick, zu: f < 88 ? tierblinzeln(f, 61, 30) : 0, ohr, ruessel: heb, w: 7 }) + (hust ? `<g transform="translate(150 -340)">${ausrufe(215, 280, -34, 14, 3, 10)}</g>` : "");
+    // Ein kleines Erdbeben: Der Raum bebt mit, die Personen bleiben, wo sie sind
+    const bx = r1(9 * beben * Math.sin((f - R) * 2.3)), by = r1(5 * beben * Math.sin((f - R) * 3.1 + 1));
+    this.raum.setAttribute("transform", `translate(${bx} ${by})`);
+    this.p.forEach(q => q.forEach(g => g.forEach(x => { if (x._ort === undefined) x._ort = x.getAttribute("transform") || ""; x.setAttribute("transform", `translate(${r1(-bx)} ${r1(-by)}) ${x._ort}`.trim()); })));
   }
 };
 const entpackt = p => p.replace(/~(\d)/g, (_, n) => KURZ[n]).replace(/ p="([^"]+)"/g, (_, q) => ` d="${pfad(q)}"`);

@@ -106,6 +106,7 @@ def sammle():
         "bewegungen": sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(CI, "project", "bewegung", "*.json"))
                              if os.path.basename(p) != "regeln.json"),
         "tiere": [(k, name, k in tiere.OBEN) for k, name, _ in tiere.TIERE],
+        "tiermienen": list(tiere.MIENEN), "tierlasten": sorted(tiere.LASTEN),
         "wesen": [(w[0], w[1], w[2], w[0] in wesen.OBEN) for w in wesen.WESEN],
         "fassungen": mit_fassung,
         "einblendungen": list(regeln["einblendungen"]["arten"]),
@@ -235,6 +236,8 @@ def text(k):
           "Nur auf Wunsch oder als Vorschlag, nie von selbst. Ein Tier zählt zu den drei Figuren im Bild.", ""]
     z.append("- " + ", ".join(f"`{kennung}` {name}" + (" (kann von oben kommen)" if oben else "")
                               for kennung, name, oben in k["tiere"]))
+    z.append(f"- Miene (`miene`, Schritt `gesicht` führt hinein): {code(k['tiermienen'])}")
+    z.append(f"- Im Maul des Hundes (`traegt`): {code(k['tierlasten'])}")
     z.append("")
 
     z += ["## Fabelwesen (`wesen`, WESEN.md)", "",

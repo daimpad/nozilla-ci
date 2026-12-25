@@ -260,7 +260,9 @@ def seite(r):
     da = {k: n for k, n in r["kategorien"].items() if any(e["kategorie"] == k for e in ef.values())}
     marken = "".join(f'<a class="cat-chip" href="#{k}">{esc(n)} <span>{sum(e["kategorie"] == k for e in ef.values())}</span></a>'
                      for k, n in da.items())
-    daten = {"effekte": ef, "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
+    hilfen = sorted(n[:-3] for n in os.listdir(os.path.join(ORT, "kern"))
+                    if n.endswith(".js") and n not in ("kern.js", "lies.js", "szenen.js"))
+    daten = {"effekte": ef, "kern": hilfen, "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
     body = (f'<div class="cat-bar"><div class="se-suche"><input id="effekteSuche" type="search" '
             f'placeholder="Effekte filtern: Name, Zweck, Kennung" aria-label="Spezialeffekte filtern"/>'
             f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'

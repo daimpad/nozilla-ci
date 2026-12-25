@@ -368,27 +368,31 @@ const p46stoeckchen = einmal(240, {
     if (f < 32) st = stock(hd[0] + 4, hd[1] - 6, mische(-50, -80, anteil(f, 16, 12)));
     else if (f < 58) { const t = anteil(f, 32, 26), p = wurf([hd[0], hd[1]], [2050, 700], 300, t); st = stock(p[0], p[1], t * 900); }
     // Der Hund rennt hinterher und kommt mit einem Baum zurück
-    const hg = 5.7, hy = 896;
-    let hx = 900, sp = 1, hn = "hund-steht", hi = 2 + 2 * Math.sin(f * 0.9);
-    if (f >= 36 && f < 72) { const w = 1320 * (anteil(f, 36, 34) ** 1.4); hx = 900 + w; hn = "hund-trabt"; hi = ((f - 36) * 1.1) % 12; }
-    const kommt = f >= 98, bx = mische(3050, 1270, f < 166 ? anteil(f, 98, 68) * (1.12 - 0.12 * anteil(f, 98, 68)) : 1);
-    if (kommt) { sp = -1; hx = bx; if (f < 166) { hn = "hund-traegt"; hi = ((f - 98) * 0.85) % 12; } else { hn = "hund-steht"; hi = f < 180 ? 2 : 2 + 2 * Math.sin(f * 1.1); } }
-    const wipp = kommt && f < 166 ? 7 * Math.sin(f * 0.9) : 0;
-    zeig(this.hund, f < 72 || kommt); stelle(this.hund, hn, hi, hx, hy + (hn === "hund-trabt" ? -10 * Math.abs(Math.sin(f * 0.55)) : wipp * 0.5), hg, sp, 6.5);
+    const hg = 5.7, hy = 896, DA = 166, TRAB = 46.7 * hg, GALOPP = 116.7 * hg;     // Weg eines Durchlaufs je Gang (hund_schritt in modelle_probe.py)
+    const wedelt = 2 + 2 * Math.sin(f * 0.9), blinzelt = tierblinzeln(f, 58, 9) > 0.5;
+    let hx = 900, sp = 1, hn = f < 16 ? (blinzelt ? "hund-zu" : "hund-offen") : "hund-froh", hi = wedelt;
+    if (f >= 36 && f < 72) { const w = 1320 * (anteil(f, 36, 34) ** 1.4); hx = 900 + w; hn = "hund-rennt"; hi = (w / GALOPP % 1) * 24; }
+    // Zurück im Trab: Die Phase folgt dem Weg, darum rutschen die Pfoten nicht
+    const kommt = f >= 98, rest = 1780 * (1 - anteil(f, 98, DA - 98)) ** 1.35, phase = ((0.22 - rest / TRAB) % 1 + 1) % 1;
+    if (kommt) { sp = -1; hx = 1270 + rest; if (f < DA) { hn = blinzelt ? "hund-traegt-zu" : "hund-traegt-offen"; hi = phase * 24; } else { hn = f < 170 ? "hund-haelt" : f < 184 ? "hund-staunt" : f % 58 > 53 ? "hund-zu" : "hund-froh"; hi = f < 184 ? 2 : 2 + 2 * Math.sin(f * 1.1); } }
+    const wipp = kommt && f < DA ? -1.6 * hg * (0.5 - 0.5 * Math.cos(4 * Math.PI * (phase - 0.14))) : 0;
+    zeig(this.hund, f < 72 || kommt); stelle(this.hund, hn, hi, hx, hy, hg, sp, 6.5);
     // Der Baum: Krone voran, Stamm im Maul, Wurzeln hinten. (0, 0) liegt am Maul
     const faellt = fall(f, 170, 9), auf = f >= 179 ? 9 * feder(f, 179, 5, 0.9) * Math.exp(-(f - 179) / 10) : 0;
-    const maul = [hx - 40 * hg, hy - 41 * hg], by = f < 170 ? maul[1] + wipp : mische(maul[1], 768, faellt) - Math.abs(auf), bw = f < 170 ? -1.5 + 1.4 * Math.sin(f * 0.45 + 0.6) : mische(-1, 0, faellt);
+    const maul = [hx - 40 * hg, hy - 41 * hg], by = f < 170 ? maul[1] + wipp : mische(maul[1], 768, faellt) - Math.abs(auf), bw = f < 170 ? -1.5 + 1.4 * Math.sin(phase * 4 * Math.PI + 0.6) : mische(-1, 0, faellt);
     const laub = [[-1010, 10], [-960, -150], [-830, -250], [-690, -250], [-560, -190], [-450, -90], [-440, 40], [-540, 130], [-690, 150], [-840, 160], [-960, 110]];
     let kr = "M" + ecken([laub[0]]); laub.forEach((p, k) => { const q = laub[(k + 1) % laub.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], c = [-720, -40], u = 1.42 + 0.03 * Math.sin(f * 0.8 + k); kr += `Q${r1(c[0] + (m[0] - c[0]) * u)},${r1(c[1] + (m[1] - c[1]) * u)} ${ecken([q])}`; });
     const blatt_ = (x, y, w) => an(x, y, w, `<path d="M0,0Q14,-22 40,-14Q26,10 0,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`);
-    const stamm = `<path d="M-640,-26L330,-40Q420,-60 520,-130Q470,-40 560,-70Q500,-10 600,0Q500,16 560,70Q470,44 500,120Q410,50 330,36L-640,26Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + strich("M-380,-8H-250M-200,10H-60M60,-14H190M120,12H260M330,-6q50,-4 90,-28M350,14q60,2 90,30", 5, RUND) + strich("M-300,-30l-30,-60M-330,-90l-26,-10", 12, RUND);
-    const krone = `<path d="${kr}Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + strich("M-520,0H-760M-600,0l-90,-90M-680,0l-80,70M-640,-40l-20,-80", 13, RUND) + [[-900, -120, 0], [-820, 60, 40], [-960, 0, -30], [-560, -120, 20], [-700, 90, 60], [-790, -190, -20], [-520, 70, 10], [-880, 120, 15]].map(q => blatt_(...q)).join("");
+    const stamm = `<path d="M-276,-20Q-300,-62 -318,-84Q-344,-86 -362,-104Q-334,-108 -314,-100Q-312,-120 -298,-136Q-290,-112 -296,-92Q-272,-62 -238,-22Z" fill="${WEISS}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-640,-26L330,-40Q420,-60 520,-130Q470,-40 560,-70Q500,-10 600,0Q500,16 560,70Q470,44 500,120Q410,50 330,36L-640,26Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + strich("M-380,-8H-250M-200,10H-60M60,-14H190M120,12H260M330,-6q50,-4 90,-28M350,14q60,2 90,30", 5, RUND);
+    const krone = `<path d="${kr}Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + [[-900, -120, 0], [-820, 60, 40], [-960, 0, -30], [-560, -120, 20], [-700, 90, 60], [-790, -190, -20], [-520, 70, 10], [-880, 120, 15]].map(q => blatt_(...q)).join("");
     // Liegt der Baum, schaut die Figur durch die Zweige: Krone mit einem Loch vor dem Gesicht
     const steckt = f >= 179, T = `translate(${r1(maul[0])} ${r1(by)}) rotate(${r1(bw)})`;
     if (!kommt) { setze(this.krone, ""); setze(this.baum, ""); }
     else { setze(this.krone, `<g transform="${T}">${stamm}${krone}</g>`); setze(this.baum, `<g transform="${T}">${strich("M-20,-32Q0,-44 24,-30", 0)}</g>`); }
     // Reihenfolge: Die Krone zieht vor die Figur, der Kopf schaut oben heraus
     if (this.krone.previousSibling !== this.fig) this.fig.parentNode.insertBefore(this.krone, this.fig.nextSibling);
+    // Beim Ausholen liegt das Stöckchen hinter der Figur: Der Kopf verdeckt es
+    if (f >= 19 && f < 32) { if (this.stock.nextSibling !== this.fig) this.fig.parentNode.insertBefore(this.stock, this.fig); } else if (this.stock.nextSibling !== this.halme) this.fig.parentNode.insertBefore(this.stock, this.halme);
     // Das Stöckchen hängt mitten im Baum
     if (kommt) { const a = bw * Math.PI / 180, q = [-250, 58]; st = f < 176 ? "" : stock(maul[0] + q[0] + 120, 934 - 300 * (1 - fall(f, 176, 13)) * (f < 189 ? 1 : 0) - stoss(f, 189, 22), mische(200, 4, anteil(f, 176, 14))); }
     // fallende Blätter

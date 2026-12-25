@@ -60,8 +60,10 @@ b.neu("h-duckt", folge(pose(90, (H, H), lehne=-8, **staunt), pose(90, ("abwehr",
 b.neu("h-steht", [pose(45, (H, H), augen="gross", brauen="hoch", mund="gerade"), pose(45, (H, H), augen="zu", brauen="hoch", mund="gerade"), pose(0, (H, H), augen="punkt", brauen="hoch", mund="gerade")])
 import haltung
 def hunde(name, bilder): b.b[name] = [klein(s) for s in bilder]; b.m[name] = [[0, 0, 0, 0] for _ in bilder]
-hunde("hund-trabt", [hund(i / 12, 8 * math.sin(i / 12 * 2 * math.pi)) for i in range(12)]); hunde("hund-traegt", [hund(i / 12, 0, True) for i in range(12)])
-hunde("hund-steht", [hund(None, a) for a in (-16, -8, 0, 8, 16)])
+hunde("hund-rennt", [hund("froh", (i / 24, "galopp"), 10 * math.sin(i / 12 * math.pi)) for i in range(24)])
+for m in ("offen", "zu"): hunde("hund-traegt-" + m, [hund(m, (i / 24, "trab"), 5 * math.sin(i / 6 * math.pi), .95) for i in range(24)])
+for m in ("offen", "zu", "froh", "staunt"): hunde("hund-" + m, [hund(m, None, a) for a in (-16, -8, 0, 8, 16)])
+hunde("hund-haelt", [hund("offen", None, a, .95) for a in (-16, -8, 0, 8, 16)])
 
 # 380 Dolmetschende Maschine
 b.neu("d-redet", [pose(90, ("gestik", "gestik_tief"), mund="sprechen"), pose(90, ("gestik_tief", "gestik"), mund="staunen"), pose(90, ("gestik", "gestik_tief"), mund="klein"), pose(90, ("gestik_tief", "gestik"), mund="sprechen")], A)

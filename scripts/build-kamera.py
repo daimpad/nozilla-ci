@@ -141,13 +141,16 @@ Schema einer Szene:
                 Figuren höchstens drei (VIDEO.md Abschnitt 7); ein Detail zeigt
                 kein Wesen; eine Bezeichnung kann an einem Wesen stehen („an“).
     tiere       [{id, tier, ort: [r, l] oder [r, l, z], spur?, von?, blick?, groesse?}],
-                optional: Tiere aus build-tiere.py (TIERE.md) im Maß der Figur,
+                optional, dazu miene?, traegt?: Tiere aus build-tiere.py (TIERE.md) im Maß der Figur,
                 gezeichnet und geprüft wie Fabelwesen, mit derselben Spur
                 (auftritt, gruen, abgang) und demselben Auftritt: aus dem
                 Boden, wer fliegt (build-tiere.py, OBEN) mit „von“: „oben“.
                 „blick“ rechts (Vorgabe) oder links (gespiegelt). „groesse“
                 0.5 bis 1 (Vorgabe) macht es neben Menschen und Möbeln kleiner,
-                nicht mit „fassung“ (entschieden am 24. 12. 2026). Ein Tier
+                nicht mit „fassung“ (entschieden am 24. 12. 2026). „miene“
+                (offen, zu, froh, staunt, muede, skeptisch) gilt von Anfang an
+                oder, mit dem Schritt gesicht, ab diesem Wechsel; „traegt“
+                gibt dem Hund etwas ins Maul (stock, blatt). Ein Tier
                 zählt zu den drei Figuren je Bild, nicht zu „höchstens ein
                 Fabelwesen“; ein Detail zeigt kein Tier.
                 Fassung (WESEN.md und TIERE.md, Abschnitt Bewegung in Szenen;
@@ -967,7 +970,7 @@ def _links(x):
 _WESEN_ZEICHNUNG = {}
 
 
-def _wesen(key, k, gruen=False, spiegel=False, t=1.0, regung=None):
+def _wesen(key, k, gruen=False, spiegel=False, t=1.0, regung=None, tier=()):
     """Ein Fabelwesen im Maß k (Füße auf 0, 0): (svg, (x0, y0, x1, y1), grün (cx, cy, r) oder None).
     t (0 … 1) ist die Zeit im Wechsel des Gesichts: 0 davor, 1 danach wie die Vorlage; Pupillen
     und Lider laufen auf der Hauskurve (build-wesen.py, mit_gesicht). regung ist der Ausschlag
@@ -977,18 +980,18 @@ def _wesen(key, k, gruen=False, spiegel=False, t=1.0, regung=None):
     Szene (regeln.json, striche), Röhren (Schwanz, Arme) werden mit k breiter, ihr Umriss bleibt
     2,5. „grün“ ist Mitte und Halbmesser der grünen Fläche, aus der das Grün wächst."""
     rg = (tuple(sorted((n, round(a, 6)) for n, a in regung["a"].items())), regung["zu"]) if regung else None
-    schluessel = (key, round(k, 6), gruen, spiegel, round(t, 6), rg)
+    schluessel = (key, round(k, 6), gruen, spiegel, round(t, 6), rg, tier)
     if schluessel in _WESEN_ZEICHNUNG:
         return _WESEN_ZEICHNUNG[schluessel]
     if spiegel:
         # Blick nach links: gespiegelt wie in TIERE.md (scale(-1 1)), Rahmen und Grün mit
-        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen, t=t, regung=regung)
+        svg, (x0, y0, x1, y1), mitte = _wesen(key, k, gruen, t=t, regung=regung, tier=tier)
         if mitte:
             mitte = (-mitte[0], mitte[1], mitte[2])
         _WESEN_ZEICHNUNG[schluessel] = (f'<g transform="scale(-1 1)">{svg}</g>', (-x1, y0, -x0, y1), mitte)
         return _WESEN_ZEICHNUNG[schluessel]
     if key.startswith(TIER):
-        svg, rahmen = TI.mit_regung(WESEN[key][1], gruen, regung)
+        svg, rahmen = TI.mit_regung(WESEN[key][1], gruen, regung, **dict(tier), t=t)
     else:
         svg, rahmen = WS.mit_gesicht(WESEN[key][1], gruen, HAUS(t), t, regung)
     roehren = set(re.findall(rf'<path d="([^"]+)" fill="none" stroke="{WS.FL}"', svg))
@@ -2657,7 +2660,7 @@ class Szene:
         if x.get("tier") not in {k for k, _, _ in TI.TIERE}:
             raise ValueError(f"{tid}: unbekanntes Tier „{x.get('tier')}“ ({namen}; scripts/build-tiere.py)")
         for k in x:
-            if k not in ("id", "tier", "ort", "spur", "von", "blick", "fassung", "ansicht", "groesse") and not k.startswith("_"):
+            if k not in ("id", "tier", "ort", "spur", "von", "blick", "fassung", "ansicht", "groesse", "miene", "traegt") and not k.startswith("_"):
                 raise ValueError(f"{tid}: unbekanntes Feld „{k}“")
         if "blick" in x and x["blick"] not in BLICKE:
             raise ValueError(f"{tid}: blick ist rechts oder links")
@@ -2669,6 +2672,13 @@ class Szene:
             raise ValueError(f"{tid}: groesse ist eine Zahl von 0.5 bis 1 (TIERE.md, neben Menschen und Möbeln)")
         if "groesse" in x and "fassung" in x:
             raise ValueError(f"{tid}: groesse gibt es nur ohne „fassung“")
+        if "miene" in x and x["miene"] not in TI.MIENEN:
+            raise ValueError(f"{tid}: miene ist {', '.join(TI.MIENEN)} (TIERE.md, Miene)")
+        if "traegt" in x and (x["tier"] != "hund" or x["traegt"] not in TI.LASTEN):
+            raise ValueError(f"{tid}: traegt gibt es nur beim Hund: {', '.join(TI.LASTEN)} (TIERE.md, Miene)")
+        if "fassung" in x and ("miene" in x or "traegt" in x):
+            raise ValueError(f"{tid}: miene und traegt gibt es nur ohne „fassung“")
+        x["_tier"] = tuple((k, x[k]) for k in ("miene", "traegt") if k in x)
         x["_key"], x["_blick"] = TIER + x["tier"], x.get("blick", "rechts")
         self._pruefe_von(tid, x)
 
@@ -2729,9 +2739,12 @@ class Szene:
             raise ValueError(f"{wid}: jeder Schritt höchstens einmal")
         if "gruen" in schritte and not WESEN[key][2]:
             raise ValueError(f"{wid}: {WESEN[key][0]} hat keine grüne Stelle")
-        if "gesicht" in schritte and (key.startswith(TIER) or key in WS.OHNE_GESICHT):
+        if "gesicht" in schritte and key.startswith(TIER) and x.get("miene", "offen") == "offen":
+            raise ValueError(f"{wid}: Der Schritt gesicht führt ein Tier in seine Miene; „miene“ fehlt oder ist „offen“ "
+                             f"(TIERE.md, Miene)")
+        if "gesicht" in schritte and key in WS.OHNE_GESICHT:
             raise ValueError(f"{wid}: {WESEN[key][0]} hat keinen Wechsel des Gesichts "
-                             f"(scripts/build-wesen.py, OHNE_GESICHT; Tiere haben keinen)")
+                             f"(scripts/build-wesen.py, OHNE_GESICHT)")
 
     # ── Fassungen (WESEN.md, TIERE.md, Abschnitt Bewegung in Szenen; entschieden am 18. 12. 2026) ──
     @staticmethod
@@ -3109,7 +3122,7 @@ class Szene:
             x0, y0, x1, y1 = self.fassung_box(wid, i)
             px, py = ip(*self.fassung_ort(wid, i), S0)
             return px + x0 * KF - 4, py + y0 * KF - 4, px + x1 * KF + 4, py + y1 * KF + 4
-        _, (x0, y0, x1, y1), _ = _wesen(x["_key"], KF * x.get("groesse", 1), spiegel=x["_blick"] == "links")
+        _, (x0, y0, x1, y1), _ = _wesen(x["_key"], KF * x.get("groesse", 1), spiegel=x["_blick"] == "links", tier=x.get("_tier", ()))
         px, py = ip(*x["ort"][:2], x["ort"][2] if len(x["ort"]) == 3 else 0, S0)
         return px + x0 - 4, py + y0 - 4, px + x1 + 4, py + y1 + 4
 
@@ -3122,7 +3135,7 @@ class Szene:
             x0, _, x1, _ = self.fassung_box(wid, i or 0)
             r, l, _ = self.fassung_ort(wid, i or 0)
             return [(r + v * KF / (48 * S0), l - v * KF / (48 * S0)) for v in (x0, x1)]
-        _, (x0, _, x1, _), _ = _wesen(x["_key"], KF * x.get("groesse", 1), spiegel=x["_blick"] == "links")
+        _, (x0, _, x1, _), _ = _wesen(x["_key"], KF * x.get("groesse", 1), spiegel=x["_blick"] == "links", tier=x.get("_tier", ()))
         r, l = x["ort"][:2]
         return [(r + v / (48 * S0), l - v / (48 * S0)) for v in (x0, x1)]
 
@@ -3190,7 +3203,7 @@ class Szene:
         else:
             px, py = ip(*x["ort"][:2], zz, s)
             regung = self.wesen_regung(wid, i)
-            weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht, regung=regung)
+            weiss, (x0, y0, x1, y1), _ = _wesen(key, k, spiegel=sp, t=gesicht, regung=regung, tier=x.get("_tier", ()))
             wo = x["ort"][:2]
         art = auftritt(key, x.get("von"))
         rest = 1 - u if schritt == "auftritt" else u if schritt == "abgang" else 0.0
@@ -3205,9 +3218,9 @@ class Szene:
             dy = -rest * (oy + py + y1 + 2 * WS.UMRISS)
         bild = weiss
         if gruen >= 1:
-            bild = _wesen(key, k, True, sp, gesicht, regung)[0]
+            bild = _wesen(key, k, True, sp, gesicht, regung, x.get("_tier", ()))[0]
         elif gruen > 0:
-            g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp, gesicht)
+            g_svg, _, (cx, cy, r) = _wesen(key, k, True, sp, gesicht, tier=x.get("_tier", ()))
             bild += (f'<clipPath id="@@ids@@-{wid}-gruen"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * gruen)}"/>'
                      f'</clipPath><g clip-path="url(#@@ids@@-{wid}-gruen)">{g_svg}</g>')
         svg = f'<g transform="translate({f(px)} {f(py + dy)})">{bild}</g>'
@@ -5204,7 +5217,7 @@ def selbsttest():
         svg = sz._wesen_zeichnen(wid, i, S0 * z, z, ox, oy)[1]
         y = float(re.search(r'translate\([-\d.]+ ([-\d.]+)\)', svg).group(1))
         x = sz.wesen[wid]
-        return oy + y + _wesen(x["_key"], KF * z * x.get("groesse", 1), spiegel=x["_blick"] == "links")[1][3]
+        return oy + y + _wesen(x["_key"], KF * z * x.get("groesse", 1), spiegel=x["_blick"] == "links", tier=x.get("_tier", ()))[1][3]
     z, c, _, _ = sz.ansicht(24)
     if sz.wesen_lage("licht", 24) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_im_bild("licht", 200, z, c) \
             or unterkante(sz, "licht", 24) > 0 or unterkante(sz, "licht", 176) > 0 \
@@ -5293,8 +5306,12 @@ def selbsttest():
     sz = szene(lambda d: None, tie)
     if sz.wesen_lage("igel", 48) != ("auftritt", 0.0, 0.0, 1.0) or sz.wesen_lage("igel", 300) is not None:
         falsch.append("Igel: Auftritt beginnt nicht am Rand oder ist nach dem Abgang noch da")
-    erwarte("Tier wechselt das Gesicht", lambda d: d["tiere"][0]["spur"].insert(1, {"schritt": "gesicht", "ab": 72}),
-            "hat keinen Wechsel des Gesichts", tie)
+    erwarte("Tier wechselt das Gesicht ohne Miene",
+            lambda d: d["tiere"][0]["spur"].insert(1, {"schritt": "gesicht", "ab": 72}), "führt ein Tier in seine Miene", tie)
+    erwarte("Tier Miene unbekannt", tr(miene="böse"), "miene ist offen, zu", tie)
+    erwarte("Igel trägt ein Blatt", tr(traegt="blatt"), "traegt gibt es nur beim Hund", tie)
+    if len({szene(tr(miene=m), tie).bild(120) for m in TI.MIENEN}) != len(TI.MIENEN):
+        falsch.append("Igel: zwei Mienen sehen gleich aus")
     links = szene(tr(blick="links"), tie)
     if links.wesen["igel"]["_blick"] != "links" or 'scale(-1 1)' not in links.bild(150) or pruefe(links)[0]:
         falsch.append(f"Igel blickt nach links: nicht gespiegelt oder geprüft mit Fehlern {pruefe(links)[0]}")

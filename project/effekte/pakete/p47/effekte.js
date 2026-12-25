@@ -203,18 +203,15 @@ const p47zeigen = einmal(204, {
       s[k] = zeigehand(tip[0], tip[1], r1(a), g); w.push(a); if (e && f - e[0] >= 4 && f - e[0] < 10) v.push(strahlen(tip[0], tip[1], 24, 62, (a - 42) * Math.PI / 180, (a + 42) * Math.PI / 180, 3, 9));
     }
     setze(this.h, s.join(""));
-    // Schwein: sieht der Runde nach, erschrickt, wird grün
-    const akt = E.filter(e => f >= e[0]).pop(), ziel = akt ? P[(akt[1] + 1) % 4] : P[0], blick = f < ZOEG ? [Math.sign(ziel[0] - 960) * 7, Math.sign(ziel[1] - 545) * 5] : [0, 0], gr = f >= zeigt[3] + 5, schreck = f >= AB + 2, hopp = -34 * Math.sin(Math.PI * anteil(f, zeigt[3] + 5, 9)), zit = f > zeigt[3] + 14 && f < 196 ? 3 * Math.sin(f * 2.2) * (1 - anteil(f, 180, 16)) : 0, dr = 6 * Math.sin(Math.PI * anteil(f, zeigt[3] + 5, 12));
-    const F = gr ? GRUEN : WEISS;
-    const auge = x => schreck ? kreis(x, -34, 20, WEISS, 6) + punkt(x + zit, -34, 7) : kreis(x, -32, 14, WEISS, 5) + punkt(x + blick[0], -32 + blick[1], 6);
+    // Schwein: sieht der Runde nach, ahnt etwas, erschrickt, wird grün und fügt sich
+    const G = zeigt[3] + 5, gr = f >= G, schreck = f >= AB + 2, hopp = -34 * Math.sin(Math.PI * anteil(f, G, 9)), zit = f > G + 9 && f < 188 ? 3 * Math.sin(f * 2.2) * (1 - anteil(f, 172, 16)) : 0, dr = 6 * Math.sin(Math.PI * anteil(f, G, 12));
+    const wohin = k => { const p = P[(k + 1) % 4], l = Math.hypot(p[0] - C[0], p[1] - C[1]); return [(p[0] - C[0]) / l, (p[1] - C[1]) / l]; };
+    let blick = [0, 0]; for (const e of E) if (f >= e[0]) blick = blick.map((x, i) => mische(x, wohin(e[1])[i], anteil(f, e[0], 5)));
+    blick = blick.map(x => x * (1 - weg(f, ZOEG, 8)));
+    const miene = f < ZOEG + 4 ? tiermiene("offen") : f < AB + 2 ? tiermiene("offen", "skeptisch", weg(f, ZOEG + 4, 8)) : f < 186 ? tiermiene("skeptisch", "staunt", weg(f, AB + 2, 5)) : tiermiene("staunt", "muede", weg(f, 186, 12));
+    const ohr = 0.5 * Math.sin(f * 0.21) * (schreck ? 0 : 1) + (schreck ? 1.6 * feder(f, AB + 2, 6, 0.8) : 0), schwanz = 5 * Math.sin(f * 0.35) + (gr ? 26 * feder(f, G, 5, 1) : 0);
     setze(this.schwein, `<g transform="translate(${r1(C[0] + zit)} ${r1(C[1] + hopp)}) rotate(${r1(dr)}) scale(1.3)">`
-      + strich("M128,-10q34,-8 26,-36t-22,2t26,20", 8, RUND)
-      + [-78, 58].map(x => rechteck(x - 22, 76, 46, 54, F, 8)).join("")
-      + `<ellipse cx="0" cy="0" rx="138" ry="104" fill="${F}" stroke="${INK}" stroke-width="9"/>`
-      + flaeche([[-92, -72], [-112, -138], [-44, -104]], F, 8) + flaeche([[52, -104], [104, -136], [94, -72]], F, 8)
-      + strich("M-32,-96H32", 14, RUND)
-      + `<ellipse cx="0" cy="18" rx="44" ry="32" fill="${F}" stroke="${INK}" stroke-width="7"/><ellipse cx="-14" cy="18" rx="6" ry="10"/><ellipse cx="14" cy="18" rx="6" ry="10"/>`
-      + auge(-52) + auge(52) + (schreck ? `<ellipse cx="0" cy="72" rx="13" ry="11"/>` : strich("M-22,66q22,16 44,0", 6, RUND)) + "</g>"
+      + schwein({ miene, blick, zu: schreck ? (f > 176 ? tierblinzeln(f, 60, 180) : 0) : tierblinzeln(f, 44, 22), ohr, schwanz, farbe: gr ? GRUEN : WEISS, w: 5 }) + "</g>"
       + strich("M790,716H1130", 6));
     let vv = v.join(""); if (gr && f < zeigt[3] + 22) { const t = anteil(f, zeigt[3] + 5, 17), p = [960 + 170 * t, 400 - 4 * 170 * t * (1 - t) + 284 * t * t]; if (t < 1) vv += muenze(p[0], p[1] - 10, 32, WEISS, 300 * t, 7); }
     if (f >= zeigt[3] + 22 || false) vv += muenze(1130 - 58 * weg(f, zeigt[3] + 22, 12), 684, 32, WEISS, 300 - 90 * weg(f, zeigt[3] + 22, 12), 7);

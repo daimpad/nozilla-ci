@@ -69,7 +69,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | Datei | Aufgabe |
 |---|---|
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
-| `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete |
+| `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete. Nach `kern.js` laden alle weiteren Zeichnungen dort nach ihrem Namen, etwa `tiere.js` (Schwein und Elefant mit Mienen, Blick und Blinzeln) |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |

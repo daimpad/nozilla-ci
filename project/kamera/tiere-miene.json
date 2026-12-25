@@ -1,0 +1,22 @@
+{
+  "id": "kamera.szene.tiere-miene",
+  "name": "Tiere mit Miene und Last",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Tiere zeigen mit den Augen, wie es ihnen geht (TIERE.md, Miene): Der Hund steigt mit einem Blatt im Maul auf und freut sich, als er es bringt (Schritt gesicht mit „miene“). Die Katze schläft von Anfang an, ohne Schritt.",
+  "bilder": "auto",
+  "buehne": {"platte": [8, 7], "hoehe": 12},
+  "dinge": [],
+  "figuren": [
+    {"id": "a", "ort": [2.2, 2.2], "theta": 45, "spur": [{"bewegung": "staunen", "ab": 96}]}
+  ],
+  "tiere": [
+    {"id": "hund", "tier": "hund", "ort": [5.2, 2.8], "blick": "links", "traegt": "blatt", "miene": "froh",
+     "spur": [{"schritt": "auftritt", "ab": 36}, {"schritt": "gesicht", "ab": 126}]},
+    {"id": "katze", "tier": "katze", "ort": [6.9, 0.9], "miene": "zu"}
+  ],
+  "einblendungen": [],
+  "kamera": [
+    {"bild": 0, "stufe": "halbtotale", "motive": ["a", "hund", "katze"]}
+  ]
+}
