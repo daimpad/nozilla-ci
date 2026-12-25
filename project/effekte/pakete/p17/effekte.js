@@ -129,25 +129,39 @@ const druckwelle = {
   n: 130, leinwand: true, vorlage: { bild: "p17-quartier", motiv: "a" },
   baue(el, v, o) {
     this.c = el.getContext("2d"); const s = szene(o.bild, "p17d"); this.z = zeichnung(s); this.eigen = o.bild === this.vorlage.bild; this.id = o.motiv;
-    this.u = umfang(this.z, o.motiv); if (this.eigen) this.F = mitFigur(this.z, "a", "p17-stampf", s);
+    this.u = umfang(this.z, o.motiv); if (this.eigen) { this.i = this.z.findIndex(q => q.id === "a"); this.rest = this.z.filter(q => q.id !== "a"); }
   },
   zeige(f) {
     const c = this.c, T = 34, m = [this.u.x, this.u.unten - 6], t = f - T, wellen = [[t * 25, 96 * Math.exp(-t / 46)], [(t - 13) * 25, 52 * Math.exp(-t / 46)]].filter(w => w[0] > 0 && w[0] < 2300);
     const hoch = f < 16 ? 0 : f < T ? 210 * Math.sin(Math.PI * Math.min((f - 16) / (T - 16), 1)) : 0, platt = t >= 0 && t < 10 ? 0.16 * Math.sin(Math.PI * t / 10) : 0;
     const ab = (x, y, q) => {
+      if (q.id === "a" && this.eigen) return;
       if (q.id === this.id) { Y = m[1] - (m[1] - y) * (1 - platt) - hoch; X = m[0] + (x - m[0]) * (1 + platt); return; }
       const dx = x - m[0], dy = (y - m[1]) * 2, r = Math.hypot(dx, dy) + 0.01; let g = 0;
       for (const [R, A] of wellen) { const e = (r - R) / 95; if (e * e < 9) g += A * Math.exp(-e * e); }
       if (g) { X = x + dx / r * g; Y = y + dy / r * g * 0.5 - g * 0.55; }
     };
     let z = this.z;
-    if (this.eigen) { const P = this.F.P; z = this.F.mit(f < 14 || f > 112 ? P.steht[0] : f < T - 5 ? reihe(P.hoch, (f - 14) / 2) : f < 96 ? reihe(P.unten, (f - T + 5) / 2) : P.unten[1]); }
+    if (this.eigen) { const q = zeichnung(this.stampft(f, T), 9999); q.forEach(o => { o.id = "a"; }); z = [...this.rest.slice(0, this.i), ...q, ...this.rest.slice(this.i)]; }
     leer(c);
     // Der Ring selbst: am Boden, unter den Dingen
     const erstes = z.findIndex(q => q.id); male(c, z.slice(0, erstes), ab);
     for (const [R, A] of wellen) for (const [d, b] of [[0, A / 11], [-30, A / 24]]) if (R + d > 20 && b > 0.8) { c.beginPath(); c.ellipse(m[0], m[1] - A * 0.4, R + d + A * 0.9, (R + d + A * 0.9) / 2, 0, 0, PI2); c.lineWidth = b; c.strokeStyle = INK; c.stroke(); }
     male(c, z.slice(erstes), ab);
   }
+};
+
+/* Anlauf aus den Knien, Sprung mit angezogenen Beinen, Landung tief in den Knien; danach schaut die Person der Welle nach */
+druckwelle.stampft = function (f, T) {
+  const g = this.u.h / 97.5, x = this.u.x, y = this.u.unten - 3.9 * g, ab = T - 30, u = Math.min(Math.max((f - ab) / 40, 0), .84), steht = { x, y, g, strich: 4, arme: [{ winkel: [12, 6] }, { winkel: [12, 6] }] };
+  const ruhe = { ...steht, augen: "froh", mund: "froh", lid: MENSCH.lid(f, 3) };
+  if (f <= ab) return MENSCH.zeichne(ruhe);
+  const k = MENSCH.sprung(u, 30, { x, y, g }), sprung = { ...k, g, strich: 4, ...(f < T ? { augen: "kneifen", brauen: "tief", mund: "gepresst" } : { augen: "gross", brauen: "hoch", mund: "klein" }), lid: 0 };
+  if (f < T + 12) return MENSCH.zeichne(sprung);
+  // Aus der Hocke hoch, der Blick geht der Welle nach links und rechts hinterher
+  const schaut = { ...steht, lid: 0, augen: "gross", brauen: "hoch", mund: "klein", seh: [Math.sin((f - T) * .11), .1], kopf: { neig: 7 * Math.sin((f - T) * .11) } };
+  const auf = MENSCH.misch(sprung, schaut, MENSCH.weich((f - T - 12) / 12));
+  return MENSCH.zeichne(f < 98 ? auf : { ...MENSCH.misch(schaut, { ...ruhe, lid: 0 }, MENSCH.weich((f - 98) / 12)), lid: MENSCH.lid(f, 3) });
 };
 
 /* ---- 160 Gummiband ------------------------------------------------------- */
@@ -158,9 +172,11 @@ const gummiband = {
     if (this.eigen) this.F = mitFigur(this.z, "a", "p17-gummi", s);
     // Höchster Punkt des Dings: dort greift die Hand zu
     this.top = [this.u.x, this.u.oben]; for (const q of this.z) if (q.id === o.motiv) for (const { p } of q.t) for (let i = 0; i < p.length; i += 2) if (p[i + 1] < this.u.oben + 1) this.top = [p[i], p[i + 1]];
-    // Hand von rechts oben, Daumen und Zeigefinger greifen zu; 0 offen, 1 zu
-    this.hand = [0, 1].map(zu => { const w = 34 * (1 - zu), P = (x, y) => [x, y], arm = [P(214, -88), P(1500, -640)], ball = [P(150, -120), P(196, -30), P(286, -62), P(250, -164)], fl = (r, q) => zug(arm, 118 + r, q) + `<polygon points="${ecken(ball)}" fill="${q}" stroke="${q}" stroke-width="${56 + r}" stroke-linejoin="round"/>`;
-      return zeichnung(finger3([P(190, -10), P(110, 64 + w * 0.4), P(10, 26 + w)], 46) + fl(12, INK) + finger3([P(210, -150), P(112, -146 - w * 0.6), P(4, -22 - w)], 46) + fl(0, WEISS), 9999); });
+    // Die große Hand kommt von rechts oben, Daumen und Zeigefinger fassen die Spitze; Stufen von offen bis zu
+    this.hand = []; this.stufe = k => this.hand[k] || (this.hand[k] = (() => {
+      const h = handZeichnen({ haltung: handMischen("greift", "offen", 0.42 * (1 - k / 6)), ansicht: [0, -78, 0], g: 0.74, dreh: -104, strich: 7 }), q = [0, 1].map(i => (h.p.zeigefinger[i] + h.p.daumen[i]) / 2);
+      return zeichnung(`<g transform="translate(${r1(-q[0])} ${r1(-q[1])})">${h.ganz}</g>`, 9999);
+    })());
   },
   zeige(f) {
     const c = this.c, u = this.u, LOS = 118, G = 20, h = Math.max(u.h, 1), max = Math.min(h * 0.62, 460), seit = Math.min(Math.max(W - 460 - this.top[0], -200), 330), nach = Math.max(max + 130 - this.top[1], 0);
@@ -178,9 +194,9 @@ const gummiband = {
     if (this.eigen) { const P = this.F.P; z = this.F.mit(f < 40 || f > 186 ? P.steht[0] : f < LOS - 4 ? P.schaut[0] : f < 150 ? reihe(P.duckt, (f - LOS + 4) / 2) : reihe(P.staunt, (f - 150) / 2)); }
     // Zuerst alles andere, das gedehnte Ding an seiner Stelle
     male(c, z, ab);
-    const da = weg(f, 8, 26), fort = weg(f, LOS + 2, 26), hx = this.top[0] - 26 + (frei ? seit : seit * S) + zitter, hy = this.top[1] - (frei ? max : max * S) + (frei ? nach : fahrt);
+    const da = weg(f, 8, 26), fort = weg(f, LOS + 2, 26), hx = this.top[0] + (frei ? seit : seit * S) + zitter, hy = this.top[1] - (frei ? max : max * S) + (frei ? nach : fahrt);
     c.setTransform(1, 0, 0, 1, 0, 0);
-    if (da > 0 && fort < 1) { c.setTransform(1, 0, 0, 1, hx + 900 * (1 - da) + 900 * fort, hy + 14 - 420 * (1 - da) - 420 * fort); male(c, this.hand[f >= G + 16 && f < LOS ? 1 : 0]); c.setTransform(1, 0, 0, 1, 0, 0); }
+    if (da > 0 && fort < 1) { c.setTransform(1, 0, 0, 1, hx + 900 * (1 - da) + 900 * fort, hy - 6 - 520 * (1 - da) - 520 * fort); male(c, this.stufe(Math.round(6 * (weg(f, G + 8, 11) - weg(f, LOS - 1, 5))))); c.setTransform(1, 0, 0, 1, 0, 0); }
   }
 };
 
@@ -331,19 +347,22 @@ const gezeiten = {
   zeige(f) {
     const c = this.c, u = this.u, steigt = weg(f, 16, 88), faellt = weg(f, 122, 84), y0 = H + 130, hoch = 300, pegel = f < 122 ? mische(y0, hoch, steigt) : mische(hoch, y0, faellt), nach = f >= 113;
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(nach ? this.nach : this.vor, 0, 0);
-    // Kamm: kantige Wellen, vorn steiler als hinten; j ist die Lage (0 hinten)
-    const kamm = (j) => { const L = 250 - j * 26, wandert = f * (5.5 + j * 1.8) * (j % 2 ? -1 : 1), p = []; for (let x = -300; x <= W + 300; x += 14) { const q = (((x + wandert) / L) % 1 + 1) % 1, a = 30 + 9 * j; p.push([x, pegel + j * 46 + 10 * Math.sin(f * 0.09 + j) - a * (q < 0.62 ? Math.pow(q / 0.62, 1.6) : 1 - Math.pow((q - 0.62) / 0.38, 0.7))]); } return p; };
+    // Wellen: runde Kämme, j ist die Lage (0 hinten); die vordere Lage läuft gegen die hintere
+    const kamm = j => { const p = []; for (let x = -40; x <= W + 40; x += 14) p.push([x, NATUR.wellenhoehe(f * (j % 2 ? 1 : -1), x + 90 * j, { oben: pegel + j * 50 + 8 * Math.sin(f * 0.09 + j), welle: 17 + 3 * j, laenge: 330 - 30 * j, tempo: 1.5 })]); return p; };
     const schwimmt = !nach || !this.eigen, tief = u.y - u.h * 0.08, auftrieb = Math.min(pegel - 4 - tief, 0);
     // Die Figur (oder das Ding) steht, bis die Flut sie hebt, dann treibt sie an der Oberfläche
     const treibt = auftrieb < 0;
     const figur = () => { let q = this.f; if (this.eigen) { const P = this.F.P, l = Math.floor(f / 3) % 10; q = treibt ? P.paddelt[l < 5 ? l : 9 - l] : f < 26 ? P.steht[0] : reihe(P.sorgt, (f - 26) / 3); } c.setTransform(1, 0, 0, 1, treibt ? 14 * Math.sin(f * 0.1) : 0, auftrieb + (treibt ? 9 * Math.sin(f * 0.17) : 0)); male(c, q); c.setTransform(1, 0, 0, 1, 0, 0); };
-    const flut = (j, fuell) => { const p = kamm(j); c.beginPath(); p.forEach(q => c.lineTo(...q)); c.lineTo(W + 300, H + 400); c.lineTo(-300, H + 400); c.closePath(); c.fillStyle = fuell; c.fill(); c.beginPath(); p.forEach(q => c.lineTo(...q)); c.lineWidth = j ? 8 : 6; c.strokeStyle = j ? PAPIER : INK; c.lineJoin = "round"; c.stroke(); };
-    if (pegel < H + 120) flut(0, farbe(c, "url(raster)"));
+    const flut = j => { const p = kamm(j), form = () => { c.beginPath(); p.forEach(q => c.lineTo(...q)); c.lineTo(W + 60, H + 60); c.lineTo(-60, H + 60); c.closePath(); }; form(); c.fillStyle = WEISS; c.fill(); for (const m of this.moire(f, j)) { form(); c.fillStyle = m; c.fill(); } linie(c, p, 6); };
+    if (pegel < H + 120) flut(0);
     // Beim Zurückgehen setzt die Flut die Figur dort ab, wo sie auch in der neuen Szene steht
     if (!nach || treibt) figur();
-    if (pegel < H + 120) for (let j = 1; j < 4; j++) flut(j, INK);
-    // Lichtstriche in der Tiefe
-    if (pegel < H) for (let i = 0; i < 26; i++) { const y = pegel + 215 + 66 * Math.floor(i / 4) + 30 * zufall(i), x = (i % 4) * 520 + 330 * zufall(i + 9) + 60 * Math.sin(f * 0.05 + i), l = 60 + 130 * zufall(i + 40); if (y < H + 10) linie(c, [[x, y], [x + l * 0.5, y - 9], [x + l, y]], 5, PAPIER); }
+    if (pegel < H + 120) flut(1);
+  },
+  /* Zwei Punktraster, leicht verdreht: das Moiré aus natur.js als Muster der Leinwand. Hinten feiner, vorn kräftiger */
+  moire(f, j) {
+    const c = this.c, a = 7, r = [1, 1.3][j], z = this.punkt || (this.punkt = {}), k = z[j] || (z[j] = (() => { const q = document.createElement("canvas"); q.width = q.height = a * 4; const x = q.getContext("2d"); x.scale(4, 4); x.arc(a / 2, a / 2, r, 0, PI2); x.fillStyle = INK; x.fill(); return [c.createPattern(q, "repeat"), c.createPattern(q, "repeat")]; })());
+    k[0].setTransform(new DOMMatrix().scale(.25)); k[1].setTransform(new DOMMatrix().translate(-f * .09, 1.6 * Math.sin(f * .05)).rotate(2.4 + j).scale(1.035 / 4)); return k;
   }
 };
 
@@ -362,7 +381,8 @@ const buegeleisen = {
     const st = strich(8), P = `<path d="M-300,-160C-420,-190 -470,-60 -640,-120C-800,-180 -860,-60 -1200,-140" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M-300,-160C-420,-190 -470,-60 -640,-120C-800,-180 -860,-60 -1200,-140" fill="none" stroke="${WEISS}" stroke-width="7" stroke-linecap="round"/>`;
     const eisen = `${P}<path d="M-250,-34L-250,-150C-250,-196 -200,-200 -130,-200L20,-196C120,-190 210,-120 258,-34Z" fill="${WEISS}"${st}/><path d="M-250,-34L-250,-84L212,-84C232,-68 246,-52 258,-34Z" fill="url(#raster)"${st}/><path d="M-262,-34H276C262,-14 244,0 216,0H-262Z" fill="${INK}"${st}/>
       <path d="M-206,-196V-290C-206,-322 -190,-330 -160,-330H-6C40,-330 62,-290 70,-190L22,-194C18,-250 8,-280 -20,-280H-140C-154,-280 -158,-274 -158,-262V-198Z" fill="${WEISS}"${st}/><circle cx="96" cy="-128" r="22" fill="${WEISS}"${st}/><path d="M96,-128V-146"${st}/>`;
-    const hand = zug([[-60, -330], [-330, -900]], 142, INK) + zug([[-60, -330], [-330, -900]], 130, WEISS) + `<polygon points="-150,-352 10,-352 -10,-404 -120,-404" fill="${INK}" stroke="${INK}" stroke-width="72" stroke-linejoin="round"/>` + [0, 1, 2, 3].map(i => glied([[-146 + i * 48, -352], [-142 + i * 48, -276]], 44)).join("") + zug([[-60, -340], [-330, -900]], 130, WEISS) + `<polygon points="-146,-356 6,-356 -14,-402 -118,-402" fill="${WEISS}" stroke="${WEISS}" stroke-width="60" stroke-linejoin="round"/>`;
+    // Die große Hand umfasst den Griff von oben, der Arm läuft nach hinten oben aus dem Bild
+    const hand = handZeichnen({ haltung: "griff", ansicht: "vorn", an: "griff", x: -76, y: -300, g: 0.82, dreh: 158, strich: 8 }).ganz;
     this.eisen = zeichnung(eisen + hand, 9999);
   },
   zeige(f) {

@@ -17,11 +17,13 @@ function pfad(p) {
   return d;
 }
 const KURZ = { 1: ' fill="none" stroke="#000000"', 2: ' stroke-linecap="round"', 3: ' stroke-linejoin="round"', 4: ' stroke-width="', 5: ' fill="#FFFFFF"', 6: ' fill="#000000"', 7: "<path p=" };
-const DICK = 1.45;                                              // Umriss der Figur im Verhältnis zu den Strichen daneben
+/* Zwei Strichstärken im ganzen Bild: Umriss 4,5, innen 3,2. Feinere Linien (Fugen, Dielen) fallen auf Wunsch weg */
+const AUSSEN = 4.5, INNEN = 3.2;
+const linien = (svg, ohneFeine) => svg.replace(/<path [^>]*stroke-width="([\d.]+)"[^>]*\/>/g, (z, w) => ohneFeine && +w < 1.7 && z.includes('fill="none"') ? "" : z).replace(/stroke-width="([\d.]+)"/g, (z, w) => +w < 1.3 ? z : `stroke-width="${+w >= 2.45 ? AUSSEN : INNEN}"`);
 const nummer = (k, name, i) => Math.min(Math.max(Math.floor(i), 0), SPUR[k][name].length - 1);
 function figur(k, name, i = 0) {
   const j = nummer(k, name, i), s = k + "/" + name + j;
-  if (!fertig.has(s)) fertig.set(s, SPUR[k][name][j].replace(/~(\d)/g, (_, n) => KURZ[n]).replace(/ p="([^"]+)"/g, (_, p) => ` d="${pfad(p)}"`).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r1(w * DICK)}"`));
+  if (!fertig.has(s)) fertig.set(s, SPUR[k][name][j].replace(/~(\d)/g, (_, n) => KURZ[n]).replace(/ p="([^"]+)"/g, (_, p) => ` d="${pfad(p)}"`).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${w > 2.2 ? AUSSEN : INNEN}"`));
   return fertig.get(s);
 }
 const haende = (k, name, i = 0) => MASS[k][name][nummer(k, name, i)];
@@ -37,7 +39,6 @@ const strich = (d, w = 3.8, farbe = INK) => `<path d="${d}" fill="none" stroke="
 const flaeche = (p, fill = WEISS, w = 3.8, farbe = INK) => `<polygon points="${ecken(p)}" fill="${fill}" stroke="${farbe}" stroke-width="${w}" stroke-linejoin="round"/>`;
 const linie = (...p) => "M" + ecken(p).replace(/ /g, "L");
 const kurve = p => { let d = "M" + ecken([p[0]]); for (let i = 1; i < p.length - 1; i++) d += `Q${ecken([p[i]])} ${ecken([i < p.length - 2 ? [(p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2] : p[i + 1]])}`; return d; };
-const huepf = (f, ab, n, h) => { const u = anteil(f, ab, n); return 4 * h * u * (1 - u); };
 const ohneBuehne = svg => svg.querySelectorAll("g[clip-path]").forEach(g => g.removeAttribute("clip-path"));
 
 /* ---- 173 Ultraschall ----------------------------------------------------
@@ -48,7 +49,7 @@ const p32schall = {
   n: 264,
   baue(svg) {
     const M = MASS["p32-raum"], s = this.s = M.s, [a, b] = [8, 6.4]; this.a = a; this.b = b;
-    svg.innerHTML = `<rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${szene("p32-raum", "p32a")}</g>`;
+    svg.innerHTML = `<rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${linien(szene("p32-raum", "p32a"))}</g>`;
     ohneBuehne(svg);
     const w = weltIn(svg.lastElementChild), erstes = w.querySelector("[data-id]");
     // Die Wand in vertauschten Tönen: Türen und Schalter bleiben als Linien stehen
@@ -80,17 +81,18 @@ const p32schall = {
     for (let k = 0; k < 7; k++) { const r = 5.86 + (k % 2) * 0.62, z = 72 - Math.floor(k / 2) * 13; for (let i = 0; i < (k === 6 ? 3 : 4); i++) g += strich(linie(R(r + i * 0.11, z), R(r + i * 0.11, z + 8)), 3.5, HELL); if (k < 6) g += strich(linie(R(r - 0.07, z + 1), R(r + 0.42, z + 7)), 3.5, HELL); }
     const [tx, ty] = R(5.24, 3);
     g += `<path d="M${r1(tx + 12)},${r1(ty - 20)}h9v13h-9" fill="none" stroke="${HELL}" stroke-width="4"/><path d="M${r1(tx - 13)},${r1(ty - 26)}h26v24q-13,8 -26,0z" fill="${INK}" stroke="${HELL}" stroke-width="4"/>`;
-    // Steckdose am Ende der Leitung, davor im Raum die Schnur zum Bildschirm
-    g += feld(6.05, 7, 6.4, 17);
     this.offen = neu(w, `<defs>${muster}<clipPath id="p32-c"><polygon/><polygon/></clipPath></defs><g clip-path="url(#p32-c)">${w2.innerHTML}${g}<g class="lampe"></g><g class="fig"></g><g class="schnur"></g><g class="echo"></g></g>`, erstes);
     [this.cl, this.cr] = this.offen.querySelectorAll("clipPath polygon");
     for (const k of ["lampe", "fig", "schnur", "echo"]) this[k] = this.offen.querySelector("." + k);
     const P = (r, l, z = 0) => ipw(r, l, z, s);
-    neu(w, strich(kurve([P(4.4, 4.2), P(5.0, 3.0), P(5.7, 2.4), P(5.6, 1.3), P(6.2, 0.9), P(6.22, 0.3), P(6.22, T, 11)]), 4.5), erstes);
+    // Das Netzkabel des Bildschirms: von der Tischkante über den Boden in die Steckdose, vor der Wand und vor dem Schallbild zu sehen
+    const schlauch = d => strich(d, 14) + strich(d, 5.5, WEISS), D = [6.02, 6.62, 8, 26], rm = (D[0] + D[1]) / 2;
+    this.dose = neu(w, flaeche([R(D[0], D[2]), R(D[1], D[2]), R(D[1], D[3]), R(D[0], D[3])], WEISS, AUSSEN), erstes);
+    this.netz = neu(w, schlauch(kurve([P(5.3, 3.9, 21), P(5.75, 3.5, 6), P(5.7, 3.0, 0), P(5.55, 2.2, 0), P(6.1, 1.5, 0), P(rm, 0.95, 0), P(rm, 0.62, 3), P(rm, 0.6, 16)])) + kasten(rm - 0.13, T, 12, 0.26, 0.36, 9, s, WEISS), erstes);
     this.linie = neu(w, "", erstes);
     this.kopf = neu(w, "");
     // Bildschirm aus der zweiten Szene
-    hilf.innerHTML = szene("p32-raum-aus", "p32d");
+    hilf.innerHTML = linien(szene("p32-raum-aus", "p32d"));
     this.an = ding(w, "bildschirm"); this.aus = this.an.parentNode.insertBefore(ding(hilf, "bildschirm"), this.an);
     this.vorn = neu(w, "");
     schiebe(this.vorn, ...P(6.1, 4.4));
@@ -123,13 +125,13 @@ const p32schall = {
     const los = f >= 194 && f < 214, K = "p32-wand";
     const [n, i] = haltung([[0, "haelt"], [100, "blinzelt"], [104, "haelt"], [150, "blinzelt"], [154, "haelt"], [176, "merkt", 0, 1.5], [192, "laesst", 0, 1.2], [210, "greift", 0, 1.2], [226, "froh", 0, 1.5], [246, "blinzelt"], [250, "froh", 3]], f);
     const bebt = f >= 182 && f < 192 ? 2.5 * Math.sin(f * 2.4) : 0;
-    setze(this.fig, figur(K, n, i)); schiebe(this.fig, this.ort[0] + bebt, this.ort[1] - huepf(f, 193, 8, 16));
+    setze(this.fig, figur(K, n, i)); schiebe(this.fig, this.ort[0] + bebt, this.ort[1]);
     // Zwei Stecker: links der vom Server, rechts der zur Steckdose
-    const h = haende(K, n, i), hoch = -huepf(f, 193, 8, 16), hand = h.map(q => [q[0] + bebt, q[1] + hoch]).sort((p, q) => p[0] - q[0]);
+    const h = haende(K, n, i), hand = h.map(q => [q[0] + bebt, q[1]]).sort((p, q) => p[0] - q[0]);
     const zu = !los, m = [(hand[0][0] + hand[1][0]) / 2, (hand[0][1] + hand[1][1]) / 2], [ox, oy] = this.ort;
     const A = zu ? [m[0] - 4, m[1]] : hand[0], B = zu ? [m[0] + 4, m[1]] : hand[1];
-    const loc = p => [p[0] - ox, p[1] - oy], sr = loc(R(2.98, 14)), st = loc(R(6.05, 12)), Q = (p, dx, dz) => [p[0] + dx, p[1] + dz];
-    const kab = p => strich(kurve(p), 13, INK) + strich(kurve(p), 5, HELL);
+    const loc = p => [p[0] - ox, p[1] - oy], sr = loc(R(2.98, 14)), st = loc(R(6.02, 14)), Q = (p, dx, dz) => [p[0] + dx, p[1] + dz];
+    const kab = p => strich(kurve(p), 14, INK) + strich(kurve(p), 5.5, WEISS);
     // außerhalb des Körpers hell auf der dunklen Wand, davor mit dunklem Rand
     const kl = zu ? [sr, Q(sr, 60, 56), Q(A, -100, 86), Q(A, -62, 6), Q(A, -26, 0)] : [sr, Q(sr, 26, 34), Q(A, -30, 104), Q(A, -72, 40), Q(A, -58, 2), Q(A, -26, 0)], kr = [Q(B, 26, 0), Q(B, 62, 6), Q(B, 96, 92), Q(st, -44, 26), st];
     const stecker = (p, seite) => `<g transform="translate(${r1(p[0])} ${r1(p[1])}) scale(${seite} 1)"><path d="M-30,-13h22v-5h8v36h-8v-5h-22z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${seite > 0 && !zu ? `<path d="M2,-9h16M2,9h16" stroke="${HELL}" stroke-width="6" fill="none"/>` : ""}</g>`;
@@ -138,7 +140,7 @@ const p32schall = {
     setze(this.lampe, flaeche([R(1.86, 68.5), R(2.14, 68.5), R(2.14, 74.5), R(1.86, 74.5)], los ? INK : GRUEN, 3, HELL) + strich(linie(R(2.3, 71.5), R(2.74, 71.5)), 4, HELL));
     zeig(this.an, !los); zeig(this.aus, los);
     // Vorn: arbeitet, stutzt, dreht sich um
-    const [vn, vi] = haltung([[0, "steht"], [198, "dreht", 0, 3], [207, "staunt", 0, 1.5], [222, "staunt", 4, -2], [232, "schaut"]], f);
+    const [vn, vi] = haltung([[0, "steht"], [198, "dreht", 0, 3], [207, "staunt", 0, 1.5], [228, "schaut"]], f);
     setze(this.vorn, figur("p32-vorn", vn, vi));
   }
 };
@@ -147,7 +149,7 @@ const p32schall = {
    Eine zähe Masse: Scheiben von unten nach oben, erst alle mit dickem Rand, dann alle weiß. So bleibt nur der Umriss. */
 const gerichtet = p => { let q = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; q += a[0] * b[1] - b[0] * a[1]; } return q < 0 ? [...p].reverse() : p; };
 function rundum(p) { let d = ""; p = gerichtet(p); for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? "Q" + ecken([a]) + " " : "M") + ecken([m]); } const a = p[0], b = p[1]; return d + "Q" + ecken([a]) + " " + ecken([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) + "Z"; }
-const vereint = (d, w = 5) => d ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${2 * w}" stroke-linejoin="round"/><path d="${d}" fill="${WEISS}"/>` : "";
+const vereint = (d, w = AUSSEN) => d ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${2 * w}" stroke-linejoin="round"/><path d="${d}" fill="${WEISS}"/>` : "";
 /* Zapfen: läuft von oben nach unten, unten rund; q0, q1 obere Ecken, tief Weg nach unten in Bildpunkten */
 function zapfen(q0, q1, tief) {
   if (tief < 1) return "";
@@ -177,22 +179,12 @@ function blasen(f, n, ort, gross = 1) {
   for (let i = 0; i < n; i++) {
     const takt = 34 + Math.floor(zufall(i + 3) * 26), t = f + zufall(i) * takt, runde = Math.floor(t / takt), u = t / takt - runde, p = ort(zufall(i * 5 + runde * 31), zufall(i * 11 + runde * 17));
     if (!p) continue;
-    const r = gross * (12 + 17 * zufall(i * 3 + runde)) * Math.min(u / 0.7, 1), [x, y] = p;
-    if (r < 2) continue;
-    if (u < 0.8) g += `<path d="M${r1(x - r)},${r1(y)}A${r1(r)},${r1(r)} 0 0 1 ${r1(x + r)},${r1(y)}Q${r1(x)},${r1(y + r * 0.7)} ${r1(x - r)},${r1(y)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.6"/><path d="M${r1(x - r * 0.5)},${r1(y - r * 0.35)}q${r1(r * 0.12)},${r1(-r * 0.3)} ${r1(r * 0.4)},${r1(-r * 0.35)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
-    else g += strich(`M${r1(x - r)},${r1(y - 4)}l-7,-9M${r1(x)},${r1(y - r * 0.6)}v-11M${r1(x + r)},${r1(y - 4)}l7,-9`, 3.6) + strich(`M${r1(x - r)},${r1(y)}Q${r1(x)},${r1(y + r * 0.8)} ${r1(x + r)},${r1(y)}`, 3.4);
+    const r = gross * (17 + 14 * zufall(i * 3 + runde)) * haus(Math.min(u / 0.5, 1)), [x, y] = p;
+    if (r < 8) continue;
+    if (u < 0.8) g += `<path d="M${r1(x - r)},${r1(y)}A${r1(r)},${r1(r)} 0 0 1 ${r1(x + r)},${r1(y)}Q${r1(x)},${r1(y + r * 0.7)} ${r1(x - r)},${r1(y)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/>`;
+    else g += strich(`M${r1(x - r * 0.8)},${r1(y - 6)}l-8,-11M${r1(x)},${r1(y - r * 0.6)}v-13M${r1(x + r * 0.8)},${r1(y - 6)}l8,-11`, AUSSEN);
   }
   return g;
-}
-/* Falten: kurze Bögen, die zeigen, wohin die Masse schiebt */
-function falten(s, [mr, ml], R, z, g, n, keim = 0) {
-  let d = "";
-  for (let i = 0; i < n; i++) {
-    const w = PI2 * (i + 0.5 * zufall(i + keim)) / n, t = 0.3 + 0.55 * zufall(i * 3 + keim), r = R * t, p = [-0.42, 0, 0.42].map(q => [mr + r * Math.cos(w + q / Math.max(r, 0.9)), ml + r * Math.sin(w + q / Math.max(r, 0.9))]);
-    if (p.some(q => q[0] < g[0] + 0.15 || q[1] < g[1] + 0.15 || q[0] > g[2] - 0.15 || q[1] > g[3] - 0.15)) continue;
-    const e = p.map(q => ipw(...q, z, s)); d += `M${ecken([e[0]])}Q${ecken([[2 * e[1][0] - (e[0][0] + e[2][0]) / 2, 2 * e[1][1] - (e[0][1] + e[2][1]) / 2]])} ${ecken([e[2]])}`;
-  }
-  return d ? strich(d, 3) : "";
 }
 const ALLES = "-4000,-4000 4000,-4000 4000,4000 -4000,4000";
 /* Was in der Masse steht, zeigt nur, was über ihre Oberfläche ragt */
@@ -203,20 +195,20 @@ function versinkt(c, [r, l, z, a, b], Z, s) {
   return linie(A, V, B);
 }
 /* Kragen um eine Figur, die in der Masse steht: Fußpunkt x, y, Höhe der Oberfläche in Bildpunkten */
-const kragen = (x, y, h, b) => `<path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 14)} ${r1(x)},${r1(y - h + 16)}Q${r1(x + b * 0.9)},${r1(y - h + 14)} ${r1(x + b)},${r1(y - h - 6)}L${r1(x + b)},${r1(y - h + 24)}H${r1(x - b)}Z" fill="${WEISS}"/><path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 10)} ${r1(x)},${r1(y - h + 12)}Q${r1(x + b * 0.9)},${r1(y - h + 10)} ${r1(x + b)},${r1(y - h - 6)}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
+const kragen = (x, y, h, b) => `<path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 14)} ${r1(x)},${r1(y - h + 16)}Q${r1(x + b * 0.9)},${r1(y - h + 14)} ${r1(x + b)},${r1(y - h - 6)}L${r1(x + b)},${r1(y - h + 24)}H${r1(x - b)}Z" fill="${WEISS}"/><path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 10)} ${r1(x)},${r1(y - h + 12)}Q${r1(x + b * 0.9)},${r1(y - h + 10)} ${r1(x + b)},${r1(y - h - 6)}" fill="none" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linecap="round"/>`;
 /* Topf, Mitte des Bodens bei (0, 0); h Höhe, b halbe Breite */
 const TOPF = [62, 78];
 function topf(b, h) {
-  const e = b / 2, henkel = v => `<path d="M${v * b},${-h + 16}h${v * 24}v22h${-v * 24}" fill="${WEISS}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
-  return henkel(-1) + henkel(1) + `<path d="M${-b},${-h}V0A${b},${e} 0 0 0 ${b},0V${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><path d="M${-b + 14},${-h + 34}V-6" stroke="${INK}" stroke-width="3.4" fill="none"/><path d="M${-b},${-h}A${b},${e} 0 0 0 ${b},${-h}A${b},${e} 0 0 0 ${-b},${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`;
+  const e = b / 2, henkel = v => `<path d="M${v * b},${-h + 16}h${v * 24}v22h${-v * 24}" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>`;
+  return henkel(-1) + henkel(1) + `<path d="M${-b},${-h}V0A${b},${e} 0 0 0 ${b},0V${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M${-b + 14},${-h + 34}V-6" stroke="${INK}" stroke-width="${INNEN}" fill="none"/><path d="M${-b},${-h}A${b},${e} 0 0 0 ${b},${-h}A${b},${e} 0 0 0 ${-b},${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/>`;
 }
-const deckel = b => `<path d="M${-b - 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${b + 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${-b - 4},0Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><path d="M${-b * 0.72},-4Q0,${-b * 0.75} ${b * 0.72},-4" fill="${WEISS}" stroke="${INK}" stroke-width="4"/><path d="M-9,${-b * 0.36}h18v-16h-18z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+const deckel = b => `<path d="M${-b - 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${b + 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${-b - 4},0Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M${-b * 0.72},-4Q0,${-b * 0.75} ${b * 0.72},-4" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M-9,${-b * 0.36}h18v-16h-18z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>`;
 
 const SCHNITT = 132;
 const p32brei = {
   n: 306,
   baue(svg) {
-    svg.innerHTML = `<rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${szene("p32-kueche", "p32k")}</g><g>${szene("p32-platz", "p32p")}</g>`;
+    svg.innerHTML = `<rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${linien(szene("p32-kueche", "p32k"), true)}</g><g>${linien(szene("p32-platz", "p32p"), true)}</g>`;
     ohneBuehne(svg);
     [this.kueche, this.platz] = [...svg.children].slice(1);
     // Küche
@@ -227,7 +219,7 @@ const p32brei = {
     const tisch = ding(wk, "tisch"), nach = tisch.nextSibling;
     this.tischbrei = neu(wk, "", nach);
     this.platte = neu(wk, "", nach); const [pr, pl] = [3.2, 3.05];
-    this.platte.innerHTML = kasten(pr, pl, 24, 1.0, 1.0, 4, k, INK) + flaeche([ipw(pr + 1, pl + 0.7, 25, k), ipw(pr + 1, pl + 0.42, 25, k), ipw(pr + 1, pl + 0.42, 27.4, k), ipw(pr + 1, pl + 0.7, 27.4, k)], GRUEN, 2.4);
+    this.platte.innerHTML = kasten(pr, pl, 24, 1.0, 1.0, 4, k, INK) + flaeche([ipw(pr + 1, pl + 0.7, 25, k), ipw(pr + 1, pl + 0.42, 25, k), ipw(pr + 1, pl + 0.42, 27.4, k), ipw(pr + 1, pl + 0.7, 27.4, k)], GRUEN, INNEN);
     this.topf = neu(wk, "", nach); this.mitte = ipw(pr + 0.5, pl + 0.5, 28, k);
     this.zutisch = clip(wk, this.platte, "p32kp", [2.7, 3.0, 24, 2, 1.1]); this.zutopf = clip(wk, this.topf, "p32kt", [2.7, 3.0, 24, 2, 1.1]);
     this.koch = neu(wk, ""); this.kochort = ipw(5.35, 2.5, 0, k); this.kochclip = clip(wk, this.koch, "p32kk", [5.0, 2.2, 0, 0.7, 0.7]);
@@ -255,7 +247,7 @@ const p32brei = {
         const y = q => -ht + e * Math.sqrt(Math.max(1 - q * q, 0)); d += zapfen([u * b, y(u) - 6], [v * b, y(v) - 6], (ht + 18) * t * weg(f, ab, 24));
       });
     }
-    setze(this.topf, `<g transform="translate(${r1(mx + rueck * 0.6)} ${r1(my)})">${topf(bt, ht)}${vereint(d, 5)}${quillt > 0.2 ? blasen(f, 4, (a, b) => [(a - 0.5) * bt * 1.3, -ht - dom * (0.25 + 0.4 * b)], 0.8) : ""}<g transform="translate(${r1(quillt * 6)} ${r1(-ht - dom * 0.86 - Math.abs(rueck) * 3)}) rotate(${r1(rueck * 1.5 + quillt * (-9 + 4 * Math.sin(f * 0.13)))})">${deckel(bt)}</g>${f < 30 ? strich([-26, 4, 30].map((x, i) => { const u = (f / 26 + i / 3) % 1; return `M${x},${r1(-ht - 44 - u * 30)}q10,-10 0,-20q-10,-10 0,-20`; }).join(""), 3.6) : ""}</g>`);
+    setze(this.topf, `<g transform="translate(${r1(mx + rueck * 0.6)} ${r1(my)})">${topf(bt, ht)}${vereint(d)}${quillt > 0.2 ? blasen(f, 4, (a, b) => [(a - 0.5) * bt * 1.3, -ht - dom * (0.25 + 0.4 * b)], 0.8) : ""}<g transform="translate(${r1(quillt * 6)} ${r1(-ht - dom * 0.86 - Math.abs(rueck) * 3)}) rotate(${r1(rueck * 1.5 + quillt * (-9 + 4 * Math.sin(f * 0.13)))})">${deckel(bt)}</g>${f < 30 ? strich([-26, 4, 30].map((x, i) => { const u = (f / 26 + i / 3) % 1; return `M${x},${r1(-ht - 44 - u * 30)}q10,-10 0,-20q-10,-10 0,-20`; }).join(""), AUSSEN) : ""}</g>`);
     // Auf der Tischplatte, dann über die Kanten
     const g = [2.7, 3.0, 4.7, 4.1], rt = 1.75 * weg(f, 36, 34), ti = f >= 36 ? fladen(s, [3.7, 3.55], rt, 4.5, 24, g, 2, f) : "";
     let z = "";
@@ -263,12 +255,12 @@ const p32brei = {
       [[2.95, 3.3, 52, 1], [3.42, 3.68, 58, 0.7], [3.8, 4.2, 50, 1.1], [4.32, 4.62, 56, 0.85]].forEach(([u, v, ab, t]) => { z += zapfen(ipw(u, 4.1, 28, s), ipw(v, 4.1, 28, s), 28 * s * Math.min(1, t * weg(f, ab, 26))); });
       [[3.94, 3.68, 54, 1], [3.45, 3.14, 60, 0.9]].forEach(([u, v, ab, t]) => { z += zapfen(ipw(4.7, u, 28, s), ipw(4.7, v, 28, s), 28 * s * Math.min(1, t * weg(f, ab, 26))); });
     }
-    setze(this.tischbrei, vereint(ti + z, 4.5));
+    setze(this.tischbrei, vereint(ti + z));
     // Am Boden: erst ein Fladen, dann der ganze Raum
     const G = [T, T, 6, 6];
-    setze(this.bodenK, da ? vereint(fladen(s, [3.7, 3.7], R, Math.max(Z, 3), 0, G, 0.7, f), 5) + falten(s, [3.7, 3.7], R, Math.max(Z, 3), G, 20) + blasen(f, 16, (a, b) => { const r = T + 0.4 + a * 5, l = T + 0.4 + b * 5; return Math.hypot(r - 3.7, l - 3.7) < R * 0.78 ? ipw(r, l, Math.max(Z, 3), s) : null; }) : "");
+    setze(this.bodenK, da ? vereint(fladen(s, [3.7, 3.7], R, Math.max(Z, 3), 0, G, 0.7, f)) + blasen(f, 9, (a, b) => { const r = T + 0.4 + a * 5, l = T + 0.4 + b * 5; return Math.hypot(r - 3.7, l - 3.7) < R * 0.78 ? ipw(r, l, Math.max(Z, 3), s) : null; }) : "");
     const hoehe = ([r, l, , a, b]) => { const e = R * 0.86 - Math.hypot(r + a / 2 - 3.7, l + b / 2 - 3.7); return da ? Math.max(Z, 3) * Math.min(Math.max(e / 0.7, 0), 1) : 0; };
-    for (const [c, F, el, saum] of this.dk) { const h = hoehe(F), l = versinkt(c, F, h, s), da = h < F[2] + F[5]; zeig(el, da); setze(saum, l && da && el.dataset.id !== "tisch" ? strich(l, 3.6) : ""); }
+    for (const [c, F, el, saum] of this.dk) { const h = hoehe(F), l = versinkt(c, F, h, s), da = h < F[2] + F[5]; zeig(el, da); setze(saum, l && da && el.dataset.id !== "tisch" ? strich(l, AUSSEN) : ""); }
     versinkt(this.zutisch[0], this.zutisch[1], Z, s); zeig(this.platte, Z < 28);
     const spiegel = ipw(3.7, 3.55, Math.max(Z, 28), s)[1], imBrei = Z > 24;
     this.zutopf[0].setAttribute("points", imBrei ? ecken([[mx - 400, -4000], [mx + 400, -4000], [mx + 400, spiegel + 8], [mx - 400, spiegel + 8]]) : ALLES);
@@ -278,11 +270,11 @@ const p32brei = {
     const da2 = (r, l) => Math.min(Math.max((R * 0.84 - Math.hypot(r - 3.7, l - 3.7)) / 2.6, 0), 1);
     for (let i = 0; i < 9; i++) { const u = 0.5 + i * 0.6, w = 0.2 + 0.16 * zufall(i); v += zapfen(ipw(u - w, 6, 2, s), ipw(u + w, 6, 2, s), (60 + 130 * zufall(i + 8)) * da2(u, 6)) + zapfen(ipw(6, u + w, 2, s), ipw(6, u - w, 2, s), (60 + 130 * zufall(i + 18)) * da2(6, u)); }
     const [kx, ky] = this.kochort;
-    setze(this.vornK, (hoehe([5.0, 2.2, 0, 0.7, 0.7]) > 2 ? kragen(kx, ky, hoehe([5.0, 2.2, 0, 0.7, 0.7]) * s, 78) : "") + (imBrei ? kragen(mx, spiegel, 0, bt + 34) : "") + vereint(v, 5));
+    setze(this.vornK, (hoehe([5.0, 2.2, 0, 0.7, 0.7]) > 2 ? kragen(kx, ky, hoehe([5.0, 2.2, 0, 0.7, 0.7]) * s, 78) : "") + (imBrei ? kragen(mx, spiegel, 0, bt + 34) : "") + vereint(v));
     // Koch
     const [n, i] = haltung([[0, "steht"], [28, "staunt", 0, 1.5], [54, "stopp", 0, 1.5], [92, "ratlos", 0, 1.8], [116, "ruft", 0, 1.5]], f);
     setze(this.koch, figur("p32-koch", n, i)); const kh = hoehe([5.0, 2.2, 0, 0.7, 0.7]);
-    schiebe(this.koch, this.kochort[0], this.kochort[1] - huepf(f, 29, 9, 20)); versinkt(this.kochclip[0], [5.0, 2.2, 0, 0.7, 0.7], kh, s);
+    schiebe(this.koch, this.kochort[0], this.kochort[1]); versinkt(this.kochclip[0], [5.0, 2.2, 0, 0.7, 0.7], kh, s);
     if (kh > 0.6) this.kochclip[0].setAttribute("points", ecken([[-400, -2000], [400, -2000], [400, -kh * s], [-400, -kh * s]])); else this.kochclip[0].setAttribute("points", ALLES);
   },
   draussen(f) {
@@ -292,21 +284,21 @@ const p32brei = {
     let d = "", glas = "";
     [[1.3, 2.15, 16], [2.55, 3.4, 9], [3.8, 4.65, 4]].forEach(([l0, l1, ab], i) => {
       const voll = weg(f, ab, 22), h = 40 * voll, y = 36 + h, w = 2.4 * Math.sin(f * 0.2 + i);
-      if (voll > 0) glas += flaeche([P(l1 - 0.03, 36.6), P(l0 + 0.03, 36.6), P(l0 + 0.03, Math.min(y + w, 75.6)), P((l0 + l1) / 2, Math.min(y - w * 0.6, 75.6)), P(l1 - 0.03, Math.min(y + w, 75.6))], WEISS, 3);
+      if (voll > 0) glas += flaeche([P(l1 - 0.03, 36.6), P(l0 + 0.03, 36.6), P(l0 + 0.03, Math.min(y + w, 75.6)), P((l0 + l1) / 2, Math.min(y - w * 0.6, 75.6)), P(l1 - 0.03, Math.min(y + w, 75.6))], WEISS, INNEN);
       [[0.04, 0.3, 0, 0.8], [0.26, 0.6, 5, 1.1], [0.55, 0.82, 2, 0.9]].forEach(([u, v, nach, t]) => { d += zapfen(ipw(r + 0.12, l1 - u, 39, s), ipw(r + 0.12, l1 - v, 39, s), 40 * s * Math.min(t * weg(f, ab + 18 + nach, 46), 1)); });
       const q = weg(f, ab + 14, 12); if (q > 0) d += rundum([P(l1, 36), P(l1, 36 + 10 * q), P((l0 + l1) / 2, 37 + 15 * q), P(l0, 36 + 10 * q), P(l0, 36), ipw(r + 0.3 * q, l0 + 0.1, 33, s), ipw(r + 0.36 * q, (l0 + l1) / 2, 31, s), ipw(r + 0.3 * q, l1 - 0.1, 33, s)]);
     });
     const auf = weg(f, 22, 16), tb = auf > 0 ? rundum([P(6.5, 4), P(6.5, 4 + 58 * auf), P(6.2, 4 + 72 * auf), P(5.85, 4 + 76 * auf), P(5.5, 4 + 72 * auf), P(5.2, 4 + 58 * auf), P(5.2, 4), ipw(r + 0.9 * auf, 5.2, 2, s), ipw(r + 1.25 * auf, 5.8, 0, s), ipw(r + 0.9 * auf, 6.5, 2, s)]) : "";
     const pocht = f > 8 && f < 24 ? 3 * Math.sin(f * 2.2) : 0;
-    setze(this.wandP, glas + vereint(d + tb, 4.5) + (pocht ? strich(linie(ipw(r, 5.0, 84, s), ipw(r, 4.86, 92, s)) + linie(ipw(r, 6.7, 78, s), ipw(r, 6.86, 85, s)) + linie(ipw(r, 6.72, 40, s), ipw(r, 6.95, 42, s)), 4) : ""));
+    setze(this.wandP, glas + vereint(d + tb) + (pocht ? strich(linie(ipw(r, 5.0, 84, s), ipw(r, 4.86, 92, s)) + linie(ipw(r, 6.7, 78, s), ipw(r, 6.86, 85, s)) + linie(ipw(r, 6.72, 40, s), ipw(r, 6.95, 42, s)), AUSSEN) : ""));
     const da = f >= 26, b = da ? fladen(s, tuer, R, Z, 0, G, 1.9, f) + (R2 > 0.1 ? fladen(s, [3.2, 2.8], R2, Z, 0, G, 4.2, f) : "") : "";
-    setze(this.bodenP, da ? vereint(b, 5) + falten(s, tuer, R, Z, G, 46, 3) + blasen(f, 22, (x, y) => { const a = 3.5 + x * 5, l = 0.5 + y * 7; return Math.hypot(a - tuer[0], l - tuer[1]) < R * 0.78 ? ipw(a, l, Z, s) : null; }) : "");
+    setze(this.bodenP, da ? vereint(b) + blasen(f, 11, (x, y) => { const a = 3.5 + x * 5, l = 0.5 + y * 7; return Math.hypot(a - tuer[0], l - tuer[1]) < R * 0.78 ? ipw(a, l, Z, s) : null; }) : "");
     const hoehe = ([x, l, , a, w]) => { const m = [x + a / 2, l + w / 2], e = Math.max(R * 0.86 - Math.hypot(m[0] - tuer[0], m[1] - tuer[1]), R2 * 0.86 - Math.hypot(m[0] - 3.2, m[1] - 2.8)); return da ? Z * Math.min(Math.max(e / 0.8, 0), 1) : 0; };
     for (const [c, F] of this.dp) versinkt(c, F, hoehe(F), s);
     let v = "";
     const da2 = (x, l) => Math.min(Math.max((R * 0.84 - Math.hypot(x - tuer[0], l - tuer[1])) / 3, 0), 1);
     for (let i = 0; i < 14; i++) { const u = 0.45 + i * 0.62, w = 0.2 + 0.17 * zufall(i + 30); if (u > 3.3) v += zapfen(ipw(u - w, 8, 2, s), ipw(u + w, 8, 2, s), (50 + 120 * zufall(i + 38)) * da2(u, 8)); if (u < 7.7) v += zapfen(ipw(9, u + w, 2, s), ipw(9, u - w, 2, s), (50 + 120 * zufall(i + 48)) * da2(9, u)); }
-    this.vornbrei = vereint(v, 5);
+    this.vornbrei = vereint(v);
     // Gast: weicht zurück, zuckt mit den Schultern, holt den Löffel heraus
     const isst = f >= 122, t = isst ? (f - 122) % 34 : 0;
     const [n, i] = isst ? (t < 12 ? ["loeffel", t / 1.6] : t < 16 ? ["loeffel", 7] : t < 24 ? ["loeffel", 7 - (t - 16)] : ["kaut", Math.floor(t / 5) % 2]) : haltung([[0, "steht"], [28, "weicht", 0, 1.6], [92, "ratlos", 0, 1.6], [112, "ratlos", 4, -1.6]], f);
@@ -314,10 +306,10 @@ const p32brei = {
     // Der Löffel zeigt von der Hand zu seinem Ziel: in den Brei oder an den Mund
     const hebt = isst ? haus(Math.min(t < 12 ? t / 12 : t < 16 ? 1 : 1 - (t - 16) / 8, 1)) : 0, voll = isst && t < 15;
     const zx = mische(hx - 52, -4, hebt), zy = mische(-gh * s + 2, -112, hebt), lang = Math.hypot(zx - hx, zy - hy), dreh = Math.atan2(zy - hy, zx - hx) * 180 / Math.PI;
-    const loeffel = isst ? `<g transform="translate(${r1(hx)} ${r1(hy)}) rotate(${r1(dreh)})"><path d="M-34,0H${r1(lang - 14)}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M-34,0H${r1(lang - 14)}" stroke="${WEISS}" stroke-width="4.5" stroke-linecap="round"/></g><g transform="translate(${r1(zx)} ${r1(zy)}) rotate(${r1(dreh + 180)})"><ellipse rx="19" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="4.2"/></g>${voll ? `<path d="M${r1(zx - 17)},${r1(zy)}q3,-17 17,-17t17,17z" fill="${WEISS}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/>` : ""}` : "";
+    const loeffel = isst ? `<g transform="translate(${r1(hx)} ${r1(hy)}) rotate(${r1(dreh)})"><path d="M-34,0H${r1(lang - 14)}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M-34,0H${r1(lang - 14)}" stroke="${WEISS}" stroke-width="${AUSSEN}" stroke-linecap="round"/></g><g transform="translate(${r1(zx)} ${r1(zy)}) rotate(${r1(dreh + 180)})"><ellipse rx="19" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/></g>${voll ? `<path d="M${r1(zx - 17)},${r1(zy)}q3,-17 17,-17t17,17z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>` : ""}` : "";
     const zurueck = 0.9 * weg(f, 30, 34);
     setze(this.gast, figur("p32-gast", n, i) + loeffel); const [gx, gy] = ipw(6.4 + zurueck, 6.0 - zurueck * 0.4, 0, s);
-    schiebe(this.gast, gx, gy - huepf(f, 28, 8, 14));
+    schiebe(this.gast, gx, gy);
     setze(this.vornP, (gh > 2 ? kragen(gx, gy, gh * s, 62) : "") + this.vornbrei);
     this.gastclip[0].setAttribute("points", gh > 0.6 ? ecken([[-400, -2000], [400, -2000], [400, -gh * s], [-400, -gh * s]]) : ALLES);
   }

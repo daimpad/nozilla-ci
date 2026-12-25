@@ -37,11 +37,11 @@ const taschenlampe = {
   n: 220, vorlage: { bild: "p16-keller", motive: ["regal1", "karton2", "schrank", "a"] },
   baue(svg, v, o) {
     this.eigen = o.bild === this.vorlage.bild;
-    const K = [48, 0, 76], rippen = [0, 1, 2].map(i => `M${-132 - i * 16},-52V52`).join("");
+    const GRIFF = handZeichnen({ haltung: "griff", ansicht: "flaeche", an: "griff", x: -300, y: 6, g: 0.82, arm: 1500, strich: 7 }), rippen = [0, 1, 2].map(i => `M${-132 - i * 16},-52V52`).join("");
     svg.innerHTML = `<g>${szene(o.bild, "p16t")}</g><defs>${DUNKEL("p16t-d")}${PUNKTE("p16t-p", 2.3)}${RASTER("p16t-r")}</defs>
       <g class="nacht"><path class="d" fill="url(#p16t-d)" fill-rule="evenodd"/><path class="k" fill="url(#p16t-p)" fill-rule="evenodd"/><g class="augen" fill="${PAPIER}"></g></g>
       <g class="lampe"><polygon points="0,-80 -34,-80 -120,-52 -760,-52 -760,52 -120,52 -34,80 0,80" fill="${WEISS}"${strich(7)}/><polygon points="-34,80 -120,52 -760,52 -760,22 -120,22 -34,38 0,38 0,80" fill="url(#p16t-r)"/><path d="M-34,-80V80M-120,-52V52${rippen}" fill="none"${strich(5)}/><rect x="-270" y="-24" width="70" height="26" fill="${WEISS}"${strich(5)}/>
-        ${[0, 1, 2, 3].map(i => glied([[-330 - i * 54, 58], [-322 - i * 54, -34 + i * 4]], 44)).join("")}</g>`;
+        ${GRIFF.ganz}</g>`;
     this.g = svg.firstElementChild; this.nacht = svg.querySelector(".nacht"); this.lampe = svg.querySelector(".lampe");
     this.o = o.motive.map(id => ort(this.g, id));
     this.id = o.motive[o.motive.length - 1];
@@ -53,10 +53,10 @@ const taschenlampe = {
     const AN = 26, N = this.o.length, TAKT = 40, aus = f >= 10 && f < 206;
     this.nacht.style.display = aus ? "" : "none";
     // Weg des Lichts: von Ding zu Ding, mit ruhiger Hand
-    let x = 1240, y = 880, r = 120;
+    let x = 1600, y = 330, r = 120;
     this.o.forEach((q, i) => { const u = weg(f, AN + i * TAKT, 22), R = Math.min(Math.max(Math.hypot(q.b, q.h) * 0.52, 130), 260); x = mische(x, q.x, u); y = mische(y, q.y, u); r = mische(r, R, u); });
     const ruck = f >= AN + 22 && f < 200 ? 1 : 0; x += ruck * 7 * Math.sin(f * 0.21); y += ruck * 5 * Math.sin(f * 0.33 + 1);
-    const da = weg(f, 12, 14) - weg(f, 200, 14), lx = 1330 + (x - 960) * 0.22, ly = 880 + 420 * (1 - da), a = Math.atan2(y - ly, x - lx), c = Math.cos(a), s = Math.sin(a);
+    const da = weg(f, 12, 14) - weg(f, 200, 14), lx = 1330 + (x - 960) * 0.22, ly = 830 + 620 * (1 - da), a = Math.atan2(y - ly, x - lx), c = Math.cos(a), s = Math.sin(a);
     this.lampe.style.display = da > 0.01 ? "" : "none";
     this.lampe.setAttribute("transform", `translate(${r1(lx)} ${r1(ly)}) rotate(${r1(a * 180 / Math.PI)})`);
     if (this.eigen) {
@@ -169,11 +169,9 @@ const blitz = {
     let russ = "M"; for (let k = 0; k < 26; k++) { const a = k * PI2 / 26, r = (k % 2 ? 0.62 : 0.86 + 0.28 * zufall(k)) * R; russ += (k ? "L" : "") + ecken([[mx + r * Math.cos(a) * 1.05, my + h / 2 - R * 0.24 + r * Math.sin(a) * 0.5]]); }
     this.russ = neu(w, `<path d="${russ}Z"/>`, d);
     this.rauch = neu(w, `<path fill="none" stroke="${WEISS}" stroke-width="13" stroke-linecap="round"/><path fill="none"${strich(4.5)} stroke-linecap="round"/>`); this.oben = [mx, my - h / 2, b, h]; this.mitte = [mx, my + h / 2];
-    // Wolke aus kantigen Stufen
-    const wolke = (g, r) => { let p = [[-430, -260], [430, -260]]; const s = [[430, 20], [300, 20], [300, 74], [150, 74], [150, 118], [-70, 118], [-70, 84], [-230, 84], [-230, 40], [-430, 40]]; return `<polygon points="${ecken([...p, ...s].map(q => [q[0] * g, q[1]]))}" fill="${r}"${strich(6)}/>`; };
-    this.w = svg.querySelector(".wolke"); this.w.innerHTML = `<g transform="translate(-150 -34)">${wolke(0.8, WEISS)}</g>${wolke(1, "url(#p16b-r)")}`;
+    this.w = svg.querySelector(".wolke"); this.w.innerHTML = NATUR.wolke(-170, 122, 330, { form: 1 }) + NATUR.wolke(40, 176, 420, { form: 2, fuell: "url(#p16b-r)" });
     // Zacken vom Wolkenrand bis ins Ding
-    const A = [q.x + 60, 70], B = [q.x, q.y - q.h * 0.3], n = 4; this.z = [A];
+    const A = [q.x + 60, 150], B = [q.x, q.y - q.h * 0.3], n = 4; this.z = [A];
     for (let k = 1; k < n; k++) { const t = k / n; this.z.push([mische(A[0], B[0], t) + (k % 2 ? -1 : 1) * (112 - 50 * t), mische(A[1], B[1], t) + (k % 2 ? 22 : -14)]); }
     this.z.push(B);
     if (this.eigen) this.P = [SPUR["p16-blitz"], SPUR["p16-blitz2"]];
@@ -194,7 +192,7 @@ const blitz = {
       rauch += "M" + ecken(p);
     }
     [...this.rauch.children].forEach(p => p.setAttribute("d", rauch));
-    if (this.eigen) { const [vor, nach] = this.P; pose(this.g, "a", !ein ? vor.steht[0] : t < 40 ? nach.schreck[0] : t % 46 < 4 ? nach.zu[0] : nach.starr[0]); ding(this.g, "a").setAttribute("transform", `translate(0 ${r1(-40 * (t > 1 && t < 12 ? Math.sin(Math.PI * (t - 1) / 11) : 0))})`); }
+    if (this.eigen) { const [vor, nach] = this.P; pose(this.g, "a", !ein ? vor.steht[0] : t < 40 ? nach.schreck[0] : t % 46 < 4 ? nach.zu[0] : nach.starr[0]);}
   }
 };
 
@@ -297,12 +295,14 @@ const lautstaerke = {
     const folge = alle.filter(p => p !== held).sort((a, b) => Math.hypot(a.x - held.x, a.y - held.y) - Math.hypot(b.x - held.x, b.y - held.y));
     folge.forEach((p, i) => { p.ab = 0.12 + 0.72 * i / folge.length; }); held.ab = -1;
     this.p = alle; this.quellen = folge.filter(p => Math.hypot(p.x - held.x, p.y - p.h - held.y + held.h) > 230).filter((p, i) => i % Math.max(Math.floor(folge.length / 5), 1) === 0).slice(0, 6).map(p => [p.x + ox, p.y - p.h + oy, p]);
-    // Regler: Knopf mit Kerbe und Riffelung, darum die Anzeige
-    this.X = 1625; this.Y = 610;
-    let rif = ""; for (let i = 0; i < 40; i++) { const a = i * PI2 / 40; rif += `M${r1(112 * Math.cos(a))},${r1(112 * Math.sin(a))}L${r1(126 * Math.cos(a))},${r1(126 * Math.sin(a))}`; }
-    this.k.innerHTML = `<circle r="212" fill="${PAPIER}"${strich(6)}/><g class="t"></g><circle r="128" transform="translate(9 11)"/><g class="d"><circle r="128" fill="${WEISS}"${strich(7)}/><path d="${rif}"${strich(4)}/><circle r="84" fill="url(#p16r-r)"${strich(5)}/><rect x="-10" y="-118" width="20" height="58"/></g><g class="h"></g>`;
+    // Regler: Grün ist, woran gedreht wird, und was davon laut wird
+    this.X = 1580; this.Y = 520;
+    this.k.innerHTML = `<circle r="196" fill="${WEISS}"${strich(6)}/><g class="t"></g><g class="d"><circle r="100" fill="${GRUEN}"${strich(6)}/><path d="M0,-94V-46"${strich(14)}/></g><g class="h"></g>`;
     this.t = this.k.querySelector(".t"); this.d = this.k.querySelector(".d"); this.h = this.k.querySelector(".h");
-    let t = ""; for (let i = 0; i <= 14; i++) t += `<path d="M0,-150V-192" stroke="${INK}" transform="rotate(${-126 + i * 18})"/>`; this.t.innerHTML = t;
+    let t = ""; for (let i = 0; i <= 14; i++) t += `<rect x="-8" y="-172" width="16" height="42"${strich(3.5)} transform="rotate(${-126 + i * 18})"/>`; this.t.innerHTML = t;
+    // Hand: Daumen und Zeigefinger liegen am Rand des Knopfs, die Finger davor
+    this.griff = u => { const a = { haltung: handMischen("greift", "offen", u), ansicht: [0, 230, 0], strich: 6 }, h = handZeichnen({ ...a, g: 0.88 }), m = [0, 1].map(k => (h.p.zeigefinger[k] + h.p.daumen[k]) / 2); return `<g transform="translate(${r1(-m[0])} ${r1(-m[1])})">${h.ganz}</g>`; };
+    this.haende = [];
     if (this.eigen) this.P = SPUR["p16-halt"];
   },
   zeige(f) {
@@ -311,19 +311,21 @@ const lautstaerke = {
     for (const p of this.p) {
       const immer = p.ab <= 0.62 * 1 || f < 20 || f >= 208, t = p.ab < 0 ? 1 : f < 20 || f >= 208 ? 1 : f < 84 ? Math.min(Math.max((v - p.ab * 0.7) / 0.07, 0), 1) : Math.min(Math.max((v - p.ab * 0.7) / 0.07, 0), 1);
       p.d.style.display = t > 0.02 ? "" : "none";
-      const huepf = laut * 15 * Math.abs(Math.sin(f * 0.42 + p.i * 1.3)), w = laut * 2.6 * Math.sin(f * 0.84 + p.i * 2), g = 0.3 + 0.7 * t;
-      p.d.setAttribute("transform", t >= 1 && laut <= 0 ? "" : `translate(${r1(p.x)} ${r1(p.y - (p.ab < 0 ? 0 : huepf))}) rotate(${r1(p.ab < 0 ? 0 : w)}) scale(${g.toFixed(3)}) translate(${r1(-p.x)} ${r1(-p.y)})`);
+      // Dinge zittern am Fuß, sie hüpfen nicht; Personen bleiben ruhig stehen
+      const w = /^[a-z]$/.test(p.id) ? 0 : laut * 1.8 * Math.sin(f * 0.84 + p.i * 2), g = 0.3 + 0.7 * t;
+      p.d.setAttribute("transform", t >= 1 && laut <= 0 ? "" : `translate(${r1(p.x)} ${r1(p.y)}) rotate(${r1(p.ab < 0 ? 0 : w)}) scale(${g.toFixed(3)}) translate(${r1(-p.x)} ${r1(-p.y)})`);
     }
-    // Schall: kantige Bögen über den lautesten Dingen
+    // Schall: Bögen über den lautesten Dingen, grün wie der Regler
     let s = "";
-    if (laut > 0.05) for (const [x, y, q] of this.quellen) for (let k = 0; k < 3; k++) { const r = 46 + 34 * ((k + f / 9) % 3), z = r * 0.72; if (k / 3 < laut) for (const m of [-1, 1]) s += `M${r1(x + m * z)},${r1(y - r * 0.75)}L${r1(x + m * r * 1.18)},${r1(y - r * 0.18)}`; }
-    this.wl.innerHTML = s ? `<path d="${s}" fill="none" stroke="${WEISS}" stroke-width="17"/><path d="${s}" fill="none"${strich(7)}/>` : "";
-    const a = -126 + 252 * v; [...this.t.children].forEach((p, i) => p.setAttribute("stroke-width", -126 + i * 18 <= a + 1 ? 15 : 3.5)); this.d.setAttribute("transform", `rotate(${r1(a)})`);
-    const raus = 1 - weg(f, 2, 16) + weg(f, 212, 16); this.k.setAttribute("transform", `translate(${r1(this.X + 520 * raus)} ${this.Y}) scale(.86)`); this.k.style.display = raus < 1 ? "" : "none";
-    // Die Hand dreht mit, ihr Weg ist kürzer als der des Knopfs: Sie greift nach
-    const da = weg(f, 10, 16) - weg(f, 202, 16), w = (a - 30) * 0.34, c = Math.cos(w * Math.PI / 180), n = Math.sin(w * Math.PI / 180), fern = 620 * (1 - da), P = (x, y) => [x * c - y * n + fern, x * n + y * c + fern * 0.25];
-    const ball = [P(236, -40), P(262, 74), P(330, 92), P(340, -40)], ell = [900 + fern, 330 + fern * 0.25], flaeche = (r, q) => zug([P(320, 28), ell], 118 + r, q) + `<polygon points="${ecken(ball)}" fill="${q}" stroke="${q}" stroke-width="${64 + r}" stroke-linejoin="round"/>`;
-    this.h.innerHTML = da > 0.01 ? finger3([P(250, 84), P(150, 178), P(20, 140)], 50) + flaeche(12, INK) + finger3([P(270, 0), P(196, -132), P(76, -128)], 46) + finger3([P(262, -38), P(150, -196), P(4, -146)], 48) + flaeche(0, WEISS) : "";
+    if (laut > 0.05) for (const [x, y] of this.quellen) for (let k = 0; k < 3; k++) { const r = 44 + 30 * ((k + f / 9) % 3); if (k / 3 < laut) for (const m of [-1, 1]) s += `M${r1(x + m * r * 0.62)},${r1(y - r * 0.78)}A${r1(r)},${r1(r)} 0 0 ${m > 0 ? 1 : 0} ${r1(x + m * r)},${r1(y)}`; }
+    this.wl.innerHTML = s ? `<path d="${s}" fill="none" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="${s}" fill="none" stroke="${GRUEN}" stroke-width="10" stroke-linecap="round"/>` : "";
+    const a = -126 + 252 * v; [...this.t.children].forEach((p, i) => p.setAttribute("fill", -126 + i * 18 <= a + 1 ? GRUEN : WEISS)); this.d.setAttribute("transform", `rotate(${r1(a)})`);
+    const raus = 1 - weg(f, 2, 16) + weg(f, 212, 16); this.k.setAttribute("transform", `translate(${r1(this.X + 620 * raus)} ${this.Y})`); this.k.style.display = raus < 1 ? "" : "none";
+    // Die Hand kommt offen, schließt sich um den Knopf und dreht mit; ihr Weg ist kürzer als der des Knopfs
+    const da = weg(f, 6, 16) - weg(f, 206, 16), zu = weg(f, 16, 8) - weg(f, 200, 8), stufe = Math.round((1 - zu) * 6);
+    this.h.style.display = da > 0.01 ? "" : "none";
+    if (this.stufe !== stufe) { this.stufe = stufe; this.h.innerHTML = this.haende[stufe] ||= this.griff(0.76 + 0.24 * stufe / 6); }
+    this.h.setAttribute("transform", `translate(${r1(620 * (1 - da))} ${r1(420 * (1 - da))}) rotate(${r1(-44 + a * 0.24)})`);
     if (this.eigen) {
       const m = f >= 208 || f < 20; const l = Math.floor(f / 2) % 14, hin = l < 6 ? l : l < 8 ? 5 : l < 13 ? 12 - l : 0;
       pose(this.g, "a", laut > 0.25 ? reihe(this.P.ohren, f < 150 ? (f - 112) / 2 : 5) : this.P.a[0]);

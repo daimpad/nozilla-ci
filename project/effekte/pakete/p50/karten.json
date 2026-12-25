@@ -1,0 +1,181 @@
+[
+ {
+  "id": "kaffee-in-der-luft",
+  "js": "p50kaffee",
+  "nr": 463,
+  "name": "Kaffee in der Luft",
+  "kategorie": "themenbilder",
+  "text": "Der Kaffee steht als Bogen über der Tastatur, die Hand kommt zu spät. Die Kamera fährt unter dem Bogen hindurch und findet hinter den Büchern das Sicherungslaufwerk, eingesteckt und trocken. Es passt zur Datensicherung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 235,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datensicherung vor dem Missgeschick"
+  }
+ },
+ {
+  "id": "schluessel-ueber-gully",
+  "js": "p50gully",
+  "nr": 464,
+  "name": "Schlüssel über dem Gully",
+  "kategorie": "themenbilder",
+  "text": "Der Schlüssel hängt eine Handbreit über dem Gitter. Die Kamera taucht zwischen den Stäben hindurch und zeigt, wie viele Schlüssel dort schon liegen. Es passt zu Zugängen, die nur einmal vorhanden sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 231,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Der einzige Zugang geht verloren"
+  }
+ },
+ {
+  "id": "halbe-abstimmung",
+  "js": "p50hand",
+  "nr": 465,
+  "name": "Halb erhobene Hände",
+  "kategorie": "themenbilder",
+  "text": "Die Karten sind auf halber Höhe stehen geblieben. Die Kamera zieht die Reihe entlang und um die letzte Person herum: Ihre Karte steckt hinter dem Rücken. Es passt zum Zögern bei Entscheidungen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zögern bei Entscheidungen"
+  }
+ },
+ {
+  "id": "blaetterflug",
+  "js": "p50blatt",
+  "nr": 466,
+  "name": "Blätterflug",
+  "kategorie": "themenbilder",
+  "text": "Das Fenster steht offen, der ganze Stapel hängt in der Luft. Die Kamera schlängelt sich zwischen den Blättern hindurch zu dem einen, das gesucht wird. Es passt zur Suche im Durcheinander.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Suche im Durcheinander"
+  }
+ },
+ {
+  "id": "finger-ueber-taste",
+  "js": "p50taste",
+  "nr": 467,
+  "name": "Einen Zentimeter vor dem Senden",
+  "kategorie": "themenbilder",
+  "text": "Der Finger steht über der Taste. Die Kamera steigt an ihm vorbei über den Bildschirm; dahinter warten lauter Briefkästen mit offenem Mund. Es passt zum Prüfen vor dem Absenden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Prüfen vor dem Absenden"
+  }
+ },
+ {
+  "id": "stehender-regen",
+  "js": "p50regen",
+  "nr": 468,
+  "name": "Stehender Regen",
+  "kategorie": "themenbilder",
+  "text": "Die Tropfen hängen in der Luft, eine Figur läuft geduckt darunter. Die Kamera kreist und zeigt, dass schräg hinter ihr jemand einen Schirm hinhält. Es passt zu Hilfe, die niemand bemerkt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Übersehene Hilfe"
+  }
+ },
+ {
+  "id": "funke-am-stecker",
+  "js": "p50funke",
+  "nr": 469,
+  "name": "Funke am Stecker",
+  "kategorie": "themenbilder",
+  "text": "Der Stecker ist halb gezogen, der Funke steht. Die Kamera folgt dem Kabel durch drei Räume und zeigt, was alles daran hängt. Es passt zu den Folgen einer Abschaltung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 255,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Folgen einer Abschaltung"
+  }
+ },
+ {
+  "id": "luft-in-der-uebergabe",
+  "js": "p50uebergabe",
+  "nr": 470,
+  "name": "Luft in der Übergabe",
+  "kategorie": "themenbilder",
+  "text": "Zwei Hände, dazwischen ein Schlüsselbund und zwei Handbreit nichts. Die Kamera fährt genau durch diese Lücke und sieht von der anderen Seite, worüber der Bund schwebt. Es passt zu ungesicherten Übergaben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ungesicherte Übergabe"
+  }
+ },
+ {
+  "id": "torte-im-flug",
+  "js": "p50torte",
+  "nr": 471,
+  "name": "Torte im Flug",
+  "kategorie": "themenbilder",
+  "text": "Die Torte steht in der Luft. Die Kamera wandert rückwärts vom Gesicht zur Torte, zum Tablett, zum Fuß und zu dem Kabel, über das er stolpert. Es passt zur Suche nach der Ursache einer Panne.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 255,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ursache einer Panne zurückverfolgen"
+  }
+ },
+ {
+  "id": "fuss-in-der-tuer",
+  "js": "p50tuer",
+  "nr": 472,
+  "name": "Fuß in der Tür",
+  "kategorie": "themenbilder",
+  "text": "Die Tür ist fast zu, ein Schuh steckt im Spalt. Die Kamera gleitet durch den Spalt und sieht von der Seite, wie beide drücken. Es passt zu Fristen im letzten Moment.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Frist im letzten Moment"
+  }
+ },
+ {
+  "id": "tiefe-pfuetze",
+  "js": "p50pfuetze",
+  "nr": 473,
+  "name": "Sprung über die Pfütze",
+  "kategorie": "themenbilder",
+  "text": "Die Figur schwebt mit gespreizten Beinen über der Pfütze. Die Kamera taucht ein, und die Pfütze ist ein tiefer See mit einem Fahrrad darin. Es passt zu Risiken, die niemand ausgemessen hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 239,
+   "danach": "steht",
+   "zweck": "Unterschätztes Risiko"
+  }
+ },
+ {
+  "id": "muenze-auf-der-kante",
+  "js": "p50muenze",
+  "nr": 474,
+  "name": "Münze auf der Kante",
+  "kategorie": "themenbilder",
+  "text": "Eine geworfene Münze steht hochkant in der Luft. Die Kamera umrundet sie und zeigt, dass beide Seiten gleich sind. Es passt zu Entscheidungen, die keine sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 239,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Scheinwahl"
+  }
+ }
+]

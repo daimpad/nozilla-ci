@@ -8,7 +8,7 @@
   "text": "Den ganzen Tag wird gegossen, das Wasser verliert sich auf dem Weg. Am Ende blüht der Weg, und trocken bleibt nur das Beet. Es passt zu Mitteln, die versickern, bevor sie ankommen.",
   "film": {
    "lauf": "einmal",
-   "ende": 264,
+   "ende": 296,
    "danach": "steht",
    "gruen": true,
    "zweck": "Mittel, die versickern"
@@ -23,7 +23,7 @@
   "text": "Im Gegenlicht wirkt die Gestalt furchterregend. Als die Sonne herauskommt, ist es ein Besen mit Hut. Es passt zur Angst vor dem Datenschutz.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 290,
    "danach": "steht",
    "zweck": "Angst vor dem Datenschutz"
   }
@@ -37,7 +37,7 @@
   "text": "Ein Tütchen fliegt von Garten zu Garten. Dieselbe Pflanze sieht überall etwas anders aus. Es passt zu Open Source und Nachnutzung.",
   "film": {
    "lauf": "einmal",
-   "ende": 236,
+   "ende": 252,
    "danach": "steht",
    "gruen": true,
    "zweck": "Open Source und Nachnutzung"
@@ -52,7 +52,7 @@
   "text": "Drei gescheiterte Vorhaben landen auf dem Kompost. Aus der Krume wächst das nächste. Es passt zum Lernen aus Fehlern.",
   "film": {
    "lauf": "einmal",
-   "ende": 250,
+   "ende": 290,
    "danach": "steht",
    "gruen": true,
    "zweck": "aus Fehlern lernen"
@@ -67,7 +67,7 @@
   "text": "Jede Beschwerde schlägt in dieselbe Person ein, auch wenn sie ausweicht. Dann stellt jemand eine Stange auf. Es passt zu geklärter Zuständigkeit.",
   "film": {
    "lauf": "einmal",
-   "ende": 256,
+   "ende": 270,
    "danach": "steht",
    "gruen": true,
    "zweck": "Zuständigkeit"
@@ -127,7 +127,7 @@
   "text": "Der Schirm wird feierlich überreicht, dann regnet es, und er besteht nur aus dem Gestell. Es passt zu Schutzkonzepten, die nur auf dem Papier stehen.",
   "film": {
    "lauf": "einmal",
-   "ende": 256,
+   "ende": 266,
    "danach": "steht",
    "gruen": true,
    "zweck": "Schutzkonzept nur auf dem Papier"
@@ -142,7 +142,7 @@
   "text": "Ein Setzling, die Jahre laufen, und eine alte Figur sitzt im Schatten. Daneben pflanzt ein Kind den nächsten Baum. Es passt zu Vorhaben mit langem Atem.",
   "film": {
    "lauf": "einmal",
-   "ende": 272,
+   "ende": 296,
    "danach": "steht",
    "gruen": true,
    "zweck": "langer Atem"

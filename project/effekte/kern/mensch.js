@@ -267,7 +267,8 @@ const MENSCH = (() => {
       const mein = q => q >= 1 && (q + erster) % 2 === i; let j = Math.min(Math.floor(t + flug) + 1, N); while (j >= 1 && !mein(j)) j--;
       const ort = q => q < 1 ? 0 : Math.min(q, n) * h, naechster = j + 2 <= N ? j + 2 : 0;
       let d = ort(j), hoch = 0, wk = 0;
-      const start = j < 1 ? 0 : j - 1 - flug, lang = 1 + flug, v = j >= 1 ? (t - start) / lang : 2, klein = j >= N ? .5 : 1;
+      const start = j < 1 ? 0 : Math.max(0, j - 1 - flug), lang = j < 1 ? 1 : j - start, v = j >= 1 ? (t - start) / lang : 2,   // der erste Schritt beginnt im Stand, auch beim Laufen
+        klein = j >= N ? .5 : 1;
       if (v < 1 && v >= 0) { const e = klemme((v - .03) / .92, 0, 1); d = mischp([ort(j - 2)], [ort(j)], e - Math.sin(PI2 * e) / PI2 * .75)[0]; hoch = (lauf ? 7.5 : 3.2) * klein * Math.sin(Math.PI * Math.min(e ** .85, 1)); }
       if (v < 1.2) wk = klein * (lauf ? stuetz(v, [[0, 30], [.3, 62], [.7, 6], [.95, -12], [1.15, 0]]) : stuetz(v, [[0, j <= 2 && j === 1 ? 8 : 20], [.2, 28], [.55, 2], [.88, -13], [1.14, 0]]));
       const naechst = naechster ? naechster - 1 - flug : (j < 1 ? (mein(1) ? 0 : 1) - flug : 99);   // Beginn des nächsten Schwungs: die Ferse hebt sich vorher

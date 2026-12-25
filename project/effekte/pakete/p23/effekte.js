@@ -223,13 +223,13 @@ const kette = {
   baue(svg) {
     const Y = this.Y = 850, brett = (a, b) => `<polygon points="${ecken([a, b, [b[0], b[1] + 20], [a[0], a[1] + 20]])}" fill="${WEISS}"${strich(5)}/>`, stab = (x, y) => `<rect x="${x - 6}" y="${y}" width="12" height="${Y - y}" fill="${WEISS}"${strich(4)}/>`;
     this.R = 30;
-    svg.innerHTML = grund("p23k-r", `<path d="M90,${Y}H1830"${strich(6)}/>${stab(190, 230)}${stab(600, 322)}${stab(842, 420)}${brett([150, 210], [640, 310])}${brett([470, 520], [880, 410])}${stab(520, 520)}
+    svg.innerHTML = grund("p23k-r", `${NATUR.platte(70, 1850, Y, { tiefe: 40 })}${stab(190, 230)}${stab(600, 322)}${stab(842, 420)}${brett([150, 210], [640, 310])}${brett([470, 520], [880, 410])}${stab(520, 520)}
       <path d="M430,${Y}L480,${Y - 86}L530,${Y}Z" fill="url(#p23k-r)"${strich(5)}/><g class="w"></g><g class="s"></g>
-      <path d="M1010,${Y}V170H1110" fill="none"${strich(12)}/><g class="e"></g><g class="d"></g><g class="t"></g><g class="l"></g><g class="b"></g><g class="u"></g>`);
+      <rect x="1002" y="150" width="16" height="${Y - 150}" fill="${WEISS}"${strich(5)}/><g class="e"></g><g class="d"></g><g class="t"></g><g class="l"></g><g class="b"></g><g class="u"></g>`);
     for (const k of "wsedtlbu") this[k] = svg.querySelector("." + k);
-    const la = neu(this.l, `<g></g><g>${teil("p23-stehlampe", "p23k-r")}</g>`), q = la.children[1].getBBox(); la.children[1].setAttribute("transform", `translate(${r1(1720 - q.x - q.width / 2)} ${r1(Y - q.y - q.height + 12)})`);
-    this.la = la; const s = la.children[1].querySelector("polygon"); this.schirm = [1720, Y - q.height + 60];
-    this.lf = [...la.querySelectorAll("polygon")].filter(p => { const b = p.getBBox(); return b.y < q.y + 100 && !/none/.test(p.getAttribute("fill")); }).map(p => [p, p.getAttribute("fill")]);
+    // Stehlampe von der Seite wie der ganze Aufbau: Fuß, Stange, Schirm
+    this.l.innerHTML = `<g></g><rect x="1713" y="420" width="14" height="${Y - 440}" fill="${WEISS}"${strich(5)}/><rect x="1664" y="${Y - 22}" width="112" height="22" fill="${WEISS}"${strich(5)}/><path d="M1672,280H1768L1804,430H1636Z"${strich(5)}/><path d="M1748,430V486"${strich(3.5)}/><circle cx="1748" cy="494" r="8" fill="${WEISS}"${strich(3.5)}/>`;
+    this.strahl = this.l.firstChild; this.schirm = [1720, 358]; this.lf = this.l.children[3];
     this.ball = `<circle r="${this.R}" fill="${WEISS}"${strich(6)}/><path d="M${-this.R},0H${this.R}M0,${-this.R}V${this.R}"${strich(4)}/>`;
   },
   zeige(f) {
@@ -253,7 +253,7 @@ const kette = {
     this.s.innerHTML = `<g transform="translate(${r1(gx)} ${r1(gy)}) rotate(${r1(gw * 57.3)})"><rect x="-26" y="-44" width="52" height="44" fill="${WEISS}"${strich(5)}/><path d="M-26,-30H26"${strich(4)}/></g>`;
     // Eimer am Seil über zwei Rollen, am anderen Ende hängt der Riegel der Klappe
     const ex = 900, ey = 300 + tief, rx = 1110, ry = 520 - tief, eb = sink >= 1 ? 1 : 0;
-    this.e.innerHTML = `<path d="M${ex},${ey - 70}V150H${rx}V${ry}" fill="none"${strich(4)}/><circle cx="${ex + 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><circle cx="${rx - 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><path d="M${ex + 16},166H1010" ${strich(8)}/><path d="M${ex - 52},${ey - 8}L${ex},${ey - 70}L${ex + 52},${ey - 8}" fill="none"${strich(4)}/><polygon points="${ex - 56},${ey - 10} ${ex + 56},${ey - 10} ${ex + 42},${ey + 74} ${ex - 42},${ey + 74}" fill="url(#p23k-r)"${strich(5)}/>
+    this.e.innerHTML = `<rect x="${ex + 16}" y="159" width="${rx - ex - 32}" height="14" fill="${WEISS}"${strich(5)}/><path d="M${ex},${ey - 70}V150H${rx}V${ry}" fill="none"${strich(4)}/><circle cx="${ex + 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><circle cx="${rx - 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><path d="M${ex - 52},${ey - 8}L${ex},${ey - 70}L${ex + 52},${ey - 8}" fill="none"${strich(4)}/><polygon points="${ex - 56},${ey - 10} ${ex + 56},${ey - 10} ${ex + 42},${ey + 74} ${ex - 42},${ey + 74}" fill="url(#p23k-r)"${strich(5)}/>
       <rect x="${rx - 40}" y="${ry}" width="80" height="60" fill="${WEISS}"${strich(5)}/>`;
     // Das Gewicht gibt den schrägen Stab frei, er stößt die Ordner an
     const los = T + 2 + F + 10, kipp = klemme((f - los) / 9), N = 8, X0 = 1190, AB = 40, HO = 150, B = 24, st = los + 5, TK = 4.2, q = (f - st) / TK;
@@ -265,9 +265,9 @@ const kette = {
     // Schalter und Lampe
     const an = f >= st + N * TK + 1, x1 = X0 + N * AB + 62;
     this.t.innerHTML = `<path d="M${x1 + 40},${Y - 20}C${x1 + 90},${Y - 20} ${x1 + 80},${Y - 6} 1690,${Y - 6}" fill="none"${strich(4)}/><rect x="${x1 - 18}" y="${Y - 92}" width="60" height="92" fill="${WEISS}"${strich(5)}/><rect x="${an ? x1 - 26 : x1 - 44}" y="${Y - 74}" width="${an ? 10 : 28}" height="40" fill="${INK}"/>`;
-    for (const [p, fu] of this.lf) p.setAttribute("fill", an ? GRUEN : fu);
-    const s = an ? weg(f, st + N * TK + 1, 12) : 0; let str = ""; if (an) for (let i = 0; i < 14; i++) { const a = i * PI2 / 14, r = 105, l = (i % 2 ? 34 : 58) * s + 5 * Math.sin(f * 0.25 + i); str += `M${ecken([[this.schirm[0] + r * Math.cos(a), this.schirm[1] + r * Math.sin(a)]])}L${ecken([[this.schirm[0] + (r + l) * Math.cos(a), this.schirm[1] + (r + l) * Math.sin(a)]])}`; }
-    this.la.firstChild.innerHTML = an ? linie(str, 6) : "";
+    this.lf.setAttribute("fill", an ? GRUEN : WEISS);
+    const s = an ? weg(f, st + N * TK + 1, 12) : 0; let str = ""; if (an) for (let i = 0; i < 14; i++) { const a = i * PI2 / 14, r = 122, l = (i % 2 ? 34 : 58) * s + 5 * Math.sin(f * 0.25 + i); str += `M${ecken([[this.schirm[0] + r * Math.cos(a), this.schirm[1] + r * Math.sin(a)]])}L${ecken([[this.schirm[0] + (r + l) * Math.cos(a), this.schirm[1] + (r + l) * Math.sin(a)]])}`; }
+    this.strahl.innerHTML = an ? linie(str, 5) : "";
     // kleine Schlagstriche dort, wo gerade etwas trifft
     let u = ""; for (const [ab, px, py] of [[63, 821, 440], [T, 330, Y - 60], [T + 2 + F, 900, 330], [st, 1180, Y - 170], [st + N * TK, x1 - 30, Y - 110]]) { const n = f - ab; if (n >= 0 && n < 7) for (let i = 0; i < 5; i++) { const a = -Math.PI * (0.15 + i * 0.175), r = 44 + n * 5; u += `M${ecken([[px + r * Math.cos(a), py + r * Math.sin(a)]])}L${ecken([[px + (r + 24) * Math.cos(a), py + (r + 24) * Math.sin(a)]])}`; } }
     this.u.innerHTML = linie(u, 5);
@@ -282,20 +282,22 @@ const scholle = {
     svg.querySelectorAll("g[clip-path]").forEach(g => g.removeAttribute("clip-path"));
     const w = weltIn(svg), P = this.P = platteVon(w), alle = [...w.children].filter(d => d.dataset.id), m = this.m = [0, 1].map(j => P.reduce((s, q) => s + q[j], 0) / P.length);
     const boden = [...w.children].filter(d => !d.dataset.id).map(d => d.outerHTML).join(""), breit = Math.max(...P.map(q => q[0])) - Math.min(...P.map(q => q[0]));
-    // Personen stehen auf eigenen Schollen: Ihre Füße sind die ersten Keime, dazu freie
-    const keime = []; const dazu = (q, d) => { if (drin(P, ...q) && keime.every(k => Math.hypot(k[0] - q[0], (k[1] - q[1]) * 2) > d)) keime.push(q); };
-    alle.filter(d => ["a", "b", "c"].includes(d.dataset.id)).forEach(d => dazu(fuss(d), breit * 0.1)); alle.forEach(d => dazu(fuss(d), breit * 0.2));
-    for (let i = 0; i < 60 && keime.length < 11; i++) dazu([m[0] + breit * 0.48 * (2 * zufall(i + 11) - 1), m[1] + breit * 0.24 * (2 * zufall(i + 71) - 1)], breit * 0.25);
-    const schnitt = (p, a, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = b[0] - a[0], ny = (b[1] - a[1]) * 4, d = q => (q[0] - mx) * nx + (q[1] - my) * ny, r = []; p.forEach((q, i) => { const s = p[(i + 1) % p.length], x = d(q), y = d(s); if (x <= 0) r.push(q); if (x * y < 0) { const t = x / (x - y); r.push([mische(q[0], s[0], t), mische(q[1], s[1], t)]); } }); return r; };
+    // Jedes Ding und jede Person steht mit allen Füßen auf einer Scholle: Keim ist die Mitte der Standfläche, r ihr Halbmesser.
+    // Die Bruchkante zwischen zwei Keimen läuft außerhalb beider Halbmesser (Potenzdiagramm); dazu kommen freie Schollen
+    const keime = [], stand = d => { const b = d.getBBox(), q = [b.x + b.width / 2, b.y + b.height - b.width * 0.25]; q.r = Math.max(b.width * 0.54, breit * 0.085); return q; };
+    const dazu = (q, d) => { q.r = q.r || 0; if (drin(P, ...q) && keime.every(k => Math.hypot(k[0] - q[0], (k[1] - q[1]) * 2) > (d ? d + k.r : (k.r + q.r) * 0.9))) keime.push(q); };
+    alle.map(stand).sort((a, b) => b.r - a.r).forEach(q => dazu(q));
+    for (let i = 0; i < 60 && keime.length < 9; i++) dazu([m[0] + breit * 0.48 * (2 * zufall(i + 11) - 1), m[1] + breit * 0.24 * (2 * zufall(i + 71) - 1)], breit * 0.13);
+    const schnitt = (p, a, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = b[0] - a[0], ny = (b[1] - a[1]) * 4, mehr = (b.r * b.r - a.r * a.r) / 2, d = q => (q[0] - mx) * nx + (q[1] - my) * ny + mehr, r = []; p.forEach((q, i) => { const s = p[(i + 1) % p.length], x = d(q), y = d(s); if (x <= 0) r.push(q); if (x * y < 0) { const t = x / (x - y); r.push([mische(q[0], s[0], t), mische(q[1], s[1], t)]); } }); return r; };
     // Bruchkanten leicht gezackt, für beide Nachbarn gleich
     const zacke = (a, b) => { const am = P.some((q, i) => { const s = P[(i + 1) % P.length], L = Math.hypot(s[0] - q[0], s[1] - q[1]), e = z => Math.abs((z[0] - q[0]) * (s[1] - q[1]) - (z[1] - q[1]) * (s[0] - q[0])) / L < 1; return e(a) && e(b); }); if (am) return [a]; const um = a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]), [p, q] = um ? [b, a] : [a, b], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(Math.round(L / 60), 1), r = []; for (let i = 1; i < n; i++) { const t = i / n, h = 13 * (zufall(Math.round(p[0] + p[1] * 3) + i * 7) - 0.5) * 2; r.push([mische(p[0], q[0], t) - (q[1] - p[1]) / L * h, mische(p[1], q[1], t) + (q[0] - p[0]) / L * h * 0.6]); } return [a, ...(um ? r.reverse() : r)]; };
     let s = `<clipPath id="p23e-w"><polygon points="${ecken(P)}"/></clipPath>`;
     this.s = keime.map((k, i) => { let p = P; keime.forEach((q, j) => { if (j !== i) p = schnitt(p, k, q); }); const z = p.flatMap((q, j) => zacke(q, p[(j + 1) % p.length])); const c = [0, 1].map(j => p.reduce((a, q) => a + q[j], 0) / p.length); s += `<clipPath id="p23e-${i}"><polygon points="${ecken(z)}"/></clipPath>`; return { z, c, k, i }; }).sort((a, b) => a.c[1] - b.c[1]);
     // Wasser an der Stelle des Bodens
     const erste = alle[0]; neu(w, `<defs>${s}<g id="p23e-b">${boden}</g></defs>`, erste);
-    this.wasser = neu(w, `<polygon points="${ecken(P)}" fill="${WEISS}"${strich(4)}/><g clip-path="url(#p23e-w)">${linie("", 3)}</g>`, erste); this.wl = this.wasser.querySelector("path");
+    this.wasser = neu(w, `${NATUR.moire("p23e-m", 0, { tinte: 0.8 })}<polygon points="${ecken(P)}" fill="url(#p23e-m)"${strich(4)}/><g clip-path="url(#p23e-w)">${linie("", 3)}</g>`, erste); this.wl = this.wasser.querySelector("g[clip-path] path"); this.meer = this.wasser.querySelector("defs");
     const zone = q => this.s.find(o => drin(o.z, ...q)) || this.s.reduce((a, b) => Math.hypot(b.k[0] - q[0], b.k[1] - q[1]) < Math.hypot(a.k[0] - q[0], a.k[1] - q[1]) ? b : a);
-    this.s.forEach(o => { let seite = ""; o.z.forEach((a, j) => { const b = o.z[(j + 1) % o.z.length], um = o.z.reduce((t, q, n) => { const r = o.z[(n + 1) % o.z.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0) > 0; if (um ? b[0] < a[0] - 0.5 : b[0] > a[0] + 0.5) seite += `<polygon points="${ecken([a, b, [b[0], b[1] + 26], [a[0], a[1] + 26]])}" fill="${WEISS}"${strich(3.4)}/>`; });
+    this.s.forEach(o => { let seite = ""; o.z.forEach((a, j) => { const b = o.z[(j + 1) % o.z.length], um = o.z.reduce((t, q, n) => { const r = o.z[(n + 1) % o.z.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0) > 0; if (um ? b[0] < a[0] - 0.5 : b[0] > a[0] + 0.5) seite += `<polygon points="${ecken([a, b, [b[0], b[1] + 30], [a[0], a[1] + 30]])}" fill="${WEISS}"${strich(3.4)}/>`; });
       o.g = neu(w, `<g class="se">${seite}</g><g clip-path="url(#p23e-${o.i})"><use href="#p23e-b"/></g><polygon points="${ecken(o.z)}" fill="none"${strich(4)}/>`, erste); });
     this.s.forEach(o => o.mit = []);
     // was auf einem anderen Ding steht, fährt mit diesem; wer sitzt, mit dem Stuhl
@@ -307,8 +309,8 @@ const scholle = {
   },
   zeige(f, an = 1) {
     const riss = anteil(f, 16, 26), auf = sanft(anteil(f, 44, 130)), los = f >= 42;
-    this.wasser.style.display = los ? "" : "none";
-    let d = ""; if (los) for (let i = 0; i < 40; i++) { const x = this.m[0] + 1500 * (zufall(i) - 0.5), y = this.m[1] + 720 * (zufall(i + 60) - 0.5), t = f * 0.09 + i; d += `M${r1(x + 9 * Math.sin(t))},${r1(y)}q14,-9 28,0t28,0`; }
+    this.wasser.style.display = los ? "" : "none"; if (los) this.meer.outerHTML = NATUR.moire("p23e-m", f, { tinte: 0.8 }), this.meer = this.wasser.querySelector("defs");
+    let d = ""; if (los) for (let i = 0; i < 14; i++) { const x = this.m[0] + 1500 * (zufall(i) - 0.5), y = this.m[1] + 720 * (zufall(i + 60) - 0.5), t = f * 0.09 + i; d += `M${r1(x + 9 * Math.sin(t))},${r1(y)}q14,-9 28,0t28,0`; }
     this.wl.setAttribute("d", d);
     this.s.forEach((o, i) => {
       const dx = o.c[0] - this.m[0], dy = (o.c[1] - this.m[1]) * 2, L = Math.hypot(dx, dy) || 1, t = los ? anteil(f, 42, 14) : 0, weit = 95 * auf + 14 * haus(t);

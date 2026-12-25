@@ -1,0 +1,137 @@
+[
+  {
+    "id": "zahl-im-goldfischglas",
+    "js": "p54Goldfisch",
+    "nr": 506,
+    "name": "Zahl im Goldfischglas",
+    "text": "Jede Ziffer schwimmt allein in ihrem Glas. Ein Röhrchen verbindet zwei Gläser, eine Ziffer schwimmt hinüber, und zwei begegnen sich. Es passt zu Daten, die in getrennten Beständen liegen.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 240,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Datensilos"
+    }
+  },
+  {
+    "id": "balken-hinter-glas",
+    "js": "p54Balken",
+    "nr": 507,
+    "name": "Balken hinter Glas",
+    "text": "Die Balken eines gerahmten Diagramms klopfen gegen die Scheibe. Der kleinste zwängt sich am Rahmen heraus und zieht seine Zahl hinterher. Es passt zu Diagrammen, hinter denen die Rohdaten fehlen.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 245,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Rohdaten statt Bild"
+    }
+  },
+  {
+    "id": "buchstaben-im-eisblock",
+    "js": "p54Eis",
+    "nr": 508,
+    "name": "Buchstaben im Eisblock",
+    "text": "Buchstaben stecken eingefroren in einer Seite. Eine Lampe taut sie auf, sie purzeln heraus, schütteln sich trocken und stellen sich in eine Reihe. Es passt zu Scans, aus denen wieder Text wird.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 264,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Scan in Text umwandeln"
+    }
+  },
+  {
+    "id": "deckel-zu",
+    "js": "p54Deckel",
+    "nr": 509,
+    "name": "Einmachglas mit altem Deckel",
+    "text": "Eine Adresse winkt aus dem Glas, drei Hände drehen vergeblich am Deckel. Die vierte bringt den passenden Öffner, und es macht Plopp. Es passt zu Dateien, die kein heutiges Programm mehr öffnet.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 240,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "veraltetes Dateiformat"
+    }
+  },
+  {
+    "id": "datensatz-im-laufrad",
+    "js": "p54Laufrad",
+    "nr": 510,
+    "name": "Datensatz im Laufrad",
+    "text": "Ein Datensatz rennt im Laufrad, ein Prüfer zählt die Runden. Das Türchen steht die ganze Zeit offen, bis der Datensatz einfach hinausgeht. Es passt zu Prüfungen, die nie zur Freigabe führen.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 250,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Endlosprüfung vor der Freigabe"
+    }
+  },
+  {
+    "id": "entlassung",
+    "js": "p54Entlassung",
+    "nr": 511,
+    "name": "Entlassung mit Papieren",
+    "text": "Eine Tabelle zeigt am Tor ihre Papiere. Nach dem Häkchen gehen die Spalten einzeln hinaus, nur die mit dem Vorhängeschloss bleibt da und winkt. Es passt zur Freigabe, bei der Schützenswertes geschützt bleibt.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 258,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "geregelte Datenfreigabe"
+    }
+  },
+  {
+    "id": "loeffel-tunnel",
+    "js": "p54Loeffel",
+    "nr": 512,
+    "name": "Tunnel mit dem Löffel",
+    "text": "Eine Zelle gräbt sich mit dem Löffel in die Tabelle nebenan. Dort angekommen, sieht sie die Nachbarin durch die offene Tür spazieren. Es passt zu Daten, die von Hand übertragen werden.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 262,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Export von Hand"
+    }
+  },
+  {
+    "id": "zahlen-aus-der-schublade",
+    "js": "p54Schublade",
+    "nr": 513,
+    "name": "Zahlen aus der Schublade",
+    "text": "Eine Schublade geht auf, und Zahlen steigen wie Ballons an die Decke. Jemand öffnet das Fenster, und sie verteilen sich über der Stadt. Es passt zu Daten, die veröffentlicht werden.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 255,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Veröffentlichung"
+    }
+  },
+  {
+    "id": "karte-aus-der-freiheit",
+    "js": "p54Karte",
+    "nr": 514,
+    "name": "Post aus der Freiheit",
+    "text": "In einem Dokument kommt Post an: ein Stadtplan, auf dem die entkommene Zelle als grüner Punkt unterwegs ist. Die übrigen Zellen rücken zusammen und schauen. Es passt zu offenen Daten, die genutzt werden.",
+    "kategorie": "themenbilder",
+    "film": {
+      "lauf": "einmal",
+      "ende": 230,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Nutzen offener Daten"
+    }
+  }
+]

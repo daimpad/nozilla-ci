@@ -63,8 +63,8 @@ function schrift(text, x, y, g, fill = INK) {
   let u = -b / 2; for (const c of text) { d += `<path transform="translate(${u} 0)" d="${Z[c][0]}"/>`; u += Z[c][1]; }
   return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${(g / 1000).toFixed(4)})" fill="${fill}">${d}</g>`;
 }
-/* kantige Rauchwolke: Achteck mit ungleichen Ecken, Mitte (0, 0) */
-const wolke = (r, k, fill = WEISS, w = 4) => { const p = []; for (let i = 0; i < 8; i++) { const a = i * PI2 / 8 + 0.3 * zufall(k), q = r * (0.82 + 0.3 * zufall(k * 9 + i)); p.push([q * Math.cos(a), q * Math.sin(a) * 0.86]); } return vieleck(p, fill, w); };
+/* runde Staubwolke aus drei Ballen, Mitte (0, 0) */
+const wolke = (r, k, w = 4) => { if (r < 1) return ""; const rund = [[-0.62, 0.18, 0.5], [-0.12, -0.22, 0.62], [0.5, 0.08, 0.55]].map(([a, b, c], i) => [r * a, r * b, r * c * (0.9 + 0.25 * zufall(k * 3 + i))]), kreis = (p, q, farbe) => `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(p[2] + q)}" fill="${farbe}"/>`; return rund.map(p => kreis(p, w / 2, INK)).join("") + rund.map(p => kreis(p, -w / 2, WEISS)).join(""); };
 /* Schriftstück von vorn, Mitte (0, 0), Breite b */
 function papier(b, h, zeilen = 5, w = 5, k = 1) { let d = ""; for (let i = 0; i < zeilen; i++) { const y = -h / 2 + h * (i + 1) / (zeilen + 1); d += `M${r1(-b * 0.34)},${r1(y)}h${r1(b * 0.68 * (i === zeilen - 1 ? 0.55 : 0.8 + 0.2 * zufall(i + k)))}`; } return rechteck(-b / 2, -h / 2, b, h, WEISS, w) + strich(d, w * 0.9); }
 /* Sprechblase, Spitze bei (0, 0), Mitte bei (x, y), halbe Maße a und b */
@@ -75,6 +75,70 @@ function inhalt(name, id) {
   return [...weltIn(g).children].filter(e => e.dataset.id).map(e => e.outerHTML).join("").replaceAll(`${id}-raster`, id);
 }
 
+const weich = (f, ab, n) => { const u = anteil(f, ab, n); return u * u * (3 - 2 * u); };
+const feder = (f, ab, takt = 0.7, zaeh = 7) => f < ab ? 0 : Math.exp(-(f - ab) / zaeh) * Math.sin((f - ab) * takt);
+const strahlen = (x, y, r, l, n, von = 0, bis = 360, w = 6) => { let d = ""; for (let i = 0; i < n; i++) { const a = (von + (bis - von) * i / (bis - von < 360 ? n - 1 : n)) * Math.PI / 180; d += `M${ecken([[x + r * Math.cos(a), y + r * Math.sin(a)]])}L${ecken([[x + (r + l) * Math.cos(a), y + (r + l) * Math.sin(a)]])}`; } return strich(d, w); };
+const lage = (x, y, mehr = "") => `translate(${r1(x)} ${r1(y)})${mehr}`;
+/* ---- Leute: eine Person mit Wegen und Haltungen, alles aus f gerechnet (Hilfe dieses Pakets, baut auf MENSCH) ----
+   const wer = person({ wer, g, x, y, blick, saat, wege: [{ ab, geh: x2, lauf, takt, schritt, blick }, { ab, dreh: 90, n: 12 }],
+                        haltung: [[ab, dauer, {…}], [ab, dauer, (f, p) => ({…})], …] });   wer(f) → Angaben für MENSCH
+   Eine Haltung ergänzt die vorige; arme: [a, b] mit null = wie im Gang, undefined = wie zuvor. */
+const steh = (x, y, blick, g) => { const st = Math.sin(blick * Math.PI / 180), ct = Math.cos(blick * Math.PI / 180); return [0, 1].map(i => { const s = i ? 1 : -1, nah = s * st < 0; return { fuss: [x + s * 7.5 * ct * g, y - (nah ? 0 : 3 * Math.abs(st) * g)], winkel: 0 }; }); };
+const gangdauer = (weite, { g = 3, lauf = false, takt = lauf ? 8 : 13, schritt = lauf ? 30 : 17 } = {}) => (Math.max(1, Math.round(Math.abs(weite) / (schritt * g))) + 1) * takt;
+function person({ wer = "", g = 3, x: X0, y: Y0, blick = 0, saat = 1, wege = [], haltung = [], strich = 5 }) {
+  return f => {
+    let x = X0, y = Y0, b = blick, p = null;
+    for (const l of wege) {
+      if (f < l.ab) break;
+      if (l.geh !== undefined) {
+        const z = Array.isArray(l.geh) ? l.geh : [l.geh, y], q = MENSCH.gang(f, { ...l, von: [x, y], bis: z, g });
+        if (f < l.ab + q.dauer) { p = q; break; }
+        x = z[0]; y = z[1]; b = q.blick;
+      } else if (l.dreh !== undefined) {
+        const n = l.n || 12, u = (f - l.ab) / n, von = steh(x, y, b, g), nach = steh(x, y, l.dreh, g), d = ((l.dreh - b + 540) % 360) - 180;
+        if (u < 1) {                                       // erst der eine Fuß, dann der andere
+          const erster = d > 0 ? 1 : 0, beine = [0, 1].map(i => { const v = MENSCH.weich((u - (i === erster ? 0 : .42)) / .58), a = von[i].fuss, e = nach[i].fuss; return { fuss: [mische(a[0], e[0], v), mische(a[1], e[1], v) - 2.2 * g * Math.sin(Math.PI * v)], winkel: 0 }; });
+          p = { x, y, blick: b + d * MENSCH.weich(u), beine, arme: [{}, {}], huefte: [0, .5 * Math.sin(Math.PI * u)] }; break;
+        }
+        b = (l.dreh + 360) % 360;
+      }
+    }
+    p = { arme: [{}, {}], ...(p || { x, y, blick: b, beine: steh(x, y, b, g) }) };
+    p = { wer, g, strich, mund: "laecheln", lid: MENSCH.lid(f, saat), kopf: {}, lehne: 0, kruemme: 0, huefte: [0, 0], ...p };
+    const frei = p.arme;
+    for (const [ab, n, h] of haltung) {
+      if (f < ab) break;
+      const z = typeof h === "function" ? h(f, p) : h, arme = z.arme ? [0, 1].map(i => z.arme[i] === null ? frei[i] : z.arme[i] || p.arme[i]) : p.arme;
+      p = MENSCH.misch(p, { ...p, ...z, arme }, n ? MENSCH.weich((f - ab) / n) : 1);
+    }
+    return p;
+  };
+}
+/* Figur zeichnen; halte(s) bekommt die Orte der Hände und gibt { ding, hinten, vorn } zurück */
+const mal = (p, halte) => MENSCH.zeichne(halte ? { ...p, ...halte(MENSCH.stelle(p)) } : p);
+/* freier Fall mit Aufprall: Höhe über dem Ziel, h Fallhöhe, n Bilder bis zum Aufprall, danach kleine Hüpfer */
+const fall = (t, n, h, prall = .25) => { if (t <= 0) return h; if (t < n) return h * (1 - (t / n) ** 2); let q = t - n, d = 2 * n * Math.sqrt(prall), hh = h * prall; for (let i = 0; i < 4; i++) { if (q < d) { const v = q / d; return hh * 4 * v * (1 - v); } q -= d; d *= Math.sqrt(prall); hh *= prall; } return 0; };
+const weichU = u => MENSCH.weich(u);
+/* steigen: Fuß k tritt auf orte[k] (Bildpunkte), der Körper folgt, wenn der hintere Fuß sich löst; orte[0] ist der Stand, der letzte Ort wird vom anderen Fuß nachgeholt */
+function steige(f, { ab, takt = 12, orte, g = 3, blick = 90, hub = 5 }) {
+  const n = orte.length, l = [...orte, orte[n - 1]], N = n, t = Math.min(Math.max((f - ab) / takt, 0), N), k = Math.min(Math.floor(t), N - 1), u = t - k, fr = Math.sin(blick * Math.PI / 180) < 0 ? -1 : 1, o = i => l[Math.min(Math.max(i, 0), n)], nah = fr > 0 ? 0 : 1;
+  const beine = [0, 1].map(i => { const mein = (k + 1) % 2 === i, ruht = mein ? o(k - 1) : o(k), v = mein ? weichU((u - .08) / .8) : 0, z = o(k + 1), hoch = Math.max(ruht[1] - z[1], 0), bogen = hub * g * Math.sin(Math.PI * v) + hoch * .25 * Math.sin(Math.PI * v); return { fuss: [mische(ruht[0], z[0], hoch ? v * v * .6 + v * .4 : v), mische(ruht[1], z[1], hoch ? Math.sin(v * Math.PI / 2) : v) - bogen - (i === nah ? 0 : 3 * g)], winkel: mein ? 24 * Math.sin(Math.PI * Math.min(v * 1.5, 1)) * (v < .67 ? 1 : 0) - 8 * Math.sin(Math.PI * Math.max(v - .67, 0) / .33) : 0 }; });
+  const m = i => i < 1 ? o(0)[0] : (o(i - 1)[0] + o(i)[0]) / 2, y = mische(o(k - 1)[1], o(k)[1], weichU(u * 1.25)), sch = Math.cos(Math.PI * t) * 18 * Math.min(t, 1, N - t);
+  return { x: mische(m(k), m(k + 1), weichU(u)), y, blick, beine, huefte: [0, 0], lehne: 7 * Math.min(1, t, N - t), arme: [{ winkel: [sch, 20] }, { winkel: [-sch, 20] }], dauer: N * takt, unterwegs: t > 0 && t < N };
+}
+/* Staub: runde Wölkchen, die sich am Boden nach beiden Seiten verziehen und dabei kleiner werden */
+function staub(f, ab, x, y, breit = 90, n = 6, g = 26, w = 3.5) {
+  const t = f - ab; if (t < 0 || t > 16) return "";
+  const u = haus(t / 16); let q = "";
+  for (let j = 0; j < n; j++) {
+    const s = j % 2 ? 1 : -1, r = g * .62 * (1 - t / 17) * (.7 + .5 * zufall(j + 7)) + .5, X = x + s * breit * (.35 + .75 * u * (.5 + .5 * zufall(j + ab))), Y = y - r - 22 * u * zufall(j * 3 + 1);
+    const rund = [[-.8, .15, .62], [0, -.25, .85], [.85, .2, .58]].map(([a, b, c]) => `<circle cx="${r1(X + a * r)}" cy="${r1(Y + b * r)}" r="${r1(c * r)}"`);
+    q += rund.map(k => k + ` fill="${INK}" stroke="${INK}" stroke-width="${w * 1.6}"/>`).join("") + rund.map(k => k + ` fill="${WEISS}"/>`).join("");
+  }
+  return q;
+}
+/* Dinge aus der Bibliothek mit kräftigeren Haarlinien, damit sie zu den Umrissen der Szene passen */
+const kraeftig = (svg, mind = 2.8) => svg.replace(/stroke-width="([\d.]+)"/g, (a, w) => `stroke-width="${Math.max(+w, mind)}"`);
 /* ---- 252 Schilderwald ---------------------------------------------------- */
 /* Verkehrszeichen von vorn, Mitte (0, 0), etwa 100 breit; nur kantige Formen */
 const zeichenbild = [
@@ -170,7 +234,7 @@ const p30Birne = {
   baue(svg) {
     const X = this.X = 960, Y = this.Y = 470, id = "p30c-r"; let d = "";
     for (let j = 0; j < 13; j++) { const y = 154 + j * 58; d += `M330,${y}H1590`; for (let i = 0; i < 13; i++) { const x = 330 + i * 116 - (j % 2) * 58; if (x > 332 && x < 1588) d += `M${x},${y}v58`; } }
-    svg.innerHTML = grund(id, `<g><rect x="330" y="154" width="1260" height="754" fill="${WEISS}"/>${strich(d, 3.2)}${rechteck(330, 154, 1260, 754, "none", 7)}${rechteck(296, 110, 1328, 44, "url(#" + id + ")", 7)}<path d="M120,908H1800"${linie(7)}/></g>
+    svg.innerHTML = grund(id, `<g>${NATUR.platte(130, 1790, 925, { tiefe: 110 })}<rect x="330" y="154" width="1260" height="754" fill="${WEISS}"/>${strich(d, 3.2)}${rechteck(330, 154, 1260, 754, "none", 7)}${rechteck(296, 110, 1328, 44, "url(#" + id + ")", 7)}</g>
       <defs><clipPath id="p30c-l"><path/></clipPath></defs><g clip-path="url(#p30c-l)"><rect x="560" y="200" width="800" height="600" fill="${PAPIER}"/><path d="M560,640H1360"${linie(4)}/><g></g></g><g></g><g></g><g></g><g></g>`);
     this.clip = svg.querySelector("clipPath path"); const g = svg.querySelectorAll("svg > g"); this.wand = g[0]; this.fig = g[1].querySelector("g"); [, , this.rand, this.rahm, this.steine, this.kugel] = g;
     // gezackter Rand des Lochs: folgt den Fugen
@@ -244,85 +308,104 @@ const p30Kran = {
 
 /* ---- 256 Weiche ---------------------------------------------------------- */
 const p30Weiche = {
-  n: 212,
+  n: 232, S: 3.2, O: [680, 300],
   baue(svg) {
-    const s = this.s = 3.2, id = "p30e-r";
-    svg.innerHTML = grund(id, `<g transform="translate(860 330)"></g><g></g>`);
+    const s = this.S, id = "p30e-r"; svg.innerHTML = grund(id, `<g transform="translate(${this.O})"></g><g></g>`);
     const w = this.w = svg.children[2]; this.hand = svg.children[3];
-    // Gleis: l als Funktion von r, gerade weiter oder hinüber auf das zweite Gleis
-    this.quer = r => { const u = Math.min(Math.max((r - 3.2) / 5.2, 0), 1); return 4.2 - 5.2 * u * u * (3 - 2 * u); };
-    const gleis = (g, von, bis) => { let sch = "", d = ["", ""]; for (let r = von; r <= bis; r += 0.62) { const l = g(r); sch += `<polygon points="${ecken([[r - 0.13, l - 1.15], [r + 0.13, l - 1.15], [r + 0.13, l + 1.15], [r - 0.13, l + 1.15]].map(p => ipw(p[0], p[1], 0, s)))}" fill="url(#${id})"${linie(2.5)}/>`; } for (let r = von; r <= bis + 0.01; r += 0.2) [-0.72, 0.72].forEach((q, i) => { d[i] += (d[i] ? "L" : "M") + ecken([ipw(r, g(r) + q, 3, s)]); }); return [sch, d.map(x => `<path d="${x}" fill="none"${linie(12)}/><path d="${x}" fill="none" stroke="${WEISS}" stroke-width="5"/>`).join("")]; };
-    const a = gleis(() => 4.2, -16, 9.2), b = gleis(this.quer, 3.2, 17);
-    neu(w, a[0] + b[0] + a[1] + b[1]);
-    // geradeaus endet das Gleis am Prellbock, das andere führt weiter
-    neu(w, kasten(9.4, 3.0, 0, 0.5, 2.4, 34, s, `url(#${id})`) + [0, 1, 2].map(i => flaeche([[9.9, 3.1 + i * 0.8, 6], [9.9, 3.5 + i * 0.8, 6], [9.9, 3.9 + i * 0.8, 28], [9.9, 3.5 + i * 0.8, 28]], s, INK, 0)).join(""));
-    this.zunge = neu(w, ""); this.wagen = neu(w, ""); this.dampf = neu(w, "");
-    const A = 5, B = 3, rad = (r, l) => `<g transform="${ort(r, l, 7, s)}"><circle class="rad" r="25" fill="${WEISS}"${linie(7)}/><path class="sp" d="M-22,0H22M0,-22V22"${linie(5)}/></g>`;
-    this.wagen.innerHTML = `<g>${rad(1.0, B - 0.1)}${rad(3.9, B - 0.1)}</g><g transform="${ort(0, 0, 24, s)}">${kasten(0, 0, -12, A, B, 12, s, `url(#${id})`, PAPIER)}${inhalt("wagen", id)}</g>`;
-    this.rad = [...this.wagen.querySelectorAll(".sp")];
-    // Hebel
-    this.H = ipw(3.4, 8.0, 0, s); neu(w, kasten(2.9, 7.6, 0, 1.0, 0.8, 10, s, `url(#${id})`)); this.hebel = neu(w, "");
-    this.O = [860, 330];
+    // Das zweite Gleis zweigt bei r = 2 ab und läuft ab r = 11 gleichlaufend weiter; quer(r) ist seine Mitte
+    this.quer = r => { const u = Math.min(Math.max((r - 2) / 9, 0), 1); return 4.2 - 4 * u * u * (3 - 2 * u); };
+    const quer = this.quer, schwelle = (r, l0, l1) => flaeche([[r - 0.13, l0], [r + 0.13, l0], [r + 0.13, l1], [r - 0.13, l1]], s, `url(#${id})`, 3); let sch = "";
+    for (let r = -16; r < 19; r += 0.62) { const q = quer(r) - 1.15; if (r > 9.3) sch += schwelle(r, q, q + 2.3); else if (r < 2 || 4.2 - 1.15 - q < 2.3) sch += schwelle(r, q, 5.35); else sch += schwelle(r, q, q + 2.3) + schwelle(r, 3.05, 5.35); }
+    // Schienen: außen laufen beide durch, innen beginnen sie erst hinter den Zungen; Tinte zuerst, damit die Kreuzung eine Form bleibt
+    const zug_ = (g, von, bis) => { let d = ""; const n = Math.ceil((bis - von) / 0.2); for (let i = 0; i <= n; i++) { const r = mische(von, bis, i / n); d += (d ? "L" : "M") + ecken([ipw(r, g(r), 3, s)]); } return d; };
+    this.zug = zug_; const F = this.FEST = 4.9, d = [zug_(() => 4.92, -16, 9.35), zug_(r => quer(r) - 0.72, -16, 19), zug_(() => 3.48, F, 9.35), zug_(r => quer(r) + 0.72, F, 19)].join("");
+    neu(w, sch + this.schiene(d, WEISS));
+    neu(w, kasten(9.4, 3.0, 0, 0.5, 2.4, 34, s, `url(#${id})`, WEISS, WEISS, 5) + [0, 1, 2].map(i => flaeche([[9.9, 3.1 + i * 0.75, 6], [9.9, 3.42 + i * 0.75, 6], [9.9, 3.8 + i * 0.75, 28], [9.9, 3.48 + i * 0.75, 28]], s, INK, 0)).join(""));
+    this.zunge = neu(w, ""); this.wagen = neu(w, "");
+    // Hebel neben dem Gleis; seine Stange führt zu den Zungen
+    this.H = [2.35, 7.3]; this.bock = neu(w, kasten(this.H[0] - 0.5, this.H[1] - 0.35, 0, 1.0, 0.7, 10, s, `url(#${id})`, WEISS, WEISS, 5)); this.hebel = neu(w, "");
   },
+  schiene: (d, fuell) => `<path d="${d}" fill="none"${linie(15)}/><path d="${d}" fill="none" stroke="${fuell}" stroke-width="6" stroke-linejoin="round"/>`,
+  // Trägheit: Ausschlag, der nach einem Stoß bei t = 0 ausschwingt
+  traeg: (t, tempo = 0.3, daempft = 13) => t <= 0 ? 0 : Math.sin(t * tempo) * Math.exp(-t / daempft) * 1.5,
   zeige(f) {
-    const s = this.s, um = weg(f, 56, 12) - weg(f, 200, 9), l0 = 2.7;
-    // Fahrt: heran, über die Weiche, hinüber und hinaus; danach kommt der Wagen neu
-    const r = -13.5 + f * 0.135, m = r + 2.5, l = f < 40 ? 4.2 : this.quer(m), ruettel = m > 3 && m < 8.6 ? 1.6 * Math.sin(f * 1.9) : 0.6 * Math.sin(f * 1.3);
-    const p = ipw(r, l - 1.5, 0, s), neig = m > 3.2 && m < 8.4 ? -2.2 * Math.sin((m - 3.2) / 5.2 * PI2) : 0;
-    this.wagen.setAttribute("transform", `translate(${r1(p[0])} ${r1(p[1] + ruettel)}) rotate(${r1(neig)})`);
-    this.rad.forEach(e => e.setAttribute("transform", `rotate(${r1(f * 0.135 * 24 * s * 1.12 / 25 * 180 / Math.PI)})`));
-    // Weichenzunge
-    const e = q => { let d = ""; for (let i = 0; i <= 10; i++) { const rr = 3.0 + i * 0.22, g = mische(4.2, this.quer(rr + 0.3) - 0.1, um); d += (d ? "L" : "M") + ecken([ipw(rr, g + q, 4, s)]); } return `<path d="${d}" fill="none"${linie(17)}/><path d="${d}" fill="none" stroke="${WEISS}" stroke-width="7"/>`; };
-    setze(this.zunge, e(-0.72) + e(0.72));
-    // Hebel, Griff grün, dazu die Hand
-    const w = mische(-34, 34, um), a = w * Math.PI / 180, H = this.H, gx = H[0] + 210 * Math.sin(a), gy = H[1] - 22 - 210 * Math.cos(a);
-    setze(this.hebel, `<path d="M${r1(H[0])},${r1(H[1] - 26)}L${r1(gx)},${r1(gy)}"${linie(24)}/><path d="M${r1(H[0])},${r1(H[1] - 26)}L${r1(gx)},${r1(gy)}" stroke="${WEISS}" stroke-width="12"/><g transform="translate(${r1(gx)} ${r1(gy)}) rotate(${r1(w)})">${rechteck(-24, -56, 48, 74, GRUEN, 6)}</g>`);
-    const da = weg(f, 26, 24) - weg(f, 74, 22), hx = this.O[0] + gx, hy = this.O[1] + gy - 18;
-    setze(this.hand, da > 0.005 ? (([x, y]) => glied([[x + 26, y + 6], [x - 190, y + 150], [x - 900, y + 420]], 84) + [0, 1, 2].map(i => glied([[x - 42, y - 30 + i * 32], [x + 30, y - 34 + i * 32]], 30)).join(""))([hx - 900 * (1 - da), hy + 420 * (1 - da)]) : "");
+    const s = this.S, { quer, traeg, O } = this, id = "p30e-r", ST = 34, um = weichU((f - ST) / 11), V = 0.135, BR = 128, HALT = 28;
+    // Fahrt: gleichmäßig heran, über die Weiche, dahinter bremst der Wagen und bleibt stehen
+    const t = Math.min(Math.max(f - BR, 0), HALT), m = -8 + V * (Math.min(f, BR) + t - t * t / (2 * HALT)), r = m - 2.5, l = quer(m) - 1.5, faehrt = 1 - t / HALT;
+    const rein = 74, raus = 122, seit = traeg(f - rein, 0.2, 17) - traeg(f - raus, 0.24, 13), vor = traeg(f - BR, 0.13, 12) + traeg(f - BR - HALT, -0.36, 9), p = ipw(r, l, 0, s);
+    const D = 44, rad = q => { const c = ipw(q, quer(r + q) + 0.72 - l, 10, s), a = m * 24 * s * 1.12 / 24; return `<g transform="translate(${r1(c[0])} ${r1(c[1])}) rotate(${r1(a * 180 / Math.PI)})"><circle r="24" fill="${WEISS}"${linie(5)}/><path d="M-20,0H20M0,-20V20"${linie(3.5)}/></g>`; };
+    const rueck = (n, R, L, Z, w = 0) => { const [x, y] = ipw(R, L, Z, s); return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${kraeftig(teil(n, id))}</g>`; };
+    // Dinge: das Laptop rutscht, die Pflanze schwankt, die Person lehnt sich dagegen
+    const lap = [2.35 + 0.16 * vor, 0.8 + 0.2 * seit], topf = ipw(3.75, 2.35, D, s), [sx, sy] = ipw(1.22, 1.32, D + 18, s), G = 2.05, halt = Math.min(Math.abs(seit) + Math.abs(vor), 1), [hx, hy] = ipw(2.2, 1.35, D + 27, s), froh = weich(f, 176, 10), wink = 7 * Math.sin((f - 176) * 0.32);
+    let q = { wer: "halbglatze", g: G, x: sx, y: sy + 40, blick: 45, sitz: [sx, sy], lid: MENSCH.lid(f, 3), lehne: 3 + 7 * vor, kopf: { neig: -9 * seit + 7 * vor, dx: -1.2 * seit }, beine: [{ fuss: ipw(1.62, 1.75, D, s) }, { fuss: ipw(1.85, 1.35, D, s) }], brauen: halt > 0.45 ? "hoch" : "", augen: halt > 0.45 ? "gross" : froh > 0.5 ? "froh" : "punkt", mund: halt > 0.45 ? "o" : froh > 0.5 ? "lachen" : "laecheln", arme: [{ zu: [hx - 8, hy - 2 + (f % 8 < 4 && halt < 0.3 ? -3 : 0)], hand: "locker", lage: "vorn" }, { zu: [hx + 26, hy - 16 + (f % 8 < 4 || halt > 0.3 ? 0 : -3)], hand: "locker", lage: "vorn" }] };
+    if (froh > 0) q = MENSCH.misch(q, { ...q, arme: [{ zu: [sx - 21 * G + wink, sy - 62 * G], hand: "offen", lage: "vorn" }, q.arme[1]] }, froh);
+    const blatt = `<g transform="translate(${r1(topf[0])} ${r1(topf[1])}) rotate(${r1(11 * seit + 9 * vor)}) translate(${r1(-topf[0])} ${r1(-topf[1])})">${rueck("wagen-pflanze", 3.45, 2.05, D)}</g>`;
+    this.wagen.setAttribute("transform", `translate(${r1(p[0])} ${r1(p[1] + faehrt * 1.2 * Math.sin(f * 1.3))})`);
+    setze(this.wagen, rad(1.0) + rad(4.0) + kasten(0, 0, D - 11, 5, 3, 11, s, `url(#${id})`, PAPIER, WEISS, 5) + rueck("wagen-stuhl", 0.8, 0.95, D) + MENSCH.zeichne(q) + rueck("wagen-tisch", 1.75, 0.7, D) + rueck("wagen-laptop", ...lap, D + 24) + blatt);
+    // Weichenzungen: Eine liegt an, die andere steht ab, beide hängen an derselben Stange
+    const F = this.FEST, ab = rr => 0.3 * Math.min((F - rr) / 2.2, 1), A = this.zug(rr => 3.48 + ab(rr) * um, 2.15, F + 0.1), B = this.zug(rr => quer(rr) + 0.72 - ab(rr) * (1 - um), 2.15, F + 0.1), sp = 0.3 * um, H = this.H, st = `M${ecken([ipw(2.35, 3.3 + sp, 0, s)])}L${ecken([ipw(2.35, H[1] - 0.4, 0, s)])}`;
+    setze(this.zunge, `<path d="${st}"${linie(12)}/><path d="${st}" stroke="${WEISS}" stroke-width="4"/>` + this.schiene(A + B, GRUEN));
+    // Hebel und Hand: Sie legt um, lässt los und geht
+    const w = mische(-30, 30, um), a = w * Math.PI / 180, b = ipw(H[0], H[1], 10, s), LG = 200, g0 = [b[0] + LG * Math.sin(a), b[1] - LG * Math.cos(a)], arm = `M${r1(b[0])},${r1(b[1])}L${ecken([g0])}`;
+    const stab = `<path d="${arm}"${linie(22)}/><path d="${arm}" stroke="${WEISS}" stroke-width="12"/><g transform="translate(${ecken([g0])}) rotate(${r1(w)})">${rechteck(-15, -66, 30, 74, WEISS, 5)}</g>`;
+    const weg_ = 1 - weichU((f - 6) / 22) + weichU((f - ST - 17) / 24), hx0 = O[0] + g0[0] - 0.5 * -66 * Math.sin(-a), hy0 = O[1] + g0[1] - 30;
+    if (weg_ >= 1) { setze(this.hebel, stab); setze(this.hand, ""); return; }
+    const h = handZeichnen({ haltung: "griff", ansicht: "flaeche", an: "griff", x: hx0 - 820 * weg_, y: hy0 + 300 * weg_, g: 0.3, dreh: 62 + 0.35 * w, strich: 5, arm: 1700, vor: [0, 1, 2, 3, "daumen"] });
+    setze(this.hebel, ""); setze(this.hand, h.ganz + `<g transform="translate(${O})">${stab}</g>` + (h.vorn || ""));
   }
 };
 
 /* ---- 257 Umleitung ------------------------------------------------------- */
 const p30Umleitung = {
-  n: 336,
+  n: 400, S: 3,
   baue(svg) {
-    const s = this.s = 3, id = "p30f-r", w0 = 1.0;
-    // Wegpunkte auf den Bodenachsen; der letzte ist der erste
-    const Q = this.Q = [[1.0, 1.5], [3.0, 1.5], [3.0, 3.4], [11.6, 3.4], [11.6, 5.4], [4.8, 5.4], [4.8, 7.4], [1.0, 7.4], [1.0, 1.5]];
-    let g = ""; const stueck = (a, b, fill, rand) => { const r0 = Math.min(a[0], b[0]) - w0 / 2, r1_ = Math.max(a[0], b[0]) + w0 / 2, l0 = Math.min(a[1], b[1]) - w0 / 2, l1 = Math.max(a[1], b[1]) + w0 / 2, q = rand; return flaeche([[r0 - q, l0 - q], [r1_ + q, l0 - q], [r1_ + q, l1 + q], [r0 - q, l1 + q]], s, fill, 0); };
-    const alle = [...Q.slice(1).map((b, i) => [Q[i], b]), [[3, 1.5], [10.4, 1.5]]];
-    g = alle.map(([a, b]) => stueck(a, b, INK, 0.045)).join("") + alle.map(([a, b]) => stueck(a, b, WEISS, 0)).join("");
-    svg.innerHTML = grund(id, `<g transform="translate(785 214)">${kasten(0, 0, -12, 14, 8.4, 12, s, `url(#${id})`, PAPIER)}${g}</g>`);
-    const w = svg.lastElementChild; this.spur = neu(w, `<path fill="none"${linie(6)} stroke-dasharray="13 12"/>`).firstChild;
-    // das Ziel, wenige Schritte hinter der Sperre
+    const s = this.S, id = "p30f-r", w0 = 1.0;
+    // Q: Wegpunkte auf den Bodenachsen, der letzte ist der erste; die Straße geradeaus endet vor der Haustür, das Haus steht am Kopfende daneben
+    const Q = this.Q = [[1.3, 4.5], [3.7, 4.5], [3.7, 6.2], [8, 6.2], [8, 7.9], [1.3, 7.9], [1.3, 4.5]];
+    const stueck = ([a, b], fill, q) => { const r0 = Math.min(a[0], b[0]) - w0 / 2 - q, r1_ = Math.max(a[0], b[0]) + w0 / 2 + q, l0 = Math.min(a[1], b[1]) - w0 / 2 - q, l1 = Math.max(a[1], b[1]) + w0 / 2 + q; return flaeche([[r0, l0], [r1_, l0], [r1_, l1], [r0, l1]], s, fill, 0); };
+    const alle = [...Q.slice(1).map((b, i) => [Q[i], b]), [[3.7, 4.5], [13.3, 4.5]], [[13.3, 4.5], [13.3, 3.2]]];
+    svg.innerHTML = grund(id, `<g transform="translate(816 178)">${kasten(0, 0, -12, 14.4, 9, 12, s, `url(#${id})`, PAPIER, WEISS, 5)}${alle.map(a => stueck(a, INK, 0.055)).join("")}${alle.map(a => stueck(a, WEISS, 0)).join("")}</g>`);
+    const w = svg.lastElementChild; this.O = [816, 178]; this.spur = neu(w, `<path fill="none"${linie(3.5)} stroke-dasharray="12 11"/>`).firstChild;
     this.schicht = neu(w, ""); this.o = [];
-    const dazu = (r, l, svg_) => { const e = neu(this.schicht, svg_); this.o.push([r + l, e]); return e; };
-    dazu(11.5, 1.2, stelle("ziel", id, 10.5, -0.55, 0, s * 0.62, s * 0.62).replace(/transform="[^"]*"/, `transform="${ort(10.6, 0.0, 0, s)}"`));
-    this.sperre = dazu(4.4, 2.0, "");
-    // Wegweiser an jeder Biegung: Pfeil auf einer Tafel, die auf dem Boden steht
-    this.pfeile = [[2.05, 0.55, 1], [3.95, 4.3, 2], [12.6, 2.6, 3], [12.5, 6.3, 4], [3.8, 4.55 + 0.0, 5], [5.7, 8.0, 6], [0.35, 6.4, 7]].map(([r, l, k]) => { const a = Q[k], b = Q[k + 1], p = ipw(a[0], a[1], 0, s), q = ipw(b[0], b[1], 0, s), wi = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; const e = dazu(r, l, `<g transform="${ort(r, l, 0, s)}"><g><path d="M0,0V-70"${linie(12)}/><path d="M0,-2V-70" stroke="${WEISS}" stroke-width="5"/><g transform="translate(0 -96)">${rechteck(-40, -30, 80, 60, WEISS, 5)}<g transform="rotate(${r1(wi)})"><path d="M-26,0H20M4,-15L22,0L4,15"${linie(8)} fill="none"/></g></g></g></g>`); return { e: e.firstChild.firstChild, k }; });
+    const dazu = (r, l, q) => { const e = neu(this.schicht, q); this.o.push([r + l, e]); return e; };
+    dazu(11.6, 1.6, `<g transform="${ort(10.7, 0.1, 0, s)}">${kraeftig(teil("ziel", id))}</g>`);
+    this.sperre = dazu(5.2, 4.5, "");
+    // Die Person: gerade auf das Haus zu, dann im Laufschritt die ganze Umleitung
+    const G = this.G = 1.95, P = Q.map(q => ipw(q[0], q[1], 0, s)), blick = (a, b) => b[0] > a[0] ? 45 : b[0] < a[0] ? 225 : b[1] > a[1] ? 315 : 135, weit = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), wege = [];
+    const A = this.A = 78; let ab = 6; this.an = []; let bl = 45;
+    for (let i = 0; i < 6; i++) {
+      const b = blick(Q[i], Q[i + 1]), k = i ? { takt: 7, schritt: 27, lauf: true } : { takt: 10, schritt: 22 };
+      if (i === 1) ab = A; if (b !== bl) { wege.push({ ab, dreh: b, n: i === 1 ? 10 : 6 }); ab += i === 1 ? 10 : 6; bl = b; }
+      this.an.push(ab); wege.push({ ab, geh: P[i + 1], blick: b, ...k }); ab += MENSCH.gang(ab, { ab, von: P[i], bis: P[i + 1], g: G, blick: b, ...k }).dauer;
+    }
+    wege.push({ ab: ab + 4, dreh: 45, n: 9 }); this.DA = ab + 13; this.STOPP = this.an[0] + MENSCH.gang(6, { ab: 6, von: P[0], bis: P[1], g: G, blick: 45, takt: 10, schritt: 22 }).dauer; this.P = P;
+    const DA = this.DA, S0 = this.STOPP;
+    this.wer = person({ wer: "strohhut", g: G, x: P[0][0], y: P[0][1], blick: 45, saat: 4, strich: 4.5, wege, haltung: [
+      [S0 + 4, 5, { augen: "gross", brauen: "hoch", mund: "o", lehne: -5, arme: [{ winkel: [32, 70], hand: "offen" }, { winkel: [32, 70], hand: "offen" }] }],
+      [A - 8, 10, { augen: "punkt", brauen: "", mund: "klein", lehne: 0, arme: [null, null] }],
+      [DA + 2, 9, { mund: "welle", brauen: "sorge", kopf: { neig: 8 }, arme: [{ winkel: [38, 88], hand: "offen" }, { winkel: [38, 88], hand: "offen" }] }],
+      [DA + 28, 12, { mund: "schief", kopf: { neig: 3 }, arme: [{ winkel: [4, 8] }, { winkel: [4, 8] }] }]] });
+    // Wegweiser an jeder Biegung, neben der Straße
+    this.pfeile = [[2.75, 5.35, 1], [3.05, 7.05, 2], [8.9, 5.35, 3], [8.85, 8.6, 4], [0.45, 8.6, 5]].map(([r, l, k]) => { const a = P[k], b = P[k + 1], wi = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; const e = dazu(r, l, `<g transform="${ort(r, l, 0, s)}"><g>${rechteck(-5, -72, 10, 72, WEISS, 4)}<g transform="translate(0 -100)">${rechteck(-40, -30, 80, 60, WEISS, 5)}<g transform="rotate(${r1(wi)})"><path d="M-25,0H20M4,-15L21,0L4,15"${linie(7)} fill="none"/></g></g></g></g>`); return { e: e.firstChild.firstChild, k }; });
     this.fig = neu(this.schicht, ""); this.fr = [0, this.fig]; this.o.push(this.fr);
-    this.L = [0]; Q.slice(1).forEach((b, i) => this.L.push(this.L[i] + Math.abs(b[0] - Q[i][0]) + Math.abs(b[1] - Q[i][1])));
   },
   zeige(f) {
-    const s = this.s, Q = this.Q, L = this.L, ganzL = L[8], A = 62;
-    // erst geradeaus bis vor die Sperre, dann die ganze Umleitung
-    const l = f < A ? L[1] * anteil(f, 8, 34) : L[1] + (ganzL - L[1]) * anteil(f, A, 226); let i = 0; while (i < 7 && L[i + 1] < l) i++;
-    const u = (l - L[i]) / (L[i + 1] - L[i]), a = Q[i], b = Q[i + 1], r = mische(a[0], b[0], u), q = mische(a[1], b[1], u), steht = f < 8 || (f >= 42 && f < A) || f >= A + 226;
-    const th = b[0] > a[0] ? 45 : b[0] < a[0] ? 225 : b[1] > a[1] ? 315 : 135;
-    schiebe(this.fig, ...ipw(r, q, 0, s)); setze(this.fig, f >= 298 && f < 330 ? figur("weg", "zuckt", f < 320 ? (f - 298) / 2 : (329 - f) / 2) : steht ? figur("weg", "steht") : figur("weg", "g" + th, ganz(f * 0.62, 12)));
-    // Sperre: fällt von oben auf den geraden Weg
-    const z = 420 * Math.pow(1 - anteil(f, 26, 12), 2) + (f >= 38 && f < 46 ? 6 * Math.sin((f - 38) / 8 * Math.PI) : 0), weg_ = f >= 330, S = (r_, l_, z_) => ipw(r_, l_, z_, s);
-    if (f < 26 || weg_) setze(this.sperre, ""); else {
-      let g = [0.85, 2.15].map(m => `<path d="M${ecken([S(4.2, m, 0)])}L${ecken([S(4.4, m, 30)])}L${ecken([S(4.6, m, 0)])}"${linie(8)} fill="none"/>`).join("") + flaeche([[4.4, 0.7, 20], [4.4, 2.3, 20], [4.4, 2.3, 36], [4.4, 0.7, 36]], s, WEISS, 6);
-      for (let j = 0; j < 3; j++) g += flaeche([[4.4, 0.8 + j * 0.52, 20], [4.4, 1.06 + j * 0.52, 20], [4.4, 1.28 + j * 0.52, 36], [4.4, 1.02 + j * 0.52, 36]], s, INK, 0);
-      setze(this.sperre, `<g transform="translate(0 ${r1(-z)})">${g}</g>`);
+    const s = this.S, { P, an, A } = this, S = (r, l, z) => ipw(r, l, z, s);
+    // Der erste Laufschritt löst sich aus dem Stand
+    let p = this.wer(f); const los = an.slice(1).find(x => f >= x && f < x + 5); if (los) p = MENSCH.misch(this.wer(los - 0.01), p, (f - los + 1) / 6);
+    setze(this.fig, mal(p));
+    // Ort auf den Bodenachsen aus dem Bildort zurückgerechnet: bestimmt die Reihenfolge und die Spur
+    const t0 = p.x / (24 * s), t1 = p.y / (12 * s), q = (t1 - t0) / 2, r = (t1 + t0) / 2; let i = 0; while (i < 5 && f >= an[i + 1]) i++;
+    let d = f < 6 ? "" : "M" + P.slice(0, i + 1).map(x => ecken([x])).join("L"); if (d) d += "L" + ecken([[p.x, p.y]]); this.spur.setAttribute("d", d);
+    // Sperre: fällt mit Gewicht von oben auf den geraden Weg und wippt nach
+    const FA = this.STOPP - 14, z = fall(f - FA, 15, 560, 0.05);
+    if (f < FA) setze(this.sperre, ""); else {
+      let g = [3.95, 5.05].map(m => strich(`M${ecken([S(4.98, m, 0)])}L${ecken([S(5.2, m, 30)])}L${ecken([S(5.42, m, 0)])}`, 5)).join("") + flaeche([[5.2, 3.75, 18], [5.2, 5.25, 18], [5.2, 5.25, 36], [5.2, 3.75, 36]], s, WEISS, 5);
+      for (let j = 0; j < 3; j++) g += flaeche([[5.2, 3.84 + j * 0.5, 18], [5.2, 4.06 + j * 0.5, 18], [5.2, 4.26 + j * 0.5, 36], [5.2, 4.04 + j * 0.5, 36]], s, INK, 0);
+      const c = S(5.2, 4.5, 0); setze(this.sperre, `<g transform="translate(0 ${r1(-z)})">${g}</g>${staub(f, FA + 15, c[0], c[1] + 14, 80, 6, 20)}`);
     }
-    // Pfeile springen auf, kurz bevor die Figur sie braucht
-    for (const p of this.pfeile) { const ab = p.k === 1 ? 46 : A + (L[p.k] - L[1]) / (ganzL - L[1]) * 226 - 26, h = f >= 330 ? 0 : weg(f, ab, 9) * (1 + 0.14 * Math.sin(Math.PI * anteil(f, ab + 4, 10))); zeig(p.e, h > 0.01); p.e.setAttribute("transform", `scale(1 ${Math.max(h, 0.01).toFixed(3)})`); }
-    // Spur der Schritte
-    let d = ""; if (l > 0 && f < 330) { d = "M" + ecken([ipw(...Q[0], 0, s)]); for (let j = 1; j <= i; j++) d += "L" + ecken([ipw(...Q[j], 0, s)]); d += "L" + ecken([ipw(r, q, 0, s)]); }
-    this.spur.setAttribute("d", d);
+    // Wegweiser klappen auf, kurz bevor die Person sie braucht
+    for (const e of this.pfeile) { const ab = e.k === 1 ? A - 26 : an[e.k] - 24, h = weg(f, ab, 9) * (1 + 0.14 * Math.sin(Math.PI * anteil(f, ab + 4, 10))); zeig(e.e, h > 0.01); e.e.setAttribute("transform", `scale(1 ${Math.max(h, 0.01).toFixed(3)})`); }
     this.fr[0] = r + q; this.o.sort((x, y) => x[0] - y[0]).forEach(x => this.schicht.append(x[1]));
   }
 };
@@ -371,9 +454,9 @@ const p30Hoehle = {
 
 /* ---- 267 Wandteppich ----------------------------------------------------- */
 const p30Teppich = {
-  n: 352, leinwand: true,
+  n: 396, leinwand: true, T: 22, STR: 15,
   baue(c) {
-    this.c = c.getContext("2d"); const Z = this.Z = 13, NX = this.NX = 352 * 10 / 13 | 0, NY = this.NY = 56; this.BREIT = 352 * 10;
+    this.c = c.getContext("2d"); const NY = this.NY = 56; this.BREIT = 396 * 8;
     const S = this.BREIT / 270; this.S = S; this.nx = 270;
     const F = this.F = new Uint8Array(270 * NY);                       // 0 leer, 1 Kreuzstich, 2 halber Stich, 3 grün
     const setz = (x, y, v) => { if (y >= 0 && y < NY) F[y * 270 + ((x % 270) + 270) % 270] = v; };
@@ -406,26 +489,44 @@ const p30Teppich = {
     });
   },
   male() {
-    const q = document.createElement("canvas"), Sx = this.BREIT / this.nx, S = Sx; q.width = this.BREIT; q.height = Math.ceil(S * this.NY); const g = q.getContext("2d"); this.hoch = q.height;
-    g.lineCap = "round";
-    const male = (v, farbe, w) => { g.strokeStyle = farbe; g.lineWidth = w; g.beginPath(); for (let y = 0; y < this.NY; y++) for (let x = 0; x < this.nx; x++) if (this.F[y * this.nx + x] === v) { const a = x * S + 2.4, b = (x + 1) * S - 2.4, o = y * S + 2.4, u = (y + 1) * S - 2.4; g.moveTo(a, u); g.lineTo(b, o); if (v !== 2) { g.moveTo(a, o); g.lineTo(b, u); } } g.stroke(); };
-    male(1, INK, 4.6); male(2, INK, 2.2); g.fillStyle = GRUEN; for (let y = 0; y < this.NY; y++) for (let x = 0; x < this.nx; x++) if (this.F[y * this.nx + x] === 3) g.fillRect(x * S, y * S, S + 0.5, S + 0.5);
-    g.strokeStyle = GRUEN; this.band = q;
-    // Leinen: feines Punktgitter
-    const l = this.leinen = document.createElement("canvas"); l.width = this.BREIT; l.height = q.height; const h = l.getContext("2d"); h.fillStyle = WEISS; h.fillRect(0, 0, l.width, l.height); h.fillStyle = INK; for (let y = 0; y <= this.NY; y++) for (let x = 0; x < this.nx; x++) h.fillRect(x * S - 0.8, y * S - 0.8, 1.7, 1.7);
+    // Der Bildstreifen zwischen den Borten entsteht Stich für Stich; Borten und Vordruck sind schon auf dem Leinen
+    const { nx, NY, F, STR, T, BREIT } = this, S = BREIT / nx, OB = 8, UN = 47, blatt = () => { const c = document.createElement("canvas"); c.width = BREIT; c.height = Math.ceil(S * NY); return c; };
+    this.kreuz = (g, x, y, v) => { const a = x * S + 2, b = (x + 1) * S - 2, o = y * S + 2, u = (y + 1) * S - 2; g.moveTo(a, u); g.lineTo(b, o); if (v !== 2) { g.moveTo(a, o); g.lineTo(b, u); } };
+    const q = this.band = blatt(), g = q.getContext("2d"), l = this.leinen = blatt(), h = l.getContext("2d"); this.hoch = q.height; g.lineCap = h.lineCap = "round";
+    h.fillStyle = WEISS; h.fillRect(0, 0, BREIT, q.height); h.fillStyle = INK; for (let y = 0; y <= NY; y++) for (let x = 0; x < nx; x++) h.fillRect(x * S - 0.8, y * S - 0.8, 1.7, 1.7);
+    const stiche = (c, v, w, ja) => { c.strokeStyle = INK; c.lineWidth = w; c.beginPath(); for (let y = 0; y < NY; y++) for (let x = 0; x < nx; x++) if (F[y * nx + x] === v && ja(y)) this.kreuz(c, x, y, v); c.stroke(); }, rand = y => y < OB || y > UN;
+    for (let y = OB; y <= UN; y++) for (let x = 0; x < nx; x++) if (F[y * nx + x] === 3) { g.fillStyle = GRUEN; g.fillRect(x * S, y * S, S + 0.5, S + 0.5); } else if (F[y * nx + x]) { h.beginPath(); h.arc((x + 0.5) * S, (y + 0.5) * S, 2.2, 0, 7); h.fill(); }
+    for (const c of [g, h]) { stiche(c, 1, 4.4, c === g ? () => true : rand); stiche(c, 2, 2.4, c === g ? () => true : rand); }
+    // Reihenfolge: Streifen von 15 Spalten, abwechselnd hinab und hinauf, Zeile um Zeile hin und zurück; zeit ist das Bild, in dem der Stich sitzt
+    this.folge = []; const N = nx / STR, ort = []; for (let k = 0; k < N; k++) {
+      const l0 = []; let last = 0; for (let j = 0; j <= UN - OB; j++) { const y = k % 2 ? UN - j : OB + j, z = []; for (let i = 0; i < STR; i++) { const x = k * STR + (j % 2 ? STR - 1 - i : i); if (F[y * nx + x]) z.push([x, y, F[y * nx + x]]); } last += 1.2; for (const p of z) { last += 1; l0.push([...p, last]); } }
+      const L = l0.map(p => [p[0], p[1], p[2], (k + p[3] / (last + 1)) * T]); this.folge.push(L); ort.push(L);
+    }
+    // Spitze der Nadel: Ort des letzten Stichs, über einige Bilder geglättet
+    const roh = f => { const g_ = ((f % this.n) + this.n) % this.n, k = Math.floor(g_ / T), L = ort[k]; let p = L[0]; for (const z of L) if (z[3] <= g_) p = z; else break; return [(p[0] + 0.5) * S + Math.floor(f / this.n) * BREIT, (p[1] + 0.5) * S]; };
+    this.spitze = f => { let x = 0, y = 0, w = 0; for (let i = -4; i <= 4; i++) { const v = 5 - Math.abs(i), p = roh(f + i); x += v * p[0]; y += v * p[1]; w += v; } return [x / w, y / w]; };
   },
   zeige(f) {
-    const c = this.c, y0 = 150, B = this.BREIT, S = B / this.nx, x = -f * 10, NADEL = 1500, h = this.hoch;
-    c.fillStyle = PAPIER; c.fillRect(0, 0, W, H);
-    for (let k = 0; k < 3; k++) c.drawImage(this.leinen, x + k * B, y0);
-    // bis zur Nadel gestickt, dahinter leeres Leinen; die letzte Spalte entsteht Stich für Stich
-    c.save(); c.beginPath(); c.rect(0, 0, NADEL - 2 * S, H); const auf = f % 8 < 4 ? (f % 8) / 4 : 2 - (f % 8) / 4, ny = y0 + 20 + (h - 60) * (0.5 - 0.5 * Math.cos(f * PI2 / 32)); c.rect(NADEL - 2 * S - 1, 0, S * 2, ny); c.clip();
-    for (let k = 0; k < 3; k++) c.drawImage(this.band, x + k * B, y0); c.restore();
-    // Bahnkanten
+    const c = this.c, { BREIT: B, T, STR, nx, hoch: h } = this, S = B / nx, y0 = 134, C = 1250, x0 = C - 8 * f, k = Math.floor(f / T);
+    c.fillStyle = PAPIER; c.fillRect(0, 0, W, H); for (let i = -1; i < 3; i++) c.drawImage(this.leinen, x0 + i * B, y0);
+    // fertig bis zum Streifen in Arbeit
+    c.save(); c.beginPath(); c.rect(0, y0, x0 + k * STR * S, h); c.clip(); for (let i = -1; i < 2; i++) c.drawImage(this.band, x0 + i * B, y0); c.restore();
+    c.lineCap = c.lineJoin = "round"; c.strokeStyle = INK; const fertig_ = this.folge[k].filter(p => p[3] <= f);
+    c.save(); c.translate(x0, y0); c.fillStyle = GRUEN; for (const p of fertig_) if (p[2] === 3) c.fillRect(p[0] * S, p[1] * S, S + 0.5, S + 0.5);
+    for (const v of [1, 2]) { c.lineWidth = v === 1 ? 4.4 : 2.4; c.beginPath(); for (const p of fertig_) if (p[2] === v) this.kreuz(c, p[0], p[1], v); c.stroke(); } c.restore();
     c.fillStyle = INK; c.fillRect(0, y0 - 14, W, 8); c.fillRect(0, y0 + h + 6, W, 8); c.fillStyle = WEISS; c.fillRect(0, y0 - 6, W, 6); c.fillRect(0, y0 + h, W, 6);
-    // Nadel mit Faden
-    const nx = NADEL, hub = 46 * auf; c.lineJoin = c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(nx + 168 + hub, ny - 168 - hub); c.bezierCurveTo(nx + 320, ny - 240, nx + 230, ny + 60, W + 40, 500 + 30 * Math.sin(f * PI2 / 88)); c.stroke();
-    const na = (w, farbe) => { c.strokeStyle = farbe; c.lineWidth = w; c.beginPath(); c.moveTo(nx + 6 + hub, ny - 6 - hub); c.lineTo(nx + 180 + hub, ny - 180 - hub); c.stroke(); }; na(17, INK); na(7, WEISS); c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(nx + 156 + hub, ny - 156 - hub); c.lineTo(nx + 172 + hub, ny - 172 - hub); c.stroke();
+    // Nadel: steckt immer im letzten Stich, taucht ein und kommt zurück; der Faden kommt aus dem Stoff und läuft durch das Öhr
+    const [a, b] = this.spitze(f), X = a + x0, Y = b + y0, [a2, b2] = this.spitze(f - 5), tief = 0.5 - 0.5 * Math.cos(f * PI2 / 5.5), wi = -0.72 + 0.09 * Math.sin((b - b2) / 90), L = 400, sicht = L - 70 * tief;
+    c.save(); c.translate(X, Y); c.rotate(wi);
+    const ohr = L - 44 - 70 * tief, zurueck = ([x, y]) => { const u = x - X, v = y - Y; return [u * Math.cos(wi) + v * Math.sin(wi), -u * Math.sin(wi) + v * Math.cos(wi)]; }, [fx, fy] = zurueck([a2 + x0, b2 + y0]), haengt = 26 * Math.sin(f * PI2 / 33);
+    const breite = q => 17 * Math.min((q + 70 * tief) / 130, 1), nadel = () => { c.beginPath(); c.moveTo(0, -breite(0)); c.lineTo(130, -breite(130)); c.lineTo(sicht - 18, -17); c.arc(sicht - 18, 0, 17, -Math.PI / 2, Math.PI / 2); c.lineTo(130, breite(130)); c.lineTo(0, breite(0)); c.closePath(); };
+    const faden = (farbe, w) => { c.strokeStyle = farbe; c.lineWidth = w; c.beginPath(); c.moveTo(fx, fy); c.bezierCurveTo(fx + 90, fy + 190 + haengt, ohr - 40, 170 + haengt, ohr, 2); c.stroke(); };
+    faden(WEISS, 15); faden(INK, 7);
+    nadel(); c.fillStyle = WEISS; c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke();
+    c.beginPath(); c.ellipse(ohr, 0, 28, 7, 0, 0, 7); c.fillStyle = INK; c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(ohr, 0); c.quadraticCurveTo(ohr + 6, -26, ohr + 60, -40); c.quadraticCurveTo(ohr + 100, -48, ohr + 130, -20 + haengt / 2); c.stroke();
+    c.restore();
+    // Der Stoff zieht sich um den Einstich
+    c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); for (const q of [2.1, 3.1, 4.1]) { c.moveTo(X + 17 * Math.cos(q), Y + 17 * Math.sin(q)); c.lineTo(X + (24 + 9 * tief) * Math.cos(q), Y + (24 + 9 * tief) * Math.sin(q)); } c.stroke();
   }
 };
 
@@ -477,7 +578,7 @@ const p30Rahmen = {
   n: 270,
   baue(svg) {
     const id = "p30i-r", R = this.R = { x: 210, y: 150, b: 760, h: 520 }, BODEN = this.BODEN = 850;
-    svg.innerHTML = grund(id, `<rect y="${BODEN}" width="${W}" height="${H - BODEN}" fill="${WEISS}"/><path d="M0,${BODEN}H${W}M0,${BODEN - 26}H${W}"${linie(5)}/><path d="M${[0, 1, 2, 3, 4, 5, 6].map(i => `${i * 330 - 60},${H}L${220 + i * 247},${BODEN}`).join("M")}"${linie(2.5)}/>
+    svg.innerHTML = grund(id, `${NATUR.platte(40, 1880, BODEN + 105, { tiefe: 170 })}
       <defs><clipPath id="p30i-c"><path/></clipPath></defs><g></g><g clip-path="url(#p30i-c)"><g></g></g><g></g><g></g><g></g><g></g>`);
     this.clip = svg.querySelector("clipPath path"); const g = [...svg.querySelectorAll("svg > g")]; [this.schatten, , this.kante, this.rahmen, this.fig, this.gast] = g; const L = g[1].firstChild;
     // Landschaft: läuft im Gemälde los und reicht bis an den rechten Bildrand

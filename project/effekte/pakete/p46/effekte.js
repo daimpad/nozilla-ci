@@ -1,628 +1,574 @@
-/* Spezialeffekte, Paket 46: Daten, KI, Geräte. Zehn Motive mit eigener Bühne. Aufbau: EFFEKTE.md, Bauweise.
-   Figurenbilder aus quelle.py (kern/posen.py), Hund aus hund.py. */
+/* Paket 46: Daten, KI, Geräte. Aufbau: EFFEKTE.md, Bauweise. Figuren: MENSCH, Natur: NATUR */
 "use strict";
 {
-const K = "p46";
-/* ---- Hilfen (in den Paketen 7 bis 10 gleich) ---------------------------- */
-/* Figurenbilder: SPUR[K][name][i] liegt gepackt vor (posen.py), hier wieder als SVG.
-   g = 1 heißt etwa 270 Bildpunkte hoch, w ist die Strichstärke des Umrisses im Bild. */
-const fertig = new Map();
-function pfad(p) {
-  let x = 0, y = 0, d = "";
-  for (const [, c, r] of p.matchAll(/([A-Z])([^A-Z]*)/g)) {
-    const v = (r.match(/-?\d+/g) || []).map(Number), n = c === "B" ? v.shift() : 0, q = [];
-    for (let i = 0; i < v.length; i += 2) q.push([(x += v[i]) / 5, (y += v[i + 1]) / 5]);
-    if (c === "B") for (let i = 0; i < n; i++) {
-      const e = i < n - 1 ? [(q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2] : q[n];
-      d += `Q${q[i][0]} ${q[i][1]} ${r1(e[0])} ${r1(e[1])}`;
-    } else d += c + q.map(e => e.join(" ")).join(" ");
-  }
-  return d;
-}
-const KURZ = { 1: ' fill="none" stroke="#000000"', 2: ' stroke-linecap="round"', 3: ' stroke-linejoin="round"', 4: ' stroke-width="', 5: ' fill="#FFFFFF"', 6: ' fill="#000000"', 7: "<path p=" };
-const platz = (name, i) => Math.min(Math.max(Math.floor(i || 0), 0), SPUR[K][name].length - 1);
-function figur(name, i = 0, g = 1, w = 5) {
-  const j = platz(name, i), s = name + "|" + j + "|" + g + "|" + w;
-  if (!fertig.has(s)) fertig.set(s, SPUR[K][name][j].replace(/~(\d)/g, (_, n) => KURZ[n]).replace(/ p="([^"]+)"/g, (_, p) => ` d="${pfad(p)}"`).replace(/stroke-width="([\d.]+)"/g, (_, q) => `stroke-width="${(q * w / 2.5 / g).toFixed(2)}"`));
-  return fertig.get(s);
-}
-/* Bild in eine Gruppe setzen, nur wenn es ein anderes ist */
-function setze(g, svg) { if (g._bild !== svg) { g._bild = svg; g.innerHTML = svg; } }
-const schiebe = (g, x, y, mehr = "") => g.setAttribute("transform", `translate(${r1(x)} ${r1(y)})${mehr}`);
+/* ---- Zeichnen ---- */
+const st = (w = 5, mehr = "") => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"${mehr}`;
+const viereck = (x, y, b, h, fill = WEISS, w = 5, mehr = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(b)}" height="${r1(h)}" fill="${fill}"${st(w)}${mehr}/>`;
+const strich = (d, w = 5, mehr = "") => `<path d="${d}" fill="none"${st(w)}${mehr}/>`;
+const rund = ' stroke-linecap="round"';
+const vieleck = (p, fill = WEISS, w = 5) => `<polygon points="${ecken(p)}" fill="${fill}"${st(w)}/>`;
+const flaeche = (d, fill = WEISS, w = 5, mehr = "") => `<path d="${d}" fill="${fill}"${st(w)}${mehr}/>`;
+const kreis = (x, y, r, fill = WEISS, w = 5) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"${w ? st(w) : ""}/>`;
+const punkt = (x, y, r) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${INK}"/>`;
 const zeig = (g, an) => { g.style.display = an ? "" : "none"; };
-/* Figur stellen: Fußpunkt x, y, Größe g, sp = −1 spiegelt */
-function stelle(e, name, i, x, y, g = 1, sp = 1, w = 5, mehr = "") { setze(e, figur(name, i, g, w)); schiebe(e, x, y, `${mehr} scale(${sp * g} ${g})`); }
-/* Ort einer Hand im Bild (n: 0 links, 1 rechts) für dieselben Angaben */
-const hand = (name, i, n, x, y, g = 1, sp = 1) => { const m = MASS[K][name][platz(name, i)]; return [x + sp * g * m[2 * n], y + g * m[2 * n + 1]]; };
-/* Weg eines Doppelschritts und das Bild des Gangs nach dem zurückgelegten Weg */
-const SCHRITT = 117;
-const schritt = (weit, g = 1) => (((weit / (SCHRITT * g)) % 1 + 1) % 1) * 12;
-/* Ablauf: [[ab, name, Bild, Bilder je f], …] → [name, Bild] */
-function ablauf(l, f) { let q = l[0]; for (const e of l) if (f >= e[0]) q = e; return [q[1], (q[2] || 0) + (f - q[0]) * (q[3] === undefined ? 0.5 : q[3])]; }
-/* Weg durch Wegpunkte [Bild, Dauer, x, y, Sprunghöhe] auf der Hauskurve */
-function lauf(p, f) {
-  let [, , x, y] = p[0];
-  for (const [ab, n, zx, zy, h = 0] of p.slice(1)) {
-    if (f < ab) break;
-    const u = h ? anteil(f, ab, n) : weg(f, ab, n), t = anteil(f, ab, n);
-    x = mische(x, zx, u); y = mische(y, zy, u) - 4 * h * t * (1 - t);
-  }
-  return [x, y];
-}
-const rechteck = (x, y, b, h, fill = WEISS, w = 6, mehr = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(b)}" height="${r1(h)}" fill="${fill}" stroke="${INK}" stroke-width="${w}"${mehr}/>`;
-const strich = (d, w = 6, mehr = "") => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}"${mehr}/>`;
-const flaeche = (p, fill = WEISS, w = 6, mehr = "") => `<polygon points="${ecken(p)}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"${mehr}/>`;
-const RUND = ' stroke-linecap="round" stroke-linejoin="round"';
 const haken = (x, y, g, w = 14) => strich(`M${r1(x - 0.42 * g)},${r1(y)}l${r1(0.3 * g)},${r1(0.3 * g)}l${r1(0.54 * g)},${r1(-0.6 * g)}`, w);
-const kreuz = (x, y, g, w = 14) => strich(`M${r1(x - g / 2)},${r1(y - g / 2)}l${r1(g)},${r1(g)}m0,${r1(-g)}l${r1(-g)},${r1(g)}`, w);
-/* Zeichen ! und ? in der Schrift des Hauses */
-const zeichen = (t, x, y, g, fill = INK) => `<text x="${r1(x)}" y="${r1(y)}" font-family="'Zilla Slab',serif" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}">${t}</text>`;
-/* Sprechblase: Spitze bei (0, 0), Mitte bei (x, y), halbe Maße a und b */
-const blase = (x, y, a, b, w = 6) => { const s = x < 0 ? -1 : 1; return `<path d="M0,0L${r1(x - s * a * 0.62)},${r1(y + b * 0.79)}A${a},${b} 0 1 ${s > 0 ? 1 : 0} ${r1(x - s * a * 0.2)},${r1(y + b * 0.98)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`; };
-/* Strahlen um einen Punkt zwischen den Winkeln a0 und a1 */
-const strahlen = (x, y, r0, r2, a0, a1, n, w = 8) => { let d = ""; for (let i = 0; i < n; i++) { const a = mische(a0, a1, n > 1 ? i / (n - 1) : 0); d += `M${r1(x + r0 * Math.cos(a))},${r1(y + r0 * Math.sin(a))}L${r1(x + r2 * Math.cos(a))},${r1(y + r2 * Math.sin(a))}`; } return strich(d, w); };
-/* vierzackiger Stern, das Zeichen für KI */
-const stern = (x, y, r, fill = WEISS, w = 6) => { const p = []; for (let i = 0; i < 8; i++) { const q = i % 2 ? r * 0.3 : r, a = i * Math.PI / 4 - Math.PI / 2; p.push([x + q * Math.cos(a), y + q * Math.sin(a)]); } return flaeche(p, fill, w); };
-const papier = (id, boden) => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>` + (boden ? strich(`M0,${boden}H${W}`, 5) : "");
-/* federt nach einem Stoß bei Bild ab aus: 1, −…, 0 */
-const feder = (f, ab, dauer = 6, tempo = 0.9) => f < ab ? 0 : Math.exp(-(f - ab) / dauer) * Math.cos((f - ab) * tempo);
-/* wächst von 0 auf 1 und schießt kurz darüber hinaus */
-const plopp = (f, ab, n = 9) => { const t = anteil(f, ab, n); return t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
-/* isometrische Ebene als Matrix: x läuft entlang r (oder l), y nach unten */
-const ebene = (art, r, l, z, s) => { const [x, y] = ipw(r, l, z, s), a = 24 * s, b = 12 * s; return `matrix(${art === "r" ? `1 .5 0 1 ${r1(x)} ${r1(y)}` : art === "l" ? `1 -.5 0 1 ${r1(x)} ${r1(y)}` : `${a / 100} ${b / 100} ${-a / 100} ${b / 100} ${r1(x)} ${r1(y)}`})`; };
-/* ---- Hilfen dieses Pakets ------------------------------------------------ */
-const R = `url(#${K}r)`;
-/* Bühne: Papier, Bodenlinie, n Ebenen */
-const buehne = (el, boden, n) => { el.innerHTML = papier(K + "r", boden) + "<g></g>".repeat(n); return [...el.children].slice(-n); };
-/* Der Film nutzt die Bilder 0 bis ende. Danach schiebt sich im Portal das Anfangsbild herein, so schließt die Schleife ohne Sprung. */
-const RUECK = 20;
-function einmal(ende, e) {
-  return {
-    n: ende + 1 + RUECK,
-    baue(svg, v, o) {
-      svg.innerHTML = "<g></g><g></g>"; this.g = [...svg.children];
-      this.e = this.g.map(g => { const x = Object.create(e); x.baue(g, v, o); return x; });
-      this.e[1].zeige(0);
-    },
-    zeige(f) {
-      const u = weg(f, ende, RUECK + 1); zeig(this.g[1], u > 0);
-      this.e[0].zeige(Math.min(f, ende));
-      schiebe(this.g[0], -W * u, 0); schiebe(this.g[1], W * (1 - u), 0);
-    }
-  };
-}
-/* Bildausschnitt: die ganze Bühne vergrößert, der Boden landet auf Höhe unten */
-const nah = (el, g, x0, boden, unten = 900) => { el.setAttribute("transform", `translate(${r1(-x0 * g)} ${r1(unten - boden * g)}) scale(${g})`); };
-/* Rechteck um (0, 0) im Bild an (x, y), gedreht */
-const an = (x, y, w, svg, g = 1) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})${g === 1 ? "" : ` scale(${Math.max(g, 0.001).toFixed(3)})`}">${svg}</g>`;
-const kreis = (x, y, r, fill = WEISS, w = 6) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}" stroke="${INK}" stroke-width="${w}"/>`;
-const punkt = (x, y, r) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`;
-/* Fall mit Beschleunigung: 0 … 1 */
-const fall = (f, ab, n) => anteil(f, ab, n) ** 2;
-/* Wurf von a nach b, Scheitel h darüber */
-const wurf = (a, b, h, t) => [mische(a[0], b[0], t), mische(a[1], b[1], t) - 4 * h * t * (1 - t)];
-/* Kippen und Ausklingen nach dem Aufsetzen */
-const stoss = (f, ab, h) => f < ab || f > ab + 8 ? 0 : h * Math.sin(Math.PI * (f - ab) / 8);
-/* Seil von a nach b mit Durchhang d */
-const seil = (a, b, d) => `M${ecken([a])}Q${r1((a[0] + b[0]) / 2)},${r1((a[1] + b[1]) / 2 + 2 * d)} ${ecken([b])}`;
-/* kleine Sinnbilder in 60 × 60 um (x, y) */
-const sinnbild = (art, x, y, g = 1) => `<g transform="translate(${r1(x)} ${r1(y)}) scale(${g})">${{
-  haus: `<path d="M-19,-6V24H19V-6L0,-24Z" fill="${WEISS}"/>` + strich("M-26,-2L0,-26L26,-2M-19,-6V24H19V-6M-6,24V6H6V24", 6),
-  telefon: rechteck(-15, -27, 30, 54, WEISS, 6) + strich("M-6,18H6", 5),
-  kuchen: rechteck(-26, 0, 52, 24, WEISS, 6) + strich("M-26,11l9,6l8,-6l9,6l9,-6l8,6l9,-6M0,0V-16", 5) + `<rect x="-4" y="-28" width="8" height="10"/>`,
-  uhr: kreis(0, 0, 25) + strich("M0,-15V0L11,8", 5),
-  herz: `<path d="M0,24L-24,-2Q-28,-22 -12,-22Q-3,-22 0,-10Q3,-22 12,-22Q28,-22 24,-2Z" fill="${INK}"/>`,
-  brief: rechteck(-27, -19, 54, 38, WEISS, 6) + strich("M-27,-19L0,4L27,-19", 5),
-  person: `<path d="M-24,26V20Q-24,4 0,4T24,20V26Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + kreis(0, -11, 14, WEISS, 5)
-}[art]}</g>`;
-/* Eine Hand noch einmal vor dem Ding, das sie hält: Ausschnitt der Figur um die Hand */
-let handNr = 0;
-const handVorn = (name, i, n, x, y, g, r = 40) => { const h = hand(name, i, n, x, y, g), id = K + "hv" + ++handNr; return `<clipPath id="${id}"><circle cx="${r1(h[0])}" cy="${r1(h[1])}" r="${r}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${r1(x)} ${r1(y)}) scale(${g})">${figur(name, i, g, 5)}</g></g>`; };
-
-/* ---- 320 Blinder Passagier ---- */
-const p46passagier = einmal(234, {
-  baue(el) { [this.hint, this.wer, this.vorn, this.zettel, this.fig, this.fenster] = this.e = buehne(el, 920, 6); this.e.forEach(g => { const k = neu(g.parentNode, "", g); k.append(g); nah(k, 1.2, 340, 900, 920); }); },
-  zeige(f) {
-    // Der Karton: Vorderseite 660 × 330, oben vier Klappen
-    const x0 = 880, x1 = 1540, y0 = 560, y1 = 900, T = 70, auf = weg(f, 34, 20), ruck = f >= 10 && f < 22 ? 5 * Math.sin(f * 2.1) : f >= 86 && f < 100 ? 7 * Math.sin(f * 2.1) : 0;
-    const nach = s => `<g transform="translate(${r1(ruck)} 0)">${s}</g>`;
-    // Klappen: links und rechts schwingen nach außen, vorn und hinten nach unten und oben
-    const w = auf * 2.5, kl = 200, seite = s => { const x = s < 0 ? x0 : x1, dx = -s * kl * Math.cos(w), dy = -kl * Math.sin(w) * 0.55; return flaeche([[x, y0], [x + s * T * 0 + dx, y0 + dy], [x + dx + T * 0.9, y0 - T + dy], [x + T * 0.9, y0 - T]], WEISS, 7); };
-    const innen = flaeche([[x0, y0], [x0 + T, y0 - T], [x1 + T, y0 - T], [x1, y0]], auf > 0.05 ? R : WEISS, 7);
-    const rueck = flaeche([[x0 + T, y0 - T], [x1 + T, y0 - T], [x1 + T + 30 * auf, y0 - T - 120 * auf], [x0 + T + 30 * auf, y0 - T - 120 * auf]], WEISS, 7);
-    setze(this.hint, nach((auf > 0.02 ? rueck : "") + flaeche([[x1, y0], [x1 + T, y0 - T], [x1 + T, y1 - T], [x1, y1]], R, 7) + innen + (auf > 0.02 ? seite(1) : "")));
-    // Marke auf der Vorderseite: ein Programmfenster
-    const marke = rechteck(1110, 640, 200, 150, WEISS, 7) + strich("M1110,676H1310", 6) + punkt(1130, 658, 6) + punkt(1150, 658, 6) + punkt(1170, 658, 6) + strich("M1138,708H1282M1138,734H1282M1138,760H1230", 7);
-    const deckel = auf < 0.02 ? flaeche([[x0, y0], [x0 + T, y0 - T], [x1 + T, y0 - T], [x1, y0]], WEISS, 7) + strich(`M${x0 + 35},${y0 - 35}H${x1 + 35}`, 5) + flaeche([[1180, y0], [1180 + T, y0 - T], [1260 + T, y0 - T], [1260, y0]], WEISS, 5) : "";
-    const lippe = auf > 0.02 ? flaeche([[x0, y0], [x1, y0], [x1 - 16 * auf, y0 + mische(-60, 86, auf)], [x0 - 26 * auf, y0 + mische(-60, 86, auf)]], WEISS, 7) : rechteck(1180, y0, 80, 44, WEISS, 5);
-    setze(this.vorn, nach(rechteck(x0, y0, x1 - x0, y1 - y0, WEISS, 8) + marke + strich("M910,868v-58m-14,16l14,-16l14,16M950,868v-58m-14,16l14,-16l14,16", 6) + deckel + (auf > 0.02 ? seite(-1) : "") + lippe));
-    // Der Mitreisende: taucht auf, sitzt am Rand und tippt; ab 170 winkt er kurz
-    const hoch = plopp(f, 98, 12), my = y0 + 330 - 330 * hoch, tippt = f >= 114 && !(f >= 176 && f < 204), t = f * 1.15, winkt = weg(f, 174, 7) * (1 - weg(f, 200, 7));
-    const blick = f < 112 ? 0 : f < 168 ? -0.4 + 0.9 * Math.sin(Math.floor(f / 16) * 2.2) : f < 206 ? -1 : 0.3, zu = f % 47 < 3;
-    const kx = 1210, hy = my - 200 + (tippt ? 3 * Math.sin(t) : 0);
-    let m = "";
-    if (hoch > 0) {
-      const ha = tippt ? [Math.max(0, Math.sin(t)) * 26, Math.max(0, -Math.sin(t)) * 26] : [0, 0], stab = weg(f, 108, 8);
-      m += strich(`M${kx},${r1(hy - 70)}V${r1(hy - 70 - 50)}`, 7) + stern(kx, hy - 148, 46 * (0.55 + 0.45 * stab), f >= 112 ? GRUEN : WEISS, 6);
-      m += rechteck(kx - 92, my - 128, 184, 170, WEISS, 7) + rechteck(kx - 24, my - 142, 48, 20, R, 6) + rechteck(kx - 104, hy - 72, 208, 138, WEISS, 8);
-      m += [-46, 46].map(q => zu ? strich(`M${kx + q - 18},${r1(hy - 8)}h36`, 7) : rechteck(kx + q - 21, hy - 32, 42, 46, WEISS, 5) + `<rect x="${r1(kx + q - 9 + 10 * blick)}" y="${r1(hy - 16 + (tippt ? 8 : 0))}" width="18" height="20"/>`).join("") + strich(winkt > 0.5 ? `M${kx - 34},${r1(hy + 32)}q34,24 68,0` : `M${kx - 24},${r1(hy + 40)}h48`, 7, RUND);
-      // Arme: links tippt er weiter oder winkt
-      const L0 = [kx - 88, my - 96], Rt = [kx + 88, my - 96], hl = [mische(kx - 54, kx - 220, winkt) + winkt * 22 * Math.sin(f * 0.75), mische(my - 26 - ha[0], my - 262, winkt)], hr = [kx + 54, my - 26 - ha[1]];
-      const el = [mische(kx - 140, kx - 176, winkt), mische(my - 40, my - 130, winkt)];
-      m += glied([L0, el, hl], 20) + glied([Rt, [kx + 140, my - 40], hr], 20) + kreis(...hl, 19) + kreis(...hr, 19);
-      // Rechner auf dem Kartonrand, von hinten
-      m += flaeche([[kx - 84, my + 24], [kx - 74, my - 58], [kx + 74, my - 58], [kx + 84, my + 24]].map(p => [p[0], Math.min(p[1], y0 + 40)]), WEISS, 7) + rechteck(kx - 9, my - 26, 18, 18, INK, 0);
-    }
-    setze(this.wer, nach(m));
-    // Zettel fliegen heraus und stapeln sich rechts
-    let z = "", lagen = 0;
-    for (let i = 0; i < 8; i++) {
-      const ab = 122 + i * 13 + (i > 3 ? 26 : 0), q = anteil(f, ab, 20); if (q <= 0) continue;
-      const ziel = [1730 + 14 * (zufall(i) - 0.5) * 2, 884 - i * 15];
-      if (q >= 1) { z += an(ziel[0], ziel[1], (zufall(i + 5) - 0.5) * 5, rechteck(-84, -7, 168, 14, WEISS, 5)); lagen = i; continue; }
-      const p = wurf([kx + 150, y0 - 90], ziel, 230, q), k = Math.cos(q * 5.4), hh = mische(100, 14, q) * (0.35 + 0.65 * Math.abs(k));
-      z += an(p[0], p[1], 40 * Math.sin(q * 6), rechteck(-60 - 24 * q, -hh / 2, 120 + 48 * q, hh, WEISS, 5) + (hh > 44 ? strich(`M-38,${r1(-hh * 0.2)}H38M-38,${r1(hh * 0.12)}H20`, 5) : ""));
-    }
-    setze(this.zettel, z);
-    // Die Figur packt aus, hält das Programm und bemerkt den Gast
-    const plan = [[0, "p-beugt", 0, 0], [24, "p-beugt", 0, 0.5], [60, "p-hebt", 0, 0.45], [104, "p-staunt", 0, 0.8], [168, "p-ratlos", 0, 0.5]], [n, i] = ablauf(plan, f), g = 1.85;
-    const fx = lauf([[0, 0, 640], [110, 9, 590]].map(q => [...q, 0]), f)[0];
-    stelle(this.fig, n, i, fx, 904, g);
-    const h = [0, 1].map(q => hand(n, i, q, fx, 904, g)), hm = [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2], u = weg(f, 52, 18);
-    // Programmfenster in der Hand
-    const px = f < 60 ? mische(960, hm[0] + 60, weg(f, 54, 6)) : hm[0] + 60, py = f < 60 ? mische(660, hm[1] - 30, weg(f, 54, 6)) : hm[1] - 30;
-    setze(this.fenster, f < 54 ? "" : an(px, py, mische(0, -6, u), rechteck(-90, -80, 180, 150, WEISS, 7) + strich("M-90,-46H90", 6) + punkt(-72, -63, 5) + punkt(-56, -63, 5) + strich("M-62,-18H62M-62,8H62M-62,34H10", 7)));
-    zeig(this.fenster, f >= 54);
+const bei = (x, y, inhalt, w = 0, s = 1, t = s) => `<g transform="translate(${r1(x)} ${r1(y)})${w ? ` rotate(${r1(w)})` : ""}${s !== 1 || t !== 1 ? ` scale(${r1(s * 1000) / 1000} ${r1(t * 1000) / 1000})` : ""}">${inhalt}</g>`;
+const grund = id => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>`;
+/* Ebenen von hinten nach vorn anlegen: this.name je Eintrag */
+const ebenen = (o, svg, id, ...namen) => { svg.innerHTML = grund(id) + namen.map(n => `<g class="${n}"></g>`).join(""); for (const n of namen) o[n] = svg.querySelector("." + n); };
+/* weiche Kurve durch Punkte (Catmull-Rom) */
+function kurve(p, zu) {
+  const n = p.length, q = i => zu ? p[(i + n) % n] : p[Math.min(Math.max(i, 0), n - 1)];
+  let d = "M" + ecken([p[0]]);
+  for (let i = 0; i < (zu ? n : n - 1); i++) {
+    const [a, b, c, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)];
+    d += "C" + ecken([[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c]);
   }
-});
+  return d + (zu ? "Z" : "");
+}
+/* Schlauch, Seil, Rohr: gleich breiter Zug mit Tintenrand */
+const schlauch = (d, b, w = 5, farbe = WEISS) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${r1(b + w)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${farbe}" stroke-width="${r1(b - w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* Rauch, Schaum, Staub: Kreise [x, y, r], die zu einer Wolke mit gemeinsamem Rand verschmelzen */
+const schwaden = (l, w = 5, fill = WEISS) => l.filter(c => c[2] > w).map(([x, y, r]) => punkt(x, y, r + w / 2)).join("") + l.filter(c => c[2] > w).map(([x, y, r]) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r - w / 2)}" fill="${fill}"/>`).join("");
 
-/* ---- 323 Klappenschrank ---- */
-const p46klappen = einmal(252, {
-  baue(el) {
-    [this.schrank, this.lampen, this.kabel, this.fig, this.hocker, this.glocke] = buehne(el, 930, 6);
-    // Schrank: 11 × 4 Felder mit Klappe und Buchse, davor ein Pult
-    const X = this.X = Array.from({ length: 11 }, (_, i) => 400 + i * 112), Y = this.Y = [246, 366, 486, 606];
-    let s = rechteck(316, 150, 1288, 590, WEISS, 9) + rechteck(292, 122, 1336, 34, WEISS, 8) + rechteck(340, 740, 1240, 180, R, 8) + rechteck(290, 916, 1340, 20, WEISS, 8);
-    for (const y of Y) for (const x of X) s += rechteck(x - 46, y - 58, 92, 110, WEISS, 5) + kreis(x, y + 26, 11, WEISS, 5) + punkt(x, y + 26, 4);
-    s += flaeche([[270, 740], [1650, 740], [1690, 790], [230, 790]], WEISS, 8) + rechteck(230, 790, 1460, 22, WEISS, 7);
-    for (let i = 0; i < 10; i++) s += rechteck(402 + i * 119, 750, 26, 14, INK, 0);
-    setze(this.schrank, s);
-    // Anrufe: [Bild, Hand, Stelle, Dauer]
-    this.rufe = [[14, "r", 2, 22], [38, "l", 1, 18], [58, "r", 3, 15], [75, "l", 3, 13], [90, "r", 1, 12], [104, "l", 2, 11], [117, "r", 0, 10], [129, "l", 0, 10]];
-    this.g = 1.72; this.fx = 960; this.sitz = 985;
-    const frei = new Set();
-    this.ziel = this.rufe.map(([, h, s]) => {
-      const n = `k-${h}${s}`, p = hand(n, 5, h === "l" ? 0 : 1, this.fx, this.sitz, this.g); let best = null;
-      X.forEach((x, i) => Y.forEach((y, j) => { const d = Math.hypot(x - p[0], y + 26 - p[1]) + (frei.has(i + "," + j) ? 1e4 : 0); if (!best || d < best[0]) best = [d, i, j]; }));
-      frei.add(best[1] + "," + best[2]); return best.slice(1);
-    });
+/* ---- Zeit ---- */
+const sanft = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
+const gleit = (f, ab, n) => sanft((f - ab) / n);
+const plopp = (f, ab, n = 12) => { const t = anteil(f, ab, n); return t <= 0 ? 0 : t >= 1 ? 1 : haus(t) + 0.09 * Math.sin(Math.PI * t); };
+/* fällt beschleunigt von a nach b und federt zweimal kurz nach */
+function fall(f, ab, n, a, b, feder = 0.12) {
+  if (f <= ab) return a;
+  const t = (f - ab) / n, h = b - a;
+  if (t < 1) return a + h * t * t;
+  if (t < 1.5) return b - h * feder * 4 * (t - 1) * 2 * (1 - (t - 1) * 2);
+  if (t < 1.8) return b - h * feder * 0.3 * 4 * ((t - 1.5) / 0.3) * (1 - (t - 1.5) / 0.3);
+  return b;
+}
+/* Wurf von a nach b, Scheitel h über der Geraden */
+const wurf = (a, b, h, t) => [mische(a[0], b[0], t), mische(a[1], b[1], t) - 4 * h * t * (1 - t)];
+/* Ausschlag, der abklingt */
+const feder = (f, ab, weite, takt = 0.8, dauer = 14) => f < ab ? 0 : weite * Math.sin((f - ab) * takt) * Math.exp(-(f - ab) / dauer * 2);
+
+/* ---- Figuren ---- */
+/* Füße im ruhigen Stand, je Blickrichtung */
+function fuesse(x, y, blick, g) {
+  const a = blick * Math.PI / 180, s1 = Math.sin(a), c1 = Math.cos(a), q = Math.abs(s1), v = s1 < -0.01 ? -1 : 1;
+  return [0, 1].map(i => { const s = i ? 1 : -1, nah = s * s1 < 0 ? 1 : -1; return { fuss: [x + (q > 0.9 ? 0 : s * 8.5 * c1 + (q > 0.1 ? nah * -2 * v * q : 0)) * g, y - (nah < 0 ? 3 * q * g : 0)], winkel: 0 }; });
+}
+/* Drehbuch einer Figur. akte, der Reihe nach:
+     ["geh", ab, zielX, { lauf, y, mit }]    gehen; mit(s): was dabei anders ist als beim leeren Gang (tragen)
+     ["dreh", ab, blick, n]                  umdrehen, ein Fuß nach dem anderen
+     ["tu", ab, haltung, n]                  Übergang in eine Haltung (Angaben von MENSCH oder Funktion von s)
+     ["schritt", ab, zielX oder [x, y], n]   ein einzelner Schritt, auch hinauf oder hinab
+   Gibt die Angaben für MENSCH.stelle zurück. */
+function person(f, { x, y, blick = 0, g = 3, wer = "", saat = 1, strich: w = 5, takt, ...haltung }, akte) {
+  let s = { x, y, blick, beine: fuesse(x, y, blick, g) }, p = haltung;
+  const um = (ab, n, ziel, blick1, x1, y1 = s.y) => {        // Füße nacheinander heben und versetzen
+    const t = anteil(f, ab, n), her = s.beine, b0 = s.blick, x0 = s.x, y0 = s.y;
+    s = { ...s, x: mische(x0, x1, sanft(t)), y: mische(y0, y1, sanft(t)), blick: b0 + ((blick1 - b0 + 540) % 360 - 180) * sanft(t), beine: [0, 1].map(i => { const u = sanft((t - (i ? 0.42 : 0)) / 0.58), h = Math.sin(Math.PI * u) * 3.2 * g, a = her[i].fuss, b = ziel[i].fuss; return { fuss: [mische(a[0], b[0], u), mische(a[1], b[1], u) - (t < 1 ? h : 0)], winkel: t < 1 ? 14 * Math.sin(Math.PI * u) : 0 }; }) };
+    if (t >= 1) s.blick = ((blick1 % 360) + 360) % 360;
+  };
+  for (const [art, ab, ziel, n] of akte) {
+    if (f < ab) break;
+    if (art === "geh") {
+      const vorher = p, o = n || {}, y1 = o.y ?? s.y, th = o.blick ?? (ziel < s.x ? 270 : 90), wende = Math.abs((th - s.blick + 540) % 360 - 180) > 4 ? 8 : 0, a = { von: [s.x, s.y], bis: [ziel, y1], ab: ab + wende, g, lauf: o.lauf, takt: o.takt ?? takt, blick: th, erster: o.erster || 0 };
+      if (!a.takt) delete a.takt;
+      if (wende) um(ab, wende, MENSCH.gang(ab, a).beine, th, s.x);
+      if (f >= ab + wende) {
+        const q = MENSCH.gang(f, a), { x: gx, y: gy, beine, blick: gb, unterwegs, dauer, ...rest } = q;
+        s = { x: gx, y: gy, blick: gb, beine, unterwegs, da: ab + wende + dauer };
+        p = MENSCH.misch(p, { ...haltung, ...rest }, sanft((f - ab - wende) / 8));
+      }
+      if (o.mit) { const m = { ...p, ...o.mit(s, f) }; m.arme = (m.arme || []).map((q, i) => q || (p.arme || [])[i]); p = ab <= 0 ? m : MENSCH.misch(vorher, m, sanft((f - ab + 1) / 7)); }
+    } else if (art === "dreh") um(ab, n || 10, fuesse(s.x, s.y, ziel, g), ziel, s.x);
+    else if (art === "schritt") { const [zx, zy = s.y] = [].concat(ziel); um(ab, n || 12, fuesse(zx, zy, s.blick, g), s.blick, zx, zy); }
+    else p = MENSCH.misch(p, { ...haltung, ...(typeof ziel === "function" ? ziel(s, f) : ziel) }, ab <= 0 ? 1 : sanft((f - ab) / (n || 10)));
+  }
+  return { lid: MENSCH.lid(f, saat), ...p, x: s.x, y: s.y, blick: s.blick, beine: p.beine || s.beine, unterwegs: s.unterwegs, g, wer, strich: w };
+}
+/* Beine aus Winkeln in Füße auf festen Punkten umrechnen, damit sich beides mischen lässt */
+function mitFuessen(p) {
+  if (!p.beine || !p.beine.some(b => Array.isArray(b.winkel))) return p;
+  const g = p.g || 3, a = (p.blick || 0) * Math.PI / 180, s1 = Math.sin(a), c1 = Math.cos(a), v = s1 < -0.01 ? -1 : 1, sohle = 5.6 + 1.1 * c1 * Math.abs(c1), F = MENSCH.stelle(p).fuesse;
+  return { ...p, beine: p.beine.map((b, i) => {
+    if (!Array.isArray(b.winkel)) return b;
+    const wk = b.fusswinkel ?? b.winkel[1] - b.winkel[0], um = (wk > 0 ? 7 : -3) * v * Math.abs(s1), w = Math.abs(s1) > 0.3 ? wk * v * Math.PI / 180 : 0, ex = -um * Math.cos(w) + sohle * Math.sin(w), ey = -um * Math.sin(w) - sohle * Math.cos(w);
+    return { fuss: [F[i][0] - (um + ex) * g, F[i][1] - (sohle + ey) * g], winkel: wk };
+  }) };
+}
+/* wie MENSCH.misch, auch zwischen Beinen aus Winkeln und Beinen mit festen Füßen */
+const ueber = (p, q, t) => t <= 0 ? p : t >= 1 ? q : MENSCH.misch(mitFuessen(p), mitFuessen({ x: p.x, y: p.y, blick: p.blick, g: p.g, ...q }), t);
+/* q nur dort über p legen, wo es etwas angibt, zu t Teilen */
+const dazu = (p, q, t = 1) => ueber(p, { ...p, ...q }, t);
+/* wie lange ein Gang dauert */
+const dauer = (von, bis, g = 3, o = {}) => MENSCH.gang(0, { von, bis, g, ...o }).dauer;
+
+/* zwei Haltungen gleicher Bauart (Arme und Beine als winkel) Zahl für Zahl mischen: Der Arm geht den Weg, den die Winkel nennen */
+const zahl = (p, q, t) => t <= 0 ? p : t >= 1 ? q : typeof p === "number" && typeof q === "number" ? mische(p, q, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => zahl(v, q[i], t)) : p && q && typeof p === "object" && typeof q === "object" ? Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => [k, k in p && k in q ? zahl(p[k], q[k], t) : typeof (p[k] ?? q[k]) === "number" ? mische(p[k] ?? 0, q[k] ?? 0, t) : t < 0.5 ? p[k] : q[k]])) : t < 0.5 ? p : q;
+
+/* Wechsel zwischen zwei Abschnitten: Die Hände gehen vom letzten Ort des alten Abschnitts auf dem Weg eines Arms in die neue Haltung */
+const anschluss = (alt, neu, t) => { if (t >= 1) return neu; const S = MENSCH.stelle(alt), a = neu.arme || []; return { ...neu, arme: [0, 1].map(i => ({ von: { ...((alt.arme || [])[i] || {}), winkel: undefined, von: undefined, nach: undefined, zu: [S.haende[i][0] - alt.x + neu.x, S.haende[i][1] - alt.y + neu.y] }, nach: a[i] || {}, t, ...(a[i]?.lage ? { lage: a[i].lage } : {}), ...(a[i]?.haelt ? { haelt: true } : {}) })) }; };
+
+/* ---- 320 Blinder Passagier --------------------------------------------- */
+/* Blatt, auch als Programmfenster */
+const blatt46 = (b, h, z = 3, fill = WEISS) => viereck(-b / 2, -h / 2, b, h, fill) + strich(Array.from({ length: z }, (_, i) => `M${r1(-b * 0.32)},${r1(-h * 0.2 + i * h * 0.2)}h${r1(b * (i === z - 1 ? 0.4 : 0.64))}`).join(""), 3.5);
+const p46passagier = {
+  n: 268,
+  baue(svg) { ebenen(this, svg, "p46a-r", "platte", "hinten", "fig0", "kasten", "fig1", "vorn"); this.platte.innerHTML = NATUR.platte(180, 1810, 866, { tiefe: 70, dicke: 20 }); },
+  zeige(f) {
+    const G = 866, g = 4.5, q = g / 3.5, X = 520, L = 628, R0 = 1380, O = G - 238, B = G - 8;
+    const auf = gleit(f, 28, 22), klappe = 128, hv = klappe * Math.sin(auf * 247 * Math.PI / 180), hh = klappe * 1.25 * Math.sin(auf * 112 * Math.PI / 180);
+    const da = f >= 96, hoch = weg(f, 100, 16), winkt = gleit(f, 176, 8) - gleit(f, 212, 8), tippt = da && winkt < 0.1;
+    // Kasten von vorn: hintere Klappe steht, vordere hängt über der Vorderseite
+    let h = viereck(L + 6, O - Math.max(hh, 0), R0 - L - 12, Math.max(hh, 0), "url(#p46a-r)");
+    // Der Roboter fährt aus dem Kasten hoch und tippt, das Gerät steht auf seinem Schoß
+    if (hoch > 0) {
+      const rx = 1010, ry = O + 250 * (1 - hoch) + feder(f, 116, 7, 0.9, 12), neig = winkt * -5, blinzelt = MENSCH.lid(f, 9) > 0.5;
+      const arm = (s, hx, hy) => { const sx = rx + s * 88, sy = ry - 44; return schlauch(`M${sx},${r1(sy)}Q${r1(sx + s * 60)},${r1((sy + hy) / 2 + 16)} ${r1(hx)},${r1(hy)}`, 25) + kreis(hx, hy, 19); };
+      const augen = [-34, 34].map(x => viereck(x - 17, -17, 34, 34, PAPIER, 3.5) + (blinzelt ? strich(`M${x - 11},0h22`, 5) : viereck(x - 7 + (winkt > 0.5 ? -7 : 0), winkt > 0.5 ? -6 : 1, 14, 14, INK, 0))).join("");
+      const kopf = bei(0, -62, viereck(-14, -14, 28, 24) + bei(0, -72, strich("M0,-56V-92", 5) + flaeche("M0,-134L9,-107L36,-98L9,-89L0,-62L-9,-89L-36,-98L-9,-107Z", GRUEN) + viereck(-78, -56, 156, 112) + viereck(-90, -18, 12, 36) + viereck(78, -18, 12, 36) + bei(0, -10, augen) + strich(winkt > 0.4 ? "M-24,28Q0,46 24,28" : "M-16,32h32", 5, rund), neig));
+      h += bei(rx, ry, viereck(-74, -64, 148, 130), 0, q) + bei(rx, ry, kopf, 0, q) + (winkt > 0.02 ? arm(-1, mische(rx - 40, rx - 196 + 20 * Math.sin(f * 0.6), winkt), mische(ry - 6, ry - 190, winkt)) : "");
+      const tast = i => tippt ? 7 * Math.max(0, Math.sin(f * 1.5 + i * Math.PI)) : 0;
+      h += (winkt <= 0.02 ? arm(-1, rx - 62, ry - 14 - tast(0)) : "") + arm(1, rx + 62, ry - 14 - tast(1)) + bei(rx, ry + 4, flaeche("M-124,30L-112,-66H112L124,30Z") + flaeche("M0,-44L4,-34L14,-30L4,-26L0,-16L-4,-26L-14,-30L-4,-34Z", INK, 0));
+    }
+    this.hinten.innerHTML = h;
+    let k = viereck(L, O, R0 - L, B - O) + strich(`M${L + 40},${B - 24}v-52m-13,15l13,-17l13,17M${L + 84},${B - 24}v-52m-13,15l13,-17l13,17`, 5) + bei(1010, O + 150, viereck(-66, -46, 132, 92, WEISS, 3.5) + strich("M-66,-24H66M-46,-4H46M-46,16H20", 3.5) + punkt(-52, -35, 4) + punkt(-38, -35, 4) + punkt(-24, -35, 4));
+    k += auf < 0.02 ? viereck(L - 6, O - 10, R0 - L + 12, 16) + viereck(976, O - 12, 68, 56, WEISS, 3.5) : hv >= 0 ? viereck(L, O - hv, R0 - L, hv) : viereck(L, O, R0 - L, -hv);
+    this.kasten.innerHTML = k;
+    // Die Figur: Klappen auf, hineingreifen, das Paket heben
+    const kl = i => i ? [L + 30, O - Math.max(hh, 0) - 4] : [L + 18, O - hv - (hv >= 0 ? 4 : -4)];
+    const ruhig = { arme: [{ winkel: [4, 12] }, { winkel: [6, 14] }], mund: "ruhig" };
+    const fasst = { arme: [{ zu: kl(0), hand: "locker" }, { zu: kl(1), hand: "locker", lage: "hinten" }], lehne: 9, kopf: { neig: 6 }, seh: [0.3, 0.5] };
+    const greift = { arme: [{ zu: [L + 34, O + 34], hand: "offen" }, { zu: [L + 74, O + 40], hand: "offen" }], lehne: 24, huefte: [-3, 1], kopf: { neig: 8 }, seh: [0.3, 0.8], mund: "klein" };
+    const halt = (dx, dy, m = {}) => ({ arme: [{ zu: [X + (dx - 12) * q, G + (dy + 34) * q], hand: "locker", haelt: true }, { zu: [X + (dx + 46) * q, G + (dy + 40) * q], hand: "locker" }], lehne: 0, kopf: { neig: 0 }, ...m });
+    const p = person(f, { x: X, y: G, blick: 90, g, wer: "haarbueschel", saat: 3 }, [["tu", 0, ruhig, 1], ["tu", 16, fasst, 11], ["tu", 52, greift, 10], ["tu", 66, halt(82, -200, { augen: "froh", mund: "laecheln", lehne: 2 }), 14],
+      ["tu", 100, halt(70, -184, { augen: "gross", brauen: "hoch", mund: "staunen", lehne: -8, kopf: { neig: -5 } }), 7], ["tu", 142, halt(74, -180, { seh: [0.2, 0.9], kopf: { neig: 13 }, brauen: "skeptisch", mund: "schief" }), 10], ["tu", 172, halt(74, -180, { brauen: "hoch", mund: "klein", kopf: { neig: -5 } }), 9], ["tu", 222, halt(74, -180, { brauen: "skeptisch", mund: "schief", lehne: -3, kopf: { neig: 3 }, seh: [0.6, 0] }), 10]]);
+    if (f >= 27 && f < 52) p.arme = fasst.arme;
+    const S = MENSCH.stelle(p).haende, px = S[0][0] + 40, py = S[0][1] - 46 + 120 * (1 - gleit(f, 61, 15));
+    const s = MENSCH.zeichne({ ...p, ding: f >= 61 ? bei(px, py, viereck(-58, -76, 116, 152) + strich("M-58,-46H58M-38,-20H38M-38,2H38M-38,24H10", 3.5) + punkt(-44, -61, 4) + punkt(-30, -61, 4) + punkt(-16, -61, 4), 2, 1.25) : "" });
+    const drin = f >= 52 && f < 80; this.fig0.innerHTML = drin ? s : ""; this.fig1.innerHTML = drin ? "" : s;
+    // Fertige Blätter fliegen heraus und landen auf dem Stapel
+    let v = ""; [126, 146, 166, 226].forEach((ab, i) => { const t = anteil(f, ab, 26); if (t <= 0) return; const z = [1570 + (i % 2) * 10, G - 12 - i * 11], q = wurf([1290, O - 6], z, 190, t); v += t < 1 ? bei(q[0], q[1], blatt46(118, 84), 200 * t * (1 - t) * (i % 2 ? 1 : -1), 1, mische(1, 0.22, t * t)) : viereck(z[0] - 59, z[1] - 6, 118, 11, WEISS, 5); });
+    this.vorn.innerHTML = v;
+  }
+};
+
+/* ---- 323 Klappenschrank ------------------------------------------------ */
+const p46klappen = {
+  n: 270,
+  baue(svg) {
+    ebenen(this, svg, "p46b-r", "platte", "schrank", "lampen", "schnur", "hocker0", "fig", "hocker1");
+    const G = this.G = 868; this.platte.innerHTML = NATUR.platte(210, 1760, G, { tiefe: 70, dicke: 20 });
+    this.ort = []; for (let r = 0; r < 4; r++) for (let s = 0; s < 13; s++) this.ort.push([432 + s * 88, 152 + r * 116]);
+    this.schrank.innerHTML = viereck(372, 84, 1176, 574) + viereck(348, 66, 1224, 22) + this.ort.map(([x, y]) => viereck(x - 37, y - 46, 74, 100, WEISS, 3.5) + kreis(x, y + 26, 9, INK, 0)).join("")
+      + viereck(400, 700, 1120, G - 728, "url(#p46b-r)") + viereck(380, G - 40, 1160, 20) + viereck(330, 646, 1260, 56) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<ellipse cx="${540 + i * 120}" cy="674" rx="13" ry="7" fill="${INK}"/>`).join("");
   },
   zeige(f) {
-    const { X, Y, rufe, ziel, g, fx, sitz } = this, geht = 170;
-    // Welche Hand arbeitet gerade
-    let n = "k-r0", i = 0; const zu = {};
-    for (let k = 0; k < rufe.length; k++) {
-      const [ab, h, s, d] = rufe[k], hin = ab + 5, da = ab + d - 4;
-      if (f >= ab + 3 && f < ab + d + 2) { const vor = anteil(f, hin - 2, Math.min(6, d / 2)), weg_ = anteil(f, da, 6); if (vor > 0) { n = `k-${h}${s}`; i = 5 * vor * (1 - weg_); } }
+    const G = this.G, S = 960, g = 4.2, sitz = G - 112, GEHT = 172;
+    // Vier Anrufe: Lampe an, Stecker aus dem Pult hinein, Lampe aus
+    const ruf = [[8, 43, 2], [38, 46, 5], [68, 47, 6], [98, 44, 3]], stecker = ruf.map(([ab, o, b], i) => ({ ab, ziel: this.ort[o], buchse: [540 + b * 120, 674], seite: this.ort[o][0] > S ? 1 : 0, lampe: o }));
+    // wenn niemand mehr da ist, geht eine Lampe nach der anderen an
+    const an = i => { const q = stecker.find(s => s.lampe === i); if (f >= GEHT + 14) { const folge = Math.floor(zufall(i + 3) * 44); if (f >= GEHT + 14 + folge) return f - GEHT - 14 - folge; } if (q && f >= q.ab - 6 && f < q.ab + 19) return f - q.ab + 6; return -1; };
+    const alle = f >= GEHT + 58;
+    this.lampen.innerHTML = this.ort.map(([x, y], i) => { const t = an(i); return kreis(x, y - 12, 15, t >= 0 ? INK : WEISS, 3.5) + (t >= 0 ? strich([-2, -1, 0, 1, 2].map(k => { const a = -Math.PI / 2 + k * 0.62; return `M${r1(x + 21 * Math.cos(a))},${r1(y - 12 + 21 * Math.sin(a))}l${r1(8 * Math.cos(a))},${r1(8 * Math.sin(a))}`; }).join(""), 3.5, rund) : ""); }).join("")
+      + bei(960, 66, viereck(-34, -12, 68, 14) + `<g transform="rotate(${r1(alle ? 11 * Math.sin(f * 1.5) : 0)} 0 -60)">` + kreis(0, -14, 9, INK, 0) + flaeche("M-32,-16Q-28,-26 -26,-44Q-22,-66 0,-66T26,-44Q28,-26 32,-16Z", alle ? GRUEN : WEISS) + "</g>" + (alle && f % 8 < 5 ? strich("M-52,-50l-20,-10M52,-50l20,-10M-56,-26h-22M56,-26h22", 5, rund) : ""));
+    // Figur von hinten auf dem Hocker; die Hand holt den Stecker aus dem Pult und steckt ihn ein
+    const ruht = [[S - 25 * g, 664], [S + 25 * g, 664]], sitzt = { x: S, y: G, blick: 180, g, wer: "dutt", sitz: [S, sitz], beine: [{ fuss: [S + 9 * g, G - 4] }, { fuss: [S - 9 * g, G - 4] }], lid: 0, strich: 5 };
+    const hand = [ruht[0].slice(), ruht[1].slice()]; let akt = -1;
+    stecker.forEach((q, i) => { const t = f - q.ab; if (t < 0 || t >= 29) return; akt = i; const r = ruht[q.seite], b = [q.buchse[0], q.buchse[1] - 20], z = [q.ziel[0], q.ziel[1] + 44];
+      hand[q.seite] = t < 7 ? [mische(r[0], b[0], sanft(t / 7)), mische(r[1], b[1], sanft(t / 7))] : t < 19 ? [mische(b[0], z[0], sanft((t - 7) / 11)), mische(b[1], z[1], sanft((t - 7) / 11))] : t < 21 ? z : [mische(z[0], r[0], sanft((t - 21) / 8)), mische(z[1], r[1], sanft((t - 21) / 8))]; });
+    let p;
+    if (f < 142) { const nahe = akt < 0 ? 0 : (hand[stecker[akt].seite][0] - S) / 60, q = stecker[akt];
+      p = { ...sitzt, arme: [{ zu: hand[1], hand: "locker", lage: "hinten" }, { zu: hand[0], hand: "locker", lage: "hinten" }], kopf: { neig: akt < 0 ? 0 : 4 * nahe * Math.sin(Math.PI * anteil(f, q.ab, 29)), dx: 0 }, lehne: 0, huefte: [0, 0] }; }
+    else {
+      const steht = person(f, { x: S, y: G - 4, blick: 180, g, wer: "dutt", saat: 5, mund: "ruhig", arme: [{ winkel: [5, 8] }, { winkel: [5, 8] }] }, [["schritt", 154, [S + 118, G], 14], ["geh", GEHT, 2060, { takt: 7 }]]);
+      const u = gleit(f, 142, 12); p = f < 154 ? MENSCH.misch({ ...sitzt, sitz: undefined, huefte: [0, MENSCH.stelle(sitzt).huefte ? ((G - MENSCH.stelle(sitzt).huefte[1]) / g - 29.7) * -1 : 0], arme: [{ zu: ruht[1], lage: "hinten" }, { zu: ruht[0], lage: "hinten" }] }, { ...steht, beine: sitzt.beine }, u) : steht;
     }
-    let y = sitz, x = fx;
-    if (f >= 142 && f < 156) { n = "k-auf"; i = (f - 142) / 2; y = mische(sitz, 962, weg(f, 144, 8)); }
-    else if (f >= 156 && f < geht - 6) { n = "k-streckt"; i = f < 160 ? (f - 156) / 0.8 : 6 - (f - 160) / 0.7; y = 962; }
-    else if (f >= geht - 6 && f < geht) { n = "k-dreht"; i = (f - geht + 6) / 2; y = 962; }
-    else if (f >= geht) { const w = (f - geht) * SCHRITT * g / 24 * 1.32; n = "k-geht"; i = schritt(w, g); x = fx + w; y = 962; }
-    stelle(this.fig, n, i, x, y, g);
-    // Hocker: Sitz vor den Beinen, solange die Person sitzt
-    const hk = flaeche([[fx - 92, 906], [fx + 92, 906], [fx + 104, 932], [fx - 104, 932]], WEISS, 7) + rechteck(fx - 104, 932, 208, 18, WEISS, 7);
-    const fuss = strich(`M${fx - 78},950L${fx - 96},1040M${fx + 78},950L${fx + 96},1040M${fx - 88},1000H${fx + 88}`, 12);
-    if (f >= 156) { if (this.hocker.nextSibling !== this.fig) this.fig.parentNode.insertBefore(this.hocker, this.fig); } else if (this.fig.nextSibling !== this.hocker) this.fig.parentNode.insertBefore(this.hocker, this.glocke);
-    setze(this.hocker, fuss + hk);
-    // Lampen: gefüllt mit Strahlen heißt, jemand ruft
-    const an_ = {}; rufe.forEach(([ab, , , d], k) => { const [a, b] = ziel[k]; an_[a + "," + b] = f >= ab && f < ab + Math.min(d, 9) + 3 ? 1 : 0; });
-    let l = "", strahl = "";
-    X.forEach((x, i) => Y.forEach((y, j) => {
-      const start = 186 + Math.hypot(x - 1160, (y - 420) * 1.4) / 26, voll = f >= start, a = an_[i + "," + j] || voll;
-      const bebt = voll ? 2.5 * Math.sin(f * 1.9 + i * 2 + j) : 0;
-      l += a ? punkt(x + bebt, y - 16, 21) : kreis(x, y - 16, 17, WEISS, 5);
-      if (a) strahl += strahlen(x + bebt, y - 16, 28, 39 + 4 * Math.sin(f * 0.8 + i), -Math.PI, 0, 5, 5.5);
-    }));
-    setze(this.lampen, l + strahl);
-    // Kabel: stecken, sobald die Hand da war
-    let c = "";
-    rufe.forEach(([ab, h, s, d], k) => {
-      const [i2, j2] = ziel[k], b = [X[i2], Y[j2] + 26], von = [415 + (k * 3 % 10) * 119, 756], hin = ab + 9;
-      if (f < ab + 4) return;
-      let p = b; if (f < hin) { const nn = `k-${h}${s}`, q = hand(nn, 5 * anteil(f, ab + 3, 6), h === "l" ? 0 : 1, fx, sitz, g); p = [mische(q[0], b[0], anteil(f, hin - 3, 3)), mische(q[1], b[1], anteil(f, hin - 3, 3))]; }
-      const nach = 26 * feder(f, hin, 5, 1.1);
-      c += strich(seil(von, p, 46 + (f >= hin ? nach : 0)), 11, RUND) + strich(seil(von, p, 46 + (f >= hin ? nach : 0)), 4, RUND).replace(INK, WEISS) + rechteck(p[0] - 9, p[1] - 8, 18, 34, INK, 0);
-    });
-    setze(this.kabel, c);
-    // Die große Glocke oben meldet: niemand mehr da
-    const la = f >= 204, w = la ? 9 * Math.sin(f * 1.7) : 0;
-    setze(this.glocke, an(960, 62, w, `<path d="M-52,44Q-46,34 -44,0Q-42,-40 0,-40Q42,-40 44,0Q46,34 52,44Z" fill="${la ? GRUEN : WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + punkt(0, 52, 10)) + (la ? strahlen(960, 62, 78, 104 + 5 * Math.sin(f), -0.5, 0.5, 3, 8) + strahlen(960, 62, 78, 104 + 5 * Math.sin(f), Math.PI - 0.5, Math.PI + 0.5, 3, 8) : ""));
+    this.fig.innerHTML = MENSCH.zeichne(p);
+    // Schnüre: vom Pult zum Stecker, in der Hand oder in der Buchse
+    this.schnur.innerHTML = stecker.map((q, i) => { const t = f - q.ab; const b = q.buchse, z = [q.ziel[0], q.ziel[1] + 26], h = hand[q.seite], e = t < 7 ? [b[0], b[1] - 2] : t < 19 ? [h[0], h[1] - 12] : z, durch = t < 7 ? 0 : 46; if (t >= 0 && t < 7 || t < 0) return bei(b[0], b[1] - 4, viereck(-6, -26, 12, 24, INK, 0)); return schlauch(`M${r1(b[0])},${b[1]}Q${r1((b[0] + e[0]) / 2)},${r1(Math.max(b[1], e[1]) - 10 + durch * 0.2)} ${r1(e[0])},${r1(e[1] + 22)}`, 8, 3.5) + viereck(e[0] - 7, e[1] - 2, 14, 28, INK, 0); }).join("");
+    const hocker = viereck(S - 70, sitz, 140, 18);
+    this.hocker0.innerHTML = strich(`M${S - 44},${sitz + 14}L${S - 62},${G - 6}M${S + 44},${sitz + 14}L${S + 62},${G - 6}`, 14) + strich(`M${S - 44},${sitz + 14}L${S - 62},${G - 6}M${S + 44},${sitz + 14}L${S + 62},${G - 6}`, 5, ' style="stroke:#fff"') + strich(`M${S - 52},${G - 48}H${S + 52}`, 5) + (f < 150 ? "" : hocker); this.hocker1.innerHTML = f < 150 ? hocker : "";
   }
-});
+};
 
-/* ---- 338 Zoll für Daten ---- */
-/* Akte mit Beinen und Gesicht, Fuß bei (0, 0), 304 hoch. o: geh (Winkel des Schritts oder null), arme [links, rechts] in Grad, mund, blick */
-function akte(o = {}) {
-  const p = o.geh, bein = (x, q) => { const s = p == null ? 0 : Math.sin(q), h = p == null ? 0 : Math.max(Math.cos(q), 0); return strich(`M${x},-60L${r1(x + 12 * s + (p == null ? 0 : 6))},${r1(-30 - 6 * h)}L${r1(x + 26 * s)},${r1(-6 - 16 * h)}h22`, 13, RUND); };
-  const arm = (s, w) => { const h = akte.hand(s, w); return strich(`M${s * 92},-190L${ecken([h[1]])}L${ecken([h[0]])}`, 12, RUND) + kreis(...h[0], 13); };
-  const b = o.blick || 0, auge = q => o.gross ? kreis(q, -252, 15, WEISS, 5) + punkt(q + 6 * b, -252, 6.5) : punkt(q + 6 * b, -252, 7);
-  const [al, ar] = o.arme || [12, 12], mund = { froh: "M-14,-222q14,14 28,0", still: "M-10,-216h20", weh: "M-14,-212q7,-9 14,0t14,0" }[o.mund || "still"];
-  return bein(-34, (p || 0) + Math.PI) + bein(30, p || 0) + arm(-1, al) + flaeche([[-96, -52], [-96, -304], [-40, -304], [-22, -282], [96, -282], [96, -52]], WEISS, 8) + strich("M-96,-282H-22", 5) + (o.zu ? strich("M-38,-252h22M16,-252h22", 6) : auge(-27) + auge(27)) + strich(mund, 6, RUND) + strich("M-60,-168H60M-60,-140H60M-60,-112H20", 6) + arm(1, ar);
+/* ---- 338 Zoll für Daten ------------------------------------------------ */
+const blase46 = (x, y, b, h, sx, sy) => flaeche(`M${x - b},${y}C${x - b},${y - h * 1.32} ${x + b},${y - h * 1.32} ${x + b},${y}C${x + b},${y + h * 0.7} ${x + b * 0.5},${y + h} ${x + 16},${y + h}L${sx},${sy}L${x - 24},${y + h - 2}C${x - b * 0.7},${y + h * 0.9} ${x - b},${y + h * 0.6} ${x - b},${y}Z`);
+const frage46 = (x, y, g) => `<text x="${r1(x)}" y="${r1(y)}" font-family="'Zilla Slab',serif" font-weight="700" font-size="${g}" text-anchor="middle" fill="${INK}">?</text>`;
+/* Persönliche Dinge als Sinnbilder, Auflage bei (0, 0) */
+const DING46 = {
+  haus: flaeche("M-38,0V-44H38V0Z") + vieleck([[-52, -42], [0, -88], [52, -42]]) + viereck(-12, -30, 24, 30, WEISS, 3.5),
+  herz: flaeche("M0,0C-70,-46 -48,-92 -18,-86Q-4,-83 0,-68Q4,-83 18,-86C48,-92 70,-46 0,0Z"),
+  torte: flaeche("M-44,0V-40H44V0Z") + strich("M-44,-22q11,12 22,0t22,0t22,0t22,0", 3.5) + [-24, 0, 24].map(x => strich(`M${x},-40v-20`, 5) + punkt(x, -66, 4.5)).join(""),
+  brief: viereck(-46, -62, 92, 62) + strich("M-46,-62L0,-24L46,-62", 3.5)
+};
+/* Eine Akte auf zwei Beinen. q: Stand oder Gang der Hausfigur, haende: Orte im Bild, m: Miene */
+function akte46(q, haende, { mund = "ruhig", seh = 1, lid = 0, auf = 0, ding = "", hinten = "", neig = 0 } = {}) {
+  const { x, y } = q, hu = y - 78 + (q.unterwegs ? 5 * Math.abs(Math.sin(q.x / 60)) : 0), arm = (s, h) => { const a = [x + s * 92, hu - 92]; return schlauch(`M${r1(a[0])},${r1(a[1])}Q${r1((a[0] + h[0]) / 2 + s * 14)},${r1(Math.max(a[1], h[1]) + 22)} ${r1(h[0])},${r1(h[1])}`, 20) + kreis(h[0], h[1], 17); };
+  const bein = i => { const s = i ? 1 : -1, F = q.beine[i].fuss, w = q.beine[i].winkel || 0, k = [x + s * 34, hu - 6], e = [F[0] - 4, F[1] - 18]; return schlauch(`M${r1(k[0])},${r1(k[1])}Q${r1((k[0] + e[0]) / 2 + 14)},${r1((k[1] + e[1]) / 2)} ${r1(e[0])},${r1(e[1])}`, 24) + bei(F[0], F[1], flaeche("M-22,0V-12Q-20,-28 2,-26Q32,-22 34,-6V0Z"), w); };
+  const auge = s => { const ax = 12 * seh + s * 30; return lid > 0.5 ? strich(`M${ax - 11},-196h22`, 5, rund) : `<ellipse cx="${ax}" cy="-196" rx="7" ry="${10 + 4 * auf}" fill="${INK}"/>` + (auf ? strich(`M${ax - 13},-226q13,-9 26,0`, 5, rund) : ""); };
+  const m = { ruhig: "M-12,-160h28", froh: "M-20,-166Q4,-138 28,-166", welle: "M-16,-158q9,-10 18,0t18,0", offen: "M4,-168a11,12 0 1 0 .1,0Z" }[mund];
+  return hinten + bein(1) + arm(1, haende[1]) + bein(0) + bei(x, hu, flaeche("M-100,0V-236Q-100,-250 -86,-250H-34L-14,-226H86Q100,-226 100,-212V0Z") + auge(-1) + auge(1) + strich(m, 5, rund) + strich("M-62,-104H62M-62,-74H62M-62,-44H14", 5), neig) + ding + arm(-1, haende[0]);
 }
-akte.hand = (s, w) => { const a = w * Math.PI / 180, x = s * 92, e = [x + s * 44 * Math.sin(a * 0.75 + 0.25), -190 + 44 * Math.cos(a * 0.75 + 0.25)]; return [[e[0] + s * 46 * Math.sin(a * 1.12), e[1] + 46 * Math.cos(a * 1.12)], e]; };
-const p46zoll = einmal(250, {
-  baue(el) { [this.wand, this.amt, this.tisch, this.kiste, this.koffer, this.akten, this.schranke] = buehne(el, 905, 7); },
+const koffer46 = (b, h, marke = "") => flaeche(`M-34,${-h}V${-h - 24}H34V${-h}`, "none", 9) + viereck(-b / 2, -h, b, h) + strich(`M${-b / 2},${-h * 0.62}H${b / 2}`, 3.5) + [-0.3, 0.3].map(q => viereck(q * b - 13, -h * 0.62 - 11, 26, 24, WEISS, 3.5)).join("") + marke;
+const p46zoll = {
+  n: 316,
+  baue(svg) { ebenen(this, svg, "p46c-r", "platte", "schild", "zoll", "tisch", "koffer", "hand", "akte", "schranke", "vorn"); const G = this.G = 866;
+    this.platte.innerHTML = NATUR.platte(40, 1880, G, { tiefe: 80, dicke: 20 });
+    this.schild.innerHTML = strich("M1250,-10V92M1470,-10V92", 5) + viereck(1210, 92, 300, 96) + strich("M1280,140H1430M1398,112l32,28l-32,28", 9, rund); },
   zeige(f) {
-    // Koffer: Deckel öffnet nach hinten, u = 0 … 1; Mitte unten bei (0, 0)
-    const koffer = (u, stempel) => { const h = 150 * Math.cos(u * 1.9); return (u > 0.02 ? "" : strich("M-34,-150v-24h68v24", 10, ' stroke-linejoin="round"')) + flaeche([[-140, -100], [140, -100], [140 + 14 * u, -100 - mische(50, 168, u)], [-140 - 14 * u, -100 - mische(50, 168, u)]], u > 0.5 ? R : WEISS, 7); };
-    const front = st => rechteck(-140, -100, 280, 100, WEISS, 7) + [-88, 88].map(x => rechteck(x - 13, -108, 26, 30, INK, 0)).join("") + (st > 0 ? an(0, -46, -8, rechteck(-52, -32, 104, 64, WEISS, 6) + `<path d="M-26,0l16,17l34,-34" fill="none" stroke="${GRUEN}" stroke-width="20"/>` + strich("M-26,0l16,17l34,-34", 5), mische(1.5, 1, st)) : "");
-    const T = 640;                                                    // Höhe der Tischplatte
-    // Wand mit Fahnenmast-Ersatz: zwei Fenster und die Ablage „zurück“
-    setze(this.wand, rechteck(1470, 150, 340, 140, WEISS, 7) + strich("M1540,220H1740M1740,220l-44,-36M1740,220l-44,36", 16) + strich("M1540,150V-10M1740,150V-10", 6));
-    // Beamter hinter dem Tisch
-    // Er rückt hinter dem Tisch mit, damit jedes Ding vom Koffer bis zur Kiste in der Hand bleibt
-    const AB = [96, 117, 138], ZX = [788, 850, 914], KX = [1374, 1420, 1466], REICH = hand("z-nimmt", 5, 0, 0, 0, 1.75), ax_ = lauf([[0, 0, 1190, 0], ...AB.flatMap((a, k) => [[a - 7, 7, ZX[k] + 20 - REICH[0], 0], [a + 1, 13, KX[k] + REICH[0], 0]]), [154, 10, 1190, 0]], f)[0];
-    const plan = [[0, "z-steht", 0, 0], [30, "z-fragt", 0, 0.7], [62, "z-steht", 0, 0], ...AB.flatMap(a => [[a - 5, "z-nimmt", 0, 1], [a + 2, "z-holt", 0, 1], [a + 7, "z-legt", 0, 0.8], [a + 15, "z-steht", 2, 0]]), [156, "z-steht", 0, 0], [162, "z-stempelt", 0, 0.8], [174, "z-stempelt", 4, -0.8], [180, "z-winkt", 0, 0.6], [226, "z-steht", 1, 0]], [n, i] = ablauf(plan, f);
-    stelle(this.amt, n, i, ax_, 860, 1.75);
-    const blasen = f >= 32 && f < 62 ? an(1090, 400, 0, blase(-190, -120, 118, 92) + zeichen("?", -190, -72, 150), plopp(f, 32, 8)) : "";
-    // Tisch: Platte, Front, rechts die Kiste für alles, was nicht gebraucht wird
-    setze(this.tisch, flaeche([[740, T - 34], [1560, T - 34], [1600, T], [700, T]], WEISS, 8) + rechteck(700, T, 900, 26, WEISS, 7) + rechteck(730, T + 26, 840, 905 - T - 26, R, 8) + rechteck(1010, T + 80, 260, 120, WEISS, 6) + rechteck(1090, 742, 100, 62, WEISS, 7) + strich("M1120,742v-18h40v18M1090,766h100", 6) + blasen);
-    // Koffer und Inhalt
-    const auf = weg(f, 14, 14) * (1 - weg(f, 150, 10)), kx = 880, lagen = [["haus", -92, 98], ["herz", -30, 112 + 4], ["kuchen", 34, 132], ["brief", 96, 0]];
-    const ks = f >= 164 ? anteil(f, 168, 4) : 0, traegt = f >= 186;
-    let innen = "", trag = "";
-    lagen.forEach(([art, dx, ab], k) => {
-      ab = [...AB, 0][k]; const hoch = plopp(f, 20 + k * 3, 10); if (hoch <= 0 || f >= 160) return;
-      let p = [kx + dx, T - 136 - 26 * hoch - (k % 2) * 46 + 60 * weg(f, 150, 8)], dreh = 0, griff = "";
-      if (ab && f >= ab) { const t = f - ab; if (t >= 15) return;
-        const rechts = t >= 7, hl = hand(n, i, 0, ax_, 860, 1.75), hr = hand(n, i, 1, ax_, 860, 1.75), w = weg(t, 5, 4), h = [mische(hl[0], hr[0], w), mische(hl[1], hr[1], w)], u = weg(t, 0, 5), v = fall(t, 12, 3), hal = [h[0], h[1] - 38];
-        p = [mische(mische(p[0], hal[0], u), 1420 + (k - 1) * 58, v), mische(mische(p[1], hal[1], u), T - 88, v)]; dreh = [-12, 6, 14][k] * v; if (t < 13) griff = handVorn(n, i, rechts ? 1 : 0, ax_, 860, 1.75, 34); }
-      const teil = an(p[0], p[1], dreh, sinnbild(art, 0, 0, ab && f >= ab ? mische(1.8, 1.4, weg(f, ab + 6, 8)) : 1.8)) + griff; if (ab && f >= ab) trag += teil; else innen += teil;
-    });
-    const ruhe = [0, 1, 2].map(k => f >= AB[k] + 15 ? an(1420 + (k - 1) * 58, T - 88, [-12, 6, 14][k], sinnbild(["haus", "herz", "kuchen"][k], 0, 0, 1.4)) : "").join("");
-    setze(this.kiste, ruhe + rechteck(1320, T - 70, 200, 70, WEISS, 7) + strich(`M1450,${T - 34}h-62m22,-20l-22,20l22,20`, 8));
-    // Die Akte: am Tisch, fragt sich, nimmt den Koffer und geht unter der Schranke durch
-    const g = 1.42, w = Math.max(0, f - 190), ax = 480 + (w > 0 ? 1500 * anteil(f, 190, 58) : 0), geh = w > 0 ? w * 0.52 : null;
-    const antwort = f >= 62 && f < 92, arm = f < 14 ? 60 : f < 30 ? 80 : antwort ? 70 : f < 150 ? 22 : f < 176 ? 22 : 34;
-    const mund = f >= 180 ? "froh" : f >= 98 && f < 160 ? "weh" : "still";
-    // Übergabe des Koffers: vom Tisch an die Hand
-    const uh = weg(f, 178, 12), hd = akte.hand(1, 34)[0], hk = [ax + g * hd[0] + 20, 905 + g * hd[1]], kp = [mische(kx, hk[0], uh), mische(T - 8, hk[1] + 172, uh) + (geh ? 5 * Math.sin(geh * 2) : 0)];
-    setze(this.koffer, an(kp[0], kp[1], 0, koffer(auf, 0), 1) + innen + an(kp[0], kp[1], 0, front(ks), 1) + trag);
-    // Die nächste steht schon an, mit einem viel zu vollen Koffer
-    const nx = mische(-260, 250, weg(f, 202, 34)), ng = f > 202 && f < 230 ? f * 0.52 : null;
-    setze(this.akten, an(ax, 905 + (geh ? -6 * Math.abs(Math.cos(geh)) : 0), 0, akte({ geh, arme: [18, arm], mund, blick: f < 176 ? 1 : 0.8, gross: f >= 32 && f < 62, zu: f % 61 < 3 }), g)
-      + (antwort ? an(600, 470, 0, blase(130, -170, 108, 84) + sinnbild("brief", 130, -170, 1.9), plopp(f, 64, 8)) : "")
-      + (f > 200 ? an(nx, 905, 0, akte({ geh: ng, arme: [18, 30], blick: 1, mund: "froh" }), g) + an(nx + 178, 905 - 60, f > 232 ? 0 : 3 * Math.sin(f), strich("M-30,-262v-26h60v26", 10) + ["haus", "uhr", "kuchen"].map((q, k) => an([-104, 92, 84][k], [-216, -230, -130][k], [-30, 24, 40][k], sinnbild(q, 0, 0, 1.3))).join("") + `<path d="M-100,0Q-128,-130 -100,-262H100Q128,-130 100,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + strich("M-116,-138H116", 7) + strich("M-60,-262V0M60,-262V0", 6)) : ""));
-    // Schranke rechts
-    const s = weg(f, 184, 14), balken = `<g transform="translate(1850 560) rotate(${r1(78 * s + 2 * feder(f, 198, 5, 1))})">` + rechteck(-250, -17, 290, 34, WEISS, 7) + [0, 1, 2].map(k => `<rect x="${-226 + k * 88}" y="-17" width="44" height="34"/>`).join("") + "</g>";
-    setze(this.schranke, rechteck(1822, 520, 56, 385, WEISS, 8) + balken + kreis(1850, 560, 15, WEISS, 6));
+    const G = this.G, g = 4.4, T = G - 214, A = 440, K = 830, B = 1262, Z = 1046, BR = 236, HO = 126;
+    this.tisch.innerHTML = viereck(690, T + 26, 720, G - T - 40, "url(#p46c-r)") + viereck(660, T, 780, 28) + bei(1046, G - 48, viereck(-76, -80, 152, 100) + bei(0, 12, koffer46(76, 46)));
+    const orte = { haus: [K - 74, 98], herz: [K - 8, 124], torte: [K + 62, 150], brief: [K + 40, 999] }, REIHE = ["brief", "haus", "herz", "torte"];
+    const auf = gleit(f, 18, 12) - gleit(f, 186, 9), LOS = 224, liegt = f < LOS;
+    // Die Hände des Beamten: die eine holt ein Ding aus dem Koffer, die andere legt es in den Kasten
+    const mitte = [Z + 4, T - 66], ruhL = [Z - 62, T - 8], ruhR = [Z + 62, T - 8], weg3 = (t, l) => { for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const u = sanft((t - l[i - 1][0]) / (l[i][0] - l[i - 1][0])); return [mische(l[i - 1][1][0], l[i][1][0], u), mische(l[i - 1][1][1], l[i][1][1], u)]; } return l[l.length - 1][1]; };
+    let HL = ruhL, HR = ruhR; const wo = {};
+    for (const n of ["haus", "herz", "torte"]) {
+      const t = f - orte[n][1], q = [orte[n][0] + 14, T - HO - 34], uebk = [B - 6, T - 104], platz = [B + { haus: -58, herz: 6, torte: 58 }[n], T - 44];
+      if (t >= 0 && t < 26) HL = weg3(t, [[0, n !== "haus" ? mitte : ruhL], [8, q], [16, mitte], [26, n === "torte" ? ruhL : mitte]]);
+      if (t >= 10 && t < 36) HR = weg3(t, [[10, n === "haus" ? ruhR : [Z + 90, T - 60]], [17, mitte], [25, uebk], [36, n === "torte" ? ruhR : [Z + 90, T - 60]]]);
+      wo[n] = t < 8 ? null : t < 17 ? [HL[0] - 8, HL[1] + 34] : t < 25 ? [HR[0] + 8, HR[1] + 34] : [mische(uebk[0] + 8, platz[0], anteil(t, 25, 5)), mische(uebk[1] + 34, platz[1], anteil(t, 25, 5) ** 2)];
+    }
+    // Deckel zu, dann hängt der Beamte die Marke an den Koffer
+    if (f >= 176 && f < 222) HL = weg3(f - 176, [[0, ruhL], [9, [K + 96, T - HO - 96]], [19, [K + 96, T - HO - 6]], [27, [Z - 40, T - 20]], [36, [K + 52, T - HO - 4]], [46, ruhL]]);
+    const marke = (x, y) => bei(x, y, strich("M0,0V22", 3.5) + viereck(-30, 20, 60, 56, GRUEN) + haken(0, 50, 40, 8)), haengt = f >= 212;
+    // Koffer auf dem Tresen: Deckel hinten, Dinge, Kasten vorn
+    const offen = HO * 0.94 * Math.sin(Math.min(auf, 1) * Math.PI / 2);
+    const inhalt = REIHE.filter(n => n === "brief" ? auf > 0.12 : !wo[n] && auf > 0.12).map(n => bei(orte[n][0], T - HO + 34 + 60 * (1 - auf), DING46[n], { haus: -5, herz: 4, torte: 3, brief: -8 }[n])).join("");
+    const offenerKoffer = viereck(K - BR / 2, T - HO - offen, BR, Math.max(offen, 1), "url(#p46c-r)") + inhalt + viereck(K - BR / 2, T - HO + 14, BR, HO - 14) + [-0.3, 0.3].map(q => viereck(K + q * BR - 13, T - HO * 0.78, 26, 24, WEISS, 3.5)).join("");
+    this.koffer.innerHTML = (liegt ? auf > 0.02 ? offenerKoffer : bei(K, T, koffer46(BR, HO)) + (haengt ? marke(K + 40, T - HO + 2) : "") : "") + REIHE.filter(n => wo[n] && f - orte[n][1] >= 25).map(n => bei(...wo[n], DING46[n], { haus: -9, herz: 6, torte: 5 }[n])).join("") + viereck(B - 118, T - 78, 236, 78) + strich(`M${B + 34},${T - 40}H${B - 34}m20,-16l-20,16l20,16`, 5, rund);
+    const fragt = gleit(f, 34, 8) - gleit(f, 62, 8), froh = gleit(f, 214, 10);
+    const p = { x: Z, y: G - 26, blick: 0, g, wer: "schirm", arme: [{ zu: [HL[0], HL[1] - 20 * fragt], hand: fragt > 0.3 ? "offen" : "locker", lage: "vorn" }, { zu: HR, hand: "locker", lage: "vorn" }], beine: fuesse(Z, G - 26, 0, g), kopf: { neig: -5 * fragt }, seh: f < 96 ? [-0.8, 0.1] : f < 176 ? [(HL[0] - Z) / 200, 0.5] : f < 222 ? [-0.7, 0.5] : [0.2, 0], lid: MENSCH.lid(f, 6), mund: fragt > 0.4 ? (f % 10 < 5 ? "sprechen" : "klein") : froh > 0.5 ? "laecheln" : "ruhig", brauen: fragt > 0.4 ? "hoch" : "keine" };
+    const S = MENSCH.stelle(p); this.zoll.innerHTML = S.svg;
+    // Hände vor Tresen und Koffer noch einmal, damit sie das Ding halten
+    this.hand.innerHTML = ["haus", "herz", "torte"].filter(n => wo[n] && f - orte[n][1] < 25).map(n => bei(...wo[n], DING46[n])).join("") + (f >= 203 && f < 212 ? marke(HL[0] - 6, HL[1] + 6) : "");
+    // Die erste Akte: Koffer öffnen, Zweck nennen, zusehen, Koffer nehmen, hindurch
+    const S0 = { x: A, y: G, beine: fuesse(A, G, 0, 5.2) }, gz = 4.4; let v = "", a;
+    if (f < LOS + 12) {
+      const griff = [K - BR / 2 - 4, T - HO - offen + 6], ruh = [A + 128, G - 126], nimmt = gleit(f, 212, 10), hebt = gleit(f, LOS, 12);
+      let hd = f < 34 ? griff : f < 44 ? [mische(griff[0], ruh[0], gleit(f, 34, 10)), mische(griff[1], ruh[1], gleit(f, 34, 10))] : ruh.slice();
+      if (f < 18) hd = [K - BR / 2 - 2, T - HO + 20]; else if (f < 34) hd = [K - BR / 2 - 4, mische(T - HO + 20, griff[1], gleit(f, 16, 6))];
+      const zeigt = gleit(f, 66, 8) - gleit(f, 90, 8); hd = [mische(hd[0], A + 176, zeigt), mische(hd[1], G - 226, zeigt)];
+      const stand = [K, T - HO - 22], ziel = [A + 172, G - 176];
+      if (nimmt > 0) hd = [mische(ruh[0], K - 24, nimmt), mische(ruh[1], T - HO - 20, nimmt)];
+      if (hebt > 0) hd = [mische(K - 24, ziel[0], hebt), mische(T - HO - 20, ziel[1], hebt) - 50 * Math.sin(Math.PI * hebt)];
+      a = akte46(S0, [[A - 126, G - 126], hd], { mund: zeigt > 0.3 ? "offen" : f < 34 ? "ruhig" : f < 66 ? "ruhig" : f > 98 && f < 206 ? "welle" : f >= 206 ? "froh" : "ruhig", lid: MENSCH.lid(f, 2), auf: f > 38 && f < 66 ? 1 : 0 });
+      if (hebt > 0) { const kx = hd[0], ky = hd[1] + 22 + HO; a = bei(kx, ky, koffer46(BR, HO)) + marke(kx + 40, ky - HO + 2) + akte46(S0, [[A - 126, G - 126], hd], { mund: "froh", lid: 0 }); }
+    } else {
+      const q = MENSCH.gang(f, { von: A, bis: 2160, y: G, ab: LOS + 12, g: gz, takt: 6, schritt: 34 }), hd = [q.x + 172, G - 176 + 4 * Math.sin(q.x / 60)], kw = 3 * Math.sin(q.x / 80);
+      a = bei(hd[0], hd[1], bei(0, 22 + HO, koffer46(BR, HO) + marke(40, -HO + 2)), kw) + akte46({ ...q, unterwegs: true }, [[q.x - 118 + 20 * Math.sin(q.x / 75), G - 130], hd], { mund: "froh" });
+    }
+    // Die nächste kommt mit einem Koffer, der kaum zugeht
+    if (f >= 256) {
+      const q = MENSCH.gang(f, { von: -330, bis: A - 90, y: G, ab: 254, g: gz, takt: 6, schritt: 34 }), hd = [q.x + 150, G - 196], w = q.unterwegs ? 2 * Math.sin(q.x / 70) : 0;
+      a += bei(hd[0] + 6, G - 26 - (q.unterwegs ? 4 * Math.abs(Math.sin(q.x / 60)) : 0), flaeche("M-34,-200V-226H34V-200", "none", 9) + flaeche("M-128,-10Q-150,-100 -124,-196Q0,-216 124,-196Q150,-100 128,-10Q0,8 -128,-10Z") + strich("M-140,-104Q0,-92 140,-104M-60,-206Q-76,-100 -60,-2M60,-206Q76,-100 60,-2", 5) + flaeche("M40,-208q8,-30 34,-26l14,34Z", WEISS, 3.5), w) + akte46({ ...q }, [[q.x - 118, G - 130], [hd[0], G - 252]], { mund: q.unterwegs ? "welle" : "ruhig", lid: MENSCH.lid(f, 5) });
+    }
+    this.akte.innerHTML = a;
+    const hoch = weg(f, 226, 16);
+    this.schranke.innerHTML = viereck(1610, G - 224, 40, 190) + bei(1630, G - 196, viereck(-50, -17, 250, 34) + [0, 1, 2, 3].map(i => flaeche(`M${4 + i * 50},-17h24v34h-24Z`, INK, 0)).join("") + kreis(0, 0, 11, WEISS, 3.5), -78 * hoch + feder(f, 242, 4, 0.9));
+    const b1 = plopp(f, 36, 9) * (1 - gleit(f, 62, 6)), b2 = plopp(f, 70, 9) * (1 - gleit(f, 96, 6)), bl = (x, y, s, t) => s > 0.02 ? `<g transform="translate(${x} ${y}) scale(${r1(s * 100) / 100}) translate(${-x} ${-y})">${t}</g>` : "";
+    this.vorn.innerHTML = bl(990, 440, b1, blase46(870, 290, 104, 86, 1000, 452) + frage46(870, 334, 130)) + bl(A + 90, 500, b2, blase46(A + 170, 330, 104, 84, A + 92, 508) + bei(A + 170, 354, DING46.brief, 0, 1.1));
   }
-});
+};
+/* Brief mit Klappe, Mitte bei (0, 0) */
+const brief = (b, farbe = GRUEN) => viereck(-b / 2, -b * 0.33, b, b * 0.66, farbe) + strich(`M${-b / 2},${-b * 0.33}L0,${b * 0.08}L${b / 2},${-b * 0.33}`, 3.5);
 
-/* ---- 350 Sandförmchen ---- */
-const p46sand = einmal(250, {
-  baue(el) { [this.band, this.sterne, this.masch, this.karte, this.fig] = buehne(el, 905, 5); },
+/* ---- 350 Sandförmchen -------------------------------------------------- */
+const p46sand = {
+  n: 262,
+  baue(svg) { ebenen(this, svg, "p46d-r", "platte", "hinten", "band", "sterne", "kolben", "masch", "fig"); this.platte.innerHTML = NATUR.platte(90, 1850, 868, { tiefe: 78, dicke: 20 }); },
   zeige(f) {
-    // zwei Aufträge: Karte lesen, Formen drehen, pressen, ausliefern
-    const auftrag = [34, 134], k = f >= auftrag[1] ? 1 : 0, t = f - auftrag[k], druck = t >= 30 && t < 62 ? (t < 38 ? anteil(t, 30, 8) ** 2 : t < 48 ? 1 : 1 - weg(t, 48, 14)) : 0, liest = t >= 0 && t < 24;
-    const ruettelt = t >= 38 && t < 50 ? 5 * Math.sin(t * 2.4) * (1 - (t - 38) / 12) : t >= 8 && t < 30 ? 2 * Math.sin(t * 1.8) : 0, mx = ruettelt;
-    // Fließband nach rechts
-    const lauf_ = 390 * (weg(f, auftrag[0] + 56, 30) + weg(f, auftrag[1] + 56, 30));
-    let b = rechteck(1000, 742, 1000, 36, WEISS, 8);
-    for (let i = 0; i < 12; i++) { const x = 1040 + i * 90; b += kreis(x, 760, 14, WEISS, 5) + strich(`M${x},760L${r1(x + 12 * Math.cos(lauf_ / 14))},${r1(760 + 12 * Math.sin(lauf_ / 14))}`, 5); }
-    setze(this.band, b + strich("M1330,778V905M1700,778V905", 14));
-    // Sandkuchen: fünf Zacken, oben Raster, unten Kante
-    const zack = (r, q = 0.45) => Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, s = i % 2 ? r * q : r; return [s * Math.cos(a), s * Math.sin(a) * 0.42]; });
-    const kuchen = (x, y, g = 1) => { const p = zack(118).map(q => [q[0], q[1] - 62]), u = [p[3], p[4], p[5], p[6], p[7]], s = (a, c) => flaeche([a, c, [c[0], c[1] + 58], [a[0], a[1] + 58]], WEISS, 6); let r = ""; for (const [i, j] of [[2, 3], [7, 8], [3, 4], [6, 7], [4, 5], [5, 6]]) r += s(p[i], p[j]); return an(x, y, 0, r + flaeche(p, R, 6), g); };
-    let st = kuchen(1700, 742 - 0) ;                                   // einer liegt schon da, vom Auftrag davor
-    const start = 920; st = "";
-    const alle = [[-1, 1310], [0, start], [1, start]];
-    for (const [i, x0] of alle) { const da = i < 0 || f >= auftrag[i] + 40; if (!da) continue; const w = i < 0 ? lauf_ : i === 0 ? lauf_ : 390 * weg(f, auftrag[1] + 56, 30); st += kuchen(x0 + w, 728); }
-    // Im Regal: alles, was die Maschine bisher geliefert hat
-    st = rechteck(1290, 452, 560, 22, WEISS, 7) + strich("M1340,474v44M1800,474v44", 10) + [1390, 1570, 1750].map(x => kuchen(x, 454, 0.72)).join("") + st;
-    setze(this.sterne, st);
-    // Maschine
-    let m = rechteck(730 + mx, 640, 30, 265, WEISS, 8) + rechteck(1080 + mx, 778, 30, 127, WEISS, 8);
-    m = flaeche([[790 + mx, 100], [1050 + mx, 100], [1000 + mx, 190], [840 + mx, 190]], R, 8) + `<path d="M${r1(790 + mx)},100Q${r1(920 + mx)},40 ${r1(1050 + mx)},100Z" fill="${WEISS}" stroke="${INK}" stroke-width="8"/>` + [0, 1, 2, 3, 4, 5].map(i => punkt(850 + mx + i * 28, 82 + (i % 2) * 8, 4)).join("");
-    m += rechteck(690 + mx, 190, 460, 330, WEISS, 9) + strich(`M${r1(690 + mx)},410H${r1(1150 + mx)}`, 6);
-    // Fenster mit den Formen: Sie drehen sich, und jede ist ein Stern
-    const dreht = 4 * weg(t, 10, 22) + (k ? 4 : 0) * 1;
-    m += rechteck(716 + mx, 214, 408, 170, PAPIER, 6) + `<g transform="translate(${r1(920 + mx)} 299)">` + [0, 1, 2, 3].map(i => { const u = ((i + dreht) % 4 + 4) % 4 - 1.5, q = u > 1.5 ? u - 4 : u, x = q * 100; const a = q * 0.62, z = Math.cos(a); return z < 0.12 ? "" : flaeche(zack(50).map(p => [p[0] * z + 165 * Math.sin(a) * 1.05, p[1] / 0.42]), WEISS, 7); }).join("") + "</g>" + rechteck(700 + mx, 208, 18, 182, WEISS, 5) + rechteck(1122 + mx, 208, 18, 182, WEISS, 5);
-    // Anzeige: erst der Kreis, dann ein stolzer Haken
-    const fertig_ = t >= 66 && t < 96 + (k ? 60 : 0), zeigtKreis = f >= auftrag[0] + 6 && !fertig_ && t < 66 && t >= 6;
-    m += rechteck(716 + mx, 428, 150, 74, WEISS, 6) + (zeigtKreis ? kreis(791 + mx, 465, 24, WEISS, 7) : "") + (fertig_ ? an(791 + mx, 465, 0, `<path d="M-30,0l20,21l42,-42" fill="none" stroke="${INK}" stroke-width="26"/><path d="M-26,4l16,13l38,-38" fill="none" stroke="${GRUEN}" stroke-width="14"/>`, plopp(t, 66, 8)) : "") + [0, 1, 2].map(i => kreis(910 + mx + i * 52, 465, 15, liest && Math.floor(t / 4) % 3 === i ? INK : WEISS, 6)).join("") + rechteck(1062 + mx, 440, 62, 50, WEISS, 6) + strich(`M${r1(1093 + mx)},465L${r1(1093 + mx + 20 * Math.cos(f * 0.2 + druck * 3))},${r1(465 - 20 * Math.abs(Math.sin(f * 0.2 + druck * 3)))}`, 6);
-    // Kolben mit Form
-    const ky = 520 + 118 * druck; m += rechteck(886 + mx, 516, 68, ky - 500, R, 7) + rechteck(790 + mx, ky + 14, 260, 40, WEISS, 8) + [0, 1, 2, 3].map(i => strich(`M${r1(812 + mx + i * 72)},${r1(ky + 54)}v14`, 10)).join("");
-    const beine = rechteck(696, 520, 36, 385, WEISS, 8) + rechteck(1110, 778, 36, 127, WEISS, 8) + rechteck(1110, 520, 36, 100, WEISS, 8) + rechteck(696, 742, 380, 36, WEISS, 8) + (druck > 0.9 && t < 50 ? strahlen(920, 720, 160, 200, -0.35, 0.05, 3, 7) + strahlen(920, 720, 160, 200, Math.PI - 0.05, Math.PI + 0.35, 3, 7) : "");
-    // Auge, das die Karte liest
-    m += rechteck(610 + mx, 440, 80, 60, WEISS, 8) + kreis(606 + mx, 470, 30, WEISS, 7) + punkt(598 + mx, 470 + (liest ? 7 * Math.sin(t * 0.9) : 0), 12);
-    if (liest && t > 1) m += strich(`M574,455L500,330M574,486L500,490`, 4, ' stroke-dasharray="12 9"');
-    setze(this.masch, beine + m);
-    if (this.masch.nextSibling !== this.sterne) this.masch.parentNode.insertBefore(this.sterne, this.masch.nextSibling);
-    // Figur mit der Karte
-    const plan = [[0, "s-zeigt", 0, 0], [18, "s-zeigt", 0, 0.5], [62, "s-wartet", 0, 0.5], [92, "s-stutzt", 0, 0.5], [118, "s-nochmal", 0, 0.7], [162, "s-nochmal", 4, -0.5], [172, "s-stutzt", 0, 0.25], [206, "s-kratzt", 0, 0.5]], [n, i] = ablauf(plan, f), g = 1.8, fx = 262, fy = 905;
-    stelle(this.fig, n, i, fx, fy, g); const a = hand(n, i, 0, fx, fy, g), c = hand(n, i, 1, fx, fy, g), h = n === "s-kratzt" ? c : [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
-    setze(this.karte, an(h[0] + (n === "s-kratzt" ? 10 : 34), h[1] - 104, n === "s-kratzt" ? 10 : 0, rechteck(-80, -84, 160, 168, WEISS, 8) + kreis(0, 0, 50, WEISS, 13)));
+    const G = 868, M = 930, V = 716, D = 78, AUF = [30, 138];
+    const k = f >= AUF[1] ? 1 : 0, t = f - AUF[k], druck = t < 34 ? 0 : t < 42 ? anteil(t, 34, 8) ** 2 : t < 50 ? 1 : 1 - weg(t, 50, 14), liest = t >= 0 && t < 26;
+    const rx = t >= 42 && t < 54 ? 4 * Math.sin(t * 2.4) * (1 - (t - 42) / 12) : t >= 10 && t < 32 ? 1.6 * Math.sin(t * 1.8) : 0;
+    // Förderband, schräg von oben wie die Standfläche: Die Rippen wandern und schieben die Sterne nach rechts
+    const STUECK = 330, weit = STUECK * (weg(f, AUF[0] + 62, 34) + weg(f, AUF[1] + 62, 34)), hin = x => x + (960 - x) * 0.05;
+    let b = [800, 1250, 1690].map(x => viereck(x - 13, V + 30, 26, G - V - 44)).join("") + flaeche(`M${hin(716)},${V - D}H${hin(1880)}L1880,${V}V${V + 40}H716V${V}Z`) ;
+    let rippen = ""; for (let i = -1; i < 20; i++) { const x = 730 + ((i * 66 + weit) % 1254 + 1254) % 1254; if (x > 722 && x < 1876) rippen += `M${r1(hin(x))},${V - D}L${r1(x)},${V}V${V + 13}`; }
+    b += strich(rippen, 3.5) + strich(`M716,${V}H1880`, 5) + [760, 900, 1040, 1180, 1320, 1460, 1600, 1740, 1846].map(x => { const a = weit / 13; return kreis(x, V + 26, 11, WEISS, 3.5) + strich(`M${x},${V + 26}l${r1(9 * Math.cos(a))},${r1(9 * Math.sin(a))}`, 3.5); }).join("");
+    this.band.innerHTML = b;
+    // Sandkuchen in derselben Schräge: oben der Stern, darunter die Wände
+    const zack = r => Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, s = i % 2 ? r * 0.46 : r; return [s * Math.cos(a), s * Math.sin(a)]; });
+    const kuchen = x => { const hoehe = 44, p = zack(92).map(q => [q[0], q[1] * 0.4 - hoehe]); let r = ""; for (const [i, j] of [[2, 3], [8, 7], [3, 4], [7, 6], [4, 5], [6, 5]]) r += vieleck([p[i], p[j], [p[j][0], p[j][1] + hoehe], [p[i][0], p[i][1] + hoehe]]); return bei(x, V - D / 2 + 2, r + vieleck(p, "url(#p46d-r)") + [[-30, -6], [14, 4], [34, -8], [-6, 14], [-2, -18]].map(q => punkt(q[0], q[1] * 0.6 - hoehe, 2.4)).join("")); };
+    let st0 = kuchen(M + STUECK + weit) + (M + 2 * STUECK + weit < 1800 ? kuchen(M + 2 * STUECK + weit) : ""); 
+    [0, 1].forEach(i => { if (f >= AUF[i] + 42) st0 = st0 + kuchen(M + STUECK * weg(f, AUF[i] + 62, 34) + (i ? 0 : STUECK * weg(f, AUF[1] + 62, 34))); });
+    this.sterne.innerHTML = `<defs><clipPath id="p46d-c"><rect x="0" y="0" width="1880" height="1080"/></clipPath></defs><g clip-path="url(#p46d-c)">${st0}</g>`;
+    // Kolben mit der Form, die immer ein Stern ist
+    const ky = 470 + 146 * druck, form = zack(92).map(q => [q[0], q[1] * 0.4]);
+    this.hinten.innerHTML = [M - 236, M + 210].map(x => viereck(x + 14, 440, 24, V - D - 440 + 6)).join("");
+    this.kolben.innerHTML = viereck(M - 30, 420, 60, ky - 400, "url(#p46d-r)") + bei(M, ky + 30, vieleck(form.map(q => [q[0], q[1] + 22])) + vieleck(form)) + (druck > 0.95 ? strich(`M${M - 118},664l-34,8M${M - 112},690l-30,18M${M + 118},664l34,8M${M + 112},690l30,18`, 5, rund) : "");
+    // Maschine: Trichter mit Sand, Fenster mit drehendem Formenrad, Anzeige, Lesekopf
+    const dreht = 4 * weg(t, 12, 22) + k * 4, fertig = t >= 72 && t < 104 || k && t >= 72, kreisAn = t >= 8 && t < 72;
+    let m = bei(rx, 0, vieleck([[M - 132, 74], [M + 132, 74], [M + 84, 156], [M - 84, 156]], "url(#p46d-r)") + flaeche(`M${M - 132},74Q${M - 60},22 ${M},34T${M + 132},74Z`) + [-70, -34, 0, 30, 72].map((x, i) => punkt(M + x, 58 + (i % 2) * 7, 3)).join("") + viereck(M - 240, 156, 480, 300) + strich(`M${M - 240},352H${M + 240}`, 5)
+      + viereck(M - 206, 180, 412, 150, PAPIER, 3.5) + [0, 1, 2, 3].map(i => { const u = ((i + dreht) % 4 + 4) % 4 - 1.5, a = u * 0.62, z = Math.cos(a); return vieleck(zack(44).map(p => [M + p[0] * z + 168 * Math.sin(a) * 1.05, 257 + p[1]])); }).join("")
+      + viereck(M - 206, 374, 130, 64, PAPIER, 3.5) + (kreisAn ? kreis(M - 141, 406, 20) : "") + (fertig ? bei(M - 141, 408, `<path d="M-24,0l16,17l34,-34" fill="none" stroke="${INK}" stroke-width="22"/><path d="M-20.5,3.5l12.5,13.5l30.5,-30.5" fill="none" stroke="${GRUEN}" stroke-width="12"/>`, 0, plopp(t, 72, 8)) : "")
+      + [0, 1, 2].map(i => kreis(M - 26 + i * 50, 406, 14, liest && Math.floor(t / 4) % 3 === i ? INK : WEISS, 3.5)).join("") + viereck(M + 136, 380, 70, 52, WEISS, 3.5) + strich(`M${M + 171},424l${r1(26 * Math.cos(-2.4 + 1.6 * druck + 0.1 * Math.sin(f * 0.4)))},${r1(26 * Math.sin(-2.4 + 1.6 * druck))}`, 5, rund)
+      + viereck(M - 290, 372, 50, 70) + vieleck([[M - 290, 380], [M - 330, 360], [M - 330, 454], [M - 290, 434]]) + `<ellipse cx="${M - 330}" cy="407" rx="15" ry="47" fill="${WEISS}"${st(5)}/>` + `<ellipse cx="${M - 332}" cy="${r1(407 + (liest ? 14 * Math.sin(t * 0.7) : 0))}" rx="7" ry="15" fill="${INK}"/>`);
+    this.masch.innerHTML = m + [M - 236, M + 210].map(x => viereck(x, 456, 26, G - 460)).join("") + [M - 250, M + 196].map(x => viereck(x, G - 12, 54, 14)).join("");
+    // Die Figur hält die Karte mit beiden Händen an den Seiten und zeigt sie dem Lesekopf
+    const g = 4.4, X = 330, halt = (dx, dy, m = {}, w = 0) => ({ karte: [X + dx, G - dy, w], arme: [{ zu: [X + dx - 52, G - dy + 64], hand: "locker", haelt: true }, { zu: [X + dx + 52, G - dy + 64], hand: "locker", haelt: true }], ...m });
+    const ruhe = { lehne: 0, kopf: { neig: 0 }, seh: [0.6, 0], mund: "ruhig", brauen: "keine", augen: "punkt" }, l = [[0, halt(42, 232, { ...ruhe, mund: "laecheln" })], [18, halt(94, 266, { ...ruhe, mund: "froh", lehne: 5 })], [62, halt(50, 236, { ...ruhe, mund: "laecheln", seh: [1, 0.2] })],
+      [104, halt(50, 232, { ...ruhe, augen: "gross", brauen: "hoch", mund: "klein", seh: [1, 0.4], kopf: { neig: 4 } })], [124, halt(104, 278, { ...ruhe, brauen: "aerger", mund: "gepresst", lehne: 9 })], [172, halt(50, 234, { ...ruhe, brauen: "skeptisch", mund: "gepresst", seh: [1, 0.3] })], [212, halt(46, 226, { ...ruhe, augen: "gross", brauen: "hoch", mund: "schief", seh: [1, 0.4], kopf: { neig: 5 } })], [232, halt(42, 222, { ...ruhe, brauen: "sorge", mund: "schief", seh: [0, 0.9], kopf: { neig: 9 } })]];
+    const basis = { x: X, y: G, blick: 40, g, wer: "dutt", beine: fuesse(X, G, 40, g), lid: MENSCH.lid(f, 7) }; let p = { ...basis, ...l[0][1] }, c = l[0][1].karte;
+    for (const [ab, h] of l.slice(1)) if (f >= ab) { const u = gleit(f, ab, 9); c = c.map((v, i) => mische(v, h.karte[i], u)); p = MENSCH.misch(p, { ...basis, ...h }, u); }
+    const stups = f >= 133 && f < 150 ? 7 * Math.sin((f - 133) * 0.74) : 0; c = [c[0] + stups, c[1], c[2]]; p = { ...p, arme: [-1, 1].map(s => ({ zu: [c[0] + s * 52, c[1] + 64], hand: "locker", lage: "vorn" })) };
+    this.fig.innerHTML = MENSCH.zeichne({ ...p, karte: undefined, vorn: bei(c[0], c[1], viereck(-74, -66, 148, 146) + kreis(0, 2, 42, WEISS, 11) + [-1, 1].map(s => bei(s * 54, 80, flaeche("M-10,-8Q-10,-26 1,-26T11,-8Q11,6 0,6T-10,-8Z"), s * -14)).join("")) })
+      + (liest ? strich(`M${r1(c[0] + 96)},${r1(c[1] - 50)}L${M - 352},378M${r1(c[0] + 96)},${r1(c[1] + 40)}L${M - 352},436`, 3.5, ' stroke-dasharray="4 12" stroke-linecap="round"') : "");
   }
-});
+};
 
-/* ---- 351 Stöckchen holen ---- */
-const p46stoeckchen = einmal(240, {
-  baue(el) { [this.wiese, this.fig, this.krone, this.hund, this.baum, this.stock, this.halme] = buehne(el, 890, 7); },
+/* ---- 351 Stöckchen holen ----------------------------------------------- */
+/* Hund aus quelle.py, Pfoten bei (x, y); g: Bildpunkte je Einheit, sp = −1 blickt nach links */
+const hund46 = (name, i, x, y, g, sp = 1, w = 5) => `<g transform="translate(${r1(x)} ${r1(y)}) scale(${sp * g} ${g})">${TEILE[`p46-${name}-${i}`].replace(/stroke-width="([\d.]+)"/g, (_, q) => `stroke-width="${(Math.max(q / 2.5, 0.7) * w / g).toFixed(2)}"`)}</g>`;
+const p46stoeckchen = {
+  n: 262,
+  baue(svg) { ebenen(this, svg, "p46e-r", "platte", "fig", "hinten", "hund", "vorn", "halme"); this.platte.innerHTML = NATUR.platte(40, 1880, 870, { tiefe: 92, dicke: 24 }) + bei(1560, 800, strich("M0,0V-70", 11) + strich("M0,0V-70", 4, ' style="stroke:#fff"') + NATUR.wolke(0, -58, 170, { form: 1, strich: 3.5 })) + NATUR.wolke(880, 230, 260, { form: 0 }) + NATUR.wolke(1420, 170, 200, { form: 2 });
+    this.halme.innerHTML = strich([[130, 858], [560, 866], [830, 862], [1120, 868], [1480, 860], [1790, 864]].map(([x, y]) => `M${x},${y}q-3,-16 -12,-26M${x + 9},${y}q0,-20 3,-34M${x + 18},${y}q3,-15 13,-22`).join(""), 3.5, rund); },
   zeige(f) {
-    // Landschaft: Hügel, zwei Bäume in der Ferne, Halme
-    let h = strich("M0,780Q420,640 900,770T1920,700", 5) + [[1330, 742, 0.8], [1520, 716, 1], [1660, 712, 0.7]].map(([x, y, g]) => an(x, y, 0, strich("M0,0V-70", 10) + `<path d="M-40,-60Q-70,-90 -40,-120Q-30,-170 10,-150Q60,-150 50,-105Q70,-70 30,-58Q0,-44 -40,-60Z" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`, g)).join("");
-    setze(this.wiese, h);
-    setze(this.halme, [[120, 950], [330, 985], [760, 960], [1180, 990], [1500, 955], [1780, 985]].map(([x, y]) => strich(`M${x},${y}q-4,-20 -14,-30M${x + 10},${y}q0,-24 4,-38M${x + 20},${y}q4,-18 16,-26`, 5, RUND)).join(""));
-    const g = 2.1, fx = 380, fy = 896;
-    const bebt = f >= 70 && f < 184 ? 3 * Math.sin(f * 2.2) * anteil(f, 70, 40) * (1 - anteil(f, 170, 14)) : 0;
-    const plan = [[0, "h-holt", 0, 0], [16, "h-holt", 0, 0.6], [30, "h-wirft", 0, 0.9], [40, "h-wartet", 0, 0.5], [82, "h-merkt", 0, 0.6], [116, "h-duckt", 0, 0.6], [176, "h-steht", 0, 0], [192, "h-steht", 1, 0], [195, "h-steht", 0, 0], [216, "h-steht", 1, 0], [219, "h-steht", 0, 0]], [n, i] = ablauf(plan, f);
-    stelle(this.fig, n, i, fx, fy + (f >= 82 && f < 170 ? bebt : 0), g);
-    const hd = hand(n, i, 1, fx, fy, g), frage = f < 14 ? 1 : 0;
-    // Das Stöckchen: klein und grün, fliegt nach rechts aus dem Bild
-    const stock = (x, y, w) => an(x, y, w, `<path d="M-52,0H52M14,-2L34,-24" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M-52,0H52M14,-2L34,-24" fill="none" stroke="${GRUEN}" stroke-width="12" stroke-linecap="round"/>`);
-    let st = "";
-    const blase_ = frage || f < 24 ? an(fx + 84, 400, 0, blase(150, -130, 100, 80) + zeichen("?", 150, -88, 120), f < 14 ? 1 : 1 - anteil(f, 14, 8)) : "";
-    if (f < 32) st = stock(hd[0] + 4, hd[1] - 6, mische(-50, -80, anteil(f, 16, 12)));
-    else if (f < 58) { const t = anteil(f, 32, 26), p = wurf([hd[0], hd[1]], [2050, 700], 300, t); st = stock(p[0], p[1], t * 900); }
-    // Der Hund rennt hinterher und kommt mit einem Baum zurück
-    const hg = 5.7, hy = 896, DA = 166, TRAB = 46.7 * hg, GALOPP = 116.7 * hg;     // Weg eines Durchlaufs je Gang (hund_schritt in modelle_probe.py)
-    const wedelt = 2 + 2 * Math.sin(f * 0.9), blinzelt = tierblinzeln(f, 58, 9) > 0.5;
-    let hx = 900, sp = 1, hn = f < 16 ? (blinzelt ? "hund-zu" : "hund-offen") : "hund-froh", hi = wedelt;
-    if (f >= 36 && f < 72) { const w = 1320 * (anteil(f, 36, 34) ** 1.4); hx = 900 + w; hn = "hund-rennt"; hi = (w / GALOPP % 1) * 24; }
-    // Zurück im Trab: Die Phase folgt dem Weg, darum rutschen die Pfoten nicht
-    const kommt = f >= 98, rest = 1780 * (1 - anteil(f, 98, DA - 98)) ** 1.35, phase = ((0.22 - rest / TRAB) % 1 + 1) % 1;
-    if (kommt) { sp = -1; hx = 1270 + rest; if (f < DA) { hn = blinzelt ? "hund-traegt-zu" : "hund-traegt-offen"; hi = phase * 24; } else { hn = f < 170 ? "hund-haelt" : f < 184 ? "hund-staunt" : f % 58 > 53 ? "hund-zu" : "hund-froh"; hi = f < 184 ? 2 : 2 + 2 * Math.sin(f * 1.1); } }
-    const wipp = kommt && f < DA ? -1.6 * hg * (0.5 - 0.5 * Math.cos(4 * Math.PI * (phase - 0.14))) : 0;
-    zeig(this.hund, f < 72 || kommt); stelle(this.hund, hn, hi, hx, hy, hg, sp, 6.5);
-    // Der Baum: Krone voran, Stamm im Maul, Wurzeln hinten. (0, 0) liegt am Maul
-    const faellt = fall(f, 170, 9), auf = f >= 179 ? 9 * feder(f, 179, 5, 0.9) * Math.exp(-(f - 179) / 10) : 0;
-    const maul = [hx - 40 * hg, hy - 41 * hg], by = f < 170 ? maul[1] + wipp : mische(maul[1], 768, faellt) - Math.abs(auf), bw = f < 170 ? -1.5 + 1.4 * Math.sin(phase * 4 * Math.PI + 0.6) : mische(-1, 0, faellt);
-    const laub = [[-1010, 10], [-960, -150], [-830, -250], [-690, -250], [-560, -190], [-450, -90], [-440, 40], [-540, 130], [-690, 150], [-840, 160], [-960, 110]];
-    let kr = "M" + ecken([laub[0]]); laub.forEach((p, k) => { const q = laub[(k + 1) % laub.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], c = [-720, -40], u = 1.42 + 0.03 * Math.sin(f * 0.8 + k); kr += `Q${r1(c[0] + (m[0] - c[0]) * u)},${r1(c[1] + (m[1] - c[1]) * u)} ${ecken([q])}`; });
-    const blatt_ = (x, y, w) => an(x, y, w, `<path d="M0,0Q14,-22 40,-14Q26,10 0,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`);
-    const stamm = `<path d="M-276,-20Q-300,-62 -318,-84Q-344,-86 -362,-104Q-334,-108 -314,-100Q-312,-120 -298,-136Q-290,-112 -296,-92Q-272,-62 -238,-22Z" fill="${WEISS}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-640,-26L330,-40Q420,-60 520,-130Q470,-40 560,-70Q500,-10 600,0Q500,16 560,70Q470,44 500,120Q410,50 330,36L-640,26Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + strich("M-380,-8H-250M-200,10H-60M60,-14H190M120,12H260M330,-6q50,-4 90,-28M350,14q60,2 90,30", 5, RUND);
-    const krone = `<path d="${kr}Z" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + [[-900, -120, 0], [-820, 60, 40], [-960, 0, -30], [-560, -120, 20], [-700, 90, 60], [-790, -190, -20], [-520, 70, 10], [-880, 120, 15]].map(q => blatt_(...q)).join("");
-    // Liegt der Baum, schaut die Figur durch die Zweige: Krone mit einem Loch vor dem Gesicht
-    const steckt = f >= 179, T = `translate(${r1(maul[0])} ${r1(by)}) rotate(${r1(bw)})`;
-    if (!kommt) { setze(this.krone, ""); setze(this.baum, ""); }
-    else { setze(this.krone, `<g transform="${T}">${stamm}${krone}</g>`); setze(this.baum, `<g transform="${T}">${strich("M-20,-32Q0,-44 24,-30", 0)}</g>`); }
-    // Reihenfolge: Die Krone zieht vor die Figur, der Kopf schaut oben heraus
-    if (this.krone.previousSibling !== this.fig) this.fig.parentNode.insertBefore(this.krone, this.fig.nextSibling);
-    // Beim Ausholen liegt das Stöckchen hinter der Figur: Der Kopf verdeckt es
-    if (f >= 19 && f < 32) { if (this.stock.nextSibling !== this.fig) this.fig.parentNode.insertBefore(this.stock, this.fig); } else if (this.stock.nextSibling !== this.halme) this.fig.parentNode.insertBefore(this.stock, this.halme);
-    // Das Stöckchen hängt mitten im Baum
-    if (kommt) { const a = bw * Math.PI / 180, q = [-250, 58]; st = f < 176 ? "" : stock(maul[0] + q[0] + 120, 934 - 300 * (1 - fall(f, 176, 13)) * (f < 189 ? 1 : 0) - stoss(f, 189, 22), mische(200, 4, anteil(f, 176, 14))); }
-    // fallende Blätter
-    let bl = ""; if (f >= 176) for (let k = 0; k < 9; k++) { const t = anteil(f, 176 + k * 3, 34), x = 260 + zufall(k) * 700, y0 = 420 + zufall(k + 9) * 160; if (t > 0) bl += blatt_(x + 40 * Math.sin(t * 7 + k), mische(y0, 880 + zufall(k + 4) * 60, t), 200 * t + k * 40); }
-    setze(this.stock, st + bl + blase_ + (f >= 179 && f < 192 ? strich("M820,900l-40,-24M860,880l-10,-40M1560,900l40,-24", 7) : ""));
+    const G = 862, g = 4.3, X = 330, DA = 178, AB = 186, LIEGT = 195;
+    // Die Figur fragt, wirft, wartet, staunt; der Baum legt sich vor sie
+    const mit = m => ({ arme: [{ winkel: [4, 10] }, { winkel: [6, 12] }], ...m });
+    const p = person(f, { x: X, y: G, blick: 90, g, wer: "haarbueschel", saat: 5 }, [["tu", 0, mit({ arme: [{ winkel: [34, 62], hand: "faust", haelt: true }, { winkel: [6, 12] }], mund: "laecheln" }), 1], ["tu", 14, mit({ arme: [{ winkel: [-46, 74], hand: "faust", haelt: true }, { winkel: [40, 30] }], lehne: -9, mund: "froh" }), 14], ["tu", 30, mit({ arme: [{ winkel: [98, 14], hand: "offen" }, { winkel: [-8, 20] }], lehne: 13, mund: "froh" }), 6], ["tu", 46, mit({ mund: "laecheln" }), 12],
+      ["tu", 104, mit({ augen: "gross", brauen: "hoch", mund: "staunen", lehne: -4 }), 8], ["tu", 134, mit({ arme: [{ winkel: [72, 70], hand: "offen" }, { winkel: [84, 66], hand: "offen" }], augen: "gross", brauen: "sorge", mund: "welle", lehne: -12 }), 9], ["tu", LIEGT + 8, mit({ arme: [{ winkel: [10, 16] }, { winkel: [10, 16] }], augen: "gross", brauen: "hoch", mund: "gerade", seh: [0.5, 0.4] }), 12]]);
+    const S = MENSCH.stelle(p), hd = S.haende[0], stock = (x, y, w, s = 1) => bei(x, y, `<path d="M-52,0H52M14,-2L34,-24" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M-52,0H52M14,-2L34,-24" fill="none" stroke="${GRUEN}" stroke-width="14" stroke-linecap="round"/>`, w, s);
+    this.fig.innerHTML = MENSCH.zeichne({ ...p, ding: f < 33 ? stock(hd[0], hd[1], mische(-62, -20, gleit(f, 14, 14)) + 50 * gleit(f, 28, 5)) : "" });
+    // Der Hund: rennt hinterher, kommt im Trab zurück, der Stamm quer im Maul. Die Phase folgt dem Weg, darum rutscht keine Pfote
+    const hg = 5, TRAB = 46.7 * hg, GALOPP = 116.7 * hg, wedel = Math.round(2 + 2 * Math.sin(f * 0.9)), zu = tierblinzeln(f, 52, 9) > 0.5 ? "zu" : "offen", ZX = 1240;
+    let hx = 760, sp = 1, bild = f < 14 ? ["steht-" + zu, wedel] : ["steht-froh", wedel], wipp = 0; const kommt = f >= 98;
+    if (f >= 36 && f < 76) { const t = anteil(f, 36, 40), w = 1420 * t ** 1.5; hx += w; bild = [f % 40 < 5 ? "rennt-zu" : "rennt-froh", Math.floor((w / GALOPP % 1) * 24)]; }
+    if (kommt) { sp = -1; const t = anteil(f, 98, DA - 98), rest = 1500 * (1 - t) ** 1.4, phase = ((0.22 - rest / TRAB) % 1 + 1) % 1; hx = ZX + rest;
+      if (f < DA) { bild = ["traegt-" + zu, Math.floor(phase * 24)]; wipp = -1.6 * hg * (0.5 - 0.5 * Math.cos(4 * Math.PI * (phase - 0.14))); } else bild = f < AB ? ["haelt-" + zu, 2] : f < AB + 14 ? ["steht-staunt", 2] : [zu === "zu" ? "steht-zu" : "steht-froh", Math.round(2 + 2 * Math.sin(f * 1.1))]; }
+    const h = f < 76 || kommt ? hund46(bild[0], Math.min(bild[1], 23), hx, G + 2, hg, sp) : "";
+    // Der Baum: Krone voran, Wurzeln hinten, (0, 0) liegt im Maul
+    let hinten = "", vorn = "";
+    if (kommt) {
+      const maul = [hx - 41 * hg, G - 42 * hg], faellt = fall(f, AB, LIEGT - AB, 0, 1, 0.06), y = maul[1] + wipp + (G - 84 - maul[1]) * faellt, w = f < AB ? 1.2 * Math.sin(f * 0.5) * (f < DA ? 1 : 0.3) : 4 * faellt, zittert = f < AB ? 4 * Math.sin(f * 0.9) : feder(f, LIEGT, 9, 0.9, 10);
+      const mitte = [-690, -40], laub = []; for (let i = 0; i < 13; i++) { const a = i * PI2 / 13, r = 1 + 0.05 * Math.sin(i * 2.4); laub.push([mitte[0] + 262 * r * Math.cos(a), mitte[1] + (172 * r) * Math.sin(a) + (i % 3 ? 0 : zittert)]); }
+      let kr = "M" + ecken([laub[0]]); laub.forEach((q, i) => { const n = laub[(i + 1) % 13], d = Math.hypot(n[0] - q[0], n[1] - q[1]) * 0.56; kr += `A${r1(d)},${r1(d)} 0 0 1 ${ecken([n])}`; });
+      const blaetter = [[-860, -110], [-800, 30], [-700, -140], [-640, 60], [-560, -90], [-520, 20], [-740, -40], [-880, -20]].map(([x, y], i) => strich(`M${x},${y}q22,-22 46,-4`, 3.5, rund)).join("");
+      const stamm = flaeche("M-470,-24C-300,-22 -60,-30 230,-30C300,-34 350,-66 404,-108C388,-62 392,-48 460,-52C420,-24 410,-8 474,6C410,12 398,26 440,70C370,50 320,30 230,26C-40,26 -300,18 -470,22Z") + flaeche("M-300,-24Q-306,-60 -340,-84Q-316,-88 -292,-70Q-286,-96 -262,-112Q-262,-76 -274,-52L-262,-24Z") + strich("M-420,-4H-330M-250,8H-120M-90,-14H40M90,10H210M250,-10q50,-4 90,-28M260,8q60,2 90,22", 3.5, rund);
+      const T = q => `<g transform="translate(${r1(maul[0])} ${r1(y)}) rotate(${r1(w)}) scale(0.92)">${q}</g>`;
+      hinten = T(stamm + flaeche(kr + "Z") + blaetter);
+      // Das Stöckchen steckte darin und fällt zuletzt heraus
+      if (f >= LIEGT - 2) { const a = LIEGT - 2, x = 900, sy = fall(f, a, 13, G - 90, G + 6, 0.18); vorn += stock(x + 26 * anteil(f, a, 13), sy, mische(160, 4, sanft(anteil(f, a, 13)))); }
+      if (f >= LIEGT && f < LIEGT + 11) vorn += strich(`M250,${G + 2}l-38,-14M1400,${G - 4}l40,-14M640,${G + 6}l-14,-20`, 5, rund);
+      for (let k = 0; k < 9; k++) { const t = anteil(f, LIEGT + k * 3, 36), y0 = G - 330 + zufall(k + 9) * 100; if (t > 0) vorn += bei(200 + zufall(k) * 640 + 36 * Math.sin(t * 7 + k), mische(y0, G - 10 + zufall(k + 4) * 20, t), flaeche("M0,0Q14,-22 40,-14Q26,10 0,0Z", WEISS, 3.5), mische(k * 40, 4, t)); }
+    }
+    if (f >= 33 && f < 60) { const t = anteil(f, 33, 27), q = wurf([X + 34 * g, G - 58 * g], [2060, 640], 300, t); vorn += stock(q[0], q[1], 30 + t * 880); }
+    const fr = 1 - gleit(f, 16, 8); if (fr > 0.02) vorn += `<g transform="translate(${X + 90} 470) scale(${r1(fr * 100) / 100}) translate(${-X - 90} -470)">${blase46(X + 200, 330, 96, 78, X + 92, 474) + frage46(X + 200, 372, 118)}</g>`;
+    this.hinten.innerHTML = hinten; this.hund.innerHTML = h; this.vorn.innerHTML = vorn;
   }
-});
+};
 
-/* ---- 380 Dolmetschende Maschine ---- */
-const p46dolmetscher = einmal(256, {
-  baue(el) { [this.links, this.streifen, this.rechts, this.masch, this.rolle, this.karte, this.vorn] = buehne(el, 905, 7); },
+/* ---- 380 Dolmetschende Maschine ---------------------------------------- */
+/* Band, dessen halbe Breite entlang einer Kurve wächst; zug(t) gibt [x, y], breit(t) die halbe Breite */
+function band46(zug, breit, von = 0, bis = 1, n = 40) { const o = [], u = []; for (let i = 0; i <= n; i++) { const t = von + (bis - von) * i / n, a = zug(t - 0.004), b = zug(t + 0.004), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, p = zug(t), r = breit(t); o.push([p[0] + nx * r, p[1] + ny * r]); u.unshift([p[0] - nx * r, p[1] - ny * r]); } return "M" + ecken(o.concat(u)).replace(/ /g, "L") + "Z"; }
+const p46dolmetscher = {
+  n: 286,
+  baue(svg) { ebenen(this, svg, "p46f-r", "platte", "links", "streifen", "rolle", "masch", "rechts", "vorn"); this.platte.innerHTML = NATUR.platte(40, 1880, 868, { tiefe: 78, dicke: 20 }); },
   zeige(f) {
-    const g = 1.75, lx = 240, rx = 1500, fy = 905, spricht = f < 92, nickt = f >= 146;
-    // links: redet lange, wartet, nickt einmal
-    const pl = f < 92 ? ["d-redet", Math.floor(f / 7) % 4] : ablauf([[92, "d-fertig", 0, 0.6], [146, "d-nickt", 0, 0.9], [156, "d-nickt", 5, -0.7], [176, "d-schaut", 0, 0.5]], f);
-    stelle(this.links, pl[0], pl[1], lx, fy, g);
-    // rechts: nimmt die Karte, stutzt; dann kommt der Bogen
-    const pr = ablauf([[0, "d-hoert", 0, 0], [58, "d-hoert", 1, 0], [61, "d-hoert", 0, 0], [112, "d-nimmt", 0, 0.7], [128, "d-stutzt", 0, 0.6], [176, "d-weicht", 0, 0.7]], f);
-    stelle(this.rechts, pr[0], pr[1], rx, fy, g, -1);
-    // Die Rede: ein Band aus Zeilen läuft vom Mund in den Trichter
-    const mund = [lx + 70, 512], tr = [690, 520], ende = weg(f, 84, 20), sx = mische(mund[0], tr[0] + 40, ende);
+    const G = 868, g = 4.2, LX = 210, RX = 1500, M = 930;
+    // Links: redet mit Händen, wird fertig, nickt ein einziges Mal, schaut hinüber
+    const rede = (s, q) => ({ arme: [{ winkel: [38 + 16 * Math.sin(q * 0.31), 62 + 20 * Math.sin(q * 0.31 + 1)], hand: "offen" }, { winkel: [30 - 16 * Math.sin(q * 0.27), 58 + 18 * Math.sin(q * 0.27)], hand: "offen" }], mund: ["sprechen", "staunen", "klein", "sprechen"][Math.floor(q / 6) % 4], kopf: { neig: 3 * Math.sin(q * 0.2) }, lehne: 3 });
+    const ruht = { arme: [{ winkel: [4, 12] }, { winkel: [6, 14] }], mund: "laecheln", kopf: { neig: 0 }, lehne: 0 };
+    let p = { ...person(f, { x: LX, y: G, blick: 90, g, wer: "dutt", saat: 3 }, [["tu", 0, ruht, 1]]) };
+    p = dazu(p, rede(p, f), 1 - gleit(f, 98, 10)); if (f >= 98) p.mund = "laecheln";
+    const nick = gleit(f, 152, 8) - gleit(f, 163, 9); p = dazu(p, { kopf: { neig: 24, dy: 1.5 }, lehne: 5, lid: 1 }, nick); if (f >= 200) p = dazu(p, { augen: "gross", brauen: "hoch", mund: "klein", lehne: 4 }, gleit(f, 200, 8));
+    this.links.innerHTML = MENSCH.zeichne(p);
+    // Die Rede beginnt als schmaler Streifen vor dem Mund und wird bis zum Trichter breit
+    const m0 = [LX + 108, G - 77 * g], tr = [M - 262, 470], ende = gleit(f, 92, 18), zug = t => [mische(m0[0], tr[0] + 30, t), mische(m0[1], tr[1], t) - 26 * Math.sin(t * PI2) * (1 - 0.4 * t)], breit = t => mische(5, 50, sanft(t * 1.1));
     let r = "";
-    if (f < 98) { const d = `M${r1(sx)},${mund[1]}C${r1(sx + 110 * (1 - ende))},${r1(mund[1] - 90 * (1 - ende))} ${r1(tr[0] - 190 * (1 - ende))},${r1(tr[1] + 90 * (1 - ende))} ${tr[0] + 40},${tr[1]}`; r = `<path d="${d}" fill="none" stroke="${INK}" stroke-width="92"/><path d="${d}" fill="none" stroke="${WEISS}" stroke-width="78"/>` + [-20, 0, 20].map((o, k) => `<path d="${d}" transform="translate(0 ${o})" fill="none" stroke="${INK}" stroke-width="7" stroke-dasharray="${[46, 34, 58][k]} 14 ${[22, 60, 30][k]} 14" stroke-dashoffset="${r1(-f * 7 + k * 31)}"/>`).join(""); }
-    // das Nicken: ein einziger kleiner Punkt
-    if (nickt && f < 170) { const u = weg(f, 150, 18); r += punkt(mische(mund[0] + 10, tr[0], u), mische(mund[1], tr[1], u) - 40 * Math.sin(Math.PI * u), 11); }
-    setze(this.streifen, r);
-    // Die Maschine
-    const isst = f < 104, denkt = f >= 96 && f < 112, spuckt = f >= 174 && f < 236, w = isst ? 1.5 * Math.sin(f * 1.3) : denkt || spuckt ? 4 * Math.sin(f * 2.3) : 0;
-    const bl = isst ? -1 : f < 146 ? 1 : f < 172 ? -1 : 1, dreh = f * (isst ? 5 : spuckt ? 13 : denkt ? 11 : 1), zu = f % 53 < 3;
-    const rad = (x, y, q, a, z) => { let d = ""; for (let k = 0; k < z; k++) { const b = (a + k * 360 / z) * Math.PI / 180, c = 0.5 * PI2 / z * 0.55; d += (k ? "L" : "M") + ecken([[x + q * Math.cos(b - c), y + q * Math.sin(b - c)], [x + (q + 14) * Math.cos(b - c * 0.7), y + (q + 14) * Math.sin(b - c * 0.7)], [x + (q + 14) * Math.cos(b + c * 0.7), y + (q + 14) * Math.sin(b + c * 0.7)], [x + q * Math.cos(b + c), y + q * Math.sin(b + c)]]).replace(/ /g, "L"); } return `<path d="${d}Z" fill="${WEISS}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` + kreis(x, y, q * 0.35, R, 6); };
-    let m = flaeche([[700, 720], [1180, 720], [1220, 905], [660, 905]], R, 8);
-    m += `<g transform="translate(${r1(w)} 0)">` + rechteck(730, 300, 420, 420, WEISS, 9) + flaeche([[730, 480], [730, 560], [640, 620], [640, 420]], WEISS, 8) + strich("M664,436V604", 5);
-    m += rechteck(786, 346, 308, 130, PAPIER, 7) + [850, 1030].map(x => zu ? strich(`M${x - 34},412h68`, 8) : kreis(x, 411, 38, WEISS, 7) + punkt(x + 15 * bl, 413, 15)).join("");
-    m += rechteck(786, 506, 308, 176, PAPIER, 7) + rad(882, 600, 46, dreh, 10) + rad(1003, 586, 36, -dreh * 1.25 + 14, 8);
-    m += rechteck(1150, 470, 60, 96, WEISS, 8) + rechteck(1196, 482, 18, 72, INK, 0) + rechteck(900, 262, 80, 38, WEISS, 7) + kreis(940, 236, 26, (denkt || spuckt) && Math.floor(f / 5) % 2 ? INK : WEISS, 7) + "</g>";
-    setze(this.masch, m);
-    // Karte mit einem Punkt
-    const h0 = hand(pr[0], pr[1], 0, rx, fy, g, -1), h1 = hand(pr[0], pr[1], 1, rx, fy, g, -1), h = [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], aus = weg(f, 108, 8), hin = weg(f, 118, 8), los = fall(f, 180, 16);
-    const kx = mische(mische(1190, 1262, aus), h[0] - 16, hin), ky = mische(518, h[1] - 48, hin);
-    setze(this.karte, f < 108 ? "" : an(f < 180 ? kx : mische(kx, 1330, anteil(f, 180, 16)), f < 180 ? ky : mische(ky, 880, los), f < 180 ? 0 : mische(0, 78, los), `<g transform="scale(1 ${f < 180 ? 1 : mische(1, 0.45, los)})">${rechteck(-66, -62, 132, 124, WEISS, 7)}${kreis(0, 0, 17, GRUEN, 5)}</g>`));
-    // Der meterlange Bogen: wächst aus dem Schlitz, über die Person hinweg und legt sich in Falten
-    const zug_ = "M1205,518C1290,470 1330,300 1480,250C1660,200 1800,330 1790,520C1785,650 1800,720 1770,800C1750,850 1700,850 1640,846C1560,842 1500,850 1430,880C1370,905 1330,960 1420,968C1540,978 1660,930 1760,950C1840,966 1800,1020 1700,1016C1560,1012 1420,1030 1240,1012C1190,1006 1130,1018 1070,1010";
-    if (!this.L) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", zug_); this.L = p.getTotalLength(); }
-    const L = this.L;
-    const u = f < 174 ? 0 : anteil(f, 174, 60) * (1.3 - 0.3 * anteil(f, 174, 60)), len = L * Math.min(u, 1);
-    if (u > 0) {
-      const schwingt = 5 * Math.sin(f * 0.5) * (1 - anteil(f, 230, 20)), band = (w_, c, da, off = 0) => `<path d="${zug_}" fill="none" stroke="${c}" stroke-width="${w_}" stroke-dasharray="${da}"${off ? ` stroke-dashoffset="${off}"` : ""}/>`;
-      // Zeilen: kurze Striche quer zum Lauf, sie wandern mit dem Papier
-      let q = ""; const muster = []; let s = -((L - len) % 46) - 46; for (; s < len - 24; s += 46) { const a = Math.max(s, 6); if (s + 14 > 6 && Math.round((len - s) / 46) % 7 !== 6) muster.push([a, Math.max(s + 14, a)]); }
-      let da = "0 ", p = 0; for (const [a, b] of muster) { da += `${r1(a - p)} ${r1(b - a)} `; p = b; } da = da.trim() + " 9999"; const nullen = da.split(" ");
-      q = band(62, INK, nullen.slice(0).join(" "));
-      setze(this.rolle, `<g transform="translate(0 ${r1(schwingt)})">${band(112, INK, `${r1(len)} 9999`)}${band(98, WEISS, `${r1(Math.max(len - 7, 0))} 9999`)}${q}</g>`);
-    } else setze(this.rolle, "");
-    if (this.rolle.nextSibling !== this.masch) this.masch.parentNode.insertBefore(this.rolle, this.masch);
+    if (f < 109) { r = flaeche(band46(zug, breit, ende, 1)); for (const z of [-0.6, -0.2, 0.2, 0.6]) { const d = []; for (let i = 0; i <= 30; i++) { const t = mische(Math.max(ende, 0.1), 1, i / 30), q = zug(t); d.push([q[0], q[1] + z * breit(t)]); } r += `<path d="M${ecken(d).replace(/ /g, "L")}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-dasharray="${[44, 30, 56, 36][Math.round((z + 0.6) / 0.4)]} 14 ${[20, 60, 26, 48][Math.round((z + 0.6) / 0.4)]} 14" stroke-dashoffset="${r1(-f * 7 + z * 80)}"/>`; } }
+    if (f >= 158 && f < 178) { const u = gleit(f, 158, 19); r += punkt(mische(m0[0], tr[0], u), mische(m0[1], tr[1], u) - 40 * Math.sin(Math.PI * u), 10); }
+    this.streifen.innerHTML = r;
+    // Die Maschine: Trichter, Augen, Räderwerk, Schlitz
+    const isst = f < 110, denkt = f >= 104 && f < 122, spuckt = f >= 184 && f < 250, w = isst ? 1.2 * Math.sin(f * 1.3) : denkt || spuckt ? 3.4 * Math.sin(f * 2.3) : 0, bl = isst ? -1 : f < 152 ? 1 : f < 182 ? -1 : 1, dreh = f * (isst ? 5 : spuckt ? 13 : denkt ? 11 : 1), zu = MENSCH.lid(f, 8) > 0.5;
+    const rad = (x, y, q, a, z) => { const d = []; for (let k = 0; k < z; k++) { const b = (a + k * 360 / z) * Math.PI / 180, c = PI2 / z * 0.27; for (const [r0, e] of [[q, -c], [q + 14, -c * 0.7], [q + 14, c * 0.7], [q, c]]) d.push([x + r0 * Math.cos(b + e), y + r0 * Math.sin(b + e)]); } return vieleck(d, WEISS, 3.5) + kreis(x, y, q * 0.35, "url(#p46f-r)", 3.5); };
+    this.masch.innerHTML = vieleck([[M - 200, 690], [M + 200, 690], [M + 236, G], [M - 236, G]], "url(#p46f-r)") + bei(w, 0, viereck(M - 200, 250, 400, 440) + vieleck([[M - 200, 432], [M - 200, 508], [M - 272, 566], [M - 272, 374]]) + strich(`M${M - 250},394V546`, 3.5) + viereck(M - 152, 296, 304, 130, PAPIER) + [-78, 78].map(x => zu ? strich(`M${M + x - 32},361h64`, 5) : kreis(M + x, 361, 38) + punkt(M + x + 15 * bl, 363, 15)).join("") + viereck(M - 152, 462, 304, 184, PAPIER) + rad(M - 56, 560, 48, dreh, 10) + rad(M + 66, 546, 36, -dreh * 1.25 + 14, 8) + viereck(M + 200, 410, 48, 110) + viereck(M + 234, 422, 16, 86, INK, 0) + viereck(M - 38, 212, 76, 38) + kreis(M, 186, 25, (denkt || spuckt) && Math.floor(f / 5) % 2 ? INK : WEISS));
+    // Rechts: nimmt die Karte mit dem Punkt; dann rollt der Bogen heran und wickelt sich zu einem Berg
+    const karteOrt = [RX - 108, G - 196], halt = m => ({ arme: [{ zu: [karteOrt[0] + 30, karteOrt[1] + 34], hand: "locker" }, { zu: [karteOrt[0] + 22, karteOrt[1] + 40], hand: "locker", haelt: true }], ...m }), slot = [M + 250, 465];
+    let q = person(f, { x: RX, y: G, blick: 270, g, wer: "schirm", saat: 6 }, [["tu", 0, { arme: [{ winkel: [6, 14] }, { winkel: [4, 12] }], mund: "ruhig" }, 1], ["tu", 116, { arme: [{ winkel: [70, 20], hand: "offen" }, { zu: [slot[0] + 128, slot[1] + 70], hand: "locker" }], lehne: 13, seh: [0.4, 0.3] }, 9], ["tu", 128, halt({ lehne: 0, kopf: { neig: 8 }, seh: [0.4, 0.8], mund: "klein" }), 11], ["tu", 142, halt({ brauen: "skeptisch", mund: "schief", kopf: { neig: 10 }, seh: [0.4, 0.8] }), 8],
+      ["tu", 190, { arme: [{ winkel: [58, 84], hand: "offen" }, { winkel: [66, 78], hand: "offen" }], augen: "gross", brauen: "hoch", mund: "staunen", lehne: -9, seh: [0.6, -0.2] }, 8], ["tu", 236, { arme: [{ winkel: [26, 60], hand: "offen" }, { winkel: [30, 56], hand: "offen" }], augen: "gross", brauen: "sorge", mund: "welle", lehne: -3, kopf: { neig: 12 }, seh: [0.2, 0.9] }, 12]]);
+    const kt = (s = 1, t = 1) => viereck(-58, -58 * t, 116, 116 * t) + `<ellipse cx="0" cy="0" rx="16" ry="${r1(16 * t)}" fill="${GRUEN}"${st(5)}/>`;
+    let ding = "", vorn = "";
+    if (f >= 112) { const h = MENSCH.stelle(q).haende[1], aus = gleit(f, 112, 10), u = gleit(f, 126, 10); const im = [mische(slot[0] - 62, slot[0] + 92, aus), slot[1]]; if (f < 192) { const x = mische(im[0], h[0] - 40, u), y = mische(im[1], h[1] - 46, u); ding = f >= 124 ? bei(x, y, kt()) : ""; if (f < 124) vorn = bei(x, y, kt()); } else { const t = anteil(f, 192, 17); vorn = bei(mische(karteOrt[0] - 18, RX - 190, t), fall(f, 192, 17, karteOrt[1], G - 6, 0.04), kt(1, mische(1, 0.3, t)), mische(0, 6, t)); } }
+    this.rechts.innerHTML = MENSCH.zeichne({ ...q, ding });
+    if (f >= 112 && f < 124) this.masch.innerHTML = vorn + this.masch.innerHTML; else this.vorn.innerHTML = vorn;
+    if (f < 124) this.vorn.innerHTML = "";
+    // Der Bogen läuft über den Kopf hinweg und legt sich hinter der Person in Schlaufen
+    if (f < 186) this.rolle.innerHTML = ""; else {
+      const len = Math.min(1, anteil(f, 186, 62) * (1.25 - 0.25 * anteil(f, 186, 62))), P = [[slot[0] - 10, 465], [1262, 380], [1360, 250], [1500, 196], [1650, 230], [1736, 360], [1750, 520], [1748, 700], [1690, 786], [1620, 742], [1660, 690], [1760, 716], [1800, 800], [1740, 850], [1650, 828]], n = P.length - 1;
+      const z = t => { const s = Math.min(Math.max(t, 0), 1) * n, i = Math.min(Math.floor(s), n - 1), u = s - i, k = j => P[Math.min(Math.max(j, 0), n)], [a, b, c, d] = [k(i - 1), k(i), k(i + 1), k(i + 2)]; return [0, 1].map(e => 0.5 * (2 * b[e] + (c[e] - a[e]) * u + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * u * u + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * u ** 3) + (e ? 4 * Math.sin(f * 0.4 + t * 9) * (1 - gleit(f, 246, 18)) : 0)); };
+      let s = ""; const st0 = 26; for (let i = 0; i < st0; i++) { const a = i / st0, b = Math.min((i + 1.06) / st0, len); if (a >= len) break; s += `<path d="${band46(z, () => 44.5, a, b, 6)}" fill="${INK}"/><path d="${band46(z, () => 39.5, Math.max(a - 0.004, 0), i === st0 - 1 || b >= len ? b - 0.006 : b + 0.004, 6)}" fill="${WEISS}"/>`; for (let k = 0; k < 3; k++) { const t = a + (k + 0.5) / 3 / st0; if (t < len - 0.01 && (i * 3 + k) % 8 !== 7) { const p1 = z(t - 0.003), p2 = z(t + 0.003), l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1, nx = -(p2[1] - p1[1]) / l, ny = (p2[0] - p1[0]) / l, c = z(t), r0 = 16 + 12 * zufall(i * 3 + k); s += strich(`M${r1(c[0] - nx * 28)},${r1(c[1] - ny * 28)}L${r1(c[0] + nx * r0)},${r1(c[1] + ny * r0)}`, 4.5); } } }
+      this.rolle.innerHTML = s;
+    }
   }
-});
+};
 
-/* ---- 402 Garderobe für Daten ---- */
-const p46garderobe = einmal(262, {
-  baue(el) { [this.wand, this.haengt, this.wart, this.tisch, this.kiste, this.trag, this.fig, this.marke] = buehne(el, 905, 8); },
+/* ---- 402 Garderobe für Daten ------------------------------------------- */
+/* Weg durch Orte [t, [x, y]], in jedem Abschnitt weich */
+const bahn46 = (t, l) => { if (t <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const u = sanft((t - l[i - 1][0]) / (l[i][0] - l[i - 1][0])); return [mische(l[i - 1][1][0], l[i][1][0], u), mische(l[i - 1][1][1], l[i][1][1], u)]; } return l[l.length - 1][1]; };
+const p46garderobe = {
+  n: 332,
+  baue(svg) { ebenen(this, svg, "p46g-r", "platte", "uhr", "stange", "wart", "tisch", "fig", "vorn"); const G = this.G = 866, T = this.T = G - 196;
+    this.platte.innerHTML = NATUR.platte(40, 1880, G, { tiefe: 78, dicke: 20 });
+    this.tisch.innerHTML = viereck(740, T + 26, 940, G - T - 40, "url(#p46g-r)") + viereck(706, T, 1010, 28) + viereck(1120, T + 54, 190, 104) + strich(`M1207,${T + 76}q0,-12 10,-12t10,10q0,8 -12,14l0,8l56,30h-112l56,-30`, 5, rund); },
   zeige(f) {
-    const T = 640, g = 1.75, haken_ = [950, 1064, 1178], RY = 224, arten = ["haus", "herz", "brief"];
-    // Wand: Stange mit acht Haken, links die Uhr
-    const zeit = f < 134 ? 0 : 5 * weg(f, 134, 34), uh = kreis(330, 210, 88, WEISS, 9) + [0, 1, 2, 3].map(k => strich(`M${r1(330 + 70 * Math.cos(k * Math.PI / 2))},${r1(210 + 70 * Math.sin(k * Math.PI / 2))}L${r1(330 + 56 * Math.cos(k * Math.PI / 2))},${r1(210 + 56 * Math.sin(k * Math.PI / 2))}`, 7)).join("") + strich(`M330,210L${r1(330 + 54 * Math.sin(zeit * PI2))},${r1(210 - 54 * Math.cos(zeit * PI2))}M330,210L${r1(330 + 34 * Math.sin(2 + zeit * PI2 / 12))},${r1(210 - 34 * Math.cos(2 + zeit * PI2 / 12))}`, 9, RUND);
-    let w = uh + rechteck(850, RY - 22, 760, 22, WEISS, 7) + strich(`M890,${RY - 22}V-10M1570,${RY - 22}V-10`, 8);
-    [...haken_, 1292, 1396, 1510].forEach(x => { w += strich(`M${x},${RY}v26q0,22 -18,22q-16,0 -16,-16`, 8, RUND); });
-    setze(this.wand, w);
-    // Ablauf: Kiste kommt, vier Dinge an die Haken, Marke; Uhr läuft; Marke zurück, alles wieder in die Kiste
-    const auf = [38, 60, 82], ab = [186, 204, 222], kx0 = 800;
-    const weggang = f >= 118, zurueck = f >= 142;
-    let fx, n = "g-schaut", i = 0;
-    const rein = weg(f, 0, 26);
-    if (f < 22) { const s = 34 + 420 * (f / 22) ; fx = s + 120; n = "g-bringt"; i = schritt(s, g); }
-    else if (f < 34) { fx = 574; n = "g-stellt"; i = (f - 22) * 0.7; }
-    else if (f < 40) { fx = 574; n = "g-stellt"; i = 6 - (f - 34); }
-    else if (f < 100) { fx = 574; i = f % 43 < 3 ? 2 : 1; }
-    else if (f < 118) { fx = 574; n = "g-reicht"; i = f < 108 ? (f - 100) * 0.8 : 6; }
-    else if (f < 122) { fx = 574; n = "g-dreht"; i = (f - 118) / 1.34; }
-    else if (f < 142) { const s = (f - 122) * 38; fx = 574 - s; n = "g-geht"; i = schritt(s, g); }
-    else if (f < 168) { const s = (26 - (f - 142)) * 32; fx = 574 - s; n = "g-geht"; i = schritt(-s, g); }
-    else if (f < 186) { fx = 574; n = f < 180 ? "g-reicht2" : "g-reicht"; i = f < 180 ? (f - 168) * 0.8 : 6 - (f - 180); }
-    else if (f < 238) { fx = 574; i = f % 43 < 3 ? 2 : 1; }
-    else if (f < 246) { fx = 574; n = "g-stellt"; i = (f - 238) * 0.8; }
-    else { fx = 574; n = "g-stellt"; i = 6 - (f - 246) * 0.6; }
-    const sp = f >= 122 && f < 142 ? -1 : 1; stelle(this.fig, n, i, fx, 905, g, sp);
-    // Kiste
-    const h = q => { const a = hand(n, i, 0, fx, 905, g, sp), b = hand(n, i, 1, fx, 905, g, sp); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
-    let k = [kx0, T - 8];
-    if (n === "g-bringt" || (n === "g-stellt" && (f < 32 || f >= 246))) { const p = h(), ziel = [p[0] + 56, p[1] + 30], u = f < 22 ? 0 : f < 34 ? weg(f, 24, 8) : 1 - weg(f, 246, 8); k = [mische(ziel[0], kx0, u), mische(ziel[1], T - 8, u)]; }
-    // Garderobier: läuft hinter dem Tresen zwischen Kiste und Haken hin und her, jedes Ding bleibt in seiner Hand
-    const orte = [[-62, -112], [6, -122], [66, -118]], RU = 1440, unten = hand("w-greift", 5, 0, 0, 0, g), oben = hand("w-hebt", 5, 0, 0, 0, g), bei = q => kx0 + orte[q][0] + 14 - unten[0], am = q => haken_[q] - 6 - oben[0], P = [[0, RU, 0], [27, RU, 0]];
-    auf.forEach((a, q) => P.push([a - 3, bei(q), 5], [a + 2, bei(q), 5], [a + 12, am(q), 10], [a + 15, am(q), 10])); P.push([auf[2] + 23, 985, 4.9], [116, 985, 5], [128, RU, 0], [162, RU, 0], [172, 985, 5], [177, 985, 5]);
-    ab.forEach((a, q) => P.push([a - 2, am(q), 10], [a + 1, am(q), 10], [a + 10, bei(q), 5], [a + 12, bei(q), 5])); P.push([246, RU, 0]);
-    let wx = RU, wp_ = 0; for (let q = 1; q < P.length; q++) if (f >= P[q - 1][0]) { const t = anteil(f, P[q - 1][0], P[q][0] - P[q - 1][0]), u = t * t * (3 - 2 * t); wx = mische(P[q - 1][1], P[q][1], u); wp_ = mische(P[q - 1][2], P[q][2], u); }
-    const vorher = (() => { for (let q = 1; q < P.length; q++) if (f >= P[q - 1][0] && f < P[q][0]) return Math.abs(P[q][1] - P[q - 1][1]) > 5; return false; })(), wy = 860 - (vorher ? 9 * Math.abs(Math.sin(f * 0.9)) : 0);
-    const wn = wp_ <= 0.02 ? "w-steht" : wp_ <= 5 ? "w-greift" : "w-hebt", wi = wp_ <= 0.02 ? (f % 59 < 3 ? 3 : f >= 118 && f < 170 ? 1 : 0) : wp_ <= 5 ? Math.round(wp_) : Math.round(wp_ - 5), wh = hand(wn, wi, 0, wx, wy, g);
-    let inh = "", fl = "", tr = "";
-    arten.forEach((a, q) => {
-      const o = [k[0] + orte[q][0], k[1] + orte[q][1]], sch = [-8, 5, 9][q], z = [haken_[q] - 6, RY + 112], hal = [wh[0], wh[1] - 34], buegel = `M-8,-72L-44,-44H34Z`, t1 = f - auf[q], t2 = f - ab[q];
-      if (t1 < 0 || t2 >= 12) { inh += an(o[0], o[1], sch, sinnbild(a, 0, 0, 1.7)); return; }
-      if (t1 >= 15 && t2 < 0) { fl += `<g transform="rotate(${r1(11 * Math.sin((t1 - 15) * 0.42) * Math.exp(-(t1 - 15) / 16))} ${haken_[q] - 16} ${RY + 40})">` + an(z[0], z[1], 0, strich(buegel, 5) + sinnbild(a, 0, 0, 1.7)) + "</g>"; return; }
-      let p, w = 0, bu = 0;
-      if (t2 < 0) { const u = weg(t1, 0, 4), v = weg(t1, 11, 4); p = [mische(mische(o[0], hal[0], u), z[0], v), mische(mische(o[1], hal[1], u), z[1], v)]; w = sch * (1 - u); bu = t1 >= 6; }
-      else { const u = weg(t2, 0, 4), v = weg(t2, 8, 4); p = [mische(mische(z[0], hal[0], u), o[0], v), mische(mische(z[1], hal[1], u), o[1], v)]; w = sch * v; bu = t2 < 7; }
-      tr += an(p[0], p[1], w, (bu ? strich(buegel, 5) : "") + sinnbild(a, 0, 0, 1.7)) + handVorn(wn, wi, 0, wx, wy, g, 34);
-    });
-    setze(this.trag, tr);
-    setze(this.haengt, fl);
-    setze(this.kiste, inh + rechteck(k[0] - 100, k[1] - 96, 200, 96, WEISS, 8) + rechteck(k[0] - 34, k[1] - 66, 68, 24, R, 6));
-    stelle(this.wart, wn, wi, wx, wy, g);
-    // Tresen
-    setze(this.tisch, flaeche([[690, T - 34], [1660, T - 34], [1700, T], [650, T]], WEISS, 8) + rechteck(650, T, 1050, 26, WEISS, 7) + rechteck(680, T + 26, 990, 239, R, 8) + rechteck(1085, 720, 180, 130, WEISS, 6) + strich("M1175,745v14q0,14 16,20l44,32h-120l44,-32", 7, RUND));
-    // Marke: runde Scheibe mit Loch, geht hin und her
-    const marke = (x, y) => kreis(x, y, 34, GRUEN, 7) + kreis(x, y - 18, 6, WEISS, 4) + strich(`M${r1(x - 13)},${r1(y + 10)}h26M${r1(x - 6)},${r1(y - 6)}l-6,28M${r1(x + 8)},${r1(y - 6)}l-6,28M${r1(x - 13)},${r1(y + 2)}h28`, 4);
-    const wp = hand("w-greift", 5, 0, 985, 860, g), fh = hand(n, i, 1, fx, 905, g, sp); let mk = "";
-    if (f >= 104 && f < 180) { const p = [fh[0] + 8 * sp, fh[1] - 22], u = f < 118 ? weg(f, 106, 9) : f < 174 ? 1 : 1 - weg(f, 174, 6); mk = marke(mische(wp[0], p[0], u), mische(wp[1] - 20, p[1], u)); }
-    else if (f >= 180) mk = an(1180, T - 14, 0, `<g transform="scale(1 0.42)">${marke(0, 0)}</g>`);
-    setze(this.marke, mk);
+    const G = this.G, T = this.T, g = 4.3, X = 590, W0 = 1010, BY = T, BX = 806, AUF = [44, 63, 82], AB = [236, 255, 274], ART = ["haus", "herz", "brief"], PL = [-52, 4, 56], HK = 1130, HY = 470, ENDE = 302;
+    // Uhr: Zwischen Abgeben und Abholen vergehen Stunden
+    const zeit = 5 * sanft(anteil(f, 150, 44));
+    this.uhr.innerHTML = kreis(330, 214, 96) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => strich(`M${r1(330 + 82 * Math.cos(k * PI2 / 12))},${r1(214 + 82 * Math.sin(k * PI2 / 12))}L${r1(330 + (k % 3 ? 74 : 66) * Math.cos(k * PI2 / 12))},${r1(214 + (k % 3 ? 74 : 66) * Math.sin(k * PI2 / 12))}`, k % 3 ? 3.5 : 5)).join("") + strich(`M330,214L${r1(330 + 64 * Math.sin(zeit * PI2))},${r1(214 - 64 * Math.cos(zeit * PI2))}`, 5, rund) + strich(`M330,214L${r1(330 + 40 * Math.sin(4 + zeit * PI2 / 12))},${r1(214 - 40 * Math.cos(4 + zeit * PI2 / 12))}`, 8, rund) + punkt(330, 214, 7);
+    // Laufende Stange wie in der Reinigung: Nach jedem Stück rückt sie einen Bügel weiter
+    const ruck = AUF.reduce((a, q) => a + gleit(f, q + 23, 11), 0) - AB.reduce((a, q) => a + gleit(f, q - 11, 11), 0), ort = i => HK + 138 * (ruck - i), schwung = i => 8 * Math.sin(f * 0.4 + i) * (AUF.some(q => f > q + 22 && f < q + 46) || AB.some(q => f > q - 12 && f < q + 10) ? 1 : 0.15);
+    const haengt = i => i >= 0 && i < 3 && f >= AUF[i] + 21 && f < AB[2 - i] + 5;
+    let s = strich("M560,-10V372M1240,-10V372M1800,-10V372", 5) + viereck(500, 372, 1360, 20);
+    for (let i = -5; i < 6; i++) { const x = ort(i); if (x > 520 && x < 1840) s += `<g transform="rotate(${r1(schwung(i))} ${r1(x)} 382)">` + bei(x, 382, kreis(0, 0, 9, WEISS, 3.5) + strich("M0,10V34M0,34L-44,58H44Z", 5) + (haengt(i) ? bei(0, 150, DING46[ART[i]], 0, 1.05) : "")) + "</g>"; }
+    this.stange.innerHTML = s;
+    // Wo jedes Ding gerade ist: im Kasten, in einer Hand oder am Bügel
+    const mitte = [W0 + 2, T - 66], rl = [W0 - 62, T - 8], rr = [W0 + 62, T - 8]; let HL = rl, HR = rr, trag = "";
+    const inK = i => [BX + PL[i], BY - 50];
+    AUF.forEach((a, i) => { const t = f - a; if (t < 0 || t >= 34) return; const q = [inK(i)[0] + 18, inK(i)[1] - 34]; if (t < 25) HL = bahn46(t, [[0, i ? mitte : rl], [8, q], [15, mitte], [25, i === 2 ? rl : mitte]]); if (t >= 8) HR = bahn46(t, [[8, i ? [W0 + 86, T - 70] : rr], [15, mitte], [21, [HK, HY]], [23, [HK, HY]], [33, i === 2 ? rr : [W0 + 86, T - 70]]]);
+      const d = t < 7 ? null : t < 15 ? [HL[0] - 14, HL[1] + 34] : t < 21 ? [HR[0] + 0, HR[1] + mische(34, 62, gleit(t, 15, 6))] : null; if (d) trag += bei(d[0], d[1], DING46[ART[i]], 0, mische(1, 1.05, gleit(t, 15, 6))); });
+    AB.forEach((a, k) => { const i = 2 - k, t = f - a; if (t < -9 || t >= 26) return; if (t < 18) HR = bahn46(t, [[-9, k ? [W0 + 86, T - 70] : rr], [3, [HK, HY]], [5, [HK, HY]], [11, mitte], [18, k === 2 ? rr : [W0 + 86, T - 70]]]); if (t >= 2) HL = bahn46(t, [[2, k ? [W0 - 86, T - 70] : rl], [11, mitte], [18, [inK(i)[0] + 18, inK(i)[1] - 34]], [26, k === 2 ? rl : [W0 - 86, T - 70]]]);
+      const d = t < 5 ? null : t < 11 ? [HR[0], HR[1] + mische(62, 34, gleit(t, 5, 6))] : t < 19 ? [HL[0] - 14, HL[1] + 34] : null; if (d) trag += bei(d[0], d[1], DING46[ART[i]], 0, 1); });
+    // Marke: über den Tresen zur Person, später zurück
+    const marke = (x, y, w = 0, t = 1) => bei(x, y, kreis(0, 0, 32, GRUEN) + kreis(0, -17, 6, WEISS, 3.5) + strich("M-11,8h22M-5,-4l-4,22M7,-4l-4,22M-10,0h22", 3.5), w, 1, t), GIB = 116, NIMM = 222;
+    const tausch = [782, T - 96];
+    if (f >= GIB - 8 && f < GIB + 18) HL = bahn46(f, [[GIB - 8, rl], [GIB + 5, [tausch[0] + 26, tausch[1]]], [GIB + 8, [tausch[0] + 26, tausch[1]]], [GIB + 18, rl]]);
+    if (f >= NIMM - 8 && f < NIMM + 14) HL = bahn46(f, [[NIMM - 8, rl], [NIMM, [tausch[0] + 26, tausch[1]]], [NIMM + 3, [tausch[0] + 26, tausch[1]]], [NIMM + 13, [W0 - 86, T - 40]], [NIMM + 14, [W0 - 86, T - 40]]]);
+    const wf = { x: W0, y: G - 26, blick: 0, g, wer: "bommel", beine: fuesse(W0, G - 26, 0, g), arme: [{ zu: HL, hand: "locker", lage: "vorn" }, { zu: HR, hand: "locker", lage: "vorn" }], lid: MENSCH.lid(f, 4), kopf: { neig: HR[1] < 560 ? 4 : HL[0] < 880 ? -4 : 0 }, seh: HR[1] < 590 ? [0.7, -0.8] : HL[0] < 930 ? [-0.8, 0.3] : f < 40 || f > 190 && f < 214 || f > 284 ? [-0.8, 0] : [0, 0.2], mund: f > GIB - 10 && f < GIB + 30 || f > 284 ? "laecheln" : "ruhig" };
+    this.wart.innerHTML = MENSCH.zeichne(wf);
+    // Kasten: offen, vorn die Wand mit Griffloch; Dinge schauen heraus
+    const kasten = (x, y) => bei(x, y, ART.map((a, i) => f < AUF[i] + 7 || f >= AB[2 - i] + 19 ? bei(PL[i], -46, DING46[a], [-7, 4, 8][i]) : "").join("") + viereck(-104, -90, 208, 90) + viereck(-32, -64, 64, 22, "url(#p46g-r)", 3.5));
+    // Die Person: trägt den Kasten mit der Hand darunter, die ferne Hand liegt verdeckt dahinter
+    const amLeib = (s, f0) => [s.x + 148, G - 30 * g + (s.unterwegs ? 3 * Math.sin(s.x / 38) : 0)];
+    const traegt = (dx, dy, m = {}) => s => ({ arme: [{ zu: [s.x + 100 + dx, G - 29 * g + dy], hand: "locker", haelt: true }, { zu: [s.x + 118 + dx, G - 40 * g + dy], hand: "locker", lage: "hinten" }], mund: "ruhig", ...m });
+    const leer = m => ({ arme: [{ winkel: [4, 12] }, { winkel: [6, 14] }], ...m }), mitMarke = s => ({ arme: [{ winkel: [4, 12] }, { zu: [s.x + 26 * g * Math.sin(s.blick * Math.PI / 180) + 12 * g * Math.cos(s.blick * Math.PI / 180), G - 47 * g], hand: "faust" }], mund: "laecheln" });
+    const TK = 6, ANK = 6 + dauer(210, X, g, { takt: TK });
+    const p = person(f, { x: 210, y: G, blick: 90, g, wer: "dutt", saat: 8 }, [["tu", 0, traegt(0, 0), 1], ["geh", 0, X, { takt: TK, mit: traegt(0, 0) }], ["tu", ANK - 6, traegt(0, 0), 1], ["tu", ANK, traegt(24, -80, { lehne: 9 }), 9], ["tu", ANK + 10, leer({ mund: "ruhig", seh: [0.8, -0.2] }), 9], ["tu", 70, leer({ mund: "laecheln", seh: [0.7, -0.7], kopf: { neig: -7 } }), 8],
+      ["tu", GIB - 3, { arme: [{ winkel: [4, 12] }, { zu: [tausch[0] - 28, tausch[1] + 6], hand: "offen" }], mund: "froh", augen: "froh", lehne: 6 }, 9], ["tu", GIB + 10, mitMarke, 9], ["geh", GIB + 18, 170, { takt: 5, mit: mitMarke }], ["tu", 176, mitMarke, 1], ["geh", 177, X, { takt: 5, mit: mitMarke }],
+      ["tu", NIMM - 9, { arme: [{ winkel: [4, 12] }, { zu: [tausch[0] - 28, tausch[1] + 6], hand: "faust" }], mund: "laecheln", lehne: 6 }, 9], ["tu", NIMM + 4, leer({ mund: "laecheln", seh: [0.7, -0.4] }), 10], ["tu", 272, leer({ mund: "froh", augen: "froh" }), 8], ["tu", ENDE - 8, traegt(24, -80, { lehne: 9 }), 9], ["tu", ENDE + 1, traegt(0, 0, { mund: "froh", augen: "froh" }), 12]]);
+    const S = MENSCH.stelle(p), h0 = S.haende[0], amTresen = gleit(f, ANK + 1, 9) * (1 - gleit(f, ENDE + 1, 9)), inHand = f < ANK + 10 || f >= ENDE + 1;
+    const k = [mische(h0[0] + 38, BX, amTresen), mische(h0[1] + 2, BY, amTresen)], hf = S.haende[1];
+    const mHand = f >= GIB + 6 && f < NIMM + 1, mw = mHand ? marke(hf[0] + (Math.sin(p.blick * Math.PI / 180) >= 0 ? 22 : -22), hf[1] - 22) : "";
+    this.fig.innerHTML = (inHand ? "" : kasten(k[0], k[1])) + MENSCH.zeichne({ ...p, ding: inHand ? kasten(k[0], k[1]) : mw });
+    this.vorn.innerHTML = trag + (f >= GIB - 4 && f < GIB + 6 ? marke(HL[0] - 24, HL[1] - 14) : "") + (f >= NIMM + 1 ? f < NIMM + 13 ? marke(HL[0] - 20, HL[1] - 6) : marke(W0 - 118, fall(f, NIMM + 13, 5, T - 46, T + 10, 0.1), 0, mische(1, 0.4, anteil(f, NIMM + 13, 5))) : "");
   }
-});
+};
 
-/* ---- 430 Einkaufswagen mit eigenem Willen ---- */
-const p46wagen = einmal(246, {
-  baue(el) { [this.wand, this.ware, this.hinten, this.fig, this.korb, this.vorn] = buehne(el, 905, 6); },
+/* ---- 430 Einkaufswagen mit eigenem Willen ------------------------------ */
+const p46wagen = {
+  n: 276,
+  baue(svg) {
+    ebenen(this, svg, "p46h-r", "platte", "regal", "hinten", "ware", "fig", "vorn"); const G = this.G = 868, R = this.R = G - 118;
+    this.platte.innerHTML = NATUR.platte(20, 1900, G, { tiefe: 128, dicke: 20 });
+    const muenze = (x, y, r) => kreis(x, y, r) + strich(`M${x},${r1(y - r * 0.45)}v${r1(r * 0.9)}`, 3.5);
+    this.dose = (x, y) => bei(x, y, viereck(-32, -80, 64, 80) + strich("M-32,-58H32M-32,-22H32", 3.5));
+    this.luxus = (x, y, w = 0, fill = WEISS) => bei(x, y, viereck(-46, -74, 92, 74, fill) + strich("M0,-74V0M0,-74q-34,-40 -40,-10q4,14 40,10q34,-40 40,-10q-4,14 -40,10", 5, rund), w);
+    const regal = (x, b) => viereck(x, 200, b, R - 200) + [366, 532, 698].map(y => viereck(x, y, b, 16)).join(""); this.f1 = 532;
+    this.regal.innerHTML = regal(90, 360) + regal(1330, 480) + viereck(190, 122, 160, 78) + muenze(270, 161, 24) + viereck(1370, 92, 400, 108) + [0, 1, 2, 3, 4].map(k => muenze(1434 + k * 68, 146, 25)).join("") + strich("M1410,74l-12,-26M1490,70l-6,-30M1570,68v-32M1650,70l6,-30M1730,74l12,-26", 5, rund)
+      + [366, 532, 698].map(y => [142, 226, 310, 394].map(x => this.dose(x, y)).join("") + [1404, 1516, 1628, 1740].map(x => y === 532 && x === 1404 ? "" : this.luxus(x, y)).join("")).join("");
+  },
   zeige(f) {
-    // Zwei Regale: links die schlichte Ware mit einer Münze auf dem Schild, rechts die teure mit fünf
-    const muenze = (x, y, r = 15) => kreis(x, y, r, WEISS, 5) + strich(`M${r1(x)},${r1(y - r * 0.45)}v${r1(r * 0.9)}`, 4);
-    const regal = (x, b) => rechteck(x, 250, b, 655, WEISS, 8) + [430, 610, 790].map(y => rechteck(x, y, b, 18, WEISS, 6)).join("");
-    const dose = (x, y) => rechteck(x - 34, y - 84, 68, 84, WEISS, 6) + strich(`M${x - 34},${y - 62}h68M${x - 34},${y - 22}h68`, 5);
-    const luxus = (x, y) => flaeche([[x - 46, y], [x + 46, y], [x + 46, y - 74], [x - 46, y - 74]], WEISS, 6) + strich(`M${x},${y - 74}v74M${x},${y - 74}q-34,-40 -40,-10q4,14 40,10q34,-40 40,-10q-4,14 -40,10`, 6, RUND);
-    let w = regal(60, 380) + regal(1330, 540);
-    for (const y of [430, 610, 790]) { for (const x of [120, 210, 300, 385]) w += dose(x, y); for (const x of [1410, 1530, 1660, 1790]) if (!(y === 610 && x === 1410 && f >= 196)) w += luxus(x, y); }
-    w += rechteck(150, 176, 200, 74, WEISS, 7) + muenze(250, 213, 22) + rechteck(1390, 140, 420, 110, WEISS, 8) + [0, 1, 2, 3, 4].map(k => muenze(1460 + k * 70, 195, 26)).join("") + strich("M1440,122l-12,-30M1520,118l-6,-34M1600,116v-36M1680,118l6,-34M1760,122l12,-30", 8);
-    setze(this.wand, w);
-    // Weg des Wagens: wx = Mitte des Korbs. Die Figur will zum Regal links hinten hinaus und zieht rückwärts, der Wagen zieht nach rechts
-    const g = 1.75, stationen = [[0, 0, 760], [18, 26, 660], [50, 14, 830], [70, 24, 720], [104, 12, 900], [126, 54, 1240]];
-    const wx = lauf(stationen.map(q => [...q, 905, 0]), f)[0];
-    const vx = wx - lauf(stationen.map(q => [...q, 905, 0]), Math.max(f - 1, 0))[0], zieht = (f >= 50 && f < 66) || (f >= 104 && f < 182), rueck = (f >= 18 && f < 46) || (f >= 70 && f < 96);
-    let n, i, fx;
-    if (rueck) { n = "e-schiebt"; i = schritt(wx - 760 + 3000, g); }
-    else if (f < 18) { n = "e-stutzt"; i = 0; }
-    else if (f < 58) { n = "e-stutzt"; i = (f - 48) * 0.7; } else if (f < 70) { n = "e-stemmt"; i = f < 64 ? f - 58 : 6 - (f - 64); }
-    else if (f < 104) { n = "e-stemmt"; i = (f - 96) * 0.75; }
-    else if (f < 182) { n = f < 110 ? "e-stemmt" : "e-schleift"; i = f < 110 ? 6 : Math.floor(f / 2) % 4; }
-    else if (f < 212) { n = "e-gibtauf"; i = (f - 184) * 0.4; }
-    else { n = "e-zuckt"; i = f < 224 ? (f - 212) * 0.5 : f < 232 ? 5 : 5 - (f - 232) * 0.5; }
-    const hn = n === "e-zuckt" ? "e-gibtauf" : n, hi = n === "e-zuckt" ? 6 : i, h0 = hand(hn, hi, 0, 0, 905, g), h1 = hand(hn, hi, 1, 0, 905, g), griff = [wx - 200, (h0[1] + h1[1]) / 2 - 6];
-    fx = griff[0] - (h0[0] + h1[0]) / 2 - 6;
-    stelle(this.fig, n, i, fx, 905, g);
-    // Wagen: Korb als Gitter, Griff an den Händen, vier Rollen
-    const stoss_ = feder(f, 181, 5, 1) * (f >= 181 ? 1 : 0), ruck = zieht ? 3 * Math.sin(f * 2) : 0, kipp = zieht && f < 182 ? 2.2 + Math.sin(f * 1.3) : 0;
-    const a = [-150, -330], b2 = [205, -300], c = [165, -130], d = [-120, -130];
-    let gitter = ""; for (let k = 1; k < 7; k++) { const u = k / 7; gitter += `M${ecken([[mische(a[0], b2[0], u), mische(a[1], b2[1], u)]])}L${ecken([[mische(d[0], c[0], u), mische(d[1], c[1], u)]])}`; } for (let k = 1; k < 4; k++) { const u = k / 4; gitter += `M${ecken([[mische(a[0], d[0], u), mische(a[1], d[1], u)]])}L${ecken([[mische(b2[0], c[0], u), mische(b2[1], c[1], u)]])}`; }
-    const T = `translate(${r1(wx + ruck + 14 * stoss_)} ${905}) rotate(${r1(kipp - 3 * stoss_)})`, dreh = wx / 24;
-    const am = p => { const q = (kipp - 3 * stoss_) * Math.PI / 180; return [wx + ruck + 14 * stoss_ + p[0] * Math.cos(q) - p[1] * Math.sin(q), 905 + p[0] * Math.sin(q) + p[1] * Math.cos(q)]; };
-    const rolle_ = x => kreis(x, -24, 24, WEISS, 8) + strich(`M${x},-24L${r1(x + 18 * Math.cos(dreh))},${r1(-24 + 18 * Math.sin(dreh))}`, 5) + strich(`M${x},-24V-62`, 9);
-    // Augen am Bug: der Wagen schaut dorthin, wohin er will
-    setze(this.hinten, `<g transform="${T}">` + flaeche([a, b2, c, d], PAPIER, 7) + "</g>");
-    // die teure Schachtel fällt in den Korb
-    const t = anteil(f, 196, 14), p = f < 196 ? null : wurf([1410, 610], [wx - 10, 905 - 150], 90, t * t * 0.4 + t * 0.6);
-    const drin = dose(0, 0);
-    setze(this.korb, (p ? an(p[0], p[1], t < 1 ? -70 * t : -8, `<g>${luxus(0, 0).replace(WEISS, GRUEN)}</g>`) : ""));
-    if (this.korb.previousSibling !== this.hinten) this.hinten.parentNode.insertBefore(this.korb, this.hinten.nextSibling);
-    setze(this.vorn, `<g transform="${T}">` + strich(gitter, 5) + flaeche([a, b2, c, d], "none", 8)  + strich("M-120,-130L-140,-62H180L165,-130", 9, ' stroke-linejoin="round"') + rolle_(-118) + rolle_(158) + "</g>" + strich(`M${ecken([am(a)])}L${ecken([griff])}`, 11, RUND) + strich(`M${r1(griff[0] - 26)},${r1(griff[1])}h52`, 18, RUND)
-      + (f >= 4 && f < 52 ? an(fx + 20, 380, 0, kreis(24, -30, 9, WEISS, 5) + kreis(50, -62, 14, WEISS, 6) + `<ellipse cx="150" cy="-160" rx="112" ry="88" fill="${WEISS}" stroke="${INK}" stroke-width="7"/>` + dose(164, -118) + strich("M108,-160H62M82,-184l-24,24l24,24", 9), f < 40 ? plopp(f, 4, 8) : 1 - anteil(f, 44, 7)) : "") + (f >= 181 && f < 190 ? strahlen(wx + 215, 640, 20, 60, -1.2, 1.2, 5, 8) : "") + (zieht && f < 180 ? strich(`M${r1(fx - 70)},880h-60M${r1(fx - 60)},858h-40M${r1(fx - 80)},902h-90`, 7) : ""));
-    if (this.fig.nextSibling !== this.vorn) this.fig.parentNode.insertBefore(this.vorn, this.fig.nextSibling);
+    const G = this.G, g = 4.1, HX = -178, GH = 196;
+    // Der Mann will nach links zum schlichten Regal, der Wagen nach rechts. GX ist der Griff, die Hände bleiben daran
+    const X0 = 520, griff = s => ({ arme: [{ zu: [s.x + 26 * g, G - GH + 4], hand: "faust", haelt: true }, { zu: [s.x + 26 * g + 20, G - GH - 34], hand: "faust" }] }), zieht = m => s => ({ arme: [{ zu: [s.x + 26 * g, G - GH + 4], hand: "faust", haelt: true }, { zu: [s.x + 26 * g + 20, G - GH - 34], hand: "faust" }], ...m });
+    const ruhig = { mund: "laecheln", lehne: 0, augen: "punkt", brauen: "keine", kopf: { neig: 0 } }, muehe = { lehne: -17, augen: "kneifen", brauen: "aerger", mund: "gepresst", kopf: { neig: 4 } }, T = 6;
+    const BIS = 1010, LOS = 106, DA = LOS + dauer(440, BIS, g, { takt: T, lauf: false });
+    const p = person(f, { x: X0, y: G, blick: 90, g, wer: "haarbueschel", saat: 4, ...ruhig }, [["tu", 0, zieht(ruhig), 1], ["tu", 6, zieht({ ...ruhig, seh: [-0.8, 0], kopf: { neig: -4 } }), 8], ["geh", 26, 400, { blick: 90, takt: 9, mit: zieht({ lehne: -6, mund: "ruhig" }) }],
+      ["tu", 54, zieht({ lehne: 14, augen: "gross", brauen: "hoch", mund: "klein" }), 5], ["geh", 60, 470, { takt: 7, mit: zieht({ lehne: 10, augen: "gross", brauen: "hoch", mund: "klein" }) }], ["tu", 76, zieht(muehe), 7], ["geh", 84, 440, { blick: 90, takt: 9, mit: zieht(muehe) }], ["geh", LOS, BIS, { takt: T, mit: zieht({ ...muehe, lehne: -20, brauen: "sorge" }) }],
+      ["tu", DA + 1, zieht({ lehne: 9, augen: "gross", brauen: "hoch", mund: "klein" }), 5], ["tu", DA + 24, zieht({ lehne: 0, seh: [0.7, 0.6], kopf: { neig: 8 }, augen: "gross", brauen: "hoch", mund: "klein" }), 9],
+      ["dreh", DA + 40, 45, 10], ["tu", DA + 46, { arme: [{ winkel: [34, 88], hand: "offen" }, { winkel: [34, 88], hand: "offen" }], kopf: { neig: 9 }, lehne: 0, brauen: "hoch", mund: "schief", seh: [0, 0] }, 11], ["tu", DA + 74, { arme: [{ winkel: [8, 8] }, { winkel: [8, 8] }], kopf: { neig: 0 }, brauen: "hoch", mund: "schief", seh: [0.8, 0.4] }, 12]]);
+    const S = MENSCH.stelle(p), amGriff = f < DA + 40, gx = amGriff ? p.x + 26 * g : BIS + 26 * g, wild = f >= 52 && f < 60 || f >= LOS && f < DA, stoss = feder(f, DA, 16, 0.9, 10), wx = gx - HX + (wild ? 2.4 * Math.sin(f * 2) : 0) + Math.max(0, stoss), kipp = wild ? 1.6 + 0.8 * Math.sin(f * 1.3) : 0;
+    // Der Wagen hat Tiefe: ferne Seite nach hinten versetzt, vier Rollen auf der Fläche
+    const TX = 20, TY = -40, a = [-150, -212], b = [178, -196], c = [142, -84], d = [-118, -84], tief = q => [q[0] + TX, q[1] + TY], L = (p1, p2) => `M${ecken([p1])}L${ecken([p2])}`, zw = (p1, p2, u) => [mische(p1[0], p2[0], u), mische(p1[1], p2[1], u)];
+    const gitter = (p1, p2, p3, p4, n, m) => { let s = ""; for (let k = 1; k < n; k++) s += L(zw(p1, p2, k / n), zw(p4, p3, k / n)); for (let k = 1; k < m; k++) s += L(zw(p1, p4, k / m), zw(p2, p3, k / m)); return s; };
+    const dreh = wx / 22, rolle = (x, y) => strich(`M${x},${y - 20}V${y - 48}`, 7) + kreis(x, y - 20, 20) + strich(`M${x},${y - 20}l${r1(15 * Math.cos(dreh))},${r1(15 * Math.sin(dreh))}`, 3.5), T0 = `<g transform="translate(${r1(wx)} ${G}) rotate(${r1(kipp)})">`;
+    const [a2, b2, c2, d2] = [a, b, c, d].map(tief), gr = [HX, -GH], g2 = [HX + TX, -GH + TY];
+    this.hinten.innerHTML = T0 + rolle(-92 + TX, TY + 4) + rolle(126 + TX, TY + 4) + strich(L(a2, g2), 9) + vieleck([a2, b2, c2, d2], PAPIER) + strich(gitter(a2, b2, c2, d2, 8, 4), 2.5) + vieleck([d, c, c2, d2]) + "</g>";
+    // Die teure Schachtel fällt aus dem Regal in den Korb
+    const F = DA + 8, t = anteil(f, F, 15), ziel = [wx + 40, G - 104]; let pk = "";
+    if (f < F) pk = this.luxus(1404 + (f >= DA ? 3 * Math.sin(f * 1.6) : 0), this.f1, 0, GRUEN); else { const q = wurf([1404, this.f1], ziel, 60, t); pk = this.luxus(q[0], t < 1 ? mische(this.f1, ziel[1], t * t) - 50 * t * (1 - t) * 2 : ziel[1] - Math.abs(feder(f, F + 15, 10, 0.7, 8)), t < 1 ? -14 * Math.sin(Math.PI * t) : -5, GRUEN); }
+    this.ware.innerHTML = pk;
+    this.fig.innerHTML = MENSCH.zeichne({ ...p, ding: T0 + strich(L(gr, g2), 17, rund) + "</g>" });
+    let v = T0 + strich(L(d, [-138, -44]) + "L160,-44" + L([160, -44], c), 7) + vieleck([a, b, c, d], "none") + strich(gitter(a, b, c, d, 8, 4), 3.5) + strich(L(b, b2) + L(c, c2) + L(a, a2), 5) + strich(L(a, gr), 9, rund) + rolle(-104, 0) + rolle(128, 0) + "</g>";
+    // Gedanke: schlichte Dose, dort drüben
+    const bl = plopp(f, 5, 9) * (1 - gleit(f, 50, 6)), k = S.kopf; if (bl > 0.02) v += `<g transform="translate(${r1(k[0] + 20)} ${r1(k[1] - 80)}) scale(${r1(bl * 100) / 100})">` + kreis(14, -2, 9, WEISS, 3.5) + kreis(38, -30, 14) + NATUR.wolke(150, -46, 300, { form: 0 }) + bei(196, -72, this.dose(0, 0), 0, 0.9) + strich("M136,-106H72m24,-24l-24,24l24,24", 8, rund) + "</g>";
+    if (f >= DA && f < DA + 9) v += strich(`M${r1(wx + 196)},${G - 214}l30,-24M${r1(wx + 202)},${G - 160}h38M${r1(wx + 190)},${G - 110}l30,20`, 5, rund);
+    if (wild && f >= LOS) v += strich(`M${r1(p.x - 110)},${G - 6}h-54M${r1(p.x - 92)},${G - 26}h-38`, 5, rund);
+    this.vorn.innerHTML = v;
   }
-});
+};
 
-/* ---- 436 Pflaster auf dem Bildschirm ---- */
-const p46pflaster = einmal(112, {
-  baue(el) { [this.schirm, this.riss, this.pfl, this.fig, this.luft] = buehne(el, 905, 5);
-    // Der Riss läuft von der oberen Ecke her, mit zwei Ästen
-    this.zug = [[1660, 190], [1560, 270], [1590, 330], [1450, 400], [1480, 450], [1330, 500], [1350, 560], [1200, 600]]; this.aeste = [[[1450, 400], [1400, 330], [1330, 340]], [[1480, 450], [1570, 520], [1550, 590]], [[1330, 500], [1240, 460], [1180, 480]]]; },
+/* ---- 436 Pflaster auf dem Bildschirm ----------------------------------- */
+const p46pflaster = {
+  n: 284,
+  baue(svg) { ebenen(this, svg, "p46i-r", "platte", "schirm", "riss", "pfl", "fig", "luft"); this.platte.innerHTML = NATUR.platte(120, 1800, 868, { tiefe: 88, dicke: 20 });
+    this.zug = [[1700, 170], [1604, 262], [1642, 322], [1500, 410], [1534, 462], [1392, 520], [1404, 566], [1290, 600]]; this.aeste = [[[1500, 410], [1452, 340], [1370, 350]], [[1534, 462], [1628, 524], [1600, 588]], [[1392, 520], [1300, 480], [1236, 500]]]; },
   zeige(f) {
-    const zittert = f < 14 ? 3 * Math.sin(f * 2.6) * (1 - f / 14) : f >= 84 && f < 96 ? 4 * Math.sin(f * 2.4) : 0;
-    setze(this.schirm, `<g transform="translate(${r1(zittert)} 0)">` + rechteck(780, 120, 980, 610, WEISS, 10) + rechteck(820, 160, 900, 530, PAPIER, 7) + flaeche([[1180, 730], [1360, 730], [1400, 868], [1140, 868]], R, 8) + rechteck(1040, 868, 460, 37, WEISS, 8)
-      + rechteck(860, 200, 300, 34, WEISS, 6) + strich("M860,270H1090M860,306H1060M860,342H1090M860,560H1080M860,596H1030M860,632H1070", 8) + rechteck(860, 384, 200, 130, WEISS, 6) + strich("M870,500l52,-60l36,36l30,-46l60,70", 6) + "</g>");
-    // Riss wächst im ersten Augenblick und nach dem Pusten noch ein Stück
-    const teil = (p, u) => { const l = p.slice(1).map((q, k) => Math.hypot(q[0] - p[k][0], q[1] - p[k][1])), ges = l.reduce((a, b) => a + b, 0); let rest = u * ges, d = "M" + ecken([p[0]]); for (let k = 0; k < l.length && rest > 0; k++) { const v = Math.min(rest / l[k], 1); d += "L" + ecken([[mische(p[k][0], p[k + 1][0], v), mische(p[k][1], p[k + 1][1], v)]]); rest -= l[k]; } return d; };
-    const u = mische(0.35, 1, anteil(f, 2, 9)), v = anteil(f, 8, 6), nach = anteil(f, 88, 7);
-    let r = strich(teil(this.zug, u), 11, ' stroke-linejoin="miter"') + (v > 0 ? this.aeste.map(a => strich(teil(a, v), 7)).join("") : "");
-    if (nach > 0) r += strich(teil([[1200, 600], [1150, 640], [1165, 690], [1120, 730]], nach), 9) + strich(teil([[1590, 330], [1680, 380], [1660, 470], [1700, 540]], nach), 8);
-    setze(this.riss, `<g transform="translate(${r1(zittert)} 0)">${r}</g>`);
-    const g = 1.95, fx = f < 40 ? lauf([[0, 0, 470, 0], [12, 18, 930, 0]], f)[0] : lauf([[0, 0, 930, 0], [58, 14, 660, 0]], f)[0], geht = f >= 12 && f < 27, zur = f >= 58 && f < 70;
-    let n = "f-haelt", i = 0; if (f >= 26 && f < 40) i = (f - 26) * 0.6; else if (f >= 40 && f < 58) { n = "f-drueckt"; i = f < 44 ? (f - 40) * 0.8 : 3; } else if (f >= 58 && f < 74) { n = "f-holt"; i = (f - 60) * 0.5; } else if (f >= 74 && f < 92) { n = "f-pustet"; i = (f - 74) * 1.2; } else if (f >= 92) { n = "f-zufrieden"; i = (f - 92) * 0.6; }
-    stelle(this.fig, n, i, fx, 905 - (geht ? 12 * Math.abs(Math.sin((f - 12) * 0.42)) : zur ? 10 * Math.abs(Math.sin((f - 58) * 0.52)) : 0), g);
-    // Pflaster: groß, grün, in den Händen und dann schräg auf dem Riss
-    const h0 = hand(n, i, 0, fx, 905, g), h1 = hand(n, i, 1, fx, 905, g), k = weg(f, 32, 8), z = [1420, 440], hp = [(h0[0] + h1[0]) / 2 + 150, (h0[1] + h1[1]) / 2 - 70], druck = 1 + 0.05 * feder(f, 40, 4, 1.2) * (f >= 40 ? 1 : 0);
-    const pf = `<path d="M-230,-62H230Q270,-62 270,0Q270,62 230,62H-230Q-270,62 -270,0Q-270,-62 -230,-62Z" fill="${GRUEN}" stroke="${INK}" stroke-width="9"/>` + rechteck(-84, -62, 168, 124, WEISS, 7) + [-210, -170, -130, 130, 170, 210].map(x => [-26, 0, 26].map(y => punkt(x, y, 5)).join("")).join("") + strich("M-50,-24H50M-50,0H50M-50,24H50", 4);
-    setze(this.pfl, f < 32 ? an(hp[0], hp[1], -29, pf) : an(mische(hp[0], z[0], k) + (f >= 84 ? zittert : 0), mische(hp[1], z[1], k), -29, pf, druck));
-    if (this.fig.nextSibling !== this.pfl && f < 32) this.fig.parentNode.insertBefore(this.pfl, this.fig.nextSibling); else if (f >= 32 && this.pfl.nextSibling !== this.fig) this.fig.parentNode.insertBefore(this.pfl, this.fig);
-    // Pusten
-    let l = ""; if (f >= 76 && f < 94) { const t = (f - 76) / 18; for (let q = 0; q < 5; q++) { const a = (q - 2) * 0.13, s = 60 + 420 * Math.min(1, t * 1.5) * (0.7 + 0.3 * zufall(q)), e = Math.min(s, 40 + 460 * Math.max(0, t * 1.6 - 0.5)), m = [fx + 175, 520]; if (s > e + 5) l += strich(`M${r1(m[0] + e * Math.cos(a))},${r1(m[1] - e * 0.18 + e * Math.sin(a))}L${r1(m[0] + s * Math.cos(a))},${r1(m[1] - s * 0.18 + s * Math.sin(a))}`, 7); } }
-    setze(this.luft, l);
+    const G = 868, g = 4.4, Z = [1462, 442], X1 = 1452, TK = 5, AN = 22 + dauer(620, X1, g, { takt: TK }), KLEB = AN + 14, ZUR = KLEB + 34, X2 = 1000, DA = ZUR + 17 + dauer(X1, X2, g, { takt: TK }), PU = DA + 26, NACH = PU + 10;
+    const zittert = f < 14 ? 3 * Math.sin(f * 2.6) * (1 - f / 14) : f >= NACH && f < NACH + 14 ? 4 * Math.sin(f * 2.4) : 0;
+    this.schirm.innerHTML = bei(zittert, 0, vieleck([[1220, 706], [1420, 706], [1450, 838], [1190, 838]], "url(#p46i-r)") + viereck(1080, 826, 480, 26) + viereck(800, 80, 1040, 628) + viereck(840, 118, 960, 552, PAPIER) + viereck(884, 160, 320, 34, WEISS, 3.5) + strich("M884,230H1140M884,264H1100M884,298H1140M884,580H1130M884,614H1070", 5) + viereck(884, 340, 220, 190, WEISS, 3.5) + strich("M896,512l56,-78l40,46l34,-58l66,90", 5));
+    // Der Riss wächst im ersten Augenblick und nach dem Pusten weiter
+    const teil = (p, u) => { const l = p.slice(1).map((q, k) => Math.hypot(q[0] - p[k][0], q[1] - p[k][1])); let rest = u * l.reduce((a, b) => a + b, 0), d = "M" + ecken([p[0]]); for (let k = 0; k < l.length && rest > 0; k++) { const v = Math.min(rest / l[k], 1); d += "L" + ecken([[mische(p[k][0], p[k + 1][0], v), mische(p[k][1], p[k + 1][1], v)]]); rest -= l[k]; } return d; };
+    const u = mische(0.35, 1, anteil(f, 2, 10)), v = anteil(f, 9, 7), n = anteil(f, NACH, 9), n2 = anteil(f, NACH + 7, 10);
+    let r = strich(teil(this.zug, u), 7, ' style="stroke-linejoin:miter"') + (v > 0 ? this.aeste.map(a => strich(teil(a, v), 5)).join("") : "");
+    if (n > 0) r += strich(teil([[1290, 600], [1230, 578], [1196, 622], [1148, 606], [1120, 668]], n), 6) + strich(teil([[1604, 262], [1700, 330], [1682, 420], [1744, 500]], n), 6); if (n2 > 0) r += strich(teil([[1196, 622], [1216, 668]], n2) + teil([[1682, 420], [1640, 470]], n2) + teil([[1230, 578], [1180, 540], [1194, 470], [1130, 430]], n2), 5);
+    this.riss.innerHTML = bei(zittert, 0, r);
+    // Pflaster 360 lang; zwischen beiden Händen, die es an den Enden halten
+    const pf = flaeche("M-150,-46H150Q182,-46 182,0T150,46H-150Q-182,46 -182,0T-150,-46Z", GRUEN) + viereck(-62, -46, 124, 92, WEISS, 3.5) + [-150, -118, -86, 86, 118, 150].map(x => [-20, 0, 20].map(y => punkt(x, y, 3.4)).join("")).join("") + strich("M-38,-16H38M-38,0H38M-38,16H38", 3), WI = -24, HB = 128;
+    const orte = (c, w) => [-1, 1].map(s => [c[0] + s * HB * Math.cos(w * Math.PI / 180), c[1] + s * HB * Math.sin(w * Math.PI / 180) + 34]);
+    const traegt = s => ({ arme: [{ zu: [s.x + 122, G - 38 * g + 14], hand: "locker", haelt: true }, { zu: [s.x + 8, G - 38 * g + 22], hand: "locker", lage: "hinten" }], mund: "gepresst", lehne: 3 });
+    const frei = m => ({ arme: [{ winkel: [4, 12] }, { winkel: [6, 14] }], ...m }), huefte = m => ({ arme: [{ winkel: [-46, 98], hand: "faust" }, { winkel: [-40, 92], hand: "faust" }], ...m });
+    let p = person(f, { x: 620, y: G, blick: 90, g, wer: "dutt", saat: 7 }, [["tu", 0, traegt, 1], ["tu", 6, s => ({ ...traegt(s), augen: "gross", brauen: "hoch" }), 5], ["geh", 22, X1, { takt: TK, mit: traegt }], ["tu", AN, traegt, 1], ["dreh", AN, 180, 13], ["tu", ZUR - 8, frei({}), 6], ["geh", ZUR + 9, X2, { takt: TK, mit: s => ({}) }], ["dreh", DA, 90, 11],
+      ["tu", DA + 10, frei({ lehne: -10, augen: "zu", mund: "gepresst", kopf: { neig: -8 } }), 11], ["tu", PU, frei({ arme: [{ winkel: [-22, 30] }, { winkel: [-18, 30] }], lehne: 15, augen: "kneifen", mund: "o", kopf: { neig: 4 } }), 6], ["tu", PU + 24, huefte({ lehne: 0, augen: "froh", mund: "laecheln", kopf: { neig: -3 } }), 11], ["tu", PU + 46, huefte({ lehne: 0, augen: "gross", brauen: "hoch", mund: "schief", kopf: { neig: 3 } }), 7]]);
+    // Von hinten: Das Pflaster geht zwischen den Händen an den Schirm, dann streicht sie es fest
+    let c = null, w = 0, hinten = "", ding = ""; const an = gleit(f, KLEB, 9);
+    if (f < AN) { const h = MENSCH.stelle(p).haende; c = [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2 - 16]; w = Math.atan2(h[0][1] - h[1][1], h[0][0] - h[1][0]) * 180 / Math.PI; ding = bei(c[0], c[1], pf, w); }
+    else if (f < ZUR + 10) {
+      const um = gleit(f, AN, 13), von = [X1 + 65, G - 38 * g + 2], nah = [X1, G - 60 * g], ziel = [Z[0], Z[1] + 96]; c = [mische(mische(von[0], nah[0], um), ziel[0], an), mische(mische(von[1], nah[1], um), ziel[1], an)]; w = mische(-4 * (1 - um), WI, an);
+      const o = orte(c, w), streich = f >= KLEB + 12 && f < ZUR ? 26 * Math.sin((f - KLEB - 12) * 0.5) : 0, los = gleit(f, ZUR, 9);
+      const ruhe = MENSCH.stelle(p).haende, hand = (i, e, v) => { const z = [mische(X1 + v, o[e][0], um) + (um < 1 ? 0 : (e ? -1 : 1) * streich * 0.9), mische(G - 38 * g + (e ? 14 : 22), o[e][1], um) - (um < 1 ? 0 : (e ? -1 : 1) * streich * 0.4)]; return { zu: [mische(z[0], ruhe[i][0], los), mische(z[1], ruhe[i][1], los)], hand: "locker", ...(i === 0 && p.blick < 135 ? { haelt: true } : { lage: "hinten" }) }; };
+      p = { ...p, arme: [hand(0, 1, 122), hand(1, 0, 8)], mund: "gepresst" };
+      const bild = bei(c[0], c[1], pf, w); if (f < AN + 6) ding = bild; else hinten = bild;
+    } else { c = [Z[0], Z[1] + 96]; hinten = bei(c[0] + zittert, c[1], pf, WI); }
+    if (f >= ZUR && f < ZUR + 10) hinten = bei(Z[0], Z[1] + 96, pf, WI), ding = "";
+    this.pfl.innerHTML = hinten; this.fig.innerHTML = MENSCH.zeichne({ ...p, ding });
+    let l = ""; if (f >= PU + 3 && f < PU + 24) { const t = (f - PU - 3) / 21, k = MENSCH.stelle(p).kopf; for (let q = 0; q < 5; q++) { const a = (q - 2) * 0.12, s = 60 + 300 * Math.min(1, t * 1.6) * (0.8 + 0.2 * zufall(q)), e = Math.min(s, 30 + 330 * Math.max(0, t * 1.6 - 0.55)), m = [k[0] + 58, k[1] + 24]; if (s > e + 24) l += `M${r1(m[0] + e * Math.cos(a))},${r1(m[1] + e * Math.sin(a) + 6 * Math.sin(e * 0.03 + q))}L${r1(m[0] + s * Math.cos(a))},${r1(m[1] + s * Math.sin(a))}`; } }
+    this.luft.innerHTML = l ? strich(l, 5, rund) : "";
   }
-});
+};
 
-/* ---- 449 Briefkasten mit Zähnen ---- */
-const p46briefkasten = einmal(222, {
-  baue(el) { [this.reihe, this.innen, this.brief, this.fig, this.beisser, this.vorn] = this.e = buehne(el, 920, 6); this.e.forEach(g => { const k = neu(g.parentNode, "", g); k.append(g); nah(k, 1.22, 232, 905, 920); }); },
+/* ---- 449 Briefkasten mit Zähnen ---------------------------------------- */
+const p46briefkasten = {
+  n: 246,
+  baue(svg) { ebenen(this, svg, "p46j-r", "platte", "reihe", "beisser", "brief", "fig", "vorn"); this.platte.innerHTML = NATUR.platte(40, 1880, 868, { tiefe: 72, dicke: 20 }); },
   zeige(f) {
-    const X = [860, 1120, 1380, 1640], wahl = 1, y0 = 380;
-    // Ein Kasten: Pfosten, Korpus mit rundem Dach, Schlitz mit Klappe, Fähnchen
-    const kasten_ = (x, mehr = "", auf = 0, dx = 0, dy = 0, augen = "") => { const T = `translate(${r1(x + dx)} ${r1(y0 + dy)})`;
-      return strich(`M${r1(x + dx)},${y0 + 285}Q${r1(x + dx)},${y0 + 400} ${x},905`, 26) + strich(`M${x - 50},905h100`, 12) + `<g transform="${T}">` + (auf > 0.02 ? "" : "") + `<path d="M-100,300V60Q-100,-40 0,-40Q100,-40 100,60V300Z" fill="${WEISS}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>` + strich("M-100,216H100", 6) + strich("M-24,240h48v34h-48zM-24,240l24,18l24,-18", 5) + mehr + augen + "</g>"; };
-    const klappe = rechteck(-66, 74, 132, 34, WEISS, 7) + strich("M-46,91h92", 7);
-    // Der Biss: Maul auf bei 92, zu bei 104, kauen, schlucken; danach sieht er aus wie die anderen
-    const lauert = weg(f, 84, 8), auf = f < 92 ? 0.12 * lauert : f < 101 ? mische(0.12, 1, anteil(f, 92, 7)) : f < 106 ? 1 - fall(f, 101, 4) : f < 146 ? 0.16 * Math.abs(Math.sin((f - 106) * 0.42)) : 0, bissig = f >= 84 && f < 168, schluckt = f >= 146 && f < 160 ? Math.sin(Math.PI * (f - 146) / 14) : 0;
-    const ruckx = f >= 105 && f < 114 ? 8 * Math.sin((f - 105) * 1.9) * (1 - (f - 105) / 9) : 0, streckt = f >= 92 && f < 104 ? -40 * Math.sin(Math.PI * anteil(f, 92, 14)) : 0;
-    setze(this.reihe, X.map((x, k) => k === wahl ? "" : kasten_(x, klappe)).join(""));
-    const h = 150 * auf, zahn = (n, y, s) => { let d = ""; for (let k = 0; k < n; k++) { const a = -84 + k * 168 / n, b = a + 168 / n; d += `M${r1(a)},${y}L${r1((a + b) / 2)},${r1(y + s * 34)}L${r1(b)},${y}Z`; } return `<path d="${d}" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; };
-    let maul = klappe;
-    if (bissig && f < 158) { const zu = f >= 146 ? 1 - weg(f, 148, 10) : lauert, o = 91 - h * 0.16 - 10 * zu, u = 91 + h * 0.78 + 10 * zu; maul = rechteck(-88, o, 176, u - o, R, 8) + (zu > 0.3 ? `<g>${zahn(6, r1(o), Math.min(1, 0.35 + auf * 1.2))}${zahn(6, r1(u), -Math.min(1, 0.35 + auf * 1.2))}</g>` : "") + (auf > 0.5 ? `<path d="M-46,${r1(u - 6)}Q0,${r1(u - 62)} 46,${r1(u - 6)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>` : ""); }
-    const augenauf = weg(f, 80, 6) * (1 - weg(f, 157, 5)), blick = f < 104 ? -1 : f < 146 ? 0 : -1, aug = augenauf > 0.05 ? [-38, 38].map(x => `<g transform="translate(${x} 16) scale(1 ${r1(augenauf * (f >= 106 && f < 146 ? 0.35 : 1) * 10) / 10})">${kreis(0, 0, 22, WEISS, 6)}${punkt(8 * blick, 3, 10)}</g>`).join("") + (f >= 84 && f < 108 ? strich("M-66,-18l44,14M66,-18l-44,14", 8, RUND) : "") : "";
-    setze(this.beisser, `<g transform="translate(${X[wahl]} 905) scale(${(1 + 0.05 * schluckt).toFixed(3)} ${(1 - 0.05 * schluckt).toFixed(3)}) translate(${-X[wahl]} -905)">` + kasten_(X[wahl], maul, auf, ruckx + streckt, 0, aug) + "</g>");
-    // Brief: in der Hand, dann im Maul, eine Ecke schaut heraus, dann weg
-    const g = 1.75, geht = f < 56, s = f < 56 ? f * 9.6 : 0, fx = 300 + Math.min(f, 56) / 56 * 545 - 80 + 80, x_ = fx - (f >= 104 ? 90 * weg(f, 104, 10) : 0);
-    let n, i; if (geht) { n = "b-geht"; i = schritt(fx, g); } else if (f < 76) { n = "b-sucht"; i = f < 64 ? 1 : f < 67 ? 2 : 0; } else if (f < 104) { n = "b-steckt"; i = (f - 76) * 0.4; } else if (f < 150) { n = "b-erschrickt"; i = (f - 104); } else { n = "b-zaehlt"; i = (f - 150) * 0.5; }
-    stelle(this.fig, n, i, x_, 905, g);
-    const hd = hand(n, i, 1, x_, 905, g), bf = (w, c = GRUEN) => rechteck(-62, -42, 124, 84, c, 7) + strich("M-62,-42L0,10L62,-42", 6);
-    if (f < 102) setze(this.brief, an(hd[0] + 40, hd[1] - 8, geht ? 4 * Math.sin(f * 0.5) : 0, bf()));
-    else if (f < 148) setze(this.brief, an(X[wahl] - 30 + ruckx + streckt + 5 * Math.sin(f * 0.84), y0 + 94, 90 + 6 * Math.sin(f * 0.84), rechteck(-10, -36, 92 - (f - 104) * 1.5, 72, GRUEN, 7), 1)); else setze(this.brief, "");
-    // vor 102 hält die Figur ihn vor dem Kasten, danach hängt er aus dem Maul
-    { const B = this.brief.parentNode, V = this.vorn.parentNode; if (B.nextSibling !== V) V.parentNode.insertBefore(B, V); }
-    let v = f >= 105 && f < 113 ? strahlen(X[wahl] - 90, y0 + 90, 30, 78, Math.PI - 0.9, Math.PI + 0.9, 5, 9) : "";
-    if (f >= 164 && f < 196) { const t = (f - 164) / 32; v += an(X[wahl] + 30 + 24 * Math.sin(t * 6), y0 + 60 - 170 * t, 0, strich("M-16,0q16,-14 0,-28t0,-28", 6, RUND), 1 - 0.5 * t); }
-    setze(this.vorn, v);
+    const G = 868, B = G - 14, g = 4.3, XK = [780, 1070, 1360, 1650], Y = G - 372, X1 = 846, TK = 6, AN = 2 + dauer(230, X1, g, { takt: TK }), LAUER = AN + 24, BISS = LAUER + 18, SCHLUCK = BISS + 44, LEER = SCHLUCK + 24;
+    const kasten = (x, mitte, augen = "", dx = 0) => strich(`M${x + dx},${Y + 262}L${x},${B}`, 28) + strich(`M${x + dx},${Y + 262}L${x},${B}`, 18, ' style="stroke:#fff"') + viereck(x - 46, B - 8, 92, 12) + bei(x + dx, Y, flaeche("M-110,272V72Q-110,-34 0,-34T110,72V272Z") + strich("M-110,204H110", 3.5) + bei(0, 256, brief(54, WEISS), 0, 0.9) + mitte + augen);
+    const klappe = viereck(-72, 88, 144, 34) + strich("M-50,105H50", 5, rund);
+    // Der zweite Kasten lauert, schnappt, kaut, schluckt und sieht danach wieder aus wie die anderen
+    const lauert = gleit(f, LAUER, 8), auf = f < BISS - 9 ? 0.14 * lauert : f < BISS ? mische(0.14, 1, sanft(anteil(f, BISS - 9, 7))) : f < BISS + 4 ? 1 - anteil(f, BISS, 4) ** 2 : f < SCHLUCK ? 0.18 * Math.abs(Math.sin((f - BISS - 4) * 0.42)) : 0, da = f >= LAUER && f < SCHLUCK + 14, zu = 1 - gleit(f, SCHLUCK + 4, 10), schluckt = f >= SCHLUCK && f < SCHLUCK + 16 ? Math.sin(Math.PI * (f - SCHLUCK) / 16) : 0;
+    const dx = (f >= BISS - 9 && f < BISS + 6 ? -34 * Math.sin(Math.PI * anteil(f, BISS - 9, 15)) : 0) + feder(f, BISS + 4, 7, 1.9, 9);
+    this.reihe.innerHTML = [0, 2, 3].map(k => kasten(XK[k], klappe)).join("");
+    let maul = klappe; const h = 118 * auf, k0 = lauert * zu, o = 105 - 17 - h * 0.2 - 8 * k0, u = 105 + 17 + h * 0.72 + 8 * k0, zahn = (y, s) => { let d = ""; for (let k = 0; k < 6; k++) { const a = -90 + k * 30; d += `M${a},${r1(y)}L${a + 15},${r1(y + s * Math.min(30, (u - o) * 0.62))}L${a + 30},${r1(y)}Z`; } return flaeche(d, WEISS, 3.5); };
+    if (da) maul = viereck(mische(-72, -94, k0), o, mische(144, 188, k0), u - o, "url(#p46j-r)") + (k0 > 0.3 ? zahn(o, k0) + zahn(u, -k0) : "") + (k0 < 0.3 ? strich("M-50,105H50", 5, rund) : "");
+    const offen = gleit(f, LAUER - 6, 6) * (1 - gleit(f, SCHLUCK + 14, 6)), kaut = f >= BISS + 4 && f < SCHLUCK, bx = f < BISS + 4 ? -1 : 0, augen = offen > 0.05 ? [-42, 42].map(x => `<g transform="translate(${x} 34) scale(1 ${r1(offen * (kaut ? 0.4 : 1) * 100) / 100})">${kreis(0, 0, 25)}${punkt(10 * bx, 4, 11)}</g>`).join("") + (f >= LAUER && f < BISS + 6 ? strich("M-74,-6l50,16M74,-6l-50,16", 7, rund) : "") : "";
+    this.beisser.innerHTML = `<g transform="translate(${XK[1]} ${B}) scale(${(1 + 0.05 * schluckt).toFixed(3)} ${(1 - 0.05 * schluckt).toFixed(3)}) translate(${-XK[1]} ${-B})">` + kasten(XK[1], maul, augen, dx) + "</g>";
+    // Die Person bringt den Brief, erschrickt, weicht zurück, zählt die Finger, mustert die Reihe
+    const haelt = (x = 0, y = 0, m = {}) => s => ({ arme: [undefined, { zu: [s.x + 25 * g + x, G - 50 * g + y], hand: "locker" }], ...m }), ab = { arme: [{ winkel: [60, 88], hand: "offen" }, { winkel: [66, 80], hand: "offen" }] };
+    const p = person(f, { x: 230, y: G, blick: 90, g, wer: "haarbueschel", saat: 5, mund: "laecheln" }, [["tu", 0, haelt(), 1], ["geh", 0, X1, { takt: TK, mit: haelt() }], ["tu", AN, s => ({ arme: [{ winkel: [4, 12] }, haelt()(s).arme[1]], seh: [0.4, 0.4] }), 4], ["tu", LAUER, s => ({ arme: [{ winkel: [4, 12] }, haelt(16, 8)(s).arme[1]], lehne: 7, mund: "laecheln" }), 14],
+      ["tu", BISS + 1, { ...ab, lehne: -17, augen: "gross", brauen: "hoch", mund: "staunen" }, 5], ["schritt", BISS + 8, X1 - 96, 11], ["tu", BISS + 26, { ...ab, lehne: -6, augen: "gross", brauen: "sorge", mund: "welle" }, 10], ["dreh", LEER - 12, 45, 11],
+      ["tu", LEER, { arme: [{ winkel: [8, 10] }, { winkel: [26, 108], hand: "offen" }], lehne: 0, kopf: { neig: 12 }, seh: [0.7, 0.9], augen: "gross", brauen: "sorge", mund: "welle" }, 12], ["tu", LEER + 34, { arme: [{ winkel: [8, 10] }, { winkel: [10, 16] }], lehne: 0, kopf: { neig: -3 }, seh: [1, 0], augen: "gross", brauen: "sorge", mund: "schief" }, 12]]);
+    const hd = MENSCH.stelle(p).haende[1], bf = brief(116);
+    this.fig.innerHTML = MENSCH.zeichne({ ...p, ding: f < BISS + 1 ? bei(hd[0] + 42, hd[1] - 12, bf, p.unterwegs ? 3 * Math.sin(f * 0.5) : 0) : "" });
+    this.brief.innerHTML = f >= BISS + 1 && f < SCHLUCK + 2 ? bei(XK[1] + dx - 12 + 4 * Math.sin(f * 0.84), Y + 106, flaeche(`M-34,-4H${r1(mische(44, -20, anteil(f, BISS + 10, 34)))}L${r1(mische(50, -16, anteil(f, BISS + 10, 34)))},${r1(mische(66, 6, anteil(f, BISS + 10, 34)))}L-30,${r1(mische(70, 6, anteil(f, BISS + 10, 34)))}Z`, GRUEN), 5 * Math.sin(f * 0.84)) : "";
+    let v = f >= BISS + 3 && f < BISS + 12 ? strich([-0.8, -0.3, 0.2, 0.7].map(a => `M${r1(XK[1] - 124 - 22 * Math.cos(a))},${r1(Y + 96 + 40 * Math.sin(a))}l${r1(-34 * Math.cos(a))},${r1(34 * Math.sin(a))}`).join(""), 5, rund) : "";
+    if (f >= SCHLUCK + 16 && f < SCHLUCK + 50) { const t = (f - SCHLUCK - 16) / 34; v += bei(XK[1] + 22 + 20 * Math.sin(t * 5), Y + 60 - 150 * t, schwaden([[0, 0, 22 * (1 - t)], [18, -10, 17 * (1 - t)], [-16, -12, 15 * (1 - t)]], 5)); }
+    this.vorn.innerHTML = v;
   }
-});
+};
 
 Object.assign(EFFEKTE, { p46passagier, p46klappen, p46zoll, p46sand, p46stoeckchen, p46dolmetscher, p46garderobe, p46wagen, p46pflaster, p46briefkasten });
 }

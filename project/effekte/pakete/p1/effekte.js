@@ -97,28 +97,43 @@ const p1kulisse = {
 };
 
 /* ---- 11 Über den Rand -------------------------------------------------- */
+/* Gehen auf einer geraden Bahn durch den Raum: pt(d) gibt den Ort nach d Bildpunkten, die Füße setzen auf der Bahn auf */
+function raumgang(f, { pt, L, ab, g, takt, schritt, blick }) {
+  const s = MENSCH.gang(f, { von: [0, 0], bis: [L, 0], blick: 90, ab, g, takt, schritt }), o = pt(s.x), q = 7.5 * Math.cos(blick * Math.PI / 180) * g;
+  return { ...s, x: o[0], y: o[1], blick, weg: s.x, beine: s.beine.map((e, i) => { const p = pt(e.fuss[0]); return { fuss: [p[0] + (i ? 1 : -1) * q, p[1] + e.fuss[1]], winkel: e.winkel }; }) };
+}
 const p1rand = {
-  n: 220,
+  n: 230,
   baue(svg) {
-    const M = MASS.p1steg; this.s = M.s;
+    this.s = MASS.p1steg.s;
     svg.innerHTML = `<defs>${RASTER("p1ra-r")}<clipPath id="p1ra-c"><rect x="90" y="70" height="850"/></clipPath></defs><rect width="${W}" height="${H}" fill="${WEISS}"/><rect width="${W}" height="${H}" fill="url(#p1ra-r)"/>
-      <g clip-path="url(#p1ra-c)"><rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${szene("p1steg", "p1ra")}</g></g><g></g>`;
-    this.fig = ding(svg, "a"); this.c = svg.querySelector("#p1ra-c rect"); this.rahmen = svg.lastElementChild;
-    const w = weltIn(svg); this.o = versatz(w); this.ab = M.ab;
+      <g clip-path="url(#p1ra-c)"><rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(0 50)">${szene("p1steg", "p1ra")}</g><g></g></g><g></g>`;
+    // Die Person geht vor allen Möbeln entlang: Sie liegt deshalb über der ganzen Szene
+    const c = svg.querySelector("#p1ra-c rect"); this.c = c; this.rahmen = svg.lastElementChild; this.fig = svg.querySelector("g[clip-path]").lastElementChild;
+    this.o = versatz(weltIn(svg));
   },
   zeige(f) {
-    // i: Bild im Gang. Heranlaufen, anstoßen, dann mit Mühe schieben
-    const i = Math.min(f, 40) * 1.5 + (f > 66 ? (f - 66) * 1.35 : 0), k = Math.min(i, 200), z = Math.floor(k) % 24;
-    const [dx, dy] = ipw(0.864 * Math.floor(k / 24), 0, 0, this.s), [fx, fy] = ipw(this.ab[1][0] + 0.036 * k, this.ab[1][1], 0, this.s);
-    const neigt = 9 * weg(f, 62, 12) * (1 - weg(f, 176, 14)), stoss = f >= 40 && f < 54 ? 14 * Math.sin((f - 40) * 0.9) * Math.exp(-(f - 40) / 5) : 0;
-    this.fig.innerHTML = SPUR.p1geh[z];
-    this.fig.setAttribute("transform", `translate(${r1(dx)} ${r1(dy)}) rotate(${r1(neigt)} ${r1(fx - dx)} ${r1(fy - dy)})`);
-    const X = fx + this.o[0] + 62 + neigt * 3 + Math.max(stoss, -4), schub = weg(f, 176, 16);
-    const rand = mische(f < 40 ? this.start : X, 1810, schub);
+    const g = 2.12, o = this.o, a = ipw(1.5, 3, 0, this.s), b = ipw(2.5, 3, 0, this.s), dx = b[0] - a[0], dy = b[1] - a[1], pt = d => [a[0] + o[0] + d, a[1] + o[1] + 50 + d * dy / dx];
+    const D1 = 2.1 * dx, D2 = 2.7 * dx, AN = 14, blick = 72, M = MENSCH, k1 = raumgang(f, { pt, L: D1, ab: AN, g, takt: 7, schritt: 21, blick }), HIN = AN + k1.dauer, LOS = HIN + 38;
+    const vor = 35 * g, druck = weg(f, HIN + 22, 12), k2 = raumgang(f, { pt: d => pt(D1 + d), L: D2, ab: LOS, g, takt: 9, schritt: 13, blick }), FREI = LOS + k2.dauer, los = weg(f, FREI, 8);
+    // Der Rand steht dort, wo die Hände liegen; zum Schluss gibt er nach und fährt ganz auf
+    const R0 = pt(D1)[0] + vor, prall = f >= HIN - 3 && f < HIN + 16 ? 9 * Math.exp(-(f - HIN + 3) / 5) * Math.sin((f - HIN + 3) * .9) : 0, wx = f < LOS ? R0 : k2.x + vor, rand = mische(wx, 1810, weg(f, FREI + 2, 18)) + prall;
+    let h = f < HIN ? k1 : k2; const r = { arme: [{}, {}] };
+    const hand = (x, y) => [-46, -58].map((q, i) => ({ zu: [x - 17, y + q * g], hand: "offen", handwinkel: -30, lage: i ? "hinten" : "vorn" }));
+    h = { ...h, g, strich: 3.6, mund: "ruhig", lid: M.lid(f, 2) };
+    if (f >= HIN - 8) {
+      // Anstoßen: Kopf und Oberkörper federn zurück, dann ein Blick auf den Rand, dann beide Hände an den Rand und das Gewicht hinein
+      const st = Math.sin(Math.PI * anteil(f, HIN - 4, 16)), staunt = { ...h, lehne: f < HIN + 2 ? 17 * weg(f, HIN - 8, 8) : 17 - 26 * weg(f, HIN + 2, 5) + 9 * weg(f, HIN + 9, 10), kopf: { neig: -10 * st }, augen: f < HIN + 6 ? "kneifen" : "gross", brauen: "hoch", mund: "klein", lid: 0, ...(f >= HIN ? r : {}) };
+      const last = { ...h, lehne: 13 + 2 * Math.sin(f * .35), kruemme: 0, huefte: [-9, 1.5], arme: hand(h.x + vor, h.y), kopf: { neig: 2, dx: -2 }, augen: "kneifen", brauen: "aerger", mund: "gepresst", lid: 0 };
+      const frei = { ...h, ...r, huefte: [0, 0], blick: 45, augen: "gross", brauen: "hoch", mund: "staunen", lid: 0 }, froh = { ...frei, ...M.freude(f, { blick: 45 }), augen: "froh", brauen: "keine", mund: "lachen" };
+      if (f < LOS) { const m = M.misch({ ...staunt, arme: [{}, {}] }, last, druck); h = { ...m, arme: [0, 1].map(i => ({ von: f < HIN ? h.arme[i] : {}, nach: last.arme[i], t: druck })) }; }
+      else if (f < FREI) h = last;
+      else { h = M.misch({ ...last, arme: r.arme }, frei, los); h.arme = [0, 1].map(i => ({ von: {}, nach: last.arme[i], t: 1 - los })); if (f > FREI + 24) h = M.misch(frei, froh, weg(f, FREI + 24, 10)); }
+    }
+    this.fig.innerHTML = M.zeichne(h);
     this.c.setAttribute("width", r1(rand - 90));
     this.rahmen.innerHTML = `<rect x="90" y="70" width="${r1(rand - 90)}" height="850" fill="none" stroke="${INK}" stroke-width="12"/><path d="M${r1(rand + 14)},84V934H104" fill="none" stroke="${INK}" stroke-width="16"/>`;
-  },
-  get start() { const p = ipw(this.ab[1][0] + 0.036 * 60, this.ab[1][1], 0, this.s); return p[0] + this.o[0] + 62; }
+  }
 };
 
 /* ---- 17 Klappbuch ------------------------------------------------------ */
@@ -235,7 +250,7 @@ const p1wisch = {
     this.g.setAttribute("transform", `translate(${r1(-(k * W + x))} 0)`);
     this.linien.forEach(l => { l.style.display = x > 0 && x < W ? "" : "none"; });
     const da = weg(i, 6, 16), fort = weg(i, 44, 20), hx = 1560 - klebt - 260 * fort, hy = 610 + 700 * (1 - da) + 800 * fort;
-    this.h.innerHTML = da > 0 && fort < 1 ? zeigehand(hx, hy, -68 - 10 * zieht, 1.75) : "";
+    this.h.innerHTML = da > 0 && fort < 1 ? handZeichnen({ haltung: "zeigt", ansicht: "ruecken", an: "zeigefinger", x: hx, y: hy, g: 0.86, dreh: -16 - 8 * zieht, strich: 8 }).ganz : "";
   }
 };
 
