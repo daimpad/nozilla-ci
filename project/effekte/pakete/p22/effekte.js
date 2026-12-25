@@ -118,13 +118,15 @@ const still = {
   n: 210,
   baue(svg) {
     svg.innerHTML = papierbild("p22s-r") + "<g></g><g></g>";
-    const [hinten, vorn] = svg.querySelectorAll("svg > g"); this.boden = neu(hinten, "");
+    const [hinten, vorn] = svg.querySelectorAll("svg > g"); this.fern = neu(hinten, ""); this.boden = neu(hinten, "");
     const T = (k, a, b, g) => `<g transform="scale(${g}) translate(${r1(-12 * (a - b) * k[1])} ${r1(-6 * (a + b) * k[1])})">${TEILE["p22-" + k[2]].replaceAll("server-raster", "p22s-r")}</g>`;
     const haus = (n, g) => T([1, 2.2, n], ...(n === "rathaus" ? [3.5, 6.8] : [3.1, 6]), g), baum = g => T([1, 2.2, "baum-gross"], 1.5, 1.5, g);
     // Ebenen von hinten nach vorn: [Tiefe, Ort, Höhe über dem Boden, Bild]
-    const L = [[5200, -1500, 0, `<path d="M-6000,0C-4800,-900 -4200,-300 -3000,-820S-900,-200 200,-760S2600,-1050 3800,-420S6200,-700 7200,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="13"/>`],
+    // Das Hügelland reicht bis an den Platz: keine Horizontlinie, die Häuser stehen auf der weißen Fläche
+    const L = [[5200, -1500, 0, ""],
       [1500, -1750, 0, haus("haus-gross", 1.35)], [1450, 1750, 0, haus("haus-gross", 1.3)], [1000, -950, 0, baum(1.5)], [900, 300, 0, haus("rathaus", 1.25)], [620, 1210, 0, baum(1.35)], [560, -560, 0, baum(1.1)]];
     this.l = L.map(([z, x, y, b]) => ({ z, x, y, g: neu(hinten, b) }));
+    this.l[0].g = this.fern; setze(this.fern, `<path d="M-6000,2600V0C-4800,-900 -4200,-300 -3000,-820S-900,-200 200,-760S2600,-1050 3800,-420S6200,-700 7200,0V2600Z" fill="${WEISS}" stroke="${INK}" stroke-width="13"/>`);
     const fig = (n, z, x) => this.l.push({ z, x, y: 0, g: neu(vorn, figur("p22-still", n, 0, 1.5)) });
     fig("faengt", 40, 470);
     fig("stolpert", 0, -330);
@@ -143,7 +145,7 @@ const still = {
     for (const z of [430, -330]) d += `M0,${r1(p(0, z)[1])}H1920`;
     let fug = ""; for (let x = -2400; x <= 2400; x += 200) fug += `M${ecken([p(x, 430)])}L${ecken([p(x, -330)])}`;
     fug += `M0,${r1(p(0, 60)[1])}H1920`;
-    setze(this.boden, strich(d, 4) + strich(fug, 2));
+    const ab = r1(p(0, 430)[1]); setze(this.boden, `<path d="M-10,${ab}H1930V1090H-10Z" fill="${PAPIER}"/>` + strich(d, 4) + strich(fug, 2));
   }
 };
 

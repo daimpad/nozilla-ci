@@ -489,7 +489,8 @@ const p13Dinge = {
         if (f >= E2 + 26) { const F = MENSCH.freude(Math.max(f, E2 + 38), { blick: 45 }), t = weich((f - E2 - 26) / 12); p = { ...p, arme: [0, 1].map(i => t >= 1 ? F.arme[i] : { von: a.arme[i], nach: F.arme[i], t }), kopf: t >= 1 ? F.kopf : {}, augen: "froh", mund: "lachen" }; } }
     }
     const H = MENSCH.stelle({ ...p, ding: "@@" }).haende, drin = f >= E2 + 7, wo = AB, T3 = T1 + 40;
-    if (f < 12) hinten += bohr(FACH, 0); else if (f < T3) ding = bohr(H[0], f < T1 ? 0 : 78 * weich((f - T1) / 10) - 78 * weich((f - T1 - 27) / 11)); else vorn += bohr(AB, 0, weich((f - T3 - 4) / 9));
+    // von hinten gesehen liegt die Maschine vor der Person, also hinter Kopf und Rumpf
+    if (f < 12) hinten += bohr(FACH, 0); else if (f < T1 + 17) hinten += bohr(H[0], 78 * weich((f - T1) / 10)); else if (f < T3) ding = bohr(H[0], 78 - 78 * weich((f - T1 - 27) / 11)); else vorn += bohr(AB, 0, weich((f - T3 - 4) / 9));
     if (f >= KT + 26 && f < KE + 6) seil = zug([nase, H[1], H[0]], 5, INK);
     const w = draussen && f < KE ? 1.2 * Math.sin(f * 1.1) : 0; this.w.setAttribute("transform", `translate(${r1(w)} 0)`);
     const kv = draussen || f >= KT ? k : { hinten: "", vorn: "" }, bug = this.kanu(-3.8, .8, 3);
@@ -702,10 +703,10 @@ const p13Spieldose = {
     n += `<g transform="translate(${r1(bx)} ${r1(BY - ho)})">${linie("M-20,-66l20,-22l20,22", 5)}${eck(-92, -66, 184, 52, GRUEN, 5)}${[-78, -38, 2, 42].map(x => eck(x, -56, 30, 22, WEISS, 4)).join("")}<circle cx="-52" cy="-9" r="9" fill="${WEISS}"${st(5)}/><circle cx="52" cy="-9" r="9" fill="${WEISS}"${st(5)}/></g>`;
     setze(this.t, n);
     // Kurbel vorn am Kasten: Die Füße stehen, der Körper beugt sich vor und zurück, Knie und Kopf gehen mit
-    const w = lauf * 0.18 - 0.9, kx = BX + BB - 52, ky = 706, KR = 50, gx = kx + KR * Math.cos(w), gy = ky + KR * Math.sin(w), G = 5, PX = 1500, PY = 884, vor = -Math.cos(w), tief = Math.sin(w), an_ = weich((t - 236) / 16), ruh = t < 16 || t >= 250;
+    const w = lauf * 0.18 - 0.9, kx = BX + BB - 52, ky = 706, KR = 50, gx = kx + KR * Math.cos(w), gy = ky + KR * Math.sin(w), G = 5, PX = 1456, PY = 884, vor = -Math.cos(w), tief = Math.sin(w), an_ = weich((t - 236) / 16), ruh = t < 16 || t >= 250;
     const S = Math.sin(w - .7);
     setze(this.k, `<circle cx="${kx}" cy="${ky}" r="66" fill="${WEISS}"${st(5)}/><circle cx="${kx}" cy="${ky}" r="54" fill="none"${st(3)}/>` + zug([[kx, ky], [gx, gy]], 24, INK) + zug([[kx, ky], [gx, gy]], 14, WEISS) + `<circle cx="${kx}" cy="${ky}" r="12" fill="${WEISS}"${st(5)}/>`);
-    let p = { x: PX, y: PY, g: G, blick: 270, saat: 4, lehne: 10 + 9 * vor, kruemme: 3 + 4 * vor, huefte: [-1.4 * vor, 1.6 + 1.4 * tief], beine: [{ fuss: [PX - 26, PY + 4] }, { fuss: [PX + 34, PY - 4] }], kopf: { neig: 4 + 7 * S }, arme: [{ zu: [gx, gy], hand: "faust", lage: "vorn" }, { winkel: [-10 - 12 * vor, 26], lage: "hinten" }], augen: "punkt", lid: Math.max(0, Math.min(1, 1.6 * S)), mund: S > .2 ? "lachen" : "laecheln", ding: `<circle cx="${r1(gx)}" cy="${r1(gy)}" r="15" fill="${WEISS}"${st(5)}/>` };
+    let p = { x: PX, y: PY, g: G, blick: 270, saat: 4, lehne: 11 + 9 * vor + 3 * Math.max(0, tief), kruemme: 4 + 4 * vor + 4 * Math.max(0, tief), huefte: [-1.4 * vor, 1.6 + 2.4 * Math.max(0, tief)], beine: [{ fuss: [PX - 26, PY + 4] }, { fuss: [PX + 34, PY - 4] }], kopf: { neig: 4 + 7 * S }, arme: [{ zu: [gx, gy], hand: "faust", lage: "vorn" }, { winkel: [-10 - 12 * vor, 26], lage: "hinten" }], augen: "punkt", lid: Math.max(0, Math.min(1, 1.6 * S)), mund: S > .2 ? "lachen" : "laecheln", ding: `<circle cx="${r1(gx)}" cy="${r1(gy)}" r="15" fill="${WEISS}"${st(5)}/>` };
     if (t >= 250) { const q = spielt(t, p, [[252, 16, { lehne: 0, kruemme: 0, huefte: [0, 0], kopf: { neig: -4 }, seh: [0, -.5], lid: 0, augen: "froh", mund: "lachen", beine: p.beine, arme: [{ winkel: [120, 30], hand: "offen" }, {}] }]]); p = { ...q, ding: "" }; this.k.innerHTML += `<circle cx="${r1(gx)}" cy="${r1(gy)}" r="15" fill="${WEISS}"${st(5)}/>`; this.k.alt = ""; }
     setze(this.p, mensch(p));
   }

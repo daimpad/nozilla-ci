@@ -366,7 +366,7 @@ const p41sofa = (() => {
       });
       s += teile[0][0] + teile[1][0] + bei(x, y, sofa, dreh(w)) + teile[0][1] + teile[1][1];
       // Hände vor das Sofa: der nahe Arm liegt schon davor, dazu Schwungstriche
-      if (f >= 14 && f < 74) s += strich(zerr > 0.5 ? `M${MX + 330},620h54M${MX + 340},646h34` : zerr < -0.5 ? `M${MX - 330},620h-54M${MX - 340},646h-34` : "", 5);
+      if (f >= 14 && f < 74) s += strich(zerr > 0.5 ? `M${MX + 392},752h54M${MX + 402},778h34` : zerr < -0.5 ? `M${MX - 392},752h-54M${MX - 402},778h-34` : "", 5);
       for (const a of st) s += schlag(f - a, L0 - 10, O + D + 6, 26, 5, 0.3, 2.2, 30, 6) + schlag(f - a, L1 + 10, O + D + 6, 26, 5, 0.9, 2.8, 30, 6);
       for (let i = 0; i < 14; i++) { const a = st[i % 3], n = f - a; if (n >= 0 && n < 26) s += eck([[-6, -5], [7, -3], [3, 6]].map(q => [q[0] + L0 + 20 + zufall(i) * 380 + (zufall(i + 4) - 0.5) * 3 * n, q[1] + O + D + 0.6 * n * n]), WEISS, 3); }
       // oben: kommt dazu, sieht hinunter, zeigt die Drehung

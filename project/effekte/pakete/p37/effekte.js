@@ -259,7 +259,7 @@ const p37schule = motiv(192, f => {
   // Lehrkraft
   const L = haltung("p37-lehrer", [[0, "sitzt"], [44, "zeigt"], [br - 6, "bremst"], [br + 5, "ruckt"], [br + 32, "atmet"]], f);
   const druck = ab(f, br - 5, 5) , gr = f >= br;
-  const pedal = strich(`M-160 -96L${r1(-118 + druck * 10)} -150`, 5) + bei(-132 + druck * 12, -140, kiste(-13, -62, 26, 104, gr ? GRUEN : WEISS, 3.5) + strich("M-13 -40H13M-13 -18H13M-13 4H13M-13 26H13", 3), 14 + druck * 8);
+  const pedal = strich(`M-160 -96L${r1(-118 + druck * 10)} -150`, 5) + bei(-132 + druck * 12, -140, kiste(-13, -62, 26, 104, gr ? INK : WEISS, 3.5) + strich("M-13 -40H13M-13 -18H13M-13 4H13M-13 26H13", 3, gr ? WEISS : INK), 14 + druck * 8);
   // die KI: Bildschirm auf dem Fahrersitz, zwei Greifer am Lenkrad
   const wach = f >= br + 3, lid = f % 47 > 43 && !wach, dr = f < br ? 7 * Math.sin(f * 0.16) : 0;
   const blick = f < 38 ? 0 : 7, auge = a => wach ? kiste(a - 15, -26, 30, 34, INK, 2) + `<rect x="${a - 8}" y="-20" width="10" height="10" fill="${WEISS}"/>` : lid ? strich(`M${a - 12 + blick} -8h24`, 5) : kiste(a - 10 + blick, -20, 20, 24, INK, 2);
@@ -384,7 +384,7 @@ const p37stuetz = motiv(240, f => {
   const weg = s + hx, L = 54, u = weg / (L * g), still = ab(f, ende + 10, 16), schritt = schreiten(u, L, { lauf: true });
   const buecke = ab(f, 40, 14) * (1 - ab(f, los + 6, 18));
   // Mitlaufen: Die Welt zieht vorbei; wer stehen bleibt, fährt mit der Straße aus dem Bild. Darum joggt er bis zum Schluss mit
-  const h0 = [hx + 26 * g * 0.9, Y - 50 * g], jubel = ab(f, los + 40, 14), hoch = [hx + 21 * g, Y - (95 + 1.5 * Math.sin(f * 0.25)) * g], trag = [hx + 27 * g, Y - 46 * g];
+  const h0 = [hx + 26 * g * 0.9, Y - 50 * g], jubel = ab(f, los + 40, 14), hoch = [hx + 40 * g, Y - (84 + 1.5 * Math.sin(f * 0.25)) * g], trag = [hx + 27 * g, Y - 46 * g];
   const ziel = ab_ ? [0, 1].map(i => { const a = mische(sitzt0(los)[i], trag[i], ab(f, los, 16)); return mische(a, hoch[i], jubel); }) : sitzt;
   function sitzt0(q) { const w = dreh([-94, 6], 7 * Math.sin(q * 0.75)); return [1010 + (-52 + w[0]) * G, Y + (-80 + w[1]) * G]; }
   const dr = f * 0.55 * locker, greift = MENSCH.weich((f - 46) / 14), am2 = [ziel[0] + (ab_ ? 0 : 9 * Math.cos(f * 0.6) * greift), ziel[1] + (ab_ ? nr * G * 0.9 * ab(f, los, 10) : 9 * Math.sin(f * 0.6) * greift)];

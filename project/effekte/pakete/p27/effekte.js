@@ -146,7 +146,7 @@ const p27Mixer = {
     if (f >= 204 && f < AB) { w = 6 * Math.sin((f - 204) / 12 * PI2); blatt = -w * 1.6; const duck = Math.sin(Math.PI * anteil(f, 210, 7)); by = 1 - 0.1 * duck; bx = 1 + 0.06 * duck; }
     if (t1 >= 0) { const v = 34.9, g = 3.04, tempo = Math.max(-1, Math.min(1, (v - g * t1) / v)); x = 620 * u ** 1.5; y = t2 >= 0 ? 0 : Math.min(-318 - v * t1 + g / 2 * t1 * t1, 0); by = 1 + 0.09 * Math.abs(tempo); bx = 2 - by; w = 9 * Math.sin(Math.PI * u); blatt = -16 * tempo; }
     if (t2 >= 0) { const q = Math.exp(-t2 / 6); by = 1 - 0.17 * q * Math.cos(t2 * 0.6); bx = 2 - by; w = -4 * Math.exp(-t2 / 8) * Math.sin(t2 * 0.45); blatt = 20 * Math.exp(-t2 / 9) * Math.cos(t2 * 0.4); }
-    const s = mische(0.85, 1.42, sanft((u - 0.35) / 0.65)) * mische(0.25, 1, wird), ding = m => `<g transform="${ort(x / m, (y - 100 * (1 - wird)) / m, ` rotate(${r1(w)}) scale(${(s * bx / m).toFixed(3)} ${(s * by / m).toFixed(3)})`)}">${duenn(MISCHUNG(f, blatt), s)}</g>`;
+    const s = mische(0.76, 1.42, sanft((u - 0.35) / 0.65)) * mische(0.25, 1, wird), ding = m => `<g transform="${ort((x - 16 * wird * (1 - u)) / m, (y - 100 * (1 - wird)) / m, ` rotate(${r1(w)}) scale(${(s * bx / m).toFixed(3)} ${(s * by / m).toFixed(3)})`)}">${duenn(MISCHUNG(f, blatt), s)}</g>`;
     this.innen.innerHTML = innen + (f >= 156 && t1 < 6 ? ding(K) : ""); this.raus.innerHTML = t1 >= 6 ? `<g transform="translate(${mx} 900)">${ding(1)}</g>` : "";
     // Deckel: auf zum Füllen, zu, klopft, sitzt auf den Blättern, fällt zurück und wackelt nach
     const offen = f < 84 ? weg(f, 4, 10) : 1 - weg(f, 78, 10), kopf = (-y + 317 * s * by) / K - 640, d1 = f - AB - 11, FALL = 15, ab3 = anteil(d1, 0, FALL), hut = f >= 188 && d1 < 0 ? Math.max(kopf, 0) : d1 >= 0 ? 413 * (1 - ab3 * ab3) : 26 * klopf, zu = d1 - FALL;
@@ -576,11 +576,11 @@ const p27Kaffee = {
       ${viereck(X - 170, T - 30, 330, 30, WEISS, 5)}${viereck(X - 170, T - 400, 92, 372, "url(#p27c-r)", 5)}${viereck(X - 62, T - 36, 200, 8, INK, 3)}<circle cx="${X - 124}" cy="${T - 60}" r="13" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`;
     this.kopf.innerHTML = `${viereck(X - 170, T - 420, 330, 92, WEISS, 5)}${viereck(X - 150, T - 442, 290, 22, WEISS, 5)}${vieleck([[X - 44, T - 328], [X + 124, T - 328], [X + 84, T - 256], [X - 4, T - 256]], WEISS, 5)}${strich(`M${X - 30},${T - 304}H${X + 110}`, 3.5)}${viereck(X + 30, T - 256, 20, 12, INK, 3)}`;
     // Server: vier Einschübe, oben der Einfüllstutzen
-    const S = this.S = [1290, 560, 270, 354]; this.server.innerHTML = `${viereck(S[0] + 16, Y - 18, 40, 18, INK, 3)}${viereck(S[0] + S[2] - 56, Y - 18, 40, 18, INK, 3)}${viereck(...S, WEISS, 5)}${[0, 1, 2, 3].map(i => viereck(S[0] + 22, S[1] + 26 + i * 80, S[2] - 44, 60, WEISS, 3.5) + strich([0, 1, 2, 3, 4, 5].map(q => `M${S[0] + 104 + q * 21},${S[1] + 40 + i * 80}v32`).join(""), 3.5)).join("")}<g class="lampen"></g>`;
+    const S = this.S = [1205, 560, 270, 354]; this.server.innerHTML = `${viereck(S[0] + 16, Y - 18, 40, 18, INK, 3)}${viereck(S[0] + S[2] - 56, Y - 18, 40, 18, INK, 3)}${viereck(...S, WEISS, 5)}${[0, 1, 2, 3].map(i => viereck(S[0] + 22, S[1] + 26 + i * 80, S[2] - 44, 60, WEISS, 3.5) + strich([0, 1, 2, 3, 4, 5].map(q => `M${S[0] + 104 + q * 21},${S[1] + 40 + i * 80}v32`).join(""), 3.5)).join("")}<g class="lampen"></g>`;
     this.lampen = svg.querySelector(".lampen"); const m = this.m = S[0] + 90;
     this.stutzen.innerHTML = vieleck([[m - 44, S[1] - 58], [m + 44, S[1] - 58], [m + 18, S[1] - 18], [m + 18, S[1]], [m - 18, S[1]], [m - 18, S[1] - 18]], WEISS, 5);
     // Schlauch: taucht in die Kanne, hängt durch, liegt in der Gabel, hängt wieder durch und mündet im Stutzen
-    const G = [860, 520]; this.k = kurve([[X + 52, T - 52], [X + 66, T - 130], [X + 118, T - 222], [X + 186, T - 196], [X + 290, T - 20], [X + 410, T - 14], [G[0] - 30, G[1] + 10], G, [G[0] + 34, G[1] + 14], [G[0] + 170, 666], [G[0] + 300, 646], [m - 60, 470], [m - 14, 440], [m, 474], [m, S[1] - 48]]);
+    const G = [825, 520]; this.k = kurve([[X + 52, T - 52], [X + 66, T - 130], [X + 118, T - 222], [X + 186, T - 196], [X + 290, T - 20], [X + 410, T - 14], [G[0] - 30, G[1] + 10], G, [G[0] + 34, G[1] + 14], [G[0] + 170, 666], [G[0] + 300, 646], [m - 60, 470], [m - 14, 440], [m, 474], [m, S[1] - 48]]);
     const e = document.createElementNS(NS, "path"); e.setAttribute("d", this.k); this.L = e.getTotalLength(); this.bei = u => { const q = e.getPointAtLength(u * this.L); return [q.x, q.y]; };
     // Astgabel, unten in einem Eimer
     this.gabel.innerHTML = flaeche(`M${G[0] - 9},${Y - 90}L${G[0] - 8},${G[1] + 66}L${G[0] - 44},${G[1] - 18}L${G[0] - 30},${G[1] - 24}L${G[0]},${G[1] + 34}L${G[0] + 30},${G[1] - 24}L${G[0] + 44},${G[1] - 18}L${G[0] + 9},${G[1] + 66}L${G[0] + 9},${Y - 90}Z`, WEISS, 5) + strich(`M${G[0]},${G[1] + 90}V${Y - 110}`, 3) + vieleck([[G[0] - 62, Y - 104], [G[0] + 62, Y - 104], [G[0] + 48, Y], [G[0] - 48, Y]], WEISS, 5) + strich(`M${G[0] - 59},${Y - 84}H${G[0] + 59}`, 3.5);
@@ -604,7 +604,7 @@ const p27Kaffee = {
     if (brueht > 0) for (let i = 0; i < 3; i++) { const q = (f / 34 + i / 3) % 1, x = X - 60 + 56 * i, y = T - 456 - 60 * q, l = 34 * Math.sin(Math.PI * q) * brueht; if (l > 5) dm += `M${x},${r1(y)}q-11,${r1(-l / 2)} 0,${r1(-l)}t0,${r1(-l)}`; }
     this.dampf.innerHTML = tr + (dm ? strich(dm, 5, rund) : "");
     // Die Person daneben ist erst sehr zufrieden
-    const px = 1720, G = 3.4, ab = aus + 4, plan = [[0, { h: RUHT, blick: 330 }], [22, { h: [[-31, -62], RUHT[1]], hand: ["daumen", "locker"], augen: "froh", mund: "froh", blick: 330 }, 14], [96, { h: RUHT, blick: 305 }, 16], [ab, { h: RAUFT, hand: ["offen", "offen"], augen: "gross", brauen: "sorge", mund: "staunen", blick: 335 }, 10]];
+    const px = 1640, G = 3.4, ab = aus + 4, plan = [[0, { h: RUHT, blick: 330 }], [22, { h: [[-31, -62], RUHT[1]], hand: ["daumen", "locker"], augen: "froh", mund: "froh", blick: 330 }, 14], [96, { h: RUHT, blick: 305 }, 16], [ab, { h: RAUFT, hand: ["offen", "offen"], augen: "gross", brauen: "sorge", mund: "staunen", blick: 335 }, 10]];
     setze(this.fig, MENSCH.zeichne({ x: px, y: Y, g: G, seh: f > 96 && f < ab ? [-0.4, -0.1] : [0, 0], ...haltung(f, plan, [px, Y, G]), lid: MENSCH.lid(f, 5) }));
   }
 };

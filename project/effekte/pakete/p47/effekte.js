@@ -491,7 +491,7 @@ const p47fund = einmal(252, {
 
 /* ---- 447 Geschenk an der Leine ---- */
 pose("bommel", (() => { const freut = { h: [[14, -50], [17, -53]], augen: "gross", mund: "lachen" }, fasst = { h: [[30, -54, "offen"], [31, -56, "offen"]], lehne: 5, mund: "lachen" }, traegt = { h: [[24, -46], [26, -49]], ...FROH }, ruck = { h: [[21, -49], [23, -52]], lehne: -19, huefte: [-3, 3], ...STAUNT, fuesse: [{ fuss: [10, 0], winkel: -16 }, { fuss: [-4, 0], winkel: 0 }] };
-  const steht = { ...traegt, ...SORGE, lehne: -5, augen: "gross" }, stemmt = { ...steht, h: [[31, -42], [32, -45]], lehne: 13, huefte: [5, 3], ...MUEHE, fuesse: [{ fuss: [12, 0], winkel: 0 }, { fuss: [-9, 0], winkel: 12 }] };
+  const steht = { ...traegt, ...SORGE, lehne: -5, augen: "gross" }, stemmt = { ...steht, h: [[41, -39], [42, -42]], lehne: 9, huefte: [4, 3], ...MUEHE, fuesse: [{ fuss: [12, 0], winkel: 0 }, { fuss: [-9, 0], winkel: 12 }] };
   return { "l-steht": {}, "l-freut": folge({}, freut, 9), "l-fasst": folge(freut, fasst, 10), "l-haelt": folge(fasst, { ...traegt }, 8), "l-traegt": gang({ h: traegt.h, ...FROH }), "l-ruck": folge({ ...traegt }, ruck, 4), "l-blick": folge(ruck, { ...steht, blick: 60, seh: [-0.9, 0.1] }, 12), "l-stemmt": folge({ ...steht, blick: 60, seh: [-0.9, 0.1] }, stemmt, 8), "l-ende": folge(stemmt, { ...steht, blick: 60, seh: [-0.9, 0.1] }, 12) }; })());
 /* die große Hand des Pakets: flach hingehalten bis zur Faust; jeder Stand wird einmal gerechnet */
 const LEINE = {}, leinenhand = u => { const k = Math.round(u * 10); return LEINE[k] ||= handZeichnen({ g: 0.78, haltung: k ? handMischen("flach", "griff", k / 10) : "flach", ansicht: "seite", dreh: 90, arm: 1500, strich: 6 }).ganz; };

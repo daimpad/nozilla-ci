@@ -8,7 +8,7 @@
   "text": "Alle wärmen sich am Feuer, niemand legt nach. Es wird dunkler und kälter, obwohl der Holzstoß gleich danebensteht, bis eine Person aufsteht. Es passt zur Pflege von Gemeingütern.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 286,
    "danach": "steht",
    "gruen": true,
    "zweck": "Pflege von Gemeingütern"
@@ -38,7 +38,7 @@
   "text": "Ein prächtiger Bau aus Schnee wird eingeweiht. Dann kommt die Sonne, und übrig bleiben Hut und Pfütze. Es passt zu befristeter Förderung.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 264,
    "danach": "steht",
    "gruen": true,
    "zweck": "befristete Förderung"
@@ -53,7 +53,7 @@
   "text": "Eine Flamme zündet die nächste an, und die erste brennt unverändert weiter. Mit jeder Kerze wird es heller. Es passt zum Teilen von Wissen.",
   "film": {
    "lauf": "einmal",
-   "ende": 232,
+   "ende": 236,
    "danach": "steht",
    "gruen": true,
    "zweck": "Wissen teilen"
@@ -68,7 +68,7 @@
   "text": "Die Figur zieht an der Schnur wie an einer Lampe, und es ist Abend. Es passt zum Abschluss eines Films.",
   "film": {
    "lauf": "einmal",
-   "ende": 110,
+   "ende": 116,
    "danach": "steht",
    "gruen": true,
    "zweck": "Abschluss"
@@ -80,10 +80,10 @@
   "nr": 442,
   "name": "Handtuch auf der Liege",
   "kategorie": "themenbilder",
-  "text": "Im Morgengrauen liegt auf jeder Liege ein Handtuch, und den ganzen Tag kommt niemand. Wer einen Platz sucht, sitzt daneben im Sand. Es passt zu Daten, die gehortet werden.",
+  "text": "Im Morgengrauen liegt auf jeder Liege ein Handtuch, und den ganzen Tag kommt niemand. Wer einen Platz sucht, sitzt daneben auf dem Schwimmreifen. Es passt zu Daten, die gehortet werden.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 352,
    "danach": "steht",
    "gruen": false,
    "zweck": "Daten, die gehortet werden"
@@ -113,7 +113,7 @@
   "text": "Eine Person klopft das Eis ab und findet die dünne Stelle. Die anderen gehen in ihrer Spur sicher hinüber. Es passt zum Testen vor der Einführung.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 286,
    "danach": "steht",
    "gruen": true,
    "zweck": "Testen vor der Einführung"
@@ -128,7 +128,7 @@
   "text": "Zwei Burgen, eine Welle: Die große zerfließt, stehen bleibt die kleine, um die jemand einen Graben gezogen hat. Es passt zur Vorsorge.",
   "film": {
    "lauf": "einmal",
-   "ende": 262,
+   "ende": 264,
    "danach": "steht",
    "gruen": true,
    "zweck": "Vorsorge"
