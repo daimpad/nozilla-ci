@@ -14,6 +14,11 @@
    for every film. The language of the buttons follows the next lang attribute.
    Players that are added later: nz.player(figure).
 
+   The preview picture (poster) opens like a curtain while the mouse is on it,
+   and the film runs behind it without sound. data-nz-preview="24" on the
+   figure says from which second; without it the script takes a third of the
+   length, past intro and title.
+
    data-nz-voice="7.2 11.4" on the figure (optional, only for a film whose
    speaker is an AI voice): shows the notice "AI voice" once in the picture.
    First number: second of the title card, after the intro without voice.
@@ -137,7 +142,7 @@
     video.parentNode.insertBefore(stage, video);
     stage.appendChild(video);
     var start = el("span", "nz-player__start", { "aria-hidden": "true" });
-    start.innerHTML = icon("play");
+    start.innerHTML = '<svg viewBox="0 0 112 118" focusable="false"><path d="M24 14 104 62 24 110Z"/><path d="M16 6 96 54 16 102Z"/></svg>';
     var caption = el("div", "nz-player__caption");
     var line = document.createElement("p");
     caption.appendChild(line);
@@ -170,6 +175,62 @@
       btn.innerHTML = icon(name);
       btn.setAttribute("aria-label", label);
       btn.title = label + " (" + key + ")";
+    }
+
+    /* ── Curtain: the preview picture in two halves ───────────────────────
+       A second video runs behind it, so that place, sound and subtitles of the
+       film itself stay untouched. It is fetched with the first hover, never on
+       a phone. The curtain opens only when there is a picture to show. */
+    var curtain = null, preview = null, hovered = false;
+    var poster = video.getAttribute("poster");
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (poster) {
+      curtain = el("div", "nz-player__curtain", { "aria-hidden": "true" });
+      ["l", "r"].forEach(function (side) {
+        var half = el("div", "nz-player__half nz-player__half--" + side);
+        half.appendChild(el("img", "", { src: poster, alt: "" }));
+        curtain.appendChild(half);
+      });
+      stage.insertBefore(curtain, start);
+      stage.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse" || !curtain) return;
+        hovered = true;
+        root.classList.add("is-hovered");
+        if (calm.matches || (navigator.connection && navigator.connection.saveData)) return;
+        if (!preview) {
+          preview = document.createElement("video");
+          preview.muted = true;
+          preview.loop = true;
+          preview.playsInline = true;
+          preview.tabIndex = -1;
+          preview.addEventListener("loadedmetadata", function () {
+            var at = parseFloat(root.getAttribute("data-nz-preview"));
+            preview.currentTime = isNaN(at) ? preview.duration / 3 : Math.min(at, preview.duration);
+          });
+          preview.addEventListener("timeupdate", function () { if (preview && hovered && !preview.paused) root.classList.add("is-open"); });
+          preview.src = video.currentSrc || video.src;
+          curtain.insertBefore(preview, curtain.firstChild);
+        } else if (preview.readyState >= 2) root.classList.add("is-open");
+        preview.play().catch(function () { /* no preview: the picture stays closed */ });
+      });
+      stage.addEventListener("pointerleave", function () {
+        hovered = false;
+        root.classList.remove("is-hovered");
+        if (!curtain) return;
+        root.classList.remove("is-open");
+        if (preview) preview.pause();
+      });
+    }
+    // The film begins: the halves leave the picture, or are gone at once (jump, reduced motion).
+    function drawCurtain(slowly) {
+      start.hidden = true;
+      if (!curtain) return;
+      var old = curtain;
+      curtain = null;
+      if (preview) { preview.pause(); preview.removeAttribute("src"); preview.load(); preview.remove(); preview = null; }
+      if (!slowly || calm.matches) { old.remove(); return; }
+      root.classList.add("is-gone");
+      setTimeout(function () { old.remove(); }, 600);
     }
 
     /* ── Subtitles ──────────────────────────────────────────────────────────
@@ -323,7 +384,7 @@
       total.textContent = " / " + clock(d);
     }
     function showSound() { face(mute, video.muted ? "muted" : "sound", video.muted ? t.unmute : t.mute, "M"); }
-    function fail() { start.hidden = true; message.hidden = false; message.textContent = t.error; }
+    function fail() { drawCurtain(false); message.hidden = false; message.textContent = t.error; }
 
     play.addEventListener("click", toggle);
     mute.addEventListener("click", function () { video.muted = !video.muted; });
@@ -331,12 +392,12 @@
     video.addEventListener("play", function () {
       if (playing && playing !== video) playing.pause();
       playing = video;
-      start.hidden = true;
+      drawCurtain(true);
       showPlay();
       wake();
     });
     video.addEventListener("pause", function () { showPlay(); wake(); });
-    video.addEventListener("seeking", function () { start.hidden = true; });
+    video.addEventListener("seeking", function () { drawCurtain(false); });
     ["timeupdate", "seeking", "seeked", "loadedmetadata", "durationchange"].forEach(function (e) {
       video.addEventListener(e, function () { showTime(); draw(); });
     });
@@ -413,7 +474,7 @@
       e.preventDefault();
     });
 
-    if (!video.paused) { start.hidden = true; playing = video; }
+    if (!video.paused) { drawCurtain(false); playing = video; }
     showPlay(); showTime(); showSound(); showFull(); showSubtitles();
   };
 

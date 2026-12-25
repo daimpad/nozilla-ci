@@ -110,7 +110,7 @@ und [`FIGUR.md`](FIGUR.md).
 | Bezeichnung | Space Mono Bold, Versalien, Sperrung 0,12 em | 24 px |
 | Bezeichnung über Ding oder Figur | Space Mono Bold wie oben | 32 px |
 | Bezeichnung auf einer Karte | Space Mono Bold wie oben | 28 px |
-| Untertitel | Inter Regular, schwarz auf Weiß | 40 px |
+| Untertitel | Inter Regular, Weiß auf Schwarz | 40 px |
 
 * Karten, Bezeichnungen im Bild und Zusammenfassung sind größer als Tabelle und
   Grafik, damit sie auf dem Telefon lesbar bleiben (entschieden am 24. 12. 2026).

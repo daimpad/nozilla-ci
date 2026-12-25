@@ -89,7 +89,7 @@ try {
     await foto(p, "2-untertitel");
     const m = await masse(seite);
     pruefe("Schrift 40 px auf 1920 px, mindestens 16 px", Math.abs(m.px - Math.max(16, m.video.b * 40 / 1920)) < 0.1, m);
-    pruefe("Inter, Schwarz auf Weiß", m.schrift.startsWith("Inter") && m.farbe === "rgb(0, 0, 0)" && m.grund === "rgb(255, 255, 255)", m);
+    pruefe("Inter, Weiß auf Schwarz", m.schrift.startsWith("Inter") && m.farbe === "rgb(255, 255, 255)" && m.grund === "rgb(0, 0, 0)", m);
     pruefe("Untertitel im unteren Fünftel", m.text.o >= m.video.u - m.video.h * 0.2 - 0.5 && m.text.u <= m.video.u + 0.5, m);
     pruefe("Untertitel mittig", Math.abs(m.text.l + m.text.r - m.video.l - m.video.r) < 2, m);
     pruefe("Leiste liegt unter dem Bild", m.leiste.o >= m.video.u - 0.5, m);
@@ -172,7 +172,7 @@ try {
   for (const breite of [320, 390]) {
     const { kontext, seite, p, cc } = await oeffne({ viewport: { width: breite, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const leer = await p.boundingBox(), zeichen = await p.locator(".nz-player__start").boundingBox(), film = await p.locator("video").boundingBox();
-    pruefe(`${breite} px: Startzeichen liegt im Bild`, zeichen.y + zeichen.height <= film.y + film.height && zeichen.x + zeichen.width <= film.x + film.width, [zeichen, film]);
+    pruefe(`${breite} px: Startzeichen steht in der Mitte des Bildes`, Math.abs(zeichen.y + zeichen.height / 2 - film.y - film.height / 2) < 2 && Math.abs(zeichen.x + zeichen.width * 0.42 - film.x - film.width / 2) < 2, [zeichen, film]);
     await foto(p, `6-handy-${breite}-start`);
     await springe(seite, 7);
     const m = await masse(seite), voll = await p.boundingBox();
@@ -253,6 +253,36 @@ try {
       await kontext.close();
     }
   }
+  // ── Vorhang ───────────────────────────────────────────────────────────
+  {
+    const { kontext, seite, p } = await oeffne();
+    const haelfte = () => p.locator(".nz-player__half--l").evaluate((n) => n.getBoundingClientRect().right - n.closest(".nz-player__stage").getBoundingClientRect().left);
+    const offen = () => p.evaluate((n) => n.classList.contains("is-open"));
+    const zu = await haelfte();
+    pruefe("Vorhang: ohne Maus lädt keine Vorschau", (await p.locator(".nz-player__curtain video").count()) === 0);
+    await p.locator(".nz-player__stage").hover();
+    await seite.waitForFunction(() => document.querySelector(".nz-player").classList.contains("is-open"), null, { timeout: 5000 });
+    await seite.waitForTimeout(600);
+    const auf = await haelfte();
+    const v = await p.locator(".nz-player__curtain video").evaluate((n) => ({ stumm: n.muted, laeuft: !n.paused, zeit: n.currentTime }));
+    pruefe("Vorhang: teilt sich unter der Maus, dahinter läuft der Film stumm", auf < zu * 0.5 && v.stumm && v.laeuft && v.zeit > 3, [zu, auf, v]);
+    pruefe("Vorhang: der Film selbst steht noch am Anfang", (await bild(seite)).steht && (await bild(seite)).zeit === 0);
+    await foto(p, "10-vorhang");
+    await seite.mouse.move(2, 2);
+    await seite.waitForTimeout(600);
+    pruefe("Vorhang: schließt sich, wenn die Maus geht", Math.abs((await haelfte()) - zu) < 1 && !(await offen()));
+    await p.locator(".nz-player__stage").click();
+    await seite.waitForFunction(() => document.querySelector(".nz-player video").currentTime > 0.9);
+    pruefe("Vorhang: beim Abspielen verschwindet er ganz", (await p.locator(".nz-player__curtain").count()) === 0 && (await p.locator("video").count()) === 1);
+    await kontext.close();
+  }
+  {
+    const { kontext, seite, p } = await oeffne({ reducedMotion: "reduce" });
+    await p.locator(".nz-player__stage").hover();
+    await seite.waitForTimeout(500);
+    pruefe("Vorhang: bleibt bei verringerter Bewegung zu", (await p.locator(".nz-player__curtain video").count()) === 0);
+    await kontext.close();
+  }
   // ── Lizenzzeile ───────────────────────────────────────────────────────
   {
     const { kontext, seite, p } = await oeffne({ permissions: ["clipboard-read", "clipboard-write"] });
@@ -304,7 +334,7 @@ try {
     const { kontext, seite, p } = await oeffne({ colorScheme: "dark" });
     await springe(seite, 7);
     const m = await masse(seite);
-    pruefe("Dunkles Thema: Untertitel bleiben Schwarz auf Weiß", m.farbe === "rgb(0, 0, 0)" && m.grund === "rgb(255, 255, 255)", m);
+    pruefe("Dunkles Thema: Untertitel bleiben Weiß auf Schwarz", m.farbe === "rgb(255, 255, 255)" && m.grund === "rgb(0, 0, 0)", m);
     await foto(p, "7-dunkel");
     await kontext.close();
   }
