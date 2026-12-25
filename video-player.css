@@ -34,41 +34,34 @@
 .nz-player video::cue { font-family: "Inter", system-ui, sans-serif; color: #FFFFFF; background: #000000; }
 .nz-player__stage { position: relative; container-type: inline-size; cursor: pointer; }
 
-/* Start sign: the one green spot, in the middle of the picture, gone with the
-   first play. The place is reckoned from the width, because on the phone the
-   subtitles stand in the same box below the picture. */
+/* Start sign: the one green spot, in the middle of the picture. The cover is as
+   large as the picture alone, because on the phone the subtitles stand in the
+   same box below it, and it cuts the sign off when that shoots out. */
+.nz-player__cover { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; pointer-events: none; }
+.nz-player__cover::before { content: ""; position: absolute; inset: 0; background: #FFFFFF; opacity: 0; transition: opacity .3s linear; }
+.nz-player.is-hovered .nz-player__cover::before { opacity: .6; }
+.nz-player.is-started .nz-player__cover::before { opacity: 0; }
 .nz-player__start {
   position: absolute; left: 50%; top: 50%;
-  top: 28.125cqw;
   width: 120px;
   width: clamp(72px, 19cqw, 260px);
   transform: translate(-42%, -50%);
-  pointer-events: none;
 }
 .nz-player__start svg { display: block; width: 100%; height: auto; overflow: visible; }
 .nz-player__start path { fill: #000000; stroke: #000000; stroke-width: 5; stroke-linejoin: miter; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
 .nz-player__start path + path { fill: var(--nz-signal, #00FF9C); }
 .nz-player.is-hovered .nz-player__start path { transform: translate(4px, 4px); }
 .nz-player.is-hovered .nz-player__start path + path { transform: translate(-3px, -3px); }
-
-/* Curtain: the preview picture in two halves, the film runs behind it */
-.nz-player__curtain { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; pointer-events: none; }
-.nz-player__curtain video { position: absolute; inset: 0; height: 100%; }
-.nz-player__half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.nz-player__half img { position: absolute; top: 0; width: 200%; max-width: none; height: 100%; object-fit: cover; }
-.nz-player__half--l { left: 0; }
-.nz-player__half--l img { left: 0; }
-.nz-player__half--r { right: 0; }
-.nz-player__half--r img { right: 0; }
-.nz-player__half::after { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; background: #000000; visibility: hidden; }
-.nz-player__half--l::after { right: 0; }
-.nz-player__half--r::after { left: 0; }
-.nz-player.is-open .nz-player__half::after, .nz-player.is-gone .nz-player__half::after { visibility: visible; }
-.nz-player.is-open .nz-player__half--l { transform: translateX(-54%); }
-.nz-player.is-open .nz-player__half--r { transform: translateX(54%); }
-.nz-player.is-gone .nz-player__half--l { transform: translateX(-101%); }
-.nz-player.is-gone .nz-player__half--r { transform: translateX(101%); }
-@media (prefers-reduced-motion: reduce) { .nz-player__half, .nz-player__start path { transition: none; } }
+/* Push: draws back, then leaves to the right (PUSH_MS in the script) */
+.nz-player.is-started .nz-player__start svg { animation: nz-player-push .5s both; }
+@keyframes nz-player-push {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  34% { transform: translateX(-7cqw) scaleX(.86); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  100% { transform: translateX(75cqw) scaleX(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nz-player__cover::before, .nz-player__start path { transition: none; }
+}
 
 .nz-player__message {
   position: absolute; inset: 0; margin: auto;
@@ -79,7 +72,7 @@
 }
 
 /* ── Notice about the AI voice: upper right, away from subtitles and start sign ── */
-.nz-player__voice {
+.nz-player__voice, .nz-player__silent {
   position: absolute; right: 16px; top: 16px;
   right: 2cqw; top: 2cqw;
   display: flex; align-items: center; gap: .5em;
@@ -90,7 +83,9 @@
   pointer-events: none;
 }
 .nz-player__voice:empty { padding: 0; border: 0; }
-.nz-player__voice svg { flex: none; width: 2.1em; height: 2.1em; }
+.nz-player__voice svg, .nz-player__silent svg { flex: none; width: 2.1em; height: 2.1em; }
+/* The film started without a click and without sound: upper left, until the sound is on */
+.nz-player__silent { right: auto; left: 16px; left: 2cqw; }
 
 /* ── Subtitles ───────────────────────────────────────────────────────────── */
 .nz-player__caption {

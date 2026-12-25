@@ -253,35 +253,100 @@ try {
       await kontext.close();
     }
   }
-  // ── Vorhang ───────────────────────────────────────────────────────────
+  // ── Startzeichen: heller unter der Maus, Schub beim Abspielen ─────────
   {
     const { kontext, seite, p } = await oeffne();
-    const haelfte = () => p.locator(".nz-player__half--l").evaluate((n) => n.getBoundingClientRect().right - n.closest(".nz-player__stage").getBoundingClientRect().left);
-    const offen = () => p.evaluate((n) => n.classList.contains("is-open"));
-    const zu = await haelfte();
-    pruefe("Vorhang: ohne Maus lädt keine Vorschau", (await p.locator(".nz-player__curtain video").count()) === 0);
-    await p.locator(".nz-player__stage").hover();
-    await seite.waitForFunction(() => document.querySelector(".nz-player").classList.contains("is-open"), null, { timeout: 5000 });
-    await seite.waitForTimeout(600);
-    const auf = await haelfte();
-    const v = await p.locator(".nz-player__curtain video").evaluate((n) => ({ stumm: n.muted, laeuft: !n.paused, zeit: n.currentTime }));
-    pruefe("Vorhang: teilt sich unter der Maus, dahinter läuft der Film stumm", auf < zu * 0.5 && v.stumm && v.laeuft && v.zeit > 3, [zu, auf, v]);
-    pruefe("Vorhang: der Film selbst steht noch am Anfang", (await bild(seite)).steht && (await bild(seite)).zeit === 0);
-    await foto(p, "10-vorhang");
+    const stand = () => seite.evaluate(() => {
+      const d = document.querySelector(".nz-player__cover");
+      if (!d) return null;
+      const z = d.querySelector(".nz-player__start svg").getBoundingClientRect(), b = d.getBoundingClientRect();
+      return { schleier: Number(getComputedStyle(d, "::before").opacity), links: (z.left - b.left) / b.width };
+    });
     await seite.mouse.move(2, 2);
-    await seite.waitForTimeout(600);
-    pruefe("Vorhang: schließt sich, wenn die Maus geht", Math.abs((await haelfte()) - zu) < 1 && !(await offen()));
-    await p.locator(".nz-player__stage").click();
+    await seite.waitForTimeout(400);
+    const ruhe = await stand();
+    await p.locator(".nz-player__stage").hover();
+    await seite.waitForTimeout(400);
+    pruefe("Start: ohne Maus ist das Vorschaubild unverändert, unter der Maus heller", ruhe.schleier === 0 && (await stand()).schleier === 0.6, [ruhe, await stand()]);
+    pruefe("Start: der Film steht dabei still", (await bild(seite)).steht && (await bild(seite)).zeit === 0);
+    await foto(p, "10-heller");
+    await seite.mouse.move(2, 2);
+    await seite.waitForTimeout(400);
+    pruefe("Start: geht die Maus, kommt das Bild zurück", (await stand()).schleier === 0, await stand());
+    // Die Bewegung wird an festen Stellen angehalten und gemessen, nicht nach der Uhr.
+    const weg = await seite.evaluate(async () => {
+      const b = document.querySelector(".nz-player__cover").getBoundingClientRect();
+      const s = document.querySelector(".nz-player__start svg");
+      document.querySelector(".nz-player__stage").click();
+      await new Promise((f) => document.querySelector(".nz-player video").addEventListener("play", f, { once: true }));
+      const a = s.getAnimations()[0];
+      if (!a) return [];
+      a.pause();
+      return [0, 170, 499].map((t) => { a.currentTime = t; return (s.getBoundingClientRect().left - b.left) / b.width; });
+    });
+    pruefe("Start: Das Dreieck holt links Schwung und verlässt das Bild rechts", weg[1] < weg[0] - 0.03 && weg[2] > 1, weg);
     await seite.waitForFunction(() => document.querySelector(".nz-player video").currentTime > 0.9);
-    pruefe("Vorhang: beim Abspielen verschwindet er ganz", (await p.locator(".nz-player__curtain").count()) === 0 && (await p.locator("video").count()) === 1);
+    pruefe("Start: danach ist das Zeichen ganz weg", (await stand()) === null);
     await kontext.close();
   }
   {
-    const { kontext, seite, p } = await oeffne({ reducedMotion: "reduce" });
-    await p.locator(".nz-player__stage").hover();
-    await seite.waitForTimeout(500);
-    pruefe("Vorhang: bleibt bei verringerter Bewegung zu", (await p.locator(".nz-player__curtain video").count()) === 0);
+    const { kontext, seite } = await oeffne({ reducedMotion: "reduce" });
+    const da = await seite.evaluate(async () => {
+      document.querySelector(".nz-player__stage").click();
+      await new Promise((f) => document.querySelector(".nz-player video").addEventListener("play", f, { once: true }));
+      return document.querySelectorAll(".nz-player__cover").length;
+    });
+    pruefe("Start: bei verringerter Bewegung verschwindet das Zeichen ohne Schub", da === 0, da);
     await kontext.close();
+  }
+  // ── Zwei Sekunden Zeiger auf dem Bild: Der Film startet von selbst ─────
+  {
+    // Die Probe hat keine Tonspur, der Browser lässt sie immer zu. Die Sperre für Ton ohne Klick wird nachgestellt.
+    const gesperrt = (s) => s.addInitScript(() => {
+      let geklickt = false;     // nicht navigator.userActivation: Playwright setzt es bei jedem evaluate
+      addEventListener("pointerdown", () => { geklickt = true; }, true);
+      const spiel = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        return this.muted || geklickt ? spiel.call(this) : Promise.reject(new DOMException("", "NotAllowedError"));
+      };
+    });
+    const faelle = [["Ton erlaubt", undefined], ["Ton gesperrt", gesperrt]].map(async ([fall, vorher]) => {
+      const { kontext, seite, p } = await oeffne({}, vorher);
+      await seite.mouse.move(2, 2);
+      await p.locator(".nz-player__stage").hover();
+      await seite.waitForTimeout(1200);
+      const frueh = (await bild(seite)).steht;
+      await seite.mouse.move(2, 2);
+      await seite.waitForTimeout(1300);
+      pruefe(`Zeiger (${fall}): kürzer als zwei Sekunden startet nichts`, frueh && (await bild(seite)).steht);
+      await p.locator(".nz-player__stage").hover();
+      await seite.waitForFunction(() => !document.querySelector(".nz-player video").paused, null, { timeout: 4000 }).catch(() => {});
+      await seite.waitForTimeout(700);
+      const b = await bild(seite), hinweis = p.locator(".nz-player__silent");
+      pruefe(`Zeiger (${fall}): nach zwei Sekunden läuft der Film, das Zeichen ist weg`, !b.steht && b.stumm === !!vorher && (await p.locator(".nz-player__cover").count()) === 0, b);
+      pruefe(`Zeiger (${fall}): Hinweis „Ton einschalten“ nur ohne Ton`, (await hinweis.count()) === (vorher ? 1 : 0));
+      if (vorher) {
+        await foto(p, "11-ohne-ton");
+        await p.locator(".nz-player__stage").click();
+        await seite.waitForTimeout(100);
+        const c = await bild(seite);
+        pruefe("Zeiger: der erste Klick schaltet den Ton ein, der Film läuft weiter", !c.steht && !c.stumm && (await hinweis.count()) === 0, c);
+      }
+      await p.locator(".nz-player__stage").click();
+      await seite.mouse.move(2, 2);
+      await p.locator(".nz-player__stage").hover();
+      await seite.waitForTimeout(2400);
+      pruefe(`Zeiger (${fall}): ein angehaltener Film startet nicht von selbst`, (await bild(seite)).steht);
+      await kontext.close();
+    });
+    const ruhig = (async () => {
+      const { kontext, seite, p } = await oeffne({ reducedMotion: "reduce" });
+      await p.locator(".nz-player__stage").hover();
+      await seite.waitForTimeout(2500);
+      pruefe("Zeiger: bei verringerter Bewegung kein Selbststart", (await bild(seite)).steht);
+      await kontext.close();
+    })();
+    await Promise.all([...faelle, ruhig]);
   }
   // ── Lizenzzeile ───────────────────────────────────────────────────────
   {
