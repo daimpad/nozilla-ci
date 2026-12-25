@@ -9,6 +9,10 @@ Zeichnungen übernommen; Tiefe, Gelenke und die Teile im Profil sind neu.
 import math
 from types import SimpleNamespace
 
+from shapely.affinity import rotate, translate
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
+
 from geruest import (Ansicht, Ellipsoid, Quer, QuerZ, Kapsel, Platte, Strang, Bild, Kugelauge, Ecken, Schlauch, Punkt,
                      Kugelzug, Verbund,
                      zerlege, ellipse_d, buckel_c, f, form, glatt)
@@ -201,9 +205,35 @@ def _ohne_linie(d):
     return f'<path d="{d}" fill="{FL}" stroke="{FL}" stroke-width="2.5" stroke-linejoin="round"/>'
 
 
+def _naht(d):
+    """Linie zwischen einem nahen und einem fernen Bein, so stark wie der Umriss."""
+    return f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def schwanz_zug(kugeln, drehpunkt, grad=0.0):
+    """Schwanz der Seitenzeichnung [(z, y, Radius)], der Ansatz steckt im Leib. Beim Wedeln biegt er sich: am Ansatz
+    wenig, zur Spitze hin ganz um grad."""
+    zug, n = [], len(kugeln) - 1
+    for i, (z, y, r) in enumerate(kugeln):
+        w = math.radians(grad * min(1.0, 1.3 * i / n))
+        dz, dy = z - drehpunkt[0], y - drehpunkt[1]
+        if i:
+            z, y = drehpunkt[0] + dz * math.cos(w) - dy * math.sin(w), drehpunkt[1] + dz * math.sin(w) + dy * math.cos(w)
+        zug.append(((0.0, y, z), r))
+    zug = Kugelzug(zug)
+    zug.kehle = 9.0
+    return zug
+
+
+KATZE_SCHWANZ = [(-15, -27.5, 6.0), (-22.5, -29.5, 4.2), (-28.2, -35.5, 3.0), (-30.0, -42, 2.6), (-29.4, -47, 2.4)]
+HUND_SCHWANZ = [(-18, -35.5, 5.2), (-25, -39, 3.8), (-29.6, -44.5, 2.6), (-31.4, -50, 2.1), (-31.0, -54.4, 1.9)]
+KATZE_BRUST = Polygon([(4, -40), (40, -40), (40, -15.5), (4, -15.5)])     # hier trennt keine Naht das ferne Vorderbein
+
+
 def katze_leib(mach, schwanz=(), umriss=False, **k):
     """Leib und Beine der Katze: (Leib, Beine). umriss: Stil „Umriss allein“; die Lagen bringen ihre Unterlage
-    selbst mit, damit die fernen Beine ihren Umriss behalten."""
+    selbst mit, damit die fernen Beine ihren Umriss behalten. schwanz: Teile, die im Profil ohne Linie in den Leib
+    übergehen (Verbund.guss)."""
     if umriss:
         mach, k = _ohne_linie, {**k, "unterlage": _umriss_allein, "mach_fern": _ohne_linie}
     leib_d = ("M-23,-25 C-23,-32 -18,-36 -10,-36 C-2,-36 6,-35 12,-33 C17,-28 15,-20 8,-18 "
@@ -223,11 +253,17 @@ def katze_leib(mach, schwanz=(), umriss=False, **k):
     beine = [hinterbein(5, -9.8), hinterbein(-5, -16.5), vorderbein(5, 14), vorderbein(-5, 7.2)]
     leib = Verbund([(z, hw[z], H[z][0], H[z][1]) for z in zs if H[z]], mach, beine, hinten=schwanz,
                    marke=["ohne-unterlage", "strich"], **k)
+    if schwanz and not k.get("schlitz"):
+        leib.guss = {"naht": _naht, "ohne": [KATZE_BRUST], "rand": 2.5 if umriss else 0.0}
     return leib, beine
 
 
-def katze_seite(mach, **k):
-    """Leib und Beine der Seitenzeichnung (Vorlage und Fassung), dieselbe Form wie auf dem Gerüst."""
+def katze_seite(mach, wedeln=None, **k):
+    """Leib und Beine der Seitenzeichnung (Vorlage und Fassung), dieselbe Form wie auf dem Gerüst. wedeln: Ausschlag
+    des Schwanzes in Grad; ohne Angabe zeichnet ihn der Aufrufer selbst."""
+    if wedeln is not None:
+        duenn = 1.2 if k.get("umriss") else 0.0          # der Strich liegt dort außen um die Form
+        k["schwanz"] = [schwanz_zug([(z, y, r - duenn) for z, y, r in KATZE_SCHWANZ], (-20, -28), wedeln)]
     return katze_leib(mach, **k)[0].zeichne(Ansicht(90))
 
 
@@ -381,16 +417,48 @@ def hund_lauf_beine(phase, gang):
     return beine
 
 
-def hund_leib(mach, lauf=None, **k):
+HUND_WINKEL = (34.6, -42.4)     # Mitte des Maulwinkels (z, y)
+
+
+def hund_maul(auf):
+    """Öffnet das Maul im Umriss des Kopfes (Anmerkung 25.12.: keine Klappe, keine Trennlinie, kein Schwarz): Der
+    Unterkiefer wächst aus Hals und Backe, das Maul ist eine Bucht mit rundem Grund im selben Umriss. auf: 0 … 1."""
+    zx, zy = HUND_WINKEL
+    r = 1.6
+    grad = 2 + 26 * auf
+    a = math.radians(grad)
+    vor = lambda l, q: (zx + l * math.cos(a) - q * math.sin(a), zy + l * math.sin(a) + q * math.cos(a))   # noqa: E731
+
+    def forme(kopf):
+        kopf = kopf.buffer(0.02).buffer(-0.02)
+        bucht = unary_union([Point(zx, zy).buffer(r, 24), Point(zx + 30, zy - 1.2).buffer(r, 24),
+                             Point(*vor(30, 0)).buffer(r, 24)]).convex_hull
+        kiefer = unary_union([Point(*vor(-1, r + 2.7)).buffer(2.7, 24), Point(*vor(8.2, r + 2.2)).buffer(2.2, 24)]).convex_hull
+        F = kopf.union(kiefer).difference(bucht).buffer(-0.5, 24).buffer(0.5, 24)
+        # Kehle: vom Kinn weich in den Hals, nur unterhalb des Unterkiefers
+        unten = Polygon([(zx - 14, zy + 3), vor(0, r + 1), vor(30, r + 1), (zx + 30, zy + 40), (zx - 14, zy + 40)])
+        return F.union(F.buffer(9, 24).buffer(-9, 24).intersection(unten)).buffer(0)
+    return forme
+
+
+def hund_leib(mach, lauf=None, maul=0, wedeln=None, **k):
     """Leib mit Kopf und Beine des Hundes als eine Form: (Leib, Beine). Der Leib folgt dem Umriss der Zeichnung
-    (relief.VerbundZ), auch in der Kehle zwischen Rücken und Kopf. lauf: (Phase, Gang) statt Stand."""
+    (relief.VerbundZ), auch in der Kehle zwischen Rücken und Kopf. lauf: (Phase, Gang) statt Stand. maul: 0 zu … 1
+    weit offen (hund_maul), nur zusammen mit wedeln. wedeln: Ausschlag des Schwanzes in Grad; er geht dann ohne
+    Linie in den Leib über (Verbund.guss), ohne Angabe zeichnet ihn der Aufrufer selbst."""
     import relief
     zs = [-27.95 + 75.9 * i / 50 for i in range(51)]
     H = hoehen(HUND_LEIB, zs)
     beine = hund_lauf_beine(*lauf) if lauf else hund_beine()
     S = [(z, hund_breite(z, (H[z][1] - H[z][0]) / 2), (H[z][0] + H[z][1]) / 2, H[z][0], H[z][1])
          for z in zs if H[z] and H[z][1] - H[z][0] > 0.02]
-    return relief.VerbundZ(S, mach).binde(beine, **k), beine
+    guss = wedeln is not None
+    if guss:
+        k["hinten"] = [schwanz_zug(HUND_SCHWANZ, (-25, -39), wedeln)]
+    leib = relief.VerbundZ(S, mach).binde(beine, **k)
+    if guss:
+        leib.guss = {"naht": _naht, **({"forme": hund_maul(maul), "schritt": 0.8} if maul else {})}
+    return leib, beine
 
 
 def hund_seite(mach, **k):

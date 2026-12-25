@@ -58,7 +58,7 @@ def flaeche(d, gruen=False, fill=None):
 
 
 def teil(d):
-    """Ein Nebenteil (Ohr, Flügel, Flosse, Schwanz): immer weiß."""
+    """Ein Nebenteil (Ohr, Flügel, Flosse): immer weiß."""
     return flaeche(d, fill=FL)
 
 
@@ -134,6 +134,14 @@ def regt(name, svg, drehen=None, schieben=None):
     return f'<g transform="translate({f(dx * a)} {f(dy * a)})">{svg}</g>'
 
 
+def ausschlag(name, grad):
+    """Der Ausschlag eines Teils in Grad, wenn die Zeichnung ihn selbst einrechnet (Schwanz, der mit dem Leib eine
+    Form ist); sonst wie regt()."""
+    if "benutzt" in _REGUNG:
+        _REGUNG["benutzt"].add(name)
+    return grad * _REGUNG.get("a", {}).get(name, 0.0)
+
+
 def mit_regung(fn, g=False, regung=None, miene=None, t=1.0, traegt=None):
     """Zeichnung eines Tiers mit dem Ausschlag seiner Teile und dem Blinzeln in einem Bild ({"a": {teil: −1 … 1},
     "zu": bool}) und mit einer Miene. t (0 … 1) führt vom offenen Auge zur Miene: Dazwischen ist das Auge zu.
@@ -204,32 +212,19 @@ def ente(g=False):
 
 
 LASTEN = {"stock": "Stöckchen", "blatt": "Blatt"}     # was der Hund im Maul trägt
-MAUL = (41, -41)                                      # dort liegt es (Mitte zwischen den Kiefern)
+MAUL = (41, -42.3)                                    # dort liegt es (Mitte zwischen den Kiefern)
+GRIFF = {"stock": 0.05, "blatt": 0.3}                 # so weit ist das Maul dabei offen
 
 
 def hund_last(name, gruen=False):
-    """Ein Ding im Maul des Hundes, Mitte bei (0, 0): eckig, wie jedes Ding."""
+    """Ein Ding im Maul des Hundes, Mitte bei (0, 0): eckig, wie jedes Ding. Das Stöckchen liegt quer vor den Kiefern
+    und deckt die Bucht des Mauls genau zu, das Blatt hängt zwischen ihnen."""
     farbe = SIG if gruen else FL
     if name == "stock":
-        return (f'<path d="M-18,-2.4 L9,-2.4 L13,-8 L16.5,-6 L14.4,-2.4 L23,-2.4 L23,2.4 L-18,2.4 Z" fill="{farbe}" '
+        return (f'<path d="M-12,-2 L11,-2 L15,-7.6 L18.4,-5.6 L16.6,-2 L24,-2 L24,2 L-12,2 Z" fill="{farbe}" '
                 f'stroke="{INK}" stroke-width="{UMRISS}" stroke-linejoin="miter"/>')
-    return (f'<path d="M-8,-1.5 L9,-1.5 L9,21 L-8,21 Z" fill="{farbe}" stroke="{INK}" stroke-width="{UMRISS}" '
-            f'stroke-linejoin="miter"/>' + linie("M-4,8 L5,8 M-4,12 L5,12 M-4,16 L1,16", 1.5))
-
-
-def hund_kiefer(auf, zunge=False):
-    """Unterkiefer und Rachen, vor dem Leib gezeichnet, damit der Oberkiefer sie verdeckt. auf: 0 … 1."""
-    grad = 30 * auf
-    a = math.radians(grad)
-    spitze = lambda x, y: (33 + (x - 33) * math.cos(a) - (y + 43) * math.sin(a), -43 + (x - 33) * math.sin(a) + (y + 43) * math.cos(a))
-    x, y = spitze(43, -42)
-    s = f'<path d="M32,-44 L45,-45 L{f(x)},{f(y)} L32,-39 Z" fill="{INK}"/>'
-    kiefer = teil("M30,-43 L41.5,-42.6 C44.6,-42.4 44.6,-38.4 41.5,-38.2 C37,-37.4 32,-36 28,-34 Z")
-    if zunge:
-        s += (f'<path d="M35,-41 C38,-43.5 {f(x - 1)},{f(y - 3.4)} {f(x + 1.5)},{f(y - 0.5)} C{f(x + 3.4)},{f(y + 4)} {f(x - 1.6)},{f(y + 5.6)} '
-              f'{f(x - 2.2)},{f(y + 1.6)} C{f(x - 4)},{f(y - 0.5)} 37,-38.5 35,-39 Z" fill="{FL}" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>')
-        return f'<g transform="rotate({f(grad)} 33 -43)">{kiefer}</g>' + s
-    return s + f'<g transform="rotate({f(grad)} 33 -43)">{kiefer}</g>'
+    return (f'<path d="M-12,-4.7 L-0.5,-4.7 L-0.5,24.3 L-12,24.3 Z" fill="{farbe}" stroke="{INK}" stroke-width="{UMRISS}" '
+            f'stroke-linejoin="miter"/>' + linie("M-8.6,12.3 L-3.9,12.3 M-8.6,15.9 L-3.9,15.9 M-8.6,19.5 L-6.5,19.5", 1.5))
 
 
 def hund_bild(g=False, maul=None, traegt=None, last_gruen=False, lauf=None, schwanz=0.0):
@@ -237,26 +232,20 @@ def hund_bild(g=False, maul=None, traegt=None, last_gruen=False, lauf=None, schw
     LASTEN, svg oder None, lauf: (Phase 0 … 1, "trab" oder "galopp") statt Stand, schwanz: Ausschlag in Grad."""
     m = _MIENE["miene"]
     if maul is None:
-        maul = 0.62 if traegt else {"froh": 0.8, "staunt": 0.45}.get(m, 0.0)
+        maul = GRIFF.get(traegt, 0.3) if traegt else {"froh": 0.8, "staunt": 0.45}.get(m, 0.0)
     # Leib und Beine sind eine Form (Anmerkung 23.12., wie bei der Katze): Keule oder Schulter, Gelenk, Lauf und
     # Pfote statt gerader Röhren; dieselbe Form trägt der Hund auf dem Gerüst (scripts/wesen/modelle_probe.py)
-    s = teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z")
-    if schwanz:
-        s = f'<g transform="rotate({f(schwanz)} -25 -39)">{s}</g>'
-    s = regt("schwanz", s, drehen=(-25, -39, 22))
+    # Der Schwanz gehört zu derselben Form, auch beim Wedeln (Anmerkung 25.12.: keine Linie zum Körper)
+    s = ""
     if traegt:
         ding = hund_last(traegt, last_gruen) if traegt in LASTEN else traegt
         davor = traegt == "stock"
-        ding = f'<g transform="translate({MAUL[0]} {MAUL[1]}){" rotate(-7)" if davor else ""}">{ding}</g>'
+        ding = f'<g transform="translate({MAUL[0]} {MAUL[1]})">{ding}</g>'
         s += "" if davor else ding
-    if maul:
-        s += hund_kiefer(maul, zunge=m == "froh" and not traegt)
-    s += hund_seite(lambda d: flaeche(d, g), mach_fern=flaeche, **({"lauf": lauf} if lauf else {}))
+    s += hund_seite(lambda d: flaeche(d, g), maul=maul, wedeln=schwanz + ausschlag("schwanz", 22), lauf=lauf)
     s += teil("M27,-56 C23,-55 21,-50 22,-44 C23,-41 26,-41 27,-44 C28,-48 29,-52 31,-56 Z")
     if traegt == "stock":
-        # Das Stöckchen liegt quer vor dem Kiefer, die Lefze hält es
-        s += ding + (f'<path d="M36,-46 L45.5,-46.5 C46,-41.5 43,-38.6 40.5,-39 C38,-39.4 36.6,-42 36,-46 Z" fill="{FL}"/>'
-                     + linie("M45.6,-44 C45,-40.6 42.8,-38.6 40.5,-39 C38.4,-39.4 37,-41.4 36.4,-44", 1.8))
+        s += ding
     s += punkt(46, -47, 2.2) + auge(34.5, -52, 1.8)
     if not maul:
         s += linie("M38,-43 C40,-42.5 42,-43 43,-44", 1.5)
@@ -272,12 +261,10 @@ def hund(g=False):
 
 
 def katze(g=False):
-    s = ""
-    s += regt("schwanz", teil("M-21,-26 C-30,-28 -34,-36 -32,-46 C-31,-50 -27,-50 -27,-46 C-28,-39 -25,-33 -19,-31 Z"),
-              drehen=(-20, -28, 14))
-    # Leib und Beine sind eine Form (Anmerkung 23.12.): Keule, Gelenk, Lauf und Pfote ohne Knick am Leib;
-    # dieselbe Form trägt die Katze auf dem Gerüst (scripts/wesen/modelle_probe.py)
-    s += katze_seite(lambda d: flaeche(d, g), mehr=1.2, mach_fern=flaeche)
+    # Leib, Beine und Schwanz sind eine Form (Anmerkungen 23.12. und 25.12.): Keule, Gelenk, Lauf und Pfote ohne
+    # Knick am Leib, keine Linie zum Schwanz und keine an der Brust; dieselbe Form trägt die Katze auf dem Gerüst
+    # (scripts/wesen/modelle_probe.py)
+    s = katze_seite(lambda d: flaeche(d, g), mehr=1.2, wedeln=ausschlag("schwanz", 14))
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
               "L30.5,-52.5 Q33,-54.5 33,-51 L33,-38 "
               "C33,-31 28,-28 21,-28 C14,-28 8,-31 8,-38 Z")
@@ -292,7 +279,8 @@ def igel(g=False):
     beine = figur.glied([(-9, -6), (-10, -1)], 4, 1) + figur.glied([(5, -6), (6, -1)], 4, 1)
     s = ""
     # Die Stacheln sind runde Buckel auf dem Rücken: ein Umriss, kein Strichbündel.
-    # Neun Buckel auf einem Halbbogen um (−6, −4).
+    # Neun Buckel auf einem Halbbogen um (−6, −4). Der Kopf ist so groß, dass das Auge frei im Gesicht steht und
+    # seine Miene zu lesen ist (Anmerkung 25.12.).
     cx, cy, rx, ry, n = -6, -4, 19, 19, 9
     pt = lambda a, r=1.0: (cx + rx * r * math.cos(a), cy - ry * r * math.sin(a))
     a0, a1 = math.radians(172), math.radians(28)
@@ -304,13 +292,13 @@ def igel(g=False):
         mx, my = pt(am, 1.2)
         x, y = pt(a)
         d += f"Q{f(mx)},{f(my)} {f(x)},{f(y)} "
-    d += "C14,-12 17,-9 20,-7 C23,-6 23,-3 20,-3 L4,-3 C-6,-2 -20,-2 -24,-4 C-26,-5 -26,-6 -25,-7 Z"
+    d += "C17,-17.5 21,-15 24.2,-10.7 C26,-8.2 27.6,-7.4 29,-6.6 C31.1,-5.4 30.5,-2.8 27.9,-2.8 L4,-2.8 C-6,-2 -20,-2 -24,-4 C-26,-5 -26,-6 -25,-7 Z"
     s += flaeche(d, g)
     s += linie("M-17,-7 C-14,-14 -6,-18 3,-17", 1.6)
     s += linie("M-10,-5 C-6,-10 0,-12 6,-11", 1.6)
-    s += linie("M11,-15 C8,-11 8,-7 10,-3.5", 1.6)
-    s += punkt(21, -5, 1.8) + auge(15, -9, 1.4)
-    return beine + regt("koerper", s, drehen=(-22, -3, -5)), (-28, -30, 24, 2)
+    s += linie("M10.8,-15 C7.6,-11 7.8,-7 9.6,-3.5", 1.6)
+    s += punkt(28.5, -5.6, 1.9) + auge(17.6, -9.6, 1.5)
+    return beine + regt("koerper", s, drehen=(-22, -3, -5)), (-28, -30, 33, 2)
 
 
 def fisch(g=False):

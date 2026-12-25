@@ -10,11 +10,15 @@ def katze(g=False, umriss=False, schlitz=0.0):
     18.12.; umriss: dieser Stil); Schnurrhaare auf beiden Seiten (Anmerkung 11:29); Schwanz dünner
     (Anmerkung 16:18)."""
     s = ""
+    # Anmerkung 25.12.: im Stil „Umriss allein“ geht der Schwanz ohne Linie in den Körper über, dann zeichnet ihn
+    # katze_seite mit; flächig schwarz sieht man ihn ohnehin nur als Umriss
     # Anmerkung 16:18: Schwanz dünner
-    s += regt("schwanz", teil("M-21,-27 C-29.5,-29 -33,-36 -31,-46 C-30.5,-48.8 -28,-48.8 -28.2,-46 "
-                              "C-29.8,-38 -26,-32.5 -19.5,-30.5 Z"),
-              drehen=(-20, -28, 14))
-    s += katze_seite(lambda d: flaeche(d, g), umriss=umriss, schlitz=schlitz, mach_fern=flaeche)
+    if not umriss:
+        s += regt("schwanz", teil("M-21,-27 C-29.5,-29 -33,-36 -31,-46 C-30.5,-48.8 -28,-48.8 -28.2,-46 "
+                                  "C-29.8,-38 -26,-32.5 -19.5,-30.5 Z"),
+                  drehen=(-20, -28, 14))
+    s += katze_seite(lambda d: flaeche(d, g), umriss=umriss, schlitz=schlitz, mach_fern=flaeche,
+                     wedeln=ausschlag("schwanz", 14) if umriss else None)
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
               "L30.5,-52.5 Q33,-54.5 33,-51 L33,-38 "
               "C33,-31 28,-28 21,-28 C14,-28 8,-31 8,-38 Z")

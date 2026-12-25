@@ -22,9 +22,9 @@ Gegenstand und wirkte plump (Auftraggeber, 14. Dezember 2026).
 | Flächen | Weiß; Grün nur auf dem Körper, eine grüne Stelle je Bild |
 | Innere Linien | höchstens drei, Stärke 1,8 (Flügel, Ohr, Kieme) |
 | Schwarze Flächen | nur Auge, Schnabel, Nase; keine Schraffur, kein Fell aus Strichen; ausgenommen die Fassungen „flächig schwarz“ |
-| Umriss | ein Pfad für Körper, Hals und Kopf, damit am Hals keine Naht entsteht |
+| Umriss | ein Pfad für Körper, Hals und Kopf, bei Hund und Katze auch für Schwanz und Kiefer, damit keine Naht entsteht |
 | Beine | gerade Röhren (`glied()` aus `scripts/build-figur.py`), vor dem Körper gezeichnet, damit er ihre oberen Enden verdeckt |
-| Beine der Katze | Leib und Beine sind eine Form (23.12.2026): Keule oder Schulter, Gelenk, schmaler Lauf, Pfote, ohne Knick am Leib; ferne Beine liegen dahinter. Dieselbe Form (`katze_leib()` in `scripts/wesen/modelle_probe.py`) tragen Vorlage, Fassungen, Ansichten und Gang |
+| Beine von Hund und Katze | Leib, Beine und Schwanz sind eine Form (23. und 25.12.2026): Keule oder Schulter, Gelenk, schmaler Lauf, Pfote, ohne Knick am Leib; ferne Beine trennt nur eine Linie. Dieselbe Form (`hund_leib()`, `katze_leib()` in `scripts/wesen/modelle_probe.py`) tragen Vorlage, Fassungen, Ansichten und Gang |
 | Blick | nach rechts; nach links gespiegelt (`scale(-1 1)`); auf dem Gerüst auch von vorn und schräg (Abschnitt Fassungen und Ansichten) |
 | Mimik | ein Auge, das auf- und zugehen kann (Abschnitt Miene); kein Mund außer bei Hund und Katze; keine traurigen oder bösen Gesichter |
 | Größe | Grundmaß der Figur (Figur 1,0 ist 96 hoch). Kleine Tiere sind größer, als sie wären |
@@ -137,6 +137,11 @@ dann, dazwischen ist das Auge zu. Mit `"fassung"` gibt es das nicht. Probe:
 | `skeptisch` | zweifelt, kneift das Auge zusammen |
 
 Der Hund hat ein Maul, das sich öffnet, und trägt darin etwas: `"traegt": "stock"` oder `"blatt"`.
+Der Unterkiefer ist keine Klappe: Er wächst aus Hals und Backe, Kopf und Kiefer haben einen gemeinsamen
+Umriss, und im offenen Maul sieht man den Hintergrund, kein Schwarz. Auch der Schwanz von Hund und Katze
+geht ohne Linie in den Körper über, ebenso beim Wedeln. Eine Linie im Inneren steht nur dort, wo ein nahes
+Bein vor einem fernen liegt, bei der Katze nicht an der Brust. Im grünen Tier haben Leib, Beine und Schwanz
+deshalb eine Farbe.
 Für den Lauf gibt es Trab und Galopp (`hund_bild(lauf=…)`). Die Pfote steht am Boden, während der Leib
 darüber nach vorn geht, und schwingt erst in der Luft nach vorn. Die Phase kommt aus dem Weg
 (`hund_schritt`), sonst rutschen die Pfoten; `--check` prüft beides. Bogen:
@@ -170,7 +175,8 @@ Takt und Teile in `scripts/build-tiere.py` (`REGUNG`, `regt`), Bogen:
 ## Ein neues Tier
 
 1. Seitenansicht, Blick nach rechts, Boden bei y = 0.
-2. Erst der Umriss als ein Pfad, dann höchstens drei innere Linien.
+2. Erst der Umriss als ein Pfad, dann höchstens drei innere Linien. Schwanz und Kiefer gehören zum
+   Umriss, der Kopf ist groß genug, dass man die Miene am Auge liest.
 3. Im Szenenmaß 0,72 prüfen: Erkennt man das Tier am Umriss allein? Wenn
    nicht, den Umriss ändern, nicht Linien hinzufügen.
 4. Eintrag in `TIERE` im Skript, Skript ausführen, Übersicht ansehen.
