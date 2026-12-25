@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const CI = path.dirname(path.dirname(fileURLToPath(import.meta.url))), KERN = path.join(CI, "project", "effekte", "kern"), ZIEL = path.join(CI, "project", "hand");
-const c = vm.createContext({ document: {}, Image: function () {}, console });
-for (const d of ["kern.js", "hand.js"]) vm.runInContext(fs.readFileSync(path.join(KERN, d), "utf8"), c, { filename: d });
-const { HAND, handZeichnen, handMischen } = vm.runInContext("({ HAND, handZeichnen, handMischen })", c);
+/* Im eigenen Kontext, nicht in einem abgetrennten: dort kostet jeder Zugriff auf Math ein Vielfaches */
+Object.assign(globalThis, { document: {}, Image: function () {} });
+for (const d of ["kern.js", "hand.js"]) vm.runInThisContext(fs.readFileSync(path.join(KERN, d), "utf8"), { filename: d });
+const { HAND, handZeichnen, handMischen } = vm.runInThisContext("({ HAND, handZeichnen, handMischen })");
 const HALTUNGEN = Object.keys(HAND.HALTUNGEN), ANSICHTEN = Object.keys(HAND.ANSICHTEN), pruefen = process.argv.includes("--check");
 
 const dateien = {}, B = 900, H = 980, svg = (b, h, inhalt) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}">${inhalt}</svg>\n`;
