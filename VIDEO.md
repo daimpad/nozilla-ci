@@ -344,14 +344,20 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   auch eine zweite grüne Stelle. Farben, harte Kanten und der Verzicht auf
   Deckkraft, Unschärfe und Verläufe bleiben. Die Prüfung fertiger Videos spart
   die Strecke aus, sie wird angesehen.
+* Outro (entschieden am 25. 12. 2026): Nach dem Abspann läuft das Outro der
+  Marke als fertiger Film mit eigenem Ton (149 Bilder, 5,0 s). Es bringt die
+  Wortmarke und „Gute digitale Dienste.“, dann schließt sich das Schwarz als
+  hartes Quadrat um den grünen Punkt. Es gelten die Ausnahmen des Intros, dazu
+  die schwarze Vollfläche am Schluss; abgeblendet wird nicht.
 * Titel und Abspann sind still (entschieden am 17. 12. 2026): Auf das Intro
   folgt der Titel ohne Klang (geändert am 25. 12. 2026, vorher mit Signet),
-  zum Abspann erklingt das Outro, wie die Klangbibliothek der
-  Serien es verknüpft. Der Titel nennt Reihe und Teil als Bezeichnung und das
-  Thema als Titel mit Satzpunkt. Der Abspann zeigt die Wortmarke aus
-  [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg), darunter
-  „Gute digitale Dienste.“ und bis zu drei Bezeichnungen (Adresse, nächster
-  Teil); das Grün trägt der Punkt der Wortmarke. Leitfrage und Zusammenfassung
+  der Abspann bleibt ebenfalls ohne Klang (geändert am 25. 12. 2026, vorher
+  mit Outro-Klang), weil danach das Outro läuft. Der Titel nennt Reihe und Teil als Bezeichnung und das
+  Thema als Titel mit Satzpunkt. Der Abspann zeigt mittig bis zu drei
+  Bezeichnungen (Adresse, nächster Teil) in 40 px, ohne Grün, und entfällt ohne
+  Zeilen. Nur ein Film ohne Outro trägt darüber die Wortmarke aus
+  [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg) mit
+  „Gute digitale Dienste.“ Leitfrage und Zusammenfassung
   bleiben ohne Klang; spricht der Sprecher sie, steigt jede Zeile mit ihrem
   Stichwort. Die Zusammenfassung steht auf einem Blatt mit Schrittzahlen. In
   einer Langfassung aus mehreren Teilen entfallen Titel und Abspann der Teile,
