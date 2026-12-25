@@ -2,6 +2,7 @@
 import os, sys
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER + "/../../kern")
 from bauhilfe import *
+from koepfe import koepfe
 b = Bau("p30")
 b.zeichen("!?0")
 haelt = ("haende_bauch", "haende_bauch")
@@ -26,13 +27,12 @@ for n, d in (("a", [T("regal", .15, 1.1), T("tisch", 1.2, .15), T("akten", 1.5, 
     b.szene("zimmer-" + n, 1.5, buehne=B34, dinge=d)
 ruht = pose(45, haelt); b.figur("kran", 1.25, ("bommelmuetze",), 1.3, ruht=[ruht], wankt=folge(ruht, pose(45, ("willkommen", "willkommen"), augen="gross", brauen="hoch", mund="staunen"), 6), froh=folge(ruht, pose(45, ("haengend", "winken"), augen="froh", mund="lachen"), 5))
 
-# 256 Weiche: ein Arbeitsplatz auf Rädern
-b.szene("wagen", 1.6, buehne={"platte": [5, 4], "hoehe": 12}, dinge=[T("tisch", 1.7, .7), T("laptop", 2.4, .85, 24), T("stuhl", .75, .9), T("pflanze", 3.4, 2.2)], figuren=[{"id": "a", "sitzt": "stuhl", "aussehen": ["halbglatze"]}])
+# 256 Weiche: Möbel des fahrenden Arbeitsplatzes einzeln, damit sie verschieden träge sind; die Person kommt aus MENSCH
+for n in ("tisch", "laptop", "stuhl", "pflanze"):
+    b.ding("wagen-" + n, n, s=3.2)
 
-
-# 257 Umleitung
-alle = {f"g{t}": gang(t, 2) for t in (45, 135, 225, 315)}
-b.figur("weg", 1.42, ("strohhut",), 1.4, **alle, steht=[pose(45)], zuckt=folge(pose(45), pose(45, aus="schulterzucken"), 5)); b.ding("ziel", "haus-gross", s=1.9)
+# 257 Umleitung: das Haus am Ende der Straße; die Person kommt aus MENSCH
+b.ding("ziel", "haus-gross", s=1.9)
 
 # 266 Höhlenmalerei: wer davor steht
 b.figur("hoehle", 2.3, ("locken-kurz",), 1.8, steht=[pose(180)], rechts=[pose(135)], links=[pose(225)], staunt=folge(pose(180), pose(180, ("kopf", "kopf")), 5), dreht=[pose(90), pose(45)], zeigt=folge(pose(45), pose(45, aus="schulterzucken"), 5))
@@ -53,3 +53,4 @@ zieht = dict(arm_l="zeigen_vorn", arm_r="ruecken")
 b.figur("rahmen", 2.1, ("lang-mittelscheitel",), 1.7, geht=gang(90, 2), zieht=gang(90, 2, arm_l="ruecken", arm_r="ruecken", lehne=12, mund="gepresst"), vorn=folge(pose(45), pose(45, ("willkommen", "willkommen"), augen="froh", mund="lachen"), 6), steht=[pose(45)])
 b.figur("gast", 2.1, ("grosse-brille",), 1.7, schaut=[pose(270)], staunt=folge(pose(315), pose(315, aus="ueberraschung"), 5), froh=folge(pose(315), pose(315, ("haende_brust", "haende_brust"), augen="froh", mund="lachen"), 5))
 b.fertig(sys.argv[1] if len(sys.argv) > 1 else None)
+koepfe(HIER, {"halbglatze": ("halbglatze",), "strohhut": ("strohhut",)})
