@@ -14,6 +14,12 @@
    for every film. The language of the buttons follows the next lang attribute.
    Players that are added later: nz.player(figure).
 
+   The preview picture (poster) turns lighter while the mouse is on it. With
+   the first play the triangle draws back and shoots out to the right. If the
+   mouse stays for two seconds, the film starts by itself; where the browser
+   refuses sound without a click, it starts silent and the next click on the
+   picture turns the sound on. Not with reduced motion or data saving.
+
    data-nz-voice="7.2 11.4" on the figure (optional, only for a film whose
    speaker is an AI voice): shows the notice "AI voice" once in the picture.
    First number: second of the title card, after the intro without voice.
@@ -32,6 +38,8 @@
   var STORE = "nz-untertitel";
   var IDLE_MS = 3000;
   var SEEK_SEC = 5;
+  var REST_MS = 2000;        // the mouse rests this long on the picture: the film starts
+  var PUSH_MS = 500;         // the start sign shoots out (nz-player-push in the CSS)
   var VOICE_SEC = 5;         // how long the notice about the AI voice stands
   var VOICE_SPOKEN_SEC = 2;  // and how far it reaches into the first sentence
 
@@ -136,14 +144,16 @@
     var stage = el("div", "nz-player__stage");
     video.parentNode.insertBefore(stage, video);
     stage.appendChild(video);
-    var start = el("span", "nz-player__start", { "aria-hidden": "true" });
-    start.innerHTML = icon("play");
+    var start = el("span", "nz-player__start");
+    start.innerHTML = '<svg viewBox="0 0 112 118" focusable="false"><path d="M24 14 104 62 24 110Z"/><path d="M16 6 96 54 16 102Z"/></svg>';
     var caption = el("div", "nz-player__caption");
     var line = document.createElement("p");
     caption.appendChild(line);
     var message = el("p", "nz-player__message", { role: "alert" });
     message.hidden = true;
-    stage.appendChild(start);
+    var cover = el("div", "nz-player__cover", { "aria-hidden": "true" });
+    cover.appendChild(start);
+    stage.appendChild(cover);
     stage.appendChild(caption);
     stage.appendChild(message);
 
@@ -170,6 +180,41 @@
       btn.innerHTML = icon(name);
       btn.setAttribute("aria-label", label);
       btn.title = label + " (" + key + ")";
+    }
+
+    /* ── Start: the picture turns lighter under the mouse, the sign leaves with a push ── */
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var restTimer = 0, silent = null;
+    stage.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse") return;
+      root.classList.add("is-hovered");
+      if (cover && !calm.matches && !(navigator.connection && navigator.connection.saveData)) restTimer = setTimeout(startByRest, REST_MS);
+    });
+    stage.addEventListener("pointerleave", function () {
+      root.classList.remove("is-hovered");
+      clearTimeout(restTimer);
+    });
+    function startByRest() {
+      if (!cover || !video.paused) return;
+      var p = video.play();
+      if (p) p.catch(function (e) {
+        if (e.name === "NotSupportedError") fail();
+        if (e.name !== "NotAllowedError" || video.muted) return;
+        silent = el("p", "nz-player__silent", { "aria-hidden": "true" });
+        silent.innerHTML = icon("muted") + "<span>" + t.unmute + "</span>";
+        stage.appendChild(silent);
+        video.muted = true;
+        video.play().catch(function () { video.muted = false; });
+      });
+    }
+    // The film begins: with the push, or at once (jump, reduced motion, error).
+    function leaveStart(slowly) {
+      clearTimeout(restTimer);
+      if (!cover) return;
+      if (!slowly || calm.matches) { cover.remove(); cover = null; return; }
+      if (root.classList.contains("is-started")) return;
+      root.classList.add("is-started");
+      setTimeout(function () { leaveStart(false); }, PUSH_MS);
     }
 
     /* ── Subtitles ──────────────────────────────────────────────────────────
@@ -323,7 +368,7 @@
       total.textContent = " / " + clock(d);
     }
     function showSound() { face(mute, video.muted ? "muted" : "sound", video.muted ? t.unmute : t.mute, "M"); }
-    function fail() { start.hidden = true; message.hidden = false; message.textContent = t.error; }
+    function fail() { leaveStart(false); message.hidden = false; message.textContent = t.error; }
 
     play.addEventListener("click", toggle);
     mute.addEventListener("click", function () { video.muted = !video.muted; });
@@ -331,16 +376,19 @@
     video.addEventListener("play", function () {
       if (playing && playing !== video) playing.pause();
       playing = video;
-      start.hidden = true;
+      leaveStart(true);
       showPlay();
       wake();
     });
     video.addEventListener("pause", function () { showPlay(); wake(); });
-    video.addEventListener("seeking", function () { start.hidden = true; });
+    video.addEventListener("seeking", function () { leaveStart(false); });
     ["timeupdate", "seeking", "seeked", "loadedmetadata", "durationchange"].forEach(function (e) {
       video.addEventListener(e, function () { showTime(); draw(); });
     });
-    video.addEventListener("volumechange", showSound);
+    video.addEventListener("volumechange", function () {
+      if (silent && !video.muted) { silent.remove(); silent = null; }
+      showSound();
+    });
     video.addEventListener("error", fail);
     var sources = video.querySelectorAll("source");
     if (sources.length) sources[sources.length - 1].addEventListener("error", fail);
@@ -392,6 +440,7 @@
       if (wasIdle) { wasIdle = false; return; }            // first tap only brings the bar back
       if (caption.contains(e.target)) return;              // text under the picture can be selected
       play.focus({ preventScroll: true });                 // so that the keys work after a click
+      if (silent && !video.paused) { video.muted = false; return; }
       toggle();
     });
 
@@ -413,7 +462,7 @@
       e.preventDefault();
     });
 
-    if (!video.paused) { start.hidden = true; playing = video; }
+    if (!video.paused) { leaveStart(false); playing = video; }
     showPlay(); showTime(); showSound(); showFull(); showSubtitles();
   };
 
