@@ -1,33 +1,50 @@
 /* Paket 28: Zauber und Märchen. Entwürfe, nicht Teil des CI. Bauweise siehe pipeline/LIESMICH.md. */
 "use strict";
 {
-/* ---- Figurenbilder: SPUR[k][name][i] liegt gepackt vor (figuren.py), hier wieder als SVG ---- */
-const fertig = new Map();
-function pfad(p) {
-  let x = 0, y = 0, d = "";
-  for (const [, c, r] of p.matchAll(/([A-Z])([^A-Z]*)/g)) {
-    const v = (r.match(/-?\d+/g) || []).map(Number), n = c === "B" ? v.shift() : 0, q = [];
-    for (let i = 0; i < v.length; i += 2) q.push([(x += v[i]) / 5, (y += v[i + 1]) / 5]);
-    if (c === "B") for (let i = 0; i < n; i++) {
-      const e = i < n - 1 ? [(q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2] : q[n];
-      d += `Q${q[i][0]} ${q[i][1]} ${r1(e[0])} ${r1(e[1])}`;
-    } else d += c + q.map(e => e.join(" ")).join(" ");
+/* ---- Figur: Haltungen nacheinander, Kurzformen für Arme ---- */
+const M = MENSCH;
+/* [[Beginn, Dauer, {Haltung}], …]: jede geht weich in die nächste über */
+const folge = (f, p) => { let h = p[0][2]; for (const [ab, n, z] of p.slice(1)) if (f > ab) h = M.misch(h, z, M.weich((f - ab) / n)); return h; };
+/* Arme nach nah und fern statt links und rechts */
+const paar = (blick, nah, fern) => Math.sin(blick * Math.PI / 180) < -0.01 ? [fern, nah] : [nah, fern];
+/* Hände an den Kopf (seitlich) oder eine Hand ans Kinn; h: Haltung mit x, y, g, blick */
+const kopfHalten = h => { const [x, y] = M.stelle(h).kopf, g = h.g || 3, r = Math.sin((h.blick || 0) * Math.PI / 180), st = Math.abs(r); return [-1, 1].map(s => { const nah = s * r < 0; return { zu: [x + s * (17 - (nah ? 0 : 3) * st) * g, y - (3 + (nah ? 5 : 0) * st) * g], hand: "offen", handwinkel: nah ? -28 * st : 0 }; }); };
+const kinn = h => { const [x, y] = M.stelle(h).kopf, g = h.g || 3, r = Math.sin((h.blick || 0) * Math.PI / 180); return { zu: [x + 9 * r * g, y + 16 * g], lage: "vorn" }; };
+const GROSS = { augen: "gross", brauen: "hoch" }, STAUNT = { augen: "gross", brauen: "hoch", mund: "staunen" }, SORGE = { augen: "gross", brauen: "sorge", mund: "klein" }, FROH = { augen: "froh", mund: "lachen" };
+/* Schweiß springt wie bei einem Springbrunnen gleichmäßig nach beiden Seiten vom Kopf: Mitte k, Halbmesser r */
+function schweiss([x, y], r, f, g = 1) {
+  let s = ""; for (let i = 0; i < 6; i++) { const u = ((f + i * 6) % 20) / 20, sd = i % 2 ? 1 : -1, a = 0.35 + 0.32 * (i >> 1), px = x + sd * (r * 0.92 + 14 * g + 88 * g * u * Math.cos(a)), py = y - r * 0.62 - 120 * g * u * Math.sin(a) + 135 * g * u * u; s += `<g transform="translate(${r1(px)} ${r1(py)}) rotate(${r1(sd * (60 + 80 * u))}) scale(${(g * (1.15 - 0.4 * u)).toFixed(2)})"><path d="M0,-18Q14,6 0,13Q-14,6 0,-18Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>`; }
+  return s;
+}
+/* ---- Bewegung der Figuren (gleich in allen nachgebesserten Paketen) ----
+   spiel(f, start, [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt, lauf, y }], …]) → Angaben für MENSCH.stelle().
+   Jeder Eintrag ändert nur, was er nennt; der Rest bleibt. Gegangen wird in Blickrichtung, beim Drehen setzt die Figur die Füße um. */
+const fussstand = (x, y, g, blick) => { const a = blick * Math.PI / 180, st = Math.sin(a), ct = Math.cos(a); return [-1, 1].map(s => ({ fuss: [x + s * 7.5 * ct * g, y - (s * st < 0 ? 0 : 3 * Math.abs(st) * g)] })); };
+function spiel(f, start, liste) {
+  let P = { g: 3, blick: 0, arme: [{}, {}], ...start };
+  for (const [ab, n, q, mehr = {}] of liste) {
+    if (f < ab) break;
+    if (n === "geh") {
+      const o = { von: [P.x, P.y], bis: [q, mehr.y ?? P.y], g: P.g, ab, ...mehr }; delete o.y; delete o.arme;
+      const s = MENSCH.gang(f, o), d = f - ab, haelt = mehr.arme;
+      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return { ...P, ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }; }
+      P = { ...P, x: q, y: mehr.y ?? P.y, blick: s.blick };
+    } else {
+      const u = MENSCH.weich(anteil(f, ab, n)), Z = { ...P, ...q };
+      if (u >= 1) { P = Z; continue; }
+      const M = MENSCH.misch(P, Z, u);
+      if (Z.blick !== P.blick && !P.beine && !Z.beine) {
+        const a = fussstand(P.x, P.y, P.g, P.blick), b = fussstand(Z.x, Z.y, Z.g, Z.blick);
+        M.beine = a.map((p, i) => { const t = MENSCH.weich(anteil(f, ab + (i ? n * .4 : 0), n * .6)); return { fuss: [mische(p.fuss[0], b[i].fuss[0], t), mische(p.fuss[1], b[i].fuss[1], t) - 2.4 * P.g * Math.sin(Math.PI * t)] }; });
+      }
+      P = M;
+    }
   }
-  return d;
+  return { ...P, beine: P.beine || fussstand(P.x, P.y, P.g, P.blick), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) };
 }
-const KURZ = { 1: ' fill="none" stroke="#000000"', 2: ' stroke-linecap="round"', 3: ' stroke-linejoin="round"', 4: ' stroke-width="', 5: ' fill="#FFFFFF"', 6: ' fill="#000000"', 7: "<path p=" };
-function figur(k, name, i = 0) {
-  const l = SPUR[k][name], j = Math.min(Math.max(Math.floor(i), 0), l.length - 1), s = k + name + j;
-  if (!fertig.has(s)) fertig.set(s, l[j].replace(/~(\d)/g, (_, n) => KURZ[n]).replace(/ p="([^"]+)"/g, (_, p) => ` d="${pfad(p)}"`));
-  return fertig.get(s);
-}
-/* Folge von Haltungen: [[ab, "name"], [ab, "-name" rückwärts], …], ein Bild der Folge je zwei Bilder; im Stand blinzelt die Figur */
-function akt(k, f, plan, je = 2) {
-  let q = plan[0]; for (const p of plan) if (f >= p[0]) q = p;
-  const rueck = q[1][0] === "-", n = rueck ? q[1].slice(1) : q[1], L = SPUR[k][n].length, i = Math.floor((f - q[0]) / je), t = f - q[0];
-  if (!rueck && i >= L && SPUR[k][n + "~"] && t % 80 >= 44 && t % 80 < 49) return figur(k, n + "~");
-  return figur(k, n, rueck ? L - 1 - i : i);
-}
+/* Standfläche statt Horizontlinie: y ist die Höhe, auf der Füße und Dinge stehen */
+const boden = (links, rechts, y, tiefe = 110, mehr = {}) => NATUR.platte(links, rechts, y, { tiefe, dicke: 18, ...mehr });
+
 /* Bild in eine Gruppe setzen, nur wenn es ein anderes ist */
 function setze(g, svg) { if (g.stand !== svg) { g.stand = svg; g.innerHTML = svg; } }
 
@@ -81,46 +98,74 @@ function lauf(p, f) {
 }
 
 
-/* gemeinsame Kleinigkeiten: Schleife einer Folge, Strahlen, Bruchteil einer Zahl */
-const kreisend = (k, name, f, je = 2) => { const L = SPUR[k][name].length; return figur(k, name, Math.floor(f / je) % L); };
+/* gemeinsame Kleinigkeiten: Strahlen, Gruppen */
 const strahlen = (x, y, innen, aussen, n, von = 0, bis = PI2) => [...Array(n).keys()].map(i => { const a = von + (bis - von) * i / (bis - von >= PI2 - 0.01 ? n : n - 1); return `M${r1(x + innen * Math.cos(a))},${r1(y + innen * Math.sin(a))}L${r1(x + aussen * Math.cos(a))},${r1(y + aussen * Math.sin(a))}`; }).join("");
 const gruppen = (svg, ziel, namen) => { for (const k of namen.split(" ")) ziel[k] = svg.querySelector("." + k); };
 const gs = namen => namen.split(" ").map(k => `<g class="${k}"></g>`).join("");
+
+/* ---- Flache Dinge von vorn, Unterkante Mitte bei (0, 0) ---- */
+const FLACH = {
+  laptop: () => viereck(-84, -128, 168, 110, WEISS, 5, ' rx="6"') + viereck(-68, -113, 136, 80, PAPIER, 3.5) + strich("M-46,-90H20M-46,-70H40M-46,-50H-4", 3.5) + vieleck([[-84, -18], [84, -18], [112, 0], [-112, 0]], WEISS, 5) + strich("M-22,-8H22", 3.5),
+  akten: () => [0, 1, 2, 3].map(i => viereck([-70, -62, -74, -66][i], -28 * (i + 1), 136, 28, i % 2 ? "url(#R)" : WEISS, 5) + viereck([-52, -44, -56, -48][i], -28 * (i + 1) + 8, 44, 12, WEISS, 3)).join(""),
+  pflanze: () => [[-62, -150, -40], [62, -156, 38], [-30, -200, -14], [34, -196, 14], [0, -214, 0]].map(([x, y, b]) => flaeche(`M0,-66C${b - 30},-96 ${x - 26},${y + 50} ${x},${y}C${x + 26},${y + 50} ${b + 30},-96 0,-66Z`, WEISS, 5) + strich(`M0,-72Q${b * 0.9},-100 ${r1(x * 0.8)},${r1(y * 0.82)}`, 3)).join("") + flaeche("M-46,-62H46L36,0H-36Z", "url(#R)", 5) + viereck(-52, -78, 104, 20, WEISS, 5),
+  drucker: () => viereck(-52, -132, 104, 50, WEISS, 5) + strich("M-34,-116H34M-34,-102H14", 3) + viereck(-92, -92, 184, 92, WEISS, 5, ' rx="6"') + viereck(-62, -44, 124, 16, INK, 3) + viereck(-50, -36, 100, 22, WEISS, 3.5) + kreis(66, -70, 6, INK, 2),
+  tasse: () => strich("M34,-58C70,-62 70,-14 30,-16", 13) + `<path d="M34,-58C70,-62 70,-14 30,-16" fill="none" stroke="${WEISS}" stroke-width="4"/>` + flaeche("M-38,-74H38L32,-8Q30,0 22,0H-22Q-30,0 -32,-8Z", WEISS, 5) + strich("M-34,-48H34", 3.5),
+  schrank: (f = 0) => [-76, 76].map(x => kreis(x, -14, 13, INK, 3) + kreis(x, -14, 4, WEISS, 1)).join("") + viereck(-115, -440, 230, 412, WEISS, 5) + [0, 1, 2].map(i => viereck(-92, -412 + i * 98, 184, 76, PAPIER, 3.5) + strich(`M-70,${-386 + i * 98}H10M-70,${-364 + i * 98}H-14`, 3.5) + [0, 1, 2].map(j => `<rect x="${34 + j * 17}" y="${-382 + i * 98}" width="10" height="16" fill="${zufall(Math.floor((f + j * 5) / 11) * 7 + i * 31 + j * 3) > 0.45 ? INK : WEISS}" stroke="${INK}" stroke-width="2.5"/>`).join("")).join("") + strich("M-92,-100H92M-92,-84H92M-92,-68H92M-92,-52H92", 3.5),
+};
+/* flaches Ding mit dem Raster dieses Effekts */
+const flach = (name, raster, ...a) => FLACH[name](...a).replaceAll("url(#R)", `url(#${raster})`);
+/* Bühne unter allem, was steht: y ist die Höhe der Füße */
+const buehne = (l, r, y, raster) => NATUR.platte(l, r, y, { tiefe: 92, dicke: 20, seite: raster ? `url(#${raster})` : WEISS });
 
 /* ---- 229 Tischdecke weg ------------------------------------------------ */
 const p28Decke = {
   n: 225,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28d-r") + strich("M0,960H1920", 6) + gs("tisch decke dinge fig vorn"); gruppen(svg, this, "tisch decke dinge fig vorn");
-    schiebe(this.fig, 340, 962);
-    this.d = [["laptop", 800, 160], ["akten", 975, 130], ["pflanze", 1150, 210], ["p28-drucker", 1330, 150], ["tasse", 1500, 92]].map(([n, x, h]) => { const g = neu(this.dinge, "<g></g>"), k = dingBei(g, n, "p28d-r", h, 1); g.x = x; g.k = k; return g; });
+    svg.innerHTML = grundflaeche("p28d-r") + buehne(150, 1800, 900, "p28d-r") + gs("tisch decke dinge fig vorn"); gruppen(svg, this, "tisch decke dinge fig vorn");
+    this.d = [["laptop", 916], ["akten", 1092], ["pflanze", 1222], ["drucker", 1380], ["tasse", 1524]].map(([n, x]) => { const g = neu(this.dinge, n === "tasse" ? `<g transform="scale(-1 1)">${flach(n)}</g>` : flach(n, "p28d-r")); g.x = x; return g; });
   },
   zeige(f) {
-    // Ruck in sieben Bildern; später gibt der Tisch nach, der Untergrund war die Decke
-    const u = Math.min(Math.max((f - 46) / 7, 0), 1) ** 1.6, FALL = 146, t = Math.max(f - FALL, 0), ab = Math.min(t * t * 3.4, 246), L = 262, wank = f > 124 && f < FALL ? 5 * Math.sin((f - 124) * 1.1) * (f - 124) / 22 : 0;
-    const P = (q, v) => [mische(mische(710, 620, v), mische(1640, 1730, v), q), mische(580, 686, v) + ab];
-    const hoch = L - ab, aus = Math.sqrt(Math.max(L * L - hoch * hoch, 0)) * 0.9;
-    let b = ""; for (const [q, v, s] of [[0.05, 0.1, -1], [0.95, 0.1, 1], [0.03, 1, -1], [0.97, 1, 1]]) { const [x, y] = P(q, v), l = (v > 0.5 ? 1 : 0.86); b += zug([[x + wank * 0, y + 10], [x + s * aus * l + wank * s * 2, Math.max(y + 10, y + hoch * l + (v > 0.5 ? 10 : 30))]], 24, INK) + zug([[x, y + 10], [x + s * aus * l + wank * s * 2, Math.max(y + 10, y + hoch * l + (v > 0.5 ? 10 : 30))]], 12, WEISS); }
-    const pl = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], w = wank * 0.8, pz = pl.map(([x, y], i) => [x, y + (i === 1 || i === 2 ? w : -w)]);
-    this.tisch.innerHTML = b + vieleck([pz[3], pz[2], [pz[2][0], pz[2][1] + 26], [pz[3][0], pz[3][1] + 26]], INK, 5) + vieleck(pz, WEISS, 6);
-    // Decke: Fläche auf dem Tisch, Überhang vorn, Zipfel in der Hand
-    const holt = weg(f, 26, 10), zr = weg(f, 46, 7), hx = 522 + 16 * holt - 88 * zr, hy = 700 + 10 * holt - 16 * zr; let d = "";
+    // Ruck in acht Bildern; später gibt der Tisch nach, der Untergrund war die Decke
+    const T0 = 47, FALL = 146, L = 278, u = anteil(f, T0, 8) ** 1.7, t = Math.max(f - FALL, 0), ab = Math.min(t * t * 3.2, L - 26), unten = Math.sqrt((L - 26) / 3.2), wank = f > 118 && f < FALL ? 7 * Math.sin((f - 118) * 0.95) * ((f - 118) / 28) ** 1.5 : 0;
+    const y = 602 + ab, X0 = 800, X1 = 1590, nach = t > unten ? 6 * Math.exp(-(t - unten) / 5) * Math.cos((t - unten) * 1.1) : 0;
+    // Beine: unten auf der Bühne, sie rutschen nach außen weg, während die Platte fällt
+    const aus = Math.sqrt(Math.max(L * L - (L - ab) ** 2, 0)); let b = "";
+    for (const [x, s, v] of [[X0 + 70, -1, 0], [X1 - 70, 1, 0], [X0 + 34, -1, 1], [X1 - 34, 1, 1]]) { const oben = [x + wank * 1.2, y + 12], fuss = [x + s * aus * 0.94, 902 - (v ? 0 : 26)]; b += zug([oben, fuss], 25, INK) + zug([oben, fuss], 15, WEISS); }
+    const kipp = wank * 0.09;
+    this.tisch.innerHTML = b + `<g transform="translate(${r1(wank * 1.2)} ${r1(nach)}) rotate(${r1(kipp)} 1195 ${r1(y)})">${viereck(X0, y, X1 - X0, 26, INK, 5)}</g>`;
+    // Figur: fasst an, holt nach vorn aus, reißt mit dem ganzen Körper zurück
+    const g = 3.9, P = { x: 480, y: 896, g, blick: 90 }, griff = [590, 668], vorn = [612, 654], hinten = [548, 742];
+    const halt = q => [{ zu: [q[0] - 4, q[1] + 6], hand: "faust" }, { zu: [q[0] + 6, q[1] - 8], hand: "faust" }];
+    const A = { arme: halt(griff), mund: "schmunzeln" }, B = { arme: halt(vorn), lehne: 13, huefte: [1.5, 1.4], kopf: { neig: 5 }, augen: "kneifen", mund: "gepresst" }, C = { arme: halt(hinten), lehne: -15, huefte: [-5, 2.6], kopf: { neig: -6 }, augen: "kneifen", mund: "gepresst" };
+    const D = { blick: 60, arme: [{ zu: [440, 760], hand: "faust" }, { winkel: [66, 14], hand: "offen" }], ...FROH, kopf: { neig: -4 } }, E1 = { blick: 45, ...STAUNT, brauen: "sorge", arme: kopfHalten({ ...P, blick: 45 }), huefte: [-1.5, 1.2] };
+    const h = { ...P, lid: M.lid(f, 3), ...folge(f, [[0, 1, A], [24, 16, B], [46, 7, C], [74, 16, D], [FALL + 2, 9, E1]]) }, s = M.stelle(h), hand = s.haende[0];
+    // Decke: liegt auf der Platte und hängt vorn herab; ihr rechter Rand jagt nach links, der Rest staut sich an der Hand
+    let vor = "";
     if (u < 1) {
-      const r = 1 - u, a0 = P(0, 0), a1 = P(r, 0), v1 = P(r, 1), v0 = P(0, 1), saum = 132, n = 9; let kante = [];
-      for (let i = n; i >= 0; i--) { const x = mische(v0[0], v1[0], i / n); kante.push([x, v1[1] + saum + (i % 2 ? 12 : -6) - 40 * u * (i / n)]); }
-      d = vieleck([a0, a1, v1, ...kante, v0], "url(#p28d-r)", 6) + strich(`M${ecken([v0])}L${ecken([v1])}`, 5) + strich(kante.filter((_, i) => i % 2).map(q => `M${ecken([q])}L${r1(q[0])},${v0[1] + 34}`).join(""), 4);
-      if (u > 0) d += strich([0, 1, 2, 3].map(i => `M${r1(a1[0] + 40)},${r1(a1[1] + 16 + i * 30)}h${r1(120 + 40 * (i % 2))}`).join(""), 6);
-      this.vorn.innerHTML = vieleck([a0, [hx + 40, hy - 34], [hx, hy - 16], [hx - 6, hy + 12], [hx + 26, hy + 78], [mische(hx, v0[0], 0.6), v0[1] + 108], [v0[0], v0[1] + 124], v0], "url(#p28d-r)", 6) + strich(`M${r1(hx + 8)},${r1(hy)}L${ecken([[mische(hx, v0[0], 0.75), v0[1] - 30]])}M${r1(hx + 10)},${r1(hy + 18)}L${ecken([[mische(hx, v0[0], 0.7), v0[1] + 40]])}`, 4) + kreis(hx, hy, 17, WEISS, 6);
+      const r = mische(X1 + 16, X0 - 14, u), o = y - 9, saum = y + 142, n = 10, k = []; for (let i = n; i >= 0; i--) k.push([mische(X0 - 14, r, i / n), saum + (i % 2 ? 9 : -7) - 70 * u * (i / n) + (u ? 10 * Math.sin(i + f) : 0)]);
+      const hy = hand[1];
+      this.decke.innerHTML = flaeche(`M${X0 - 14},${o}H${r1(r)}L${ecken(k)}Z`, "url(#p28d-r)", 5) + strich(k.filter((_, i) => i % 2 && i < n).map(q => `M${ecken([q])}L${r1(q[0])},${r1(y + 34)}`).join(""), 3.5) + (u > 0 ? strich([0, 1, 2].map(i => `M${r1(r + 40 + i * 14)},${r1(o + 30 + i * 36)}h${130 - i * 24}`).join(""), 5, rund) : "");
+      vor = flaeche(`M${X0 - 12},${o}Q${r1(mische(hand[0], X0, 0.6))},${r1(mische(hy, o, 0.35) + 14)} ${r1(hand[0] + 6)},${r1(hy - 14)}L${r1(hand[0] - 6)},${r1(hy + 14)}Q${r1(mische(hand[0], X0, 0.45))},${r1(hy + 70)} ${X0 - 12},${saum - 7}Z`, "url(#p28d-r)", 5) + strich(`M${r1(hand[0] + 6)},${r1(hy)}L${X0 - 40},${r1(o + 66)}M${r1(hand[0] + 4)},${r1(hy + 6)}L${X0 - 46},${r1(o + 108)}`, 3.5);
+      if (u > 0.2) vor += this.tuch(hand, 60 + 180 * u, 26 + 40 * u, 60 * u);
     } else {
-      // Tuch hängt aus der Hand, schwingt aus und gleitet zu Boden
-      const s = f - 53, sw = 46 * Math.cos(s * 0.34) * Math.exp(-s / 12), fallt = Math.min(Math.max((f - 74) / 12, 0), 1) ** 2, y0 = mische(hy, 930, fallt), hh = mische(232, 26, fallt), br = mische(58, 122, fallt), x0 = mische(hx - 4, 560, fallt);
-      this.vorn.innerHTML = vieleck([[x0 - 12, y0], [x0 + 14, y0 - 6], [x0 + br * 0.8 + sw * 0.5, y0 + hh * 0.5], [x0 + br + sw, y0 + hh], [x0 + br * 0.4 + sw, y0 + hh - 14], [x0 + sw, y0 + hh + 6], [x0 - br * 0.5 + sw, y0 + hh - 12], [x0 - br + sw, y0 + hh + 2], [x0 - br * 0.7 + sw * 0.5, y0 + hh * 0.5]], "url(#p28d-r)", 6) + (fallt < 1 ? strich(`M${r1(x0)},${r1(y0 + 12)}L${r1(x0 + br * 0.4 + sw)},${r1(y0 + hh - 14)}M${r1(x0 - 4)},${r1(y0 + 12)}L${r1(x0 - br * 0.5 + sw)},${r1(y0 + hh - 12)}`, 4) + kreis(x0, y0, 17, WEISS, 6).replace("<circle", fallt > 0 ? '<circle visibility="hidden"' : "<circle") : "");
+      this.decke.innerHTML = "";
+      const q = f - T0 - 8, faellt = anteil(f, FALL + 4, 15) ** 2, sw = 74 * Math.cos(q * 0.3) * Math.exp(-q / 15);
+      const ort = faellt > 0 ? [mische(440, 380, faellt), mische(760, 906, faellt)] : hand;
+      vor = this.tuch(ort, mische(Math.max(908 - ort[1], 60), 22, faellt), mische(60, 128, faellt), faellt ? 0 : sw, faellt);
     }
-    this.decke.innerHTML = d;
-    // Dinge: zittern beim Ruck, fallen später mit dem Tisch, die Tasse kippt
-    this.d.forEach((g, i) => { const z = f >= 47 && f < 62 ? 4 * Math.sin(f * 2.4 + i) * (62 - f) / 15 : 0, t2 = Math.max(t - 1 - i % 3, 0), y = Math.min(t2 * t2 * 3.0, 246), n = t2 - 9.1, hopp = n > 0 && n < 12 ? 40 * Math.sin(Math.PI * n / 12) * (1 - i % 2 * 0.4) : 0, kipp = i === 4 ? 96 * sanft((t2 - 9) / 12) : 0; schiebe(g, g.x + z + (kipp ? 26 * kipp / 96 : 0), 650 + (i % 2) * 10 + y - hopp + (g.x - 1175) / 555 * wank * 0.8 - (kipp ? 14 * kipp / 96 : 0), ` rotate(${r1(z * 0.5 + kipp + (hopp ? 5 * Math.sin(n) : 0))})`); });
-    if (t > 7 && t < 20) this.vorn.innerHTML += strich(`M560,900l-60,-24M548,936l-76,-4M1790,900l60,-24M1802,936l76,-4`, 7);
-    setze(this.fig, akt("p28-decke", f, [[0, "fasst"], [26, "holt"], [46, "ruck"], [84, "stolz"], [150, "schreck"]], f >= 46 && f < 56 ? 1 : 2));
+    // Dinge: ein kleiner Satz nach unten, wenn die Decke unter ihnen weg ist; später fallen sie mit dem Tisch
+    const rand = mische(X1 + 16, X0 - 14, u);
+    this.d.forEach((q, i) => {
+      const frei = u > 0 && rand < q.x, s0 = f - T0 - 8 * ((X1 + 16 - q.x) / 820) ** (1 / 1.7), ruck = frei && s0 < 16 ? 5 * Math.sin(s0 * 1.6 + i) * Math.exp(-s0 / 5) : 0, tt = Math.max(t - 0.4, 0), fall = Math.min(tt * tt * 3.1, L - 26), n = tt - Math.sqrt((L - 26) / 3.1), hop = [34, 46, 26, 18, 60][i], D = 7 + hop / 9, auf = n > 0 && n < D ? 4 * hop * (n / D) * (1 - n / D) : 0, umk = i === 4 && n > 0 ? 88 * M.weich(n / D) : 0;
+      q.setAttribute("transform", `translate(${r1(q.x + wank * 1.2 + (umk ? -30 * umk / 88 : 0))} ${r1((frei ? 602 : 593) + fall + (n > 0 ? nach : 0) - auf - (umk ? 38 * Math.sin(umk * Math.PI / 180) : 0) + (q.x - 1195) * Math.sin(kipp * Math.PI / 180))}) rotate(${r1(ruck + kipp + umk + (auf && i < 4 ? [-5, 4, 3, -3][i] * Math.sin(Math.PI * n / D) : 0))})`);
+    });
+    if (t > unten && t < unten + 13) vor += strich("M640,850l-64,-26M626,888l-76,-6M1812,850l64,-26M1826,888l70,-6", 5, rund);
+    h.ding = f < FALL + 4 ? vor : ""; h.arme = h.arme.map((a, i) => i || f >= 80 ? a : { ...a, haelt: true });
+    this.fig.innerHTML = M.zeichne(h); this.vorn.innerHTML = f < FALL + 4 ? "" : vor;
+  },
+  /* Tuch an einem Zipfel gehalten: Länge l, Breite b, Ausschlag s; liegt: 0 hängt, 1 am Boden */
+  tuch([x, y], l, b, s, liegt = 0) {
+    return flaeche(`M${r1(x - 10)},${r1(y - 8)}Q${r1(x)},${r1(y - 20)} ${r1(x + 12)},${r1(y - 6)}C${r1(x + b * 0.7 + s * 0.2)},${r1(y + l * 0.3)} ${r1(x + b * 0.6 + s * 0.5)},${r1(y + l * 0.7)} ${r1(x + b + s)},${r1(y + l * 0.95)}L${r1(x + b * 0.45 + s)},${r1(y + l * 0.88)}L${r1(x + s)},${r1(y + l)}L${r1(x - b * 0.5 + s)},${r1(y + l * 0.9)}L${r1(x - b + s)},${r1(y + l * 0.98)}C${r1(x - b * 0.7 + s * 0.5)},${r1(y + l * 0.6)} ${r1(x - b * 0.4 + s * 0.2)},${r1(y + l * 0.3)} ${r1(x - 10)},${r1(y - 8)}Z`, "url(#p28d-r)", 5) + (liegt > 0.6 ? "" : strich(`M${r1(x + 2)},${r1(y + 14)}Q${r1(x + s * 0.4)},${r1(y + l * 0.5)} ${r1(x + b * 0.45 + s)},${r1(y + l * 0.86)}M${r1(x - 2)},${r1(y + 16)}Q${r1(x + s * 0.3 - 6)},${r1(y + l * 0.5)} ${r1(x - b * 0.5 + s)},${r1(y + l * 0.88)}`, 3.5));
   }
 };
 
@@ -128,44 +173,53 @@ const p28Decke = {
 const p28Saege = {
   n: 270,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28s-r") + strich("M0,940H1920", 6) + gs("blaetter l r schnitt saege staub fig"); gruppen(svg, this, "blaetter l r schnitt saege staub fig"); schiebe(this.fig, 330, 942);
+    svg.innerHTML = grundflaeche("p28s-r") + buehne(200, 1760, 900, "p28s-r") + gs("l r schnitt papier fig saege staub"); gruppen(svg, this, "l r schnitt papier fig saege staub");
   },
   haelfte(s, f, ab) {
     // rechte Hälfte (s = 1) oder linke (s = −1): Kante bei x = 0, Unterkante y = 0
     const X = (a, b) => s > 0 ? a : -a - b, z = (x, y, b, h, fill, w) => viereck(X(x, b), y, b, h, fill, w); let g = "";
-    if (ab) g += vieleck([[0, -600], [-s * 30, -584], [-s * 30, -10], [0, 0]], "url(#p28s-r)", 5) + [120, 250, 380, 500].map((y, i) => strich(`M${-s * 14},${-y}c${-s * 26},0 ${-s * 30},${i % 2 ? 22 : -20} ${-s * 52},${i % 2 ? 16 : -12}`, 7, rund)).join("");
-    g += z(0, -600, 290, 600, WEISS, 8);
+    if (ab) g += vieleck([[0, -600], [-s * 30, -584], [-s * 30, -10], [0, 0]], "url(#p28s-r)", 5) + [120, 250, 380, 500].map((y, i) => strich(`M${-s * 14},${-y}c${-s * 26},0 ${-s * 30},${i % 2 ? 22 : -20} ${-s * 52},${i % 2 ? 16 : -12}`, 5, rund)).join("");
+    g += z(0, -600, 290, 600, WEISS, 5);
     for (let i = 0; i < 3; i++) {
-      const y = -470 + i * 100; g += z(0, y, 250, 76, PAPIER, 6);
-      for (let j = 0; j < 4; j++) { const an = zufall(Math.floor((f + j * 5) / 9) * 7 + i * 31 + j * 3 + (s > 0 ? 100 : 0)) > 0.45; g += z(150 + j * 23, y + 28, 13, 20, an ? INK : WEISS, 4); }
-      g += strich(`M${s * 20},${y + 24}h${s * 96}M${s * 20},${y + 48}h${s * 70}`, 5);
+      const y = -470 + i * 100; g += z(0, y, 250, 76, PAPIER, 3.5);
+      for (let j = 0; j < 4; j++) { const an = zufall(Math.floor((f + j * 5) / 9) * 7 + i * 31 + j * 3 + (s > 0 ? 100 : 0)) > 0.45; g += z(150 + j * 23, y + 28, 13, 20, an ? INK : WEISS, 3); }
+      g += strich(`M${s * 20},${y + 24}h${s * 96}M${s * 20},${y + 48}h${s * 70}`, 3.5);
     }
-    g += `<path d="M0,-572A40,40 0 0 ${s > 0 ? 1 : 0} 0,-492Z" fill="${Math.floor(f / 12) % 3 === 2 ? WEISS : GRUEN}" stroke="${INK}" stroke-width="6"/>` + z(0, -150, 180, 34, INK, 4);
-    // Schnittkante: solange beide zusammen sind, liegt hier keine Linie
-    return ab ? g : g + `<path d="M0,-596V-4" stroke="${WEISS}" stroke-width="9"/>`;
+    g += `<path d="M0,-572A40,40 0 0 ${s > 0 ? 1 : 0} 0,-492Z" fill="${Math.floor(f / 12) % 3 === 2 ? WEISS : GRUEN}" stroke="${INK}" stroke-width="5"/>` + z(0, -150, 180, 34, INK, 3);
+    return ab ? g : g + `<path d="M0,-597V-3" stroke="${WEISS}" stroke-width="8"/>`;
   },
-  zettel(s) { return `${flaeche(s ? `M0,0H${s * 92}V122H0L${s * 12},104L0,86L${s * 14},66L0,46L${s * 11},24Z` : "M-92,0H92V122H-92Z", WEISS, 5)}${s ? strich(`M${s * 26},30H${s * 74}M${s * 26},54H${s * 74}M${s * 26},78H${s * 58}`, 5) : strich("M-66,30H66M-66,54H66M-66,78H40", 5)}`; },
+  zettel(s) { return `${flaeche(s ? `M0,0H${s * 92}V122H0L${s * 12},104L0,86L${s * 14},66L0,46L${s * 11},24Z` : "M-92,0H92V122H-92Z", WEISS, 5)}${s ? strich(`M${s * 26},30H${s * 74}M${s * 26},54H${s * 74}M${s * 26},78H${s * 58}`, 3.5) : strich("M-66,30H66M-66,54H66M-66,78H40", 3.5)}`; },
   zeige(f) {
-    const X = 1080, B = 930, tief = sanft((f - 30) / 88), ab = f >= 122, weit = ab ? 108 * weg(f, 122, 20) : 0, w = ab && f < 160 ? 2.4 * Math.sin((f - 122) * 0.5) * (1 - (f - 122) / 38) : 0, ruettel = f > 30 && f < 118 ? 2.5 * Math.sin(f * 0.785) : 0;
+    // sechs Züge: Bei jedem Zug nach unten links beißt die Säge und sinkt, beim Zurückziehen nicht
+    const X = 1090, B = 900, AB = 28, ZUG = 15, ENDE = AB + 6 * ZUG, k = Math.max(f - AB, 0) / ZUG, nr = Math.min(Math.floor(k), 6), fr = nr < 6 ? k - nr : 0, tief = (nr + M.weich(fr / 0.55)) / 6 * (nr < 6 ? 1 : 1) - (nr >= 6 ? 1 / 6 * 0 : 0), T = Math.min(tief, 1);
+    const saegt = f >= AB && f < ENDE, ab = f >= ENDE + 2, weit = ab ? 108 * weg(f, ENDE + 2, 20) : 0, w = ab && f < ENDE + 40 ? 2.4 * Math.sin((f - ENDE - 2) * 0.5) * (1 - (f - ENDE - 2) / 38) : 0, ruettel = saegt ? 2.4 * Math.sin(f * 1.3) : 0;
     schiebe(this.l, X - weit + ruettel, B, ` rotate(${r1(-w)})`); schiebe(this.r, X + weit + ruettel, B, ` rotate(${r1(w)})`);
     this.l.innerHTML = this.haelfte(-1, f, ab); this.r.innerHTML = this.haelfte(1, f, ab);
-    if (!ab) { // die Naht der Einschübe schließen, Schnittfuge bis zur Tiefe der Säge
-      this.schnitt.innerHTML = `<g transform="translate(${r1(X + ruettel)} ${B})"><rect x="-8" y="-596" width="16" height="592" fill="${WEISS}"/>${[-470, -370, -270].map(y => `<rect x="-10" y="${y}" width="20" height="76" fill="${PAPIER}"/>${strich(`M-10,${y}H10M-10,${y + 76}H10`, 6)}`).join("")}${kreis(0, -532, 40, Math.floor(f / 12) % 3 === 2 ? WEISS : GRUEN, 6)}<rect x="-10" y="-152" width="20" height="38"/>${tief > 0 ? strich(`M0,-600V${r1(-600 + 600 * tief)}`, 12) : ""}</g>`;
-    } else this.schnitt.innerHTML = "";
-    // Säge: kommt von oben, geht auf und ab, verschwindet wieder
-    const zieht = f >= 26 && f < 118, hub = zieht ? 74 * Math.sin((f - 26) * PI2 / 16) : 0, kommt = weg(f, 8, 18), geht = weg(f, 120, 16), y = mische(-760, B - 600, kommt) + 600 * tief * (f < 120 ? 1 : 1) - 1500 * geht;
-    zeig(this.saege, f >= 6 && f < 138);
-    let z = "M0,0"; for (let i = 0; i < 20; i++) z += `L${-26},${-14 - i * 30}L0,${-30 - i * 30}`;
-    this.saege.setAttribute("transform", `translate(${r1(X + ruettel)} ${r1(y)}) rotate(24) translate(6 ${r1(70 + hub)})`);
-    this.saege.innerHTML = `${flaeche(z + "L96,-610L44,-10Z", WEISS, 6)}${flaeche("M-14,-600L108,-600L128,-760L78,-800L-6,-770L-30,-690Z", WEISS, 7)}${flaeche("M22,-650L82,-650L92,-730L66,-748L22,-732Z", PAPIER, 6)}${kreis(8, -622, 7, INK, 2)}${kreis(92, -622, 7, INK, 2)}`;
-    let s = ""; if (zieht) for (let i = 0; i < 14; i++) { const T = 20, t0 = 30 + i * 1.4, t = ((f - t0) % T + T) % T; if (f < t0) continue; const q = zufall(i + Math.floor((f - t0) / T) * 20), sx = X + (q - 0.5) * 2 * 7.5 * t, sy = y + 12 - 5 * t * q + 0.95 * t * t; if (sy < B) s += viereck(sx - 5, sy - 5, 10, 10, INK, 1); }
+    this.schnitt.innerHTML = ab ? "" : `<g transform="translate(${r1(X + ruettel)} ${B})"><rect x="-8" y="-597" width="16" height="594" fill="${WEISS}"/>${[-470, -370, -270].map(y => `<rect x="-10" y="${y}" width="20" height="76" fill="${PAPIER}"/>${strich(`M-10,${y}H10M-10,${y + 76}H10`, 3.5)}`).join("")}${kreis(0, -532, 40, Math.floor(f / 12) % 3 === 2 ? WEISS : GRUEN, 5)}<rect x="-10" y="-151" width="20" height="36"/>${T > 0 ? strich(`M0,-602V${r1(-600 + 600 * T)}`, 12) : ""}</g>`;
+    // Säge: Zähne nach unten, der Griff liegt in der großen Hand, die sie von rechts oben führt
+    const W0 = 24, c = Math.cos(W0 * Math.PI / 180), sn = Math.sin(W0 * Math.PI / 180), hub = saegt ? (fr < 0.55 ? mische(190, 410, M.weich(fr / 0.55)) : mische(410, 190, M.weich((fr - 0.55) / 0.45))) : 190;
+    const kommt = weg(f, 4, 22), geht = Math.max(f - ENDE - 2, 0), da = 1400 * (1 - kommt) + geht * geht * 5, y = B - 602 + 600 * T, S = [X + ruettel + (610 - hub) * 0 + da * c, y - da * sn];
+    // Griffbereich: örtlich bei (720, −66)
+    const lokal = (a, b) => [S[0] + (a - 610 + hub) * c + b * sn, S[1] - (a - 610 + hub) * sn + b * c];
+    let sicht = ""; if (da < 1300) {
+      let z = "M0,0"; for (let i = 0; i < 30; i++) z += `L${i * 20 + 10},16L${i * 20 + 20},0`;
+      const [gx, gy] = lokal(716, -62), hand = handZeichnen({ haltung: "griff", ansicht: "ruecken", an: "griff", x: gx, y: gy, g: 0.42, dreh: 270 - W0, links: true, strich: 6, vor: [0, 1, 2, 3, "daumen"] });
+      const teil1 = `<g transform="translate(${r1(S[0])} ${r1(S[1])}) rotate(${-W0}) translate(${r1(-(610 - hub))} 0)">`;
+      sicht = teil1 + flaeche(z + "L600,-118L14,-40Z", WEISS, 6) + "</g>" + hand.ganz + teil1 + `<path fill-rule="evenodd" d="M590,6L584,-126Q640,-164 700,-150L778,-132Q800,-126 790,-104L768,-70L784,-20Q788,4 762,6L700,-2Q640,20 590,6ZM660,-34L694,-34Q706,-34 706,-46L712,-96Q712,-110 698,-110L664,-112Q650,-112 650,-100L648,-48Q648,-34 660,-34Z" fill="${WEISS}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${kreis(616, -36, 7, INK, 2)}${kreis(616, -92, 7, INK, 2)}</g>` + hand.vorn;
+    }
+    this.saege.innerHTML = sicht;
+    let s = ""; if (f >= AB && f < ENDE + 12) for (let i = 0; i < 16; i++) { const D = 20, t0 = AB + i * 1.3, t = ((f - t0) % D + D) % D, start = f - t; if (f < t0 || start > ENDE - 4 || ((start - AB) / ZUG % 1) > 0.6) continue; const q = zufall(i + Math.floor((f - t0) / D) * 20), yk = B - 600 + 600 * Math.min((Math.floor((start - AB) / ZUG) + 0.8) / 6, 1), sx = X + (q - 0.62) * 15 * t, sy = yk + 8 - 5 * t * zufall(i + 9) + 0.95 * t * t; if (sy < B) s += viereck(sx - 4, sy - 4, 8, 8, INK, 1); }
     this.staub.innerHTML = s;
     // Papier: vorher ganze Blätter, danach aus jeder Hälfte halbe
-    let p = ""; const bl = (sd, t0, i) => { const t = f - t0; if (t < 0) return; const raus = anteil(t, 0, 14), fall = Math.max(t - 14, 0), y = B - 134 + 116 * raus * 0.2 + Math.min(fall * fall * 1.1, 40) - 6 * i * (fall > 5 ? 1 : 0), x = X + sd * (weit + 60) + sd * Math.min(fall * 9, 0); p += `<g transform="${ort(x, y)}"><clipPath id="p28s-c${sd + 1}-${i}"><rect x="-120" y="0" width="240" height="${r1(130 * raus)}"/></clipPath><g clip-path="url(#p28s-c${sd + 1}-${i})">${this.zettel(sd)}</g></g>`; };
-    this.papier = this.papier || neu(this.blaetter.parentNode, "", this.schnitt.nextSibling);
-    if (f < 122) { if (f < 30) bl(0, 2, 0); else bl(0, 2, 0); } else for (let i = 0; i < 5; i++) { bl(-1, 146 + i * 22, i); bl(1, 157 + i * 22, i); }
+    let p = ""; const bl = (sd, t0, i) => { const t = f - t0; if (t < 0) return; const raus = anteil(t, 0, 14), fall = Math.max(t - 14, 0), y1 = B - 134 + 22 * raus + Math.min(fall * fall * 1.1, 36) - 5 * i * (fall > 5 ? 1 : 0), x = X + sd * (weit + 60) + ruettel; p += `<g transform="${ort(x, y1)}"><clipPath id="p28s-c${sd + 1}-${i}"><rect x="-120" y="0" width="240" height="${r1(130 * raus)}"/></clipPath><g clip-path="url(#p28s-c${sd + 1}-${i})">${this.zettel(sd)}</g></g>`; };
+    if (!ab) bl(0, 2, 0); else for (let i = 0; i < 5; i++) { bl(-1, ENDE + 26 + i * 22, i); bl(1, ENDE + 37 + i * 22, i); }
     this.papier.innerHTML = p;
-    setze(this.fig, akt("p28-saege", f, [[0, "steht"], [20, "bangt"], [128, "staunt"]]));
+    // Figur: Hände vor der Brust, bei jedem Zug zuckt sie; dann Arme auseinander wie die Hälften
+    const P = { x: 420, y: 900, g: 3.9, blick: 50 }, zuckt = saegt ? Math.sin(Math.PI * Math.min(fr / 0.55, 1)) : 0;
+    const bange = { ...SORGE, arme: [{ zu: [430, 700], lage: "vorn" }, { zu: [474, 690], lage: "vorn" }], lehne: -4, kopf: { neig: 4 }, huefte: [-1, 0.8] };
+    const h = { ...P, lid: M.lid(f, 5), ...folge(f, [[0, 1, {}], [10, 16, bange], [ENDE + 2, 14, { ...STAUNT, lehne: -3, arme: [{ winkel: [-38, 92], hand: "offen" }, { winkel: [70, 34], hand: "offen" }] }], [ENDE + 50, 20, { ...GROSS, mund: "schief", kopf: { neig: 9 }, arme: [{ winkel: [-24, 60], hand: "offen" }, { winkel: [34, 58], hand: "offen" }] }]]) };
+    if (zuckt) { h.kopf = { ...h.kopf, dy: 1.6 * zuckt }; h.brauen = zuckt > 0.5 ? "sorge" : h.brauen; h.augen = zuckt > 0.75 ? "kneifen" : "gross"; }
+    this.fig.innerHTML = M.zeichne(h);
   }
 };
 
@@ -173,90 +227,169 @@ const p28Saege = {
 const p28Hut = {
   n: 300,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28h-r") + strich("M0,960H1920", 6) + gs("hinten fig kabel vorn haufen"); gruppen(svg, this, "hinten fig kabel vorn haufen"); schiebe(this.fig, 760, 962);
-    this.hinten.innerHTML = vieleck([[1090, 860], [1490, 860], [1530, 900], [1050, 900]], WEISS, 6) + viereck(1050, 900, 480, 58, "url(#p28h-r)", 6) + `<ellipse cx="1290" cy="640" rx="222" ry="44" fill="${WEISS}" stroke="${INK}" stroke-width="7"/><ellipse cx="1290" cy="640" rx="142" ry="25" fill="${INK}"/>`;
-    // vorderer Teil des Huts deckt das Kabel im Inneren ab
-    this.vorn.innerHTML = `<path d="M1148,640A142,25 0 0 0 1432,640L1432,646A142,25 0 0 1 1148,646Z" fill="${WEISS}"/>${flaeche("M1068,640A222,44 0 0 0 1512,640A222,52 0 0 1 1068,640Z", WEISS, 7)}${flaeche("M1160,680L1180,866A112,18 0 0 0 1400,866L1420,680A222,44 0 0 1 1160,680Z", WEISS, 7)}${flaeche("M1161,692L1167,744A128,20 0 0 0 1413,744L1419,692A222,40 0 0 1 1161,692Z", INK, 4)}`;
-    const p = this.weg = [[1290, 660], [1280, 560], [1200, 452], [1070, 520], [946, 692], [820, 770], [640, 730], [500, 640], [420, 720], [392, 900]];
-    // losgelassen: das Kabel sinkt über die Krempe auf den Boden
-    const q = [[1290, 660], [1262, 584], [1150, 572], [1050, 650], [1014, 800], [950, 925], [830, 962], [680, 958], [540, 950], [392, 900]], e = document.createElementNS(NS, "path");
-    this.leg = u => { this.d = kurve(p.map((a, i) => [mische(a[0], q[i][0], u), mische(a[1], q[i][1], u)])); e.setAttribute("d", this.d); this.L = e.getTotalLength(); };
+    svg.innerHTML = grundflaeche("p28h-r") + buehne(260, 1700, 900, "p28h-r") + gs("hinten haufen fig vorn"); gruppen(svg, this, "hinten haufen fig vorn");
+    this.hut = [`<ellipse cx="1330" cy="616" rx="232" ry="44" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><ellipse cx="1330" cy="616" rx="148" ry="25" fill="${INK}"/>`,
+      `<path d="M1182,616A148,25 0 0 0 1478,616L1478,622A148,25 0 0 1 1182,622Z" fill="${WEISS}"/>${flaeche("M1098,616A232,44 0 0 0 1562,616A232,53 0 0 1 1098,616Z", WEISS, 5)}${flaeche("M1194,657L1216,888A114,16 0 0 0 1444,888L1466,657A232,44 0 0 1 1194,657Z", WEISS, 5)}${flaeche("M1195,668L1202,736A130,20 0 0 0 1458,736L1465,668A232,42 0 0 1 1195,668Z", INK, 3)}`];
+    this.F = [896, 672]; this.N = [768, 726];
+    // straff von der Krempe durch beide Hände; losgelassen sinkt das Kabel auf die Bühne
+    this.p = [[1330, 640], [1300, 590], [1210, 572], [1100, 604], this.F, this.N, [640, 742], [560, 690], [505, 730], [494, 860]];
+    this.q = [[1330, 640], [1296, 584], [1190, 566], [1092, 610], [1052, 770], [980, 902], [860, 922], [740, 920], [610, 912], [494, 890]];
+    const e = document.createElementNS(NS, "path");
+    this.leg = (f, u) => { const P = this.p.map((a, i) => [mische(a[0], this.q[i][0], u), mische(a[1], this.q[i][1], u)]); this.d = kurve(P); e.setAttribute("d", this.d); this.L = e.getTotalLength(); };
     this.at = s => { const a = e.getPointAtLength(s), b = e.getPointAtLength(Math.min(s + 4, this.L)); return [a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI]; };
-    // gezogene Länge je Bild: Ruck für Ruck, müde langsamer, am Ende kommt es von allein
-    this.z = []; let s = 0; for (let f = 0; f < 301; f++) { this.z.push(s); s += f < 30 ? 0 : f < 146 ? 13 + 9 * Math.sin((f - 30) * PI2 / 10) : f < 196 ? 7 + 6 * Math.sin((f - 30) * PI2 / 20) : f < 236 ? 0 : 15; }
+    // Griffwechsel: Jede Hand zieht 60 von 100 Teilen ihrer Runde mit dem Kabel und greift dann vor. Müde dauert die Runde länger
+    const D = Math.hypot(this.F[0] - this.N[0], this.F[1] - this.N[1]); this.z = []; this.ph = []; let s = 0, ph = 0.1;
+    for (let f = 0; f <= 300; f++) { this.z.push(s); this.ph.push(ph); const v = f < 22 ? 0 : f < 34 ? (f - 22) / 12 : f < 140 ? 1 : f < 196 ? mische(1, 0.45, anteil(f, 140, 26)) : 0; ph += v / 20; s += v / 20 * D / 0.6 + (f >= 234 ? Math.min((f - 234) * 1.5, 17) : 0); }
   },
   teil: i => [
-    `${viereck(-34, -22, 50, 44, WEISS, 6)}${strich("M16,-10H36M16,10H36", 7)}`,
-    `${viereck(-62, -20, 124, 40, WEISS, 6)}${[-38, 0, 38].map(x => kreis(x, 0, 9, INK, 2)).join("")}`,
-    `${vieleck([[-30, -16], [20, -16], [34, -8], [34, 8], [20, 16], [-30, 16]], WEISS, 6)}${viereck(34, -7, 14, 14, INK, 3)}`,
-    `${viereck(-40, -28, 80, 56, WEISS, 6)}${strich("M-22,-10H22M-22,8H10", 5)}`,
-    `${viereck(-24, -24, 48, 48, INK, 6)}${viereck(-10, -10, 20, 20, WEISS, 4)}`][i % 5],
+    `${viereck(-34, -22, 50, 44, WEISS, 5)}${strich("M16,-10H36M16,10H36", 5)}`,
+    `${viereck(-62, -20, 124, 40, WEISS, 5)}${[-38, 0, 38].map(x => kreis(x, 0, 8, INK, 2)).join("")}`,
+    `${vieleck([[-30, -16], [20, -16], [34, -8], [34, 8], [20, 16], [-30, 16]], WEISS, 5)}${viereck(34, -7, 14, 14, INK, 3)}`,
+    `${viereck(-40, -28, 80, 56, WEISS, 5)}${strich("M-22,-10H22M-22,8H10", 3.5)}`,
+    `${viereck(-24, -24, 48, 48, INK, 5)}${viereck(-10, -10, 20, 20, WEISS, 3)}`][i % 5],
   zeige(f) {
-    const los = anteil(f, 197, 11); this.leg(los * los); const z = this.z[f], AB = 190, zuck = f >= 224 && f < 236 ? 5 * Math.sin(f * 2) : 0;
-    let k = `<g transform="translate(0 ${r1(zuck)})"><path d="${this.d}" fill="none" stroke="${INK}" stroke-width="24"/><path d="${this.d}" fill="none" stroke="${WEISS}" stroke-width="12"/>`;
+    const LOS = 196, los = anteil(f, LOS, 12) ** 2; this.leg(f, los);
+    const z = this.z[Math.min(f, 300)], AB = 190, zuckt = f >= 224 && f < 300 ? (f < 236 ? 5 : 3) * Math.sin(f * 2) : 0;
+    let k = `<path d="${this.d}" fill="none" stroke="${INK}" stroke-width="22"/><path d="${this.d}" fill="none" stroke="${WEISS}" stroke-width="12"/>`;
     for (let i = -8; i < z / AB; i++) { const s = z - i * AB; if (s < 6 || s > this.L - 4) continue; const [x, y, w] = this.at(s); k += `<g transform="${ort(x, y)} rotate(${r1(w)})">${this.teil(i + 10)}</g>`; }
-    this.kabel.innerHTML = k + "</g>";
+    const huetet = `translate(0 ${r1(-Math.abs(zuckt))})`;
+    this.hinten.innerHTML = `<g transform="${huetet}">${this.hut[0]}</g>` + (los > 0 ? "" : ""); this.vorn.innerHTML = `<g transform="${huetet}">${this.hut[1]}</g>`;
     // Haufen: Schlingen übereinander, dazwischen Stecker
-    const n = 5 + z / 46; let h = "";
-    for (let i = 0; i < n; i++) { const auf = Math.min(n - i, 1), e = Math.floor(i / 5), x = 372 + (zufall(i) - 0.5) * (250 - e * 13), y = 936 - e * 30 - 14 * zufall(i + 50), rx = 118 - e * 3 + 34 * zufall(i + 90), ry = 27 + 10 * zufall(i + 120), w = (zufall(i + 7) - 0.5) * 24; h += `<g transform="${ort(x, y - 70 * (1 - auf))} rotate(${r1(w)})"><ellipse rx="${r1(rx)}" ry="${r1(ry)}" fill="none" stroke="${INK}" stroke-width="23"/><ellipse rx="${r1(rx)}" ry="${r1(ry)}" fill="none" stroke="${WEISS}" stroke-width="12"/>${i % 4 === 2 ? `<g transform="translate(${r1((zufall(i + 3) - 0.5) * 120)} ${r1(ry)})">${this.teil(i)}</g>` : ""}</g>`; }
+    const n = 5 + z / 52; let h = "";
+    for (let i = 0; i < n; i++) { const auf = Math.min(n - i, 1), e = Math.floor(i / 5), x = 480 + (zufall(i) - 0.5) * Math.max(210 - e * 12, 70), y = 896 - e * 27 - 12 * zufall(i + 50), rx = 104 - e * 3 + 28 * zufall(i + 90), ry = 24 + 9 * zufall(i + 120), w = (zufall(i + 7) - 0.5) * 22; h += `<g transform="${ort(x, y - 60 * (1 - auf))} rotate(${r1(w)})"><ellipse rx="${r1(rx)}" ry="${r1(ry)}" fill="none" stroke="${INK}" stroke-width="22"/><ellipse rx="${r1(rx)}" ry="${r1(ry)}" fill="none" stroke="${WEISS}" stroke-width="12"/>${i % 4 === 2 ? `<g transform="translate(${r1((zufall(i + 3) - 0.5) * 120)} ${r1(ry)})">${this.teil(i)}</g>` : ""}</g>`; }
     this.haufen.innerHTML = h;
-    setze(this.fig, f < 14 ? figur("p28-hut", "steht") : f < 30 ? akt("p28-hut", f, [[14, "greift"]]) : f < 146 ? kreisend("p28-hut", "zug", f - 30, 1) : f < 196 ? kreisend("p28-hut", "muede", f - 146, 2) : akt("p28-hut", f, [[196, "schaut"], [240, "gibtauf"]]));
+    // Hände: auf dem Kabelstück zwischen F und N, zurück in einem Bogen darüber
+    const F = this.F, N = this.N, P = { x: 756, y: 900, g: 3.9, blick: 90 }, hand = i => { const p = (this.ph[Math.min(f, 300)] + i * 0.5) % 1; if (p < 0.6) { const u = p / 0.6; return { zu: [mische(F[0], N[0], u), mische(F[1], N[1], u)], hand: "faust", haelt: true }; } const u = M.weich((p - 0.6) / 0.4); return { zu: [mische(N[0], F[0], u), mische(N[1], F[1], u) - 34 * Math.sin(Math.PI * u)], hand: "offen" }; };
+    const muede = anteil(f, 140, 26), takt = Math.sin(this.ph[Math.min(f, 300)] * PI2 * 2), lehn = f < 22 ? 0 : 1;
+    const zieht = { blick: 90, arme: [hand(0), hand(1)], lehne: -5 * lehn + 3.4 * takt * lehn + 5 * muede, huefte: [-1.4 * lehn, 0.8 + 0.7 * takt * lehn], kopf: { neig: 2 * takt + 9 * muede }, augen: muede > 0.5 ? "halb" : "punkt", brauen: muede > 0.5 ? "sorge" : "keine", mund: muede > 0.5 ? "welle" : f < 22 ? "schmunzeln" : "gepresst" };
+    const schaut = { blick: 90, ...GROSS, mund: "klein", lehne: 15, kopf: { neig: 8 }, huefte: [2, 0.6], arme: [{ winkel: [-14, 20] }, { winkel: [38, 24] }] };
+    const auf2 = { blick: 45, augen: "kneifen", brauen: "sorge", mund: "welle", lehne: -3, arme: kopfHalten({ ...P, blick: 45 }) };
+    const fig = { ...P, lid: M.lid(f, 1), ...folge(f, [[0, 1, zieht], [LOS, 16, schaut], [234, 11, { blick: 45, ...GROSS, mund: "klein", lehne: 2, arme: [{ winkel: [4, 20] }, { winkel: [14, 20] }] }], [246, 9, auf2]]) };
+    if (los < 1) fig.ding = k; else this.hinten.innerHTML = k.replace("", "") && this.hinten.innerHTML;
+    if (f >= 246) fig.kopf = { neig: 7 * Math.sin((f - 246) * 0.22) * Math.min((f - 246) / 10, 1) };
+    // Am Boden liegt das Kabel vor der Bühnenfläche, aber hinter den Füßen
+    this.fig.innerHTML = los < 1 ? M.zeichne(fig) : k + M.zeichne(fig);
   }
 };
 
 /* ---- 232 Hütchenspiel -------------------------------------------------- */
 const p28Huetchen = {
-  n: 285,
+  n: 345,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28b-r") + gs("fig") + vieleck([[290, 690], [1630, 690], [1760, 840], [160, 840]], WEISS, 7) + viereck(160, 840, 1600, 40, INK, 4) + viereck(230, 880, 1460, 220, "url(#p28b-r)", 6) + gs("spiel"); gruppen(svg, this, "fig spiel"); schiebe(this.fig, 960, 832, " scale(1.25)");
-    // Tausche: [Plätze, Beginn, Dauer], immer schneller
-    this.t = []; let ab = 62, d = 20; for (const [a, b] of [[0, 1], [1, 2], [0, 2], [0, 1], [1, 2], [0, 1], [0, 2], [1, 2]]) { this.t.push([a, b, ab, d]); ab += d + 1; d = Math.max(d - 2, 9); } this.ende = ab;
-  },
-  becher: () => `${flaeche("M-92,-236L-126,0A126,24 0 0 0 126,0L92,-236A92,15 0 0 0 -92,-236Z", WEISS, 7)}<ellipse cy="-236" rx="92" ry="15" fill="${WEISS}" stroke="${INK}" stroke-width="7"/><path d="M-120,-44A120,24 0 0 0 120,-44L116,-74A116,23 0 0 1 -116,-74Z" fill="${INK}"/>`,
-  zeige(f) {
-    const X = [540, 960, 1380], E = this.ende, platz = [0, 1, 2], pos = X.map(x => [x, 800, 1]); let blick = 0;
-    for (const [a, b, ab, d] of this.t) {
-      if (f < ab) break;
-      const u = f >= ab + d ? 1 : sanft((f - ab) / d), i = platz.indexOf(a), j = platz.indexOf(b), h = Math.sin(Math.PI * u);
-      pos[i] = [mische(X[a], X[b], u), 800 + 34 * h, 1 + 0.06 * h]; pos[j] = [mische(X[b], X[a], u), 800 - 58 * h, 1 - 0.07 * h];
-      if (u >= 1) { platz[i] = b; platz[j] = a; } blick = b === 2 && a === 1 ? 1 : a === 0 && b === 1 ? -1 : 0;
+    svg.innerHTML = grundflaeche("p28b-r") + gs("wirbel fig vorn"); gruppen(svg, this, "wirbel fig vorn");
+    this.tisch = vieleck([[430, 712], [1490, 712], [1600, 836], [320, 836]], WEISS, 5) + viereck(320, 836, 1280, 34, INK, 3) + viereck(380, 870, 1160, 230, "url(#p28b-r)", 5);
+    // Tausche: [Plätze, Beginn, Dauer, Art]. Erst geschoben, dann geworfen, immer schneller
+    this.t = []; let ab = 50; for (const [a, b, d, art] of [[0, 1, 16, 0], [1, 2, 12, 0], [0, 2, 12, 0], [0, 2, 23, 1], [1, 2, 17, 1], [0, 1, 14, 1], [0, 2, 18, 2], [1, 2, 12, 1], [0, 2, 16, 2]]) { this.t.push([a, b, ab, d, art]); ab += d + (art ? 3 : 5); } this.ende = ab;
+    // Wege aller Becher und Hände vorab, damit die Hand nach jedem Wurf rechtzeitig am nächsten Becher ist
+    const X = this.X = [715, 960, 1205], Y = 790, platz = [0, 1, 2]; this.weg = []; let ziel = [[715, Y - 176], [1205, Y - 176]], fest = [0, 0];
+    for (let f = 0; f <= ab; f++) {
+      const pos = X.map(x => [x, Y, 0, 0]); platz.forEach((p, i) => { pos[i] = [X[p], Y, 0, 0]; }); const h = [null, null];
+      const nr = this.t.findIndex(([, , s, d]) => f >= s && f < s + d);
+      if (nr >= 0) {
+        const [a, b, s, d, art] = this.t[nr], u = (f - s) / d, i = platz.indexOf(a), j = platz.indexOf(b), v = art ? u : sanft(u), w = Math.sin(Math.PI * v), bogen = 4 * u * (1 - u);
+        if (!art) { pos[i] = [mische(X[a], X[b], v), Y + 24 * w, 0, 1]; pos[j] = [mische(X[b], X[a], v), Y - 34 * w, 0, -1]; h[0] = [pos[i][0], pos[i][1] - 176]; h[1] = [pos[j][0], pos[j][1] - 176]; }
+        else { const h1 = d * 11, h2 = d * 17; pos[i] = [mische(X[a], X[b], u), Y - h1 * bogen, 360 * u * (art === 2 ? 2 : 1), 1]; pos[j] = [mische(X[b], X[a], u), Y - h2 * bogen, -360 * u, -1]; const los = Math.min(u / 0.16, 1), auf = Math.max((u - 0.84) / 0.16, 0); for (const [k, x, p, q] of [[0, X[a], pos[i], pos[j]], [1, X[b], pos[j], pos[i]]]) h[k] = [x + (k ? 14 : -14) * Math.sin(Math.PI * u), Y - 176 - (los < 1 ? 60 * los : auf > 0 ? 50 * (1 - auf) : 60 - 10 * u)]; }
+        if (f + 1 >= s + d) { platz[i] = b; platz[j] = a; }
+      }
+      this.weg.push({ pos, h, nr });
     }
-    // zu Beginn offen: das Zeichen liegt unter dem mittleren Becher
-    const auf = 1 - weg(f, 30, 14), lz = i => { const p = platz[i]; return f < 60 ? (i === 1 ? auf : 0) : weg(f, E + 18 + p * 15, 12); };
-    let s = "", zeichen = f < 46 ? `<g transform="translate(960 786)">${vieleck([[-78, 14], [48, 14], [78, -22], [-48, -22]], GRUEN, 6)}${strich("M-22,-6l16,12l34,-20", 8)}</g>` : "";
-    const o = [0, 1, 2].sort((a, b) => pos[a][1] - pos[b][1]);
-    if (zeichen) s += zeichen;
-    for (const i of o) { const l = lz(i), [x, y, g] = pos[i]; if (l > 0.02 && f > 60) { const t = f - (E + 18 + platz[i] * 15); s += `<ellipse cx="${x}" cy="${y}" rx="126" ry="24" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="16 14"/>`; if (t > 5 && t < 22) s += strich(strahlen(x, y - 10, 150, 186, 5, Math.PI * 1.08, Math.PI * 1.92), 6); } }
-    for (const i of o) { const l = lz(i), [x, y, g] = pos[i]; s += `<g transform="${ort(x + (i === 1 && f < 60 ? 0 : 0), y - 118 * l)} rotate(${r1((f > 60 ? [-16, 13, 16][platz[i]] : 0) * l)}) scale(${g.toFixed(3)})">${this.becher()}</g>`; }
-    this.spiel.innerHTML = s;
-    // Tempostriche
-    const lauf = this.t.find(([, , ab, d]) => f >= ab && f < ab + d);
-    let q = [0, 1, 2]; const plan = [[0, "steht"], [62, "links"], [84, "rechts"], [104, "-rechts"], [122, "rechts"], [138, "-rechts"], [150, "rechts"], [E + 6, "hebt"], [E + 66, "zuckt"]].filter(p => p[0] <= E + 6 || p[0] > E);
-    setze(this.fig, akt("p28-huetchen", f, plan));
+    // Lücken zwischen zwei Tauschen: Hände wandern dorthin, wo es weitergeht
+    for (const k of [0, 1]) { let zu = [X[k ? 2 : 0], Y - 176], ab0 = 38; for (let f = 0; f <= ab; f++) { const q = this.weg[f]; if (q.h[k]) { zu = q.h[k]; ab0 = f; continue; } let n = f; while (n <= ab && !this.weg[n].h[k]) n++; if (n > ab) { q.h[k] = null; q.rest = [zu, ab0]; continue; } const nz = this.weg[n].h[k]; let u = (f - Math.max(ab0, n - 12)) / (n - Math.max(ab0, n - 12)); u = M.weich(u); q.h[k] = [mische(zu[0], nz[0], u), mische(zu[1], nz[1], u) - 26 * Math.sin(Math.PI * u)]; } this["letzt" + k] = zu; }
+    this.platz = platz;
+  },
+  /* Becher, Öffnung unten; w dreht ihn um seine Mitte, von unten sieht man hinein */
+  becher(x, y, w = 0, kipp = 0) { const oben = Math.cos((w + kipp) * Math.PI / 180) < 0.55; return `<g transform="${ort(x, y - 88)} rotate(${r1(w + kipp)}) translate(0 88)">${flaeche("M-70,-176L-94,0A94,19 0 0 0 94,0L70,-176A70,12 0 0 0 -70,-176Z", WEISS, 5)}${oben ? `<ellipse rx="94" ry="19" fill="${INK}"/>` : `<ellipse cy="-176" rx="70" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`}<path d="M-89,-34A90,18 0 0 0 89,-34L86,-58A87,17 0 0 1 -86,-58Z" fill="${INK}"/></g>`; },
+  zeige(f) {
+    const E = this.ende, X = this.X, Y = 790, G = 5.3, q = this.weg[Math.min(f, E)], nr = f < E ? q.nr : -1, art = nr >= 0 ? this.t[nr][4] : 0, wild = anteil(f, 52, E - 60), t = f - E;
+    let s = "", vor = "", pos = q.pos.map(p => [...p]), kipp = [0, 0, 0], figur;
+    // zu Beginn offen: Das Zeichen liegt unter dem mittleren Becher, beide Hände zeigen es
+    const auf = 1 - weg(f, 28, 13);
+    if (f < 44) { s += `<g transform="translate(960 782)">${vieleck([[-66, 13], [42, 13], [66, -18], [-42, -18]], GRUEN, 5)}${strich("M-18,-4l13,10l28,-17", 7)}</g>`; pos[1][1] -= 92 * auf; }
+    let H1 = q.h.map(p => p && [...p]);
+    if (f < 50) { const u = M.weich((f - 38) / 11), a = [960 - 84, Y - 96 - 92 * auf], b = [960 + 84, Y - 96 - 92 * auf]; H1 = [[mische(a[0], this.weg[50].h[0][0], u), mische(a[1], this.weg[50].h[0][1], u) - 20 * Math.sin(Math.PI * u)], [mische(b[0], this.weg[50].h[1][0], u), mische(b[1], this.weg[50].h[1][1], u) - 20 * Math.sin(Math.PI * u)]]; }
+    // Enthüllung: links und rechts zugleich, dann fliegen beide Becher weg, dann der mittlere
+    const A1 = 8, WURF = 38, GREIF = 52, HEB = 64, KOPF = 88; let leer = [0, 0, 0], frei = null;
+    if (t >= 0) {
+      const p = [0, 1, 2].map(k => this.platz.indexOf(k)), u = weg(t, A1, 9), fl = Math.max(t - WURF, 0);
+      for (const [k, sd] of [[0, -1], [2, 1]]) { const i = p[k]; pos[i] = [X[k] + sd * (40 * u + 34 * fl), Y - 112 * u - 26 * fl + 1.7 * fl * fl, sd * 22 * u + sd * 21 * fl, 0]; leer[k] = u; }
+      H1 = [[X[0] - 40 * u, Y - 176 - 110 * u], [X[2] + 40 * u, Y - 176 - 110 * u]];
+      const gr = M.weich((t - WURF - 4) / (GREIF - WURF - 4)); if (t > WURF) { const aus = [[X[0] - 66, Y - 330], [X[2] + 66, Y - 330]], a = Math.min((t - WURF) / 4, 1); H1 = H1.map((h, k) => { const w = [mische(h[0], aus[k][0], a), mische(h[1], aus[k][1], a)], z = [960 + (k ? 72 : -72), Y - 128]; return [mische(w[0], z[0], gr), mische(w[1], z[1], gr)]; }); }
+      const zitter = t >= GREIF && t < HEB ? 5 * Math.sin(t * 2.3) * (t - GREIF) / 12 : 0, hu = haus((t - HEB) / 10), m = p[1];
+      if (t >= GREIF) { const hoch = 420 * hu, sinkt = Math.min(Math.max(t - KOPF, 0) ** 2 * 5, 168); pos[m] = [960 + zitter, Y - hoch + sinkt, 0, 0]; leer[1] = hu; H1 = [[888 + zitter, Y - 128 - hoch], [1032 + zitter, Y - 128 - hoch]]; }
+      if (t >= HEB) frei = m;
+    }
+    const schirm = [0, 1, 2].filter(i => leer[i] > 0.02 || true).map(k => leer[k] > 0.02 ? `<ellipse cx="${X[k]}" cy="${Y}" rx="94" ry="19" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="14 12"/>` : "").join(""); s += schirm;
+    const fliegt = i => Math.abs(pos[i][2]) > 1;
+    for (const i of [0, 1, 2].sort((a, b) => pos[a][3] - pos[b][3] || pos[a][1] - pos[b][1])) if (i !== frei) s += this.becher(...pos[i]);
+    const schuett = art && f < E ? 3.5 * Math.sin(f * 2.1) * wild : t >= 0 && t < 8 ? 7 * Math.sin(t * 2) * (1 - t / 8) : 0;
+    // Figur: wird mit jedem Tausch wilder, Oberkörper und Kopf gehen mit
+    const mx = f < E ? ((H1[0] ? H1[0][0] : 960) + (H1[1] ? H1[1][0] : 960)) / 2 - 960 : 0, spiel = f >= 50 && f < E, P = { x: 960, y: 938, g: G };
+    const arme = H1.map((h, i) => ({ zu: h || [X[i * 2], Y - 176], hand: t > WURF && t < GREIF ? "offen" : "locker", lage: "vorn" }));
+    let h;
+    if (f < 50) h = { arme, mund: "schmunzeln", brauen: f < 30 ? "hoch" : "keine", kopf: { neig: 6 * Math.sin(f * 0.12) } };
+    else if (spiel) { const st = nr >= 0 ? (f - this.t[nr][2]) / this.t[nr][3] : 0, hoch = art ? Math.sin(Math.PI * st) : 0, ta = (f - 50) * (0.22 + 0.16 * wild); h = { arme, x: 960 + mx * 0.3 + 10 * wild * Math.sin(ta * 1.7), lehne: mx * 0.03 + 5 * wild * Math.sin(ta), huefte: [2.4 * wild * Math.sin(ta * 1.3), -1 + 2.6 * (1 - hoch) * wild], kopf: { neig: (8 + 14 * wild) * Math.sin(ta), dx: 2 * wild * Math.sin(ta * 1.4), dy: 1.5 * wild * Math.cos(ta * 2) }, seh: [Math.sin(ta * 1.2), art ? -hoch : 0.5], augen: wild < 0.3 ? "punkt" : "gross", brauen: wild < 0.3 ? "keine" : wild < 0.7 ? "hoch" : "weit", mund: wild < 0.25 ? "schmunzeln" : "lachen" }; }
+    else {
+      const A = { arme, ...FROH, brauen: "hoch", huefte: [0, 0.4], kopf: { neig: 0 } }, l = { arme, ...STAUNT, seh: [-1, 0.6], kopf: { neig: -11 } }, r = { arme, ...STAUNT, seh: [1, 0.6], kopf: { neig: 11 } }, m = { arme, ...SORGE, seh: [0, 1], huefte: [0, 2.4], kopf: { dy: 1.6 } }, o = { arme, ...STAUNT, brauen: "weit", seh: [0, 0.7], huefte: [0, -1.6] };
+      const z = { arme: [{ winkel: [38, 62], hand: "offen" }, { winkel: [38, 62], hand: "offen" }], mund: "welle", augen: "gross", brauen: "sorge", huefte: [0, 0.8], kopf: { neig: 5 } };
+      h = folge(t, [[0, 1, A], [A1 + 4, 7, l], [A1 + 16, 7, r], [WURF + 4, 14, m], [HEB, 9, o], [KOPF + 6, 12, z]]);
+      if (t < KOPF + 6) h.arme = arme;
+      if (t > KOPF + 26) h.kopf = { neig: 5 * Math.cos((t - KOPF - 26) * 0.12) };
+    }
+    const kopfHut = frei !== null && t > KOPF; let bild = { ...P, lid: M.lid(f, 2), ...h };
+    // Der letzte Becher landet auf dem Kopf und rutscht bis über die Augenbrauen
+    let hut = ""; if (frei !== null) { const [bx, by] = pos[frei], k = M.stelle(bild), land = k.kopf[1] + 4 * 1 - 20, y = kopfHut ? Math.min(by, land) : by; hut = kopfHut && y >= land - 0.5 ? `<g transform="rotate(${r1(k.kopfwinkel + 4)} ${r1(k.kopf[0])} ${r1(k.kopf[1])})">${this.becher(k.kopf[0], land)}</g>` : this.becher(bx, y); }
+    bild.ding = `<g transform="translate(0 ${r1(schuett)})">${this.tisch}${s}</g>` + (kopfHut ? "" : hut); bild.vorn = kopfHut ? hut : "";
+    // Die Hände liegen vor den Bechern, die Beine bleiben hinter dem Tisch
+    this.fig.innerHTML = M.zeichne(bild);
+    // Schweiß spritzt gleichmäßig nach beiden Seiten vom Kopf, dazu Tempostriche an den Bechern
+    let w = spiel && wild > 0.35 ? schweiss(M.stelle(bild).kopf, 84, f) : "";
+    if (nr >= 0 && f < E) for (const i of [0, 1, 2]) { if (!pos[i][3]) continue; const v = this.weg[Math.max(f - 3, 0)].pos[i], dx = pos[i][0] - v[0], dy = pos[i][1] - v[1], l = Math.hypot(dx, dy); if (l > 30) for (const o of [-40, 0, 40]) { const nx = -dy / l * o, ny = dx / l * o, cx = pos[i][0] - dx / l * 112 + nx, cy = pos[i][1] - 88 - dy / l * 112 + ny; w += strich(`M${r1(cx)},${r1(cy)}L${r1(cx - dx * 0.9)},${r1(cy - dy * 0.9)}`, 3.5, rund); } }
+    if (t >= HEB && t < HEB + 14) w += strich(strahlen(960, Y - 12, 128, 170, 7, Math.PI * 1.08, Math.PI * 1.92), 5, rund);
+    this.vorn.innerHTML = w;
   }
 };
 
 /* ---- 233 Verschwindetuch ----------------------------------------------- */
 /* Tuch über einem Kasten: Höhe h, halbe Breite oben o und am Saum u, Füllung Raster */
 function tuch(h, o, u, w, fill) {
-  const n = 8, saum = []; for (let i = 0; i <= n; i++) { const x = mische(u, -u, i / n); saum.push([x + (i % 2 ? w : -w) * 0.5, (i % 2 ? 0 : -16) + (i === 0 || i === n ? -6 : 0)]); }
+  const n = 8, saum = []; for (let i = 0; i <= n; i++) { const x = mische(u, -u, i / n); saum.push([x + (i % 2 ? w : -w) * 0.5, (i % 2 ? 0 : -14) + (i === 0 || i === n ? -6 : 0)]); }
   const f = [1, 3, 5, 7].map(i => `M${ecken([saum[i]])}L${r1(mische(o, -o, i / n) * 0.95)},${r1(-h * (0.62 + 0.14 * (i % 3)))}`).join("");
-  return flaeche(`M${-o},${r1(-h)}Q0,${r1(-h - 10)} ${o},${r1(-h)}Q${r1(o + (u - o) * 0.35)},${r1(-h * 0.6)} ${ecken([saum[0]])}L${ecken(saum.slice(1))}Q${r1(-o - (u - o) * 0.35)},${r1(-h * 0.6)} ${-o},${r1(-h)}Z`, fill, 7) + (h > 50 ? strich(f, 5) : strich(`M${r1(-u * 0.6)},-14L${r1(-u * 0.2)},${r1(-h * 0.8)}L${r1(u * 0.1)},-12M${r1(u * 0.25)},${r1(-h * 0.7)}L${r1(u * 0.6)},-12`, 5));
+  return flaeche(`M${r1(-o)},${r1(-h)}Q0,${r1(-h - 10)} ${r1(o)},${r1(-h)}Q${r1(o + (u - o) * 0.35)},${r1(-h * 0.6)} ${ecken([saum[0]])}L${ecken(saum.slice(1))}Q${r1(-o - (u - o) * 0.35)},${r1(-h * 0.6)} ${r1(-o)},${r1(-h)}Z`, fill, 5) + (h > 50 ? strich(f, 3.5) : strich(`M${r1(-u * 0.6)},-12L${r1(-u * 0.2)},${r1(-h * 0.8)}L${r1(u * 0.1)},-10M${r1(u * 0.25)},${r1(-h * 0.7)}L${r1(u * 0.6)},-10`, 3.5));
 }
 const p28Tuch = {
-  n: 240,
+  n: 270,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28t-r") + strich("M0,930H1920", 6) + gs("ding fig tuch striche"); gruppen(svg, this, "ding fig tuch striche"); schiebe(this.fig, 1010, 932);
-    this.d = neu(this.ding, "<g></g>"); dingBei(this.d, "p28-server", "p28t-r", 430, 1);
+    svg.innerHTML = grundflaeche("p28t-r") + gs("links fig tuch schieber rechts striche"); gruppen(svg, this, "links fig tuch schieber rechts striche");
   },
   zeige(f) {
-    const X = 420, B = 926, faellt = anteil(f, 26, 13), y = mische(-540, 0, faellt * faellt), da = f >= 39, sink = sanft((f - 68) / 13), t = f - 39, feder = da && f < 68 ? 9 * Math.sin(t * 0.7) * Math.exp(-t / 8) : 0;
-    this.tuch.innerHTML = f < 20 ? "" : `<g transform="translate(${X} ${r1(B + 14 + y)})">${da ? tuch(mische(462, 42, sink) + feder, mische(122, 170, sink), mische(176, 262, sink), 10 * Math.sin(f * 0.5) * (1 - sink) * (f < 68 ? Math.exp(-t / 10) : 1), "url(#p28t-r)") : tuch(170, 190, 262, 22 * Math.sin(f * 0.9), "url(#p28t-r)").replace("<path", `<path`)}</g>`;
-    // derselbe Kasten: links bis unter das Tuch, rechts wieder herein
-    const re = f >= 112, u = weg(f, 112, 26), hopp = re && f < 138 ? 34 * Math.abs(Math.sin((f - 112) / 26 * Math.PI * 3)) : 0, w = re && f < 146 ? 5 * Math.sin((f - 112) * 0.72) * (1 - (f - 112) / 34) : 0;
-    zeig(this.d, f < 68 || re); if (f < 68) schiebe(this.d, X, B); else schiebe(this.d, mische(2120, 1610, u), B - hopp, ` rotate(${r1(w)})`);
-    let s = ""; if (f >= 80 && f < 94) s = strich(`M${X - 320},860l-54,-20M${X - 330},900l-60,-4M${X + 320},860l54,-20M${X + 330},900l60,-4`, 7); if (re && f < 134) s = strich("M1800,560H1900M1820,650H1900M1800,740H1900", 7); this.striche.innerHTML = s;
-    setze(this.fig, akt("p28-tuch", f, [[0, "steht"], [12, "zaubert"], [50, "-zaubert"], [76, "staunt"], [122, "dreht"], [158, "zuckt"]]));
+    const B = 900, X = 500, G = 3.9, WURF = 26, LAND = 42, SINK = 72, REIN = 118, HALT = 178, ZIEL = 1400;
+    const P = { x: 860, y: B, g: G, blick: 315 };
+    zeig(this.links, f < SINK + 2); this.links.innerHTML = `<g transform="translate(${X} ${B})">${FLACH.schrank(f)}</g>`;
+    // Werfen: Beide Hände holen aus, schwingen das Tuch hoch und lassen es über dem Schrank los
+    const hier = [[808, 716], [760, 736]], tief = [[846, 772], [800, 786]], hoch = [[768, 596], [722, 604]], a = p => [{ zu: p[1], hand: "faust" }, { zu: p[0], hand: "faust" }];
+    const h = folge(f, [[0, 1, { blick: 315, arme: a(hier), mund: "schmunzeln" }], [10, 12, { blick: 315, arme: a(tief), lehne: 6, huefte: [1, 2], kopf: { neig: 4 }, mund: "gepresst" }], [22, 9, { blick: 315, arme: a(hoch), lehne: 5, huefte: [-1, -0.6], mund: "lachen", augen: "froh" }],
+      [LAND, 14, { blick: 315, arme: [{ winkel: [88, 12], hand: "offen" }, { winkel: [66, 8], hand: "offen" }], ...FROH }], [SINK - 14, 10, { blick: 315, arme: [{ winkel: [96, 20], hand: "offen" }, { winkel: [74, 12], hand: "offen" }], ...GROSS, mund: "lachen", lehne: 3 }],
+      [SINK + 9, 7, { blick: 315, arme: [{}, {}], ...GROSS, mund: "lachen" }], [SINK + 15, 9, { blick: 360, arme: [{}, {}], ...FROH }], [SINK + 23, 11, { blick: 360, arme: [{ winkel: [38, 58], hand: "offen" }, { winkel: [38, 58], hand: "offen" }], ...FROH, kopf: { neig: 5 } }],
+      [REIN + 14, 7, { blick: 360, arme: [{}, {}], ...FROH }], [REIN + 20, 14, { blick: 405, arme: [{ winkel: [10, 30] }, { winkel: [26, 40] }], ...GROSS, mund: "gerade", kopf: { neig: -3 } }],
+      [HALT, 9, { blick: 405, arme: [{ winkel: [-34, 88], hand: "offen" }, { winkel: [64, 40], hand: "offen" }], ...STAUNT, lehne: -6, huefte: [-1, 1] }],
+      [HALT + 34, 16, { blick: 405, arme: [{ winkel: [-22, 40] }, { winkel: [30, 66], hand: "offen" }], ...GROSS, mund: "schief", kopf: { neig: 8 } }]]);
+    const s = M.stelle({ ...P, ...h }), W0 = "url(#p28t-r)"; let t = "", inHand = "";
+    if (f < WURF + 3) { const [p, q] = [s.haende[0], s.haende[1]], l = mische(150, 90, anteil(f, 22, 7)), sw = 40 * Math.sin((f - 10) * 0.25) * anteil(f, 10, 8); const x0 = Math.min(p[0], q[0]) - 10, x1 = Math.max(p[0], q[0]) + 10, y0 = (p[1] + q[1]) / 2 - 6; inHand = flaeche(`M${r1(x0)},${r1(q[1] - 6)}Q${r1((x0 + x1) / 2)},${r1(y0 + 16)} ${r1(x1)},${r1(p[1] - 6)}L${r1(x1 + 22 + sw)},${r1(y0 + l)}L${r1((x0 + x1) / 2 + 22 + sw)},${r1(y0 + l - 14)}L${r1((x0 + x1) / 2 + sw)},${r1(y0 + l + 4)}L${r1(x0 + sw)},${r1(y0 + l - 14)}L${r1(x0 - 22 + sw)},${r1(y0 + l)}Z`, W0, 5) + strich(`M${r1(x0 + 16)},${r1(y0 + 22)}L${r1(x0 + sw)},${r1(y0 + l - 14)}M${r1(x1 - 16)},${r1(y0 + 22)}L${r1((x0 + x1) / 2 + 22 + sw)},${r1(y0 + l - 14)}`, 3.5); }
+    else if (f < LAND) { // im Flug: der Ballen öffnet sich, steigt über den Schrank und fällt
+      const u = (f - WURF - 3) / (LAND - WURF - 3), x = mische(740, X, haus(u * 0.9 + 0.1)), y = mische(660, 446, u) - 4 * 170 * u * (1 - u), br = mische(60, 128, u), hh = mische(90, 200, u); t = `<g transform="translate(${r1(x)} ${r1(y + hh)}) rotate(${r1(-16 * (1 - u))})">${tuch(hh, br, mische(80, 190, u), 18 * Math.sin(f), W0)}</g>`;
+    } else { const q = f - LAND, f1 = sanft(q / 7), sink = anteil(f, SINK, 15) ** 1.8, feder = q > 6 && f < SINK ? 7 * Math.sin((q - 6) * 0.8) * Math.exp(-(q - 6) / 7) : 0; const unten = mische(446 + 200, B + 12, f1); t = `<g transform="translate(${X} ${r1(unten)})">${tuch(mische(unten - 446 + feder, 38, sink), mische(128, 150, sink), mische(mische(190, 158, f1), 236, sink), (1 - sink) * 10 * Math.sin(f * 0.5) * (f < SINK ? Math.exp(-q / 9) : 1), W0)}</g>`; }
+    this.tuch.innerHTML = t;
+    this.fig.innerHTML = M.zeichne({ ...P, lid: M.lid(f, 4), ...h, ding: inHand });
+    // Von rechts schiebt jemand denselben Schrank wieder herein: Er rollt nur, solange geschoben wird
+    let r = ""; const c = M.gang(f, { von: 2280, bis: ZIEL + 268, y: B, ab: REIN - 6, g: G, takt: 8 });
+    if (f >= REIN - 8) {
+      const x = c.x - 268, stoss = f > HALT - 30 && !c.unterwegs, w = 0, los = f - (REIN - 6 + c.dauer), k = M.weich(los / 14);
+      const druck = [{ zu: [x + 118, 672], hand: "offen" }, { zu: [x + 118, 704], hand: "offen" }], ruht = [{ winkel: [70, 12], hand: "offen" }, { winkel: [-26, 58] }];
+      const d = M.stelle({ ...c, g: G, wer: "schnauzer", lid: M.lid(f, 9), mund: "keiner", lehne: mische(15, 0, k), arme: los <= 0 ? druck : [0, 1].map(i => ({ von: druck[i], nach: ruht[i], t: k })) });
+      r = `<g transform="translate(${r1(x)} ${B}) rotate(${r1(los > 0 ? 1.6 * Math.sin(los * 0.7) * Math.exp(-los / 6) : c.unterwegs ? 0.5 * Math.sin(f * 0.8) : 0)})">${FLACH.schrank(f)}</g>`; this.schieber.innerHTML = d.svg; this.rechts.innerHTML = r;
+    } else { this.schieber.innerHTML = ""; this.rechts.innerHTML = ""; }
+    let st1 = ""; if (f >= SINK + 10 && f < SINK + 24) st1 = strich(`M${X - 262},${B - 52}l-50,-26M${X - 272},${B - 12}l-58,-6M${X + 262},${B - 52}l50,-26M${X + 272},${B - 12}l58,-6`, 5, rund);
+    this.striche.innerHTML = st1;
   }
 };
 
@@ -264,25 +397,28 @@ const p28Tuch = {
 const p28Gedanken = {
   n: 288,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28g-r") + strich("M0,960H1920", 6) + gs("fig sagt denkt"); gruppen(svg, this, "fig sagt denkt"); schiebe(this.fig, 930, 962);
+    svg.innerHTML = grundflaeche("p28g-r") + gs("fig sagt denkt"); gruppen(svg, this, "fig sagt denkt");
     const f = (x, y, g, r) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Zilla Slab" font-weight="700" font-size="${g}">?</text>`;
     this.r = [
       // sagt: alles klar.  denkt: lauter Fragen
-      [`${vieleck([[-86, -86], [86, -86], [86, 86], [-86, 86]], GRUEN, 7)}${haken(0, 6, 116, 22)}`, f(-104, 34, 170, -12) + f(6, 66, 230, 4) + f(116, 20, 150, 14)],
+      [`${vieleck([[-86, -86], [86, -86], [86, 86], [-86, 86]], GRUEN, 5)}${haken(0, 6, 116, 18)}`, f(-104, 34, 170, -12) + f(6, 66, 230, 4) + f(116, 20, 150, 14)],
       // sagt: Termin steht.  denkt: Bett
-      [`${viereck(-112, -84, 224, 186, WEISS, 7)}${viereck(-112, -84, 224, 44, INK, 7)}${strich("M-64,-104v34M64,-104v34", 9)}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => viereck(-88 + (i % 4) * 47, -18 + Math.floor(i / 4) * 54, 32, 34, WEISS, 5)).join("")}${haken(20, 34, 90, 20)}`,
-        `${strich("M-150,-40V92M150,14V92", 13)}${viereck(-150, 22, 300, 42, WEISS, 7)}${flaeche("M-134,22V-6H-62V22Z", WEISS, 6)}${flaeche("M-50,22Q-30,-34 40,-22Q130,-26 146,22Z", "url(#p28g-r)", 6)}${strich("M34,-84H74L34,-44H74M96,-118H126L96,-88H126", 9)}`],
+      [`${viereck(-112, -84, 224, 186, WEISS, 5)}${viereck(-112, -84, 224, 44, INK, 5)}${strich("M-64,-104v34M64,-104v34", 7)}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => viereck(-88 + (i % 4) * 47, -18 + Math.floor(i / 4) * 54, 32, 34, WEISS, 3.5)).join("")}${haken(20, 34, 90, 14)}`,
+        `${strich("M-150,-40V92M150,14V92", 9)}${viereck(-150, 22, 300, 42, WEISS, 5)}${flaeche("M-134,22V-6H-62V22Z", WEISS, 5)}${flaeche("M-50,22Q-30,-34 40,-22Q130,-26 146,22Z", "url(#p28g-r)", 5)}${strich("M34,-84H74L34,-44H74M96,-118H126L96,-88H126", 7)}`],
       // sagt: es geht aufwärts.  denkt: Eis
-      [`${strich("M-118,-90V84H124", 9)}${strich("M-92,54L-40,10L6,28L96,-66M50,-72L100,-70L98,-20", 13)}`,
-        `${flaeche("M-56,0L0,128L56,0Z", WEISS, 7)}${strich("M-34,46L22,4M-14,92L44,26M34,46L-22,4M14,92L-44,26", 5)}${kreis(-30, -26, 42, WEISS, 7)}${kreis(32, -26, 42, "url(#p28g-r)", 7)}${kreis(0, -80, 42, WEISS, 7)}${strich("M8,-122Q14,-146 34,-150", 7)}`]];
+      [`${strich("M-118,-90V84H124", 7)}${strich("M-92,54L-40,10L6,28L96,-66M50,-72L100,-70L98,-20", 10)}`,
+        `${flaeche("M-56,0L0,128L56,0Z", WEISS, 5)}${strich("M-34,46L22,4M-14,92L44,26M34,46L-22,4M14,92L-44,26", 3.5)}${kreis(-30, -26, 42, WEISS, 5)}${kreis(32, -26, 42, "url(#p28g-r)", 5)}${kreis(0, -80, 42, WEISS, 5)}${strich("M8,-122Q14,-146 34,-150", 5)}`]];
   },
   zeige(f) {
-    const T = 92, i = Math.min(Math.floor((f - 8) / T), 2), t = f - 8 - i * T, z = 1 - (i < 2 || true ? weg(t, 82, 8) : 0);
+    const T = 92, i = Math.min(Math.floor((f - 8) / T), 2), t = f - 8 - i * T, z = 1 - weg(t, 82, 8);
     const s = f < 8 ? 0 : plopp(t, 6, 10) * z, d = f < 8 ? 0 : plopp(t, 28, 12) * z, wipp = 6 * Math.sin(f * 0.09), R = this.r[Math.max(i, 0)];
+    const P = { x: 930, y: 962, g: 6, blick: 45, strich: 6 }, still = { arme: [{}, {}], mund: "ruhig" }, spricht = t > 6 && t < 40 && Math.floor(t / 5) % 2 === 0, redet = { ...FROH, arme: [{}, { winkel: [38, 72 + 8 * Math.sin(t * 0.35)], hand: "offen" }], kopf: { neig: 3 * Math.sin(t * 0.3) } };
+    const plan = [[0, 1, still], [2, 12, redet], [44, 14, { ...still, mund: "gerade", seh: [-0.7, -0.4] }]]; if (i === 2) plan.push([56, 12, { ...SORGE, mund: "gerade", arme: [{}, { zu: [1010, 640], hand: "offen" }], lehne: -3 }], [80, 11, still]); else plan.push([80, 11, still]);
+    const h = f < 8 ? still : folge(t, plan); if (f >= 8 && h.mund === "lachen" && spricht) h.mund = "sprechen";
+    const a = M.stelle({ ...P, lid: M.lid(f, 6), ...h }), [kx, ky] = a.kopf; this.fig.innerHTML = a.svg;
     // Gesagtes rechts am Mund, Gedachtes links über dem Kopf
-    this.sagt.innerHTML = s > 0.02 ? `<g transform="translate(1090 440) scale(${s.toFixed(3)})">${blase(430, -150, 300, 190, 7)}<g transform="translate(430 -154)">${R[0]}</g></g>` : "";
-    this.denkt.innerHTML = d > 0.02 ? `<g transform="translate(810 340) scale(${d.toFixed(3)})">${gedanke(-500, -50 + wipp, 285, 195, 7)}<g transform="translate(-500 ${r1(-50 + wipp)})">${R[1]}</g></g>` : "";
-    setze(this.fig, f < 8 ? figur("p28-gedanken", "steht") : akt("p28-gedanken", t, i === 2 ? [[0, "steht"], [2, "redet"], [44, "still"], [56, "ertappt"], [80, "-ertappt"]] : [[0, "steht"], [2, "redet"], [44, "still"]]));
+    this.sagt.innerHTML = s > 0.02 ? `<g transform="translate(${r1(kx + 124)} ${r1(ky + 34)}) scale(${s.toFixed(3)})">${blase(400, -180, 300, 190, 5)}<g transform="translate(400 -184)">${R[0]}</g></g>` : "";
+    this.denkt.innerHTML = d > 0.02 ? `<g transform="translate(${r1(kx - 96)} ${r1(ky - 56)}) scale(${d.toFixed(3)})">${gedanke(-470, -50 + wipp, 285, 195, 5)}<g transform="translate(-470 ${r1(-50 + wipp)})">${R[1]}</g></g>` : "";
   }
 };
 
@@ -290,45 +426,50 @@ const p28Gedanken = {
 const p28Amt = {
   n: 300,
   baue(svg) {
-    const B = 940; svg.innerHTML = grundflaeche("p28a-r") + viereck(-20, 846, 1960, 30, WEISS, 6) + strich(`M0,${B}H1920`, 6) + gs("fenster uhr licht hinten a b tresen ranken zs prinz laden"); gruppen(svg, this, "fenster uhr licht hinten a b tresen ranken zs prinz laden");
-    schiebe(this.a, 380, 900); schiebe(this.b, 810, 900);
-    this.tresen.innerHTML = viereck(130, 700, 950, 34, WEISS, 7) + viereck(160, 734, 890, B - 734, WEISS, 7) + viereck(196, 774, 250, 126, "url(#p28a-r)", 5) + viereck(480, 774, 250, 126, "url(#p28a-r)", 5) + viereck(764, 774, 250, 126, "url(#p28a-r)", 5);
-    const auf = (n, x, h) => { const g = neu(this.tresen, "<g></g>"); dingBei(g, n, "p28a-r", h, 1); schiebe(g, x, 712); }; auf("akten", 590, 130); auf("tasse", 985, 74); auf("p28-drucker", 215, 120);
-    const q = this.tresen.lastChild;
+    svg.innerHTML = grundflaeche("p28a-r") + gs("uhr fenster hinten tresen ranken zs besuch"); gruppen(svg, this, "uhr fenster hinten tresen ranken zs besuch");
+    const T = 940, felder = [196, 480, 764].map(x => viereck(x, 774, 250, 126, "url(#p28a-r)", 3.5)).join("");
+    this.tresen.innerHTML = viereck(160, 734, 890, T - 734, WEISS, 5) + felder + viereck(130, 700, 950, 34, WEISS, 5) + [["drucker", 236], ["akten", 590], ["tasse", 980]].map(([n, x]) => `<g transform="translate(${x} 700)">${flach(n, "p28a-r")}</g>`).join("");
     // Ranken: Verlauf, Beginn und Seite der Blätter
-    this.r = [[[60, 960], [70, 800], [150, 690], [270, 740], [360, 820], [500, 760], [600, 690], [700, 640], [790, 720], [900, 800], [1010, 760], [1120, 650]],
-      [[1180, 960], [1130, 830], [1160, 660], [1110, 520], [1190, 380], [1140, 230], [1230, 110], [1400, 90], [1560, 130], [1640, 240]],
+    this.r = [[[60, 960], [70, 800], [150, 690], [270, 740], [360, 820], [500, 760], [600, 690], [700, 640], [790, 720], [900, 800], [1010, 760], [1110, 650]],
+      [[1160, 960], [1120, 830], [1150, 660], [1100, 520], [1180, 380], [1140, 250], [1230, 150], [1400, 130], [1560, 160], [1640, 260]],
       [[20, 960], [36, 700], [90, 520], [40, 360], [120, 210], [260, 130], [420, 170], [560, 100], [720, 150], [860, 90]],
-      [[1300, 960], [1330, 820], [1260, 690], [1340, 610], [1460, 650], [1560, 580], [1640, 480]]].map((p, i) => { const d = kurve(p), e = document.createElementNS(NS, "path"); e.setAttribute("d", d); const L = e.getTotalLength(), b = []; for (let s = 46, j = 0; s < L - 20; s += 58, j++) { const a = e.getPointAtLength(s), c = e.getPointAtLength(s + 3); b.push([s, a.x, a.y, Math.atan2(c.y - a.y, c.x - a.x) * 180 / Math.PI + (j % 2 ? 58 : -58), 0.8 + 0.4 * zufall(j + i * 20)]); } return { d, L, b, ab: 12 + i * 9 }; });
+      [[1290, 960], [1330, 850], [1250, 750], [1310, 640], [1420, 700], [1500, 620], [1440, 520]]].map((p, i) => { const d = kurve(p), e = document.createElementNS(NS, "path"); e.setAttribute("d", d); const L = e.getTotalLength(), b = []; for (let s = 46, j = 0; s < L - 20; s += 58, j++) { const a = e.getPointAtLength(s), c = e.getPointAtLength(s + 3); b.push([s, a.x, a.y, Math.atan2(c.y - a.y, c.x - a.x) * 180 / Math.PI + (j % 2 ? 58 : -58), 0.85 + 0.35 * zufall(j + i * 20)]); } return { d, L, b, ab: 12 + i * 9 }; });
   },
   zeige(f) {
-    const OFF = 166, B = 940, auf = weg(f, OFF, 14), wach = f >= OFF + 12;
+    const OFF = 172, auf = weg(f, OFF, 16), wach = f >= OFF + 12, G = 3.6;
     // Fenster mit zwei Läden; dahinter die Sonne
-    const wx = 1230, wy = 250, wb = 360, wh = 380;
-    this.fenster.innerHTML = viereck(wx, wy, wb, wh, PAPIER, 8) + (auf > 0 ? kreis(wx + 180, wy + 170, 62, WEISS, 7) + strich(strahlen(wx + 180, wy + 170, 84, 84 + 40 * auf + 5 * Math.sin(f * 0.3), 12), 7) : "") + strich(`M${wx + wb / 2},${wy}V${wy + wh}`, 7) + viereck(wx - 26, wy + wh, wb + 52, 22, WEISS, 6);
-    const lb = mische(wb / 2, -120, auf), schraeg = 34 * Math.sin(Math.PI * Math.min(auf, 1) * 0.5), laden = s => { const x0 = s > 0 ? wx : wx + wb, x1 = x0 + s * lb; let g = vieleck([[x0, wy], [x1, wy - schraeg], [x1, wy + wh + schraeg], [x0, wy + wh]], WEISS, 7); if (Math.abs(lb) > 30) g += strich([...Array(8).keys()].map(i => { const v = 0.1 + i * 0.115, y0 = wy + wh * v, y1 = wy - schraeg + (wh + 2 * schraeg) * v; return `M${r1(mische(x0, x1, 0.16))},${r1(mische(y0, y1, 0.16))}L${r1(mische(x0, x1, 0.84))},${r1(mische(y0, y1, 0.84))}`; }).join(""), 6); return g; };
-    this.fenster.innerHTML += laden(1) + laden(-1);
-    // Licht fällt als weiße Fläche mit Tintenkante auf Wand und Boden
-    this.licht.innerHTML = auf > 0.1 ? vieleck([[wx - 40 - 180 * auf, B + 22], [wx + wb - 90, B + 22], [wx + wb - 170, B + 130], [wx - 200 - 260 * auf, B + 130]], WEISS, 5) : "";
+    const wx = 1230, wy = 300, wb = 350, wh = 400, my = wy + wh * 0.72;
+    let fe = viereck(wx, wy, wb, wh, PAPIER, 5) + (auf > 0 ? kreis(wx + wb / 2, wy + 190, 60, WEISS, 5) + strich(strahlen(wx + wb / 2, wy + 190, 82, 82 + 40 * auf + 5 * Math.sin(f * 0.3), 12), 5, rund) : "") + strich(`M${wx + wb / 2},${wy}V${wy + wh}`, 5) + viereck(wx - 26, wy + wh, wb + 52, 22, WEISS, 5);
+    const lb = mische(wb / 2, -116, auf), schraeg = 34 * Math.sin(Math.PI * Math.min(auf, 1) * 0.5), laden = s => { const x0 = s > 0 ? wx : wx + wb, x1 = x0 + s * lb; let g = vieleck([[x0, wy], [x1, wy - schraeg], [x1, wy + wh + schraeg], [x0, wy + wh]], WEISS, 5); if (Math.abs(lb) > 30) g += strich([...Array(8).keys()].map(i => { const v = 0.1 + i * 0.115, y0 = wy + wh * v, y1 = wy - schraeg + (wh + 2 * schraeg) * v; return `M${r1(mische(x0, x1, 0.16))},${r1(mische(y0, y1, 0.16))}L${r1(mische(x0, x1, 0.8))},${r1(mische(y0, y1, 0.8))}`; }).join(""), 3.5); return g; };
+    const kx = wx + wb - lb * 0.9, ky = my + schraeg * 0.4; fe += laden(1) + laden(-1) + (lb > 0 ? kreis(kx, ky, 9, INK, 2) : "");
+    this.fenster.innerHTML = fe;
     // Uhr: steht, läuft nach dem Öffnen nach
-    const w = wach ? (f - OFF - 12) * 9 : 0; this.uhr.innerHTML = `<g transform="translate(-330 20)">` + viereck(530, 220, 170, 170, WEISS, 7) + strich("M615,236v14M615,360v14M546,305h14M670,305h14", 6) + `<g transform="translate(615 305)"><g transform="rotate(${r1(-60 + w / 12)})">${strich("M0,8V-38", 10)}</g><g transform="rotate(${r1(48 + w)})">${strich("M0,10V-56", 7)}</g></g>${kreis(615, 305, 7, INK, 2)}</g>`;
+    const w = wach ? (f - OFF - 12) * 9 : 0; this.uhr.innerHTML = kreis(285, 325, 84, WEISS, 5) + strich("M285,254v14M285,382v14M214,325h14M342,325h14", 5) + `<g transform="translate(285 325)"><g transform="rotate(${r1(-60 + w / 12)})">${strich("M0,8V-36", 7, rund)}</g><g transform="rotate(${r1(48 + w)})">${strich("M0,10V-56", 5, rund)}</g></g>${kreis(285, 325, 6, INK, 2)}`;
     // Ranken wachsen, bis das Licht kommt, dann schnellen sie zurück
     let r = "", bl = ""; for (const q of this.r) {
-      const l = q.L * sanft((f - q.ab) / 118) * (1 - sanft((f - OFF - 8) / 32)); if (l < 6) continue;
-      const da = ` fill="none" stroke-dasharray="${r1(l)} ${r1(q.L + 50)}"`;
-      r += `<path d="${q.d}"${da} stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="${q.d}" fill="none" stroke-linecap="round" stroke-dasharray="${r1(Math.max(l - 0, 0))} ${r1(q.L + 50)}" stroke="${WEISS}" stroke-width="12"/>`;
-      q.b.forEach(([s, x, y, wi, g], j) => { const a = Math.min(Math.max((l - s) / 60, 0), 1); if (a > 0.05) bl += j % 3 === 2 ? `<g transform="${ort(x, y)} rotate(${r1(wi)}) scale(${(a * g).toFixed(2)})">${vieleck([[4, -9], [38, 0], [4, 9]], INK, 3)}</g>` : `<g transform="${ort(x, y)} rotate(${r1(wi + 4 * Math.sin(f * 0.07 + j))}) scale(${(a * g).toFixed(2)})">${flaeche("M6,0Q30,-34 78,0Q30,34 6,0Z", j % 2 ? WEISS : "url(#p28a-r)", 6)}${strich("M10,0H54", 4)}</g>`; });
+      const l = q.L * sanft((f - q.ab) / 118) * (1 - sanft((f - OFF - 6) / 32)); if (l < 6) continue;
+      const da = ` stroke-dasharray="${r1(l)} ${r1(q.L + 50)}" stroke-linecap="round" fill="none"`;
+      r += `<path d="${q.d}"${da} stroke="${INK}" stroke-width="20"/><path d="${q.d}"${da} stroke="${WEISS}" stroke-width="10"/>`;
+      q.b.forEach(([s, x, y, wi, g], j) => { const a = Math.min(Math.max((l - s) / 60, 0), 1), k = a * g; if (a > 0.05) bl += j % 3 === 2 ? `<g transform="${ort(x, y)} rotate(${r1(wi)}) scale(${k.toFixed(2)})">${vieleck([[4, -8], [34, 0], [4, 8]], INK, 2)}</g>` : `<g transform="${ort(x, y)} rotate(${r1(wi + 4 * Math.sin(f * 0.07 + j))}) scale(${k.toFixed(2)})">${flaeche("M6,0Q30,-34 78,0Q30,34 6,0Z", j % 2 ? WEISS : "url(#p28a-r)", r1(5 / Math.max(k, 0.4)))}${strich("M10,0H54", r1(3 / Math.max(k, 0.4)))}</g>`; });
     }
     this.ranken.innerHTML = r + bl;
     // Schlaf: aufsteigende Z
-    let z = ""; if (f < OFF + 14) for (const [x, y, v] of [[470, 440, 0], [730, 450, 0.45]]) for (let i = 0; i < 3; i++) { const t = ((f / 66 + v + i / 3) % 1), g = 0.5 + 0.8 * t, s = x < 600 ? 1 : -1; if (t > 0.08 && t < 0.9) z += `<g transform="${ort(x + s * 96 * t, y - 190 * t)} scale(${g.toFixed(2)})">${strich("M-20,-22H20L-20,22H20", 10)}</g>`; }
+    let z = ""; if (f < OFF + 14) for (const [x, y, v] of [[430, 480, 0], [830, 480, 0.45]]) for (let i = 0; i < 3; i++) { const t = ((f / 66 + v + i / 3) % 1), g = 0.5 + 0.8 * t, s = x < 600 ? 1 : -1; if (t > 0.08 && t < 0.9) z += `<g transform="${ort(x + s * 80 * t, y - 180 * t)} scale(${g.toFixed(2)})">${strich("M-20,-22H20L-20,22H20", r1(6 / g))}</g>`; }
     this.zs.innerHTML = z;
-    const atem = (k, v) => { const L = SPUR[k].schlaeft.length, t = (Math.sin(f / 66 * PI2 + v) + 1) / 2; return figur(k, "schlaeft", Math.round(t * (L - 1))); };
-    setze(this.a, f < OFF + 16 ? atem("p28-schlaf-a", 0) : akt("p28-schlaf-a", f, [[OFF + 16, "wach"], [OFF + 54, "froh"]]));
-    setze(this.b, f < OFF + 24 ? atem("p28-schlaf-b", 2) : akt("p28-schlaf-b", f, [[OFF + 24, "wach"], [OFF + 62, "froh"]]));
-    // jemand kommt von rechts und öffnet
-    const gx = mische(2080, 1712, anteil(f, 96, 42)); schiebe(this.prinz, gx, 1000, " scale(-1 1)");
-    zeig(this.prinz, f >= 94); setze(this.prinz, f < 138 ? kreisend("p28-prinz", "geht", f - 96, 2) : akt("p28-prinz", f, [[138, "schaut"], [156, "oeffnet"], [204, "froh"]]));
+    // Zwei schlafen am Tresen: Kopf zur Seite, der Atem hebt sie; dann strecken sie sich
+    const a1 = Math.sin(f / 66 * PI2), a2 = Math.sin(f / 66 * PI2 + 2), schlaf = (s, a) => ({ kopf: { neig: s * (15 + 1.5 * a), dy: 2.4 - 0.8 * a, dx: s * 1.6 }, lid: 1, mund: a > 0 ? "o" : "klein", huefte: [0, 1.4 - 0.8 * a], arme: [{}, {}] });
+    const wachA = { arme: [{ winkel: [148, 18], hand: "offen" }, { winkel: [146, 22], hand: "offen" }], augen: "kneifen", mund: "staunen", kopf: { neig: -7 }, huefte: [0, -1.2] }, wachB = { ...GROSS, mund: "klein", kopf: { neig: 0 }, arme: [{}, {}] };
+    const A = { x: 400, y: 916, g: G, ...folge(f, [[0, 1, schlaf(1, a1)], [OFF + 14, 13, wachA], [OFF + 52, 14, { ...FROH, arme: [{}, { winkel: [36, 88], hand: "offen" }], kopf: { neig: 3 } }]]) };
+    const B = { x: 800, y: 916, g: G, wer: "dutt", ...folge(f, [[0, 1, schlaf(-1, a2)], [OFF + 24, 9, wachB], [OFF + 46, 15, { ...FROH, arme: [{}, { winkel: [112 + 9 * Math.sin(f * 0.35) * anteil(f, OFF + 60, 8), 46], hand: "offen" }], kopf: { neig: -3 } }]]) };
+    this.hinten.innerHTML = M.zeichne(A) + M.zeichne(B);
+    // jemand kommt von rechts, fasst den Riegel und zieht den Laden auf
+    const P = { x: 1652, y: 962, g: G }, c = M.gang(f, { von: 2090, bis: P.x, y: P.y, ab: 92, g: G, takt: 7 }), da = 92 + c.dauer;
+    if (f < da) this.besuch.innerHTML = f < 90 ? "" : M.zeichne({ ...c, g: G, wer: "stoppeln", mund: "ruhig", lid: M.lid(f, 8) });
+    else {
+      const los = { winkel: [40, 40], hand: "offen" };
+      const h = folge(f, [[0, 1, { blick: 270, arme: [{}, {}], mund: "ruhig" }], [da, 10, { blick: 300, arme: [{}, {}], ...GROSS, mund: "klein" }], [OFF - 16, 13, { blick: 300, arme: [{ zu: [kx > 1530 ? 1566 : kx, ky], hand: "faust" }, {}], mund: "gepresst", brauen: "gerade" }], [OFF + 8, 12, { blick: 315, arme: [los, {}], mund: "lachen" }], [OFF + 34, 18, { blick: 360, arme: [{ winkel: [48, -100] }, { winkel: [48, -100] }], ...FROH }]]);
+      this.besuch.innerHTML = M.zeichne({ ...P, wer: "stoppeln", lid: M.lid(f, 8), ...h });
+    }
   }
 };
 
@@ -336,18 +477,26 @@ const p28Amt = {
 const p28Spiegel = {
   n: 270,
   baue(svg) {
-    const [x, y, b, h] = [1010, 170, 600, 640], rahmen = (r, w, fill) => vieleck([[x - r, y + h + r], [x - r, y - r * 0.6], [x + b / 2 - 90, y - r * 0.6], [x + b / 2, y - 110 - r * 0.4], [x + b / 2 + 90, y - r * 0.6], [x + b + r, y - r * 0.6], [x + b + r, y + h + r]], fill, w);
-    svg.innerHTML = grundflaeche("p28m-r") + strich("M0,950H1920", 6) + rahmen(44, 8, WEISS) + rahmen(24, 5, WEISS) + `<clipPath id="p28m-c"><rect x="${x}" y="${y}" width="${b}" height="${h}"/></clipPath>${viereck(x, y, b, h, PAPIER, 7)}<g clip-path="url(#p28m-c)">${strich(`M${x},${y + h - 76}H${x + b}`, 5)}${gs("stapel bild")}</g>${viereck(x, y, b, h, "none", 7)}${strich(`M${x + 26},${y + 120}L${x + 120},${y + 26}M${x + 26},${y + 170}L${x + 170},${y + 26}`, 6)}${[[x - 22, y + h + 22], [x + b + 22, y + h + 22], [x - 22, y + 8], [x + b + 22, y + 8]].map(([a, c]) => vieleck([[a - 30, c], [a, c - 30], [a + 30, c], [a, c + 30]], WEISS, 6)).join("")}${gs("fig marken")}`;
-    gruppen(svg, this, "stapel bild fig marken"); schiebe(this.fig, 520, 962); schiebe(this.bild, 1230, 780);
+    const [x, y, b, h] = [1010, 170, 600, 700], rahmen = (r, w, fill) => vieleck([[x - r, y + h + r], [x - r, y - r * 0.6], [x + b / 2 - 90, y - r * 0.6], [x + b / 2, y - 100 - r * 0.4], [x + b / 2 + 90, y - r * 0.6], [x + b + r, y - r * 0.6], [x + b + r, y + h + r]], fill, w);
+    svg.innerHTML = grundflaeche("p28m-r") + rahmen(44, 5, WEISS) + rahmen(24, 3.5, WEISS) + `<clipPath id="p28m-c"><rect x="${x}" y="${y}" width="${b}" height="${h}"/></clipPath>${viereck(x, y, b, h, PAPIER, 5)}<g clip-path="url(#p28m-c)">${gs("stapel bild")}</g>${viereck(x, y, b, h, "none", 5)}${strich(`M${x + 26},${y + 120}L${x + 120},${y + 26}M${x + 26},${y + 170}L${x + 170},${y + 26}`, 3.5, rund)}${[[x - 22, y + h + 22], [x + b + 22, y + h + 22], [x - 22, y + 8], [x + b + 22, y + 8]].map(([a, c]) => vieleck([[a - 30, c], [a, c - 30], [a + 30, c], [a, c + 30]], WEISS, 5)).join("")}${gs("fig marken")}`;
+    gruppen(svg, this, "stapel bild fig marken");
   },
   zeige(f) {
-    // Was die Figur nicht zeigt, zeigt der Spiegel: ein wachsender Stapel Unerledigtes
-    let s = ""; const turm = (x, n, ab, sd) => { const wank = 1.6 * Math.sin(f * 0.13 + sd); for (let i = 0; i < n; i++) { const t = anteil(f, ab + i * 4, 7); if (t <= 0) continue; const y = 786 - (i + 1) * 46 - 220 * (1 - t) * (1 - t), dx = 16 * (zufall(i + sd) - 0.5) + wank * i * 0.5; s += viereck(x - 80 + dx, y, 160, 46, i % 3 === 1 ? "url(#p28m-r)" : WEISS, 6) + viereck(x - 58 + dx, y + 13, 54, 20, WEISS, 4) + (i % 4 === 2 ? vieleck([[x + 80 + dx, y + 12], [x + 116 + dx, y + 30], [x + 80 + dx, y + 36]], WEISS, 5) : ""); } };
-    turm(1500, 11, 92, 3); turm(1392, 7, 108, 11); this.stapel.innerHTML = s;
-    setze(this.fig, akt("p28-eitel", f, [[0, "steht"], [12, "stolz"], [74, "stutzt"], [128, "doch"], [172, "ertappt"], [206, "sinkt"]]));
-    const nein = f >= 136 && f < 166 ? kreisend("p28-ehrlich", "nein", f - 136, 1) : null;
-    setze(this.bild, nein || akt("p28-ehrlich", f, [[0, "steht"], [12, "stolz"], [58, "ernst"], [92, "zeigt"], [126, "-zeigt"], [136, "ernst"], [166, "zeigt"], [214, "zuckt"]].map(p => p[1] === "ernst" && f >= 136 ? [130, "ernst"] : p)));
-    this.marken.innerHTML = f >= 18 && f < 56 ? strich(strahlen(545, 640, 330, 372, 5, -2.5, -0.64), 7) : "";
+    // Was die Figur nicht zeigt, zeigt der Spiegel: ein wachsender Stapel Unerledigtes. Jeder Ordner fällt und setzt sich
+    const B = 836; let s = ""; const turm = (x, n, ab, sd) => { const wank = 1.6 * Math.sin(f * 0.13 + sd); for (let i = 0; i < n; i++) { const t = f - ab - i * 4; if (t <= 0) continue; const hoch = Math.max(300 - 4.6 * t * t, 0), nach = t > 8 && t < 14 ? 4 * Math.sin((t - 8) / 6 * Math.PI) : 0, y = B - (i + 1) * 46 - hoch + nach, dx = 16 * (zufall(i + sd) - 0.5) + wank * i * 0.5; s += viereck(x - 80 + dx, y, 160, 46, i % 3 === 1 ? "url(#p28m-r)" : WEISS, 5) + viereck(x - 58 + dx, y + 13, 54, 20, WEISS, 3.5) + (i % 4 === 2 ? vieleck([[x + 80 + dx, y + 12], [x + 108 + dx, y + 28], [x + 80 + dx, y + 36]], WEISS, 3.5) : ""); } };
+    turm(1514, 11, 96, 3); turm(1404, 7, 112, 11); this.stapel.innerHTML = s;
+    const stolz = { arme: [{ winkel: [-30, 100] }, { winkel: [-24, 96] }], ...FROH, huefte: [0, -0.4], kopf: { neig: -5 } }, nick = { ...stolz, kopf: { neig: -5 + 3 * Math.sin(f * 0.35) } };
+    const E = { x: 540, y: 936, g: 4.4, blick: 45 };
+    const e = folge(f, [[0, 1, { arme: [{}, {}] }], [10, 14, nick], [76, 12, { arme: [{}, {}], ...GROSS, mund: "klein", kopf: { neig: 4 }, lehne: 4 }], [120, 14, { arme: [{ winkel: [-14, 34] }, { winkel: [34, 66], hand: "offen" }], brauen: "hoch", mund: "schief", kopf: { neig: 8 }, lehne: 0 }], [172, 12, { arme: [{}, kinn({ ...E })], ...SORGE, kopf: { neig: -3 }, lehne: -4 }], [206, 22, { arme: [{ winkel: [2, 8] }, { winkel: [4, 8] }], augen: "halb", brauen: "sorge", mund: "runter", kruemme: 20, lehne: 3, kopf: { neig: 10 } }]]);
+    this.fig.innerHTML = M.zeichne({ ...E, lid: M.lid(f, 2), ...e });
+    // Spiegelbild: erst dieselbe Haltung seitenverkehrt, dann eigene Meinung
+    const S = { x: 1206, y: B, g: 3.9 }, gleich = h => ({ ...h, blick: 315, arme: [h.arme[1], h.arme[0]] }), verschr = [{ zu: [S.x + 8, 660], lage: "zwischen" }, { zu: [S.x - 34, 650], lage: "vorn" }];
+    const ernst = { blick: 315, arme: verschr, augen: "halb", brauen: "skeptisch", mund: "schief", kopf: { neig: 0 }, huefte: [0, 0] }, zeigt = { blick: 405, arme: [{ winkel: [-6, 22] }, { winkel: [80, 0], hand: "offen" }], augen: "halb", brauen: "hoch", mund: "gerade", kopf: { neig: -3 } };
+    const u = f - 150, kopfschuettel = u > 0 && u < 40 ? Math.sin(u / 40 * PI2 * 2.5) * Math.sin(Math.PI * u / 40) ** 0.5 : 0;
+    const b = folge(f, [[0, 1, gleich({ arme: [{}, {}] })], [10, 14, gleich(nick)], [56, 14, ernst], [86, 14, zeigt], [134, 14, ernst], [200, 14, { ...zeigt, brauen: "hoch", mund: "schief", arme: [{ winkel: [-14, 40] }, { winkel: [60, 16], hand: "offen" }] }]]);
+    b.blick += 20 * kopfschuettel; if (kopfschuettel) b.seh = [0.5 * kopfschuettel, 0];
+    this.bild.innerHTML = M.zeichne({ ...S, lid: u > 4 && u < 36 ? 1 : M.lid(f, 2), ...b });
+    this.marken.innerHTML = f >= 18 && f < 56 ? strich(strahlen(560, 640, 330, 372, 5, -2.5, -0.64), 5, rund) : "";
   }
 };
 
@@ -355,52 +504,73 @@ const p28Spiegel = {
 const p28Kaiser = {
   n: 270,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28k-r") + strich("M0,940H1920", 6) + `${vieleck([[1090, 690], [1190, 690], [1210, 916], [1070, 916]], "url(#p28k-r)", 7)}${viereck(960, 912, 360, 30, WEISS, 7)}${viereck(760, 120, 760, 570, WEISS, 9)}${viereck(792, 152, 696, 480, PAPIER, 7)}${viereck(1110, 652, 60, 16, INK, 3)}` + gs("glanz a b k marken"); gruppen(svg, this, "glanz a b k marken"); schiebe(this.a, 250, 950); schiebe(this.b, 545, 990);
+    svg.innerHTML = grundflaeche("p28k-r") + `${vieleck([[1120, 690], [1220, 690], [1240, 896], [1100, 896]], "url(#p28k-r)", 5)}${viereck(990, 894, 360, 30, WEISS, 5)}${viereck(790, 120, 760, 570, WEISS, 5, ' rx="10"')}${viereck(822, 152, 696, 480, PAPIER, 5)}${viereck(1140, 652, 60, 16, INK, 3)}` + gs("glanz a b k marken"); gruppen(svg, this, "glanz a b k marken");
   },
   zeige(f) {
     // leerer Schirm: nur ein Lichtstreif wandert darüber
-    const g = (f % 90) / 34, x = 792 + 696 * g; this.glanz.innerHTML = g < 0.86 && f < 150 ? strich(`M${r1(Math.min(x + 90, 1482))},${160}L${r1(Math.max(x - 40, 800))},${624}`, 5).replace("M", "M") : "";
-    let m = ""; if (f >= 24 && f < 150) for (let i = 0; i < 5; i++) { const t = ((f + i * 14) % 44) / 44, x = [150, 330, 440, 650, 420][i], y = [420, 380, 470, 500, 330][i], r = 24 * Math.sin(Math.PI * t); if (r > 4) m += vieleck([[x, y - r], [x + r * 0.28, y - r * 0.28], [x + r, y], [x + r * 0.28, y + r * 0.28], [x, y + r], [x - r * 0.28, y + r * 0.28], [x - r, y], [x - r * 0.28, y - r * 0.28]], WEISS, 5); }
+    const g = (f % 90) / 34, x = 822 + 696 * g; this.glanz.innerHTML = g < 0.86 && f < 150 ? strich(`M${r1(Math.min(x + 90, 1512))},${160}L${r1(Math.max(x - 40, 830))},${624}M${r1(Math.min(x + 118, 1512))},${160}L${r1(Math.max(x - 12, 830))},${624}`, 3.5) : "";
+    let m = ""; if (f >= 24 && f < 150) for (let i = 0; i < 5; i++) { const t = ((f + i * 14) % 44) / 44, x = [130, 300, 420, 690, 560][i], y = [420, 350, 440, 470, 370][i], r = 26 * Math.sin(Math.PI * t); if (r > 6) m += vieleck([[x, y - r], [x + r * 0.28, y - r * 0.28], [x + r, y], [x + r * 0.28, y + r * 0.28], [x, y + r], [x - r * 0.28, y + r * 0.28], [x - r, y], [x - r * 0.28, y - r * 0.28]], WEISS, 3.5); }
     // die Frage des Kindes
-    const q = plopp(f, 148, 11) * (1 - weg(f, 222, 8)); if (q > 0.02) m += `<g transform="translate(1610 700) scale(${q.toFixed(3)})">${blase(104, -214, 120, 118, 7)}<text x="104" y="-158" text-anchor="middle" font-family="Zilla Slab" font-weight="700" font-size="172">?</text></g>`;
+    const q = plopp(f, 148, 11) * (1 - weg(f, 222, 8)); if (q > 0.02) m += `<g transform="translate(1610 652) scale(${q.toFixed(3)})">${blase(104, -214, 120, 118, 5)}<text x="104" y="-158" text-anchor="middle" font-family="Zilla Slab" font-weight="700" font-size="172">?</text></g>`;
     this.marken.innerHTML = m;
-    const nick = (n, v) => f < 14 + v ? figur("p28-kaiser-" + n, "steht") : f < 30 + v ? akt("p28-kaiser-" + n, f, [[14 + v, "schwaermt"]]) : f < 160 + v ? kreisend("p28-kaiser-" + n, "nickt", f - 30 - v, 3) : akt("p28-kaiser-" + n, f, [[160 + v, "stutzt"], [196 + v * 1.5, "denkt"]]);
-    setze(this.a, nick("a", 0)); setze(this.b, nick("b", 8));
-    schiebe(this.k, mische(2040, 1660, anteil(f, 84, 48)), 1000); zeig(this.k, f >= 82);
-    setze(this.k, f < 132 ? kreisend("p28-kind", "geht", f - 84, 2) : akt("p28-kind", f, [[132, "steht"], [142, "fragt"], [226, "wartet"]]));
+    // Zwei schwärmen, bis die Frage kommt; dann schauen sie zum ersten Mal wirklich hin
+    const F0 = 158, nick = v => 1.6 * Math.max(Math.sin((f - v) * 0.24), 0) * (f < F0 ? 1 : 0);
+    const A = { x: 230, y: 922, g: 3.9, blick: 45 }, Bb = { x: 560, y: 922, g: 3.9, blick: 45, wer: "dutt" }, fr = M.freude(f, { blick: 45, takt: 34 });
+    const a = folge(f, [[0, 1, { arme: [{}, {}] }], [12, 14, { ...fr, mund: "lachen" }], [F0, 14, { arme: [{ winkel: [4, 14] }, { winkel: [10, 12] }], ...GROSS, mund: "gerade", lehne: 3, kopf: { neig: 4 } }], [F0 + 40, 14, { arme: [{ winkel: [6, 12] }, kinn({ ...A, kopf: { neig: 6 } })], brauen: "skeptisch", mund: "schief", kopf: { neig: 6 } }]]);
+    const b = folge(f, [[0, 1, { arme: [{}, {}] }], [20, 14, { arme: [{ zu: [566, 696], lage: "vorn" }, { zu: [598, 690], lage: "vorn" }], ...FROH, kopf: { neig: 4 + 2 * Math.sin(f * 0.12), dy: nick(20) } }], [F0 + 8, 14, { arme: [{ winkel: [4, 14] }, { winkel: [10, 12] }], ...GROSS, mund: "gerade", lehne: 5, kopf: { neig: 5 } }], [F0 + 52, 16, { arme: [{ winkel: [6, 12] }, { winkel: [32, 60], hand: "offen" }], ...GROSS, mund: "schief", kopf: { neig: 9 } }]]);
+    this.a.innerHTML = M.zeichne({ ...A, lid: M.lid(f, 1), ...a }); this.b.innerHTML = M.zeichne({ ...Bb, lid: M.lid(f, 4), ...b });
+    const c = M.gang(f, { von: 2020, bis: 1640, y: 922, ab: 84, g: 2.8, takt: 6.5 }), da = 84 + c.dauer, K = { x: 1640, y: 922, g: 2.8, lid: M.lid(f, 7) };
+    this.k.innerHTML = f < 82 ? "" : f < da ? M.zeichne({ ...c, g: 2.8, mund: "ruhig" }) : M.zeichne({ ...K, ...folge(f, [[0, 1, { blick: 270, arme: [{}, {}], mund: "ruhig" }], [Math.max(da, 134), 14, { blick: 315, arme: [{ winkel: [102, 0], hand: "zeigen" }, {}], ...STAUNT, kopf: { neig: -6 } }], [226, 14, { blick: 315, arme: [{ winkel: [-24, 96] }, { winkel: [-30, 100] }], mund: "schmunzeln", kopf: { neig: -3 } }]]) });
   }
 };
 
 /* ---- 262 Hase und Igel, ohne Tiere ------------------------------------- */
 const p28Igel = {
-  n: 300,
+  n: 345,
   baue(svg) {
-    svg.innerHTML = grundflaeche("p28i-r") + strich("M0,930H1920", 6) + gs("fl fr tafeln fig marken"); gruppen(svg, this, "fl fr tafeln fig marken");
+    svg.innerHTML = grundflaeche("p28i-r") + gs("fl fr tafeln fig marken"); gruppen(svg, this, "fl fr tafeln fig marken");
     let k = ""; for (let z = 0; z < 3; z++) for (let i = 0; i < 6; i++) if ((i + z) % 2) k += `<rect x="${i * 34}" y="${z * 34}" width="34" height="34"/>`;
-    const tafel = x => viereck(x + 18, 400, 18, 530, WEISS, 6) + viereck(x + 168, 400, 18, 530, WEISS, 6) + viereck(x, 560, 204, 330, WEISS, 7) + `<g transform="translate(${x} 420)">${viereck(0, 0, 204, 102, WEISS, 7)}${k}</g>` + strich(`M${x + 30},640h144M${x + 30},690h144M${x + 30},740h90`, 6);
-    this.tafeln.innerHTML = tafel(60) + tafel(1656);
-    // Läufe: [Beginn, Ende, von, nach]
-    this.l = [[14, 56, 420, 1370], [86, 122, 1370, 550], [148, 178, 550, 1370], [200, 236, 1370, 930]];
+    const tafel = x => viereck(x + 18, 390, 18, 512, WEISS, 5) + viereck(x + 168, 390, 18, 512, WEISS, 5) + viereck(x, 540, 204, 316, WEISS, 5) + `<g transform="translate(${x} 410)">${viereck(0, 0, 204, 102, WEISS, 5)}${k}</g>` + strich(`M${x + 30},620h144M${x + 30},670h144M${x + 30},720h90`, 3.5);
+    this.tafeln.innerHTML = tafel(50) + tafel(1666);
+    // Läufe der Figur und Wege der beiden Formulare: Jedes tritt hinter seiner Tafel hervor, sobald die Figur ihm entgegenläuft
+    const G = this.G = 3.8, L = (ab, von, bis, takt, schritt) => { const o = { von, bis, y: 900, ab, g: G, lauf: true, takt, schritt }; return { ...o, bisBild: ab + M.gang(0, o).dauer }; };
+    this.l = [L(14, 420, 1330, 6, 36)]; this.l.push(L(this.l[0].bisBild + 32, 1330, 590, 6.4, 34)); this.l.push(L(this.l[1].bisBild + 30, 590, 1330, 7.4, 31)); this.l.push(L(this.l[2].bisBild + 28, 1330, 960, 10, 24));
+    const w = (ab, von, bis) => { const o = { von, bis, y: 900, ab, g: 3.4, takt: 4.5, schritt: 17 }; return { ...o, bisBild: ab + M.gang(0, o).dauer }; }, [a, b, c, d] = this.l;
+    this.wr = [w(a.ab + 14, 1768, 1530), w(b.ab + 16, 1530, 1768), w(c.ab + 12, 1768, 1530), w(d.bisBild + 14, 1530, 1240)];
+    this.wl = [w(b.ab + 8, 152, 390), w(c.ab + 16, 390, 152), w(d.ab + 14, 152, 390), w(d.bisBild + 14, 390, 680)];
   },
-  formular(f, s, wink, v) {
-    // Formular mit Beinen: hüpft, winkt mit einem Arm, das Feld für die Unterschrift bleibt leer
-    const h = -10 * Math.abs(Math.sin(f * 0.17 + v)), a = -50 + 24 * Math.sin(f * 0.42 + v) * wink;
-    return `${glied([[-34, -112], [-36, -60], [-36, -6]], 13)}${glied([[30, -112], [34, -60], [34, -6]], 13)}${zug([[-40, -4], [-40 + s * 26, -4]], 26, INK)}${zug([[32, -4], [32 + s * 26, -4]], 26, INK)}<g transform="translate(0 ${r1(h)})">${glied([[s * 70, -240], [s * (70 + 60 * Math.cos(a * Math.PI / 180)), -240 + 60 * Math.sin(a * Math.PI / 180)], [s * (82 + 90 * Math.cos((a - 20) * Math.PI / 180)), -240 + 104 * Math.sin((a - 20) * Math.PI / 180)]], 13)}${vieleck([[-84, -360], [46, -360], [84, -322], [84, -100], [-84, -100]], WEISS, 7)}${strich("M46,-360V-322H84M-56,-310H20M-56,-276H56M-56,-242H56M-56,-208H26", 6)}${viereck(-56, -180, 112, 48, PAPIER, 6)}${strich("M-42,-144H42", 4)}</g>`;
+  /* Formular mit Beinen; q: Haltung aus gang(), s: Seite, nach der es schaut und winkt */
+  formular(q, s, f, wink, v) {
+    const g = 3.4, hx = q.x + (q.huefte ? q.huefte[0] : 0) * g, hy = q.y - 104 + (q.huefte ? q.huefte[1] : 0) * g, geht = q.unterwegs, atem = geht ? 0 : 2.4 * Math.sin(f * 0.15 + v);
+    let b = ""; for (const i of [1, 0]) {
+      const p = q.beine[i], w = (p.winkel || 0) * Math.PI / 180 * s, T = [p.fuss[0] - 6 * s, p.fuss[1] - 13], k = M.knochen([hx + (geht ? 0 : (i ? 26 : -26)), hy - 14], T, 54, 54, -s);
+      const kn = M.offen(M.gebogen([[hx + (geht ? 0 : (i ? 26 : -26)), hy - 14], k.E, k.T], 16)); b += `<path d="${kn}" fill="none" stroke="${INK}" stroke-width="21" stroke-linecap="round"/><path d="${kn}" fill="none" stroke="${WEISS}" stroke-width="11" stroke-linecap="round"/><g transform="translate(${r1(k.T[0])} ${r1(k.T[1])}) rotate(${r1(w * 180 / Math.PI)}) scale(${s} 1)"><path d="M-13,13V-3Q-12,-11 0,-10Q26,-8 30,6V13Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    }
+    // winkender Arm: Oberarm schräg nach oben, der Unterarm pendelt
+    const o = -38 + 6 * Math.sin(f * 0.21 + v), u = -88 + 26 * Math.sin(f * 0.42 + v) * wink, S = [78, -168], E = [S[0] + 52 * Math.cos(o * Math.PI / 180), S[1] + 52 * Math.sin(o * Math.PI / 180)], Hd = [E[0] + 54 * Math.cos(u * Math.PI / 180), E[1] + 54 * Math.sin(u * Math.PI / 180)], arm = M.offen(M.gebogen([S, E, Hd], 14));
+    const ruh = M.offen(M.gebogen([[-78, -168], [-104, -118], [-92, -66]], 14)), zieh = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="21" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${WEISS}" stroke-width="11" stroke-linecap="round"/>`;
+    return b + `<g transform="translate(${r1(hx)} ${r1(hy + atem)}) rotate(${r1(geht ? 3 * s : 0)})"><g transform="scale(${s} 1)">${zieh(arm)}${zieh(ruh)}</g>${vieleck([[-84, -250], [46, -250], [84, -212], [84, 10], [-84, 10]], WEISS, 5)}${strich("M46,-250V-212H84", 5)}${strich("M-56,-200H20M-56,-166H56M-56,-132H56M-56,-98H26", 3.5)}${viereck(-56, -70, 112, 48, PAPIER, 3.5)}${strich("M-42,-34H42", 3)}</g>`;
   },
   zeige(f) {
-    let x = 420, i = -1; this.l.forEach(([a, b, v, n], j) => { if (f >= a) { x = mische(v, n, j === 3 ? 1 - (1 - anteil(f, a, b - a)) ** 1.6 : anteil(f, a, b - a)); i = j; } });
-    const L = this.l, li = i % 2 === 1, rennt = i >= 0 && f < L[i][1], zu = i < 0 ? 0 : anteil(f, L[i][0], L[i][1] - L[i][0]);
-    // jedes Formular tritt hinter seiner Tafel hervor, sobald die Figur ihm entgegenläuft
-    const da = (rechts) => { let u = 0; for (let j = 0; j < 4; j++) { const [a, b] = L[j], hin = (j % 2 === 0) === rechts; if (hin) u = f >= a + (b - a) * 0.5 ? weg(f, a + (b - a) * 0.5, 9) : u; else if (f >= a + (b - a) * 0.25) u = u * (1 - weg(f, a + (b - a) * 0.25, 9)); } return Math.max(u, weg(f, 238, 14)); };
-    const ur = da(true), ul = da(false), nah = 90 * weg(f, 254, 26);
-    schiebe(this.fr, 1758 - 218 * ur - nah * 2.2, 926); schiebe(this.fl, 162 + 218 * ul + nah * 2.2, 926);
-    zeig(this.fr, ur > 0.02); zeig(this.fl, ul > 0.02); this.fr.innerHTML = this.formular(f, -1, 1, 0); this.fl.innerHTML = this.formular(f, 1, 1, 2);
-    const m = i >= 2 ? "rennt2" : "rennt"; let g, sp = li ? -1 : 1;
-    if (i < 0) g = figur("p28-lauf", "steht"); else if (rennt) g = kreisend("p28-lauf", m, f - L[i][0], i === 3 ? 2 : 1); else if (i === 3) g = akt("p28-lauf", f, [[L[3][1], "fertig"]]); else g = akt("p28-lauf", f, [[L[i][1], "stutzt"], [L[i][1] + 20, "dreht"]]);
-    schiebe(this.fig, x, 940, ` scale(${sp} 1)`); setze(this.fig, g);
-    let z = ""; if (rennt && i < 3 && zu > 0.06) z = strich(`M${r1(x - sp * 130)},690h${-sp * 110}M${r1(x - sp * 140)},760h${-sp * 160}M${r1(x - sp * 120)},830h${-sp * 100}`, 7);
-    if (i >= 0 && !rennt && i < 3 && f < L[i][1] + 16) z = strich(strahlen(x, 560, 60, 104, 3, -2.2, -0.95), 8);
-    if (i === 3 && !rennt) for (let j = 0; j < 3; j++) { const t = ((f - 236) / 26 + j / 3) % 1; z += flaeche(`M${r1(x + 60 + 50 * j * 0.6)},${r1(560 + 130 * t)}q-13,20 0,28q13,-8 0,-28Z`, WEISS, 4); }
+    const G = this.G, L = this.l, i = L.reduce((q, l, j) => f >= l.ab ? j : q, -1), l = L[i], rennt = i >= 0 && f < l.bisBild, sd = i % 2 === 1 ? -1 : 1;
+    const form = (wege, s0, v) => { let q = null, s = s0, wink = 1; for (const w of wege) if (f >= w.ab) { q = M.gang(f, w); s = q.unterwegs ? Math.sign(w.bis - w.von) : s0; wink = q.unterwegs ? 0.4 : 1; } if (!q || (!q.unterwegs && Math.abs(q.x - (s0 < 0 ? 1768 : 152)) < 2)) return ""; return this.formular(q, s, f, wink, v); };
+    this.fr.innerHTML = form(this.wr, -1, 0); this.fl.innerHTML = form(this.wl, 1, 2);
+    const MUEDE = [{ augen: "punkt", mund: "gepresst" }, { augen: "punkt", mund: "gepresst" }, { augen: "halb", brauen: "sorge", mund: "welle" }, { augen: "halb", brauen: "sorge", mund: "o" }];
+    // bremst mit ausgestreckten Händen, sieht das Formular, dreht um; am Ende stützt sie sich auf die Knie und schnauft
+    const liste = []; L.forEach((l, j) => {
+      const r = j % 2 ? 270 : 90, zu = j % 2 ? 90 : 270, e = l.bisBild, n = (L[j + 1] || {}).ab - e, faust = [{ winkel: [-14, 66], hand: "faust" }, { winkel: [20, 66], hand: "faust" }];
+      if (!j) liste.push([3, 9, { arme: faust, mund: "gepresst" }]);
+      liste.push([l.ab, "geh", l.bis, { lauf: true, takt: l.takt, schritt: l.schritt }]);
+      if (j < 3) liste.push([e, 7, { arme: [{ winkel: [62, 30], hand: "offen" }, { winkel: [76, 24], hand: "offen" }], ...STAUNT, lehne: -6 }], [e + 13, 6, { arme: [{}, {}], lehne: 0 }], [e + 17, 9, { blick: zu, ...MUEDE[j + 1] }]);
+    });
+    const ziel = L[3].bisBild, t = f - ziel, atem = Math.sin(t * 0.3), bg = M.beuge(1, 0.52);
+    liste.push([ziel, 10, { blick: 405, arme: [{}, {}] }], [ziel + 10, 14, { ...bg, lehne: bg.lehne + 1.6 * atem, kopf: { neig: 4 - 2 * atem }, huefte: [-4, 3.6], arme: [{ zu: [962, 838], lage: "vorn", hand: "locker" }, { zu: [1000, 836] }], augen: "kneifen", brauen: "sorge", mund: atem > 0 ? "o" : "klein" }]);
+    const h = spiel(f, { x: 420, y: 900, g: G, blick: 90, brauen: "keine", augen: "punkt", ...MUEDE[0], mund: "schmunzeln", saat: 3 }, liste);
+    const s = M.stelle(h); this.fig.innerHTML = s.svg;
+    let z = ""; const kx = s.kopf[0], ky = s.kopf[1];
+    if (rennt && i < 3) z = strich(`M${r1(h.x - sd * 118)},700h${-sd * 90}M${r1(h.x - sd * 130)},760h${-sd * 130}M${r1(h.x - sd * 112)},820h${-sd * 80}`, 5, rund);
+    if (i >= 0 && !rennt && i < 3 && f < l.bisBild + 16) z = strich(strahlen(kx, ky, 84, 122, 3, -2.2, -0.95), 5, rund);
+    if (i >= 2 && (rennt || i === 3)) z += schweiss(s.kopf, 15.5 * G, f, 0.85);
     this.marken.innerHTML = z;
   }
 };
@@ -409,38 +579,41 @@ const p28Igel = {
 const p28Geist = {
   n: 330,
   baue(svg) {
-    const B = this.B = 930, Q = -128;
-    svg.innerHTML = grundflaeche("p28f-r") + strich(`M0,${B}H1920`, 6) + gs("werk schweif") + `<g class="g"><clipPath id="p28f-c"><rect x="-300" y="-700" width="600" height="${700 + Q}"/></clipPath><g clip-path="url(#p28f-c)"><g class="geist"></g></g></g>` + `<g transform="translate(1610 ${B})">${viereck(-150, -96, 300, 96, "url(#p28f-r)", 7)}${viereck(-170, -120, 340, 28, WEISS, 6)}${flaeche("M-42,-126H42L30,-148H-30Z", WEISS, 6)}${flaeche("M-196,-236L-120,-196L-96,-214H96L112,-196Q90,-146 0,-146Q-90,-146 -122,-172L-206,-222Z", WEISS, 7)}${flaeche("M-46,-214L-26,-238H26L46,-214Z", WEISS, 6)}${kreis(0, -248, 10, INK, 3)}${strich("M100,-200Q176,-220 166,-176Q150,-150 82,-164", 10)}</g>` + gs("fig regen blase marken");
-    gruppen(svg, this, "werk schweif g geist fig regen blase marken"); schiebe(this.fig, 330, B + 4);
-    const w = (g, x = 0, y = 0) => `<g transform="translate(${x} ${y})">${"<polygon points=\"" + ecken("-20,4 20,4 20,-6 14,-6 14,-11 4,-11 4,-13 -12,-13 -12,-6 -20,-6".split(" ").map(p => p.split(",").map(v => v * g))) + `" fill="${WEISS}" stroke="${INK}" stroke-width="7"/>`}</g>`; this.wolke = w;
+    const B = this.B = 900;
+    svg.innerHTML = grundflaeche("p28f-r") + gs("werk geist") + `<g transform="translate(1610 ${B})">${viereck(-150, -96, 300, 96, "url(#p28f-r)", 5)}${viereck(-170, -120, 340, 28, WEISS, 5)}${flaeche("M-42,-120H42L30,-148H-30Z", WEISS, 5)}${flaeche("M-196,-236L-120,-196L-96,-214H96L112,-196Q90,-146 0,-146Q-90,-146 -122,-172L-206,-222Z", WEISS, 5)}${flaeche("M-46,-214L-26,-238H26L46,-214Z", WEISS, 5)}${kreis(0, -248, 10, INK, 3)}${strich("M100,-198Q176,-220 166,-176Q150,-150 88,-166", 16, rund)}<path d="M100,-198Q176,-220 166,-176Q150,-150 88,-166" fill="none" stroke="${WEISS}" stroke-width="7" stroke-linecap="round"/>${strich("M-70,-180Q0,-166 72,-182", 3.5, rund)}</g>` + gs("fig regen blase marken");
+    gruppen(svg, this, "werk geist fig regen blase marken");
     // gewünscht: Datenwolke, Vorhängeschloss, Programmfenster
-    this.icon = [w(5, 0, 24) + strich("M0,30V-14M-18,2L0,-18L18,2", 9),
-      `${strich("M-34,-8V-36A34,34 0 0 1 34,-36V-8", 13)}${viereck(-54, -10, 108, 82, WEISS, 8)}${kreis(0, 22, 9, INK, 3)}${strich("M0,24V48", 8)}`,
-      `${viereck(-92, -62, 184, 130, WEISS, 7)}${viereck(-92, -62, 184, 30, INK, 6)}${[-74, -54, -34].map(x => `<circle cx="${x}" cy="-47" r="6" fill="${WEISS}"/>`).join("")}${strich("M-66,-6H10M-66,18H44M-66,42H-10", 7)}`];
+    this.icon = [NATUR.wolke(0, 52, 210, { strich: 5 }) + strich("M0,38V-14M-20,4L0,-17L20,4", 8, ' stroke-linecap="round"'),
+      `${strich("M-34,-8V-36A34,34 0 0 1 34,-36V-8", 12)}${viereck(-54, -10, 108, 82, WEISS, 5)}${kreis(0, 22, 9, INK, 3)}${strich("M0,24V48", 7)}`,
+      `${viereck(-92, -62, 184, 130, WEISS, 5)}${viereck(-92, -62, 184, 30, INK, 4)}${[-74, -54, -34].map(x => `<circle cx="${x}" cy="-47" r="6" fill="${WEISS}"/>`).join("")}${strich("M-66,-6H10M-66,18H44M-66,42H-10", 5)}`];
     // geliefert: Regenwolke, Burg, Holzfenster
-    const zinnen = (x, b, y, n) => { const s = b / (2 * n - 1); let d = `M${x},${y}`; for (let i = 0; i < n; i++) d += `v-34h${r1(s)}v34` + (i < n - 1 ? `h${r1(s)}` : ""); return d; };
-    const turm = (x, b, h, n) => flaeche(`M${x},0V${-h}${zinnen(x, b, -h, n).slice(1).replace(/^[^v]*/, "")}V0Z`, WEISS, 7);
-    this.stueck = ["", `${turm(-120, 240, 300, 4)}${turm(-250, 140, 400, 3)}${turm(110, 140, 400, 3)}${flaeche("M-52,0V-100A52,52 0 0 1 52,-100V0Z", INK, 5)}${strich("M-24,-148V0M0,-150V0M24,-148V0M-50,-96H50M-50,-50H50", 5).replaceAll(INK, WEISS)}${[-180, 180].map(x => viereck(x - 13, -310, 26, 60, INK, 4)).join("")}${strich("M-180,-434V-540M180,-434V-540", 7)}${vieleck([[-180, -540], [-100, -512], [-180, -486]], WEISS, 6)}${vieleck([[180, -540], [260, -512], [180, -486]], WEISS, 6)}${strich("M-90,-220h40M-20,-250h44M50,-210h40M-90,-170h30", 5)}`,
-      `${viereck(-170, -470, 340, 400, WEISS, 8)}${viereck(-140, -440, 280, 340, PAPIER, 6)}${strich("M0,-440V-100M-140,-270H140", 12)}${strich("M-160,-400l0,60M-160,-250l0,80M160,-420l0,80M160,-200l0,60", 4)}${viereck(-196, -82, 392, 30, WEISS, 7)}${flaeche("M-150,-82L-136,-20H136L150,-82Z", "url(#p28f-r)", 6)}${[-96, -32, 32, 96].map((x, i) => strich(`M${x},-82V-${124 + (i % 2) * 16}`, 6) + vieleck([[x - 22, -132 - (i % 2) * 16], [x, -166 - (i % 2) * 16], [x + 22, -132 - (i % 2) * 16], [x, -112 - (i % 2) * 16]], WEISS, 5)).join("")}`];
+    const turm = (x, b, h, n) => { const s = b / (2 * n - 1); let d = `M${x},0V${-h}`; for (let i = 0; i < n; i++) d += `v-32h${r1(s)}v32` + (i < n - 1 ? `h${r1(s)}` : ""); return flaeche(d + "V0Z", WEISS, 5); };
+    this.stueck = ["", `${turm(-120, 240, 300, 4)}${turm(-250, 140, 400, 3)}${turm(110, 140, 400, 3)}${flaeche("M-52,0V-100A52,52 0 0 1 52,-100V0Z", INK, 3.5)}${strich("M-24,-146V0M0,-150V0M24,-146V0M-50,-96H50M-50,-50H50", 3.5).replaceAll(INK, WEISS)}${[-180, 180].map(x => viereck(x - 13, -310, 26, 60, INK, 3)).join("")}${strich("M-180,-432V-540M180,-432V-540", 5)}${vieleck([[-180, -540], [-100, -512], [-180, -486]], WEISS, 5)}${vieleck([[180, -540], [260, -512], [180, -486]], WEISS, 5)}${strich("M-90,-220h40M-20,-250h44M50,-210h40M-90,-170h30M-220,-200h34M-170,-150h34M146,-180h34M200,-120h30", 3.5, rund)}`,
+      `${viereck(-170, -470, 340, 400, WEISS, 5)}${viereck(-140, -440, 280, 340, PAPIER, 5)}${viereck(-9, -440, 18, 340, WEISS, 3.5)}${viereck(-140, -279, 280, 18, WEISS, 3.5)}${strich("M-158,-400l0,60M-158,-250l0,80M158,-420l0,80M158,-200l0,60M-120,-330L-60,-410M-112,-296L-76,-344", 3.5, rund)}${viereck(-196, -82, 392, 30, WEISS, 5)}${flaeche("M-150,-52L-136,0H136L150,-52Z", "url(#p28f-r)", 5)}${[-96, -32, 32, 96].map((x, i) => strich(`M${x},-82V-${120 + (i % 2) * 16}`, 5) + [0, 72, 144, 216, 288].map(w => `<ellipse cx="0" cy="-15" rx="9" ry="13" transform="translate(${x} ${-134 - (i % 2) * 16}) rotate(${w})" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`).join("") + kreis(x, -134 - (i % 2) * 16, 7, INK, 2)).join("")}`];
   },
   zeige(f) {
-    const T = 104, r = Math.min(Math.floor((f - 10) / T), 2), t = f - 10 - r * T, B = this.B, an = f >= 10, letzte = r === 2;
-    // Geist schwebt über der Lampe, Schweif aus der Tülle
-    const gx = 1430 + 10 * Math.sin(f * 0.06), gy = 640 + 14 * Math.sin(f * 0.09), a = [1410, B - 230], b = [gx, gy - 128]; schiebe(this.g, gx, gy);
-    const m = []; for (let i = 0; i <= 16; i++) { const u = i / 16, br = mische(8, 84, u ** 1.5), x = mische(a[0], b[0], u) + 58 * Math.sin(u * Math.PI * 1.5 + f * 0.1) * Math.sin(Math.PI * u), y = mische(a[1], b[1], u); m.push([x, y, br]); }
-    this.schweif.innerHTML = flaeche(kurve(m.map(q => [q[0] - q[2], q[1]])) + "L" + kurve(m.map(q => [q[0] + q[2], q[1]]).reverse()).slice(1) + "Z", WEISS, 7) + strich([0.3, 0.52, 0.74].map(u => { const q = m[Math.round(u * 16)]; return `M${r1(q[0] - q[2] * 0.6)},${r1(q[1] + 6)}Q${r1(q[0])},${r1(q[1] + 26)} ${r1(q[0] + q[2] * 0.4)},${r1(q[1] + 2)}`; }).join(""), 5);
-    setze(this.geist, an ? akt("p28-geist", t, [[0, "wartet"], [28, "zaubert"], [46, "zeigt"], [88, "zurueck"]]) : figur("p28-geist", "wartet"));
+    const T = 104, r = Math.min(Math.floor((f - 10) / T), 2), t = f - 10 - r * T, B = this.B, an = f >= 10, letzte = r === 2, G = 4.3;
+    // Geist schwebt über der Lampe; sein Schweif kommt aus der Tülle und liegt vor dem Körper, aber hinter Armen und Händen
+    const gx = 1420 + 10 * Math.sin(f * 0.06), hy = 500 + 13 * Math.sin(f * 0.09), a = [1407, B - 228], b = [gx, hy - 46], m = [];
+    for (let i = 0; i <= 18; i++) { const u = i / 18, v = Math.min(1, u / 0.62), br = mische(9, 84, v ** 1.5) + 6 * (u - v * 0.62) / 0.38, x = mische(a[0], b[0], v) + 50 * Math.sin(u * Math.PI * 1.7 + f * 0.1) * Math.sin(Math.PI * v), y = mische(a[1], b[1], u); m.push([x, y, br]); }
+    const li = m.map(q => [q[0] - q[2], q[1]]), re0 = m.map(q => [q[0] + q[2], q[1]]).reverse(), [lx, ly] = li[18], [rx] = re0[0], w = (rx - lx) / 4;
+    const schweif = flaeche(kurve(li) + [0, 1, 2, 3].map(i => `Q${r1(lx + (i + 0.5) * w)},${r1(ly - 34 + (i % 2 ? 5 : 0))} ${r1(lx + (i + 1) * w)},${r1(ly)}`).join("") + "L" + kurve(re0).slice(1) + "Z", WEISS, 5) + strich([0.26, 0.46, 0.68].map(u => { const q = m[Math.round(u * 18)]; return `M${r1(q[0] - q[2] * 0.6)},${r1(q[1] + 6)}Q${r1(q[0])},${r1(q[1] + 24)} ${r1(q[0] + q[2] * 0.4)},${r1(q[1] + 2)}`; }).join(""), 3.5, rund);
+    const verschr = [{ zu: [gx + 12, hy - 116], lage: "zwischen" }, { zu: [gx - 36, hy - 126], lage: "vorn" }], wartet = { arme: verschr, lid: 1, mund: "ruhig", brauen: "keine", kopf: { neig: 0 }, lehne: 0 };
+    const zaubert = { arme: [{ winkel: [132, 24], hand: "offen" }, { winkel: [-148, 16], hand: "offen" }], ...FROH, lid: 0, kopf: { neig: -6 }, lehne: -4 }, zeigt = { arme: [{ winkel: [82, 6], hand: "offen" }, { winkel: [6, 14], lage: "vorn" }], ...FROH, lid: 0, kopf: { neig: 3 }, lehne: 5 };
+    const ge = an ? folge(t, [[0, 1, wartet], [28, 12, zaubert], [48, 13, zeigt], ...(letzte ? [] : [[86, 14, wartet]])]) : wartet;
+    this.geist.innerHTML = M.zeichne({ x: gx, y: hy + 29.6 * G, g: G, blick: 315, wer: "bart", beine: [{ winkel: [178, 176] }, { winkel: [178, 176] }], ...ge, ding: schweif });
     // Wunsch als Zeichen in der Sprechblase
-    const bl = an ? plopp(t, 6, 10) * (1 - weg(t, 34, 7)) : 0; this.blase.innerHTML = bl > 0.02 ? `<g transform="translate(430 620) scale(${bl.toFixed(3)})">${blase(240, -230, 190, 150, 7)}<g transform="translate(240 -232)">${this.icon[r]}</g></g>` : "";
+    const bl = an ? plopp(t, 6, 10) * (1 - weg(t, 34, 7)) : 0; this.blase.innerHTML = bl > 0.02 ? `<g transform="translate(440 590) scale(${bl.toFixed(3)})">${blase(240, -230, 190, 150, 5)}<g transform="translate(240 -232)">${this.icon[r]}</g></g>` : "";
     // Lieferung: erscheint mit einem Schlag, wörtlich genommen
-    const da = an ? plopp(t, 40, 9) * (letzte ? 1 : 1 - weg(t, 92, 9)) : 0, mitte = 880; let w = "", re = "";
-    if (da > 0.02 && r > 0) w = `<g transform="translate(${mitte} ${B}) scale(${da.toFixed(3)})">${this.stueck[r]}</g>`;
-    if (da > 0.02 && r === 0) { re = `<g transform="translate(345 300) scale(${da.toFixed(3)})">${this.wolke(9)}</g>`; let d = ""; if (t > 48 && t < 92) for (let i = 0; i < 16; i++) { const v = ((t / 15 + zufall(i)) % 1), x = 190 + i * 20, y = 350 + 540 * v, kopf = Math.abs(x - 345) < 74; if (!kopf || y < 500) d += `M${x},${r1(y)}v34`; else if (v < 0.42) d += `M${x - 8},520l-10,-12M${x + 8},520l10,-12`; } re += d ? strich(d, 6, rund) : ""; }
-    this.werk.innerHTML = w; this.regen.innerHTML = re;
-    let z = ""; if (an && t >= 40 && t < 52) z = r ? strich(strahlen(mitte, B - 260, 330, 400, 9, Math.PI, PI2), 8) : strich(strahlen(345, 290, 230, 280, 9, Math.PI, PI2), 8); if (an && t >= 30 && t < 42) z += strich(strahlen(gx, gy - 230, 210, 250, 7, Math.PI * 1.1, Math.PI * 1.9), 7); this.marken.innerHTML = z;
-    setze(this.fig, an ? akt("p28-wunsch", t, letzte ? [[0, "steht"], [4, "wuenscht"], [46, "stutzt"], [66, "kopf"]] : [[0, "steht"], [4, "wuenscht"], [46, "stutzt"], [58, r ? "nein" : "kopf"], [90, r ? "-nein" : "-kopf"]]) : figur("p28-wunsch", "steht"));
+    const da = an ? plopp(t, 40, 9) * (letzte ? 1 : 1 - weg(t, 92, 9)) : 0, mitte = 860, X = 345; let we = "", re = "";
+    if (da > 0.02 && r > 0) we = `<g transform="translate(${mitte} ${B}) scale(${da.toFixed(3)})">${this.stueck[r]}</g>`;
+    // Regen: Tropfen fallen und zerspringen auf Kopf, Schultern und Boden
+    if (da > 0.02 && r === 0) { let d = ""; if (t > 48 && t < 96) for (let i = 0; i < 20; i++) { const z0 = 48 + zufall(i) * 14, q = t - z0; if (q < 0) continue; const nr = Math.floor(q / 13), v = q - nr * 13, x = X - 170 + (i * 17.5 + 9 * nr) % 345, nah = Math.abs(x - X), ziel = nah < 62 ? 520 + 40 * (nah / 62) ** 2 : nah < 92 ? 690 : B, y = 330 + 26 * v + 2.6 * v * v; if (z0 + nr * 13 > 90) continue; d += y + 30 < ziel ? `M${r1(x)},${r1(y)}v30` : v < 13 && y < ziel + 110 ? `M${r1(x - 7)},${ziel - 6}l-11,-13M${r1(x + 7)},${ziel - 6}l11,-13` : ""; } re = (d ? strich(d, 5, rund) : "") + `<g transform="translate(${X} 340) scale(${da.toFixed(3)})">${NATUR.wolke(0, 0, 370, { strich: 5 })}</g>`; }
+    this.werk.innerHTML = we; this.regen.innerHTML = re;
+    let z = ""; if (an && t >= 40 && t < 52) z = r ? strich(strahlen(mitte, B - 260, 340, 400, 9, Math.PI, PI2), 5, rund) : strich(strahlen(X, 280, 230, 280, 9, Math.PI, PI2), 5, rund); if (an && t >= 30 && t < 42) z += strich(strahlen(gx, hy - 220, 190, 230, 7, Math.PI * 1.1, Math.PI * 1.9), 5, rund); this.marken.innerHTML = z;
+    const P = { x: X, y: B, g: 3.9, blick: 45 }, S0 = { arme: [{}, {}], mund: "laecheln" }, wunsch = { arme: [{}, { winkel: [38, 74], hand: "offen" }], ...FROH, kopf: { neig: -4 } }, stutzt = { arme: [{}, { winkel: [8, 12] }], ...GROSS, mund: "klein", kopf: { neig: 0 } }, kopf = { arme: kopfHalten(P), augen: "kneifen", brauen: "sorge", mund: "welle", kopf: { neig: 5 }, huefte: [-1, 1.4] }, nein = { arme: [{ winkel: [58, 40], hand: "offen" }, { winkel: [76, 26], hand: "offen" }], ...STAUNT, brauen: "sorge", lehne: -7, huefte: [-1.6, 0.8] };
+    this.fig.innerHTML = M.zeichne({ ...P, lid: M.lid(f, 5), ...(an ? folge(t, [[0, 1, S0], [4, 12, wunsch], [44, 9, stutzt], [r ? 60 : 54, 11, r === 1 ? nein : kopf], ...(letzte ? [] : [[88, 14, S0]])]) : S0) });
   }
 };
-
 Object.assign(EFFEKTE, { p28Decke, p28Saege, p28Hut, p28Huetchen, p28Tuch, p28Gedanken, p28Amt, p28Spiegel, p28Kaiser, p28Igel, p28Geist });
 }
