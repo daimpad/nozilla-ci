@@ -3,10 +3,10 @@
 "use strict";
 {
 const strich = (w = 3.8) => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
-/* Dunkelheit: Tinte mit feinen Papierpunkten, damit die Fläche nicht als Loch wirkt */
-const DUNKEL = id => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10"/><circle cx="5" cy="5" r=".9" fill="${PAPIER}"/></pattern>`;
 /* offenes Raster aus Tintenpunkten, das Bild darunter bleibt zu sehen */
 const PUNKTE = (id, r, w = 6) => `<pattern id="${id}" width="${w}" height="${w}" patternUnits="userSpaceOnUse"><circle cx="${w / 2}" cy="${w / 2}" r="${r}"/></pattern>`;
+/* Dunkelheit: dichtes offenes Raster statt einer schwarzen Fläche, der Raum bleibt schwach zu erkennen; im Lichtkegel ein lichtes */
+const NACHT = id => PUNKTE(id, 2.45), KEGEL = id => PUNKTE(id, 1.3);
 const GANZ = `M-40,-40H${W + 40}V${H + 40}H-40Z`;
 const kreis = (x, y, r) => `M${r1(x - r)},${r1(y)}a${r1(r)},${r1(r)} 0 1 0 ${r1(2 * r)},0a${r1(r)},${r1(r)} 0 1 0 ${r1(-2 * r)},0Z`;
 /* Rahmen eines Dings im Bild: Mitte, Breite, Höhe */
@@ -38,8 +38,8 @@ const taschenlampe = {
   baue(svg, v, o) {
     this.eigen = o.bild === this.vorlage.bild;
     const GRIFF = handZeichnen({ haltung: "griff", ansicht: "flaeche", an: "griff", x: -300, y: 6, g: 0.82, arm: 1500, strich: 7 }), rippen = [0, 1, 2].map(i => `M${-132 - i * 16},-52V52`).join("");
-    svg.innerHTML = `<g>${szene(o.bild, "p16t")}</g><defs>${DUNKEL("p16t-d")}${PUNKTE("p16t-p", 2.3)}${RASTER("p16t-r")}</defs>
-      <g class="nacht"><path class="d" fill="url(#p16t-d)" fill-rule="evenodd"/><path class="k" fill="url(#p16t-p)" fill-rule="evenodd"/><g class="augen" fill="${PAPIER}"></g></g>
+    svg.innerHTML = `<g>${szene(o.bild, "p16t")}</g><defs>${NACHT("p16t-d")}${KEGEL("p16t-p")}${RASTER("p16t-r")}</defs>
+      <g class="nacht"><path class="d" fill="url(#p16t-d)" fill-rule="evenodd"/><path class="k" fill="url(#p16t-p)" fill-rule="evenodd"/><g class="augen" fill="${WEISS}"></g></g>
       <g class="lampe"><polygon points="0,-80 -34,-80 -120,-52 -760,-52 -760,52 -120,52 -34,80 0,80" fill="${WEISS}"${strich(7)}/><polygon points="-34,80 -120,52 -760,52 -760,22 -120,22 -34,38 0,38 0,80" fill="url(#p16t-r)"/><path d="M-34,-80V80M-120,-52V52${rippen}" fill="none"${strich(5)}/><rect x="-270" y="-24" width="70" height="26" fill="${WEISS}"${strich(5)}/>
         ${GRIFF.ganz}</g>`;
     this.g = svg.firstElementChild; this.nacht = svg.querySelector(".nacht"); this.lampe = svg.querySelector(".lampe");
@@ -63,6 +63,8 @@ const taschenlampe = {
       const t = f - (AN + (N - 1) * TAKT + 14);
       pose(this.g, "a", f < 10 || f >= 206 ? this.ruhe : t >= 0 ? reihe(this.P.schreck, t) : this.P.steht[0]);
     }
+    // Wer dort steht, bleibt bis auf die Augen verborgen, bis das Licht ankommt
+    if (this.eigen) { const q = this.o[N - 1]; ding(this.g, "a").style.display = aus && Math.hypot(q.x - x, q.y - y) > r * 0.9 ? "none" : ""; }
     if (!aus) return;
     const an = f >= AN, spitz = [[lx - s * -76, ly + c * -76], [lx - s * 76, ly + c * 76]], punkte = [];
     for (let i = 0; i < 40; i++) { const w = i * PI2 / 40; punkte.push([x + r * Math.cos(w), y + r * Math.sin(w)]); }
@@ -70,7 +72,7 @@ const taschenlampe = {
     this.nacht.children[0].setAttribute("d", GANZ + (an ? kegel : ""));
     this.nacht.children[1].setAttribute("d", an ? kegel + loch : "");
     const [ax, ay, ar] = this.aug, zu = f % 34 < 4 || Math.hypot(ax - x, ay - y) < r + 20, blick = ar * 0.35 * Math.sign(x - ax) * Math.min(Math.abs(x - ax) / 200, 1);
-    this.nacht.children[2].innerHTML = !this.eigen || zu || !an ? "" : [-1, 1].map(q => `<circle cx="${r1(ax + q * ar * 0.95)}" cy="${r1(ay)}" r="${r1(ar * 0.62)}"/><circle cx="${r1(ax + q * ar * 0.95 + blick)}" cy="${r1(ay)}" r="${r1(ar * 0.3)}" fill="${INK}"/>`).join("");
+    this.nacht.children[2].innerHTML = !this.eigen || zu || !an ? "" : [-1, 1].map(q => `<circle cx="${r1(ax + q * ar * 0.95)}" cy="${r1(ay)}" r="${r1(ar * 0.7)}"${strich(3)}/><circle cx="${r1(ax + q * ar * 0.95 + blick)}" cy="${r1(ay)}" r="${r1(ar * 0.3)}" fill="${INK}"/>`).join("");
   }
 };
 
@@ -120,15 +122,14 @@ const scheinwerfer = {
   n: 220, vorlage: { bild: "p16-schau", motive: ["schrank", "akten", "karton", "regal", "a", "truhe"] },
   baue(svg, v, o) {
     this.eigen = o.bild === this.vorlage.bild;
-    const s = szene(o.bild, "p16w"), n = szene(o.bild, "p16w2");
-    svg.innerHTML = `<g>${s}</g><defs><clipPath id="p16w-c"><path clip-rule="evenodd"/></clipPath><pattern id="p16w-p" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="${PAPIER}"/></pattern></defs>
-      <g class="n"><g clip-path="url(#p16w-c)"><g>${umgekehrt(n)}</g></g><path class="k" fill="url(#p16w-p)"/><path class="l" fill="${WEISS}" stroke="${PAPIER}" stroke-width="5"/></g>`;
-    this.g = svg.firstElementChild; this.n2 = svg.querySelector(".n"); this.c = svg.querySelector("#p16w-c path"); this.k = svg.querySelector(".k"); this.l = svg.querySelector(".l");
+    svg.innerHTML = `<g>${szene(o.bild, "p16w")}</g><defs>${NACHT("p16w-n")}${KEGEL("p16w-p")}</defs>
+      <g class="n"><path class="c" fill="url(#p16w-n)" fill-rule="evenodd"/><path class="k" fill="url(#p16w-p)" fill-rule="evenodd"/><path class="l" fill="${WEISS}"${strich(6)}/></g>`;
+    this.g = svg.firstElementChild; this.n2 = svg.querySelector(".n"); this.c = svg.querySelector(".c"); this.k = svg.querySelector(".k"); this.l = svg.querySelector(".l");
     this.o = o.motive.map(id => { const q = ort(this.g, id); return { ...q, r: Math.min(Math.max(Math.hypot(q.b, q.h) / 2 + 26, 110), 300) }; });
     if (this.eigen) {
       this.P = SPUR["p16-schau"]; this.ruhe = this.P.steht[0];
-      this.truhe = [ding(this.g, "truhe"), ding(this.n2, "truhe")]; const zu = document.createElementNS(NS, "g"); zu.innerHTML = szene("p16-schau-zu", "p16w"); const t = ding(zu, "truhe").innerHTML;
-      this.t = this.truhe.map((d, i) => ({ d, auf: d.innerHTML, zu: i ? umgekehrt(t) : t }));
+      const d = ding(this.g, "truhe"), zu = document.createElementNS(NS, "g"); zu.innerHTML = szene("p16-schau-zu", "p16w");
+      this.t = { d, auf: d.innerHTML, zu: ding(zu, "truhe").innerHTML };
     }
   },
   zeige(f) {
@@ -141,17 +142,14 @@ const scheinwerfer = {
     if (this.eigen) {
       const t = f - ab[4] - 5, z = f - ab[4] - 19, auf = f >= ab[5] + 14 && dunkel;
       const s = !dunkel || t < 0 ? this.ruhe : z < 0 ? reihe(this.P.schreck, t) : reihe(this.P.zeigt, z / 1.5);
-      pose(this.g, "a", s); const h = ding(this.n2, "a").firstElementChild; if (h.pose !== s) { h.innerHTML = umgekehrt(s); h.pose = s; }
-      this.t.forEach(q => { const w = auf ? q.auf : q.zu; if (q.w !== w) { q.d.innerHTML = w; q.w = w; } });
+      pose(this.g, "a", s); const w = auf ? this.t.auf : this.t.zu; if (this.t.w !== w) { this.t.d.innerHTML = w; this.t.w = w; }
     }
     if (!dunkel) return;
-    const L = [960, -70], a = Math.atan2(y - L[1], x - L[0]), w = Math.hypot(x - L[0], y - L[1]), b = Math.asin(Math.min(r / w, 0.98)), l = Math.sqrt(Math.max(w * w - r * r, 1)), P = d => [L[0] + l * Math.cos(a + d), L[1] + l * Math.sin(a + d)], A = P(b), B = P(-b);
-    this.c.setAttribute("d", GANZ + (an ? kreis(x, y, r) : ""));
-    this.k.setAttribute("d", an ? `M${ecken([L, A])}A${r1(r)},${r1(r)} 0 0 0 ${ecken([B])}Z` : "");
+    const L = [960, -70], a = Math.atan2(y - L[1], x - L[0]), punkte = Array.from({ length: 48 }, (_, k) => [x + r * Math.cos(k * PI2 / 48), y + r * Math.sin(k * PI2 / 48)]), kegel = "M" + ecken(huelle([L, ...punkte])) + "Z";
+    this.c.setAttribute("d", GANZ + (an ? kegel : ""));
+    this.k.setAttribute("d", an ? kegel + kreis(x, y, r) : "");
     const c = Math.cos(a), s = Math.sin(a), e = (h, v) => [L[0] + h * c - v * s, L[1] + h * s + v * c];
     this.l.setAttribute("d", `M${ecken([e(40, -34), e(118, -34), e(150, -62), e(150, 62), e(118, 34), e(40, 34)])}Z`);
-    // der dunkle Teil des Kegels nur bis zum Kreis
-    this.k.style.display = an ? "" : "none";
   }
 };
 
@@ -160,7 +158,7 @@ const blitz = {
   n: 200, vorlage: { bild: "p16-blitz", motiv: "server" },
   baue(svg, v, o) {
     this.eigen = o.bild === this.vorlage.bild; this.motiv = o.motiv;
-    svg.innerHTML = `<g class="t">${szene(o.bild, "p16b")}</g><g class="i">${umgekehrt(szene(o.bild, "p16b2"))}</g><defs>${RASTER("p16b-r")}</defs><g class="wolke"></g><g class="b"><path fill="none" stroke="${INK}" stroke-width="46" stroke-linejoin="miter" stroke-miterlimit="12"/><path fill="none" stroke="${WEISS}" stroke-width="28" stroke-linejoin="miter" stroke-miterlimit="12"/><path stroke="${INK}" stroke-width="8" fill="none"/></g>`;
+    svg.innerHTML = `<g class="t">${szene(o.bild, "p16b")}</g><defs>${RASTER("p16b-r")}${DICHT("p16b-d")}</defs><g class="i">${umgekehrt(szene(o.bild, "p16b2"), "url(#p16b-d)")}</g><g class="wolke"></g><g class="b"><path fill="none" stroke="${INK}" stroke-width="46" stroke-linejoin="miter" stroke-miterlimit="12"/><path fill="none" stroke="${WEISS}" stroke-width="28" stroke-linejoin="miter" stroke-miterlimit="12"/><path stroke="${INK}" stroke-width="8" fill="none"/></g>`;
     this.g = svg.querySelector(".t"); this.i = svg.querySelector(".i"); this.b = svg.querySelector(".b");
     const d = this.d = ding(this.g, o.motiv), q = this.q = ort(this.g, o.motiv), [mx, my, b, h] = mitteVon(d), w = d.parentNode;
     // verkohlt: dieselbe Zeichnung in Tinte, dazu Ruß am Boden, Risse und Rauch
@@ -201,12 +199,12 @@ const schluessel = {
   n: 230, vorlage: { bild: "p16-zimmer", motiv: "a" },
   baue(svg, v, o) {
     this.eigen = o.bild === this.vorlage.bild;
-    // Loch, Kopf mit Halbmesser 100 um (0, 0); Tür und Beschlag in Papierlinien auf Tinte
-    const L = "M-46,89A100,100 0 1 1 46,89L84,290H-84Z", s = w => ` fill="none" stroke="${PAPIER}" stroke-width="${w}" stroke-linejoin="miter"`;
-    svg.innerHTML = `<g>${szene(o.bild, "p16k")}</g><g class="tuer"><path d="M-1300,-2400H2600V2400H-1300Z${L}" fill-rule="evenodd"/><path d="${L}"${s(9)}/><path d="M-196,-290H196V470H-196Z"${s(6)}/><path d="M-172,-266H172V446H-172Z"${s(3)}/>
+    // Loch, Kopf mit Halbmesser 100 um (0, 0); Tür im Raster, Beschlag weiß
+    const L = "M-46,89A100,100 0 1 1 46,89L84,290H-84Z", s = (w, fi = "none") => ` fill="${fi}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="miter"`;
+    svg.innerHTML = `<g>${szene(o.bild, "p16k")}</g><defs>${PUNKTE("p16k-t", 1.5, 7)}</defs><g class="tuer"><path d="M-1300,-2400H2600V2400H-1300Z${L}" fill-rule="evenodd" fill="${WEISS}"/><path d="M-1300,-2400H2600V2400H-1300Z${L}" fill-rule="evenodd" fill="url(#p16k-t)"/><path d="M-196,-290H196V470H-196Z${L}" fill-rule="evenodd"${s(6, WEISS)}/><path class="rand" d="${L}"${s(9)}/><path d="M-172,-266H172V446H-172Z"${s(3)}/>
       ${[[-1, -240], [1, -240], [-1, 420], [1, 420]].map(([a, y]) => `<circle cx="${a * 142}" cy="${y}" r="15"${s(4)}/><path d="M${a * 142 - 9},${y - 9}l18,18"${s(4)}/>`).join("")}
       <path d="M330,-1500V1500M420,-1300H1500M420,-620H1500V-560M420,-620V1400M-1300,-1500"${s(5)}/><path d="M480,-560H1440V1340H480Z"${s(3)}/></g>`;
-    this.g = svg.firstElementChild; this.t = svg.querySelector(".tuer"); this.o = ort(this.g, o.motiv);
+    this.g = svg.firstElementChild; this.t = svg.querySelector(".tuer"); this.rand = svg.querySelector(".rand"); this.o = ort(this.g, o.motiv);
     if (this.eigen) { this.P = SPUR["p16-tanz"]; }
   },
   zeige(f) {
@@ -215,6 +213,7 @@ const schluessel = {
     this.t.style.display = zu <= 0 || u >= 1 ? "none" : "";
     const wank = zu >= 1 && u < 0.2 ? 5 * Math.sin(f * 0.17) * (1 - u * 5) : 0;
     this.t.setAttribute("transform", `translate(${r1(this.o.x + wank - 2800 * (1 - zu))} ${r1(mische(this.o.y - this.o.h * 0.22, this.o.y - 20 * k, k))}) scale(${g.toFixed(3)})`);
+    this.rand.setAttribute("stroke-width", r1(9 / Math.max(g / 1.12, 1) ** 0.8));
     if (this.eigen) {
       const T = 150, t = f - T, m = f < T ? this.P.tanz[f % 18] : t < 34 ? reihe(this.P.schreck, t) : t < 72 ? reihe(this.P.steht, (t - 34) / 1.5) : this.P.steht[5];
       pose(this.g, "a", m); ding(this.g, "a").setAttribute("transform", `translate(0 ${r1(f < T ? -16 * Math.abs(Math.sin(Math.PI * f / 9)) : t < 9 ? -20 * Math.sin(Math.PI * t / 9) : 0)})`);

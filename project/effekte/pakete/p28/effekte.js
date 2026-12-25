@@ -27,7 +27,7 @@ function spiel(f, start, liste) {
     if (n === "geh") {
       const o = { von: [P.x, P.y], bis: [q, mehr.y ?? P.y], g: P.g, ab, ...mehr }; delete o.y; delete o.arme;
       const s = MENSCH.gang(f, o), d = f - ab, haelt = mehr.arme;
-      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return { ...P, ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }; }
+      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return MENSCH.antritt(P, { ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }, d); }
       P = { ...P, x: q, y: mehr.y ?? P.y, blick: s.blick };
     } else {
       const u = MENSCH.weich(anteil(f, ab, n)), Z = { ...P, ...q };
@@ -136,7 +136,7 @@ const p28Decke = {
     // Figur: fasst an, holt nach vorn aus, reißt mit dem ganzen Körper zurück
     const g = 3.9, P = { x: 480, y: 896, g, blick: 90 }, griff = [590, 668], vorn = [612, 654], hinten = [548, 742];
     const halt = q => [{ zu: [q[0] - 4, q[1] + 6], hand: "faust" }, { zu: [q[0] + 6, q[1] - 8], hand: "faust" }];
-    const A = { arme: halt(griff), mund: "schmunzeln" }, B = { arme: halt(vorn), lehne: 13, huefte: [1.5, 1.4], kopf: { neig: 5 }, augen: "kneifen", mund: "gepresst" }, C = { arme: halt(hinten), lehne: -15, huefte: [-5, 2.6], kopf: { neig: -6 }, augen: "kneifen", mund: "gepresst" };
+    const A = { blick: 90, arme: halt(griff), mund: "schmunzeln" }, B = { blick: 90, arme: halt(vorn), lehne: 13, huefte: [1.5, 1.4], kopf: { neig: 5 }, augen: "kneifen", mund: "gepresst" }, C = { blick: 90, arme: halt(hinten), lehne: -15, huefte: [-5, 2.6], kopf: { neig: -6 }, augen: "kneifen", mund: "gepresst" };
     const D = { blick: 60, arme: [{ zu: [440, 760], hand: "faust" }, { winkel: [66, 14], hand: "offen" }], ...FROH, kopf: { neig: -4 } }, E1 = { blick: 45, ...STAUNT, brauen: "sorge", arme: kopfHalten({ ...P, blick: 45 }), huefte: [-1.5, 1.2] };
     const h = { ...P, lid: M.lid(f, 3), ...folge(f, [[0, 1, A], [24, 16, B], [46, 7, C], [74, 16, D], [FALL + 2, 9, E1]]) }, s = M.stelle(h), hand = s.haende[0];
     // Decke: liegt auf der Platte und hängt vorn herab; ihr rechter Rand jagt nach links, der Rest staut sich an der Hand

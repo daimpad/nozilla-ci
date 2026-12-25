@@ -79,7 +79,7 @@
   "text": "Unter der Haube sitzt eine Kröte, und beide sehen sich lange an. Die Person legt das Besteck weg und rückt der Kröte einen Stuhl hin. Es passt zu Kompromissen, mit denen man leben lernt.",
   "film": {
    "lauf": "einmal",
-   "ende": 348,
+   "ende": 297,
    "danach": "steht",
    "zweck": "Kompromiss"
   }
@@ -123,7 +123,7 @@
   "text": "Eine Person zählt Erbsen einzeln ab. Eine rollt davon, und sie läuft ihr durch das ganze Haus nach, während hinter ihr der Sack platzt. Es passt zu Kleinigkeiten, die das Wichtige verdrängen.",
   "film": {
    "lauf": "einmal",
-   "ende": 328,
+   "ende": 278,
    "danach": "steht",
    "zweck": "Kleines vor Wichtigem",
    "gruen": true

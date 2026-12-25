@@ -27,7 +27,7 @@ function spiel(f, start, liste) {
     if (n === "geh") {
       const o = { von: [P.x, P.y], bis: [q, mehr.y ?? P.y], g: P.g, ab, ...mehr }; delete o.y; delete o.arme;
       const s = MENSCH.gang(f, o), d = f - ab, haelt = mehr.arme;
-      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return { ...P, ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }; }
+      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return MENSCH.antritt(P, { ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }, d); }
       P = { ...P, x: q, y: mehr.y ?? P.y, blick: s.blick };
     } else if (n === "spring") {                                  // [ab, "spring", x, { n, hoch, y, arme }]: in die Knie, Flug, Landung bei x
       const d = mehr.n || 20, u = (f - ab) / d, yz = mehr.y ?? P.y;
@@ -186,7 +186,7 @@ const p42leiter = { n: 330, ...eigen(f => {
     const h = spiel(f, { x: 600, y: Y, g, blick: 90, wer: "zopf", saat: 1, arme: traegt }, [[0, "geh", AX, { takt: 7, schritt: 21, arme: traegt }], [21, 10, { ...tief, arme: greift(X - 74, zeile(1), zeile(2)), seh: [.3, .7] }], [36, 11, { kopf: { neig: 0 }, kruemme: 0, lehne: 0, huefte: [0, 0], arme: RUHT, seh: [0, 0] }], [50, "geh", X, { takt: 7, schritt: 21 }], [86, 10, { blick: 180 }]]);
     a = M.zeichne({ ...h, ding: f < 31 ? beide(M.stelle(h), 1) : "" });
   } else if (f < 278) {
-    const hoch = f < weiter ? SP * 4 * anteil(f, klimm, 32) : SP * mische(4, 10, anteil(f, weiter, 54)), L = M.leiter(hoch, { x: X, y: Y, sprosse: SP, g, breit: 26 }), an = weg(f, klimm - 1, 7);
+    const hoch = f < weiter ? SP * 4 * anteil(f, klimm, 32) : SP * mische(4, 10, anteil(f, weiter, 54)), L = M.leiter(hoch, { x: X, y: Y - SP, sprosse: SP, g, breit: 26 }), an = weg(f, klimm, 12);
     const h = { ...L, g, wer: "zopf", lid: 0 }; if (an < 1) h.arme = L.arme.map(q => ({ von: {}, nach: q, t: an }));
     const oben = weg(f, 266, 10); if (oben > 0) h.arme = L.arme.map(q => ({ von: q, nach: {}, t: oben }));
     const i = WURF.findIndex(w => f >= w + 2 && f < w + 34);
@@ -236,7 +236,7 @@ const p42stein = (() => {
     const traeg = [{ winkel: [-6, 52], ...faust }, { winkel: [10, 60], ...faust }], an = i => i < 3 ? [0, 1] : [1, 0], x_ = i => i < 5 ? xr : i === 5 ? xr - 60 : xr - 94;
     const setz = (i, z) => { const c = m(i), a = [0, 0], sg = i < 3 ? 1 : -1, sx = i < 3 ? xl : x_(i), [hn, mn] = an(i); a[mn] = { zu: c, ...faust }; a[hn] = z ? { zu: [c[0] - sg * 66, c[1] + 92], ...faust } : { zu: [sx - sg * 74, FY - 78 * g], ...faust }; return a; };
     const hieb = i => [[schlag[i] - 15, 10, { arme: setz(i, 0), lehne: -6, brauen: "tief", mund: "gerade", seh: [.4, .3] }], [schlag[i] - 4, 4, { arme: setz(i, 1), lehne: 6 }]];
-    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: "barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 6, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
+    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: "barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 5.5, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
       [216, "geh", xr - 94, { takt: 5, schritt: 20, arme: [{ winkel: [10, 60], ...faust }, { winkel: [-6, 40], ...faust }] }], [227, 8, { arme: [{ winkel: [8, 30], ...faust }, { winkel: [30, 118], ...faust }], kopf: { neig: 7 }, brauen: "skeptisch", mund: "schief" }], ...hieb(6), [FERTIG, 7, { ...STAUNT, lehne: -6, kopf: { neig: -4 }, arme: [{ winkel: [6, 20], ...faust }, { winkel: [0, 20], ...faust }] }], [FERTIG + 22, 9, { lehne: 0, arme: RUHT, ...FROH }], [FERTIG + 32, "geh", X + 56, { takt: 7, schritt: 20, y: Y + 14 }], [FERTIG + 74, 12, { blick: 90 }], [FERTIG + 88, 16, { huefte: [-9.5, (-66) / g + 21.6], arme: [{ winkel: [34, 44] }, { winkel: [30, 48] }], lehne: 0 }], [FERTIG + 108, 10, { augen: "zu", kopf: { neig: -6 } }]].filter(q => q));
     if (f >= FERTIG + 86) p.beine = [{ fuss: [mische(X + 56, X + 70, weg(f, FERTIG + 88, 12)), Y + 14] }, { fuss: [mische(X + 56, X + 78, weg(f, FERTIG + 92, 12)), Y + 3] }];
     const st = M.stelle(p), hi = rechts ? 1 : 0, sg = rechts ? -1 : 1, LOS = FERTIG + 22; let w = -20;
@@ -496,8 +496,8 @@ const p42wand = { n: 318, ...eigen(f => {
   s += NATUR.leiter(X, Y, OB - 78, { breit: hw, sprosse: SP, dicke: 13 });
   const plan = [{ winkel: [40, 74], hand: "faust", haelt: true }, { winkel: [30, 84], hand: "faust", haelt: true }], RO = BIS + 2;
   let p, vorn = "";
-  if (f < AB) p = spiel(f, { x: 560, y: Y + 6, g, blick: 90, wer: "schwanz", saat: 1, mund: "ruhig", seh: [.4, .5], arme: plan }, [[8, 7, { seh: [.3, -.9], kopf: { neig: -9 } }], [16, 8, { arme: [plan[0], { winkel: [128, 6], hand: "zeigen" }], ...FROH }], [28, 8, { arme: RUHT, seh: [0, 0], kopf: { neig: 0 } }], [35, "geh", X, { takt: 6, schritt: 20 }], [64, 10, { blick: 180 }]]);
-  else if (f < BIS) { const L = M.leiter(hoch, { x: X, y: Y, sprosse: SP, g, breit: 26 }), an = Math.min(weg(f, AB - 1, 7), 1 - weg(f, BIS - 9, 9)); p = { ...L, g, wer: "schwanz" }; if (an < 1) p.arme = L.arme.map(q => ({ von: {}, nach: q, t: an })); }
+  if (f < AB) p = spiel(f, { x: 560, y: Y + 6, g, blick: 90, wer: "schwanz", saat: 1, mund: "ruhig", seh: [.4, .5], arme: plan }, [[8, 7, { seh: [.3, -.9], kopf: { neig: -9 } }], [16, 8, { arme: [plan[0], { winkel: [128, 6], hand: "zeigen" }], ...FROH }], [28, 8, { arme: RUHT, seh: [0, 0], kopf: { neig: 0 } }], [35, "geh", X, { takt: 5, schritt: 24 }], [62, 12, { blick: 180 }]]);
+  else if (f < BIS) { const L = M.leiter(hoch, { x: X, y: Y + 6 - SP, sprosse: SP, g, breit: 26 }), an = Math.min(weg(f, AB, 12), 1 - weg(f, BIS - 12, 12)); p = { ...L, g, wer: "schwanz" }; if (an < 1) p.arme = L.arme.map(q => ({ von: {}, nach: q, t: an })); }
   else { p = spiel(f, { x: X, y: OB - 20, g, blick: 180, wer: "schwanz", saat: 1, mund: "schmunzeln", augen: "zu" }, [[RO, 12, { blick: 360 }], [RO + 14, 8, { arme: [{ winkel: [44, -96], hand: "faust" }, { winkel: [44, -96], hand: "faust" }] }], [WEIT + 14, 8, { augen: "gross", mund: "klein" }], [WEIT + 24, 8, { arme: RUHT }], [WEIT + 30, 9, { blick: 405, ...STAUNT }], [WEIT + 40, 9, { arme: [{}, { winkel: [96, 2], hand: "zeigen" }] }], [WEIT + 62, 8, { arme: RUHT }], [WEIT + 70, 8, { blick: 360 }]]); if (f >= WEIT + 78) { const h = { ...p, ...SORGE, mund: "welle", kopf: { neig: 4 * Math.sin((f - WEIT) * .12) } }, ziel = kopfHalten(h), u = weg(f, WEIT + 78, 10); p = { ...h, arme: ziel.map(q => ({ von: {}, nach: q, t: u })) }; } }
   const blatt_ = (bx, by, w) => G(bx, by, R(-52, -66, 104, 132) + flagge(-28, 44, .4, 0, WEISS), w);
   if (f < 32) { const q = M.stelle(p).haende[0]; p.ding = blatt_(q[0] + 40, q[1] - 34, 6); }
@@ -525,4 +525,7 @@ const p42waage = { n: 114, ...eigen(f => {
 }) };
 
 Object.assign(EFFEKTE, { p42zelt, p42leiter, p42stein, p42hammer, p42geruest, p42loch, p42klotz, p42klinke, p42wand, p42waage });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p42zelt = gestrafft(EFFEKTE.p42zelt, [[66, 86], [203, 214], [226, 246]]);
+EFFEKTE.p42klinke = gestrafft(EFFEKTE.p42klinke, [[4, 34], [110, 120], [175, 186], [277, 291]]);
 }

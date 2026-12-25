@@ -632,4 +632,6 @@ const p30Rahmen = {
 };
 
 Object.assign(EFFEKTE, { p30Schilder, p30Kreis, p30Birne, p30Kran, p30Weiche, p30Umleitung, p30Hoehle, p30Teppich, p30Mosaik, p30Rahmen });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p30Umleitung = gestrafft(EFFEKTE.p30Umleitung, [[4, 20], [79, 91], [213, 223], [344, 368]]);
 }

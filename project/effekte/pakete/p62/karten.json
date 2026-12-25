@@ -1,0 +1,143 @@
+[
+ {
+  "id": "schublade-zu",
+  "js": "p62lade",
+  "nr": 595,
+  "name": "Schublade zu, Schublade auf",
+  "text": "Die Szene liegt in einer Schublade. Sie klemmt beim Schließen, dann geht die nächste auf, und darin liegt das nächste Bild. Es passt zu einem anderen Thema oder einer anderen Zuständigkeit.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 174,
+   "danach": "steht",
+   "zweck": "anderes Thema, andere Zuständigkeit"
+  }
+ },
+ {
+  "id": "fallblatt",
+  "js": "p62blatt",
+  "nr": 596,
+  "name": "Fallblattanzeige",
+  "text": "Das Bild klappt Kachel für Kachel um wie eine Anzeige am Bahnhof. Eine Kachel klemmt, bis eine Figur dagegen klopft. Es passt zu einem neuen Stand.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 192,
+   "danach": "steht",
+   "zweck": "neuer Stand"
+  }
+ },
+ {
+  "id": "umhaengen",
+  "js": "p62umhang",
+  "nr": 597,
+  "name": "Bild umhängen",
+  "text": "Zwei Figuren tragen die Szene wie ein Gemälde davon und hängen die nächste auf, erst schief, dann gerade. Es passt zu einer Regelung, die eine andere ersetzt.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "zweck": "eine Regelung ersetzt eine andere"
+  }
+ },
+ {
+  "id": "stockwerk-tiefer",
+  "js": "p62stock",
+  "nr": 598,
+  "name": "Ein Stockwerk tiefer",
+  "text": "Das Bild fährt nach unten, vorbei an Rohren, Kabeln und einer vergessenen Kaffeetasse in der Zwischendecke. Es passt zum Blick unter die Oberfläche.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 148,
+   "danach": "steht",
+   "zweck": "unter die Oberfläche"
+  }
+ },
+ {
+  "id": "tapetenwechsel",
+  "js": "p62tapete",
+  "nr": 599,
+  "name": "Tapetenwechsel",
+  "text": "Eine Figur zieht die Szene bahnweise von der Wand, darunter kommt die ältere zum Vorschein. Es passt zur Vorgeschichte.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "zweck": "Vorgeschichte"
+  }
+ },
+ {
+  "id": "waescheleine",
+  "js": "p62leine",
+  "nr": 600,
+  "name": "Wäscheleine",
+  "text": "Die Szenen hängen als Laken an der Leine, und eine Figur zieht die nächste heran. Es passt zu mehreren Beispielen nacheinander.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 172,
+   "danach": "steht",
+   "zweck": "mehrere Beispiele nacheinander"
+  }
+ },
+ {
+  "id": "kamera-stolpert",
+  "js": "p62kamera",
+  "nr": 601,
+  "name": "Die Kamera stolpert",
+  "text": "Das Bild kippt, man sieht den Studioboden, ein Kabel und Füße. Jemand hebt die Kamera auf, und die nächste Szene steht bereit. Es passt zu einem überraschenden Themenwechsel.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 134,
+   "danach": "steht",
+   "zweck": "überraschender Themenwechsel"
+  }
+ },
+ {
+  "id": "schneekugel",
+  "js": "p62kugel",
+  "nr": 602,
+  "name": "Schneekugel",
+  "text": "Die Szene steht in einer Schneekugel. Eine Hand schüttelt sie, und als sich der Schnee legt, steht alles woanders. Es passt zu einer Umorganisation.",
+  "kategorie": "wechsel",
+  "film": {
+   "lauf": "einmal",
+   "ende": 208,
+   "danach": "steht",
+   "zweck": "Umorganisation"
+  }
+ },
+ {
+  "id": "aufziehschluessel",
+  "js": "p62schluessel",
+  "nr": 603,
+  "name": "Aufziehschlüssel",
+  "text": "Die ganze Szene läuft wie ein Spielzeug langsam ab, bis jemand am Schlüssel dreht. Es passt zu einem Projekt nach dem Ende der Förderung.",
+  "kategorie": "effekt",
+  "film": {
+   "lauf": "einmal",
+   "ende": 225,
+   "danach": "szene",
+   "zweck": "Projekt nach Ende der Förderung"
+  }
+ },
+ {
+  "id": "fernbedienung",
+  "js": "p62fern",
+  "nr": 604,
+  "name": "Fernbedienung",
+  "text": "Eine Figur findet die Fernbedienung ihrer eigenen Szene und schaltet sich versehentlich stumm. Es passt zur Nebenwirkung einer Einstellung.",
+  "kategorie": "effekt",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nebenwirkung einer Einstellung"
+  }
+ }
+]

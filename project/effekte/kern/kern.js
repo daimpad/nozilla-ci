@@ -98,7 +98,11 @@ function zeigehand(x, y, winkel, g = 1) {
     [52, 100, 144].map((q, i) => glied([[-300, q], [[-168, -160, -172][i], q]], 46)).join("") + finger3([[-350, 4], [-268, -62], [-150, -56]], 46) + flaeche(0, WEISS) + "</g>";
 }
 /* Szene in vertauschten Tönen: Tinte wird Papier, Papier und Weiß werden Tinte; Grün bleibt */
-const umgekehrt = svg => svg.replaceAll("#000000", "@T").replaceAll("#FFFFFF", "#000000").replaceAll("#FFFEE5", "#000000").replaceAll("@T", "#FFFEE5");
+const umgekehrt = (svg, papier = "#000000") => svg.replaceAll("#000000", "@T").replaceAll("#FFFFFF", "#000000").replaceAll("#FFFEE5", papier).replaceAll("@T", "#FFFEE5");
+/* Dichtes Raster für vertauschte Töne: umgekehrt(svg, `url(#${id})`) legt es an die Stelle des Papiers, damit keine große schwarze Fläche entsteht */
+const DICHT = id => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6"/><circle cx="3" cy="3" r="1.75" fill="${PAPIER}"/></pattern>`;
+/* Ein Motiv kürzen: ohne nennt ruhige Strecken [von, bis], dort entfällt jedes zweite Bild; Bewegungen bleiben, wie sie sind */
+const gestrafft = (e, ohne) => { const plan = []; for (let f = 0; f < e.n; f++) if (!ohne.some(([a, b]) => f >= a && f <= b && (f - a) % 2 === 0)) plan.push(f); return { ...e, n: plan.length, zeige(f, ...r) { return e.zeige.call(this, plan[Math.min(Math.floor(f), plan.length - 1)], ...r); } }; };
 /* Ein loses Blatt, frei im Raum gedreht (a, b in rad), Mitte (0, 0) */
 function blatt(a, b, g = 1) {
   const p = (x, y) => [g * (x * Math.cos(a) - y * Math.sin(a) * Math.cos(b)), g * (x * Math.sin(a) + y * Math.cos(a) * Math.cos(b)) * 0.8];

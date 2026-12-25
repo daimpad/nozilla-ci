@@ -473,7 +473,7 @@ const p47fund = einmal(252, {
     if (!this.tresen._da) { this.tresen._da = 1; this.tresen.innerHTML = NATUR.moire(K + "fund", 0, { dichte: 0.8 }) + rechteck(900, 664, 900, 257, `url(#${K}fund)`, 5) + rechteck(872, 630, 956, 36, WEISS, 5) + rechteck(940, 704, 380, 176, WEISS, 5) + rechteck(1380, 704, 380, 176, WEISS, 5) + rechteck(1560, 592, 150, 38, WEISS, 5) + strich("M1590,592v-24h90v24", 5) + `<path d="M1482,630a34,34 0 0 1 68,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + rechteck(1508, 584, 16, 14, INK, 2); }
     // Figur
     const wer = f => { if (f < 58) { const x = mische(-300, X, f / 58); return ["f-bringt", schritt(x, g), x, 915, g]; } if (f < NEHM + 6) return ["f-reicht", f - 58, X, 915, g]; if (f < 142) return ["f-laesst", f - NEHM - 6, X, 915, g]; if (f < 214) return ["f-schaut", f - 142, X, 915, g]; return ["f-fragt", f - 214, X, 915, g]; };
-    const p_ = person(f, wer, [58]), x = p_.x; if (f >= 162 && f < 214) p_.blick = 90 - 180 * (weg(f, 162, 12) - weg(f, 202, 12)), p_.blick = (p_.blick + 360) % 360;
+    const p_ = person(f, wer, [58]), x = p_.x; if (f >= 160 && f < 214) p_.blick = 90 - 180 * (MENSCH.weich((f - 160) / 14) - MENSCH.weich((f - 200) / 14)), p_.blick = (p_.blick + 360) % 360;
     setze(this.fig, zeichne(p_));
     // die Idee: am Sockel gehalten, geht von Hand zu Hand und steht am Ende im letzten freien Fach
     const hf = haende(p_)[0], amH = MENSCH.stelle({ ...a, ding: "@@" }).haende, ha = f < WEG - 8 ? amH[1] : f < WEG ? amH[1] : amH[0]; let p, w = 0, gr = 1.25;

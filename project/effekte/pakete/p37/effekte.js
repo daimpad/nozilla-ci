@@ -324,7 +324,7 @@ const p37parkuhr = motiv(222, f => {
   // Stein in der Hand: beim Zurücklaufen vom Stapel gegriffen, am Ende bleibt er übrig
   const hebt = f => f < 6 || (f >= 60 && f < 76) || (f >= 124 && f < 154);
   const liegt = f >= 154 ? kiste(1058, Y - 148 - (1 - ab(f, 154, 7, fall)) * 60, 92, 74, WEISS, 5) : "";
-  const pose = f => { const { x, links, h, dreht } = lage(f), q = figur(k, h, x, Y, G, links); if (dreht) q.blick = (links ? 270 : 90) + 180 * dreht; if (!hebt(f)) return q;
+  const pose = f => { const { x, links, h, dreht } = lage(f), q = f >= 154 && f < 163 ? MENSCH.misch(figur(k, lage(153).h, x, Y, G, false), figur(k, h, x, Y, G, links), MENSCH.weich((f - 153) / 10)) : figur(k, h, x, Y, G, links); if (dreht) q.blick = (links ? 270 : 90) + 180 * dreht; if (!hebt(f)) return q;
     const t = [x + (links ? -1 : 1) * 24 * GM * G, Y - 40 * GM * G]; return { ...q, arme: [-8, 8].map(d => ({ zu: [t[0] + d, t[1] + 34], hand: "offen" })), ding: kiste(t[0] - 46, t[1] - 37, 92, 74, WEISS, 5) }; };
   const person = MENSCH.zeichne(geglaettet(f, 3, pose));
   // Kralle: zwei Backen schlagen zu, das Schloss fällt ein
@@ -477,7 +477,8 @@ const p37bahnsteig = motiv(250, f => {
   const g = "p37-gast", x1 = f < 50 ? 1277 : f < 82 ? mische(1277, 800, ab(f, 50, 28, t => t)) : f < 196 ? 800 : mische(800, tA + 92, ab(f, 196, 16)), gl = f < 212;
   const gh = f < 50 ? ["steht", 0] : f < 78 ? lauf(g, "rennt", 1277 - x1, G) : f < 196 ? (f < 160 ? haltung(g, [[0, "ruft"], [18, "sinkt"]], f - 78) : ["steht", 0]) : f < 212 ? lauf(g, "geht", 800 - x1, G) : ["froh", 0], gy = f < 50 ? 722 : f < 196 ? mische(722, Y, ab(f, 50, 8)) : mische(Y, 722, ab(f, 200, 12));
   const spiegel = true;
-  const koffer = (k, h, x, y, l, gg) => { const p = hand(k, h, 0, x, y, gg, l); return bei(p[0], p[1] + 4, strich("M-18 14V0H18V14", 5) + kiste(-48, 14, 96, 72, RA, 3.5) + strich("M-24 14V86M24 14V86", 3.5)); };
+  const am37 = p => bei(p[0], p[1] + 4, strich("M-18 14V0H18V14", 5) + kiste(-48, 14, 96, 72, RA, 3.5) + strich("M-24 14V86M24 14V86", 3.5));
+  const koffer = (k, h, x, y, l, gg) => { return am37(hand(k, h, 0, x, y, gg, l)); };
   const gast = fig(g, gh, x1, gy, G, spiegel), gk = koffer(g, gh, x1, gy, spiegel, G);
   const imB = f >= 41 && f < 50 || f < 41, zeigG = f >= 40;
   // zweite Person beim zweiten Mal
@@ -497,7 +498,7 @@ const p37bahnsteig = motiv(250, f => {
     + zug37(A, -1) + zug37(B, 1) + tuer(tA) + tuer(tB) + (f < 50 && f > 38 ? fig(g, ["steht", 0], tB + 85, 722, G * 0.86, true) + koffer(g, ["steht", 0], tB + 85, 722, true, G * 0.86) : "") + (f >= 172 && f < 188 ? fig("p37-gast2", ["froh", 0], tB + 85, 722, G * 0.86, true) : "") + blaetter(tA, uA) + blaetter(tB, uB)
     + dach + uhr(480, li, gleich) + uhr(1440, li + dr, f >= 140, f >= 120 && f < 140 ? 1.4 * Math.sin(f * 1.4) : 0) + puls + dampf
     + form(`M-20 ${O}H1940V${O + 170}H-20Z`, PAPIER, 3.5) + strich(`M-20 ${O + 28}H1940`, 5) + strich([...Array(9)].map((_, i) => linie([i * 240, O + 40], [i * 240 - 40, O + 170])).join(""), 2.6) + form(`M-20 ${O + 170}H1940V${O + 200}H-20Z`, RA, 3.5)
-    + bahner.replace("@", stange) + (f >= 188 ? fig("p37-gast2", h2, x2, y2, mische(G * 0.86, G, ab(f, 188, 10)), true) : "") + (f >= 50 ? (f >= 212 ? fig(g, ["froh", 0], x1, 722, G * 0.86, false) + koffer(g, ["froh", 0], x1, 722, false, G * 0.86) : bei(0, 0, fig(g, gh, x1, gy, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12)), spiegel, 0, 1, f < 78 ? { arme: [{ von: HAENGT, nach: { winkel: [60, 40] }, t: MENSCH.weich((f - 50) / 8), hand: "offen" }, HAENGT] } : {}) + koffer(g, gh, x1, gy, spiegel, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12))))) : "");
+    + bahner.replace("@", stange) + (f >= 188 ? fig("p37-gast2", h2, x2, y2, mische(G * 0.86, G, ab(f, 188, 10)), true) : "") + (f >= 50 ? (f >= 212 ? (() => { const p = MENSCH.wendet(figur(g, ["froh", 0], x1, 722, G * 0.86, true), 270, 405, MENSCH.weich((f - 214) / 14)); return MENSCH.zeichne(p) + am37(MENSCH.stelle(p).haende[0]); })() : bei(0, 0, fig(g, gh, x1, gy, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12)), spiegel, 0, 1, f < 78 ? { arme: [{ von: HAENGT, nach: { winkel: [60, 40] }, t: MENSCH.weich((f - 50) / 8), hand: "offen" }, HAENGT] } : {}) + koffer(g, gh, x1, gy, spiegel, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12))))) : "");
 });
 
 /* ---- 460 Straße aus der Tube ----------------------------------------------

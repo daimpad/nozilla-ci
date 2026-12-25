@@ -1,0 +1,212 @@
+[
+ {
+  "id": "schloss",
+  "js": "p61schloss",
+  "nr": 581,
+  "name": "Schloss!",
+  "text": "Eine Tür springt immer wieder auf, und eine Person ruft nach einem Schloss. Die eine bringt ein Vorhängeschloss, die andere schiebt eine ganze Burg herein. Es passt zu Wörtern, die in zwei Ämtern Verschiedenes heißen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Wort, zwei Bedeutungen"
+  }
+ },
+ {
+  "id": "pueree",
+  "js": "p61pueree",
+  "nr": 582,
+  "name": "Kartoffel aus Püree",
+  "text": "Aus Brei wird mit viel Mühe wieder eine Kartoffel geknetet. Stolz wird sie gezeigt, dann sackt sie zusammen. Es passt zu groben Angaben, aus denen niemand mehr die feinen gewinnt.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 248,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "grobe Angaben lassen sich nicht verfeinern"
+  }
+ },
+ {
+  "id": "wischen",
+  "js": "p61wischen",
+  "nr": 583,
+  "name": "Wischen bei laufendem Hahn",
+  "text": "Eine Person wischt immer schneller, doch der Hahn läuft weiter. Die andere geht an der Pfütze vorbei und dreht ihn zu. Es passt zu Fehlern, die man an der Quelle beheben muss.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fehler an der Quelle beheben"
+  }
+ },
+ {
+  "id": "schnuere",
+  "js": "p61schnuere",
+  "nr": 584,
+  "name": "Schnüre zwischen allen",
+  "text": "Jedes Haus spannt eine Schnur zu jedem anderen, bis die Person dazwischen festhängt. Dann führt von jedem Haus nur eine Schnur zu einem Pfosten. Es passt zum gemeinsamen Standard.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Standard statt vieler Einzelwege"
+  }
+ },
+ {
+  "id": "unterstrichen",
+  "js": "p61strich",
+  "nr": 585,
+  "name": "Alles unterstrichen",
+  "text": "Erst ein Wort, dann noch eines, am Ende ist die ganze Seite unterstrichen. Der Radiergummi lässt einen einzigen Strich übrig. Es passt zu Schwerpunkten und Prioritäten.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Schwerpunkt setzen"
+  }
+ },
+ {
+  "id": "balken",
+  "js": "p61balken",
+  "nr": 586,
+  "name": "Der unsichtbare Balken",
+  "text": "Im Flur ducken sich alle an derselben Stelle, obwohl dort nichts zu sehen ist. Die neue Kollegin läuft dagegen, und erst jetzt zeigt sich der Balken. Es passt zu ungeschriebenen Regeln.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungeschriebene Regeln"
+  }
+ },
+ {
+  "id": "gepflegte-liste",
+  "js": "p61liste",
+  "nr": 587,
+  "name": "Die gepflegte Liste",
+  "text": "Eine Liste wird entstaubt, bekommt eine Schleife und eigenes Licht. Dahinter wachsen die offenen Aufgaben, bis der Rahmen kippt. Es passt zur Planung, die das Umsetzen ersetzt.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Planung statt Umsetzung"
+  }
+ },
+ {
+  "id": "organigramm",
+  "js": "p61organigramm",
+  "nr": 588,
+  "name": "Organigramm läuft über",
+  "text": "Die Zeichnung wächst vom Blatt auf die Wand, über die Decke zurück und endet auf der eigenen Nase. Es passt zu unklaren Zuständigkeiten.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unklare Zuständigkeit"
+  }
+ },
+ {
+  "id": "halb-umgezogen",
+  "js": "p61umzug",
+  "nr": 589,
+  "name": "Halb umgezogen",
+  "text": "Das halbe Haus steht hier, das halbe dort. Die Person sitzt auf dem halben Sofa, und ihre Tasse dampft drüben. Es passt zur halb erledigten Umstellung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "halb erledigte Umstellung"
+  }
+ },
+ {
+  "id": "griff-ins-leere",
+  "js": "p61griff",
+  "nr": 590,
+  "name": "Griff ins Leere",
+  "text": "In der dunklen neuen Wohnung klopft die Hand dort an die Wand, wo früher der Lichtschalter war. Als sie aufgibt, sinkt sie genau auf den neuen. Es passt zur Gewohnheit nach einem Softwarewechsel.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 222,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gewohnheit nach dem Softwarewechsel"
+  }
+ },
+ {
+  "id": "rasensprenger",
+  "js": "p61sprenger",
+  "nr": 591,
+  "name": "Schirm auf, Regen an",
+  "text": "Schirm auf, es regnet; Schirm zu, es hört auf. Die Person hält sich für mächtig, bis das Bild aufrückt und den Rasensprenger zeigt. Es passt zur Verwechslung von Zufall und Wirkung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zufall oder Wirkung"
+  }
+ },
+ {
+  "id": "pinselstriche",
+  "js": "p61pinsel",
+  "nr": 592,
+  "name": "Pinselstriche zählen",
+  "text": "Strich um Strich entsteht ein Bild, und jeder Strich kommt auf die Tafel. Dann dreht jemand die Leinwand um und fragt, was sie zeigt. Es passt zu Tätigkeiten, die gezählt werden, ohne nach der Wirkung zu fragen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Tätigkeit und Wirkung"
+  }
+ },
+ {
+  "id": "anderes-ufer",
+  "js": "p61ufer",
+  "nr": 593,
+  "name": "Brücke vom anderen Ufer",
+  "text": "Vom eigenen Ufer aus reicht das Brett nicht. Dann klappt sich die Brücke vom Ziel her auf, und das letzte Brett liegt genau vor den Füßen. Es passt zum Planen vom Ziel her.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vom Ziel her planen"
+  }
+ },
+ {
+  "id": "brille-gesucht",
+  "js": "p61brille",
+  "nr": 594,
+  "name": "Brille auf der Nase",
+  "text": "Eine Person durchsucht das ganze Zimmer nach ihrer Brille, bis ihr jemand einen Spiegel hinhält. Es passt zu Angeboten, die längst da sind und niemandem auffallen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Angebot, das niemand bemerkt"
+  }
+ }
+]

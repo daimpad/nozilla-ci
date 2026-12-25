@@ -21,13 +21,13 @@
     "text": "Der Stecker fällt heraus, das Projekt kippt um und ist weg. Zurück bleibt sein Umriss aus Klebeband, und die Ermittlung prüft ihn mit der Lupe und zuckt mit den Schultern. Es passt zum Ende einer Förderung.",
     "film": {
       "lauf": "einmal",
-      "ende": 296,
+      "ende": 264,
       "danach": "steht",
       "gruen": true,
       "zweck": "beendete Förderung",
       "enden": {
-        "umriss": 296,
-        "neues": 332
+        "umriss": 264,
+        "neues": 300
       }
     }
   },

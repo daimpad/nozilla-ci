@@ -71,7 +71,7 @@
     "text": "Eine Sperre fällt auf den geraden Weg zum Haus. Die Umleitung läuft im Bogen durch das Bild und endet wieder am Anfang. Es passt zu Verfahren, die im Kreis führen.",
     "film": {
       "lauf": "einmal",
-      "ende": 384,
+      "ende": 349,
       "danach": "steht",
       "zweck": "Verfahren im Kreis"
     }

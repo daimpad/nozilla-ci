@@ -47,7 +47,7 @@
     "text": "Die erste Übergabe gelingt. Bei der zweiten steht niemand in der Zone, der Stab bleibt kurz in der Luft hängen und fällt. Es passt zur fehlenden Nachfolge im Verein.",
     "film": {
       "lauf": "einmal",
-      "ende": 344,
+      "ende": 295,
       "danach": "steht",
       "gruen": true,
       "zweck": "fehlende Nachfolge"
@@ -86,10 +86,10 @@
     "text": "Ein prächtiges Portal steht in einer Sanduhr und versinkt mit dem Sand. Dann dreht sich die Uhr, und alles beginnt von vorn. Es passt zur befristeten Projektförderung.",
     "film": {
       "lauf": "einmal",
-      "ende": 246,
+      "ende": 199,
       "enden": {
-        "weg": 246,
-        "neu": 326
+        "weg": 199,
+        "neu": 277
       },
       "danach": "steht",
       "zweck": "befristete Förderung"

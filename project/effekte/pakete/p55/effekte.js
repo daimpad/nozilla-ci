@@ -713,4 +713,7 @@ const strohmann = {
   }
 };
 Object.assign(EFFEKTE, { p55reiter: reiter, p55tiger: tiger, p55hirsch: hirsch, p55schnecke: eilschnecke, p55bock: bock, p55kroete: teller, p55eule: archiv, p55haar: haarspalter, p55erbse: erbsen, p55wasserkopf: kopfgross, p55stroh: strohmann });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p55kroete = gestrafft(EFFEKTE.p55kroete, [[4, 16], [44, 90], [100, 127], [146, 156]]);
+EFFEKTE.p55erbse = gestrafft(EFFEKTE.p55erbse, [[4, 72], [79, 91], [298, 312]]);
 }
