@@ -379,7 +379,7 @@ BEISPIELE = {
     "zeile": ("Zeile", dict(nummer=1, text="Den *Pegel* messen", ort=[560, 420])),
     "schritt": ("Schritt", dict(nummer=2, text="Prüfen", ort=[960, 380])),
     "linie": ("Linie", dict(ort=[400, 480], bis=[1520, 480])),
-    "zeichen": ("Zeichen", dict(zeichen="icon-calendar", groesse=128, gruen=True, ort=[896, 400])),
+    "zeichen": ("Zeichen", dict(zeichen="icon-calendar", groesse=128, ort=[896, 400])),
     "tabelle": ("Tabelle", dict(
         ort=[600, 260], tabelle={"spalten": ["Feld", "Länge", "Last", "Prüfung"],
                                  "zeilen": [["Nord", "42 m", "40 t", "✓"], ["Mitte", "60 m", "*unklar*", "–"]], "luecken": [[1, 2]]},
