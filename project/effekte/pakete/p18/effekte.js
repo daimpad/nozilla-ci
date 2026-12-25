@@ -131,13 +131,10 @@ const vieleck = (c, p) => { c.beginPath(); p.forEach(q => c.lineTo(q[0], q[1]));
 const kreis = (c, x, y, r, f, b = 0) => { c.beginPath(); c.arc(x, y, r, 0, PI2); c.fillStyle = f; c.fill(); if (b) { c.lineWidth = b; c.strokeStyle = INK; c.stroke(); } };
 /* Gezackter Stern um (0, 0), i verändert die Zacken */
 const stern = (n, r, tief, i) => Array.from({ length: n * 2 }, (_, k) => { const a = k * Math.PI / n, q = r * (k % 2 ? tief : 1) * (0.86 + 0.28 * zufall(k + i)); return [q * 1.45 * Math.cos(a), q * 0.95 * Math.sin(a)]; });
-/* Hand, die etwas zwischen Daumen und Zeigefinger hält: Griff bei (0, 0), Arm nach rechts oben */
-let greifer = null;
-const greif = () => greifer || (greifer = [0, 1].map(zu => {
-  const w = 34 * (1 - zu), arm = [[214, -88], [1500, -640]], ball = [[150, -120], [196, -30], [286, -62], [250, -164]], fl = (r, q) => zug(arm, 118 + r, q) + `<polygon points="${ecken(ball)}" fill="${q}" stroke="${q}" stroke-width="${56 + r}" stroke-linejoin="round"/>`;
-  return zeichnung(finger3([[190, -10], [110, 64 + w * 0.4], [10, 26 + w]], 46) + fl(12, INK) + finger3([[210, -150], [112, -146 - w * 0.6], [4, -22 - w]], 46) + fl(0, WEISS), 9999);
-}));
-const hand = (c, x, y, zu = 1, dreh = 0, g = 1) => { const C = Math.cos(dreh) * g, S = Math.sin(dreh) * g; c.setTransform(C, S, -S, C, x, y); male(c, greif()[zu]); normal(c); };
+/* Große Hand auf der Leinwand: die Züge aus handZeichnen, ohne Umweg über Vielecke */
+const malHand = (c, svg) => { for (const [, d, a] of svg.matchAll(/<path d="([^"]*)" ([^>]*)\/>/g)) { const p = new Path2D(d), wert = n => (a.match(new RegExp(`${n}="([^"]*)"`)) || [])[1], f = wert("fill"), l = wert("stroke"); if (f && f !== "none") { c.fillStyle = f; c.fill(p); } if (l) { c.strokeStyle = l; c.lineWidth = +wert("stroke-width"); c.lineJoin = c.lineCap = "round"; c.stroke(p); } } };
+/* Stelle zwischen Zeigefinger- und Daumenkuppe im Handraum: Anker für alles, was dazwischen klemmt */
+const kuppen = h => { const p = HAND.skelett(typeof h === "string" ? HAND.HALTUNGEN[h] : h, 1700).p; return p.zeigefinger.map((v, i) => (v + p.daumen[i]) / 2); };
 /* Kleines Blatt Papier, frei gedreht */
 const zettel = (c, x, y, a, b, g) => { const p = (u, v) => [x + g * (u * Math.cos(a) - v * Math.sin(a) * Math.cos(b)), y + g * 0.85 * (u * Math.sin(a) + v * Math.cos(a) * Math.cos(b))]; flaeche(c, [p(-30, -42), p(30, -42), p(30, 42), p(-30, 42)], WEISS, 3.8); for (const v of [-22, -6, 10]) linie(c, [p(-18, v), p(v > 0 ? 4 : 18, v)], 3); };
 
@@ -235,7 +232,11 @@ const lamellen = {
     }
     // Zugschnur mit Griff, daran zieht die Hand
     const zieht = weg(f, AB - 6, 40) - weg(f, 84, 14), y = mische(-260, 420, da) + 330 * zieht, x = 1500; linie(c, [[x, -10], [x, y]], 15); linie(c, [[x, -10], [x, y]], 6, WEISS); flaeche(c, [[x - 13, y], [x + 13, y], [x + 22, y + 86], [x - 22, y + 86]], WEISS, 7);
-    const hin = weg(f, 14, 14) - weg(f, 82, 16); if (hin > 0) hand(c, x + 700 * (1 - hin), y + 50 + 260 * (1 - hin), f > 27 && f < 84 ? 1 : 0, 0.55, 0.9);
+    const hin = weg(f, 14, 14) - weg(f, 82, 16); if (hin > 0) {
+      // Die Faust schließt sich um die Schnur dicht über dem Griff, zieht und öffnet sich wieder
+      const zu = weg(f, 24, 8) - weg(f, 80, 7), h = handZeichnen({ x: x + 620 * (1 - hin), y: y - 48 + 170 * (1 - hin), g: 0.62, haltung: handMischen("offen", "griff", zu), ansicht: "flaeche", dreh: -90 + 9 * zieht * hin, arm: 1500, an: "mitte" }); malHand(c, h.ganz);
+      if (zu < 0.5) { linie(c, [[x, -10], [x, y]], 15); linie(c, [[x, -10], [x, y]], 6, WEISS); flaeche(c, [[x - 13, y], [x + 13, y], [x + 22, y + 86], [x - 22, y + 86]], WEISS, 7); }
+    }
   }
 };
 
@@ -243,6 +244,8 @@ const lamellen = {
 const aufkleber = {
   n: 180, leinwand: true, vorlage: { bild: "p18-heute", zu: "p18-frueher" },
   baue(el, v, o) { this.c = el.getContext("2d"); this.b = [o.bild, o.zu].map((b, i) => karte(zeichnung(szene(b, "p18a" + i), 9999))); this.rest = Array.from({ length: 9 }, (_, i) => { const x = [90, 1810, 150, 1700, 860, 1830, 60, 1240, 420][i], y = [70, 110, 860, 780, 60, 480, 420, 910, 960][i], n = 9; return Array.from({ length: n }, (_, k) => { const a = k * PI2 / n, r = (34 + 38 * zufall(i * 9 + k)) * (0.8 + 0.5 * zufall(i)); return [x + r * 1.7 * Math.cos(a), y + r * 0.7 * Math.sin(a)]; }); }); },
+  /* Hand an der Ecke e: Daumen auf der Rückseite des Blatts, die Finger darunter; zu = 0 offen, 1 gefasst */
+  hand(e, zu) { return handZeichnen({ x: e[0] + 62, y: e[1] + 50, g: 0.74, haltung: handMischen("offen", "greift", 0.45 + 0.55 * zu), ansicht: [-15, -25, 0], dreh: 152, arm: 2800, an: "daumen", vor: ["daumen"] }); },
   zeige(f) {
     const c = this.c, n = [-0.86, -0.51], E = [W, H], L = (W * 0.86 + H * 0.51); normal(c);
     // Erst löst sich die Ecke, dann drei Züge
@@ -255,14 +258,15 @@ const aufkleber = {
       if (klebt.length > 2) { c.save(); vieleck(c, klebt); c.clip(); c.drawImage(this.b[0], 0, 0); c.restore(); }
       const lose = ab.map(spiegel);
       if (lose.length > 2 && klebt.length > 0) {
+        const e = spiegel(E), zu = weg(f, 20, 12), hand = f < 146 && this.hand(e, zu); if (hand) malHand(c, hand.ganz);
         flaeche(c, lose, WEISS); c.save(); vieleck(c, lose); c.clip();
         // Wölbung an der Knickkante: Raster, dann weiteres Raster
         const band = (a, b, art) => { const t = [-n[1], n[0]], o = [E[0] + n[0] * p, E[1] + n[1] * p], P = (d, s) => [o[0] + n[0] * d + t[0] * s, o[1] + n[1] * d + t[1] * s]; vieleck(c, [P(a, -3000), P(a, 3000), P(b, 3000), P(b, -3000)]); c.fillStyle = farbe(c, art); c.fill(); };
-        band(16, 62, "url(raster)"); band(62, 128, "url(licht)"); c.restore(); vieleck(c, lose); c.lineWidth = 6; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke();
+        band(16, 62, "url(raster)"); band(62, 128, "url(licht)"); c.restore(); vieleck(c, lose); c.lineWidth = 6; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke(); if (hand) malHand(c, hand.vorn);
       }
-      const e = spiegel(E); if (f > 36 && f < 140) hand(c, e[0], e[1], 1, 0.35);
     }
-    if (f >= 8 && f <= 36) { const u = weg(f, 8, 14), e = [E[0] + n[0] * 2 * p, E[1] + n[1] * 2 * p]; hand(c, mische(W + 300, e[0], u), mische(H + 60, e[1], u), f > 24 ? 1 : 0, 0.35); }
+// Die Hand kommt von oben am Rand herunter und schiebt die Finger unter die Ecke
+    if (f >= 2 && p <= 0) { const u = weg(f, 2, 17); malHand(c, this.hand([E[0], mische(-420, E[1], u)], 0).ganz); }
   }
 };
 
@@ -439,13 +443,17 @@ const flicken = {
       const j = Math.min(Math.max(i, 0), N - 0.01), k = Math.floor(j), t = j - k, a = this.st[k], b = this.st[(k + 1) % N], v = haus(Math.min(t * 1.4, 1)), A = O(a, 30), B = O(b, 30), hub = Math.sin(Math.PI * t), sp = [mische(A[0], B[0], v) + 46 * hub + 900 * (1 - kommt) + 900 * geht, mische(A[1], B[1], v) - 70 * hub - 500 * (1 - kommt) - 500 * geht], e = [sp[0] + 205, sp[1] - 118];
       // Faden vom letzten Stich zum Öhr
       if (fertig > 0) { const s = O(this.st[fertig - 1], 30), m = [(s[0] + e[0]) / 2 + 10, (s[1] + e[1]) / 2 + 150]; for (const [b1, q] of [[15, INK], [6, WEISS]]) { c.beginPath(); c.moveTo(...s); c.quadraticCurveTo(...m, ...e); c.lineWidth = b1; c.strokeStyle = q; c.lineCap = "round"; c.stroke(); } }
-      const nx = 0.5, ny = 0.866; flaeche(c, [sp, [e[0] + nx * 10, e[1] + ny * 10], [e[0] + 16, e[1] - 9], [e[0] - nx * 10, e[1] - ny * 10]], WEISS, 6); hand(c, mische(sp[0], e[0], 0.72), mische(sp[1], e[1], 0.72), 1, 0.12, 0.82);
-      linie(c, [[e[0] - 14, e[1] + 8], [e[0] + 4, e[1] - 2]], 5);
+      // Stifthaltung: Nadel zwischen Zeigefinger und Daumen, der Daumen davor; das Handgelenk geht jeden Stich mit
+      const h = handZeichnen({ x: mische(sp[0], e[0], 0.6), y: mische(sp[1], e[1], 0.6), g: 0.66, haltung: "stift", ansicht: "seite", dreh: -44 + 9 * hub, arm: 2400, an: kuppen("stift"), vor: ["daumen"] }); malHand(c, h.ganz);
+      const nx = 0.5, ny = 0.866; flaeche(c, [sp, [e[0] + nx * 10, e[1] + ny * 10], [e[0] + 16, e[1] - 9], [e[0] - nx * 10, e[1] - ny * 10]], WEISS, 6);
+      linie(c, [[e[0] - 14, e[1] + 8], [e[0] + 4, e[1] - 2]], 5); malHand(c, h.vorn);
     }
   }
 };
 
 /* ---- 291 Knopf hält alles ------------------------------------------------ */
+/* Weite Haltung um den Rand des Knopfs */
+const FASST = { f: [[30, 38, 20, 0], [26, 36, 20, -2], [24, 34, 20, -6], [24, 30, 20, -12]], d: [[40, 60], [30, 62], [14, 40]], h: [0, 0] };
 const knopf = {
   n: 230, leinwand: true, vorlage: { bild: "p18-knopf" },
   baue(el, v, o) { this.c = el.getContext("2d"); this.b = karte(zeichnung(szene(o.bild, "p18b"), 9999)); },
@@ -468,7 +476,7 @@ const knopf = {
     // Der Knopf: fällt auf die Naht, wird gedreht, springt ab
     const da = weg(f, 14, 14), gk = (da > 0 ? mische(3.4, 1, da) : 0) * (los > 0 ? 1 + 0.75 * Math.sin(Math.min(t / 34, 1) * Math.PI) : 1), kx = m[0] + (los > 0 ? 5.2 * Math.min(t, 62) : 0), boden = 860, y1 = m[1] - 30 * t + 1.02 * t * t, faellt = los > 0 && y1 < boden && t < 45, spaet = Math.max(t - 38, 0), ky = los <= 0 ? m[1] : faellt ? y1 : boden - 130 * Math.abs(Math.sin(spaet * 0.21)) * Math.exp(-spaet / 9), a = dreh * 1.5 + zitter * 30 + (los > 0 ? Math.min(t, 62) * 0.11 : 0);
     if (gk > 0) {
-      c.save(); c.translate(kx, ky); c.scale(gk, gk); c.rotate(a); kreis(c, 0, 0, 118, WEISS, 9); c.beginPath(); c.arc(0, 0, 112, 0.2, 2.2); c.lineWidth = 5; c.stroke(); kreis(c, 0, 0, 82, farbe(c, "url(raster)"), 6); kreis(c, 0, 0, 62, WEISS, 4);
+      c.save(); c.translate(kx, ky); c.scale(gk, gk); c.rotate(a); kreis(c, 0, 0, 118, WEISS, 9); kreis(c, 0, 0, 82, farbe(c, "url(raster)"), 6); kreis(c, 0, 0, 62, WEISS, 4);
       const L = [[-24, -24], [24, -24], [24, 24], [-24, 24]]; L.forEach(q => kreis(c, ...q, 13, INK));
       if (los <= 0 && f > 24) for (const [x, y] of [[0, 2], [1, 3]]) { linie(c, [L[x], L[y]], 17); linie(c, [L[x], L[y]], 8, WEISS); }
       c.restore();
@@ -477,9 +485,9 @@ const knopf = {
     if (los > 0 && los < 40) for (let i = 0; i < 4; i++) { const b = i * 1.7 + 0.6, r = 40 + 9 * t, x = m[0] + r * Math.cos(b), y = m[1] + r * Math.sin(b) * 0.8 + 0.5 * t * t, p = [[x, y], [x + 26, y - 14], [x + 40, y + 12]]; linie(c, p, 14); linie(c, p, 6, WEISS); }
     // Die Hand dreht, lässt los, greift nach
     const hin = weg(f, 40, 18) - weg(f, AB + 2, 16); if (hin > 0) {
-      const griff = [62, 84, 106].reduce((s, x) => s + weg(f, x, 13) - (x < 106 ? weg(f, x + 14, 8) : 0), 0), b = -0.35 + 0.85 * griff, zu = [75, 97].some(x => f >= x && f < x + 9) ? 22 : 0, C = Math.cos(b), S = Math.sin(b), X0 = m[0] + 900 * (1 - hin), Y0 = m[1] + 420 * (1 - hin), P = (x, y) => [X0 + x * C - y * S, Y0 + x * S + y * C], ell = [X0 + 1700, Y0 + 790], ball = [P(236, -40), P(262, 74), P(330, 92), P(340, -40)];
-      const fl = (r, q) => zug([P(320, 28), ell], 118 + r, q) + `<polygon points="${ecken(ball)}" fill="${q}" stroke="${q}" stroke-width="${64 + r}" stroke-linejoin="round"/>`;
-      male(c, zeichnung(finger3([P(250, 84), P(150, 172 + zu), P(16, 128 + zu)], 50) + fl(12, INK) + finger3([P(270, 0), P(196, -122 - zu), P(76, -112 - zu)], 46) + finger3([P(262, -38), P(150, -186 - zu), P(4, -132 - zu)], 48) + fl(0, WEISS), 9999));
+      // Finger oben am Rand, Daumen unten: Die Hand dreht sich um die Mitte des Knopfs, lockert sich und fasst neu
+      const griff = [62, 84, 106].reduce((s, x) => s + weg(f, x, 13) - (x < 106 ? weg(f, x + 14, 8) : 0), 0), auf = Math.max(1 - weg(f, 52, 9), ...[75, 97].map(x => Math.sin(Math.PI * anteil(f, x, 9))), weg(f, AB, 5)), H = handMischen(FASST, "offen", 0.34 * auf);
+      this.h = handZeichnen({ x: m[0] + 1000 * (1 - hin), y: m[1] + 520 * (1 - hin), g: 0.92, haltung: H, ansicht: "seite", dreh: -66 + 46 * griff, arm: 1900, an: kuppen(H) }); malHand(c, this.h.ganz);
     }
   }
 };
@@ -495,15 +503,15 @@ const vielfach = {
   },
   zeige(f) {
     const c = this.c, n = 1 + weg(f, 22, 22) + weg(f, 74, 24), nah = weg(f, 206, 26), q = mische(1 / n, 1, nah), ox = -nah * W, oy = -nah * H, voll = f >= 22 && nah < 1; normal(c);
-    // Im Takt heben alle die Hand; das mittlere Feld macht ab Bild 118 etwas anderes
-    const TAKT = 32, t = (f - 40) % TAKT, runde = f >= 40 && f < 200, hebt = runde ? (t < 8 ? t / 8 : t < 18 ? 1 : t < 26 ? 1 - (t - 18) / 8 : 0) : 0, anders = f >= 118 && f < 246, huepf = anders ? Math.abs(Math.sin((f - 118) * Math.PI / 16)) * Math.min((246 - f) / 14, 1) : 0, ende = anders ? Math.min((f - 118) / 8, (246 - f) / 10, 1) : 0;
+    // Im Takt heben alle die Hand; das mittlere Feld reißt ab Bild 118 immer wieder beide Arme hoch
+    const TAKT = 32, t = (f - 40) % TAKT, runde = f >= 40 && f < 200, hebt = runde ? (t < 8 ? t / 8 : t < 18 ? 1 : t < 26 ? 1 - (t - 18) / 8 : 0) : 0, anders = f >= 118 && f < 246, jubelt = anders ? 0.5 - 0.5 * Math.cos((f - 118) * Math.PI / 14) : 0, ende = anders ? Math.min((f - 118) / 8, (246 - f) / 10, 1) : 0;
     const eins = Math.round(1 / q * 1000) / 1000;
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
       const x = i * W * q + ox, y = j * H * q + oy, mitte = i === 1 && j === 1; if (x >= W - 0.5 || y >= H - 0.5 || x + W * q <= 0.5 || y + H * q <= 0.5) continue;
       const k = eins === 2 ? this.klein[0] : eins === 3 ? this.klein[1] : [this.h, this.v];
       c.save(); c.beginPath(); c.rect(x, y, W * q, H * q); c.clip(); c.drawImage(k[0], x, y, W * q, H * q);
       let sprung = 0, z = this.f;
-      if (this.eigen) { const P = this.P; if (mitte && anders) { z = ende > 0.1 ? reihe(P.jubel, ende * 6 - 0.5) : P.steht[0]; sprung = 90 * huepf; } else if (f >= 150 && f < 200) z = i === 0 ? P.schaut[0] : i === 2 ? P.schaut[1] : P.steht[0]; else z = hebt > 0.08 ? reihe(P.hebt, hebt * 6 - 0.5) : P.steht[0]; }
+      if (this.eigen) { const P = this.P; if (mitte && anders) { z = reihe(P.jubel, Math.min(ende, 0.35 + 0.65 * jubelt) * 6 - 0.5); if (ende < 0.1) z = P.steht[0]; } else if (f >= 150 && f < 200) z = i === 0 ? P.schaut[0] : i === 2 ? P.schaut[1] : P.steht[0]; else z = hebt > 0.08 ? reihe(P.hebt, hebt * 6 - 0.5) : P.steht[0]; }
       else sprung = mitte && anders ? 0 : 60 * Math.sin(Math.PI * Math.min(hebt, 1) / 2);
       const kippt = !this.eigen && mitte && anders ? 0.35 * Math.sin((f - 118) * 0.18) * ende : 0;
       c.translate(x, y); c.scale(q, q); if (kippt) { const u = this.u || (this.u = umfang(this.f)); c.translate(u.x, u.unten); c.rotate(kippt); c.translate(-u.x, -u.unten); } c.translate(0, -sprung); male(c, z); c.restore();

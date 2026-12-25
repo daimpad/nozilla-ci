@@ -34,7 +34,10 @@
                              Einheiten auseinander, Holme je 24 bis 27 Einheiten neben der Mitte (breit)
      freude(f, { blick })    Arme und Kopf, ohne zu springen
      lid(f, saat)            Lidschlag alle paar Sekunden
-     misch(a, b, t)          Übergang zwischen zwei Haltungen; t selbst mit haus() oder weich() formen
+     misch(a, b, t)          Übergang zwischen zwei Haltungen; t selbst mit haus() oder weich() formen. blick in beiden angeben,
+                             auch blick: 0, sonst springt die Figur im letzten Bild nach vorn
+     wechsel(a, b, t)        dasselbe über eine Drehung, für zwei Haltungen im Stand: die Hände laufen auf gerader Bahn, die
+                             Füße setzen nacheinander um. t läuft gleichmäßig von 0 bis 1, zehn bis sechzehn Bilder lang
 ============================================================================ */
 "use strict";
 const KOPF = {};
@@ -313,6 +316,16 @@ const MENSCH = (() => {
     return alles(a, b);
   }
   const drehung = (a, b, t) => a + ((b - a + 540) % 360 - 180) * t;
+  function wechsel(a, b, t) {
+    if (t <= 0) return a; if (t >= 1) return b;
+    const g = a.g || b.g || 3, u = weich(t), m = misch(a, b, u), [A, B] = [a, b].map(q => stelle({ ...q, g, ding: "@@" }));
+    /* wie weit und auf welcher Seite der Ellbogen neben der Linie Schulter–Hand liegt, −1 bis 1 */
+    const beugt = (S, i) => { const s = S.schulter[i], h = S.haende[i], e = S.ellbogen[i], d = Math.hypot(h[0] - s[0], h[1] - s[1]) || 1, q = ((h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0])) / d / g, l = OBERARM + UNTERARM + HANDTIEFE, k = Math.min(d / g, l), n = (OBERARM ** 2 - (l - OBERARM) ** 2 + k * k) / (2 * k); return klemme(q / Math.sqrt(Math.max(OBERARM ** 2 - n * n, 1)), -1, 1); };
+    if (Math.abs(drehung(0, (b.blick || 0) - (a.blick || 0), 1)) > 20) m.arme = [0, 1].map(i => { const q = ((u < .5 ? a : b).arme || [])[i] || {}; return { zu: mischp(A.haende[i], B.haende[i], u), ellbogen: mische(beugt(A, i), beugt(B, i), u), hand: q.hand, lage: q.lage, haelt: q.haelt, handwinkel: q.handwinkel }; });
+    const weit = i => Math.hypot(A.fuesse[i][0] - B.fuesse[i][0], A.fuesse[i][1] - B.fuesse[i][1]), erst = weit(0) >= weit(1) ? 0 : 1, wk = (q, i) => { const w = ((q.beine || [])[i] || {}).winkel; return typeof w === "number" ? w : 0; };
+    m.beine = [0, 1].map(i => { const v = weich((t - (i === erst ? 0 : .42)) / .58), p = mischp(A.fuesse[i], B.fuesse[i], v); return { fuss: [p[0], p[1] - (weit(i) > 2 ? 2.6 * g * Math.sin(Math.PI * v) : 0)], winkel: mische(wk(a, i), wk(b, i), v) }; });
+    return m;
+  }
 
-  return { gang, beuge, sprung, haengt, leiter, freude, lid, misch, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
+  return { gang, beuge, sprung, haengt, leiter, freude, lid, misch, wechsel, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
 })();

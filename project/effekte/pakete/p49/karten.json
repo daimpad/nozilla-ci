@@ -4,11 +4,11 @@
   "js": "p49koffer",
   "nr": 337,
   "name": "Koffer zu",
-  "text": "Zwei Leute setzen sich auf den Deckel eines übervollen Koffers und hüpfen, bis er aufspringt. Drei Dinge genügen, und er geht zu.",
+  "text": "Zwei Leute setzen sich auf den Deckel eines übervollen Koffers und federn, bis er aufspringt. Drei Dinge genügen, und er geht zu.",
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 276,
+   "ende": 308,
    "danach": "steht",
    "gruen": true,
    "zweck": "Softwarewechsel"
@@ -23,7 +23,7 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 246,
+   "ende": 288,
    "danach": "steht",
    "gruen": true,
    "zweck": "nur nötige Daten"
@@ -53,7 +53,7 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 240,
+   "ende": 252,
    "danach": "steht",
    "gruen": true,
    "zweck": "kleines Vorhaben, große Worte"
@@ -68,7 +68,7 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 236,
+   "ende": 246,
    "danach": "steht",
    "gruen": true,
    "zweck": "Einführung ohne die Beschäftigten"
@@ -98,7 +98,7 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 246,
+   "ende": 306,
    "danach": "steht",
    "gruen": true,
    "zweck": "überhörte Warnungen"
@@ -128,7 +128,7 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 258,
+   "ende": 290,
    "danach": "steht",
    "gruen": true,
    "zweck": "Hilfe zur falschen Zeit"

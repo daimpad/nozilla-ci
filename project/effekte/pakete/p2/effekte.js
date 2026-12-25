@@ -92,7 +92,7 @@ const rueckgaengig = {
     setze(this.taste, `<g transform="translate(1530 640)">${kasten(-0.35, -0.35, -26, 3.8, 3.8, 24, E, "url(#p2r-r)", WEISS, WEISS, 6)}${kasten(0, 0, 0, 3.1, 3.1, h, E, "url(#p2r-r)", an ? GRUEN : WEISS, WEISS, 6)}
       <g transform="matrix(${E * 24} ${E * 12} ${-E * 24} ${E * 12} ${r1(m[0])} ${r1(m[1])})"><path d="M-.55,.75H.35A.55,.55 0 0 0 .35,-.35H-.8M-.3,-.85L-.8,-.35L-.3,.15" fill="none" stroke="${INK}" stroke-width=".15"/></g></g>`);
     const da = weg(f, 78, 22) - weg(f, 164, 22), p = [1530 + 40, 640 + m[1] + 40];
-    this.hand.innerHTML = da > 0.005 ? zeigehand(p[0] + 700 * (1 - da), p[1] + 620 * (1 - da) - 46 * (1 - weg(f, 100, 6) + weg(f, 160, 6)), -132, 0.95) : "";
+    this.hand.innerHTML = da > 0.005 ? handZeichnen({ haltung: "zeigt", ansicht: "ruecken", an: "zeigefinger", x: p[0] + 700 * (1 - da), y: p[1] + 620 * (1 - da) - 46 * (1 - weg(f, 100, 6) + weg(f, 160, 6)), dreh: -42, g: 0.62, strich: 6 }).ganz : "";
   }
 };
 
@@ -406,7 +406,7 @@ const suchfeld = {
 const einwilligung = {
   n: 300,
   baue(svg) {
-    svg.innerHTML = `<defs>${RASTER("p2e-r")}<clipPath id="p2e-w"><rect/></clipPath><clipPath id="p2e-t"><rect/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${strich("M0,850H1920", 6)}<g></g><g clip-path="url(#p2e-w)"></g><g></g><g clip-path="url(#p2e-t)"><g></g></g><g></g><g></g>`;
+    svg.innerHTML = `<defs>${RASTER("p2e-r")}<clipPath id="p2e-w"><rect/></clipPath><clipPath id="p2e-t"><rect/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${NATUR.platte(-200, 1850, 916, { tiefe: 128, dicke: 20, strich: 6 })}<g></g><g clip-path="url(#p2e-w)"></g><g></g><g clip-path="url(#p2e-t)"><g></g></g><g></g><g></g>`;
     const g = [...svg.querySelectorAll("svg > g")]; [this.hinten, this.steine, this.rahmen, , this.tuer, this.fig] = g; this.innen = g[3].firstChild;
     [this.cw, this.ct] = svg.querySelectorAll("clipPath rect");
     // Mauer aus Textzeilen: jeder Stein ist ein Stück Hinweis
