@@ -297,25 +297,25 @@ const p12Schraube = {
   /* Schlüssel: der Kopf in der Mitte um (0, 0), der Stiel nach links; Griffmitte 330 vom Kopf */
   schluessel(kopf, u = 1) { return `<g>${eck(-272, -11, 210, 22, WEISS, 5)}<path d="M-272,-27H-392Q-410,-27 -410,0T-392,27H-272Z" fill="${WEISS}"${st(5)}/>${linie("M-384,-9h96M-384,9h96", 3)}<circle r="72" fill="${WEISS}"${st(5)}/>${kopf}</g>`; },
   zeige(f) {
-    const [cx, cy] = this.C, G = 4.35, FY = 858, GR = 334, X0 = 985, AUF = 336, dreh0 = [...Array(3)], KX = 742, KY = 640;
+    const [cx, cy] = this.C, G = 4.35, FY = 858, GR = 334, X0 = 985, AUF = 336, dreh0 = [...Array(3)], KX = 800, KY = 640;
     // Haltung eines Schlüssels aus der Hand: Winkel w, Griffmitte an h
     const am = w => [cx - GR * Math.cos(w * Math.PI / 180), cy - GR * Math.sin(w * Math.PI / 180)];
     // ---- Ablauf je Versuch: aus dem Kasten nehmen, ansetzen, prüfen, zurücklegen
     const V0 = [10, 74, 148], frei = 224, ZE = 236, GREIF = 286;
-    const stehe = { x: X0, y: FY, g: G, blick: 90, saat: 4, seh: [.2, -.1] }, imKasten = i => [KX - 62 + 62 * i, KY - 78];
+    const stehe = { x: X0, y: FY, g: G, blick: 90, saat: 4, seh: [.2, -.1] }, imKasten = i => [KX - 8 + 10 * i, KY - 14], WK = [-142, -116, -90];
     const li = [], schl = [];                       // Rolle der Person und Weg der Schlüssel [ab, dauer, x, y, winkel] der Griffmitte
     const an = w => ({ zu: am(w), hand: "faust" });
     V0.forEach((a, i) => {
-      li.push([a, 12, { blick: 270, arme: [{}, { zu: imKasten(i), hand: "faust" }], lehne: 6, seh: [0, .5], mund: "laecheln", brauen: "keine", augen: "punkt", kopf: { neig: 8 } }], [a + 14, 14, { blick: 450, arme: [an(-20), {}], lehne: 0, seh: [.2, -.1], kopf: { neig: 0 } }]);
+      li.push([a, 12, { blick: 271, arme: [{}, { zu: imKasten(i), hand: "faust" }], lehne: 15, seh: [0, .5], mund: "laecheln", brauen: "keine", augen: "punkt", kopf: { neig: 8 } }], [a + 14, 14, { blick: 450, arme: [an(-20), {}], lehne: 0, seh: [.2, -.1], kopf: { neig: 0 } }]);
       schl[i] = [[a + 14, 14, ...am(-20), -20]];
     });
     // 1: wackelt nur; 2: mit beiden Händen und Schwung, rutscht ab; 3: klopft zweimal
     const prob = [a => [[a + 30, 24]], a => [[a + 30, 34]], a => [[a + 30, 34]]];
     let w = -20, pp = null, nein = 0;
     const t1 = f - V0[0] - 30, t2 = f - V0[1] - 30, t3 = f - V0[2] - 30;
-    const ab = [V0[0] + 54, V0[1] + 62, V0[2] + 64]; ab.forEach((a, i) => { const Z = [KX - 62 + 62 * i, KY - 78]; });
+    const ab = [V0[0] + 54, V0[1] + 62, V0[2] + 64];
     li.push([V0[0] + 42, 8, { augen: "gross", brauen: "hoch", mund: "o" }], [V0[1] + 30, 8, { arme: [an(-20), { zu: am(-20).map((q, i) => q - [30, -11][i]), hand: "faust" }], brauen: "tief", mund: "gepresst" }], [V0[2] + 30, 6, { brauen: "tief", mund: "gepresst" }]);
-    ab.forEach((a, i) => li.push([a, 12, { blick: 270, arme: [{}, { zu: imKasten(i), hand: "faust" }], lehne: 5, brauen: "sorge", mund: "schief", augen: "punkt", seh: [0, .4], kopf: { neig: 6 }, huefte: [0, 0] }]));
+    ab.forEach((a, i) => li.push([a, 12, { blick: 271, arme: [{}, { zu: imKasten(i), hand: "faust" }], lehne: 15, brauen: "sorge", mund: "schief", augen: "punkt", seh: [0, .4], kopf: { neig: 6 }, huefte: [0, 0] }]));
     li.push([ab[2] + 14, 14, { blick: 405, arme: [{ winkel: [36, 130], hand: "faust", lage: "vorn" }, {}], lehne: 0, brauen: "skeptisch", mund: "schief", seh: [.3, -.8], kopf: { neig: 7 } }]);
     li.push([ZE, 10, { blick: 450, augen: "gross", brauen: "hoch", mund: "lachen", kopf: { neig: 0 }, arme: HAENGT }]);
     li.sort((p, q) => p[0] - q[0]);
@@ -324,6 +324,15 @@ const p12Schraube = {
     if (t1 >= 0 && t1 < 24) { nein = 10 * Math.sin(t1 * .95) * (1 - t1 / 30); w = -20 + nein; p = { ...p, lehne: nein * .35, arme: [an(w), {}] }; }
     if (t2 >= 8 && t2 < 32) { const u = weich((t2 - 8) / 12), los = t2 >= 21 ? weich((t2 - 21) / 4) : 0, zu = t2 >= 25 ? 1 - weich((t2 - 25) / 7) : 1; w = -20 - 34 * los * zu; const zieh = u * (1 - .6 * los); p = { ...p, lehne: -5 * zieh + 13 * los * zu, huefte: [-3 * zieh, 3 * zieh * zu], arme: [an(w), { zu: am(w).map((q, i) => q - [30, -11][i]), hand: "faust" }], augen: los ? "gross" : "kneifen", mund: los ? "o" : "gepresst" }; if (los && t2 < 29) v += funken(cx, cy, 100, 150, .55, 1, 6, 5); }
     let hammer = 0; if (t3 >= 4 && t3 < 30) { const z = (t3 - 4) % 13, k = z < 7 ? weich(z / 7) : 1 - Math.pow((z - 7) / 3, 2); hammer = Math.max(0, z < 10 ? k : 0); p = { ...p, arme: [{ zu: [am(-20)[0] - 40 * hammer, am(-20)[1] - 100 * hammer], hand: "faust" }, {}], lehne: -5 * hammer }; if (z >= 10 && z < 13) v += funken(cx, cy, 98, 148, 0, 1, 9, 5); }
+    // Aus dem Kasten heben und zurückstellen: Der Griff wandert vor der Brust von einer Hand in die andere, beide fassen dabei zu
+    let trag = null;
+    V0.forEach((a, i) => {
+      const b = ab[i], u = f >= a + 14 && f < a + 28 ? weich((f - a - 14) / 14) : f >= b && f < b + 12 ? 1 - weich((f - b) / 12) : -1; if (u < 0) return;
+      const K = imKasten(i), E = am(-20), L = [K[0] + 20, K[1] - 150], M = [1090, 710], q = 1 - u, h = [0, 1].map(j => q * q * q * K[j] + 3 * q * q * u * L[j] + 3 * q * u * u * M[j] + u * u * u * E[j]), wt = mische(WK[i], -20, u), rx = Math.cos(wt * Math.PI / 180), ry = Math.sin(wt * Math.PI / 180), d = 15 * Math.sin(Math.PI * u), d1 = d + (i === 1 && f >= b ? 32 * u : 0);
+      const g0 = weich(u / .45), g1 = i === 1 && f >= b ? 1 : 1 - weich((u - .5) / .5);
+      p = { ...p, arme: [{ von: {}, nach: { zu: [h[0] + rx * d, h[1] + ry * d], hand: "faust", lage: "vorn" }, t: g0 }, { von: {}, nach: { zu: [h[0] - rx * d1, h[1] - ry * d1], hand: "faust", ...(u < .7 ? { lage: "vorn" } : {}) }, t: g1 }] };
+      trag = { u, wt, h };
+    });
     // Zeichnen mit dem Stift: der Umriss entsteht vor der Person, dann greift sie zu
     const O = [cx - 70, 690], tz = f - ZE - 20;
     if (f >= ZE + 11 && f < GREIF + 6) {
@@ -350,15 +359,14 @@ const p12Schraube = {
     const verdeckt = f >= GREIF + 12 && f < AUF;
     setze(this.s, raus >= 1 || verdeckt ? "" : `<g transform="translate(${r1(cx + 200 * raus)} ${r1(cy + 620 * raus * raus - 160 * raus)}) rotate(${r1(dreht + 200 * raus + (f >= AUF ? 400 : 0))}) scale(1.2)"><circle r="86" fill="${WEISS}"${st(4.2)}/><circle r="70" fill="none"${st(2.5)}/><path d="${this.frage}" fill="none"${st(22)}/></g>`);
     // Kasten mit den drei Schlüsseln und der Schlüssel in der Hand
-    const H = MENSCH.stelle({ ...p, ding: "@@" }).haende, inHand = V0.findIndex((a, i) => f >= a + 12 && f < ab[i] + 12);
-    let stecken = ""; [0, 1, 2].forEach(i => { if (i !== inHand) stecken += `<g transform="translate(${KX - 62 + 62 * i} ${KY + 24}) rotate(90) scale(.8) translate(${GR + 40} 0)">${eck(-272, -11, 210, 22, WEISS, 6)}</g>`; });
-    // im Kasten stehen die Schlüssel auf dem Kopf: Man sieht die Griffe
-    const griffe = [0, 1, 2].filter(i => i !== inHand).map(i => `<g transform="translate(${KX - 62 + 62 * i} ${KY - 78})"><path d="M-22,100V-46Q-22,-62 0,-62T22,-46V100Z" fill="${WEISS}"${st(5)}/>${linie("M-8,-40V34M8,-40V34", 3)}</g>`).join("");
-    setze(this.b, griffe + eck(KX - 106, KY, 212, 96, WEISS, 5) + `<rect x="${KX - 106}" y="${KY}" width="212" height="26" fill="url(#p12h-r)"${st(3)}/>` + linie(`M${KX - 130},${KY + 100}H${KX + 130}M${KX - 108},${KY + 104}L${KX - 124},862M${KX + 108},${KY + 104}L${KX + 124},862`, 8, ' stroke-linecap="round"'));
+    const H = MENSCH.stelle({ ...p, ding: "@@" }).haende, inHand = V0.findIndex((a, i) => f >= a + 14 && f < ab[i] + 12);
+    // Die Schlüssel stehen gefächert im Kasten, Köpfe oben; was eben herausgehoben wird, steckt noch hinter der Vorderwand
+    const hh = trag ? trag.h : H[0], steckt = trag && trag.u < .2;
+    const kn = (i, h, a) => `<g transform="translate(${r1(h[0])} ${r1(h[1])}) rotate(${r1(a)}) translate(${GR} 0)">${this.schluessel(this.kopf[i])}</g>`;
+    const griffe = [0, 1, 2].filter(i => i !== inHand || steckt).map(i => i === inHand ? kn(i, hh, trag.wt) : kn(i, imKasten(i), WK[i])).join("");
+    setze(this.b, griffe + eck(KX - 84, KY, 168, 96, WEISS, 5) + `<rect x="${KX - 84}" y="${KY}" width="168" height="26" fill="url(#p12h-r)"${st(3)}/>` + linie(`M${KX - 102},${KY + 100}H${KX + 102}M${KX - 84},${KY + 104}L${KX - 98},862M${KX + 84},${KY + 104}L${KX + 98},862`, 8, ' stroke-linecap="round"'));
     if (inHand >= 0) {
-      const a = V0[inHand], b = ab[inHand], hin = weich((f - a - 14) / 14), rueck = weich((f - b) / 12), hd = hin < .5 || rueck > .5 ? (f < a + 21 ? H[1] : f >= b ? H[1] : H[0]) : H[0];
-      const st0 = f < b ? hin : 1 - rueck, w0 = f < a + 28 || f >= b ? mische(-90, w, st0) : hammer ? w + 26 * hammer : w, hh = f >= a + 14 && f < a + 28 ? [mische(H[1][0], H[0][0], hin), mische(H[1][1], H[0][1], hin)] : f >= b ? [mische(H[0][0], H[1][0], rueck), mische(H[0][1], H[1][1], rueck)] : f < a + 14 ? H[1] : H[0];
-      const kn = t => `<g transform="translate(${r1(hh[0])} ${r1(hh[1])}) rotate(${r1(w0)}) translate(${GR} 0)">${this.schluessel(this.kopf[inHand])}</g>`; ding = kn();
+      const b = ab[inHand]; if (!steckt) ding = kn(inHand, hh, trag ? trag.wt : hammer ? w + 26 * hammer : w);
       if ([t1, t2, t3][inHand] >= [16, 26, 32][inHand] && f < b + 4) v += kreuz(1604, 284, 84, 16);
     }
     if (f >= ab[2] + 24 && f < ZE) v += zeichen("?", X0 + 12, 330, 150);
@@ -481,7 +489,7 @@ const p12Rad = {
 const p12Toaster = {
   n: 330,
   baue(svg) {
-    const s = this.s = 4.3, R1 = "url(#p12w-r)", P = (r, l, z = 0) => ipw(r, l, z, s), A = this.A = 5.6, B = this.B = 4.7, h = 88, T0 = 3.35, T1 = 4.75, th = 76;
+    const s = this.s = 4.3, R1 = "url(#p12w-r)", P = (r, l, z = 0) => ipw(r, l, z, s), A = this.A = 5.6, B = this.B = 4.7, h = 88, T0 = 3.35, T1 = 4.75, th = 82;
     const [dx, dy] = P(T0, 0), tuer = [P(T0, 0), P(T1, 0), P(T1, 0, th), P(T0, 0, th)];
     // Wer durch die Tür kommt, ist hinter der Wand verborgen, bis er im Raum steht
     svg.innerHTML = blatt0("p12w-r", `<g transform="translate(900 420)"><g class="w"></g><g class="d"></g><clipPath id="p12w-t"><polygon points="${ecken([P(T0, 0), P(T0, 0, th), P(T1, 0, th), P(T1, 0), P(T1, 3), P(T0 - 3, 3), P(T0 - 3, 0)])}"/></clipPath><g clip-path="url(#p12w-t)"><g class="q"></g></g><g class="a"></g><g class="o"></g><g class="t"></g><g class="p"></g><g class="x"></g></g>`);
@@ -536,11 +544,11 @@ const p12Toaster = {
     if (!froh && seufz > .35) { const p = P(rr + BR, ll, z0 + 20); t += linie(`M${r1(p[0] + 16)},${r1(p[1] - 6)}q18,-14 34,-3t30,-8`, 4, ' stroke-linecap="round"'); }
     if (f >= RUF && f < RUF + 14) t += funken(...P(0, 2.35, 74), 96, 130, .56, .94, 5, 5);
     // Die Person aus der Werkstatt: öffnet die Tür, tritt ein, winkt, reicht die Hand
-    const G = 3.5, z1 = P(4.05, -1.2), z2 = P(4.0, .85), rein = MENSCH.gang(f, { von: z1, bis: z2, ab: 128, g: G, takt: 9, schritt: 24, blick: 300 }), M0 = { x: z2[0], y: z2[1], g: G, blick: 300, saat: 2, seh: [-.2, .1] };
-    let p = f < 128 + rein.dauer ? { ...rein, g: G } : spielt(f, M0, [[172, 12, { arme: [{ winkel: [128, 30], hand: "offen" }, {}], mund: "lachen" }], [206, 14, { arme: HAENGT, mund: "laecheln", seh: [-.3, .5] }], [222, 14, { arme: [{}, { zu: [HD[0] + 4, HD[1] - 4], hand: "offen" }], lehne: 10, kopf: { neig: 6 } }], [FROH + 12, 14, { lehne: 3, augen: "froh", mund: "lachen", kopf: { neig: 0 } }]]);
+    const G = 3.15, z1 = P(3.95, -.25), z2 = P(3.68, .85), rein = MENSCH.gang(f, { von: z1, bis: z2, ab: 136, g: G, takt: 9, schritt: 24, blick: 300 }), M0 = { x: z2[0], y: z2[1], g: G, blick: 300, saat: 2, seh: [-.2, .1] };
+    let p = f < 136 + rein.dauer ? { ...rein, g: G } : spielt(f, M0, [[172, 12, { arme: [{ winkel: [128, 30], hand: "offen" }, {}], mund: "lachen" }], [206, 14, { arme: HAENGT, mund: "laecheln", seh: [-.3, .5] }], [222, 14, { arme: [{}, { zu: [HD[0] + 4, HD[1] - 4], hand: "offen" }], lehne: 10, kopf: { neig: 6 } }], [FROH + 12, 14, { lehne: 3, augen: "froh", mund: "lachen", kopf: { neig: 0 } }]]);
     if (f >= 182 && f < 206) p.arme = [{ winkel: [128 + 16 * Math.sin((f - 182) * .52), 30], hand: "offen" }, p.arme[1]];
     if (f >= 236) p.arme = [p.arme[0], { zu: [HD[0] + 4, HD[1] - 4 + hand_(f)], hand: "offen" }];
-    const bild = f >= 126 ? mensch(p) : "", innen = f < 128 + rein.dauer * .72;
+    const bild = f >= 126 ? mensch(p) : "", innen = f < 136 + rein.dauer * .28;
     // hinter der Wand, solange sie über die Schwelle geht; das offene Türblatt steht links von ihr
     setze(this.q, innen ? bild : ""); setze(this.x, "");
     const blatt = this.tuerblatt(auf);

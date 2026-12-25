@@ -310,20 +310,30 @@ const MENSCH = (() => {
     return { arme: [0, 1].map(i => { const w = 11 * Math.sin(PI2 * f / takt + i * .9), b = 12 * Math.sin(PI2 * f / takt + i * .9 - .8), a = Math.abs(st) < .5 ? [146 + w, 16 + b] : Math.abs(st) > .95 ? [108 + w * .7, 14 + b * .6] : i === nah ? [-152 - w * .7, 14 + b * .5] : [128 + w * .7, 16 + b]; return { winkel: a, hand: "offen" }; }), kopf: { neig: 5 * Math.sin(PI2 * f / takt - .4), dy: -.5 }, huefte: [0, .35 + .35 * Math.sin(PI2 * f / takt * 2)], mund: "froh", augen: "froh" };
   }
   const lid = (f, saat = 0) => { const q = f + 37 * saat, k = Math.floor(q / 112), d = q - k * 112 - 18 - 76 * zufall(k + 13 * saat + 3); return d >= 0 && d < 6 ? [.45, 1, 1, 1, .6, .25][Math.floor(d)] : 0; };
-  function misch(a, b, t) {
+  const drehung = (a, b, t) => a + ((b - a + 540) % 360 - 180) * t;
+  const dreht = (a, b) => Math.abs(drehung(0, (b.blick || 0) - (a.blick || 0), 1)) > 20;
+  /* wie weit und auf welcher Seite der Ellbogen neben der Linie Schulter–Hand liegt, −1 bis 1 */
+  const beugt = (S, i, g) => { const s = S.schulter[i], h = S.haende[i], e = S.ellbogen[i], d = Math.hypot(h[0] - s[0], h[1] - s[1]) || 1, q = ((h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0])) / d / g, l = OBERARM + UNTERARM + HANDTIEFE, k = Math.min(d / g, l), n = (OBERARM ** 2 - (l - OBERARM) ** 2 + k * k) / (2 * k); return klemme(q / Math.sqrt(Math.max(OBERARM ** 2 - n * n, 1)), -1, 1); };
+  /* In einer Drehung wechselt der Winkel eines Arms seine Bedeutung (vorn, außen); die Hände laufen darum auf gerader Bahn,
+     bei einer Wende von Profil zu Profil über die Haltung von vorn oder hinten, sonst kreuzen sich die Arme vor dem Bauch */
+  const wende = (a, b, g) => { const w = a.blick || 0, d = drehung(0, (b.blick || 0) - w, 1), s = Math.sin(w * RAD) * Math.sin((b.blick || 0) * RAD); if (s > -.1) return null; const v = (Math.ceil(Math.min(w, w + d) / 180) * 180 - w) / d; return [v, stelle({ ...misch(a, b, v, false), g, ding: "@@" })]; };
+  const armeGerade = (a, b, A, B, u, g) => {
+    const W = wende(a, b, g), [P, Q, v] = !W ? [A, B, u] : u < W[0] ? [A, W[1], u / W[0]] : [W[1], B, (u - W[0]) / (1 - W[0])];
+    return [0, 1].map(i => { const q = ((u < .5 ? a : b).arme || [])[i] || {}; return { zu: mischp(P.haende[i], Q.haende[i], v), ellbogen: mische(beugt(P, i, g), beugt(Q, i, g), v), hand: q.hand, lage: q.lage, haelt: q.haelt, handwinkel: q.handwinkel, daumen: q.daumen }; });
+  };
+  function misch(a, b, t, gerade = true) {
     if (t <= 0) return a; if (t >= 1) return b;
     /* Maß, Ort und Strich, die nur eine Haltung nennt, gelten für beide; andere Zahlen fehlen als 0 */
     const m = (p, q, k) => k === "arme" ? [0, 1].map(i => ({ von: (p || [])[i] || {}, nach: (q || [])[i] || {}, t })) : typeof (p ?? q) === "number" ? ["g", "x", "y", "strich"].includes(k) ? mische(p ?? q, q ?? p, t) : mische(p ?? 0, q ?? 0, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => m(v, q[i])) : p && q && typeof p === "object" ? alles(p, q) : t < .5 ? p : q;
     const alles = (p, q) => Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => k === "blick" ? [k, drehung(p[k] || 0, q[k] ?? p[k] ?? 0, t)] : [k, k in p && k in q || ["huefte", "kopf"].includes(k) || typeof (p[k] ?? q[k]) === "number" || k === "arme" ? m(k === "huefte" ? p[k] || [0, 0] : k === "kopf" ? p[k] || {} : p[k], k === "huefte" ? q[k] || [0, 0] : k === "kopf" ? q[k] || {} : q[k], k) : t < .5 ? p[k] : q[k]]));
-    return alles(a, b);
+    const m0 = alles(a, b), g = a.g || b.g;
+    if (gerade && g && dreht(a, b) && (a.x ?? b.x) !== undefined && (a.y ?? b.y) !== undefined) { const o = { g, x: a.x ?? b.x, y: a.y ?? b.y }, p = { ...o, ...a }, q = { ...o, x: b.x ?? a.x, y: b.y ?? a.y, ...b }; m0.arme = armeGerade(p, q, ...[p, q].map(h => stelle({ ...h, ding: "@@" })), t, g); }
+    return m0;
   }
-  const drehung = (a, b, t) => a + ((b - a + 540) % 360 - 180) * t;
   function wechsel(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
-    const g = a.g || b.g || 3, u = weich(t), m = misch(a, b, u), [A, B] = [a, b].map(q => stelle({ ...q, g, ding: "@@" }));
-    /* wie weit und auf welcher Seite der Ellbogen neben der Linie Schulter–Hand liegt, −1 bis 1 */
-    const beugt = (S, i) => { const s = S.schulter[i], h = S.haende[i], e = S.ellbogen[i], d = Math.hypot(h[0] - s[0], h[1] - s[1]) || 1, q = ((h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0])) / d / g, l = OBERARM + UNTERARM + HANDTIEFE, k = Math.min(d / g, l), n = (OBERARM ** 2 - (l - OBERARM) ** 2 + k * k) / (2 * k); return klemme(q / Math.sqrt(Math.max(OBERARM ** 2 - n * n, 1)), -1, 1); };
-    if (Math.abs(drehung(0, (b.blick || 0) - (a.blick || 0), 1)) > 20) m.arme = [0, 1].map(i => { const q = ((u < .5 ? a : b).arme || [])[i] || {}; return { zu: mischp(A.haende[i], B.haende[i], u), ellbogen: mische(beugt(A, i), beugt(B, i), u), hand: q.hand, lage: q.lage, haelt: q.haelt, handwinkel: q.handwinkel }; });
+    const g = a.g || b.g || 3, u = weich(t), m = misch(a, b, u, false), [A, B] = [a, b].map(q => stelle({ ...q, g, ding: "@@" }));
+    if (dreht(a, b)) m.arme = armeGerade(a, b, A, B, u, g);
     const weit = i => Math.hypot(A.fuesse[i][0] - B.fuesse[i][0], A.fuesse[i][1] - B.fuesse[i][1]), erst = weit(0) >= weit(1) ? 0 : 1, wk = (q, i) => { const w = ((q.beine || [])[i] || {}).winkel; return typeof w === "number" ? w : 0; };
     m.beine = [0, 1].map(i => { const v = weich((t - (i === erst ? 0 : .42)) / .58), p = mischp(A.fuesse[i], B.fuesse[i], v); return { fuss: [p[0], p[1] - (weit(i) > 2 ? 2.6 * g * Math.sin(Math.PI * v) : 0)], winkel: mische(wk(a, i), wk(b, i), v) }; });
     return m;

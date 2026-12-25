@@ -440,9 +440,9 @@ const baustelle = {
       if (f >= LOS + 28) pc = spielt(f, { ...boden, huefte: [0, 0], kopf: { neig: 0, dy: 0 }, wer: "helm", brauen: "hoch", mund: "gerade", seh: [0, .4] }, [[LOS + 28, 14, { blick: 335, kopf: { neig: -10 }, seh: [-.5, -.8], arme: HAENGT, mund: "schief" }], [LOS + 50, 12, { arme: zk, brauen: "sorge" }]]);
     }
     setze(this.c, mensch({ saat: 2, ...pc }));
-    // die dritte läuft mit offenen Armen darunter hin und her und weicht zuletzt aus
+    // die dritte läuft mit offenen Armen daneben hin und her, immer frei sichtbar, und weicht zuletzt aus
     const fang = [{ winkel: [118, 34], hand: "offen" }, { winkel: [108, 34], hand: "offen" }], lauf = { lauf: true, arme: fang, takt: 7, schritt: 21 }, blickt = { arme: fang, kopf: { neig: -16 }, seh: [.2, -.8], augen: "gross", brauen: "hoch", mund: "o" };
-    const pb = spielt(f, { x: 1330, y: B + 14, g: G, blick: 330, wer: "helm", saat: 6, seh: [-.3, -.5], kopf: { neig: -5 } }, [[REISST + 3, 7, { ...blickt, blick: 270 }], [REISST + 10, "geh", 1120, lauf], [REISST + 40, 8, { blick: 450 }], [REISST + 48, "geh", 1260, lauf], [REISST + 70, 8, { blick: 270 }], [REISST + 78, "geh", 1130, lauf], [REISST + 97, 7, { blick: 450 }], [REISST + 104, "geh", 1330, lauf], [LOS + 20, 14, { blick: 330, arme: HAENGT, kopf: { neig: -8 }, augen: "punkt", brauen: "keine", mund: "schief" }], [LOS + 44, 12, { arme: zk, brauen: "skeptisch" }]]);
+    const pb = spielt(f, { x: 1330, y: B + 14, g: G, blick: 330, wer: "helm", saat: 6, seh: [-.3, -.5], kopf: { neig: -5 } }, [[REISST + 3, 7, { ...blickt, blick: 270 }], [REISST + 10, "geh", 1272, lauf], [REISST + 38, 8, { blick: 450 }], [REISST + 46, "geh", 1400, lauf], [REISST + 68, 8, { blick: 270 }], [REISST + 76, "geh", 1272, lauf], [REISST + 97, 7, { blick: 450 }], [REISST + 104, "geh", 1330, lauf], [LOS + 20, 14, { blick: 330, arme: HAENGT, kopf: { neig: -8 }, augen: "punkt", brauen: "keine", mund: "schief" }], [LOS + 44, 12, { arme: zk, brauen: "skeptisch" }]]);
     setze(this.b, mensch(pb));
   }
 };
