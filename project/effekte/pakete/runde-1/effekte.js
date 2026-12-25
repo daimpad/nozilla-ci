@@ -3,44 +3,45 @@
 {
 /* ---- 1 Glühen ---------------------------------------------------------- */
 const gluehen = {
-  n: 90, vorlage: { bild: "keller", motiv: "truhe" },
+  n: 72, vorlage: { bild: "keller", motiv: "truhe" },
   baue(svg, v, o) {
     svg.innerHTML = szene(o.bild, "glu");
-    const w = welt(svg), t = ding(svg, o.motiv), [x, y, b, h] = mitteVon(t);
-    this.g = Math.min(Math.max(Math.max(b, h) / 280, 0.55), 1.6);      // der Hof wächst mit dem Ding
-    this.t = t;
-    const erstes = w.querySelector("[data-id]");
-    // Das Licht bleibt im Raum: Umriss aus Wänden und Boden
-    neu(w, '<clipPath id="glu-raum"><polygon points="-672,-64 0,-400 768,-16 768,432 96,768 -672,384"/></clipPath>', erstes);
-    const g = neu(w, `<defs><radialGradient id="glu-hof"><stop offset="0" stop-color="${GRUEN}"/><stop offset=".3" stop-color="${GRUEN}" stop-opacity=".85"/><stop offset=".65" stop-color="${GRUEN}" stop-opacity=".3"/><stop offset="1" stop-color="${GRUEN}" stop-opacity="0"/></radialGradient></defs>
-      <g transform="translate(${x} ${y})"><circle r="1" fill="url(#glu-hof)"/></g>`, erstes);
-    g.style.mixBlendMode = "multiply";
-    if (o.bild === "keller") g.setAttribute("clip-path", "url(#glu-raum)");
-    this.hof = g.querySelector("circle");
+    const t = ding(svg, o.motiv), [x, y, b, h] = mitteVon(t), w = t.parentNode;
+    this.g = Math.min(Math.max(Math.max(b, h) / 280, 0.55), 1.5);      // der Schein wächst mit dem Ding
+    // Der Schein folgt dem Umriss: dieselbe Form, geweitet und weichgezeichnet, hinter dem Ding
+    const R = 260 * this.g, rahmen = `filterUnits="userSpaceOnUse" x="${x - b / 2 - R}" y="${y - h / 2 - R}" width="${b + 2 * R}" height="${h + 2 * R}" color-interpolation-filters="sRGB"`, schicht = i => `<filter id="glu-${i}" ${rahmen}><feMorphology in="SourceAlpha" operator="dilate" radius="8"/><feGaussianBlur stdDeviation="4"/><feComponentTransfer><feFuncA type="linear" slope="1.4"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="over" result="a"/><feFlood flood-color="${GRUEN}"/><feComposite in2="a" operator="in"/></filter>`;
+    this.schein = neu(w, `<defs>${[0, 1, 2].map(schicht).join("")}</defs>` + [2, 1, 0].map(i => `<g filter="url(#glu-${i})">${t.innerHTML}</g>`).join(""), t);
+    const lage = t.getAttribute("transform"); if (lage) this.schein.setAttribute("transform", lage);
+    this.schein.style.mixBlendMode = "multiply";                       // Linien hinter dem Schein bleiben stehen
+    this.weit = [0, 1, 2].map(i => this.schein.querySelector(`#glu-${i} feMorphology`)); this.weich = [0, 1, 2].map(i => this.schein.querySelector(`#glu-${i} feGaussianBlur`)); this.schicht = [2, 1, 0].map((_, k) => this.schein.children[1 + k]);
   },
   zeige(f, an = 1) {
-    const p = 0.5 - 0.5 * Math.cos(PI2 * f / this.n);        // ein ruhiger Puls in 3 s
-    this.hof.setAttribute("r", r1((330 + 210 * p) * this.g * an));
-    this.t.style.filter = an > 0 ? `drop-shadow(0 0 ${r1((8 + 14 * p) * an)}px ${GRUEN}) drop-shadow(0 0 ${r1((20 + 40 * p) * an)}px ${GRUEN})` : "";
+    // zwei Schläge je Schleife (0,8 Schläge in der Sekunde): schnell hell, langsamer dunkel
+    const t = (f % 36) / 36, p = t < 0.28 ? Math.sin(t / 0.28 * Math.PI / 2) ** 2 : 0.5 + 0.5 * Math.cos((t - 0.28) / 0.72 * Math.PI), g = this.g * an;
+    const W = [4 + 6 * p, 10 + 20 * p, 14 + 34 * p], B = [2.5 + 2 * p, 9 + 9 * p, 18 + 17 * p], D = [1, 0.55 + 0.4 * p, 0.25 + 0.45 * p];
+    this.schein.style.display = an > 0 ? "" : "none";
+    [0, 1, 2].forEach(i => { this.weit[i].setAttribute("radius", r1(Math.max(W[i] * g, 0.1))); this.weich[i].setAttribute("stdDeviation", r1(Math.max(B[i] * g, 0.1))); });
+    [2, 1, 0].forEach((i, k) => this.schicht[k].setAttribute("opacity", r1(D[i] * 100) / 100));
   }
 };
 
 /* ---- 2 Strahlen -------------------------------------------------------- */
 const strahlen = {
   n: 60, vorlage: { bild: "server", motiv: "server" },
-  varianten: { sonne: "Sonne", kranz: "Strahlenkranz" },
+  varianten: { sonne: "Sonne", kranz: "Strahlenkranz", "sonne-schwarz": "Sonne, schwarze Strahlen", "sonne-weiss": "Sonne, weiße Strahlen", "sonne-gelb": "Sonne, gelbe Strahlen", "kranz-schwarz": "Kranz, schwarze Strahlen", "kranz-weiss": "Kranz, weiße Strahlen", "kranz-gelb": "Kranz, gelbe Strahlen" },
   baue(svg, v, o) {
     svg.innerHTML = szene(o.bild, "str");
     svg.querySelector("g[clip-path]").removeAttribute("clip-path");
     const d = ding(svg, o.motiv), w = d.parentNode, [x, y, b, h] = mitteVon(d);
-    this.v = v; this.m = [x, y]; this.halb = Math.hypot(b, h) / 2;
+    const [art, ton = "gruen"] = v.split("-"), F = { gruen: GRUEN, schwarz: INK, weiss: "#fff", gelb: PAPIER }[ton]; this.ton = ton;
+    this.v = v = art; this.m = [x, y]; this.halb = Math.hypot(b, h) / 2;
     if (v === "sonne") {
       // auf einer freien Bühne hinter allem, in einem Raum auf Wand und Boden
-      const g = neu(w, `<path fill="${GRUEN}"/>`, o.ort ? w.querySelector("[data-id]") : w.firstChild);
+      const g = neu(w, (ton === "gelb" ? `<rect x="-4000" y="-4000" width="8000" height="8000" fill="#fff"/>` : "") + `<path fill="${F}"${ton === "gruen" || ton === "schwarz" ? "" : ` stroke="${INK}" stroke-width="4" stroke-linejoin="round"`}/>`, o.ort ? w.querySelector("[data-id]") : w.firstChild);
       if (o.ort) g.style.mixBlendMode = "multiply";
-      this.g = g.firstChild;
+      this.g = g.lastChild;
     }
-    else this.g = neu(w, `<path fill="none" stroke="${INK}" stroke-width="26"/><path fill="none" stroke="${GRUEN}" stroke-width="18"/>`, d);
+    else this.g = neu(w, `<path fill="none" stroke="${INK}" stroke-width="26"/><path fill="none" stroke="${F}" stroke-width="18"/>`, d);
   },
   zeige(f, an = 1) {
     const [x, y] = this.m, u = f / this.n;
@@ -48,7 +49,7 @@ const strahlen = {
     if (this.v === "sonne") {
       const n = 16;
       for (let i = 0; i < n; i++) {
-        const a = (i + u) * PI2 / n, b = a + PI2 / n / 2;
+        const a = (i + u) * PI2 / n, b = a + PI2 / n / (this.ton === "schwarz" ? 5 : 2);
         d += `M${x} ${y}L${r1(x + 2300 * an * Math.cos(a))} ${r1(y + 2300 * an * Math.sin(a))}L${r1(x + 2300 * an * Math.cos(b))} ${r1(y + 2300 * an * Math.sin(b))}Z`;
       }
       this.g.setAttribute("d", d);
@@ -268,8 +269,12 @@ const tastatur = {
     this.t.push({ c: "⌫", r: 10, l: 0, b: 1.6 }, { c: "", r: 10, l: 1, b: 1.6, ein: 1 }, { c: "", r: 10, l: 2, b: 1.6 }, { c: "", r: 10, l: 3, b: 1.6 },
       { c: "", r: 0, l: 4, b: 2 }, { c: "", r: 2, l: 4, b: 6.6 }, { c: "", r: 8.6, l: 4, b: 3 });
     this.t.sort((a, b) => a.r + a.l - b.r - b.l || a.l - b.l);
-    // Anschläge: [Bild, Finger, Zeichen]; der Finger liegt über seiner Taste
-    this.an = [[14, 0, "F"], [26, 2, "H"], [38, 1, "G"], [50, 3, "J"], [62, 0, "F"], [74, 2, "H"], [98, 3, "EIN"]];
+    // Anschläge: [Bild, Finger, Zeichen]; der Finger schwebt über seiner Taste
+    this.an = [[10, 0, "F"], [21, 2, "H"], [32, 1, "G"], [41, 0, "F"], [52, 1, "G"], [63, 2, "H"], [98, 3, "EIN"]];
+    // Wo das Handgelenk steht, damit der gedrückte Finger die Mitte seiner Taste trifft
+    this.lage = { g: 0.72, ansicht: [-12, 180, 0], dreh: 35, arm: 1500 };
+    const trifft = (i, name, r, l) => { const z = this.ip(r, l, 3), h = handZeichnen({ ...this.lage, haltung: this.griff([0, 1, 2, 3].map(j => +(j === i))), an: name, x: z[0], y: z[1] }); return h.p.gelenk; };
+    this.gelenk = trifft(1, "mittelfinger", 4.5, 2.5); const e = trifft(3, "kleiner", 10.45, 1.8); this.rueckt = [e[0] - this.gelenk[0], e[1] - this.gelenk[1]];
   },
   quader(r, l, z, b, t, h, oben, links) {
     const P = (...q) => q.map(x => this.ip(...x).map(r1).join(",")).join(" ");
@@ -293,23 +298,12 @@ const tastatur = {
       else if (k.c) s += `<text transform="matrix(1 .5 -1 .5 ${r1(x)} ${r1(y)})" text-anchor="middle" dominant-baseline="central" font-family="'Space Mono',monospace" font-weight="700" font-size="${E * 0.56}">${k.c}</text>`;
     }
     this.tasten.innerHTML = s;
-    // Hand: vier Finger auf der Grundreihe, zur Eingabetaste rückt die ganze Hand nach rechts
-    const u = weg(f, 80, 16) - weg(f, 146, 18), R = 4.15 * u, L = -1 * u, wippt = 4 * Math.sin(PI2 * f / 84);
-    const linie = (p, w, farbe) => `<polyline points="${p.map(q => this.ip(...q).map(r1).join(",")).join(" ")}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const kn = [0, 1, 2, 3].map(i => [3.75 + i * 0.86 + R, 5.5 + [0.2, -0.05, 0, 0.3][i] + L, 118 + wippt]);
-    const hd = [4.95 + R, 7.3 + L, 104 + wippt], arm = [5.6 + R, 24 + L, 0];
-    const B = 66, flaeche = [kn[0], kn[3], [5.9 + R, 7.2 + L, 104 + wippt], [4.15 + R, 7.2 + L, 104 + wippt]];
-    const poly = (w, farbe) => `<polygon points="${flaeche.map(q => this.ip(...q).map(r1).join(",")).join(" ")}" fill="${farbe}" stroke="${farbe}" stroke-width="${w}" stroke-linejoin="round"/>` + linie([hd, arm], w + 78, farbe);
-    let h = poly(B + 12, INK);
-    kn.forEach((k, i) => {
-      const d = finger[i], tief = 38 * (1 - d) + 54 - 25 * d, spitze = [3.5 + i + R, 2.55 + [0, -0.06, -0.04, 0.02][i] + L, tief];
-      const mitte = [mische(k[0], spitze[0], 0.55), 3.75 + [0.1, -0.1, -0.05, 0.15][i] + L, 150 - 14 * d + wippt];
-      const p = [k, mitte, spitze];
-      h += linie(p, 66, INK) + linie(p, 54, "#fff");
-    });
-    h += poly(B, "#fff");
-    this.hand.innerHTML = h;
-  }
+    // Hand: Zeige-, Mittel- und Ringfinger liegen über F, G und H; für die Eingabetaste rückt die ganze Hand hinüber
+    const u = weg(f, 78, 18) - weg(f, 146, 18), wippt = 4 * Math.sin(PI2 * f / 84), h = handZeichnen({ ...this.lage, haltung: this.griff(finger), an: "gelenk", x: this.gelenk[0] + this.rueckt[0] * u, y: this.gelenk[1] + this.rueckt[1] * u - 46 * Math.sin(Math.PI * u) + wippt });
+    this.hand.innerHTML = h.ganz;
+  },
+  /* Fingerhaltung: d 0 schwebt, 1 drückt */
+  griff: d => ({ f: [[8, 26, 14, 6], [6, 26, 14, 1], [7, 26, 14, -5], [8, 28, 14, -13]].map((q, i) => [q[0] + 11 * d[i], q[1] + 9 * d[i], q[2] + 5 * d[i], q[3]]), d: [[40, 16], [26, 10], [20, 6]], h: [-6, 0] })
 };
 
 /* ---- 9 Zerfall in Quadrate, 10 Bildstörung: auf Leinwand -------------- */

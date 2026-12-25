@@ -10,7 +10,6 @@ staunt = pose(0, aus="ueberraschung")
 # 158 Druckwelle: jemand stampft mitten im Quartier auf
 m = json.load(open(R + "/project/motive/quartier.json"))
 P.szene("quartier", 1.5, ort="quartier", figuren=[dict(m["figuren"][0], id="a", theta=0)] if "sitzt" not in m["figuren"][0] else [])
-P.posen("stampf", 1.5, steht=[pose(0)], hoch=folge(pose(0), pose(0, ("melden", "melden"), augen="kneifen", mund="gepresst"), 4), unten=folge(pose(0, ("melden", "melden"), augen="kneifen", mund="gepresst"), pose(0, ("zucken", "zucken"), augen="gross", mund="klein", stauchung=.05), 4))
 
 # 160 Gummiband
 P.szene("rathaus", 1.05, ort="rathausplatz", ohne=["laterne", "bank"], figuren=[f("a", 6.2, 5.2)])

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "schal-von-zwei-seiten",
+  "js": "p58Schal",
+  "nr": 548,
+  "name": "Ein Schal von zwei Seiten",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen stricken an beiden Enden, die eine Streifen, die andere Karos. In der Mitte treffen sie sich und erfinden ein gemeinsames Muster. Es passt zu gemeinsamen Standards.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gemeinsamer Standard"
+  }
+ },
+ {
+  "id": "laufmasche",
+  "js": "p58Laufmasche",
+  "nr": 549,
+  "name": "Laufmasche",
+  "kategorie": "themenbilder",
+  "text": "Eine Schlaufe hängt am Nagel, und die Masche läuft durch Haus, Straße und Rathaus, bis eine Sicherheitsnadel sie aufhält. Es passt zu kleinen Sicherheitslücken.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kleine Sicherheitslücke"
+  }
+ },
+ {
+  "id": "webstuhl",
+  "js": "p58Webstuhl",
+  "nr": 550,
+  "name": "Webstuhl der Stadt",
+  "kategorie": "themenbilder",
+  "text": "Aus jedem Haus kommt ein Faden, das Schiffchen saust hindurch, und im Tuch erscheint der Stadtplan. Es passt zu Daten, die verschiedene Stellen zusammenführen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten verschiedener Stellen verbinden"
+  }
+ },
+ {
+  "id": "falsch-geknoepft",
+  "js": "p58Geknoepft",
+  "nr": 551,
+  "name": "Falsch geknöpft",
+  "kategorie": "themenbilder",
+  "text": "Knopf für Knopf sitzt sorgfältig, oben bleibt ein Loch übrig. Alles geht wieder auf, bis zum allerersten Knopf. Es passt zu Fehlern am Anfang.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fehler am Anfang"
+  }
+ },
+ {
+  "id": "geflickter-flicken",
+  "js": "p58Geflickt",
+  "nr": 552,
+  "name": "Flicken auf dem Flicken",
+  "kategorie": "themenbilder",
+  "text": "Die Figur stopft dieselbe Stelle wieder und wieder. Am Ende ist der Flicken größer als die Hose und trägt sie. Es passt zu Notlösungen im Dauerbetrieb.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Dauerbetrieb mit Notlösungen"
+  }
+ },
+ {
+  "id": "zelt-aus-flicken",
+  "js": "p58Zelt",
+  "nr": 553,
+  "name": "Zelt aus Flicken",
+  "kategorie": "themenbilder",
+  "text": "Jedes Tuch für sich ist zu klein gegen den Regen. Zusammengenäht und am Mast aufgezogen werden die drei Tücher ein Dach. Es passt zu Verbünden, die schützen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 292,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Verbund, der schützt"
+  }
+ },
+ {
+  "id": "naehmaschine",
+  "js": "p58Naehmaschine",
+  "nr": 554,
+  "name": "Nähmaschine ohne Pause",
+  "kategorie": "themenbilder",
+  "text": "Die Maschine näht über Stoff, Brief und Teller, die Figur liest. Kurz vor der Hand trifft die andere Hand den Schalter. Es passt zu Automatik ohne Aufsicht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Automatik ohne Aufsicht"
+  }
+ },
+ {
+  "id": "seil-durchs-nadeloehr",
+  "js": "p58Nadeloehr",
+  "nr": 555,
+  "name": "Seil durchs Nadelöhr",
+  "kategorie": "themenbilder",
+  "text": "Das dicke Seil passt nicht hindurch, auch nicht mit Anlauf. Aufgedröselt geht es Faden für Faden. Es passt zu großen Aufgaben, die zerlegt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 322,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Große Aufgabe zerlegen"
+  }
+ },
+ {
+  "id": "schnittmuster",
+  "js": "p58Schnitt",
+  "nr": 556,
+  "name": "Schnittmuster auf Reisen",
+  "kategorie": "themenbilder",
+  "text": "Ein Bogen Papier wandert über drei Tische, und es entstehen Mantel, Zelt und Drachen mit derselben Naht. Es passt zur Nachnutzung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 302,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nachnutzung"
+  }
+ },
+ {
+  "id": "klettverschluss",
+  "js": "p58Klett",
+  "nr": 557,
+  "name": "Klettverschluss",
+  "kategorie": "themenbilder",
+  "text": "Zwei Teile fliegen aufeinander zu und halten. Das dritte kommt mit einem Knopf und rutscht immer wieder ab. Es passt zu offenen Schnittstellen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 176,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Offene Schnittstellen"
+  }
+ }
+]

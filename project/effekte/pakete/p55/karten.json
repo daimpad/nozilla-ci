@@ -1,0 +1,160 @@
+[
+ {
+  "id": "paragrafenreiter",
+  "js": "p55reiter",
+  "nr": 515,
+  "name": "Paragrafenreiter",
+  "kategorie": "themenbilder",
+  "text": "Eine Person reitet auf einem Paragrafenzeichen wie auf einem Steckenpferd. An jeder Schranke hält sie an, öffnet, reitet hindurch, wendet und schließt sie wieder. Eine andere geht einfach außen herum. Es passt zu Regeln, die nur um der Regel willen gelten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "zweck": "Regel um der Regel willen"
+  }
+ },
+ {
+  "id": "papiertiger",
+  "js": "p55tiger",
+  "nr": 516,
+  "name": "Papiertiger",
+  "kategorie": "themenbilder",
+  "text": "Ein gefalteter Tiger brüllt, dass die Blätter fliegen. Ein Luftzug faltet ihn zusammen, und auf dem Boden sitzt ein kleines, gekränktes Papierkätzchen. Es passt zu Drohungen ohne Folgen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "zweck": "Drohung ohne Folgen"
+  }
+ },
+ {
+  "id": "platzhirsch",
+  "js": "p55hirsch",
+  "nr": 517,
+  "name": "Platzhirsch",
+  "kategorie": "themenbilder",
+  "text": "Der Hirsch thront am Kopf des Tisches. Beim Hinausgehen bleibt sein Geweih im Türrahmen hängen, und die anderen hängen ihre Mäntel daran auf. Es passt zu Machtansprüchen, die niemand mehr ernst nimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 298,
+   "danach": "steht",
+   "zweck": "Machtanspruch"
+  }
+ },
+ {
+  "id": "eilschnecke",
+  "js": "p55schnecke",
+  "nr": 518,
+  "name": "Eilzustellung",
+  "kategorie": "themenbilder",
+  "text": "Eine Schnecke mit Dienstmütze trägt ein Blatt mit Eilzeichen. Die Kamera überholt sie, das Jahr vergeht, und beim Empfänger ist der Bart bis zum Boden gewachsen. Es passt zu langen Laufzeiten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 298,
+   "danach": "steht",
+   "zweck": "lange Laufzeiten",
+   "gruen": true
+  }
+ },
+ {
+  "id": "suendenbock",
+  "js": "p55bock",
+  "nr": 519,
+  "name": "Sündenbock",
+  "kategorie": "themenbilder",
+  "text": "Drei Hände hängen einem Bock nacheinander Schilder um. Er sieht sie an, nimmt sie ab und gibt jedes dorthin zurück, wo es herkam. Es passt zu Schuldzuweisungen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 298,
+   "danach": "steht",
+   "zweck": "Schuldzuweisung"
+  }
+ },
+ {
+  "id": "kroete-auf-dem-teller",
+  "js": "p55kroete",
+  "nr": 520,
+  "name": "Kröte auf dem Teller",
+  "kategorie": "themenbilder",
+  "text": "Unter der Haube sitzt eine Kröte, und beide sehen sich lange an. Die Person legt das Besteck weg und rückt der Kröte einen Stuhl hin. Es passt zu Kompromissen, mit denen man leben lernt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 348,
+   "danach": "steht",
+   "zweck": "Kompromiss"
+  }
+ },
+ {
+  "id": "archiveule",
+  "js": "p55eule",
+  "nr": 521,
+  "name": "Archiveule",
+  "kategorie": "themenbilder",
+  "text": "Im Dunkeln leuchten nur zwei Augen. Die Eule dreht den Kopf ganz herum und zeigt mit dem Flügel auf ein einziges Fach. Das Licht geht an, und es stimmt. Es passt zu Erfahrungswissen, das in keiner Akte steht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 308,
+   "danach": "steht",
+   "zweck": "Erfahrungswissen",
+   "gruen": true
+  }
+ },
+ {
+  "id": "haarspalter",
+  "js": "p55haar",
+  "nr": 522,
+  "name": "Haarspalter",
+  "kategorie": "themenbilder",
+  "text": "Eine Person legt ein Haar auf den Amboss, nimmt Maß und spaltet es mit einem winzigen Beil. Unter der Lupe misst sie beide Hälften nach. Es passt zu übertriebener Genauigkeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 308,
+   "danach": "steht",
+   "zweck": "übertriebene Genauigkeit",
+   "gruen": true
+  }
+ },
+ {
+  "id": "erbsenzaehler",
+  "js": "p55erbse",
+  "nr": 523,
+  "name": "Erbsenzähler",
+  "kategorie": "themenbilder",
+  "text": "Eine Person zählt Erbsen einzeln ab. Eine rollt davon, und sie läuft ihr durch das ganze Haus nach, während hinter ihr der Sack platzt. Es passt zu Kleinigkeiten, die das Wichtige verdrängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 328,
+   "danach": "steht",
+   "zweck": "Kleines vor Wichtigem",
+   "gruen": true
+  }
+ },
+ {
+  "id": "wasserkopf",
+  "js": "p55wasserkopf",
+  "nr": 524,
+  "name": "Wasserkopf",
+  "kategorie": "themenbilder",
+  "text": "Mit jedem neuen Hut wächst der Kopf, der Körper darunter bleibt klein und schwankt. Am Ende müssen zwei andere den Kopf tragen. Es passt zu viel Verwaltung für wenig Arbeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 318,
+   "danach": "steht",
+   "zweck": "zu viel Verwaltung für wenig Arbeit"
+  }
+ },
+ {
+  "id": "strohmann",
+  "js": "p55stroh",
+  "nr": 525,
+  "name": "Strohmann",
+  "kategorie": "themenbilder",
+  "text": "Ein Strohmann spricht überzeugend am Pult, doch ein Halm nach dem anderen fällt heraus. Dahinter wird die Hand sichtbar, die ihn hält. Es passt zu verdeckten Interessen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 318,
+   "danach": "steht",
+   "zweck": "verdeckte Interessen"
+  }
+ }
+]

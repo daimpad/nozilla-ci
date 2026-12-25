@@ -5816,7 +5816,7 @@ def selbsttest():
     soll = {"": (62, 212, 212, 299, 150, [62, 0, 1], [211, 149, 1], ["film"]),
             "-wechsel": (84, 158, 191, 191, 107, [84, 0, 1], [190, 73, 1], ["danach", "film"]),
             "-eigen": (53, 225, 258, 258, 258, [0, 0, 1], [257, 171, 1], []),
-            "-schleife": (110, 240, 240, 240, 130, [110, 0, 0], [239, 39, 1.0], ["film"])}
+            "-schleife": (110, 240, 240, 240, 130, [110, 0, 0], [239, 57, 1.0], ["film"])}
     if plan != soll:
         falsch.append(f"Zeitplan der Effekte: {plan}")
     ef = lambda **f: lambda d: d["effekt"].update(f)

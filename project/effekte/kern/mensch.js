@@ -267,7 +267,8 @@ const MENSCH = (() => {
       const mein = q => q >= 1 && (q + erster) % 2 === i; let j = Math.min(Math.floor(t + flug) + 1, N); while (j >= 1 && !mein(j)) j--;
       const ort = q => q < 1 ? 0 : Math.min(q, n) * h, naechster = j + 2 <= N ? j + 2 : 0;
       let d = ort(j), hoch = 0, wk = 0;
-      const start = j < 1 ? 0 : j - 1 - flug, lang = 1 + flug, v = j >= 1 ? (t - start) / lang : 2, klein = j >= N ? .5 : 1;
+      const start = j < 1 ? 0 : Math.max(0, j - 1 - flug), lang = j < 1 ? 1 : j - start, v = j >= 1 ? (t - start) / lang : 2,   // der erste Schritt beginnt im Stand, auch beim Laufen
+        klein = j >= N ? .5 : 1;
       if (v < 1 && v >= 0) { const e = klemme((v - .03) / .92, 0, 1); d = mischp([ort(j - 2)], [ort(j)], e - Math.sin(PI2 * e) / PI2 * .75)[0]; hoch = (lauf ? 7.5 : 3.2) * klein * Math.sin(Math.PI * Math.min(e ** .85, 1)); }
       if (v < 1.2) wk = klein * (lauf ? stuetz(v, [[0, 30], [.3, 62], [.7, 6], [.95, -12], [1.15, 0]]) : stuetz(v, [[0, j <= 2 && j === 1 ? 8 : 20], [.2, 28], [.55, 2], [.88, -13], [1.14, 0]]));
       const naechst = naechster ? naechster - 1 - flug : (j < 1 ? (mein(1) ? 0 : 1) - flug : 99);   // Beginn des nächsten Schwungs: die Ferse hebt sich vorher
@@ -311,7 +312,8 @@ const MENSCH = (() => {
   const lid = (f, saat = 0) => { const q = f + 37 * saat, k = Math.floor(q / 112), d = q - k * 112 - 18 - 76 * zufall(k + 13 * saat + 3); return d >= 0 && d < 6 ? [.45, 1, 1, 1, .6, .25][Math.floor(d)] : 0; };
   function misch(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
-    const m = (p, q, k) => k === "arme" ? [0, 1].map(i => ({ von: (p || [])[i] || {}, nach: (q || [])[i] || {}, t })) : typeof (p ?? q) === "number" ? mische(p ?? 0, q ?? 0, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => m(v, q[i])) : p && q && typeof p === "object" ? alles(p, q) : t < .5 ? p : q;
+    /* Maß, Ort und Strich, die nur eine Haltung nennt, gelten für beide; andere Zahlen fehlen als 0 */
+    const m = (p, q, k) => k === "arme" ? [0, 1].map(i => ({ von: (p || [])[i] || {}, nach: (q || [])[i] || {}, t })) : typeof (p ?? q) === "number" ? ["g", "x", "y", "strich"].includes(k) ? mische(p ?? q, q ?? p, t) : mische(p ?? 0, q ?? 0, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => m(v, q[i])) : p && q && typeof p === "object" ? alles(p, q) : t < .5 ? p : q;
     const alles = (p, q) => Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => k === "blick" ? [k, drehung(p[k] || 0, q[k] ?? p[k] ?? 0, t)] : [k, k in p && k in q || ["huefte", "kopf"].includes(k) || typeof (p[k] ?? q[k]) === "number" || k === "arme" ? m(k === "huefte" ? p[k] || [0, 0] : k === "kopf" ? p[k] || {} : p[k], k === "huefte" ? q[k] || [0, 0] : k === "kopf" ? q[k] || {} : q[k], k) : t < .5 ? p[k] : q[k]]));
     return alles(a, b);
   }
