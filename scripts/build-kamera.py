@@ -2087,8 +2087,9 @@ class Szene:
                 e["bild" if art == "kamera" else "ab"] = start
                 e["_wort"] = zeiten[e["wort"][1]][0]
                 # Auf der Rahmenkarte steht zwischen zwei Bewegungen eine Pause, sonst liest die
-                # Prüfung fertiger Videos zwei Zeilen als eine Bewegung
-                frei = start + self._dauer(art, e) + (RAHMEN_PAUSE if art == "kartenzeile" else 0)
+                # Prüfung fertiger Videos zwei Zeilen als eine Bewegung; ebenso nach dem Öffnen der
+                # zweiten Hälfte eines geteilten Bildes, in der gleich darauf etwas erscheint
+                frei = start + self._dauer(art, e) + (RAHMEN_PAUSE if art in ("kartenzeile", "teilung") else 0)
             self.saetze.append({"satz": s, "ab": zeiten[0][0], "bis": ende, "pause": pause,
                                 "gedehnt": naechster - ende - pause})
             t = naechster
@@ -3577,8 +3578,13 @@ class Szene:
         linie = HAUS(min((i - ab) / WECHSEL_BILDER, 1))
         offen = HAUS(min(max((i - ab - TEILUNG_OEFFNET) / WECHSEL_BILDER, 0), 1))
         x0, x1 = self.zweite.feld
-        zweite = (f'<clipPath id="{ids}-teil"><rect x="{x0}" width="{x1 - x0}" height="{f(H * offen)}"/></clipPath>'
-                  f'<g clip-path="url(#{ids}-teil)">{self.zweite.bild(i, ids + "z")}</g>') if offen > 0 else ""
+        # ohne Regung gerechnet (Prüfung des Standbilds) ruht auch die zweite Hälfte; danach lebt sie wieder
+        self.zweite.regung_an = self.__dict__.get("regung_an", True)
+        try:
+            zweite = (f'<clipPath id="{ids}-teil"><rect x="{x0}" width="{x1 - x0}" height="{f(H * offen)}"/></clipPath>'
+                      f'<g clip-path="url(#{ids}-teil)">{self.zweite.bild(i, ids + "z")}</g>') if offen > 0 else ""
+        finally:
+            self.zweite.regung_an = True
         hoch = H if self.ort or self.zweite.ort else ZONE
         return (f'{eigen}{zweite}<rect x="{TEILUNG_LINIE[0]}" width="{TEILUNG["linie"]}" '
                 f'height="{f(hoch * linie)}" fill="{B.INK}"/>')
@@ -5683,6 +5689,15 @@ def selbsttest():
         falsch.append("geteilt.json: Die Motive rücken nicht um 480 Bildpunkte in ihre Hälfte")
     if not any(k["wer"] == "geteilt-zuhause.a" and k["von"] >= ab + TEILUNG_OEFFNET for k in aus_.get("regung", [])):
         falsch.append("geteilt.json: Die zweite Hälfte lebt nicht im Stand (Kästen unter regung)")
+    # Die Prüfung des Standbilds rechnet ohne Regung: Dann ruht auch der Lidschlag der zweiten Hälfte
+    lid = [k for k in aus_.get("regung", []) if k["wer"] == "geteilt-zuhause.a"
+           and sz._bild(k["von"] - 1) == sz._bild(k["von"] + 1)]
+    if not lid or any(sz.bild(k["von"] - 1) == sz.bild(k["von"] + 1) for k in lid):
+        falsch.append("geteilt.json: Der Lidschlag der zweiten Hälfte ist im Bild nicht zu sehen")
+    sz.regung_an = False
+    if any(sz.bild(k["von"] - 1) != sz.bild(k["von"] + 1) for k in lid):
+        falsch.append("geteilt.json: Ohne Regung gerechnet bewegt sich die zweite Hälfte noch")
+    sz.regung_an = True
     erwarte("Geteilt: Datei fehlt", lambda d: d["geteilt"].update(mit="fehlt.json"), "gibt es nicht", gt)
     erwarte("Geteilt: Feld unbekannt", lambda d: d["geteilt"].update(rechts="x.json"), "geteilt: {mit, seite?, ab | wort}", gt)
     erwarte("Geteilt: Seite", lambda d: d["geteilt"].update(seite="oben"), "seite ist „links“ oder „rechts“", gt)

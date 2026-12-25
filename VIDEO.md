@@ -236,7 +236,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Orte zur selben Zeit. Eine Szene nennt mit `geteilt` eine zweite Szene;
   mit ihrem Stichwort wird in der Mitte eine Trennlinie in Tinte (3 px) von
   oben gezogen, nach 9 Bildern Stand öffnet sich die zweite Hälfte von oben
-  (je 15 Bilder). Die Motive beider Szenen rücken um 480 px in ihre Hälfte.
+  (je 15 Bilder); was danach erscheint, wartet weitere 9 Bilder. Die Motive
+  beider Szenen rücken um 480 px in ihre Hälfte.
   Die zweite Szene steht und lebt nur im Stand, Stimme, Bewegungen und
   Einblendungen gehören der ersten. Zusammen gelten die Grenzen eines Bildes:
   höchstens drei Figuren, ein Fabelwesen, eine grüne Stelle; Figuren halten
@@ -283,7 +284,10 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   behalten ihre Stärke, das Raster wächst wie in jeder Fahrt. Schwarz ist
   hier eine Fläche des Übergangs und steht nur, solange er läuft. Während
   eines Übergangs spricht niemand und es erscheint nichts; das Grün bleibt
-  bei der alten Bühne, bis die neue steht. Die Rückblende (entschieden am
+  bei der alten Bühne, bis die neue steht. Einblendungen, die am Ende der
+  alten Szene noch stehen, gehören zu ihrem Bild: Sie bleiben stehen, bis der
+  Übergang sie abdeckt, fahren mit der Kamera mit und gehen mit dem Blatt
+  einer Rückblende. Die Rückblende (entschieden am
   24. 12. 2026) besteht aus zwei Übergängen, `blatt-zurueck` an der ersten
   Szene des Früheren und `blatt-vor` an der ersten Szene danach; beide
   zusammen zählen als ein Übergang, die Rückblende endet in ihrem Teil, in

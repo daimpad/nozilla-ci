@@ -49,7 +49,12 @@ Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
 
 Gemessen wird auf halber Auflösung mit nächstem Nachbarn, damit keine
 Mischfarben entstehen. Das Ende der Hauskurve bewegt weniger als einen
-Bildpunkt: Eine Bewegung von 500 ms misst 13 bis 15 Bilder.
+Bildpunkt: Eine Bewegung von 500 ms misst 13 bis 15 Bilder. Was über der
+Untertitelzone beginnt und in ihr ausläuft (die Trennlinie des geteilten
+Bildes), endet erst dort. Nach einer Fahrt, auch dem Blatt der Rückblende,
+zählt das dünne Nachbessern des Kodierers nicht zur Fahrt. Was aus einem
+Punkt wächst (eine Blase), darf bis 3 Bilder nach der Bewegung einsetzen,
+zu der es gehört.
 """
 from __future__ import annotations
 
@@ -90,6 +95,8 @@ SCHNITT_ZELLEN = 0.05        # Schnitt: so viel des Rasters ändert sich in eine
 FAHRT_ZELLEN = 0.3           # Fahrt: so viel des Rasters ändert sich …
 FAHRT_INHALT = 0.8           # … und so viel des Bildinhalts bewegt sich
 MESS_TOLERANZ = 3            # Bilder, die das Ende der Hauskurve unter einem Bildpunkt bleibt
+NACHBESSERN = 0.01           # Anteil der stärksten Änderung einer Bewegung, unter dem dünne Änderungen an ihrem Ende nur
+                             # Nachbessern des Kodierers sind (gemessen nach einer Fahrt an einem Ort: 0,3 %, 5 Bilder lang)
 KURZ_AB = DAUER[0] - 2       # kürzer gilt erst darunter (400 ms auf der Hauskurve misst 10–12)
 KURZ_ZELLEN = 40             # erst ab dieser Größe ist das Ende der Kurve sichtbar
 RUHE_VOR_SCHNITT = ABLAUF["standbildAmEndeBilder"]   # 33 Bilder: Standbild am Ende einer Szene (VIDEO.md, Abschnitt 6)
@@ -322,9 +329,9 @@ def messen(video: Path, regung=None) -> dict:
 
     masken = regung_masken(regung)
     tafel = farbtafel()
-    reihen = {k: [] for k in ("geaendert", "geaendert_dick", "misch", "fremd", "gruen_stellen",
+    reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "fremd", "gruen_stellen",
                               "tinte", "zone_inhalt", "untertitel", "rand", "regt_sich")}
-    zellen, dick, inhalt = [], [], []
+    zellen, dick, inhalt, zellen_zone = [], [], [], []
     vorher = None
     for j, f in enumerate(einzelbilder(video)):
         q = f >> 3
@@ -350,10 +357,11 @@ def messen(video: Path, regung=None) -> dict:
         reihen["rand"].append(0.0 if ort else float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
         inhalt.append(np.packbits(raster(haupt != K_PAPIER, ZELLE) >= ZELLE_AB))
         if vorher is None:
-            for k in ("geaendert", "geaendert_dick", "regt_sich"):
+            for k in ("geaendert", "geaendert_dick", "geaendert_zone", "regt_sich"):
                 reihen[k].append(0)
             zellen.append(np.zeros((0, 2), int))
             dick.append(np.zeros((0, 2), int))
+            zellen_zone.append(np.zeros((0, 2), int))
         else:
             unterschied = np.abs(f.astype(np.int16) - vorher.astype(np.int16)).max(2)
             reihen["regt_sich"].append(int((unterschied > RUHE_AENDERUNG).sum()))
@@ -367,8 +375,12 @@ def messen(video: Path, regung=None) -> dict:
             reihen["geaendert_dick"].append(int(d2.sum()))
             zellen.append(np.argwhere(raster(d[:ZONE], ZELLE) >= ZELLE_AB))
             dick.append(np.argwhere(raster(d2, ZELLE) > 0))
+            # Die Untertitelzone zählt nur für die Dauer einer Bewegung, die in sie hineinläuft (Trennlinie, Ort bis
+            # zum Bildrand); ihre Zellen liegen im Raster unter denen des Bildes darüber.
+            reihen["geaendert_zone"].append(int(d[ZONE:].sum()))
+            zellen_zone.append(np.argwhere(raster(d[ZONE:], ZELLE) >= ZELLE_AB) + [ZONE // ZELLE, 0])
         vorher = f
-    return {"reihen": reihen, "zellen": zellen, "dick": dick, "inhalt": inhalt}
+    return {"reihen": reihen, "zellen": zellen, "dick": dick, "inhalt": inhalt, "zellen_zone": zellen_zone}
 
 
 # ------------------------------------------------------------ Auswerten
@@ -449,17 +461,34 @@ def bewegungen(m: dict) -> list[dict]:
                 bew[tuple(m["zellen"][i].T)] = True
         return (bew & inh).sum() / max(1, inh.sum())
 
+    # Was über der Untertitelzone beginnt und in ihr ausläuft (die Trennlinie des geteilten Bildes, die Hälfte, die
+    # sich bis zum Bildrand öffnet), endet erst dort. Was sich nur in der Zone ändert, zählt nicht.
+    zone = r.get("geaendert_zone") or [0] * n
+    zellen = [np.concatenate([z, u]) if len(u) else z for z, u in zip(m["zellen"], m["zellen_zone"])] \
+        if m.get("zellen_zone") else m["zellen"]
     aus = []
     offen = deque(laeufe(r["geaendert"], BEWEGT_AB, LUECKE))
     while offen:
         a, b = offen.popleft()
         if max(r["geaendert_dick"][a:b]) < BEWEGT_AB:
             continue                                # nur flackernde Kanten
+        while b < n and zone[b] > BEWEGT_AB:
+            b += 1                                  # läuft in der Zone weiter
+            while offen and offen[0][0] <= b:
+                b = max(b, offen.popleft()[1])      # und geht in die nächste über
         werte = r["geaendert"][a:b]
         if b - a > 1 and bedeckt(a, a + 1) >= SCHNITT_ZELLEN and werte[0] > 4 * max(werte[1:3]):
             if sum(werte[1:]) >= 0.05 * werte[0]:
                 offen.appendleft((a + 1, b))        # die Bewegung beginnt gleich nach dem Schnitt
             b = a + 1                               # sonst nur Nachbessern des Kodierers
+        # Nach einer Fahrt (auch dem Blatt der Rückblende) bessert der Kodierer einige Bilder lang einzelne Kanten
+        # nach: dünn und ein Bruchteil der Bewegung, kein Teil von ihr. Nur dort: Das Ende der Hauskurve einer
+        # kleinen Bewegung ist ebenso dünn und gehört zu ihr.
+        spitze, ende = max(r["geaendert"][a:b]), b
+        while ende - a > 1 and r["geaendert_dick"][ende - 1] == 0 and r["geaendert"][ende - 1] + zone[ende - 1] < NACHBESSERN * spitze:
+            ende -= 1
+        if ende < b and ende - a >= 6 and bedeckt(a, ende) >= FAHRT_ZELLEN and inhaltsanteil(a, ende) >= FAHRT_INHALT:
+            b = ende
         anteil = bedeckt(a, b)
         if b - a <= 2:
             art = "schnitt" if anteil >= SCHNITT_ZELLEN else "wechsel"
@@ -469,7 +498,7 @@ def bewegungen(m: dict) -> list[dict]:
             art = "bewegung"
         vorher, nachher = r["misch"][max(0, a - 1)], r["misch"][min(n - 1, b)]
         aus.append({"von": a, "bis": b, "art": art,
-                    "teile": teilbewegungen(m["zellen"], m["dick"], a, b) if art == "bewegung" else [],
+                    "teile": teilbewegungen(zellen, m["dick"], a, b) if art == "bewegung" else [],
                     "zwischenton": max(r["misch"][a:b]) - max(vorher, nachher)})
     return aus
 
@@ -533,8 +562,9 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
         if x["art"] != "bewegung":
             continue
         teile = [t for t in x["teile"] if t["bis"] - t["von"] >= 3]
+        # Was aus einem Punkt wächst (eine Blase aus ihrer Spitze), ist erst nach einigen Bildern groß genug zum Messen
         zugleich = [(s, t) for j, s in enumerate(teile) for t in teile[j + 1:]
-                    if t["von"] < s["bis"] - 1 and t["von"] - s["von"] > 2]
+                    if t["von"] < s["bis"] - 1 and t["von"] - s["von"] > MESS_TOLERANZ]
         if zugleich:
             s, t = zugleich[0]
             neu("Hinweis", "nacheinander", t["von"], f"eine Bewegung beginnt {t['von'] - s['von']} Bilder nach der vorigen, "
@@ -857,6 +887,87 @@ def _ort_bis_zum_rand(im, i):
     return im
 
 
+def _geteiltes_bild(im, i):
+    """Geteiltes Bild an einem Ort bis zum Bildrand: Die Trennlinie (3 px) wird von oben über die ganze Höhe gezogen
+    (Bild 10 bis 25), nach 9 Bildern öffnet sich die rechte Hälfte von oben (Bild 34 bis 49). Beide laufen in der
+    Untertitelzone aus: zwei Bewegungen von 500 ms, keine davon zu kurz."""
+    from PIL import Image, ImageDraw
+
+    d = ImageDraw.Draw(im)
+    for k in range(-900, 1900, 220):
+        d.line([(k, 0), (k + 2160, 1080)], fill=FARBEN[2], width=2)
+    linie = _hauskurve(min(1, max(0, (i - 10) / 15)))
+    offen = _hauskurve(min(1, max(0, (i - 34) / 15)))
+    if offen > 0:
+        haelfte = Image.new("RGB", (BREITE // 2, HOEHE), FARBEN[0])
+        h = ImageDraw.Draw(haelfte)
+        for k in range(0, 1200, 180):
+            h.line([(k, 1080), (k + 900, 0)], fill=FARBEN[2], width=2)
+        h.rectangle([300, 300, 620, 620], fill=FARBEN[1], outline=FARBEN[2], width=3)
+        im.paste(haelfte.crop((0, 0, BREITE // 2, max(1, round(HOEHE * offen)))), (BREITE // 2, 0))
+    if linie > 0:
+        d.rectangle([BREITE // 2 - 2, 0, BREITE // 2, round(HOEHE * linie)], fill=FARBEN[2])
+    return im
+
+
+def _waechst_aus_punkt(im, i):
+    """Eine Bewegung auf der Hauskurve (Bild 15 bis 30), in denselben Bildern wächst daneben eine Gedankenblase aus
+    ihrer Spitze: erst zwei kleine Kreise, ab der Hälfte der Kurve die Wolke. Sie ist erst nach drei Bildern groß
+    genug zum Messen und gehört doch zur selben Bewegung: kein Befund „nacheinander“."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(im)
+    p = _hauskurve(min(1, max(0, (i - 15) / 15)))
+    d.rectangle([300 + 300 * p, 300, 500 + 300 * p, 500], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    if p > 0:
+        x, y = 1300, 700                                   # Spitze der Blase
+        d.ellipse([x - 6 * p, y - 6 * p, x + 6 * p, y + 6 * p], fill=FARBEN[1], outline=FARBEN[2], width=2)
+        d.ellipse([x - 10 * p, y - 40 - 10 * p, x + 10 * p, y - 40 + 10 * p], fill=FARBEN[1], outline=FARBEN[2], width=2)
+        if p > 0.5:
+            q = (p - 0.5) / 0.5
+            d.ellipse([x - 130 * q, y - 90 - 150 * q, x + 130 * q, y - 90], fill=FARBEN[1], outline=FARBEN[2], width=3)
+    return im
+
+
+def _fahrt_mit_nachbessern() -> list[str]:
+    """Reine Prüfung von bewegungen(): Nach einer Fahrt von 30 Bildern bessert der Kodierer fünf Bilder lang dünn
+    nach (Messung an einem Musterfilm mit Ort: 286, 145, 56, 20, 18 Bildpunkte nach rund 87 000): Die Fahrt misst
+    30 Bilder. Das dünne Ende einer kleinen Bewegung gehört dagegen zu ihr."""
+    import numpy as np
+
+    form = (ZONE // ZELLE, W // ZELLE)
+    alle = np.argwhere(np.ones(form, bool))
+    inhalt = np.packbits(np.ones(form, bool))
+    klein = np.argwhere(np.ones((6, 10), bool)) + [20, 40]
+    leer = np.zeros((0, 2), int)
+
+    def messung(bilder):
+        """bilder: je Bild (geänderte Bildpunkte, Zellen, flächig)."""
+        bilder = [(0, leer, False)] * 5 + bilder + [(0, leer, False)] * 5
+        n = len(bilder)
+        return {"reihen": {"geaendert": [g for g, _, _ in bilder], "geaendert_dick": [g // 3 if f else 0 for g, _, f in bilder],
+                           "geaendert_zone": [0] * n, "misch": [0] * n},
+                "zellen": [z for _, z, _ in bilder], "dick": [z if f else leer for _, z, f in bilder],
+                "inhalt": [inhalt] * n, "zellen_zone": [leer] * n}
+
+    def gemessen(bilder):
+        return [(x["art"], x["von"], x["bis"]) for x in bewegungen(messung(bilder))]
+
+    duenn = lambda werte, zellen: [(v, zellen[:3], False) for v in werte]
+    falsch = []
+    fahrt = gemessen([(87000, alle, True)] * 30 + duenn([286, 145, 56, 20, 18], alle))
+    if fahrt != [("fahrt", 5, 35)]:
+        falsch.append(f"Fahrt mit Nachbessern: {fahrt} statt einer Fahrt von Bild 5 bis 35")
+    kurz = gemessen([(3000, klein, True)] * 11 + duenn([20, 12], klein))
+    if kurz != [("bewegung", 5, 18)]:
+        falsch.append(f"dünnes Ende einer kleinen Bewegung: {kurz} statt Bild 5 bis 18")
+    # Nach einem Schnitt beginnt gleich eine kleine Bewegung: Ihr dünnes Ende bleibt, auch wenn der Schnitt groß war
+    schnitt = gemessen([(125000, alle, True)] + [(2000, klein, True)] * 10 + duenn([24], klein))
+    if schnitt != [("schnitt", 5, 6), ("bewegung", 6, 17)]:
+        falsch.append(f"Bewegung gleich nach einem Schnitt: {schnitt} statt Schnitt in Bild 5 und Bewegung von Bild 6 bis 17")
+    return falsch
+
+
 def selbsttest() -> int:
     import tempfile
 
@@ -871,10 +982,14 @@ def selbsttest() -> int:
         _probevideo(o / "blatt.mp4", 2, _blatt_oeffnet, None)
         _probevideo(o / "regung.mp4", 3.5, _regung_im_stand, None)
         _probevideo(o / "ort.mp4", 5, _ort_bis_zum_rand, None)
+        _probevideo(o / "geteilt.mp4", 3, _geteiltes_bild, None)
+        _probevideo(o / "blase.mp4", 2, _waechst_aus_punkt, None)
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
         b = auswerten(o / "blatt.mp4")
         ort = auswerten(o / "ort.mp4")
+        gt = auswerten(o / "geteilt.mp4")
+        bl = auswerten(o / "blase.mp4")
         ohne = [x["von"] for x in auswerten(o / "regung.mp4")["bewegungen"]]
         rg = auswerten(o / "regung.mp4", regung=REGUNG_PROBE)
         szene = auswerten(o / "regung.mp4", regung={"fps": FPS, "regung": [
@@ -917,6 +1032,16 @@ def selbsttest() -> int:
             fehler.append(f"Regung im Stand mit --regung ({name}): {mit} statt allein der Bewegung ab Bild 41")
         if [b for b in e["befunde"] if b.pruefung not in ("lautheit",)]:
             fehler.append(f"Regung im Stand mit --regung ({name}): " + "; ".join(f"{b.pruefung} {b.text}" for b in e["befunde"]))
+    if [x["art"] for x in gt["bewegungen"]] != ["bewegung"] * 2 or not all(13 <= d <= 15 for d in gt["dauern"]) \
+            or [x for x in gt["befunde"] if x.pruefung != "lautheit"]:
+        fehler.append(f"geteiltes Bild: {[x['art'] for x in gt['bewegungen']]} mit {gt['dauern']} Bildern statt zweier "
+                      "Bewegungen von 13 bis 15 Bildern; " + "; ".join(f"{x.pruefung} {x.zeit} {x.text}" for x in gt["befunde"]))
+    spaet = [t["von"] - x["teile"][0]["von"] for x in bl["bewegungen"] for t in x["teile"][1:]]
+    if spaet != [3]:
+        fehler.append(f"Blase wächst aus ihrer Spitze: Die Probe misst ihren Einsatz {spaet} Bilder nach der Bewegung statt 3")
+    if [x for x in bl["befunde"] if x.pruefung != "lautheit"]:
+        fehler.append("Blase wächst aus ihrer Spitze: " + "; ".join(f"{x.pruefung} {x.zeit} {x.text}" for x in bl["befunde"]))
+    fehler += _fahrt_mit_nachbessern()
     if "2 Kästen" not in bericht(rg):
         fehler.append("Regung im Stand: Bericht nennt die ausgesparten Kästen nicht")
     if b["ton"]["spitze_dbtp"] != float("-inf") or "Spitze −∞ dBTP" not in still:
@@ -937,7 +1062,8 @@ def selbsttest() -> int:
         print("Selbsttest fehlgeschlagen:\n- " + "\n- ".join(fehler))
         return 1
     print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
-          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Ort bis zum Bildrand, Ruhe, Regung im Stand "
+          f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Ort bis zum Bildrand, geteiltes Bild bis in "
+          "die Untertitelzone, Blase aus ihrer Spitze, Fahrt ohne das Nachbessern des Kodierers, Ruhe, Regung im Stand "
           "ausgespart, stiller Ton, Format und Klang wie erwartet")
     return 0
 
