@@ -532,6 +532,8 @@ class VerbundZ(RumpfZ):
     Pfote)."""
     zeichne = G.Verbund.zeichne
     _pfad = G.Verbund._pfad
+    _guss = G.Verbund._guss
+    guss, GUSS_AB = None, G.Verbund.GUSS_AB
 
     def binde(self, glieder, hinten=(), kehle=4.0, mehr=0.0, unterlage=None, schlitz=0.0, mach_fern=None):
         self.glieder, self.hinten, self.kehle, self.mehr = list(glieder), list(hinten), kehle, mehr
