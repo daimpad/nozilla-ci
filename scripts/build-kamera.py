@@ -522,6 +522,7 @@ TEILUNG_LINIE = (W // 2 - 1, W // 2 - 1 + TEILUNG["linie"])    # auf ganzen Bild
 TEILUNG_OEFFNET = WECHSEL_BILDER + RAHMEN_PAUSE
 TEILUNG_BILDER = TEILUNG_OEFFNET + WECHSEL_BILDER
 LEER_HINWEIS = RAHMENKARTE["leer_hinweis_bilder"]
+KANTE_FREI = 0.08    # so weit darf ein Ding über die Kante des Dings ragen, auf dem es steht
 RAHMEN_MASS = RAHMENKARTE["mass"]
 SCHRIFT = json.load(open(os.path.join(CI, EINBLENDUNG["zeichenbreiten"]), encoding="utf-8"))
 SPERRUNG = 0.12          # Laufweite der Bezeichnungen in Space Mono (VIDEO.md Abschnitt 5)
@@ -3106,6 +3107,24 @@ class Szene:
         r, l = x["ort"][:2]
         return r, l, r + da, l + db
 
+    def ueber_kante(self):
+        """Dinge, die auf einem anderen stehen und über seine Kante ragen: [(oben, unten, Maß)].
+        Unten liegt, was auf dem Boden steht und mindestens die Hälfte der Grundfläche trägt."""
+        flaeche = {did: self.ding_flaeche(did) for did in self.dinge}
+        hoehe = {did: (x["ort"][2] if len(x["ort"]) > 2 else 0) for did, x in self.dinge.items()}
+        aus = []
+        for did, (r0, l0, r1, l1) in flaeche.items():
+            if hoehe[did] <= 0:
+                continue
+            traegt = []
+            for e, (a0, b0, a1, b1) in flaeche.items():
+                gemeinsam = max(0, min(r1, a1) - max(r0, a0)) * max(0, min(l1, b1) - max(l0, b0))
+                if hoehe[e] <= 0 and gemeinsam >= 0.5 * (r1 - r0) * (l1 - l0):
+                    traegt.append((gemeinsam, e, max(a0 - r0, b0 - l0, r1 - a1, l1 - b1)))
+            if traegt and max(traegt)[2] > KANTE_FREI:
+                aus.append((did, max(traegt)[1], max(traegt)[2]))
+        return aus
+
     def wesen_im_bild(self, wid, i, z, c):
         """Steht das Wesen in Bild i (Zoom z, Blickpunkt c) wenigstens teilweise im Bild?"""
         if self.wesen_lage(wid, i) is None:
@@ -4289,6 +4308,11 @@ def pruefe(sz):
         if len(teile) > 1:
             hinweise.append(f"Figur {fid} trägt {len(teile)} Teile ({', '.join(teile)}); "
                             "eine Person trägt genau ein Merkmal (FIGUR.md, „Aussehen“)")
+    # Was auf einem Tisch steht, liegt ganz auf seiner Platte (Auftraggeber, 25. 12. 2026:
+    # „Der Laptop fällt fast vom Tisch.“)
+    for did, unten, mass in sz.ueber_kante():
+        hinweise.append(f"Ding {did} ragt {mass:.2f} Rasterfelder über die Kante von {unten}; "
+                        "was auf einem Ding steht, liegt ganz auf ihm (DINGE.md)".replace(".", ",", 1))
     if hinweise:
         mess["hinweise"] = hinweise
     return fehler, mess
@@ -5504,6 +5528,13 @@ def selbsttest():
     bunt = pruefe(szene(lambda d: d["figuren"][0].update(aussehen=["grau-gewellt", "strickjacke"]), aus))[1].get("hinweise", [])
     if not any("trägt Kleidung (strickjacke)" in h for h in bunt) or not any("trägt 2 Teile" in h for h in bunt):
         falsch.append(f"Aussehen mit Kleidung und zwei Teilen ohne Hinweis: {bunt}")
+    # Ein Ding auf dem Tisch ragt nicht über seine Kante
+    if any("über die Kante" in h for h in pruefe(szene(lambda d: None, lbn))[1].get("hinweise", [])):
+        falsch.append("leben.json: Hinweis auf ein Ding über der Tischkante, obwohl alles auf der Platte liegt")
+    rand = pruefe(szene(lambda d: d.setdefault("dinge", []).append(
+        {"id": "rand", "ding": "laptop-hinten", "ort": [3.3, 3.1, 24]}), lbn))[1].get("hinweise", [])
+    if not any("Ding rand ragt 0,30 Rasterfelder über die Kante von tisch" in h for h in rand):
+        falsch.append(f"Laptop über der Tischkante ohne Hinweis: {rand}")
     nackt = szene(lambda d: [f.pop("aussehen") for f in d["figuren"]], aus)
     if nackt.bild(0) == sz.bild(0) or nackt.figur_mass("kind") != nackt.figur_mass("b"):
         falsch.append("aussehen.json: Ohne das Feld „aussehen“ steht nicht die neutrale Figur")

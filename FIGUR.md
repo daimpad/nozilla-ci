@@ -173,7 +173,11 @@ Beim Gehen schwingt er dort nur wenig. Streckt er sich nach vorn, geht er halb
 zur Seite. Braucht eine Haltung schräg, im Profil oder von vorn eigene Punkte,
 stehen sie in `ARME_FERN`, `ARME_NAH`, `ARME_PROFIL`, `ARME_PROFIL_FERN` und
 `ARME_VORN` in `build-ausdruck.py`. Die Hand am Kinn trägt schräg und im Profil
-der nahe Arm: Er liegt vor dem Körper und ist ganz zu sehen. Der erhobene Arm (Freude) geht
+der nahe Arm: Er liegt vor dem Körper und ist ganz zu sehen. Hände am Kopf
+und am Kinn lassen das Gesicht frei: Die Hand am Kinn liegt unter dem Kinn, sie
+verdeckt weder Mund noch Augen (Auftraggeber, 25. 12. 2026). Beim Zeigen auf ein
+Ding und mit der Hand am Kinn geht der Blick nach unten, denn Dinge sind
+niedriger als der Kopf. Der erhobene Arm (Freude) geht
 schräg nach außen, nicht senkrecht: So liest sich die Geste als Freude und
 nicht als Meldung.
 
@@ -205,8 +209,12 @@ dem Körper, die Beine, der Rumpf, im Sitzen die Beine, Arme vor dem Körper und
 hinter dem Kopf, der Kopf, Arme vor Körper und Kopf. Von vorn und von hinten
 sitzen die Arme seitlich am Rumpf: Ein Arm, der neben dem Körper hängt oder zur
 Seite geht, liegt hinter dem Rumpf, nur eine Hand vor Bauch, Brust oder auf dem
-Bein davor (`lage_im_bild`). Schräg liegt der nahe Arm vor, der abgewandte
-hinter dem Körper. In der Haltung Freude liegen beide Arme immer hinter Körper
+Bein davor (`lage_im_bild`). Schräg liegt der nahe Arm vor, der abgewandte in
+jeder Haltung hinter dem Körper; läge er davor, wirkte er nach vorn verdreht
+(Auftraggeber, 25. 12. 2026). Greift seine Hand vor den Bauch (Hände am Bauch,
+verschränkte Arme), liegt der Oberarm hinter dem Körper und nur der Unterarm
+davor (Lage „kreuzt“ in `kontur.py`); so ist der Arm vom Ellbogen bis zur Hand
+ganz zu sehen und wirkt nicht abgeschnitten. In der Haltung Freude liegen beide Arme immer hinter Körper
 und Kopf; sonst kreuzt im Profil ein Arm das Gesicht. Das Gesicht kommt
 zuletzt, wenn die Figur nicht abgewandt steht. Schmale Reste des hinteren Arms
 und des hinteren Beins fallen weg, statt als Splitter stehen zu bleiben.
@@ -619,7 +627,11 @@ Die 122 Namen stehen nach Gruppen in
   24. 12. 2026). Zwischen zwei Linien bleiben im Grundmaß 2 Einheiten Licht,
   sonst liegen sie aufeinander. Schräg reicht das ferne Brillenglas bis an
   den Umriss des Kopfs (`rand` in `Druck`). Der Haaransatz liegt so hoch,
-  dass eine Brille frei darunter steht. Offenes Haar steht so weit vom Kopf,
+  dass eine Brille frei darunter steht. Hinter einer Brille bleiben die Augen
+  im Glas, auch große Augen und ein Blick zur Seite (`BRILLE_AUGE`,
+  `BRILLE_BLICK` in `scripts/build-ausdruck.py`). Der Haarkranz der Halbglatze
+  läuft als eine Form um den Hinterkopf bis zum Nacken, er steht nicht als
+  Balken am Kopf (25. 12. 2026). Offenes Haar steht so weit vom Kopf,
   dass neben dem Gesicht ein Streifen Haar frei bleibt (`BOB`, `LANG` in
   `scripts/aussehen/haare.py`); beim Afro entfällt ein schmalerer Rand
   neben dem Kopf, dort endet das Haar am Umriss (`ENG`, `_hell`). Kragen

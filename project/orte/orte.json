@@ -51,7 +51,7 @@
         {"id": "pinnwand", "ding": "pinnwand", "ort": [0.3, 3.0, 0]},
         {"id": "tisch", "ding": "tisch", "ort": [3.0, 2.6, 0]},
         {"id": "bildschirm", "ding": "bildschirm", "ort": [3.2, 2.7, 24], "blick": "links"},
-        {"id": "akten", "ding": "akten", "ort": [4.4, 2.75, 24]},
+        {"id": "akten", "ding": "akten", "ort": [4.2, 2.75, 24]},
         {"id": "stuhl", "ding": "stuhl-hinten", "ort": [3.3, 3.9, 0], "blick": "links"},
         {"id": "pflanze", "ding": "pflanze", "ort": [7.0, 0.35, 0]}
       ],
@@ -116,7 +116,7 @@
       "art": "raum",
       "platte": [7, 6],
       "boden": "dielen",
-      "teppich": [1.8, 1.5, 4.4, 2.9],
+      "teppich": [1.8, 1.05, 4.4, 2.9],
       "oeffnungen": [
         {"art": "fenster", "wand": "rechts", "von": 2.2, "bis": 4.4, "unten": 34, "oben": 82},
         {"art": "tuer", "wand": "links", "von": 3.9, "bis": 5.1, "oben": 80}

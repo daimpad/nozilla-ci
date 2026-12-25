@@ -129,6 +129,7 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   zurücktritt, entschieden am 24. 12. 2026): Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
   Straße ausgespart), Wiese, glatt (Papier ohne
   Muster, für das Quartier); dazu ein Teppich im Raum, im lichten Punktraster.
+  Der Tisch steht in der Mitte seines Teppichs (25. 12. 2026).
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
     Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.

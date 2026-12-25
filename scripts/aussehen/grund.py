@@ -313,13 +313,18 @@ class Scheibe:
 
 
 class Wolke:
-    """Viele Kugeln als eine Form (Locken, Kranz, Kochmütze); krause zeichnet je Kugel einen Bogen."""
+    """Viele Kugeln als eine Form (Locken, Kranz, Kochmütze); krause zeichnet je Kugel einen Bogen.
+    ganz: Was hinter dem Kopf hervorsteht, gehört zur selben Form, statt mit eigenem Rand daneben zu liegen."""
 
-    def __init__(s, *b, fuell=INK, strich=0.6, krause=None):
-        s.b, s.f, s.w, s.k = b, fuell, strich, krause
+    def __init__(s, *b, fuell=INK, strich=0.6, krause=None, ganz=False):
+        s.b, s.f, s.w, s.k, s.ganz = b, fuell, strich, krause, ganz
 
     def __call__(s, th):
         q = [(dreh(b[:3], th), b[3]) for b in s.b]
+        if s.ganz:
+            vorn, hinten = (U(Point(), *[C(p[0], p[1], r) for p, r in q if (p[2] >= -0.01) == v]) for v in (1, 0))
+            yield 1, Form(U(vorn, hinten.difference(C(0, 0, R))).buffer(0.4).buffer(-0.4), s.f, s.w)
+            return
         for v in (0, 1):
             t = [(p, r) for p, r in q if (p[2] >= -0.01) == v]
             if t:
@@ -428,8 +433,7 @@ class Koerper:
             xy = [p for p, _ in pp]
             lin = KO._dicht(KO._ellbogen(xy))
             hand = KO._faeustling(lin, g["hand"], g["daumen"])
-            um = min(range(len(lin)), key=lambda i: math.dist(lin[i], xy[1]))
-            vorarm = U(KO._schlauch(lin[min(um, len(lin) - 2) :], KO.ARM_R[2:]), hand)
+            vorarm = U(KO.unterarm(lin, xy[1]), hand)
             lage = KO.lage_im_bild(schl[3](g["lage"], xy, [t for _, t in pp], s.kopf, th), th, xy, s.kopf, s.sitzt)
             s.arme[h] = dict(
                 lage=lage,
@@ -437,7 +441,7 @@ class Koerper:
                 xy=xy,
                 hand=hand,
                 vorarm=vorarm,
-                ganz=KO._schlauch(lin, KO.ARM_R).union(hand),
+                ganz=U(vorarm, KO._schlauch(lin, KO.ARM_R).difference(s.leib)) if lage == "kreuzt" else KO._schlauch(lin, KO.ARM_R).union(hand),
                 vorn=lage != "hinten",
             )
         # frei: Arme vor dem Körper unterhalb der Achsel; hoch: erhobene Unterarme vor dem Körper;
