@@ -96,7 +96,7 @@ function spielt(f, start, liste) {
     if (f < ab) break;
     if (n === "geh") {
       const { arme, y = P.y, ...o } = mehr, r = MENSCH.gang(f, { von: [P.x, P.y], bis: [q, y], g: P.g, ab, ...o }), d = f - ab;
-      if (d < r.dauer) { const an = MENSCH.weich(Math.min(d, r.dauer - d) / 7); return { ...P, ...r, kruemme: 0, lid: P.lid ?? MENSCH.lid(f, P.saat || 1), arme: [0, 1].map(i => arme?.[i] || ({ von: P.arme[i], nach: r.arme[i], t: an })) }; }
+      if (d < r.dauer) { const an = MENSCH.weich(Math.min(d, r.dauer - d) / 7); return MENSCH.antritt(P, { ...r, kruemme: 0, lid: P.lid ?? MENSCH.lid(f, P.saat || 1), arme: [0, 1].map(i => arme?.[i] || ({ von: P.arme[i], nach: r.arme[i], t: an })) }, d); }
       P = { ...P, x: q, y, blick: r.blick, beine: fussstand({ ...P, x: q, y, blick: r.blick }), huefte: [0, 0], lehne: 0 };
     } else {
       const Z = { ...P, ...q }; if (!q.beine && ((q.blick !== undefined && q.blick !== P.blick) || q.x !== undefined)) Z.beine = fussstand(Z);
@@ -239,8 +239,8 @@ const p13Verleih = {
     const b0 = f < LO ? w1 : f < ZU ? w2 : w3, li = f < 150, zeig_ = spanne(f, 84, 12, 118, 12), hand_ = weich((f - 148) / 12), sucht = f >= 64 && f < 84 ? -Math.cos((f - 64) * .3) : f < 150 ? -.9 : .8;
     // Die Person mit Brille meldet sich, steigt aus dem Fach nach vorn auf den Weg und geht mit
     const g1 = MENSCH.gang(f, { von: [PF, 776], bis: [P1, FP], g: G, ab: 122, takt: 8, schritt: 22 }), g2 = MENSCH.gang(f, { von: P1, bis: P2, y: FP, g: G, ab: LO, takt: 8, schritt: 22 }), g3 = MENSCH.gang(f, { von: P2, bis: P2 + AUS - TR, y: FP, g: G, ab: ZU, takt: 8, schritt: 22 });
-    let p = f < 122 ? spielt(f, { x: PF, y: 776, g: G, wer: "brille", saat: 3, mund: "gerade" }, [[92, 10, { arme: [{}, { winkel: [30, 118], hand: "zeigen", lage: "vorn" }], augen: "gross", brauen: "hoch", mund: "o" }], [108, 12, { arme: [{}, { winkel: [140, 20], hand: "offen" }], augen: "froh", brauen: "keine", mund: "lachen" }]]) : { ...(f < LO ? g1 : f < ZU ? g2 : g3), g: G, wer: "brille", saat: 3, augen: f < 140 ? "froh" : "punkt", mund: "lachen" };
-    if (f >= 122 && f < 132) p.arme = [p.arme[0], { von: { winkel: [140, 20], hand: "offen" }, nach: p.arme[1], t: weich((f - 122) / 10) }];
+    const meldet = f => spielt(f, { x: PF, y: 776, g: G, wer: "brille", saat: 3, mund: "gerade" }, [[92, 10, { arme: [{}, { winkel: [30, 118], hand: "zeigen", lage: "vorn" }], augen: "gross", brauen: "hoch", mund: "o" }], [108, 12, { arme: [{}, { winkel: [140, 20], hand: "offen" }], augen: "froh", brauen: "keine", mund: "lachen" }]]);
+    let p = f < 122 ? meldet(f) : MENSCH.antritt(meldet(121), { ...(f < LO ? g1 : f < ZU ? g2 : g3), g: G, wer: "brille", saat: 3, kopf: {}, augen: f < 140 ? "froh" : "punkt", brauen: "keine", mund: "lachen" }, f - 122, 9);
     const treff = [b0.x - B / 2 - 58, FB - BL - 50 + (b0.hub?.[1] || 0)];
     if (hand_ > 0) p.arme = [p.arme[0], { von: p.arme[1], nach: { zu: [treff[0] - 6, treff[1]], hand: "offen", lage: "vorn" }, t: hand_ }];
     // Stempel: liegt auf dem Tresen, das Buch drückt ihn auf den Leihschein
@@ -482,7 +482,7 @@ const p13Dinge = {
       if (f < KT - 8 + hin.dauer) p = { ...hin, g: G, saat: 2 };
       else if (f < KS) { const [x, y] = P(2.05, 1.35); p = spielt(f, { x, y, g: G, blick: 135, saat: 2 }, [[KT + 14, 12, { blick: 225, lehne: 20, kruemme: 16, huefte: [2, 7], arme: [{ zu: P(1.05, 1.5, 15), hand: "faust" }, { zu: P(1.05, 1.15, 15), hand: "faust" }] }], [KT + 27, 12, { blick: 405, lehne: 14, kruemme: 0, huefte: [0, 2], arme: SA(x, y), brauen: "tief", mund: "gepresst" }]]); }
       else if (f < KE) { const z = Math.sin((f - KS) * Math.PI / 8); p = { ...zk, g: G, saat: 2, lehne: 17 + 3 * z, huefte: [0, 2.5], arme: SA(zk.x, zk.y), augen: "kneifen", brauen: "tief", mund: "gepresst", kopf: { neig: 4 + 3 * z } }; }
-      else if (f < E2) p = f < KE + 12 ? spielt(f, { ...Q(6.45, 1.35), blick: 45, saat: 2, lehne: 17, huefte: [0, 2.5], arme: SA(...P(6.45, 1.35)), beine: zk.beine }, [[KE, 12, { lehne: 0, huefte: [0, 0], arme: HAENGT, augen: "froh", mund: "lachen" }]]) : { ...EG, g: G, saat: 2, mund: "lachen" };
+      else if (f < E2) { const frei_ = f => spielt(f, { ...Q(6.45, 1.35), blick: 45, saat: 2, lehne: 17, huefte: [0, 2.5], arme: SA(...P(6.45, 1.35)), beine: zk.beine }, [[KE, 12, { lehne: 0, huefte: [0, 0], arme: HAENGT, augen: "froh", mund: "lachen" }]]); p = f < KE + 12 ? frei_(f) : MENSCH.antritt(frei_(KE + 12), { ...EG, g: G, saat: 2, mund: "lachen" }, f - KE - 12, 9); }
       else { const im = { sitz: SITZ, beine: [{ fuss: P(K0 + 3.05, 1.45, 3) }, { fuss: P(K0 + 3.05, 1.15, 3) }] }, [x, y] = P(...neben), [x2, y2] = P(K0 + 2.5, 1.3, 3), steigt = weich((f - E2) / 12), sinkt = weich((f - E2 - 13) / 12);
         const a = spielt(f, { x, y, g: G, blick: 260, saat: 2, mund: "lachen" }, [[E2, 13, { x: x2, y: y2, blick: 405, arme: [{ winkel: [30, 20], hand: "offen" }, { winkel: [30, 20], hand: "offen" }] }]]);
         p = f < E2 + 13 ? a : { ...a, blick: 45, sitz: lerp2([x2, y2 - 26 * G + 8 * G], SITZ, sinkt), beine: a.beine.map((q, i) => ({ fuss: lerp2(q.fuss, im.beine[i].fuss, sinkt) })) };
@@ -713,4 +713,6 @@ const p13Spieldose = {
 };
 
 Object.assign(EFFEKTE, { p13Treppe, p13Verleih, p13Teppich, p13Psst, p13Dinge, p13Orchester, p13Ton, p13Partitur, p13Solo, p13Spieldose });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p13Dinge = gestrafft(EFFEKTE.p13Dinge, [[4, 19], [40, 56], [124, 137], [211, 222]]);
 }

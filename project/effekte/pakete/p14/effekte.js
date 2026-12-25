@@ -79,7 +79,7 @@ function spielt(f, start, liste) {
     if (f < ab) break;
     if (n === "geh") {
       const { arme, y = P.y, ...o } = mehr, r = MENSCH.gang(f, { von: [P.x, P.y], bis: [q, y], g: P.g, ab, ...o }), d = f - ab;
-      if (d < r.dauer) { const an = MENSCH.weich(Math.min(d, r.dauer - d) / 7); return { ...P, ...r, kruemme: 0, lid: P.lid ?? MENSCH.lid(f, P.saat || 1), arme: [0, 1].map(i => arme?.[i] || ({ von: P.arme[i], nach: r.arme[i], t: an })) }; }
+      if (d < r.dauer) { const an = MENSCH.weich(Math.min(d, r.dauer - d) / 7); return MENSCH.antritt(P, { ...r, kruemme: 0, lid: P.lid ?? MENSCH.lid(f, P.saat || 1), arme: [0, 1].map(i => arme?.[i] || ({ von: P.arme[i], nach: r.arme[i], t: an })) }, d); }
       P = { ...P, x: q, y, blick: r.blick, beine: fussstand({ ...P, x: q, y, blick: r.blick }), huefte: [0, 0], lehne: 0 };
     } else {
       const Z = { ...P, ...q }; if (!q.beine && ((q.blick !== undefined && q.blick !== P.blick) || q.x !== undefined)) Z.beine = fussstand(Z);
@@ -841,4 +841,7 @@ const haftzettel = {
   }
 };
 const alle14 = {}; for (const [k, v] of Object.entries({ p14Uhr: () => uhr, p14Montag: () => montag, p14Bruecke: () => bruecke, p14Kabel: () => kabel, p14Baustelle: () => baustelle, p14Fehler: () => fehler, p14Popcorn: () => popcorn, p14Turm: () => turm, p14Diaet: () => diaet, p14Maustuer: () => maustuer, p14Hut: () => hut, p14Haftzettel: () => haftzettel })) alle14[k] = v();
-Object.assign(EFFEKTE, alle14); }
+Object.assign(EFFEKTE, alle14);
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p14Hut = gestrafft(EFFEKTE.p14Hut, [[4, 14], [231, 281]]);
+}

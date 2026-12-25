@@ -320,7 +320,7 @@ const zeitlupe = {
 const takt = {
   n: 144,
   baue(svg) {
-    svg.innerHTML = grund("p21-r-takt", `<defs><pattern id="p21-r-nacht" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="${INK}"/><circle cx="3.5" cy="3.5" r="1.5" fill="${PAPIER}"/></pattern></defs><g></g><g></g>`); [this.o, this.a] = [...svg.children].slice(-2);
+    svg.innerHTML = grund("p21-r-takt", `<defs><pattern id="p21-r-nacht" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="${INK}"/><circle cx="3.5" cy="3.5" r="2.35" fill="${PAPIER}"/></pattern></defs><g></g><g></g>`); [this.o, this.a] = [...svg.children].slice(-2);
   },
   /* alles, was sich entlang des Wegs wiederholt: fn(Nummer, x im Bild); t ist der Anteil, mit dem die Ebene mitwandert */
   reihe(c, abstand, t, fn, rand = 420) { let s = ""; for (let i = Math.floor((c * t - rand) / abstand); i * abstand - c * t < W + rand; i++) s += fn(i + 40, i * abstand - c * t); return s; },

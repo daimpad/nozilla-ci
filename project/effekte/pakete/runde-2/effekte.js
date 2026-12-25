@@ -39,7 +39,7 @@ const umkehrung = {
   varianten: { hart: "Harter Wechsel", kreis: "Von einem Ding aus" },
   baue(svg, v, o) {
     this.v = v;
-    svg.innerHTML = `<g>${szene(o.bild, "umk")}</g><defs><clipPath id="umk-k"><circle r="0"/></clipPath></defs><g clip-path="url(#umk-k)"><g>${umgekehrt(szene(o.bild, "umk2"))}</g></g>`;
+    svg.innerHTML = `<g>${szene(o.bild, "umk")}</g><defs><clipPath id="umk-k"><circle r="0"/></clipPath>${DICHT("umk-d")}</defs><g clip-path="url(#umk-k)"><rect x="-20" y="-20" width="${W + 40}" height="${H + 40}" fill="${INK}"/><g>${umgekehrt(szene(o.bild, "umk2"), "url(#umk-d)")}</g></g>`;
     const g = svg.lastElementChild, w = weltIn(g), [ox, oy] = versatz(w), m = o.motiv ? mitteVon(ding(g, o.motiv)) : [960 - ox, 540 - oy], x = m[0] + ox, y = m[1] + oy - (o.motiv ? 20 : 0);
     this.k = svg.querySelector("#umk-k circle"); this.k.setAttribute("cx", x); this.k.setAttribute("cy", y);
     this.weit = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 10;

@@ -101,8 +101,10 @@ const MENSCH = (() => {
   const winkelVon = (a, b, f) => Math.atan2((b[0] - a[0]) * f, b[1] - a[1]) / RAD;
 
   /* Beugt der Arm wie im Profil (nach vorn) oder wie von vorn (Ellbogen außen, bei der Hand weit draußen unten)? */
+  /* Zwischen 30 und 44 Grad gehen beide Lesarten eines Arms ineinander über, damit er beim Umdrehen nicht umspringt: 0 außen, 1 vorn */
+  const vorneAnteil = st => weich((Math.abs(st) - .5) / .19);
   function ellbogenseite(S, T, seite, st, f) {
-    if (Math.abs(st) > .5) return f;
+    const v = vorneAnteil(st); if (v >= 1) return f; if (v > 0) return mische(ellbogenseite(S, T, seite, 0, f), f, v);
     const w = winkelVon(S, T, seite);          // 0 unten, 90 außen, ±180 oben, negativ innen
     return seite * (w < -100 ? 1 : w < 20 ? -1 : w < 62 ? -1 + 2 * weich((w - 20) / 42) : 1);
   }
@@ -120,6 +122,10 @@ const MENSCH = (() => {
       const l1 = Math.hypot(k.E[0] - S[0], k.E[1] - S[1]), l2 = Math.hypot(k.T[0] - k.E[0], k.T[1] - k.E[1]) - HANDTIEFE;
       let b = u - o; b = ((b + 180) % 360 + 360) % 360 - 180;
       r = { ...form(S, o, b, vorn, l1, l2), fehlt: k.fehlt };
+    } else if (vorneAnteil(st) > 0 && vorneAnteil(st) < 1) {
+      const t = vorneAnteil(st), p = arm(a, S, seite, 0, f, welt), q = arm(a, S, seite, .8 * f, f, welt), L = OBERARM * (a.kurz || 1), l = UNTERARM * (a.kurz || 1), T = mischp(p.M, q.M, t);
+      const k = knochen(S, T, L, l + HANDTIEFE, mische(Math.sign(p.b) * seite, Math.sign(q.b) * f, t)), o = winkelVon(S, k.E, vorn), b = ((winkelVon(k.E, k.T, vorn) - o + 180) % 360 + 360) % 360 - 180;
+      r = { ...form(S, o, b, vorn, L, l), fehlt: 0 };
     } else {
       let [o, b] = a.winkel || (Math.abs(st) > .9 ? [-4, 18] : Math.abs(st) > .5 ? (seite * st < 0 ? [-13, 15] : [9, 8]) : [10, -8]);
       if (Math.abs(st) > .5) b = klemme(b, 0, 155);
@@ -297,7 +303,7 @@ const MENSCH = (() => {
     return { x, y, blick, lehne: -w * (Math.abs(st) > .3 ? fr : 1), arme: [{ zu: griffe[0], hand: "faust" }, { zu: griffe[1] || griffe[0], hand: "faust" }], beine, kopf: { neig: w * .5 * (Math.abs(st) > .3 ? fr : 1) } };
   }
   function leiter(hoch, { x, y, sprosse, g = 3, breit = 24, blick = 180 }) {
-    /* hoch: gestiegene Bildpunkte; bei jedem Vielfachen von sprosse steht die Figur mit beiden Füßen fest */
+    /* hoch: gestiegene Bildpunkte; bei jedem Vielfachen von sprosse steht die Figur mit beiden Füßen fest. Bei 0 steht der untere Fuß noch eine Sprosse unter y: Wer vom Boden losklettert, setzt y auf Boden − sprosse. */
     const u = Math.max(hoch / sprosse, 0), k = Math.floor(u), r = u - k, e = weich((r - .12) / .7), heb = Math.sin(Math.PI * klemme((r - .12) / .7, 0, 1)), griff = Math.max(2, Math.round(82 * g / sprosse));
     const stufe = i => { const ruht = k - ((k + i) % 2 ? 1 : 0); return ruht === k ? [k, 0] : [k - 1 + 2 * e, heb]; }, s = i => (i ? 1 : -1) * Math.sign(Math.cos(blick * RAD)), zeile = v => y - v * sprosse;
     return { x, y: zeile(k - 1 + weich(r)), blick, huefte: [(k % 2 ? 1 : -1) * 1.1 * Math.sin(Math.PI * r), 0], kopf: { neig: 0, dy: -.6 },
@@ -330,6 +336,17 @@ const MENSCH = (() => {
     if (gerade && g && dreht(a, b) && (a.x ?? b.x) !== undefined && (a.y ?? b.y) !== undefined) { const o = { g, x: a.x ?? b.x, y: a.y ?? b.y }, p = { ...o, ...a }, q = { ...o, x: b.x ?? a.x, y: b.y ?? a.y, ...b }; m0.arme = armeGerade(p, q, ...[p, q].map(h => stelle({ ...h, ding: "@@" })), t, g); }
     return m0;
   }
+  /* Umdrehen auf der Stelle: dieselbe Haltung P zwischen den Blickrichtungen von und bis. Die Hände laufen auf gerader Bahn, denn ein Winkel
+     heißt von vorn etwas anderes als im Profil; wer nur blick verändert, lässt die Arme bei 30 und 150 Grad umspringen. */
+  function wendet(P, von, bis, t) {
+    const a = { ...P, blick: von }, b = { ...P, blick: bis }; if (t <= 0) return a; if (t >= 1) return b;
+    const { arme, blick } = misch(a, b, t); return { ...P, arme, blick };
+  }
+  /* Losgehen aus dem Stand P: Die Figur dreht sich in den ersten n Bildern des Gangs in die Richtung s, statt in einem Bild umzuspringen. */
+  function antritt(P, s, d, n = 7) {
+    const S = { ...P, ...s }; if (d >= n || !dreht(P, S)) return S;
+    return { ...misch({ ...P, x: S.x, y: S.y, g: S.g }, S, weich((d + 1) / (n + 1))), beine: S.beine, huefte: S.huefte };
+  }
   function wechsel(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
     const g = a.g || b.g || 3, u = weich(t), m = misch(a, b, u, false), [A, B] = [a, b].map(q => stelle({ ...q, g, ding: "@@" }));
@@ -339,5 +356,5 @@ const MENSCH = (() => {
     return m;
   }
 
-  return { gang, beuge, sprung, haengt, leiter, freude, lid, misch, wechsel, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
+  return { gang, antritt, wendet, beuge, sprung, haengt, leiter, freude, lid, misch, wechsel, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
 })();

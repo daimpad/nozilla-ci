@@ -538,4 +538,6 @@ const drehbuehne = {
   }
 };
 Object.assign(EFFEKTE, { p22Still: still, p22Ebenen: ebenen, p22Schwindel: schwindel, p22Flach: flach, p22Tuer: tuer, p22Treppe: treppe, p22Loch: lochTragen, p22Fall: falscherFall, p22Spiegel: spiegel, p22Drehbuehne: drehbuehne });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p22Loch = gestrafft(EFFEKTE.p22Loch, [[34, 51], [166, 180], [214, 223], [238, 248], [295, 313]]);
 }

@@ -198,7 +198,7 @@ function wege(f, l) {
 const gesalzen = effekt(300, f => {
   const PX = 960, SX = 1132, salz = [4, 72, 140], stark = sanft(f, 12, 18) + sanft(f, 80, 18) + sanft(f, 148, 18), an = salz.findIndex(a => f >= a - 4 && f < a + 36);
   const nimmt = an < 0 ? 0 : sanft(f, salz[an], 9) * (1 - sanft(f, salz[an] + 26, 9)), sx = mische(SX, PX + 118, nimmt), sy = mische(T - 48, T - 226, nimmt) + (nimmt > .95 ? 11 * Math.sin(f * 1.1) : 0), sw = -128 * nimmt;
-  const leute = [["p59-afro", 1, [{ ab: 42, von: 960, bis: 1760 }, { ab: 158, von: 1760, bis: 1320 }]], ["p59-schnauzer", 2, [{ ab: 0, von: 160, bis: 960 }, { ab: 110, von: 960, bis: 160 }, { ab: 176, von: 160, bis: 600 }]], ["p59-dutt", 3, [{ ab: 60, von: 1760, bis: 960 }]]];
+  const leute = [["p59-afro", 1, [{ ab: 48, von: 960, bis: 1760 }, { ab: 158, von: 1760, bis: 1320 }]], ["p59-schnauzer", 2, [{ ab: 0, von: 160, bis: 960 }, { ab: 116, von: 960, bis: 160 }, { ab: 176, von: 160, bis: 600 }]], ["p59-dutt", 3, [{ ab: 60, von: 1760, bis: 960 }]]];
   leute[1][2][0].ab = 68 - 9 - MENSCH.gang(0, { von: 160, bis: 960, y: B, g: G, takt: 9, schritt: 24 }).dauer; leute[2][2][0].ab = leute[1][2][0].ab + 68;
   const essen = 214, bilder = leute.map(([name, saat, w], i) => {
     let k = wege(f, w); const x = [1320, 600, 960][i], s = [-1, 1, 1][i], seite = s > 0 ? 1 : 0, ruhe = { winkel: [7, 14] };

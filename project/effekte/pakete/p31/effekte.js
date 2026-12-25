@@ -641,4 +641,7 @@ const rolltreppe = {
     setze(this.fig, MENSCH.zeichne({ ...p, ding: stapel }));
   }
 };
-Object.assign(EFFEKTE, { p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe }); }
+Object.assign(EFFEKTE, { p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p31Umriss = gestrafft(EFFEKTE.p31Umriss, [[58, 79], [218, 244], [267, 279]]);
+}

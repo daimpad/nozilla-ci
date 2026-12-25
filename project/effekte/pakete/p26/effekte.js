@@ -66,6 +66,7 @@ function person(f, { x, y, blick = 0, g = 3, wer = "", saat = 1, strich: w = 5, 
   const um = (ab, n, ziel, blick1, x1, y1 = s.y) => {        // Füße nacheinander heben und versetzen
     const t = anteil(f, ab, n), her = s.beine, b0 = s.blick, x0 = s.x, y0 = s.y;
     s = { ...s, x: mische(x0, x1, sanft(t)), y: mische(y0, y1, sanft(t)), blick: b0 + ((blick1 - b0 + 540) % 360 - 180) * sanft(t), beine: [0, 1].map(i => { const u = sanft((t - (i ? 0.42 : 0)) / 0.58), h = Math.sin(Math.PI * u) * 3.2 * g, a = her[i].fuss, b = ziel[i].fuss; return { fuss: [mische(a[0], b[0], u), mische(a[1], b[1], u) - (t < 1 ? h : 0)], winkel: t < 1 ? 14 * Math.sin(Math.PI * u) : 0 }; }) };
+    s.wende = t < 1 ? [b0, blick1, sanft(t)] : null;
     if (t >= 1) s.blick = ((blick1 % 360) + 360) % 360;
   };
   for (const [art, ab, ziel, n] of akte) {
@@ -76,7 +77,7 @@ function person(f, { x, y, blick = 0, g = 3, wer = "", saat = 1, strich: w = 5, 
       if (wende) um(ab, wende, MENSCH.gang(ab, a).beine, th, s.x);
       if (f >= ab + wende) {
         const q = MENSCH.gang(f, a), { x: gx, y: gy, beine, blick: gb, unterwegs, dauer, ...rest } = q;
-        s = { x: gx, y: gy, blick: gb, beine, unterwegs, da: ab + wende + dauer };
+        s = { x: gx, y: gy, blick: gb, beine, unterwegs, wende: null, da: ab + wende + dauer };
         p = MENSCH.misch(p, { ...haltung, ...rest }, sanft((f - ab - wende) / 8));
       }
       if (o.mit) { const m = { ...p, ...o.mit(s, f) }; m.arme = (m.arme || []).map((q, i) => q || (p.arme || [])[i]); p = ab <= 0 ? m : MENSCH.misch(vorher, m, sanft((f - ab + 1) / 7)); }
@@ -84,7 +85,8 @@ function person(f, { x, y, blick = 0, g = 3, wer = "", saat = 1, strich: w = 5, 
     else if (art === "schritt") { const [zx, zy = s.y] = [].concat(ziel); um(ab, n || 12, fuesse(zx, zy, s.blick, g), s.blick, zx, zy); }
     else p = MENSCH.misch(p, { ...haltung, ...(typeof ziel === "function" ? ziel(s, f) : ziel) }, ab <= 0 ? 1 : sanft((f - ab) / (n || 10)));
   }
-  return { lid: MENSCH.lid(f, saat), ...p, x: s.x, y: s.y, blick: s.blick, beine: p.beine || s.beine, unterwegs: s.unterwegs, g, wer, strich: w };
+  const P = { lid: MENSCH.lid(f, saat), ...p, x: s.x, y: s.y, blick: s.blick, beine: p.beine || s.beine, unterwegs: s.unterwegs, g, wer, strich: w };
+  return s.wende ? MENSCH.wendet(P, ...s.wende) : P;
 }
 /* Beine aus Winkeln in Füße auf festen Punkten umrechnen, damit sich beides mischen lässt */
 function mitFuessen(p) {

@@ -552,4 +552,7 @@ const p10Markt = {
 };
 
 Object.assign(EFFEKTE, { p10Stuetzen, p10Kuchen, p10Huerden, p10Stab, p10Brunnen, p10Flicken, p10Sand, p10Markt });
+/* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+EFFEKTE.p10Stab = gestrafft(EFFEKTE.p10Stab, [[195, 243], [254, 275], [290, 314]]);
+EFFEKTE.p10Sand = gestrafft(EFFEKTE.p10Sand, [[4, 22], [173, 249]]);
 }

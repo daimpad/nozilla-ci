@@ -8,7 +8,7 @@
   "text": "Drinnen wird gearbeitet, und freitags holt jemand die Stange aus dem Zelt. Beim zweiten Mal kommt eine Schubkarre mit Beton, und auf dem Fundament steht ein Haus. Es passt zu Aufgaben, die dauerhaft sind und als Projekt bezahlt werden.",
   "film": {
    "lauf": "einmal",
-   "ende": 356,
+   "ende": 328,
    "danach": "steht",
    "gruen": true,
    "zweck": "Projekt statt Daueraufgabe"
@@ -113,7 +113,7 @@
   "text": "Eine Person bekommt eine glänzende Klinke überreicht und probiert sie an Baum, Zaun und Laterne. Am Ende kommt eine ganze Kiste Klinken nach. Es passt zu Lösungen, die ihr Problem noch suchen.",
   "film": {
    "lauf": "einmal",
-   "ende": 350,
+   "ende": 314,
    "danach": "steht",
    "gruen": true,
    "zweck": "Lösung sucht Problem"
