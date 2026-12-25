@@ -75,5 +75,6 @@ Bild, mehr als zwei zugleich ruckeln auf der Portalseite.
 ## Bauweise
 
 Jedes Glied ist ein räumlicher Körper aus zwei Kugeln und dem Kegel dazwischen. Eine Kante wird gezeichnet, soweit kein anderes Glied davor
-liegt oder mit ihm verwachsen ist. Eine neue Haltung ist deshalb nur ein Eintrag mit Gelenkwinkeln in `HALTUNGEN`.
+liegt oder mit ihm verwachsen ist. Danach wird der Umriss zu einem Zug verbunden und geglättet, damit an den Gelenken keine Knicke bleiben;
+doppelte und lose Striche fallen weg. Eine neue Haltung ist deshalb nur ein Eintrag mit Gelenkwinkeln in `HALTUNGEN`.
 Nach einer Änderung: `node scripts/build-hand.mjs`; `--check` läuft im CI.
