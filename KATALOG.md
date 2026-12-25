@@ -270,6 +270,8 @@ Bewegungen (`project/bewegung/`): `anhalten`, `aufstehen`, `auftritt`, `drehen`,
 Nur auf Wunsch oder als Vorschlag, nie von selbst. Ein Tier zählt zu den drei Figuren im Bild.
 
 - `taube` Taube (kann von oben kommen), `spatz` Spatz (kann von oben kommen), `ente` Ente, `hund` Hund, `katze` Katze, `igel` Igel, `fisch` Fisch, `biene` Biene (kann von oben kommen), `kiebitz` Kiebitz (kann von oben kommen), `kiebitz-bruetend` Kiebitz brütend
+- Miene (`miene`, Schritt `gesicht` führt hinein): `offen`, `zu`, `froh`, `staunt`, `muede`, `skeptisch`
+- Im Maul des Hundes (`traegt`): `blatt`, `stock`
 
 ## Fabelwesen (`wesen`, WESEN.md)
 

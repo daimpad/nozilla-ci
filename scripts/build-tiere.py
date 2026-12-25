@@ -8,6 +8,8 @@ Schreibt nach project/assets/tiere/:
     tiere-uebersicht.svg       alle Tiere neben der Hausfigur, im selben Maß
     tiere-gross.svg            alle Tiere dreifach, zum Nachzeichnen
     tiere-regung.svg           jedes Tier in Ruhe und im Ausschlag seiner Regung im Stand
+    tiere-miene.svg            jedes Tier in jeder Miene
+    tiere-hund.svg             der Hund mit Maul und Last, im Trab und im Galopp
 
 Die Regeln stehen in `TIERE.md`. Kurz: Tiere sind Lebewesen und deshalb rund
 wie die Hausfigur (Hausregel 31). Umriss 2,5 mit runden Enden, Flächen weiß,
@@ -37,7 +39,8 @@ figur = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(figur)
 
 sys.path.insert(0, os.path.join(ROOT, "scripts", "wesen"))
-from modelle_probe import hund_seite, katze_seite  # noqa: E402
+from modelle_probe import (HUND_DREH, HUND_GANG, hund_haltung, hund_lauf_beine, hund_schritt, hund_seite,  # noqa: E402
+                           katze_seite)
 
 INK, FL, SIG, PAPIER = figur.INK, figur.FL, figur.SIG, figur.PAPIER
 UMRISS = figur.UMRISS     # 2,5 wie die Hausfigur
@@ -70,7 +73,31 @@ def strich(d):
     return linie(d, UMRISS)
 
 
-def auge(x, y, r=1.7):
+# ── Miene (TIERE.md, Abschnitt Miene): was die Augen zeigen, beim Hund auch das Maul. Ohne Angabe sind die Augen
+#    offen, die Vorlagen bleiben so, wie sie sind. mit_regung() setzt die Miene, auge() zeichnet sie.
+MIENEN = {"offen": "wach", "zu": "schläft, genießt", "froh": "freut sich", "staunt": "staunt, erschrickt",
+          "muede": "müde, gelangweilt", "skeptisch": "zweifelt, kneift das Auge"}
+_MIENE = {"miene": "offen", "traegt": None}
+
+
+def auge(x, y, r=1.7, zweites=False):
+    """Ein Auge in der Miene des Tiers. zweites: das andere Auge, wo zwei zu sehen sind (Katze); nur beim Zweifeln
+    schaut es anders als das erste."""
+    m = "zu" if _REGUNG.get("zu") else _MIENE["miene"]
+    b = r * 1.55
+    if m == "zu":
+        return linie(f"M{f(x - b)},{f(y - 0.2)} Q{f(x)},{f(y + r * 1.7)} {f(x + b)},{f(y - 0.2)}", 1.6)
+    if m == "froh":
+        return linie(f"M{f(x - b)},{f(y + r * 0.7)} Q{f(x)},{f(y - r * 2)} {f(x + b)},{f(y + r * 0.7)}", 1.6)
+    if m == "staunt":
+        return (f'<circle cx="{f(x - 0.3)}" cy="{f(y)}" r="{f(r * 2)}" fill="{FL}" stroke="{INK}" stroke-width="1.5"/>'
+                f'<circle cx="{f(x + r * 0.45)}" cy="{f(y - r * 0.35)}" r="{f(r * 1.05)}" fill="{INK}"/>')
+    if m == "muede" or (m == "skeptisch" and not zweites):
+        # halb geschlossenes Lid: das Auge hängt unter einem Strich, müde gerade, zweifelnd nach vorn geneigt
+        n = r * 0.55 if m == "skeptisch" else 0.0
+        return (f'<path d="M{f(x - r * 1.25)},{f(y - n)} C{f(x - r * 1.2)},{f(y + r * 2.1)} {f(x + r * 1.2)},{f(y + r * 2.1)} '
+                f'{f(x + r * 1.25)},{f(y + n)} Z" fill="{INK}"/>'
+                + linie(f"M{f(x - b * 1.1)},{f(y - n * 1.2)} L{f(x + b * 1.1)},{f(y + n * 1.2)}", 1.6))
     return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{INK}"/>'
 
 
@@ -87,8 +114,8 @@ def punkt_d(x, y, r):
 # ── Regung im Stand (TIERE.md, Abschnitt Regung; wie build-wesen.py) ───────────
 # Ein Tier macht im Stand wenige Bewegungen, die für es typisch sind, im Takt, dann Ruhe. Die
 # Zeichnung nennt die Teile mit regt(); REGUNG sagt Folge und Takt (Felder wie takt() in
-# build-wesen.py, das build-kamera.py für Wesen und Tiere gleich liest). Tiere blinzeln nicht:
-# Ihre Augen sind Punkte.
+# build-wesen.py, das build-kamera.py für Wesen und Tiere gleich liest). Tiere blinzeln dabei ab
+# und zu (seit dem 25. 12. 2026, vorher nicht).
 _REGUNG = {}
 
 
@@ -107,9 +134,14 @@ def regt(name, svg, drehen=None, schieben=None):
     return f'<g transform="translate({f(dx * a)} {f(dy * a)})">{svg}</g>'
 
 
-def mit_regung(fn, g=False, regung=None):
-    """Zeichnung eines Tiers mit dem Ausschlag seiner Teile in einem Bild ({"a": {teil: −1 … 1}})."""
-    alt = dict(_REGUNG)
+def mit_regung(fn, g=False, regung=None, miene=None, t=1.0, traegt=None):
+    """Zeichnung eines Tiers mit dem Ausschlag seiner Teile und dem Blinzeln in einem Bild ({"a": {teil: −1 … 1},
+    "zu": bool}) und mit einer Miene. t (0 … 1) führt vom offenen Auge zur Miene: Dazwischen ist das Auge zu.
+    traegt: was der Hund im Maul hat (LASTEN)."""
+    alt, alt_m = dict(_REGUNG), dict(_MIENE)
+    _MIENE["traegt"] = traegt
+    if miene and miene != "offen":
+        _MIENE["miene"] = "offen" if t < 0.3 else "zu" if t < 0.6 else miene
     _REGUNG.clear()
     _REGUNG.update(regung or {})
     try:
@@ -117,12 +149,13 @@ def mit_regung(fn, g=False, regung=None):
     finally:
         _REGUNG.clear()
         _REGUNG.update(alt)
+        _MIENE.update(alt_m)
 
 
-def takt(name, folge, hin, zurueck, halten=0, abstand=None, zyklus=120):
-    """Wie takt() in build-wesen.py, ohne Blinzeln."""
+def takt(name, folge, hin, zurueck, halten=0, abstand=None, zyklus=120, blinzeln=130):
+    """Wie takt() in build-wesen.py."""
     return {"name": name, "folge": folge, "hin": hin, "halten": halten, "zurueck": zurueck,
-            "abstand": abstand or hin + halten + zurueck, "zyklus": zyklus, "blinzeln": 0}
+            "abstand": abstand or hin + halten + zurueck, "zyklus": zyklus, "blinzeln": blinzeln}
 
 
 # ── Die Tiere. Ursprung ist der Bodenpunkt unter der Mitte, Blick nach rechts.
@@ -170,16 +203,72 @@ def ente(g=False):
     return beine + regt("koerper", s, drehen=(3, -7, 4)), (-33, -53, 39, 3)
 
 
-def hund(g=False):
+LASTEN = {"stock": "Stöckchen", "blatt": "Blatt"}     # was der Hund im Maul trägt
+MAUL = (41, -41)                                      # dort liegt es (Mitte zwischen den Kiefern)
+
+
+def hund_last(name, gruen=False):
+    """Ein Ding im Maul des Hundes, Mitte bei (0, 0): eckig, wie jedes Ding."""
+    farbe = SIG if gruen else FL
+    if name == "stock":
+        return (f'<path d="M-18,-2.4 L9,-2.4 L13,-8 L16.5,-6 L14.4,-2.4 L23,-2.4 L23,2.4 L-18,2.4 Z" fill="{farbe}" '
+                f'stroke="{INK}" stroke-width="{UMRISS}" stroke-linejoin="miter"/>')
+    return (f'<path d="M-8,-1.5 L9,-1.5 L9,21 L-8,21 Z" fill="{farbe}" stroke="{INK}" stroke-width="{UMRISS}" '
+            f'stroke-linejoin="miter"/>' + linie("M-4,8 L5,8 M-4,12 L5,12 M-4,16 L1,16", 1.5))
+
+
+def hund_kiefer(auf, zunge=False):
+    """Unterkiefer und Rachen, vor dem Leib gezeichnet, damit der Oberkiefer sie verdeckt. auf: 0 … 1."""
+    grad = 30 * auf
+    a = math.radians(grad)
+    spitze = lambda x, y: (33 + (x - 33) * math.cos(a) - (y + 43) * math.sin(a), -43 + (x - 33) * math.sin(a) + (y + 43) * math.cos(a))
+    x, y = spitze(43, -42)
+    s = f'<path d="M32,-44 L45,-45 L{f(x)},{f(y)} L32,-39 Z" fill="{INK}"/>'
+    kiefer = teil("M30,-43 L41.5,-42.6 C44.6,-42.4 44.6,-38.4 41.5,-38.2 C37,-37.4 32,-36 28,-34 Z")
+    if zunge:
+        s += (f'<path d="M35,-41 C38,-43.5 {f(x - 1)},{f(y - 3.4)} {f(x + 1.5)},{f(y - 0.5)} C{f(x + 3.4)},{f(y + 4)} {f(x - 1.6)},{f(y + 5.6)} '
+              f'{f(x - 2.2)},{f(y + 1.6)} C{f(x - 4)},{f(y - 0.5)} 37,-38.5 35,-39 Z" fill="{FL}" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>')
+        return f'<g transform="rotate({f(grad)} 33 -43)">{kiefer}</g>' + s
+    return s + f'<g transform="rotate({f(grad)} 33 -43)">{kiefer}</g>'
+
+
+def hund_bild(g=False, maul=None, traegt=None, last_gruen=False, lauf=None, schwanz=0.0):
+    """Der Hund mit Maul und Lauf. maul: 0 zu … 1 weit offen (ohne Angabe folgt es der Miene), traegt: ein Name aus
+    LASTEN, svg oder None, lauf: (Phase 0 … 1, "trab" oder "galopp") statt Stand, schwanz: Ausschlag in Grad."""
+    m = _MIENE["miene"]
+    if maul is None:
+        maul = 0.62 if traegt else {"froh": 0.8, "staunt": 0.45}.get(m, 0.0)
     # Leib und Beine sind eine Form (Anmerkung 23.12., wie bei der Katze): Keule oder Schulter, Gelenk, Lauf und
     # Pfote statt gerader Röhren; dieselbe Form trägt der Hund auf dem Gerüst (scripts/wesen/modelle_probe.py)
-    s = regt("schwanz", teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z"),
-              drehen=(-25, -39, 22))
-    s += hund_seite(lambda d: flaeche(d, g), mach_fern=flaeche)
+    s = teil("M-26,-38 C-32,-41 -35,-48 -33,-54 C-32,-57 -29,-56 -29,-53 C-30,-48 -28,-43 -24,-40 Z")
+    if schwanz:
+        s = f'<g transform="rotate({f(schwanz)} -25 -39)">{s}</g>'
+    s = regt("schwanz", s, drehen=(-25, -39, 22))
+    if traegt:
+        ding = hund_last(traegt, last_gruen) if traegt in LASTEN else traegt
+        davor = traegt == "stock"
+        ding = f'<g transform="translate({MAUL[0]} {MAUL[1]}){" rotate(-7)" if davor else ""}">{ding}</g>'
+        s += "" if davor else ding
+    if maul:
+        s += hund_kiefer(maul, zunge=m == "froh" and not traegt)
+    s += hund_seite(lambda d: flaeche(d, g), mach_fern=flaeche, **({"lauf": lauf} if lauf else {}))
     s += teil("M27,-56 C23,-55 21,-50 22,-44 C23,-41 26,-41 27,-44 C28,-48 29,-52 31,-56 Z")
+    if traegt == "stock":
+        # Das Stöckchen liegt quer vor dem Kiefer, die Lefze hält es
+        s += ding + (f'<path d="M36,-46 L45.5,-46.5 C46,-41.5 43,-38.6 40.5,-39 C38,-39.4 36.6,-42 36,-46 Z" fill="{FL}"/>'
+                     + linie("M45.6,-44 C45,-40.6 42.8,-38.6 40.5,-39 C38.4,-39.4 37,-41.4 36.4,-44", 1.8))
     s += punkt(46, -47, 2.2) + auge(34.5, -52, 1.8)
-    s += linie("M38,-43 C40,-42.5 42,-43 43,-44", 1.5)
-    return s, (-37, -62, 50, 3)
+    if not maul:
+        s += linie("M38,-43 C40,-42.5 42,-43 43,-44", 1.5)
+    if lauf:
+        dy, grad = hund_haltung(*lauf)
+        s = f'<g transform="translate(0 {f(dy)})"><g transform="rotate({f(grad)} {f(HUND_DREH[0])} {f(HUND_DREH[1])})">{s}</g></g>'
+    return s
+
+
+def hund(g=False):
+    t = _MIENE["traegt"]
+    return hund_bild(g, traegt=t), (-37, -62, 66 if t == "stock" else 53 if t else 50, 3)
 
 
 def katze(g=False):
@@ -192,7 +281,7 @@ def katze(g=False):
     s += teil("M8,-38 L8.5,-51 Q9,-54.5 11.5,-52.5 L16,-46 C19,-47 23,-47 26,-46 "
               "L30.5,-52.5 Q33,-54.5 33,-51 L33,-38 "
               "C33,-31 28,-28 21,-28 C14,-28 8,-31 8,-38 Z")
-    s += auge(17, -40, 1.7) + auge(26, -40, 1.7)
+    s += auge(17, -40, 1.7, zweites=True) + auge(26, -40, 1.7)
     s += f'<path d="M20,-35.5 L23,-35.5 L21.5,-33.8 Z" fill="{INK}" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
     s += linie("M18,-33 C19.5,-31.5 21.5,-32 21.5,-33.8 C21.5,-32 23.5,-31.5 25,-33")
     s += linie("M28,-35 L35,-36 M28,-33 L35,-32", 1.4)
@@ -383,6 +472,57 @@ def regungen(k=2.0, spalten=5):
                        0, 0, w, h, "Tiere, Regung im Stand", 0)
 
 
+def tafel(zellen, spalten, zb, zh, k, titel, name):
+    """Bogen aus Zellen (svg, Zeile 1, Zeile 2) mit einer Bodenlinie je Reihe."""
+    rand, kopf = 24, 40
+    s = ""
+    for n, (svg, eins, zwei) in enumerate(zellen):
+        x, boden = rand + (n % spalten + 0.5) * zb, rand + kopf + (n // spalten + 1) * zh - 44
+        s += f'<g transform="translate({f(x)} {f(boden)}) scale({f(k)})">{svg}</g>'
+        s += figur.text(x, boden + 22, eins.upper(), 9, "middle") + figur.text(x, boden + 36, zwei.upper(), 9, "middle", "400")
+    w, h = 2 * rand + spalten * zb, rand + kopf + -(-len(zellen) // spalten) * zh
+    return figur.datei(f'<rect x="0" y="0" width="{f(w)}" height="{f(h)}" fill="{PAPIER}"/>'
+                       + figur.text(rand, rand + 4, titel, 11) + s, 0, 0, w, h, name, 0)
+
+
+def mienen():
+    zellen = [(mit_regung(fn, miene=m)[0], name, m) for _, name, fn in TIERE for m in MIENEN]
+    return tafel(zellen, len(MIENEN), 250, 210, 2.2, "TIERE · MIENEN · AUGEN OFFEN, ZU UND MIT AUSDRUCK", "Tiere, Mienen")
+
+
+def hund_bogen():
+    n = 8
+    zellen = [(hund_bild(), "Maul zu", "Stand")] + [(hund_bild(maul=v), "Maul", t) for v, t in ((0.5, "halb offen"), (1, "offen"))]
+    zellen += [(hund_bild(traegt=x), "trägt", name) for x, name in LASTEN.items()]
+    zellen += [(hund_bild(traegt="stock", last_gruen=True), "trägt", "Stöckchen, grün")]
+    zellen += [(mit_regung(hund, miene=m)[0], "Miene", m) for m in ("froh", "staunt")]
+    zellen += [(hund_bild(lauf=(i / n, g)), g, f"Phase {i}/{n}") for g in ("trab", "galopp") for i in range(n)]
+    return tafel(zellen, n, 250, 210, 2.2, "HUND · MAUL, LAST UND LAUF NACH RECHTS", "Hund mit Maul und Lauf")
+
+
+def pruefe_lauf():
+    """Im Stand wandert jede Pfote gegen die Laufrichtung, im Schwung mit ihr, und keine rutscht. Fehlerliste."""
+    fehler, n = [], 200
+    for gang, g in HUND_GANG.items():
+        weg = hund_schritt(gang)
+        for bein in range(4):
+            def pfote(i):
+                """Ort der Pfote auf dem Boden: aus dem nickenden Leib gerechnet, um den Weg des Hundes verschoben."""
+                p = i / n
+                (_, y, z), _ = hund_lauf_beine(p % 1, gang)[bein].K[3]
+                dy, grad = hund_haltung(p % 1, gang)
+                a = math.radians(grad)
+                rz, ry = z - HUND_DREH[0], y - HUND_DREH[1]
+                return HUND_DREH[0] + rz * math.cos(a) - ry * math.sin(a) + weg * p, HUND_DREH[1] + rz * math.sin(a) + ry * math.cos(a) + dy
+            ab = round(g["phasen"][bein] * n) + 1
+            stand = [pfote(ab + i) for i in range(int(g["stand"] * n) - 2)]
+            if max(abs(a - b) for q in stand for a, b in zip(q, stand[0])) > 0.05:
+                fehler.append(f"Hund, {gang}: Pfote {bein} rutscht im Stand")
+            if pfote(ab + n)[0] <= stand[-1][0]:
+                fehler.append(f"Hund, {gang}: Pfote {bein} schwingt nicht nach vorn")
+    return fehler
+
+
 def pruefe_regung():
     """Jedes Teil der Folge regt sich in der Zeichnung und umgekehrt, ein Schlag ist vorbei, bevor
     der nächste beginnt, ein Stoß ist kürzer als der Zyklus (wie build-wesen.py). Fehlerliste."""
@@ -414,6 +554,8 @@ def alle():
     dateien["tiere-gross.svg"] = uebersicht(3.0, "TIERE · DREIFACH",
                                             "Alle Tiere dreifach vergrößert")
     dateien["tiere-regung.svg"] = regungen()
+    dateien["tiere-miene.svg"] = mienen()
+    dateien["tiere-hund.svg"] = hund_bogen()
     return dateien
 
 
@@ -424,7 +566,7 @@ ANDERE = {"fassungen", "tiere-ansichten.svg"}
 def main():
     dateien = alle()
     if "--check" in sys.argv:
-        fehler = pruefe_regung()
+        fehler = pruefe_regung() + pruefe_lauf()
         vorhanden = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
         for name, inhalt in dateien.items():
             pfad = os.path.join(OUT, name)
