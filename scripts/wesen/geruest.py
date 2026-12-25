@@ -23,7 +23,7 @@ und 90°; −45° und −90° sind gespiegelt.
 import math
 
 from shapely.geometry import Point, Polygon
-from shapely.ops import unary_union
+from shapely.ops import linemerge, unary_union
 import re
 
 INF = float("inf")
@@ -1046,7 +1046,15 @@ class Verbund(QuerZ):
     Gliedern. mehr: Zugabe um die Form. unterlage zeichnet
     vor jeder Lage deren kräftige Unterlage (Stil „Umriss allein“). schlitz: im Stil
     „flächig schwarz“ schließen sich Schlitze zwischen den Beinen, die schmaler sind als das Doppelte.
-    mach_fern zeichnet die ferne Lage (im grünen Tier bleibt sie weiß)."""
+    mach_fern zeichnet die ferne Lage (im grünen Tier bleibt sie weiß).
+    guss (Damian, 25.12.2026: der Schwanz geht ohne Linie in den Körper über): Im Profil sind Leib, Schwanz und alle
+    Beine ein einziger Umriss. Wo ein nahes Bein vor einem fernen liegt, trennt sie eine Naht (Linie mit offenen
+    Enden); in den Flächen guss["ohne"] gibt es keine Naht (Brust der Katze). guss["rand"]: Abstand der Naht vom
+    Rand der Form, im Stil „Umriss allein“ 2,5; guss["forme"] verändert den fertigen Umriss (Maul des Hundes),
+    guss["schritt"]: Abstand der Stützpunkte, für kleine Bögen enger als 1,6."""
+
+    guss = None
+    GUSS_AB = 60          # Grad: ab hier liegt der Schwanz neben dem Leib und nicht hinter ihm
 
     def __init__(self, schnitte, mach, glieder, hinten=(), kehle=4.0, mehr=0.0, unterlage=None, schlitz=0.0, marke=None,
                  mach_fern=None):
@@ -1054,11 +1062,41 @@ class Verbund(QuerZ):
         self.schlitz, self.mach_fern, self.unterlage = schlitz, mach_fern or mach, unterlage
         self.glieder, self.hinten, self.kehle, self.mehr = list(glieder), list(hinten), kehle, mehr
 
+    def _guss(self, b, leib, fern, nah):
+        """Ein Umriss für alles, dazu die Nähte zwischen nahen und fernen Beinen."""
+        def form_(teile):
+            F = [leib]
+            for t in teile:
+                g, r = t.flaeche(gestellt(t, b)), getattr(t, "kehle", self.kehle)
+                F += [g, unary_union([leib, g]).buffer(r, 24).buffer(-r, 24).intersection(leib.buffer(r * 1.5, 24))]
+            F = self.guss.get("forme", lambda F: F)(unary_union(F))
+            return F.buffer(self.mehr, 24) if self.mehr else F
+        vorn, alles = form_(nah + self.hinten), form_(self.hinten + fern + nah)
+        # Ein fernes Bein, das nur als schmaler Streifen hervorsieht, bliebe ein schwarzer Klumpen: Es fällt weg
+        streif = alles.difference(vorn)
+        alles = unary_union([vorn, streif.buffer(-1.2).buffer(3.0).intersection(streif).buffer(0.02)])
+        # schmale Lücken zwischen zwei Beinen schließen sich, dort steht nur die Naht
+        alles = unary_union([alles] + [Polygon(r) for G_ in getattr(alles, "geoms", [alles]) for r in G_.interiors
+                                       if Polygon(r).area <= 24])
+        d = self._pfad(alles)
+        s = (self.unterlage(d) if self.unterlage else "") + self.mach(d)
+        rand = self.guss.get("rand", 0.0)
+        naht = vorn.buffer(rand, 24).boundary.intersection(alles.buffer(rand - 0.5, 24))
+        for ohne in self.guss.get("ohne", ()):
+            naht = naht.difference(ohne)
+        naht = linemerge(naht) if naht.geom_type == "MultiLineString" else naht
+        tief = alles.buffer(rand - 1.3, 24)
+        for L in getattr(naht, "geoms", [naht]):
+            if L.intersection(tief).length > 1.0:          # sonst läuft sie nur im Umriss mit
+                n = max(3, int(L.length / 1.6))
+                s += self.guss["naht"](glatt([L.interpolate(i / n, normalized=True).coords[0] for i in range(n + 1)], zu=False))
+        return s
+
     def _pfad(self, F):
         d = ""
         for G_ in getattr(F, "geoms", [F]):
             for ring in [G_.exterior] + [r for r in G_.interiors if Polygon(r).area > 24]:
-                n = max(16, int(ring.length / 1.6))
+                n = max(16, int(ring.length / (self.guss or {}).get("schritt", 1.6)))
                 d += glatt([ring.interpolate(i / n, normalized=True).coords[0] for i in range(n)])
         return d
 
@@ -1075,6 +1113,8 @@ class Verbund(QuerZ):
             return b.p((x, 0, m[2]))[2] + 0.34 * b.p((m[0], 0, z))[2] - b.p((m[0], 0, m[2]))[2] * 1.34
         fern = [t for t in self.glieder if tief(t) < 0]
         nah = [t for t in self.glieder if t not in fern]
+        if self.guss and a.grad >= self.GUSS_AB:
+            return marken(self._guss(b, leib, fern, nah) + "".join(x.zeichne(a) for x in self.auf), self.marke)
         s, alles = "", []
         for lage, mach in ((self.hinten + fern, self.mach_fern), (nah, self.mach)):
             F = [leib]
