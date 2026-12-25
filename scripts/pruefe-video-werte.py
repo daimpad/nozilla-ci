@@ -92,7 +92,10 @@ erwartet = {
                          "abspann": "Abspann"}[teil] for teil in a["rahmen"]) + ".",
     "Pause auf Rahmenkarten": f"zwischen zwei Bewegungen stehen {a['rahmenkartePauseBilder']} Bilder "
                               f"({komma(round(a['rahmenkartePauseBilder'] / 30, 1))} s)",
-    "Titel und Abspann": {"still-mit-signet-und-outro": "Titel und Abspann sind still"}[a["titelUndAbspann"]],
+    "Langes Intro": f"({a['intro']['langBilder']} Bilder, {komma(round(a['intro']['langBilder'] / 30, 1))} s)",
+    "Kurzes Intro": f"({a['intro']['kurzBilder']} Bilder, {komma(round(a['intro']['kurzBilder'] / 30, 1))} s)",
+    "Intro vor dem Titel": {"titel": "Vor dem Titel läuft das Intro"}[a["intro"]["vor"]],
+    "Titel und Abspann": {"still-titel-ohne-klang-abspann-mit-outro": "folgt der Titel ohne Klang"}[a["titelUndAbspann"]],
     "Gesprochene Karte mit Untertitel": {"wie-in-jeder-szene": "Untertitel stehen dort wie in jeder Szene"}[g["untertitel"]],
     "Frage zuerst": {"frage-zuerst": "beginnt mit der Frage oder dem ersten Punkt"}[g["vorDemErstenStichwort"]],
     "Leere Karte": f"länger als {komma(round(g['leerHinweisBilder'] / 30, 1)).removesuffix(',0')} s ohne Zeile",

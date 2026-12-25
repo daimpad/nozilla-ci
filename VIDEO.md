@@ -335,9 +335,19 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Prüfung fertiger Videos die Zeilen als eine einzige lange Bewegung. Auf
   Rahmenkarten steht keine Fortschrittsleiste, auf stillen auch kein
   Untertitel.
-* Titel und Abspann sind still (entschieden am 17. 12. 2026): Zum Titel
-  erklingt das Signet, zum Abspann das Outro, wie die Klangbibliothek der
-  Serien sie verknüpft. Der Titel nennt Reihe und Teil als Bezeichnung und das
+* Intro (entschieden am 25. 12. 2026): Vor dem Titel läuft das Intro der Marke
+  als fertiger Film mit eigenem Ton. Die lange Fassung (515 Bilder, 17,2 s)
+  steht vor der ersten Folge einer Serie, die kurze (215 Bilder, 7,2 s) vor
+  allen anderen. Der rote Faden ist das grüne Quadrat, der Schlusspunkt der
+  Wortmarke. Nur im Intro gelten andere Regeln: mehrere Bewegungen zugleich,
+  schnelle Schnitte, runde Dinge, Bild im unteren Fünftel, für wenige Bilder
+  auch eine zweite grüne Stelle. Farben, harte Kanten und der Verzicht auf
+  Deckkraft, Unschärfe und Verläufe bleiben. Die Prüfung fertiger Videos spart
+  die Strecke aus, sie wird angesehen.
+* Titel und Abspann sind still (entschieden am 17. 12. 2026): Auf das Intro
+  folgt der Titel ohne Klang (geändert am 25. 12. 2026, vorher mit Signet),
+  zum Abspann erklingt das Outro, wie die Klangbibliothek der
+  Serien es verknüpft. Der Titel nennt Reihe und Teil als Bezeichnung und das
   Thema als Titel mit Satzpunkt. Der Abspann zeigt die Wortmarke aus
   [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg), darunter
   „Gute digitale Dienste.“ und bis zu drei Bezeichnungen (Adresse, nächster
