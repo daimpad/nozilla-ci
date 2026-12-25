@@ -16,7 +16,7 @@ const skript = src => new Promise((ja, nein) => {
 /* Kern und Paket (Szenen und Zeichnung) laden erst, wenn ein Effekt in die Nähe kommt */
 let kern;
 const geladen = {};
-const lade = p => geladen[p] ||= (kern ||= ["kern", ...DATEN.kern, "szenen"].reduce((p, n) => p.then(() => skript(`kern/${n}.js`)), Promise.resolve()))
+const lade = p => geladen[p] ||= (kern ||= [...DATEN.kern, "szenen.js"].reduce((p, d) => p.then(() => skript("kern/" + d)), skript("kern/kern.js")))
   .then(() => DATEN.szenen.includes(p) && skript(`pakete/${p}/szenen.js`)).then(() => skript(`pakete/${p}/effekte.js`));
 const sicht = new IntersectionObserver(l => l.forEach(x => { const p = x.target.spieler; p.sichtbar = x.isIntersecting; if (p.sichtbar) p.auf(); else p.zu(); }), { rootMargin: "400px" });
 

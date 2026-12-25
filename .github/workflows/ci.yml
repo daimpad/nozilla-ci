@@ -189,6 +189,9 @@ jobs:
           key: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-${{ hashFiles('scripts/**/*.py', 'scripts/**/*.json', 'project/**/*.json', 'project/effekte/**/*.py') }}
           restore-keys: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-
 
+      - name: Große Hand — Vorlagen aktuell, jede Haltung zeichnet in jeder Ansicht
+        run: node scripts/build-hand.mjs --check
+
       - name: Angaben geprüft, Register und Katalog aktuell
         run: python3 scripts/build-effekte.py --check
 
