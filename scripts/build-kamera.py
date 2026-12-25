@@ -1206,8 +1206,9 @@ SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("ba
 
 
 class Szene:
-    def __init__(self, pfad, haelfte=None):
-        """haelfte: (Seite, Bilder) für die zweite Szene eines geteilten Bildes."""
+    def __init__(self, pfad, haelfte=None, ziel=False):
+        """haelfte: (Seite, Bilder) für die zweite Szene eines geteilten Bildes. ziel: Die Szene steht
+        nur als nächstes Bild im Effekt einer anderen (effekt.zu); wohin ihr eigener Effekt führt, zählt nicht."""
         self._blasen = None             # blasen_plan
         self.fremde_striche = set()     # Stärken außerhalb regeln.json, beim Zeichnen gefunden
         self.pfad = pfad
@@ -1318,14 +1319,14 @@ class Szene:
                 self.zweite = Szene(mit, haelfte=(self.teil.get("seite", "rechts"), self.n))
             except ValueError as e:
                 raise ValueError(f"geteilt ({self.teil['mit']}): {e}")
-        if self.effekt is not None and "zu" in self.effekt:
+        if self.effekt is not None and "zu" in self.effekt and not ziel:
             zu = os.path.join(os.path.dirname(pfad), self.effekt["zu"])
             if os.path.abspath(zu) == os.path.abspath(pfad) or not os.path.isfile(zu):
                 raise ValueError(f"effekt: Die nächste Szene {self.effekt['zu']} gibt es nicht (relativ zu dieser Datei)")
-            with open(zu, encoding="utf-8") as fh:
-                if "effekt" in json.load(fh):       # vor dem Bauen: Zwei Szenen könnten einander nennen
-                    raise ValueError("effekt: Die nächste Szene trägt selbst einen Effekt; ein Film hat höchstens einen")
-            self.zu = Szene(zu)
+            self.zu = Szene(zu, ziel=True)
+            if self.zu.effekt is not None and EF.beginn(self.zu) == 0:
+                raise ValueError(f"effekt: Die nächste Szene {self.effekt['zu']} beginnt mit ihrem eigenen Effekt "
+                                 f"{self.zu.effekt['art']}; {self.effekt['art']} braucht dort ein gezeichnetes erstes Bild")
 
     def _haelfte(self, seite):
         self.schub = -TEILUNG["versatz"] if seite == "links" else TEILUNG["versatz"]
@@ -5819,7 +5820,10 @@ def selbsttest():
     if szene(ef(art="zeitlinie", weg=["tisch"]), e1).effekt["_danach"] != "szene":
         falsch.append("Die Zeitlinie gibt die Szene nicht zurück")
     erwarte("Effekt: Ziel gibt es nicht", ef(zu="fehlt.json"), "Die nächste Szene fehlt.json gibt es nicht", e2)
-    erwarte("Effekt: Ziel mit Effekt", ef(zu=os.path.join(QUELLE, "effekt.json")), "ein Film hat höchstens einen", e2)
+    # Ein Film trägt so viele Motive, wie passen: Auch die nächste Szene darf eines haben, solange ihr erstes Bild gezeichnet ist
+    erwarte("Effekt: Ziel beginnt mit Effekt", ef(zu=os.path.join(QUELLE, "effekt-eigen.json")), "beginnt mit ihrem eigenen Effekt", e2)
+    if (s := szene(ef(zu=os.path.join(QUELLE, "effekt.json")), e2)).zu.effekt is None or not EF.aus(s, HAUS)["szenen"].get("danach"):
+        falsch.append("Der Effekt führt nicht in eine Szene, die später selbst einen trägt")
     erwarte("Effekt: eigene Bühne am Ort", lambda d: d.update(ort="buero"), "bringt seine Bühne mit", e3)
     erwarte("Effekt: ohne Bühne", lambda d: [d.pop(k) for k in ("ort", "dinge", "figuren", "kamera")], "liegt auf der Szene", e1)
     erwarte("Effekt: im geteilten Bild", lambda d: d.update(geteilt={"mit": "x.json"}), "kein geteiltes Bild", e1)

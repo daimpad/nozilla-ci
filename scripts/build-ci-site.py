@@ -204,7 +204,7 @@ def build_index():
         ("Fabelwesen und Tiere", "bibliothek.html#wesen", "bibliothek wesen tier fabelwesen gorilla yeti"),
         ("Bewegungen der Hausfigur", "bibliothek.html#bewegungen", "bibliothek bewegung gehen setzen animation"),
         # spezialeffekte.html entsteht ebenso beim Deploy (scripts/build-effekte.py --seite).
-        ("Seltene Spezialeffekte", "spezialeffekte.html", "spezialeffekt effekt glühen erdbeben schwarzes loch schere mauszeiger"),
+        ("Metaphern und Spezialeffekte", "spezialeffekte.html", "metapher motiv spezialeffekt effekt glühen erdbeben schwarzes loch schere mauszeiger"),
         ("Blenden und Übergänge", "bibliothek.html#uebergaenge", "bibliothek blende übergang zoom vorhang wischen schieben"),
         ("Hausfigur", "menschen.html", "hausfigur mensch figur person rund illustration szene"),
         ("Mimik der Hausfigur", "menschen.html#mimik", "mimik gesicht lächeln froh staunen neugierig augen"),

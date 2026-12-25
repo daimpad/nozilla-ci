@@ -571,7 +571,7 @@ def abschnitte(s):
     return [
         # Szenen mit einem Spezialeffekt brauchen den Browser; ihre Effekte laufen auf ci/spezialeffekte.html.
         ("szenen", "Szenen", "Proben aus project/kamera/, ganz abspielbar, mit Einblendungen und ohne Ton. "
-         'Seltene Bilder stehen auf der Seite <a href="spezialeffekte.html">Spezialeffekte</a>.',
+         'Metaphern stehen auf der Seite <a href="spezialeffekte.html">Spezialeffekte</a>.',
          [(k_szene, (os.path.join(K.QUELLE, x.name + ".json"),)) for x in K.szenen() if not x.effekt]),
         ("motive", "Motive", "Vorlagen-Szenen für wiederkehrende Situationen; die Figuren blinzeln im Stand.",
          [(k_motiv, (k,)) for k, _ in s["motive"]]),

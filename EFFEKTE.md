@@ -1,27 +1,34 @@
-# Spezialeffekte
+# Metaphern und Spezialeffekte
 
-Seltene Bilder, die den Stil an einer Stelle mit Absicht brechen: ein Glühen, ein Erdbeben, eine Schere, die das Bild
-zerschneidet, ein riesiger Mauszeiger. Ihre Wirkung ist eine Mischung aus Lachen, Staunen und Unbehagen. Sie entsteht nur, weil der Rest des Films
-ruhig bleibt (entschieden am 25. 12. 2026).
+Bilder, die eine Aussage als Metapher zeigen: ein Topf, der überkocht, eine Schere, die das Bild zerschneidet, ein riesiger Mauszeiger, ein
+Erdbeben. Sie dürfen den Stil brechen, und ihre Wirkung ist eine Mischung aus Lachen, Staunen und Unbehagen. Im Film sind es ganz normale
+Szenen (entschieden am 25. 12. 2026; vorher galt: höchstens einer je Film).
 
-- Alle Namen, eine Zeile je Effekt: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md)
+- Alle Namen, eine Zeile je Motiv: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md)
 - Ansehen und durchspulen: [Spezialeffekte im Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html)
 
 ## Wann
 
-1. **Höchstens ein Effekt je Film.** Viele Filme brauchen keinen.
-2. Er trägt die Aussage der Szene. Der Katalog nennt zu jedem den Zweck; passt der Satz des Sprechertexts nicht dazu, bleibt es bei
-   einer gewöhnlichen Szene.
-3. Vor und nach der Szene steht kein Übergang. Der harte Schnitt genügt, und einige Effekte sind selbst der Szenenwechsel.
-4. Wer eine Folge plant, trägt den Effekt mit seinem Grund in den Szenenplan ein.
-5. **Laufende Witze** ziehen sich über eine Serie: `handwerker-1` bis `-4`, `wanderkabel`, `aktenstapel`, `leerer-stuhl`, `konfetti`.
-   Jeder Film nimmt höchstens einen Teil, in der Reihenfolge; der vierte löst den Witz auf und gehört in den letzten Film der Serie.
+1. **Ein Film nimmt so viele, wie passen.** Es soll mehr geschehen als ein Haus oder ein Innenraum, in dem jemand sitzt. Bei jeder Szene
+   steht deshalb zuerst die Frage: Welches Bild zeigt diese Aussage als Metapher? Erst danach kommt der Ort.
+2. Richtwert: Nach höchstens zwei Szenen mit Haus oder Innenraum folgt ein anderes Bild, also ein Motiv von hier, eine Karte oder ein
+   geteiltes Bild.
+3. Das Motiv trägt den Satz. Der Katalog nennt zu jedem, wofür es steht. Passen mehrere, gewinnt das, das ohne Ton zu verstehen ist. Passt
+   keines, bleibt es beim Ort, und die Lücke wird gemeldet.
+4. Dasselbe Motiv kommt im selben Film nur dann ein zweites Mal, wenn es mit Absicht wiederkehrt, etwa am Schluss.
+5. Der Szenenplan nennt jedes Motiv mit seinem Grund.
+6. Eine Szene trägt höchstens einen Effekt. Zwei Szenen mit Motiv dürfen aufeinander folgen.
+7. **Übergänge** sind wie bei jeder Szene möglich, mit zwei Ausnahmen: Nach einem Motiv, das selbst in die nächste Szene führt (`zu`), folgt
+   sie direkt, ohne Übergang und ohne Kapitelkarte. Zoom und Übersicht stehen nicht an einem Bild, das ein Motiv gezeichnet hat: Sie schneiden
+   das untere Fünftel ab, das ein Motiv nutzen darf.
+8. **Laufende Witze** ziehen sich über eine Serie: `handwerker-1` bis `-4`, `wanderkabel`, `aktenstapel`, `leerer-stuhl`, `konfetti`.
+   Jeder Film nimmt von einem Witz höchstens einen Teil, in der Reihenfolge; der vierte löst ihn auf und gehört in den letzten Film der Serie.
 
 ## Was er darf
 
 Solange der Effekt läuft, gelten für sein Bild diese Regeln aus [`VIDEO.md`](./VIDEO.md) nicht: eine Bewegung zur selben Zeit, Dauer der
 Bewegung, kein Pulsieren und Wackeln, Verlauf und Unschärfe (nur für Licht), schwarze Flächen und die freie Zone unten. Wo das Motiv es verlangt,
-sind auch runde Dinge (Münze, Knopf, Torte), Gesichter und Beine an Dingen, ein Schlagschatten und Ziffern erlaubt.
+sind auch runde Dinge (Münze, Knopf, Torte), Gesichter und Beine an Dingen und Ziffern erlaubt, dazu ein Schlagschatten, wo er selbst das Motiv ist (`falscher-schatten`, `schattentheater`).
 
 Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, höchstens drei Figuren, keine Sätze im Bild, keine
 Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
@@ -37,7 +44,7 @@ Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekun
 | `art` | Kennung aus dem Katalog |
 | `ab` oder `wort` | Beginn als Bild oder Stichwort `[satz, wort]`; ohne Angabe Bild 0 |
 | `motiv`, `motive` | Ding oder Figur, an dem er ansetzt, wo der Katalog es verlangt |
-| `zu` | Datei der nächsten Szene, wo der Katalog es verlangt; der Effekt endet auf ihrem ersten Bild. Bei manchen Effekten ist es ein zweites Bild, das im Effekt vorkommt; der Katalog sagt es |
+| `zu` | Datei der nächsten Szene, wo der Katalog es verlangt; der Effekt endet auf ihrem ersten Bild. Sie darf selbst einen Effekt tragen, nur nicht ab ihrem ersten Bild. Bei manchen Effekten ist es ein zweites Bild, das im Effekt vorkommt; der Katalog sagt es |
 | `unter` | das Ding, auf dem das Motiv steht, wo der Katalog es anbietet |
 | `weg` | nur `zeitlinie`: Dinge, die im früheren Bild noch fehlen, wenn es keine eigene Szene dafür gibt |
 | `variante` | eine der Fassungen, sonst die erste |

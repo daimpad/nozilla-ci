@@ -28,6 +28,7 @@ Core rules that always hold:
 - People are always the house figure: white with ink outline, never green, the only round form (things are square, radius 0, except wheels and lenses); exactly one mark per person, no clothing; at most three figures per picture
 - One green spot per picture, and only for the thing the shot is about or a check sign; no gradients, no opacity fades, no blur, no cast shadows
 - Creatures and animals only with a purpose, at most one creature per picture, one to two per film; never as decoration
+- Metaphor before place: a film shows more than houses and interiors; look for a motif in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) for every scene, use as many as fit
 - Only keywords and numbers in the picture; subtitles never burned in, the lower fifth (216 px) stays free; text appears on the house curve in 500 ms, numbers never count up
 - A scene draws nothing new: every name comes from [`KATALOG.md`](./KATALOG.md); a missing part is reported as a gap
 - Places, organisations and people are invented and come from the name pool
@@ -42,7 +43,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | House figure: shape, pose, looks, bubbles | [`FIGUR.md`](./FIGUR.md) | People (Hausfigur) |
 | Creatures and animals | [`WESEN.md`](./WESEN.md), [`TIERE.md`](./TIERE.md) | Fabelwesen, Tiere |
 | Things | [`DINGE.md`](./DINGE.md) | Dinge |
-| Special effects (at most one per film) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
+| Metaphors and special effects (normal scenes, as often as they fit) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
 | Places and moods | [`ORTE.md`](./ORTE.md) | Orte |
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |
