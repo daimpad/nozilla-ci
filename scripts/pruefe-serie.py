@@ -25,9 +25,9 @@ Was geprüft wird (VIDEO.md, Abschnitt 9):
   stakkato    abgehackte Reihen in einem gesprochenen Absatz: drei Sätze in
               Folge mit höchstens 7 Wörtern oder vier mit höchstens 10
               (SPRACHE.md 1, Hinweis)
-  wortwahl    Denglisch, Abkürzungen, Floskeln, Wörter ohne Zeitbezug aus
+  wortwahl    Denglisch, Abkürzungen, Floskeln, angesagte Witze, Wörter ohne Zeitbezug aus
               sprache.json; frei, was in begriffsliste.md der Serie steht
-              (SPRACHE.md 3 und 4, Hinweis)
+              (SPRACHE.md 2 bis 4, Hinweis)
   fakten      Quellennummern des Sprechertextes ohne Zeile in einer
               Datei *faktenpruefung*.md der Serie (SPRACHE.md 3, Hinweis)
   einblendung Deckkraft als Einblendung (Text steigt aus seiner Zeile, Hinweis)
@@ -259,6 +259,8 @@ def pruefe_sprache(ordner: Path, rel, befunde: list[Befund]) -> int:
             wortwahl.append((w, f"Abkürzung „{w}“ im Sprechertext ausschreiben"))
         for w in SPRACHE["floskeln"]:
             wortwahl.append((w, f"Floskel „{w}“"))
+        for w in SPRACHE.get("witz_angesagt", []):
+            wortwahl.append((w, f"„{w}“ sagt einen Witz an oder kommentiert ihn; streichen (SPRACHE.md 2)"))
         for w in SPRACHE["ohne_zeitbezug"]:
             wortwahl.append((w, f"„{w}“ ohne Jahr veraltet; Jahr nennen oder streichen"))
         wortwahl = [(re.compile(r"(?<!\w)" + re.escape(w) + (r"(?!\w)" if w[-1].isalnum() else ""),
@@ -586,7 +588,7 @@ def selbsttest() -> int:
         (o / "03_skript" / "clip.md").write_text(
             "---\ntitle: x\n---\n# Clip\n\nVorspann mit 13 Wörtern.\n\n## Szene 1\n*Bild: Figur*\n\n"
             "Wir arbeiten nahtlos mit allen Bürger*innen. Nozilla zeigt 3 Wege, wie Sie Daten teilen können, ganz einfach.\n\n"
-            "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft vielen Menschen in der Region sehr. "
+            "Die Stadt veröffentlicht ihre Daten. [Fakt Q-01] Das hilft, raten Sie mal, vielen Menschen in der Region sehr. "
             "Derzeit gibt es dafür einen Workflow und viel Feedback von allen Menschen, die ihre Daten gecheckt haben "
             "und sie jeden Tag updaten und lesen, auch am Wochenende. [Fakt Q-02]\n"
             "Anna Koch wohnt in Bonn, Kemal in Weidenhagen. In Hamburg war sie nie.\n\n"
@@ -648,7 +650,7 @@ def selbsttest() -> int:
     wahl = sorted(b.text.split("„")[1].split("“")[0] for b in befunde if b.pruefung == "wortwahl")
     fakten = [b.text for b in befunde if b.pruefung == "fakten"]
     saetze = [b.text for b in befunde if b.pruefung == "satz"]
-    if wahl != ["derzeit", "ganz einfach", "gecheckt"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
+    if wahl != ["derzeit", "ganz einfach", "gecheckt", "raten Sie mal"] or fakten != ["Q-02 steht in keiner Faktentabelle"] \
             or len(saetze) != 1 or "27 Wörtern" not in saetze[0]:
         print("Selbsttest Sprache (SPRACHE.md) fehlgeschlagen:", wahl, fakten, saetze)
         return 1

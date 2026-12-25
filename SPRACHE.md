@@ -16,7 +16,7 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
 ## 1 Erzählung
 
 * **Haltung.** Eine kleine Fallgeschichte mit Figuren trägt den Clip. Die
-  Stimme ordnet ruhig ein.
+  Stimme ordnet knapp ein.
 * **Anrede.** „Sie“ steht nur dort, wo die Stimme einordnet: Leitfrage,
   Einordnung, Zusammenfassung, Abspann. Die Fallgeschichte steht in der
   dritten Person.
@@ -39,8 +39,13 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
 ## 2 Witz
 
 * **Formen.** Trocken aus der Sache: Untertreibung, genaue Beobachtung,
-  Kontrast von Wort und Bild. Keine Wortspiele, keine Kalauer, keine
-  angesagte Pointe.
+  Kontrast von Wort und Bild. Keine Wortspiele, keine Kalauer.
+* **Nie anmerken lassen** (entschieden am 25. 12. 2026). Der Sprecher weiß
+  nicht, dass eine Stelle witzig ist. Er sagt sie wie jeden anderen Satz.
+  Kein Ansagen („Raten Sie mal“), kein Kommentar danach („Kein Scherz“,
+  „kurios, nicht wahr?“), kein Ausrufezeichen, keine drei Punkte und kein
+  Gedankenstrich als Trommelwirbel. Der nächste Satz geht in der Sache
+  weiter. Für die Stimme gilt dasselbe (Abschnitt 4).
 * **Dosis.** Zwei bis vier Stellen je Clip, höchstens eine je Teil, nie in
   der Kernaussage. Der Auftritt eines Wesens (WESEN.md, TIERE.md) zählt mit.
   Die Dosis gilt dem gesprochenen Text; Metaphern im Bild folgen der Regie
@@ -52,7 +57,8 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
 
 Beispiel (erfunden): „Die Tabelle hatte vierzehn Spalten für das Datum. Eine
 davon war leer. Das war die richtige.“ Kein Beispiel: „Daten, die man nicht
-teilt, werden auch nicht mehr.“ (Wortspiel)
+teilt, werden auch nicht mehr.“ (Wortspiel) Auch keines: „Und jetzt halten
+Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
 
 ## 3 Fachliche Richtigkeit
 
@@ -91,7 +97,23 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
-  Stimme mit Eleven v4 (etwa 150 Wörter pro Minute).
+  Stimme mit Eleven v4 (etwa 150 bis 160 Wörter pro Minute).
+* **Vortrag: plakativ und locker** (entschieden am 25. 12. 2026). Die Stimme
+  zeigt etwas her, sie erklärt es nicht geduldig. Zügig, leger, mit klaren
+  Betonungen. Nicht balsamisch, nicht einfühlsam, die Stimme senkt sich nicht
+  in einen Vorlese- oder Tröstton. Sie bleibt dabei natürlich und hetzt nicht.
+* **Modi.** Der Vortrag kennt neben dem Grundton drei Färbungen: suffisant,
+  plakativ, verdutzt. Eine Szene hat einen Modus von Anfang bis Ende, er
+  richtet sich nach ihrem Inhalt und färbt nie nur die Witzstelle. Suffisant
+  gilt Dingen und Abläufen, nie Menschen. Sätze über Betroffene, Recht und
+  Schutz stehen im Grundton. Welche Marken einen Modus ergeben, steht in
+  VIDEO.md Abschnitt 8.
+* **Die Stimme lacht nicht** (entschieden am 25. 12. 2026). Witzstellen
+  klingen wie die Sätze davor und danach: gleiches Tempo, gleicher Ton, keine
+  längere Pause davor oder danach. Kein Lachen, kein hörbares Schmunzeln,
+  kein Augenzwinkern. Im Text für die Vertonung stehen nur die Marken des
+  Modus; Marken wie `[laughs]`, `[chuckles]`, `[amused]` oder
+  `[sarcastic]` sind ausgeschlossen.
 * **Englisch ist erlaubt, Denglisch nicht** (entschieden am 24. 12. 2026).
   Eingeführte englische Wörter und Fachbegriffe stehen im Text, wie die
   Zielgruppe sie benutzt: „Open Data“, „Workflow“, „Feedback“, „online“,
@@ -104,8 +126,8 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
   Wort sind kein Denglisch („Online-Formular“, „Open-Data-Portal“).
   Werbesprache bleibt ausgeschlossen, gleich in welcher Sprache.
 * `sprache.json` führt Denglisch mit deutscher Entsprechung, Abkürzungen,
-  Floskeln und Wörter ohne Zeitbezug. `scripts/pruefe-serie.py` meldet
-  Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
+  Floskeln, Ansagen eines Witzes und Wörter ohne Zeitbezug.
+  `scripts/pruefe-serie.py` meldet Treffer als Hinweis. Eine Serie gibt einen Begriff frei, indem sie ihn in
   ihre `begriffsliste.md` aufnimmt.
 * **Englische Wörter werden englisch ausgesprochen** (entschieden am
   24. 12. 2026): „Hackathon“ [ˈhækəθɒn], nicht „Hakaton“, „Open Data“
@@ -130,7 +152,8 @@ teilt, werden auch nicht mehr.“ (Wortspiel)
 4. Kaltleser und Bewertungsbogen (Auftrag unten).
 5. Freigabe durch Damian.
 6. Eine Szene mit Witzstelle vertonen und anhören, dazu jedes englische Wort
-   des Clips (Abschnitt 4).
+   des Clips (Abschnitt 4). Verrät die Stimme die Stelle, wird die Szene neu
+   gesprochen, nicht der Ton bearbeitet.
 7. Den ganzen Clip vertonen.
 
 ### Bewertungsbogen
@@ -143,7 +166,7 @@ Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
 | Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
 | Begriffe verständlich | Jeder Fachbegriff erschließt sich aus der Szene, ein erklärender Halbsatz nur, wo der Kaltleser sonst nicht folgt; keine Definitionen; ein Ding heißt immer gleich; höchstens drei neue je Teil. |
 | Rhythmus | Der Text fließt: kurze, mittlere und einzelne längere Sätze wechseln, Zusammengehöriges ist verbunden, keine abgehackten Reihen kurzer Hauptsätze, kein Satz ohne Grund über 25 Wörtern, das Wichtige am Satzende. |
-| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen. Text und Bild am selben Moment zählen als eine Stelle. |
+| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen, keine wird angesagt oder kommentiert. Text und Bild am selben Moment zählen als eine Stelle. |
 | Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
 
 ### Auftrag für den Kaltleser
@@ -158,7 +181,8 @@ Kennzeichen und Quellen:
 
 Die schreibende Sitzung vergleicht die Zusammenfassung mit den Kernaussagen
 aus `inhalt.md`. Fehlt eine Kernaussage oder wird eine Witzstelle nicht
-erkannt, wird nachgebessert.
+erkannt, wird nachgebessert. Eine Witzstelle wird dabei genauer beobachtet
+oder gestrichen, nie deutlicher angekündigt.
 
 ### Auftrag für die Faktenprüfung
 
