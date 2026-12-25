@@ -1,0 +1,152 @@
+[
+ {
+  "id": "blinder-passagier",
+  "js": "p46passagier",
+  "nr": 320,
+  "name": "Blinder Passagier",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur packt das neue Programm aus, und im Karton sitzt noch jemand und arbeitet schon mit. Es passt zu KI-Funktionen, die mit einem Update mitkommen, ohne dass jemand sie bestellt hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "mitgelieferte KI-Funktionen"
+  }
+ },
+ {
+  "id": "klappenschrank",
+  "js": "p46klappen",
+  "nr": 323,
+  "name": "Klappenschrank",
+  "kategorie": "themenbilder",
+  "text": "Eine Person steckt alle Telefonverbindungen von Hand und hält gerade noch Schritt. Dann steht sie auf und geht, und alle Lämpchen leuchten. Es passt zu Betrieb, den eine einzige Person von Hand am Laufen hält.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Betrieb, der an einer Person hängt"
+  }
+ },
+ {
+  "id": "zoll",
+  "js": "p46zoll",
+  "nr": 338,
+  "name": "Zoll für Daten",
+  "kategorie": "themenbilder",
+  "text": "Jede Akte öffnet ihren Koffer und wird gefragt, wozu sie einreist. Was zum Zweck gehört, darf mit, der Rest bleibt da. Es passt zur Zweckbindung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zweckbindung"
+  }
+ },
+ {
+  "id": "sandfoermchen",
+  "js": "p46sand",
+  "nr": 350,
+  "name": "Sandförmchen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur bestellt einen Kreis, aber die Maschine kennt nur Sterne und liefert jedes Mal einen Stern. Es passt zu KI, die nur kann, was in ihren Trainingsdaten steckt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Trainingsdaten"
+  }
+ },
+ {
+  "id": "stoeckchen",
+  "js": "p46stoeckchen",
+  "nr": 351,
+  "name": "Stöckchen holen",
+  "kategorie": "themenbilder",
+  "text": "Auf eine kleine Frage bringt der Hund einen ganzen Baum, und das Stöckchen liegt irgendwo darunter. Es passt zu Antworten, die viel zu lang sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zu lange Antworten"
+  }
+ },
+ {
+  "id": "dolmetscher",
+  "js": "p46dolmetscher",
+  "nr": 380,
+  "name": "Dolmetschende Maschine",
+  "kategorie": "themenbilder",
+  "text": "Aus einer langen Rede macht die Maschine einen Punkt, aus einem Nicken einen meterlangen Bogen. Es passt zu Zusammenfassungen, die jemand prüfen muss.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zusammenfassungen prüfen"
+  }
+ },
+ {
+  "id": "garderobe",
+  "js": "p46garderobe",
+  "nr": 402,
+  "name": "Garderobe für Daten",
+  "kategorie": "themenbilder",
+  "text": "Eine Person gibt ihre Daten ab und bekommt eine Marke. Mit der Marke bekommt sie später alles zurück, und die Haken sind leer. Es passt zu Auskunft und Löschung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auskunft und Löschung"
+  }
+ },
+ {
+  "id": "einkaufswagen",
+  "js": "p46wagen",
+  "nr": 430,
+  "name": "Einkaufswagen mit eigenem Willen",
+  "kategorie": "themenbilder",
+  "text": "Die Figur will zum schlichten Regal, aber der Wagen zieht zum teuersten, bis etwas Teures darin liegt. Es passt zu Voreinstellungen, die dem Anbieter nützen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Voreinstellungen im Interesse des Anbieters"
+  }
+ },
+ {
+  "id": "pflaster",
+  "js": "p46pflaster",
+  "nr": 436,
+  "name": "Pflaster auf dem Bildschirm",
+  "kategorie": "themenbilder",
+  "text": "Der Bildschirm hat einen Riss, die Figur klebt ein Pflaster darüber und pustet noch. Der Riss läuft weiter. Es passt zu Notlösungen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 112,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Notlösung"
+  }
+ },
+ {
+  "id": "briefkasten-mit-zaehnen",
+  "js": "p46briefkasten",
+  "nr": 449,
+  "name": "Briefkasten mit Zähnen",
+  "kategorie": "themenbilder",
+  "text": "Vier Briefkästen stehen in einer Reihe und sehen gleich aus. Einer schnappt zu, als der Brief kommt, und sieht danach wieder aus wie die anderen. Es passt zu Phishing.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 222,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Phishing"
+  }
+ }
+]
