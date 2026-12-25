@@ -20,35 +20,32 @@ const HAND = (() => {
   const WURZEL = -292;
 
   /* Haltungen. f: je Finger Beugung der drei Gelenke und Spreizung zur Daumenseite; d: je Glied des Daumens Winkel zur
-     Seite und Winkel aus der Handfläche; n: wohin der Daumennagel zeigt; h: Beugung und Neigung des Handgelenks */
+     Seite und Winkel aus der Handfläche; h: Beugung und Neigung des Handgelenks */
   const HALTUNGEN = {
-    offen: { f: [[3, 5, 3, 13], [2, 4, 3, 3], [3, 5, 3, -8], [4, 7, 4, -21]], d: [[50, 14], [46, 8], [36, 4]], n: [.5, .2, -.85], h: [0, 0] },
-    flach: { f: [[3, 5, 3, 1], [2, 4, 3, 0], [3, 5, 3, -1], [4, 6, 4, -4]], d: [[36, 14], [22, 10], [12, 8]], n: [.6, 0, -.8], h: [0, 0] },
-    zeigt: { f: [[2, 4, 3, 2], [80, 102, 72, 0], [83, 102, 72, 0], [85, 100, 70, 2]], d: [[25, 36], [-34, 46], [-66, 18]], n: [.2, .3, .9], h: [0, 0] },
-    greift: { f: [[52, 48, 22, 0], [38, 40, 24, -2], [30, 34, 22, -8], [24, 30, 20, -16]], d: [[24, 35], [9, 49], [-6, 28]], n: [.8, -.5, .4], h: [0, 0] },
-    stift: { f: [[50, 48, 14, -2], [60, 66, 30, 0], [66, 74, 38, 0], [70, 78, 40, 0]], d: [[22, 38], [10, 42], [-2, 34]], n: [.8, -.4, .5], h: [-18, 0] },
-    griff: { f: [[62, 78, 48, 0], [64, 80, 48, 0], [66, 80, 48, 0], [68, 78, 46, 0]], d: [[25, 40], [-20, 52], [-54, 32]], n: [.2, .2, .95], h: [0, 0] },
-    faust: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[25, 35], [-32, 45], [-65, 20]], n: [.1, .3, .95], h: [0, 0] },
-    daumen: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[52, 22], [58, 8], [66, -8]], n: [-.4, .8, -.4], h: [0, 0] },
-    tippt: { f: [[22, 26, 14, 2], [46, 54, 32, 0], [50, 56, 32, 0], [54, 56, 32, 0]], d: [[34, 36], [20, 36], [6, 28]], n: [.7, -.2, .5], h: [-8, 0] }
+    offen: { f: [[3, 5, 3, 13], [2, 4, 3, 3], [3, 5, 3, -8], [4, 7, 4, -21]], d: [[50, 14], [46, 8], [36, 4]], h: [0, 0] },
+    flach: { f: [[3, 5, 3, 1], [2, 4, 3, 0], [3, 5, 3, -1], [4, 6, 4, -4]], d: [[36, 14], [22, 10], [12, 8]], h: [0, 0] },
+    zeigt: { f: [[2, 4, 3, 2], [80, 102, 72, 0], [83, 102, 72, 0], [85, 100, 70, 2]], d: [[25, 36], [-34, 46], [-66, 18]], h: [0, 0] },
+    greift: { f: [[52, 48, 22, 0], [38, 40, 24, -2], [30, 34, 22, -8], [24, 30, 20, -16]], d: [[24, 35], [9, 49], [-6, 28]], h: [0, 0] },
+    stift: { f: [[50, 48, 14, -2], [60, 66, 30, 0], [66, 74, 38, 0], [70, 78, 40, 0]], d: [[22, 38], [10, 42], [-2, 34]], h: [-18, 0] },
+    griff: { f: [[62, 78, 48, 0], [64, 80, 48, 0], [66, 80, 48, 0], [68, 78, 46, 0]], d: [[25, 40], [-20, 52], [-54, 32]], h: [0, 0] },
+    faust: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[25, 35], [-32, 45], [-65, 20]], h: [0, 0] },
+    daumen: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[52, 22], [58, 8], [66, -8]], h: [0, 0] },
+    tippt: { f: [[22, 26, 14, 2], [46, 54, 32, 0], [50, 56, 32, 0], [54, 56, 32, 0]], d: [[34, 36], [20, 36], [6, 28]], h: [-8, 0] }
   };
   /* Blick auf die Hand: Drehung um die Achsen x, y, z in Grad */
   const ANSICHTEN = { flaeche: [0, 0, 0], ruecken: [0, 180, 0], seite: [0, -90, 0], oben: [-42, 180, 0], vorn: [48, 180, 0] };
 
   function skelett(H, arm) {
-    const glieder = [], falten = [], naegel = [], p = {};
+    const glieder = [], p = {};
     const neu = (a, b, ra, rb, teil, extra) => { glieder.push({ a, b, ra, rb, teil, ...extra }); };
     FINGER.forEach((F, i) => {
       const [a1, a2, a3, s] = H.f[i], u = [Math.sin(s * G), Math.cos(s * G), 0], q = kreuz([0, 0, 1], u);
       let o = F.o, a = 0;
       neu([F.o[0] * .42, WURZEL, 0], o, 56, F.r[0] + 5, "teller", { kette: "k" + i });
       [a1, a2, a3].forEach((w, k) => {
-        const alt = a; a += w * G;
+        a += w * G;
         const d = plus(mal(u, Math.cos(a)), [0, 0, Math.sin(a)]), t = plus(o, d, F.l[k]);
         neu(o, t, F.r[k], F.r[k + 1], i, { kette: "k" + i, wurzel: !k });
-        const m = (alt + a) / 2 + Math.PI / 2, innen = plus(mal(u, Math.cos(m)), [0, 0, Math.sin(m)]);
-        if (k) falten.push({ o, n: innen, q, r: F.r[k], teil: i });
-        if (k === 2) naegel.push({ o: t, d, n: mal(plus(mal(u, Math.cos(a + Math.PI / 2)), [0, 0, Math.sin(a + Math.PI / 2)]), -1), q, r: F.r[3], rh: F.r[2], teil: i });
         o = t;
       });
       /* Eingerollt schließt sich der Finger: Ein kleiner Rest in der Mitte wird gefüllt */
@@ -60,25 +57,17 @@ const HAND = (() => {
     H.d.forEach(([w, h], k) => {
       const d = [Math.sin(w * G) * Math.cos(h * G), Math.cos(w * G) * Math.cos(h * G), Math.sin(h * G)], t = plus(o, d, DAUMEN.l[k]);
       neu(o, t, DAUMEN.r[k], DAUMEN.r[k + 1], k ? "daumen" : "ballen", { kette: "kd" });
-      const n = eins(plus(H.n, d, -punkt(H.n, d))), q = kreuz(n, d);
-      if (k === 2) { falten.push({ o, n: mal(n, -1), q, r: DAUMEN.r[2], teil: "daumen" }); naegel.push({ o: t, d, n, q, r: DAUMEN.r[3], rh: DAUMEN.r[2], teil: "daumen" }); }
       if (!k) neu(plus(DAUMEN.o, d, 70), [92, -78, 0], 36, 34, "teller");
       o = t;
     });
     p.daumen = o;
     neu([-46, -236, 10], [-94, -74, 6], 58, 42, "teller");
-    /* Linien der Handfläche, auf die Haut gelegt */
-    const flaeche = glieder.filter(b => b.teil === "teller" || b.teil === "ballen").map(b => ({ ...b, A: b.a, B: b.b }));
-    const linien = [[[112, -48], [30, -84], [4, -170], [16, -262]], [[118, -62], [40, -78], [-40, -112], [-104, -158]], [[62, -22], [20, -62], [-50, -74], [-134, -58]]].map(k => Array.from({ length: 19 }, (_, i) => {
-      const t = i / 18, u = 1 - t, q = [0, 1].map(j => u ** 3 * k[0][j] + 3 * u * u * t * k[1][j] + 3 * u * t * t * k[2][j] + t ** 3 * k[3][j]);
-      return [[...q, Math.max(...flaeche.map(b => vorn(b, ...q, 0)))], [0, 0, 1]];
-    }).filter(q => q[0][2] > -100));
     /* Unterarm: zwei Züge nebeneinander, damit er breiter als dick ist */
     const [hb, hs] = H.h, d = [-Math.sin(hs * G), -Math.cos(hb * G) * Math.cos(hs * G), Math.sin(hb * G)], q = eins(kreuz(d, [0, 0, 1]));
     for (const s of [-1, 1]) if (arm > 0) neu(plus([0, WURZEL, 0], q, s * 34), plus(plus([0, WURZEL, 0], d, arm), q, s * (34 + Math.min(arm, 900) * .02)), 58, 58 + Math.min(arm, 900) * .02, "arm");
     { const m = glieder.filter(b => b.teil === 1).slice(0, 3); p.griff = plus(mal(plus(m[1].a, m[1].b), .5), [0, -34, -34]); }
     p.gelenk = [0, WURZEL, 0]; p.mitte = [0, -130, 0];
-    return { glieder, falten, naegel, linien, p };
+    return { glieder, p };
   }
 
   /* vorderste Stelle eines Glieds über dem Bildpunkt (x, y), −∞ daneben; e verkleinert es für die Probe */
@@ -108,7 +97,7 @@ const HAND = (() => {
 function handMischen(a, b, u) {
   const m = (p, q) => typeof p === "number" ? p + (q - p) * u : p.map((v, i) => m(v, q[i])), k = x => typeof x === "string" ? HAND.HALTUNGEN[x] : x;
   const A = k(a), B = k(b);
-  return Object.fromEntries(["f", "d", "n", "h"].map(x => [x, m(A[x], B[x])]));
+  return Object.fromEntries(["f", "d", "h"].map(x => [x, m(A[x], B[x])]));
 }
 
 /* Angaben: x, y Bildpunkt des Ankers · g Größe · haltung Name oder handMischen(…) · ansicht Name oder [x, y, z] in Grad · dreh im Bild, im
@@ -192,23 +181,16 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
     const m = [0, 1].map(j => (a.p[j] + b.p[j]) / 2), um = Math.min((a.z.teil === "arm" || b.z.teil === "arm" ? 60 : 26) * g, lang(a.z) * .45, lang(b.z) * .45);
     kehlen += `M${zahl(zurueck(a, um))}Q${zahl(m)} ${zahl(zurueck(b, um))}L${zahl(m)}Z`;
   }
-  const zuege = innen.filter(z => lang(z) > (z.wurzel ? 56 : 28) * g).map(z => [pfad(z), z.teil]);
-  /* Beugefalten, Handlinien, Nägel: Punkte auf der Haut, gezeichnet, wo sie zum Betrachter zeigen */
-  const fein = [], aufHaut = (liste, teil, ab = .12) => {
-    let d = "", war = false, weg = 0, l = 0, alt;
-    for (const [p, n] of liste) { const q = bild(p), z = um(n)[2], ist = z > ab && !gl.some(b => b.teil !== teil && vorn(b, q[0], q[1], E) > q[2] + (teil === "teller" ? 9 * g : E)); if (ist && war) l += weit(alt, q); weg = Math.max(weg, l); d += ist ? (war ? "L" : "M") + zahl(q) : ""; war = ist; alt = q; if (!ist) l = 0; }
-    if (weg > 16 * g) fein.push([d, teil]);
-  };
-  if (g >= .3) for (const { o, n, q, r, teil } of S.falten) aufHaut([-34, -17, 0, 17, 34].map(a => { const m = plus(HAND.mal(n, Math.cos(a * G)), q, Math.sin(a * G)); return [plus(o, m, r), m]; }), teil);
-  if (g >= .3) for (const l of S.linien) aufHaut(l, "teller");
-  if (g >= .3) for (const { o, d, n, q, r, rh, teil } of S.naegel) {
-    const l = [];
-    for (let i = 0; i <= 24; i++) { const a = i / 24 * PI2, lang = Math.cos(a), quer = Math.sin(a) * .8, e = Math.sign(lang) * Math.abs(lang) ** .7, m = plus(HAND.mal(n, Math.sqrt(1 - quer * quer)), q, quer), s = -.35 * r + e * r * .72, R = s > 0 ? Math.sqrt(Math.max(r * r - s * s, 0)) : r; l.push([plus(plus(o, d, s), m, R), m]); }
-    aufHaut(l, teil, .42);
-  }
+  /* Linien, die aneinanderstoßen, zählen als eine. Kurze Reste fallen weg, frei auf der Hand schwebende eher */
+  const kanten = innen.filter(z => lang(z) > (z.wurzel ? 56 : 28) * g), spitzen = z => [kopf(z), fuss(z)], nah = (a, b) => spitzen(a).some(p => spitzen(b).some(q => weit(p, q) < 14 * g));
+  const zuege = kanten.filter(z => {
+    const zug = [z];
+    for (const a of zug) for (const b of kanten) if (!zug.includes(b) && nah(a, b)) zug.push(b);
+    return zug.reduce((l, a) => l + lang(a), 0) > (!zug.some(a => rand.some(b => nah(a, b))) ? 60 : zug.some(a => a.teil === "daumen") ? 28 : 48) * g;
+  }).map(z => [pfad(z), z.teil]);
   const z = (l, b) => l.length ? `<path d="${l.map(q => q[0]).join("")}" fill="none" stroke="${INK}" stroke-width="${r1(b)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
   const nur = l => l.filter(q => vor.includes(q[1])), p = Object.fromEntries(Object.entries(S.p).map(([k, v]) => [k, bild(v).slice(0, 2)]));
   const beide = (stil) => [fuell, kehlen].map(d => d && `<path d="${d}" ${stil}/>`).join("");
-  return { ganz: beide(`fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"`) + beide(`fill="${farbe}" stroke="${farbe}" stroke-width=".8"`) + z(fein, w * .55) + z(zuege, w), vorn: davor ? `<path d="${davor}" fill="${farbe}"/>` + z(nur(fein), w * .55) + z([...nur(zuege), ...saeume], w) : "", p, w,
+  return { ganz: beide(`fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"`) + beide(`fill="${farbe}" stroke="${farbe}" stroke-width=".8"`) + z(zuege, w), vorn: davor ? `<path d="${davor}" fill="${farbe}"/>` + z([...nur(zuege), ...saeume], w) : "", p, w,
     stift: { x: r1((p.zeigefinger[0] + p.daumen[0]) / 2), y: r1((p.zeigefinger[1] + p.daumen[1]) / 2), winkel: dreh + (links ? 160 : 20) } };
 }

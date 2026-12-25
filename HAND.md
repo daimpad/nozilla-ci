@@ -8,9 +8,9 @@ niemand zeichnet eine eigene. Die Hausfigur behält ihren Fäustling ([`FIGUR.md
 
 ## Aussehen
 
-- Fünf Finger mit Gelenken, Handballen, Handgelenk und Unterarm. Innen Beugefalten und drei Handlinien, auf dem Rücken Nägel.
+- Fünf Finger mit Gelenken, Handballen, Handgelenk und Unterarm. Keine Handlinien, keine Fingerfalten, keine Nägel.
 - Weiß mit Umriss in Tinte, nie grün, keine Kleidung, kein Schatten.
-- Der Umriss ist überall gleich dick, Falten und Nägel haben 55 Prozent davon. Unter Größe 0,3 fallen sie weg.
+- Alle Linien sind gleich dick: der Umriss und die Kanten, wo ein Finger vor einem anderen oder vor der Hand liegt.
 - Der Arm läuft aus dem Bild. Endet er im Bild, ist er gerade abgeschnitten; das ist nur an einem Bildrand oder hinter einem Ding richtig.
 
 ## Haltungen und Ansichten
