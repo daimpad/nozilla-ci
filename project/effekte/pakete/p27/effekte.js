@@ -444,7 +444,7 @@ const p27Bahn = {
     this.stuetzen.innerHTML = strich(quer, 3) + (stz ? rohr2(stz, 10) : "") + fuss;
     let pk = ""; const pg = 1 - weg(f, 50, 10); if (pg > 0) for (let i = 0; i < this.P.length; i += 2) if (this.P[i][0] <= w[w.length - 1][0] + 2) pk += viereck(this.P[i][0] - 13 * pg, this.P[i][1] - 13 * pg, 26 * pg, 26 * pg, WEISS, 5); this.punkte.innerHTML = pk;
     const t = f - 74; zeig(this.wagen, t >= 0); if (t < 0) return;
-    const i = Math.min(Math.max(t - 8, 0), 399), s = this.s[i], v = this.s[Math.min(i + 1, 399)] - s, v0 = i ? s - this.s[i - 1] : 0, rest0 = this.ganz - 60 - s, am = rest0 < 40;
+    const i = Math.min(Math.max(t - 8, 0), 399), s = this.s[i], v = this.s[Math.min(i + 1, 399)] - s, v0 = i ? s - this.s[i - 1] : 0, rest0 = this.ganz - 60 - s, am = rest0 < 48;
     this.g.forEach((e, k) => {
       const sk = s - k * 118, [xa, ya] = this.bei(sk - 34), [xb, yb] = this.bei(sk + 34), W0 = Math.atan2(yb - ya, xb - xa), auf = plopp(t, k * 3, 10), grad = W0 * 180 / Math.PI, rueck = (v - v0) * 3.2;
       e.setAttribute("transform", `translate(${r1((xa + xb) / 2)} ${r1((ya + yb) / 2)}) rotate(${r1(grad)}) scale(${Math.max(auf, 0.01).toFixed(3)})`);
@@ -457,7 +457,7 @@ const p27Bahn = {
       const [z, dz] = this.leute[k].spur[i], u = Math.min(Math.max(z, 0), 1), kippt = Math.max(-14, Math.min(14, -rueck - 6 * Math.sin(W0))), zit = u > 0.4 ? 5 * Math.sin(f * 0.9 + k * 2) : 0, halt = { zu: [34, -86], hand: "faust" }, jubel = am && k === 0;
       const luft = q => ({ winkel: [mische(52, k ? 118 : 146, u) + zit * (q ? 1 : -1) + (q ? 12 : 0), mische(42, 16, u) - dz * 90], hand: u > 0.5 ? "offen" : "faust" }), frei = MENSCH.weich((u - 0.12) / 0.3), arm = q => k && q ? halt : frei <= 0 ? halt : { von: halt, nach: luft(q), t: frei, hand: frei > 0.6 ? "offen" : "faust" };
       const miene = am ? (k ? { augen: "zu", mund: "o" } : { augen: "froh", mund: "froh" }) : k ? (u > 0.25 ? { augen: "kneifen", brauen: "sorge", mund: "warnen" } : { augen: "gross", brauen: "sorge", mund: "welle" }) : u > 0.3 ? { augen: "froh", mund: "lachen" } : v < 6 && s > 500 && s < 1100 ? { augen: "gross", brauen: "hoch", mund: "klein" } : { mund: "laecheln" };
-      setze(e, kupplung + this.hinten + MENSCH.zeichne({ x: -20, y: 0, g: 1.75, strich: 4, wer: k ? "dutt" : "", blick: 90, sitz: [-22, -34], beine: [{ winkel: [86, 70] }, { winkel: [86, 70] }], arme: jubel ? [halt, { winkel: [128 + 12 * Math.sin(f * 0.32), 14], hand: "offen" }] : [arm(0), arm(1)], lehne: kippt - 4 * u, kruemme: Math.max(0, -z * 60 - 2) + (k ? 8 : 0), kopf: { neig: -12 * u + kippt * 0.6 + dz * 60, dy: 0.8 * u * -1 }, lid: MENSCH.lid(f, k + 1), ...miene }) + strich("M30,-68L35,-88", 5) + this.vorn(!k));
+      setze(e, kupplung + this.hinten + MENSCH.zeichne({ x: -20, y: 0, g: 1.75, strich: 4, wer: k ? "dutt" : "", blick: 90, sitz: [-22, -34], beine: [{ winkel: [86, 70] }, { winkel: [86, 70] }], arme: jubel ? [halt, { von: halt, nach: { winkel: [128 + 12 * Math.sin(f * 0.32), 14], hand: "offen" }, t: MENSCH.weich((48 - rest0) / 40), hand: rest0 < 24 ? "offen" : "faust" }] : [arm(0), arm(1)], lehne: kippt - 4 * u, kruemme: Math.max(0, -z * 60 - 2) + (k ? 8 : 0), kopf: { neig: -12 * u + kippt * 0.6 + dz * 60, dy: 0.8 * u * -1 }, lid: MENSCH.lid(f, k + 1), ...miene }) + strich("M30,-68L35,-88", 5) + this.vorn(!k));
     });
     // Fahrtwind hinter dem letzten Wagen
     const [xh, yh, ah] = this.bei(s - 330); this.wind = this.wind || neu(this.wagen, ""); this.wind.innerHTML = v > 17 ? `<g transform="translate(${r1(xh)} ${r1(yh)}) rotate(${r1(ah * 180 / Math.PI)})">${strich(`M0,-104h${r1(-v * 2.2)}M10,-70h${r1(-v * 3)}M0,-38h${r1(-v * 2)}`, 5)}</g>` : "";
@@ -502,9 +502,9 @@ const p27Greifer = {
     /* Knüppel und Hand gehören zusammen: Die Hand liegt am Knauf, solange gesteuert wird */
     const px = this.X0 - 78, py = this.BO + 140, wk = k * Math.PI / 180, knauf = [px + 66 * Math.sin(wk), py - 66 * Math.cos(wk)], G = 3.5, Y1 = 1000;
     this.knueppel.innerHTML = strich(`M${px},${py}L${ecken([knauf])}`, 9) + kreis(...knauf, 17, WEISS, 5);
-    const amKnauf = [(knauf[0] - 6 - 572) / G, (knauf[1] - 4 - Y1) / G], spielt = { h: [amKnauf, [12, -31]], hand: ["faust", "locker"], blick: 70 };
+    const amKnauf = [(knauf[0] - 6 - 592) / G, (knauf[1] - 4 - Y1) / G], spielt = { h: [amKnauf, [12, -31]], hand: ["faust", "locker"], blick: 70 };
     const plan = [[0, spielt], [56, { ...spielt, lehne: 5, augen: "gross", brauen: "hoch", mund: "klein", kopf: { neig: -4 } }, 12], [122, { h: JUBEL(f), hand: ["offen", "offen"], blick: 40, augen: "froh", mund: "froh" }, 10], [168, { h: [[-33, -43], [33, -44]], hand: ["offen", "offen"], blick: 50, augen: "gross", brauen: "hoch", mund: "staunen" }, 7], [196, { h: [[-16, -27], [20, -28]], blick: 50, lehne: 4, kruemme: 7, kopf: { neig: 6 }, augen: "halb", brauen: "sorge", mund: "runter" }, 16]];
-    setze(this.fig, MENSCH.zeichne({ x: 572, y: Y1, g: G, lid: MENSCH.lid(f, 6), ...haltung(f, plan, [572, Y1, G]) }));
+    setze(this.fig, MENSCH.zeichne({ x: 592, y: Y1, g: G, lid: MENSCH.lid(f, 6), ...haltung(f, plan, [592, Y1, G]) }));
   }
 };
 

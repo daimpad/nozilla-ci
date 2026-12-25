@@ -250,7 +250,7 @@ const motorhaube = {
     const last = f >= 14 && f < 38 ? Math.sin(Math.PI * anteil(f, 14, 24)) : 0;
     const oben = { arme: [{ winkel: [118, 24], hand: "offen", lage: "hinten" }, { winkel: [118, 24], hand: "offen", lage: "hinten" }] };
     const p = spiel(f, { x: X, y: Y, g, blick: 215 }, [
-      [4, 12, { arme: [{ zu: K2, hand: "offen", lage: "hinten" }, { zu: K, hand: "offen", lage: "hinten" }] }],
+      [2, 22, { arme: [{ zu: K2, hand: "offen", lage: "hinten" }, { zu: K, hand: "offen", lage: "hinten" }] }],
       [38, 8, oben], [66, 12, { arme: [{}, {}] }], [84, 14, { blick: 360, augen: "gross", brauen: "hoch", mund: "klein" }],
       [106, 14, { arme: [{ winkel: [26, 92], hand: "offen" }, { winkel: [26, 92], hand: "offen" }], brauen: "sorge", mund: "schief", augen: "punkt", kopf: { neig: 7 } }],
       [152, 14, { arme: [{ winkel: [18, 84], hand: "offen" }, { winkel: [18, 84], hand: "offen" }], kopf: { neig: -5 } }]]);
@@ -430,14 +430,14 @@ const heisseLuft = {
     // Vortragender: redet, erschrickt, rennt hin, packt die Schnüre und hebt ab
     const w0 = 5 * wind * Math.PI / 180, kn = [cx - Math.sin(w0) * KN, cy + Math.cos(w0) * KN], zug0 = kn[1] + 132, hd = f < 116 ? Math.max(zug0, B - 91 * g) : zug0, griff = [-1, 1].map(s => [kn[0] + s * 24 * g, hd]);
     const red = f >= 8 && f < 44, r = red ? Math.sin(f * .42) : 0; let p, haende;
-    if (f < 104) p = spiel(f, { x: 420, y: B, g, blick: 45, mund: "sprechen", arme: [{ winkel: [20, 50], hand: "offen" }, {}] }, [
+    if (f < 107) p = spiel(f, { x: 420, y: B, g, blick: 45, mund: "sprechen", arme: [{ winkel: [20, 50], hand: "offen" }, {}] }, [
       [6, 10, { arme: [{ winkel: [70 + 12 * r, 40 + 14 * r], hand: "offen" }, { winkel: [20 + 8 * r, 60], hand: "offen" }], mund: "lachen", augen: "froh" }],
       [46, 7, { arme: [{ winkel: [24, 40], hand: "offen" }, { winkel: [24, 40], hand: "offen" }], mund: "staunen", augen: "gross", brauen: "hoch", blick: 90 }],
-      [58, "geh", X, { lauf: true, schritt: 32 }]]);
+      [58, "geh", X, { lauf: true, schritt: 32 }], [98, 9, { blick: 0 }]]);
     else {
-      const an = MENSCH.weich(anteil(f, 104, 12)), hoch = Math.min(anteil(f, 116, 30), 1), H = MENSCH.haengt(griff, f - 116, { g, blick: 0, weit: 8 * hoch, takt: 50 });
+      const an = MENSCH.weich(anteil(f, 106, 10)), hoch = Math.min(anteil(f, 116, 30), 1), H = MENSCH.haengt(griff, f - 116, { g, blick: 0, weit: 8 * hoch, takt: 50 });
       const st = { x: X, y: B, g, blick: 0, arme: [{}, {}], beine: fussstand(X, B, g, 0), mund: "staunen", augen: "gross", brauen: "hoch" };
-      if (f < 116) { st.blick = 90 * (1 - an); st.arme = [0, 1].map(i => ({ von: {}, nach: { zu: griff[i], hand: "faust", lage: "hinten" }, t: an })); p = st; }
+      if (f < 116) { st.arme = [0, 1].map(i => ({ von: { winkel: [24, 40], hand: "offen" }, nach: { zu: griff[i], hand: "faust", lage: "hinten" }, t: an })); p = st; }
       else { const u = MENSCH.weich(anteil(f, 116, 10)); p = { ...st, ...H, beine: H.beine.map((b, i) => ({ fuss: [mische(st.beine[i].fuss[0], b.fuss[0], u), Math.min(mische(st.beine[i].fuss[1], b.fuss[1], u), B)], winkel: b.winkel })), y: mische(B, H.y, u), x: mische(X, H.x, u) }; }
       p.lid = MENSCH.lid(f, 5);
     }
