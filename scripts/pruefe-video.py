@@ -46,6 +46,8 @@ Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
              REGUNG_NACHLAUF Bilder danach, solange der Kodierer nachbessert); was sich sonst darin
              bewegt, misst sie dann nicht. Auch die Bilddatei einer Szene von build-kamera.py
              (<szene>.bilder.json, Feld „regung“ in Bildern ab ihrem Beginn) geht.
+             Ein Eintrag mit "art": "effekt" ist ein Spezialeffekt (EFFEKTE.md), der die Bildregeln mit
+             Absicht bricht: In dieser Zeit zählt nichts, was im Bild steht oder sich bewegt.
 
 Gemessen wird auf halber Auflösung mit nächstem Nachbarn, damit keine
 Mischfarben entstehen. Das Ende der Hauskurve bewegt weniger als einen
@@ -314,7 +316,8 @@ def regung_masken(regung) -> list[tuple[int, int, slice, slice]]:
         return []
     if isinstance(regung, dict):                       # <szene>.bilder.json von build-kamera.py
         fps = regung.get("fps", FPS)
-        regung = [{"start": x["von"] / fps, "ende": x["bis"] / fps, "kasten": x["kasten"]} for x in regung.get("regung", [])]
+        regung = [{"start": x["von"] / fps, "ende": x["bis"] / fps, "kasten": x["kasten"], "art": x.get("art")}
+                  for x in regung.get("regung", [])]
     aus = []
     for x in regung:
         x0, y0, x1, y1 = (int(round(float(v))) for v in x["kasten"])
@@ -323,11 +326,23 @@ def regung_masken(regung) -> list[tuple[int, int, slice, slice]]:
     return aus
 
 
+def effekt_zeiten(regung) -> list[tuple[int, int]]:
+    """Spezialeffekte (EFFEKTE.md) als (erstes Bild, Bild danach); der Kodierer trägt REGUNG_NACHLAUF Bilder nach."""
+    if not regung:
+        return []
+    if isinstance(regung, dict):
+        fps = regung.get("fps", FPS)
+        regung = [{"start": x["von"] / fps, "ende": x["bis"] / fps, "art": x.get("art")} for x in regung.get("regung", [])]
+    return [(round(float(x["start"]) * FPS), round(float(x["ende"]) * FPS) + REGUNG_NACHLAUF)
+            for x in regung if x.get("art") == "effekt"]
+
+
 def messen(video: Path, regung=None) -> dict:
-    """Messreihen je Bild; Kästen der Regung im Stand (regung_masken) zählen nicht als Änderung."""
+    """Messreihen je Bild; Kästen der Regung im Stand (regung_masken) zählen nicht als Änderung,
+    ein Spezialeffekt (effekt_zeiten) zählt gar nicht."""
     import numpy as np
 
-    masken = regung_masken(regung)
+    masken, effekte = regung_masken(regung), effekt_zeiten(regung)
     tafel = farbtafel()
     reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "fremd", "gruen_stellen",
                               "tinte", "zone_inhalt", "untertitel", "rand", "regt_sich")}
@@ -355,6 +370,9 @@ def messen(video: Path, regung=None) -> dict:
         aussen = (haupt[0] != K_PAPIER).any() or (haupt[:, [0, -1]] != K_PAPIER).any()
         ort = aussen and not any(waagerechte_kante(x) for x in (haupt[:RAND], haupt[RAND:, :RAND], haupt[RAND:, -RAND:]))
         reihen["rand"].append(0.0 if ort else float(rand / (RAND * W + 2 * (ZONE - RAND) * RAND)))
+        if any(a <= j < b for a, b in effekte):
+            for k_ in ("misch", "fremd", "gruen_stellen", "tinte", "zone_inhalt", "untertitel", "rand"):
+                reihen[k_][-1] = 0
         inhalt.append(np.packbits(raster(haupt != K_PAPIER, ZELLE) >= ZELLE_AB))
         if vorher is None:
             for k in ("geaendert", "geaendert_dick", "geaendert_zone", "regt_sich"):
@@ -617,7 +635,8 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
 
     dauern = [t["bis"] - t["von"] for x in bw for t in x["teile"]]
     return {"video": video.name, "format": fmt, "ton": ton, "bilder": len(r["geaendert"]), "bewegungen": bw,
-            "dauern": dauern, "takt": takt, "ruhe": laengste, "regung": len(regung_masken(regung)), "reihen": r,
+            "dauern": dauern, "takt": takt, "ruhe": laengste, "reihen": r,
+            "regung": len(regung_masken(regung)) - len(effekt_zeiten(regung)), "effekte": effekt_zeiten(regung),
             "befunde": sorted(befunde, key=lambda b: (b.bild or 0))}
 
 
@@ -643,6 +662,9 @@ def bericht(e: dict) -> str:
     z.append(f"- Längste Ruhe im Bild: {zahl(e['ruhe'])} s")
     if e.get("regung"):
         z.append(f"- Regung im Stand und Leben im Hintergrund: {e['regung']} Kästen in der Bewegungsmessung ausgespart")
+    if e.get("effekte"):
+        z.append("- Spezialeffekt: " + ", ".join(f"{zahl(a / FPS)} bis {zahl((b - REGUNG_NACHLAUF) / FPS)} s" for a, b in e["effekte"])
+                 + " ausgespart, bitte ansehen (EFFEKTE.md)")
     if e["takt"] and e["takt"]["versatz"]:
         v = e["takt"]["versatz"]
         z.append(f"- Takt: {sum(0 <= x <= 2 * ABLAUF['vorlaufBilder'] for x in v)} von {len(v)} Bewegungen beginnen "
@@ -853,6 +875,21 @@ def _regung_im_stand(im, i):
     return im
 
 
+def _spezialeffekt(im, i):
+    """Ein Spezialeffekt bricht von Bild 30 bis 75 fast jede Regel: Dunkel, Grau, viel Grün, alles in Bewegung."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(im)
+    if 30 <= i < 75:
+        d.rectangle([0, 0, 1920, 1080], fill=(0, 0, 0) if i < 60 else (128, 128, 128))
+        for k in range(4):
+            x = 100 + 420 * k + 9 * (i - 30)
+            d.rectangle([x, 200, x + 160, 420], fill=FARBEN[3])
+    else:
+        _blatt(d, 200, 160, 700, 400, 2)
+    return im
+
+
 def _blatt_oeffnet(im, i):
     """Ein großes Blatt mit Balken öffnet sich von oben (Bild 15 bis 30) und steht: eine Bewegung, keine Fahrt."""
     from PIL import Image, ImageDraw
@@ -984,6 +1021,7 @@ def selbsttest() -> int:
         _probevideo(o / "ort.mp4", 5, _ort_bis_zum_rand, None)
         _probevideo(o / "geteilt.mp4", 3, _geteiltes_bild, None)
         _probevideo(o / "blase.mp4", 2, _waechst_aus_punkt, None)
+        _probevideo(o / "effekt.mp4", 3.5, _spezialeffekt, None)
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
         b = auswerten(o / "blatt.mp4")
@@ -994,6 +1032,9 @@ def selbsttest() -> int:
         rg = auswerten(o / "regung.mp4", regung=REGUNG_PROBE)
         szene = auswerten(o / "regung.mp4", regung={"fps": FPS, "regung": [
             {"von": 20, "bis": 32, "kasten": REGUNG_PROBE[0]["kasten"]}, {"von": 70, "bis": 82, "kasten": REGUNG_PROBE[1]["kasten"]}]})
+        ef = auswerten(o / "effekt.mp4", regung={"fps": FPS, "regung": [
+            {"von": 30, "bis": 75, "kasten": [0, 0, 1920, 1080], "art": "effekt"}]})
+        ef_ohne = auswerten(o / "effekt.mp4")
         still = bericht(b)
         zeitleiste(f, o / "zeitleiste.png")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
@@ -1036,6 +1077,10 @@ def selbsttest() -> int:
             or [x for x in gt["befunde"] if x.pruefung != "lautheit"]:
         fehler.append(f"geteiltes Bild: {[x['art'] for x in gt['bewegungen']]} mit {gt['dauern']} Bildern statt zweier "
                       "Bewegungen von 13 bis 15 Bildern; " + "; ".join(f"{x.pruefung} {x.zeit} {x.text}" for x in gt["befunde"]))
+    if [x for x in ef["befunde"] if x.pruefung != "lautheit"] or ef["bewegungen"] or "Spezialeffekt: 1,0 bis 2,5 s" not in bericht(ef):
+        fehler.append("Spezialeffekt: ausgespart erwartet, gemeldet " + "; ".join(f"{x.pruefung} {x.zeit} {x.text}" for x in ef["befunde"]))
+    if not {"gruen", "tinte"} <= {x.pruefung for x in ef_ohne["befunde"]}:
+        fehler.append("Spezialeffekt ohne Angabe: Grün und Tinte werden nicht gemeldet")
     spaet = [t["von"] - x["teile"][0]["von"] for x in bl["bewegungen"] for t in x["teile"][1:]]
     if spaet != [3]:
         fehler.append(f"Blase wächst aus ihrer Spitze: Die Probe misst ihren Einsatz {spaet} Bilder nach der Bewegung statt 3")

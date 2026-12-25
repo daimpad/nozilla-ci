@@ -42,6 +42,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | House figure: shape, pose, looks, bubbles | [`FIGUR.md`](./FIGUR.md) | People (Hausfigur) |
 | Creatures and animals | [`WESEN.md`](./WESEN.md), [`TIERE.md`](./TIERE.md) | Fabelwesen, Tiere |
 | Things | [`DINGE.md`](./DINGE.md) | Dinge |
+| Special effects (at most one per film) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
 | Places and moods | [`ORTE.md`](./ORTE.md) | Orte |
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |

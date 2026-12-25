@@ -17,7 +17,7 @@ WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATEIEN = ["CLAUDE.md", "KURZREFERENZ.md"]
 ENDUNGEN = r"\.(md|py|json|svg|mjs|js|html|txt)$"
 # Entsteht erst beim Bau der Seite oder liegt im Ordner einer Serie, nicht in diesem Repository.
-AUSNAHMEN = {"_site/", "ci/bibliothek.html", "namen-ausnahmen.txt", "*faktenpruefung*.md"}
+AUSNAHMEN = {"_site/", "ci/bibliothek.html", "ci/spezialeffekte.html", "namen-ausnahmen.txt", "*faktenpruefung*.md"}
 
 
 def gibt_es(name: str) -> bool:

@@ -1,0 +1,16 @@
+{
+  "id": "kamera.szene.effekt-wechsel",
+  "name": "Spezialeffekt als Szenenwechsel",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Ein Spezialeffekt führt in die nächste Szene (EFFEKTE.md): Der Reißverschluss öffnet das Büro, dahinter liegt der Bach. „zu“ nennt die Datei der nächsten Szene, der Effekt endet auf ihrem ersten Bild. Zwischen beiden steht im Film kein Übergang.",
+  "bilder": "auto",
+  "ort": "buero",
+  "figuren": [{"id": "a", "sitzt": "stuhl"}],
+  "kamera": [{"bild": 0, "stufe": "gruppe", "motive": ["a", "bildschirm", "tisch"]}],
+  "effekt": {"art": "zip", "zu": "ort-bach.json", "wort": [1, 3]},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "So viel zur Theorie.", "woerter": [6, 9, 6, 16]},
+    {"text": "Wir gehen jetzt hinaus an den Bach.", "woerter": [6, 9, 9, 12, 6, 6, 14], "pause": 14}
+  ]}
+}

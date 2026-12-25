@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 _site/
+project/effekte/**/szenen.js
+project/effekte/**/szenen.stand

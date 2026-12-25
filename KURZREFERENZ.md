@@ -63,6 +63,12 @@ Ausgelagert aus [CLAUDE.md](./CLAUDE.md): die verdichteten Regeln und Entscheidu
 - No picture rests longer than 4 s without a change; `pruefe-video.py` gives the hint `ruhe`; `freizone` and `rand` report only what is to be read
 - Room: right wall in the light dot raster (dense only in `dunkel`), floor lines 1 px; labels in the picture 32 px, card lines 40 px, summary 52 px
 
+**Special effects** (decided 25.12.2026, EFFEKTE.md; names in `KATALOG-EFFEKTE.md`, generated from `project/effekte/`)
+- At most one per film, only where it carries the statement of the scene, no transition before or after it; it breaks the picture rules on purpose (movement, pulsing, black areas, light with gradient and blur), but keeps the four colours, one green spot, no green figure, at most three figures, no sentences, no flashing above three changes per second
+- A scene calls it with `"effekt": {"art", "ab" | "wort", "motiv"?, "motive"?, "unter"?, "zu"?, "weg"?, "variante"?, "ende"?}`; an effect either lies on the scene of the film or brings its own stage (then no `ort`, figures, things); one-shot effects end on their last frame or give the scene back, loops run until the cut; running jokes come in four parts (`handwerker-1` to `-4` and four more), one part per film, the fourth in the last film of a series
+- `scripts/effekte.py` plans and checks, `scripts/effekt-bilder.mjs` draws the frames in the browser, `scripts/build-effekte.py` builds register, catalogue and portal page (`--check`, `--probe` draws every effect); samples `project/kamera/effekt.json`, `effekt-wechsel.json`, `effekt-eigen.json`, `effekt-schleife.json`
+- `pruefe-video.py` skips the time of an effect (box `"art": "effekt"` in the `regung` file)
+
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
 - Subtitles never in the picture (decided 18.12.2026): every film is rendered without burned-in subtitles; they lie beside it as a file (SRT, WebVTT per language for the web), the free zone (lower fifth, 216 px) stays empty for the player

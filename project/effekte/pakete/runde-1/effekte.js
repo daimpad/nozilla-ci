@@ -1,0 +1,368 @@
+/* Spezialeffekte, Paket „Erste Runde“. Aufbau: siehe ANLEITUNG.md */
+"use strict";
+{
+/* ---- 1 Glühen ---------------------------------------------------------- */
+const gluehen = {
+  n: 90, vorlage: { bild: "keller", motiv: "truhe" },
+  baue(svg, v, o) {
+    svg.innerHTML = szene(o.bild, "glu");
+    const w = welt(svg), t = ding(svg, o.motiv), [x, y, b, h] = mitteVon(t);
+    this.g = Math.min(Math.max(Math.max(b, h) / 280, 0.55), 1.6);      // der Hof wächst mit dem Ding
+    this.t = t;
+    const erstes = w.querySelector("[data-id]");
+    // Das Licht bleibt im Raum: Umriss aus Wänden und Boden
+    neu(w, '<clipPath id="glu-raum"><polygon points="-672,-64 0,-400 768,-16 768,432 96,768 -672,384"/></clipPath>', erstes);
+    const g = neu(w, `<defs><radialGradient id="glu-hof"><stop offset="0" stop-color="${GRUEN}"/><stop offset=".3" stop-color="${GRUEN}" stop-opacity=".85"/><stop offset=".65" stop-color="${GRUEN}" stop-opacity=".3"/><stop offset="1" stop-color="${GRUEN}" stop-opacity="0"/></radialGradient></defs>
+      <g transform="translate(${x} ${y})"><circle r="1" fill="url(#glu-hof)"/></g>`, erstes);
+    g.style.mixBlendMode = "multiply";
+    if (o.bild === "keller") g.setAttribute("clip-path", "url(#glu-raum)");
+    this.hof = g.querySelector("circle");
+  },
+  zeige(f, an = 1) {
+    const p = 0.5 - 0.5 * Math.cos(PI2 * f / this.n);        // ein ruhiger Puls in 3 s
+    this.hof.setAttribute("r", r1((330 + 210 * p) * this.g * an));
+    this.t.style.filter = an > 0 ? `drop-shadow(0 0 ${r1((8 + 14 * p) * an)}px ${GRUEN}) drop-shadow(0 0 ${r1((20 + 40 * p) * an)}px ${GRUEN})` : "";
+  }
+};
+
+/* ---- 2 Strahlen -------------------------------------------------------- */
+const strahlen = {
+  n: 60, vorlage: { bild: "server", motiv: "server" },
+  varianten: { sonne: "Sonne", kranz: "Strahlenkranz" },
+  baue(svg, v, o) {
+    svg.innerHTML = szene(o.bild, "str");
+    svg.querySelector("g[clip-path]").removeAttribute("clip-path");
+    const d = ding(svg, o.motiv), w = d.parentNode, [x, y, b, h] = mitteVon(d);
+    this.v = v; this.m = [x, y]; this.halb = Math.hypot(b, h) / 2;
+    if (v === "sonne") {
+      // auf einer freien Bühne hinter allem, in einem Raum auf Wand und Boden
+      const g = neu(w, `<path fill="${GRUEN}"/>`, o.ort ? w.querySelector("[data-id]") : w.firstChild);
+      if (o.ort) g.style.mixBlendMode = "multiply";
+      this.g = g.firstChild;
+    }
+    else this.g = neu(w, `<path fill="none" stroke="${INK}" stroke-width="26"/><path fill="none" stroke="${GRUEN}" stroke-width="18"/>`, d);
+  },
+  zeige(f, an = 1) {
+    const [x, y] = this.m, u = f / this.n;
+    let d = "";
+    if (this.v === "sonne") {
+      const n = 16;
+      for (let i = 0; i < n; i++) {
+        const a = (i + u) * PI2 / n, b = a + PI2 / n / 2;
+        d += `M${x} ${y}L${r1(x + 2300 * an * Math.cos(a))} ${r1(y + 2300 * an * Math.sin(a))}L${r1(x + 2300 * an * Math.cos(b))} ${r1(y + 2300 * an * Math.sin(b))}Z`;
+      }
+      this.g.setAttribute("d", d);
+      return;
+    }
+    const n = 20, p = 0.5 - 0.5 * Math.cos(PI2 * u);
+    let aussen = "";
+    for (let i = 0; i < n; i++) {
+      const a = (i + 0.5) * PI2 / n, c = Math.cos(a), s = Math.sin(a), lang = i % 2 ? 1 : 0.55;
+      const r0 = this.halb + 60 + 25 * p, r2 = r0 + (60 + 130 * lang * (i % 2 ? p : 1 - p * 0.6)) * an;
+      d += `M${r1(x + r0 * c)} ${r1(y + r0 * s)}L${r1(x + r2 * c)} ${r1(y + r2 * s)}`;
+      aussen += `M${r1(x + (r0 - 4) * c)} ${r1(y + (r0 - 4) * s)}L${r1(x + (r2 + 4) * c)} ${r1(y + (r2 + 4) * s)}`;
+    }
+    this.g.style.display = an > 0 ? "" : "none";
+    this.g.children[0].setAttribute("d", aussen);
+    this.g.children[1].setAttribute("d", d);
+  }
+};
+
+/* ---- 3 Schwarzes Loch -------------------------------------------------- */
+const loch = {
+  n: 180,
+  baue(svg) {
+    const namen = ["akten", "umschlag", "telefon", "ordner", "uhr", "laptop", "karton", "klemmbrett", "pflanze", "buch", "tasse", "kalender", "umschlag", "akten"];
+    svg.innerHTML = `<defs><pattern id="server-raster" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><circle cx="3" cy="3" r="1.3"/></pattern></defs>
+      <rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(960 520)"><g></g>${namen.map(k => `<g class="t"><g>${TEILE[k]}</g></g>`).join("")}
+      <g class="ringe" fill="none" stroke="${INK}"></g><g class="kern"><circle r="150"/></g></g>`;
+    this.sog = svg.querySelector("g > g");
+    this.sog.innerHTML = '<path fill="none" stroke="#000" stroke-linecap="round"/>'.repeat(25);
+    this.teile = [...svg.querySelectorAll(".t")];
+    this.teile.forEach(t => { const [x, y] = mitteVon(t.firstChild); t.firstChild.setAttribute("transform", `translate(${-x} ${-y})`); });
+    this.ringe = svg.querySelector(".ringe");
+    this.ringe.innerHTML = [0, 1, 2].map(i => `<circle r="${172 + 26 * i}" stroke-width="${9 - 3 * i}" pathLength="100" stroke-dasharray="${["38 12 30 20", "22 28 34 16", "14 20 26 40"][i]}"/>`).join("");
+    this.kern = svg.querySelector(".kern");
+  },
+  zeige(f) {
+    const u = f / this.n;
+    // Das Punktraster fließt als Spirale nach innen, sechs Ringe je Schleife
+    [...this.sog.children].forEach((p, k) => {
+      const e = (k + (u * 6) % 1) / 25, r = 1250 * Math.pow(1 - e, 1.7) + 130 * e, dreh = 2.6 * e * e + (k - Math.floor(u * 6)) * 0;
+      let d = "";
+      for (let j = 0; j < 64; j++) { const a = j * PI2 / 64 + dreh; d += `M${r1(r * Math.cos(a))} ${r1(r * Math.sin(a))}h0`; }
+      p.setAttribute("d", d);
+      p.setAttribute("stroke-width", r1(mische(7, 3.5, e)));
+    });
+    this.teile.forEach((t, i) => {
+      const e = (u + i / this.teile.length) % 1, q = Math.pow(e, 1.9), r = 1180 * (1 - q), a = i * 2.4 + 5.2 * q;
+      const s = 1.5 * Math.pow(1 - q, 0.75), zug = 1 + 0.9 * q * q, aw = a * 180 / Math.PI;
+      // nahe am Loch wird das Ding in Richtung der Mitte in die Länge gezogen
+      t.setAttribute("transform", `translate(${r1(r * Math.cos(a))} ${r1(r * Math.sin(a) * 0.8)}) rotate(${r1(aw)}) scale(${(s * zug).toFixed(3)} ${(s / zug).toFixed(3)}) rotate(${r1(-aw + 200 * q)})`);
+    });
+    [...this.ringe.children].forEach((c, i) => c.setAttribute("transform", `rotate(${r1(360 * u * (3 - i))})`));
+    this.kern.setAttribute("transform", `scale(${(1 + 0.035 * Math.sin(PI2 * u * 3)).toFixed(4)})`);
+  }
+};
+
+/* ---- 4 Schere ---------------------------------------------------------- */
+const schere = {
+  n: 210, vorlage: { bild: "buero", zu: "tal" },
+  baue(svg, v, o) {
+    // Schnittlinie leicht ansteigend; obere und untere Hälfte sind dieselbe Szene, zweimal beschnitten
+    const m = Math.tan(-6 * Math.PI / 180), y = x => 500 + (x - 960) * m;
+    this.y = y;
+    const oben = `-200,-900 2120,-900 2120,${r1(y(2120))} -200,${r1(y(-200))}`, unten = `-200,1980 2120,1980 2120,${r1(y(2120))} -200,${r1(y(-200))}`;
+    svg.innerHTML = `<g>${szene(o.zu, "sb")}</g><defs><g id="sch-a">${szene(o.bild, "sa")}</g>
+      <clipPath id="sch-o"><polygon points="${oben}"/></clipPath><clipPath id="sch-u"><polygon points="${unten}"/></clipPath></defs>
+      ${[["o", oben, 14], ["u", unten, -14]].map(([k, p, s]) => `<g class="h"><g clip-path="url(#sch-${k})"><rect x="-200" y="-900" width="2400" height="2900" fill="${PAPIER}"/><use href="#sch-a"/></g><line x1="-200" y1="${r1(y(-200))}" x2="2120" y2="${r1(y(2120))}" stroke="${INK}" stroke-width="5"/></g>`).join("")}
+      <line class="naht" stroke="${INK}" stroke-width="5"/><g class="s"></g>`;
+    this.h = [...svg.querySelectorAll(".h")];
+    this.naht = svg.querySelector(".naht");
+    this.s = svg.querySelector(".s");
+    const halb = `<path d="M-60,-26 L70,-44 L330,-40 L620,-4 L620,4 L70,14 L-40,22 L-150,64 L-176,24 Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="miter"/><path d="M70,-14 L560,-3" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="-280" cy="98" rx="142" ry="88" transform="rotate(-20 -280 98)" fill="none" stroke="${INK}" stroke-width="54"/><ellipse cx="-280" cy="98" rx="142" ry="88" transform="rotate(-20 -280 98)" fill="none" stroke="#fff" stroke-width="40"/>`;
+    this.s.innerHTML = `<g>${halb}</g><g><g transform="scale(1 -1)">${halb}</g></g><circle r="17" fill="${INK}"/>`;
+  },
+  zeige(f) {
+    // je Schnitt 16 Bilder: 7 öffnen und vorrücken, 9 schließen; dabei läuft der Schnitt zur Spitze
+    const START = 12, TAKT = 16, WEG = 590, l = Math.max(f - START, 0), k = Math.floor(l / TAKT), i = l - k * TAKT;
+    const vor = haus(Math.min(i / 7, 1)), zu = Math.min(Math.max((i - 7) / 9, 0), 1);
+    const dreh = -900 + WEG * (k + (f >= START ? vor : 0)), winkel = 3 + 19 * (i < 7 ? vor : 1 - zu);
+    const front = Math.max(dreh + 30 + (i < 7 ? (1 - vor) * WEG : zu * WEG), -900);
+    const x = Math.min(front, 2120), fertig = START + TAKT * 6;
+    this.s.style.display = dreh > 2500 ? "none" : "";
+    this.s.setAttribute("transform", `translate(${r1(dreh)} ${r1(this.y(dreh))}) rotate(-6)`);
+    this.s.children[0].setAttribute("transform", `rotate(${r1(-winkel)})`);
+    this.s.children[1].setAttribute("transform", `rotate(${r1(winkel)})`);
+    // Hälften: erst ein Spalt, dann gehen sie auseinander
+    const auf = Math.pow(anteil(f, fertig + 6, 26), 2.2), spalt = 7 * anteil(f, fertig - 2, 4);
+    const w1 = -spalt - 900 * auf, w2 = spalt + 900 * auf;
+    this.h[0].setAttribute("transform", `translate(${r1(-60 * auf)} ${r1(w1)}) rotate(${r1(-7 * auf)} 960 500)`);
+    this.h[1].setAttribute("transform", `translate(${r1(60 * auf)} ${r1(w2)}) rotate(${r1(6 * auf)} 960 500)`);
+    this.h.forEach(h => { h.style.display = auf >= 1 ? "none" : ""; h.lastChild.style.display = f >= fertig - 2 ? "" : "none"; });
+    this.naht.style.display = f < fertig - 2 && x > -200 ? "" : "none";
+    for (const [a, v] of [["x1", -200], ["y1", this.y(-200)], ["x2", x], ["y2", this.y(x)]]) this.naht.setAttribute(a, r1(v));
+  }
+};
+
+/* ---- 5 Erdbeben -------------------------------------------------------- */
+const RISS = [[1010, -60], [950, 90], [1060, 210], [975, 330], [1085, 470], [1000, 600], [1070, 720], [960, 850], [1040, 980], [985, 1140]];
+const beben = {
+  n: 180, vorlage: { bild: "buero" },
+  baue(svg, v, o) {
+    const z = RISS.map(p => p.join(",")).join(" ");
+    svg.innerHTML = `<rect width="${W}" height="${H}"/><defs><g id="beb-a">${szene(o.bild, "beb")}</g>
+      <clipPath id="beb-l"><polygon points="-200,-60 ${z} -200,1140"/></clipPath><clipPath id="beb-r"><polygon points="2120,-60 ${z} 2120,1140"/></clipPath></defs>
+      ${["l", "r"].map(k => `<g class="h"><g clip-path="url(#beb-${k})"><rect x="-200" y="-60" width="2400" height="1200" fill="${PAPIER}"/><use href="#beb-a"/></g></g>`).join("")}
+      <polyline points="${z}" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="miter" pathLength="100"/>`;
+    this.h = [...svg.querySelectorAll(".h")];
+    this.riss = svg.lastElementChild;
+    this.dinge = [...svg.querySelectorAll("#beb-a [data-id]")];
+  },
+  zeige(f) {
+    // zwei Stöße: der erste klein, der zweite reißt das Bild auf
+    const stark = f < 20 ? 0 : f < 55 ? 9 * (1 - (f - 20) / 35) : f < 70 ? 0 : f < 145 ? 34 * Math.pow(1 - (f - 70) / 75, 1.4) : 0;
+    const x = stark * Math.sin(f * 2.35), y = stark * 0.7 * Math.sin(f * 2.9 + 1);
+    const reisst = anteil(f, 74, 12), auf = weg(f, 86, 16), zu = weg(f, 156, 15), s = auf * (1 - zu);
+    this.h[0].setAttribute("transform", `translate(${r1(x - 34 * s)} ${r1(y - 10 * s)})`);
+    this.h[1].setAttribute("transform", `translate(${r1(x + 34 * s)} ${r1(y + 34 * s)})`);
+    this.riss.style.display = reisst > 0 && s < 0.02 && f < 156 ? "" : "none";
+    this.riss.setAttribute("transform", `translate(${r1(x)} ${r1(y)})`);
+    this.riss.setAttribute("stroke-dasharray", `${r1(100 * reisst)} 200`);
+    this.dinge.forEach((d, i) => {
+      const h = stark * 0.45 * Math.abs(Math.sin(f * 1.3 + i * 1.9));
+      d.setAttribute("transform", `translate(${r1(stark * 0.18 * Math.sin(f * 2 + i))} ${r1(-h)})`);
+    });
+  }
+};
+
+/* ---- 6 Epizentrum ------------------------------------------------------ */
+const epizentrum = {
+  n: 150,
+  baue(svg) {
+    svg.innerHTML = szene("quartier", "epi");
+    this.bild = svg.querySelector("g[clip-path]");
+    const w = welt(svg), alle = [...w.querySelectorAll("[data-id]")];
+    const b = alle.map(d => { const q = d.getBBox(); return [q.x + q.width / 2, q.y + q.height - 14]; });
+    this.m = [30, 372];
+    this.d = alle.map((d, i) => [d, Math.hypot(b[i][0] - this.m[0], (b[i][1] - this.m[1]) * 2)]);
+    const platte = [...w.querySelectorAll("polygon")].find(p => p.getAttribute("fill") === PAPIER && p.getBBox().width > 1200);
+    svg.insertAdjacentHTML("afterbegin", `<clipPath id="epi-p">${platte ? `<polygon points="${platte.getAttribute("points")}"/>` : '<rect x="-2000" y="-2000" width="5000" height="5000"/>'}</clipPath>`);
+    this.r = neu(w, `<g clip-path="url(#epi-p)"><g transform="translate(${this.m[0]} ${this.m[1]}) scale(1 .5)" fill="none" stroke="${INK}">${'<circle/>'.repeat(4)}</g></g>`, alle[0]).querySelectorAll("circle");
+    this.punkt = neu(w, `<g transform="translate(${this.m[0]} ${this.m[1]}) scale(1 .5)"><circle fill="${GRUEN}" stroke="${INK}" stroke-width="7"/></g>`, alle[0]).querySelector("circle");
+  },
+  zeige(f) {
+    const V = 15, START = 20;
+    this.punkt.setAttribute("r", r1(26 * haus(f / 12) * (1 - haus((f - 132) / 14)) + 20 * Math.max(0, 1 - Math.abs(f - START - 4) / 6)));
+    this.r.forEach((c, i) => {
+      const r = (f - START - i * 9) * V;
+      c.style.display = r > 0 && r < 1500 ? "" : "none";
+      c.setAttribute("r", Math.max(r, 0));
+      c.setAttribute("stroke-width", r1(Math.max(16 - r / 85 - i * 2.5, 1)));
+    });
+    for (const [d, weit] of this.d) {
+      let h = 0;
+      for (let i = 0; i < 3; i++) {
+        const t = f - START - i * 9 - weit / V;
+        if (t > 0 && t < 11) h += Math.sin(Math.PI * t / 11) * 62 * Math.exp(-weit / 650) * [1, 0.55, 0.25][i];
+      }
+      d.setAttribute("transform", `translate(0 ${r1(-h)})`);
+    }
+    const s = f > START ? 11 * Math.exp(-(f - START) / 14) : 0;
+    this.bild.setAttribute("transform", `translate(${r1(s * Math.sin(f * 2.3))} ${r1(s * Math.sin(f * 3.1))})`);
+  }
+};
+
+/* ---- 7 Mauszeiger ------------------------------------------------------ */
+const maus = {
+  n: 210,
+  baue(svg) {
+    svg.innerHTML = szene("buero", "mau");
+    const w = welt(svg);
+    this.p = ding(svg, "pflanze"); this.b = ding(svg, "bildschirm");
+    this.mp = mitteVon(this.p); this.mb = mitteVon(this.b);
+    const rahmen = ([x, y, b, h]) => {
+      const x0 = x - b / 2 - 16, y0 = y - h / 2 - 16, x1 = x + b / 2 + 16, y1 = y + h / 2 + 16;
+      return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 10"/>` +
+        [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(q => `<rect x="${q[0] - 9}" y="${q[1] - 9}" width="18" height="18" fill="#fff" stroke="${INK}" stroke-width="4"/>`).join("");
+    };
+    this.o = neu(w, `<g class="ra">${rahmen(this.mp)}</g><g class="rb">${rahmen(this.mb).replaceAll('stroke-dasharray="14 10"', "").replace(`stroke="${INK}"`, `stroke="${GRUEN}"`).replace('stroke-width="4"', 'stroke-width="12"')}</g>
+      <g class="k" stroke="${INK}" stroke-width="8">${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = Math.PI * (0.62 + i * 0.21); return `<line x1="${r1(34 * Math.cos(a))}" y1="${r1(34 * Math.sin(a))}" x2="${r1(74 * Math.cos(a))}" y2="${r1(74 * Math.sin(a))}"/>`; }).join("")}</g>
+      <g class="z"><polygon points="${ZEIGER}" transform="translate(12 12)"/><polygon points="${ZEIGER}" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="miter"/></g>`);
+    [this.ra, this.rb, this.k, this.z] = this.o.children;
+    this.eltern = w;
+    this.vor = this.p.nextSibling;
+  },
+  zeige(f) {
+    const [px, py] = this.mp, [bx, by] = this.mb, ZIEH = [-470, 95];
+    const orte = [[820, 760, 0], [px, py, 14, 26], [px + ZIEH[0], py + ZIEH[1], 62, 34], [bx, by, 112, 24], [bx, by, 150, 1], [820, 760, 176, 26]];
+    let x = orte[0][0], y = orte[0][1];
+    for (const o of orte.slice(1)) { const u = weg(f, o[2], o[3]); x = mische(x, o[0], u); y = mische(y, o[1], u); }
+    const zieht = f >= 48 && f < 100, u = weg(f, 62, 34), zurueck = f >= 196 ? 0 : 1;
+    const klick = [48, 142].find(k => f >= k && f < k + 8);
+    const druck = zieht || (f >= 142 && f < 147) ? 0.9 : 1;
+    this.z.setAttribute("transform", `translate(${r1(x)} ${r1(y)}) scale(${druck * 1.15})`);
+    this.k.style.display = klick === undefined ? "none" : "";
+    this.k.setAttribute("transform", `translate(${r1(x)} ${r1(y)}) scale(${klick === undefined ? 1 : r1(0.8 + 0.07 * (f - klick))})`);
+    const t = `translate(${r1(ZIEH[0] * u * zurueck)} ${r1(ZIEH[1] * u * zurueck)})`;
+    this.p.setAttribute("transform", t); this.ra.setAttribute("transform", t);
+    if (f >= 48) this.eltern.insertBefore(this.p, this.o); else this.eltern.insertBefore(this.p, this.vor);
+    this.ra.style.display = f >= 48 && f < 106 ? "" : "none";
+    this.rb.style.display = f >= 144 && f < 196 ? "" : "none";
+  }
+};
+
+/* ---- 8 Tastatur -------------------------------------------------------- */
+const tastatur = {
+  n: 168,
+  baue(svg) {
+    svg.innerHTML = `<defs><pattern id="tas-r" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><circle cx="3" cy="3" r="1.3"/></pattern></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g><g></g>`;
+    [this.tasten, this.hand] = svg.querySelectorAll("svg > g");
+    const E = 70;                                               // halbe Tastenbreite im Bild
+    this.ip = (r, l, z) => [720 + E * (r - l), 200 + E / 2 * (r + l) - z];
+    this.E = E;
+    const reihen = ["1234567890", "QWERTZUIOP", "ASDFGHJKLÖ", "YXCVBNM,.-"];
+    this.t = [];
+    reihen.forEach((z, l) => { [...z].forEach((c, r) => this.t.push({ c, r, l, b: 1 })); });
+    this.t.push({ c: "⌫", r: 10, l: 0, b: 1.6 }, { c: "", r: 10, l: 1, b: 1.6, ein: 1 }, { c: "", r: 10, l: 2, b: 1.6 }, { c: "", r: 10, l: 3, b: 1.6 },
+      { c: "", r: 0, l: 4, b: 2 }, { c: "", r: 2, l: 4, b: 6.6 }, { c: "", r: 8.6, l: 4, b: 3 });
+    this.t.sort((a, b) => a.r + a.l - b.r - b.l || a.l - b.l);
+    // Anschläge: [Bild, Finger, Zeichen]; der Finger liegt über seiner Taste
+    this.an = [[14, 0, "F"], [26, 2, "H"], [38, 1, "G"], [50, 3, "J"], [62, 0, "F"], [74, 2, "H"], [98, 3, "EIN"]];
+  },
+  quader(r, l, z, b, t, h, oben, links) {
+    const P = (...q) => q.map(x => this.ip(...x).map(r1).join(",")).join(" ");
+    const s = ` stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+    return `<polygon points="${P([r, l + t, z], [r + b, l + t, z], [r + b, l + t, z + h], [r, l + t, z + h])}" fill="${links}"${s}/>` +
+      `<polygon points="${P([r + b, l, z], [r + b, l + t, z], [r + b, l + t, z + h], [r + b, l, z + h])}" fill="#fff"${s}/>` +
+      `<polygon points="${P([r, l, z + h], [r + b, l, z + h], [r + b, l + t, z + h], [r, l + t, z + h])}" fill="${oben}"${s}/>`;
+  },
+  zeige(f) {
+    // Druck je Anschlag: 4 Bilder hinab, 3 halten, 5 hinauf
+    const druck = ab => { const i = f - ab; return i < 0 || i > 12 ? 0 : i < 4 ? haus(i / 4) : i < 7 ? 1 : 1 - (i - 7) / 5; };
+    const gedrueckt = {}, finger = [0, 0, 0, 0];
+    for (const [ab, n, c] of this.an) { const d = c === "EIN" && f > ab + 4 && f < 140 ? 1 : druck(ab); gedrueckt[c] = Math.max(gedrueckt[c] || 0, d); finger[n] = Math.max(finger[n], d); }
+    const gruen = f >= 101 && f < 146, E = this.E;
+    let s = this.quader(-0.35, -0.35, -46, 12.3, 5.7, 40, "#fff", "url(#tas-r)");
+    for (const k of this.t) {
+      const d = gedrueckt[k.ein ? "EIN" : k.c] || 0, h = 34 - 25 * d;
+      s += this.quader(k.r + 0.07, k.l + 0.07, -6, k.b - 0.14, 0.86, h, k.ein && gruen ? GRUEN : "#fff", "url(#tas-r)");
+      const [x, y] = this.ip(k.r + (k.ein ? 0.8 : 0.5), k.l + 0.5, h - 6);
+      if (k.ein) s += `<path transform="matrix(${E} ${E / 2} ${-E} ${E / 2} ${r1(x)} ${r1(y)})" d="M.4,-.25V.08H-.4M-.2,-.12L-.4,.08L-.2,.28" fill="none" stroke="${INK}" stroke-width="0.09"/>`;
+      else if (k.c) s += `<text transform="matrix(1 .5 -1 .5 ${r1(x)} ${r1(y)})" text-anchor="middle" dominant-baseline="central" font-family="'Space Mono',monospace" font-weight="700" font-size="${E * 0.56}">${k.c}</text>`;
+    }
+    this.tasten.innerHTML = s;
+    // Hand: vier Finger auf der Grundreihe, zur Eingabetaste rückt die ganze Hand nach rechts
+    const u = weg(f, 80, 16) - weg(f, 146, 18), R = 4.15 * u, L = -1 * u, wippt = 4 * Math.sin(PI2 * f / 84);
+    const linie = (p, w, farbe) => `<polyline points="${p.map(q => this.ip(...q).map(r1).join(",")).join(" ")}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const kn = [0, 1, 2, 3].map(i => [3.75 + i * 0.86 + R, 5.5 + [0.2, -0.05, 0, 0.3][i] + L, 118 + wippt]);
+    const hd = [4.95 + R, 7.3 + L, 104 + wippt], arm = [5.6 + R, 24 + L, 0];
+    const B = 66, flaeche = [kn[0], kn[3], [5.9 + R, 7.2 + L, 104 + wippt], [4.15 + R, 7.2 + L, 104 + wippt]];
+    const poly = (w, farbe) => `<polygon points="${flaeche.map(q => this.ip(...q).map(r1).join(",")).join(" ")}" fill="${farbe}" stroke="${farbe}" stroke-width="${w}" stroke-linejoin="round"/>` + linie([hd, arm], w + 78, farbe);
+    let h = poly(B + 12, INK);
+    kn.forEach((k, i) => {
+      const d = finger[i], tief = 38 * (1 - d) + 54 - 25 * d, spitze = [3.5 + i + R, 2.55 + [0, -0.06, -0.04, 0.02][i] + L, tief];
+      const mitte = [mische(k[0], spitze[0], 0.55), 3.75 + [0.1, -0.1, -0.05, 0.15][i] + L, 150 - 14 * d + wippt];
+      const p = [k, mitte, spitze];
+      h += linie(p, 66, INK) + linie(p, 54, "#fff");
+    });
+    h += poly(B, "#fff");
+    this.hand.innerHTML = h;
+  }
+};
+
+/* ---- 9 Zerfall in Quadrate, 10 Bildstörung: auf Leinwand -------------- */
+const zerfall = {
+  n: 180, leinwand: true, vorlage: { bild: "buero" },
+  baue(c, v, o) {
+    this.c = c.getContext("2d");
+    return alsBild(o.bild).decode().then(() => {
+      this.b = gerastert(alsBild(o.bild));
+      /* nur Quadrate, die etwas von der Szene tragen, bekommen eine Kante */
+      const p = this.b.getContext("2d").getImageData(0, 0, W, H).data;
+      this.voll = Array.from({ length: 27 * 48 }, (_, k) => {
+        const i = k % 48, j = Math.floor(k / 48);
+        for (let y = j * 40 + 2; y < j * 40 + 40; y += 5) for (let x = i * 40 + 2; x < i * 40 + 40; x += 5) if (p[(y * W + x) * 4 + 2] !== 229) return true;
+        return false;
+      });
+    });
+  },
+  zeige(f) {
+    const c = this.c, A = 40;
+    c.fillStyle = PAPIER; c.fillRect(0, 0, W, H);
+    const vor = f < 100 ? f - 18 : 168 - f;                     // hin, dann derselbe Weg zurück
+    for (let j = 0; j < 27; j++) for (let i = 0; i < 48; i++) {
+      const z = zufall(i * 31 + j * 7), ab = (47 - i) * 0.75 + j * 0.3 + z * 16, e = Math.min(Math.max((vor - ab) / 30, 0), 1);
+      if (e >= 1) continue;
+      const q = e * e, s = A * (1 - q), x = i * A + q * (420 + 360 * z), y = j * A - q * (260 + 420 * zufall(i + j * 53));
+      c.drawImage(this.b, i * A, j * A, A, A, x + (A - s) / 2, y + (A - s) / 2, e ? s : A + 0.5, e ? s : A + 0.5);
+      if (e > 0.02 && this.voll[j * 48 + i]) { c.lineWidth = 3; c.strokeStyle = INK; c.strokeRect(x + (A - s) / 2, y + (A - s) / 2, s, s); }
+    }
+  }
+};
+const stoerung = {
+  n: 150, leinwand: true, vorlage: { bild: "buero" },
+  baue(c, v, o) { this.c = c.getContext("2d"); return alsBild(o.bild).decode().then(() => { this.b = gerastert(alsBild(o.bild)); }); },
+  zeige(f) {
+    const c = this.c;
+    c.drawImage(this.b, 0, 0, W, H);
+    const an = (f >= 30 && f < 54) || (f >= 96 && f < 126);
+    if (!an) return;
+    const t = Math.floor(f / 4), stark = f < 60 ? 0.6 : 1;      // alle 4 Bilder ein neues Muster, kein Blitzen der ganzen Fläche
+    for (let k = 0, y = 0; y < H; k++) {
+      const h = 24 + Math.floor(zufall(t * 17 + k) * 110), z = zufall(t * 5 + k * 3);
+      if (z > 0.45) {
+        const dx = Math.round((zufall(t * 9 + k * 11) - 0.5) * 420 * stark);
+        c.fillStyle = PAPIER; c.fillRect(0, y, W, h);
+        c.drawImage(this.b, 0, y, W, Math.min(h, H - y), dx, y, W, Math.min(h, H - y));
+        if (z > 0.86) { c.globalCompositeOperation = "multiply"; c.fillStyle = GRUEN; c.fillRect(960 + dx - 300 * z, y, 620 * zufall(k + t) + 80, Math.min(h, 60)); c.globalCompositeOperation = "source-over"; }
+        if (z > 0.72 && z < 0.8) { c.fillStyle = INK; c.fillRect(700 + dx, y + h / 2, 480, 14); }
+      }
+      y += h;
+    }
+  }
+};
+
+Object.assign(EFFEKTE, { gluehen, strahlen, loch, schere, beben, epizentrum, maus, tastatur, zerfall, stoerung });
+}

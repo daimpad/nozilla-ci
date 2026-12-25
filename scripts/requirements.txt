@@ -1,3 +1,5 @@
 # Für die Hausfigur (scripts/kontur.py). Die Version ist fest: Vorlagen werden
 # auf die Nachkommastelle verglichen.
 shapely==2.2.0
+# Für Zeichen als Umriss in den Musterszenen der Spezialeffekte (project/effekte/kern/bauhilfe.py).
+fonttools==4.60.1

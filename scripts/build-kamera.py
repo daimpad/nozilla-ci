@@ -184,6 +184,12 @@ Schema einer Szene:
                 Hälfte. Die zweite Szene steht (keine Stimme, Spur, Fahrt,
                 Einblendung), Stimme, Bewegungen und Einblendungen gehören
                 dieser Szene.
+    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?}, optional:
+                ein Spezialeffekt (EFFEKTE.md, KATALOG-EFFEKTE.md; geprüft von
+                scripts/effekte.py). Er liegt auf dieser Szene oder bringt seine
+                Bühne mit, dann hat sie keine. Solange er läuft, bewegt sich sonst
+                nichts. „zu“ nennt die Datei der nächsten Szene, wenn der Effekt in
+                sie hineinführt. Seine Bilder setzt scripts/effekt-bilder.mjs ein.
     stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
                 der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
@@ -507,6 +513,7 @@ DIAGRAMM = EINBLENDUNG["liniendiagramm"]
 # Blatt mit Formen (entschieden am 24. 12. 2026): zeitstrahl, matrix, gegenueber, pruefliste, treppe,
 # netz, fenster. Inhalt, Maße und Lagen kennt scripts/formen.py, hier stehen Prüfung und Takt
 F = _lade("formen.py", "formen")
+EF = _lade("effekte.py", "effekte")       # Spezialeffekte (EFFEKTE.md)
 FORMEN = tuple(EINBLENDUNG["formen"]["arten"])
 WAECHST = ("balken", "stapelbalken", "liniendiagramm")   # Teile ohne Schritt wachsen zusammen nach dem Blatt
 GRAFIK = ("tabelle", *WAECHST, *FORMEN)                  # Blatt mit Teilen und Schritten
@@ -1209,7 +1216,7 @@ class Szene:
         # Geteiltes Bild: Die Motive rücken in ihre Hälfte (schub), feld ist die Hälfte im Bild
         self.teil, self.zweite, self.schub, self.feld = self.d.get("geteilt"), None, 0, (0, W)
         if haelfte is not None:
-            verboten = [k for k in ("geteilt", "stimme", "einblendungen", "karte", "licht") if k in self.d]
+            verboten = [k for k in ("geteilt", "stimme", "einblendungen", "karte", "licht", "effekt") if k in self.d]
             if verboten:
                 raise ValueError("die zweite Szene eines geteilten Bildes ist eine Bühne, die steht: ohne "
                                  + ", ".join(verboten))
@@ -1268,6 +1275,7 @@ class Szene:
         self.karte = self.d.get("karte")
         if self.karte is not None:
             self._pruefe_karte()
+        self.effekt, self.zu = EF.vorbereiten(self), None
         self._teile = {}
         self._abschn = {}
         for x in self.figuren.values():
@@ -1310,6 +1318,14 @@ class Szene:
                 self.zweite = Szene(mit, haelfte=(self.teil.get("seite", "rechts"), self.n))
             except ValueError as e:
                 raise ValueError(f"geteilt ({self.teil['mit']}): {e}")
+        if self.effekt is not None and "zu" in self.effekt:
+            zu = os.path.join(os.path.dirname(pfad), self.effekt["zu"])
+            if os.path.abspath(zu) == os.path.abspath(pfad) or not os.path.isfile(zu):
+                raise ValueError(f"effekt: Die nächste Szene {self.effekt['zu']} gibt es nicht (relativ zu dieser Datei)")
+            with open(zu, encoding="utf-8") as fh:
+                if "effekt" in json.load(fh):       # vor dem Bauen: Zwei Szenen könnten einander nennen
+                    raise ValueError("effekt: Die nächste Szene trägt selbst einen Effekt; ein Film hat höchstens einen")
+            self.zu = Szene(zu)
 
     def _haelfte(self, seite):
         self.schub = -TEILUNG["versatz"] if seite == "links" else TEILUNG["versatz"]
@@ -1392,7 +1408,7 @@ class Szene:
             a, n = e.get("bild" if art == "kamera" else "ab"), self._dauer(art, e)
             if a is not None and n:
                 belegt.update(range(a - LEBEN_RAND, a + n + LEBEN_RAND))
-        for a, b in self.kern_bilder():
+        for a, b in self.kern_bilder() + ([self.effekt_zeit()] if self.effekt is not None else []):
             belegt.update(range(a - LEBEN_RAND, b + LEBEN_RAND))
         plan = {"dinge": {}, "boeen": [], "belegt": belegt}
         for k, e in enumerate(self.d.get("leben", [])):
@@ -1534,6 +1550,8 @@ class Szene:
             yield "licht", "licht", e
         if self.teil is not None:
             yield "teilung", "geteilt", self.teil
+        if self.effekt is not None:
+            yield "effekt", "effekt", self.effekt
         for eid, x in self.einblendungen.items():
             yield "einblendung", eid, x
             if "_geht" in x:
@@ -2034,6 +2052,8 @@ class Szene:
             return 1        # hart: das Licht wechselt in einem Bild
         if art == "teilung":
             return TEILUNG_BILDER   # Linie ziehen, Pause, zweite Hälfte öffnen
+        if art == "effekt":
+            return EF.dauer(e)
         return WECHSEL_BILDER if art == "ding" else e.get("fahrt", 0)
 
     def _takt(self):
@@ -2497,6 +2517,10 @@ class Szene:
                                             x["gruen"], e, lambda name: zeichen_svg(name, ZEICHEN["raster"]))
         return f'<g transform="translate({f(ANKER[0] - z * c[0])} {f(ANKER[1] - z * c[1])})">{svg}</g>' if svg else ""
 
+    def effekt_zeit(self):
+        """(von, bis): Solange ein Effekt das Bild der Szene hält, regt sich darin nichts (EFFEKTE.md)."""
+        return None if self.effekt is None or "ab" not in self.effekt else (self.effekt["ab"], EF.bis(self))
+
     def lebendig(self, fid, i):
         """Teile der Figur mit Regung im Stand: Lidschlag, mit „regung“ auch ein Nicken (regeln.json,
         figur_im_stand). Keine Bewegung im Sinne von VIDEO.md Abschnitt 6: nur, wo die Figur sonst
@@ -2504,6 +2528,10 @@ class Szene:
         t = self.teile(fid, i)
         if t is None or not self.__dict__.get("regung_an", True):
             return t
+        ruhe = self.effekt_zeit()
+        if ruhe and ruhe[0] <= i < ruhe[1]:
+            return t
+
         def steht(j):
             return self.teile(fid, min(max(j, 0), self.n - 1)) == t
 
@@ -2520,7 +2548,8 @@ class Szene:
             n = r["nicken"][art]
             p = (i + r["nicken"]["erst"] + r["nicken"]["versatz"] * k) % n["takt"]
             a = i - p
-            if p < n["bilder"] and a >= 0 and a + n["bilder"] < self.n and all(
+            if p < n["bilder"] and a >= 0 and a + n["bilder"] < self.n and not (
+                    ruhe and a < ruhe[1] and a + n["bilder"] > ruhe[0]) and all(
                     self.teile(fid, j) == self.teile(fid, i) for j in (a, a + n["bilder"])):
                 t["neigung"] = t.get("neigung", 0) + n["grad"] * math.sin(math.pi * p / n["bilder"])
         return t
@@ -2987,6 +3016,9 @@ class Szene:
         s0, s1 = stand[0] + REGUNG_RAND, stand[-1] + 1 - REGUNG_RAND
         gesperrt = [(e["ab"] - REGUNG_RAND, e["ab"] + WECHSEL_BILDER + REGUNG_RAND)
                     for e in self.wesen[wid].get("spur", []) if e["schritt"] in ("gesicht", "gruen")]
+        if self.effekt is not None:
+            von, bis_ = self.effekt_zeit()
+            gesperrt.append((von - REGUNG_RAND, bis_ + REGUNG_RAND))
         versatz = REGUNG_VERSATZ * list(self.wesen).index(wid)
 
         def lege(erst, laenge, takt):
@@ -3480,6 +3512,11 @@ class Szene:
 
         return strich.sub(element, svg)
 
+    kennungen = False       # für die Spezialeffekte (EFFEKTE.md): jedes Ding und jede Figur trägt ihre Kennung
+
+    def _mit_kennung(self, wer, svg):
+        return f'<g data-id="{wer}">{svg}</g>' if self.kennungen else svg
+
     def _welt(self, i):
         z, c, _, e = self.ansicht(i)
         gruen = self.motive_gruen(i)
@@ -3529,9 +3566,9 @@ class Szene:
                 # wer sitzt, liegt zwischen Sitz und Lehne
                 for teil, vor in (("sitz", 0.0), ("lehne", 2e-6)):
                     svg = D.ding_teil(x["ding"], teil, s, _links(x))[0]
-                    teile.append((tiefe + vor, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
+                    teile.append((tiefe + vor, self._mit_kennung(did, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>')))
                 continue
-            teile.append((tiefe, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>'))
+            teile.append((tiefe, self._mit_kennung(did, f'<g transform="translate({f(px)} {f(py)})">{svg}</g>')))
         for fid in sichtbar:
             fig = self.figuren[fid]
             t = self.lebendig(fid, i)
@@ -3543,7 +3580,7 @@ class Szene:
             roh, t = t, self._im_sitz(t, did)
             if _blase(t):                    # Blasen liegen über allem (blasen_ebene)
                 t = dict(t, zeichen_=tuple(x for x in t["zeichen_"] if not BL.ist_blase(x)))
-            bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>'
+            bild = self._mit_kennung(fid, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(t, KF * z)}</g>')
             if self._von_hinten(did):
                 # von hinten gesehen verdeckt der Sitz die Unterschenkel: Die ganze Figur liegt hinter ihm,
                 # Körper und Oberschenkel, eine geschlossene Kontur, liegen auf ihm. Wer sich setzt oder
@@ -3551,7 +3588,7 @@ class Szene:
                 u = _hueftanteil(roh["beine"])
                 if u >= 0.5:                 # Zeichen und Häkchen trägt nur, was auf dem Sitz liegt
                     unten = BW.zeichne(dict(t, zeichen_=(), gruen_haken=False), KF * z)
-                    bild = f'<g transform="translate({f(px)} {f(py)})">{unten}</g>'
+                    bild = self._mit_kennung(fid, f'<g transform="translate({f(px)} {f(py)})">{unten}</g>')
                 teile.append((tiefen[did] - 1e-6, bild))
                 if u < 0.5:
                     continue
@@ -3560,12 +3597,12 @@ class Szene:
                 for seite in ("links", "rechts"):
                     oben[seite] = [(oben[seite][0][0], 0, 26 + HUEFT_WEG * u)] + oben[seite][1:]
                 oben = dict(t, beine=oben)
-                bild = f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(oben, KF * z)}</g>'
+                bild = self._mit_kennung(fid, f'<g transform="translate({f(px)} {f(py)})">{BW.zeichne(oben, KF * z)}</g>')
             teile.append((tiefe, bild))
         for wid in self.wesen:
             w = self._wesen_zeichnen(wid, i, s, z, ox, oy)
             if w:
-                teile.append(w)
+                teile.append((w[0], self._mit_kennung(wid, w[1])))
         inhalt = "".join(t for _, t in sorted(teile, key=lambda x: x[0]))
         return f'<g transform="translate({f(ox)} {f(oy)})">{inhalt}</g>'
 
@@ -3918,16 +3955,22 @@ def pruefe(sz):
         ab = sz.teil["ab"]
         bewegt[teilung] = {i for i in range(ab + 1, min(ab + TEILUNG_BILDER, sz.n - 1) + 1)
                            if not ab + WECHSEL_BILDER < i <= ab + TEILUNG_OEFFNET}
+    effekt = object()   # der Spezialeffekt: Solange er läuft, bewegt sich sonst nichts (EFFEKTE.md)
+    if sz.effekt is not None:
+        bewegt[effekt] = set(range(sz.effekt["ab"] + 1, EF.schluss(sz)))
+        mess["effekt"] = sz.effekt["art"]
+        fehler += EF.pruefe(sz, STANDBILD, WECHSEL_BILDER)
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
     art = lambda x: ("Figur" if x in sz.figuren else "Ding" if x in sz.dinge
                      else sz._art(x) if x in sz.wesen else "Einblendung")
     wer = lambda x, gross=True: (("Das Licht" if gross else "das Licht") if x is licht else
-                                 ("Das geteilte Bild" if gross else "das geteilte Bild") if x is teilung
+                                 ("Das geteilte Bild" if gross else "das geteilte Bild") if x is teilung else
+                                 ("Der Effekt" if gross else "der Effekt") if x is effekt
                                  else f"{art(x)} {x}")
     for fid, bs in bewegt.items():
         zugleich = sorted(bs & kamera)
         if zugleich:
-            fehler.append(f"{wer(fid)} {'wechselt' if fid is licht else 'teilt sich' if fid is teilung else 'bewegt sich'} während einer Fahrt "
+            fehler.append(f"{wer(fid)} {'wechselt' if fid is licht else 'teilt sich' if fid is teilung else 'läuft' if fid is effekt else 'bewegt sich'} während einer Fahrt "
                           f"(Bild {zugleich[0]})")
     for eid, x in sz.einblendungen.items():
         if "_geht" in x:
@@ -4331,6 +4374,8 @@ def zellen(sz):
     Hintergrund die Mitte des ersten Schlags jedes Geräts und die erste Böe, wenn sie die
     Mitte des Bilds erreicht."""
     i_s = {0, sz.n - 1} | {e["ab"] for e in sz.d.get("licht", [])}
+    if sz.effekt is not None:
+        i_s |= {sz.effekt["ab"] - 1, sz.effekt["ab"], EF.schluss(sz) - 1, EF.bis(sz)}
     if sz.d.get("leben"):
         plan = sz.leben_plan()
         for lauf, t in plan["dinge"].values():
@@ -4368,6 +4413,8 @@ def kontaktbogen(sz, je_zeile=4, w=384):
     zs = zellen(sz)
     zeilen = math.ceil(len(zs) / je_zeile)
     zh = h + 30
+    # Einen Spezialeffekt zeichnet erst der Browser: Hier steht, welches seiner Bilder die Szene zeigt
+    effekt = {i: t for i, t, _ in EF.folge(sz, HAUS)} if sz.effekt is not None else {}
     breite = 24 + je_zeile * (w + 12)
     hoehe = kopf + zeilen * zh + 12
     s = f'<rect x="0" y="0" width="{f(breite)}" height="{f(hoehe)}" fill="{B.PAPIER}"/>'
@@ -4379,7 +4426,8 @@ def kontaktbogen(sz, je_zeile=4, w=384):
         cy = kopf + (j // je_zeile) * zh
         z, _, faehrt, e = sz.ansicht(i)
         s += (f'<svg x="{f(cx)}" y="{f(cy)}" width="{f(w)}" height="{f(h)}" viewBox="0 0 {W} {H}">'
-              f'{sz.bild(i, f"k{i}")}</svg>')
+              + (A.text(96, 560, f"SPEZIALEFFEKT {sz.effekt['art'].upper()} · BILD {effekt[i]}", 48) if i in effekt
+                 else sz.bild(i, f"k{i}")) + "</svg>")
         s += f'<rect x="{f(cx)}" y="{f(cy)}" width="{f(w)}" height="{f(h)}" fill="none" stroke="{B.INK}" stroke-width="1.5"/>'
         art = "FAHRT" if faehrt else e["stufe"].upper()
         s += A.text(cx, cy + h + 16, f"{i:03d}", 10)
@@ -4437,6 +4485,11 @@ def bilder_json(sz):
         for k in (zw.regung_kaesten() if zw.wesen else []) + zw.figur_regung_kaesten() + zw.leben_kaesten():
             if k["bis"] > offen:
                 kaesten.append(dict(k, von=max(k["von"], offen), wer=f"{zw.name}.{k['wer']}"))
+    if sz.effekt is not None:
+        # Ein Effekt bricht die Regeln mit Absicht: Die Prüfung fertiger Videos spart ihn ganz aus
+        ereig.append({"bild": sz.effekt["ab"], "name": "effekt", "effekt": sz.effekt["art"]})
+        kaesten.append({"wer": "effekt", "art": "effekt", "von": sz.effekt["ab"],
+                        "bis": EF.bis(sz) if sz.effekt["_e"].get("vorlage") else sz.n, "kasten": [0, 0, W, H]})
     kaesten = sorted(kaesten, key=lambda x: (x["von"], x["wer"]))
     return {
         "id": sz.d["id"], "name": sz.d["name"], "version": sz.d["version"], "status": sz.d["status"],
@@ -4451,6 +4504,8 @@ def bilder_json(sz):
         **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
         **({"geteilt": {"mit": sz.zweite.d["id"], "seite": sz.teil.get("seite", "rechts"), "ab": sz.teil["ab"],
                         "offen": sz.teil["ab"] + TEILUNG_BILDER}} if sz.zweite is not None else {}),
+        # scripts/effekt-bilder.mjs setzt seine Bilder in „bilder“ ein
+        **({"effekt": EF.aus(sz, HAUS)} if sz.effekt is not None else {}),
         **({"regung": kaesten} if kaesten else {}),
     }
 
@@ -5723,13 +5778,69 @@ def selbsttest():
             "höchstens drei", gt)
     erwarte("Geteilt: zwei grüne Stellen", andere(lambda x: x["figuren"][0].update(ausdruck="empfehlen")), "2 grüne Stellen", gt)
 
+    # Spezialeffekte (EFFEKTE.md): auf der Szene, als Wechsel, mit eigener Bühne, als Schleife
+    liest = lambda name: json.load(open(os.path.join(QUELLE, name + ".json"), encoding="utf-8"))
+    e1, e2, e3, e4 = (liest("effekt" + n) for n in ("", "-wechsel", "-eigen", "-schleife"))
+    e2["effekt"]["zu"] = os.path.join(QUELLE, e2["effekt"]["zu"])
+    plan = {}
+    for name, d0 in (("", e1), ("-wechsel", e2), ("-eigen", e3), ("-schleife", e4)):
+        sz = szene(lambda d: None, d0)
+        aus = bilder_json(sz)
+        x = aus["effekt"]
+        plan[name] = (x["ab"], x["ende"], x["bis"], sz.n, len(x["folge"]), x["folge"][0], x["folge"][-1], sorted(x["szenen"]))
+        if pruefe(sz)[0]:
+            falsch.append(f"effekt{name}.json: {pruefe(sz)[0]}")
+        if "data-id" in sz.bild(0) or any("data-id" not in s for s in x["szenen"].values()):
+            falsch.append(f"effekt{name}.json: Kennungen gehören nur in die Vorlage des Effekts")
+        if not any(k["art"] == "effekt" and k["von"] <= x["ab"] and k["bis"] == x["bis"] for k in aus["regung"]):
+            falsch.append(f"effekt{name}.json: Der Kasten für die Prüfung des Videos fehlt")
+    # Beginn, Ende der Bewegung, erstes Bild der Szene danach, Bilder, erstes und letztes Bild des Effekts, Vorlagen
+    soll = {"": (62, 212, 212, 299, 150, [62, 0, 1], [211, 149, 1], ["film"]),
+            "-wechsel": (84, 158, 191, 191, 107, [84, 0, 1], [190, 73, 1], ["danach", "film"]),
+            "-eigen": (53, 225, 258, 258, 258, [0, 0, 1], [257, 171, 1], []),
+            "-schleife": (110, 240, 240, 240, 130, [110, 0, 0], [239, 39, 1.0], ["film"])}
+    if plan != soll:
+        falsch.append(f"Zeitplan der Effekte: {plan}")
+    ef = lambda **f: lambda d: d["effekt"].update(f)
+    erwarte("Effekt unbekannt", ef(art="feuerwerk"), "„feuerwerk“ gibt es nicht", e1)
+    erwarte("Effekt: Feld unbekannt", ef(laut=True), "effekt: {art, ab | wort", e1)
+    erwarte("Effekt: Bild und Stichwort", ef(ab=40), "entweder ab oder wort", e1)
+    erwarte("Effekt: Fassung", ef(variante="blau"), "hat keine Fassung „blau“", e1)
+    erwarte("Effekt: Schluss", ef(ende="weg"), "hat keinen Schluss „weg“", e1)
+    erwarte("Effekt: Motiv überflüssig", ef(motiv="tisch"), "kennt kein „motiv“", e1)
+    erwarte("Effekt: Motiv fehlt", lambda d: d["effekt"].pop("motiv"), "braucht „motiv“", e4)
+    erwarte("Effekt: Motiv nicht da", ef(motiv="kiste"), "kiste steht nicht auf der Bühne", e4)
+    erwarte("Effekt: Figur statt Ding", ef(motiv="a"), "setzt an einem Ding an, a ist eine Figur", e4)
+    erwarte("Effekt: Ziel fehlt", lambda d: d["effekt"].pop("zu"), "die Datei der nächsten Szene", e2)
+    erwarte("Effekt: zweites Bild fehlt", ef(art="flicken"), "die Datei einer zweiten Szene", e1)
+    erwarte("Effekt: weg unbekannt", ef(weg=["tisch"]), "stoerung kennt es nicht", e1)
+    erwarte("Effekt: weg neben zu", lambda d: d["effekt"].update(art="zeitlinie", weg=["tisch"]), "zeitlinie kennt beides", e2)
+    erwarte("Effekt: weg nicht da", ef(art="zeitlinie", weg=["kiste"]), "kiste ist kein Ding auf der Bühne", e1)
+    if szene(ef(art="zeitlinie", weg=["tisch"]), e1).effekt["_danach"] != "szene":
+        falsch.append("Die Zeitlinie gibt die Szene nicht zurück")
+    erwarte("Effekt: Ziel gibt es nicht", ef(zu="fehlt.json"), "Die nächste Szene fehlt.json gibt es nicht", e2)
+    erwarte("Effekt: Ziel mit Effekt", ef(zu=os.path.join(QUELLE, "effekt.json")), "ein Film hat höchstens einen", e2)
+    erwarte("Effekt: eigene Bühne am Ort", lambda d: d.update(ort="buero"), "bringt seine Bühne mit", e3)
+    erwarte("Effekt: ohne Bühne", lambda d: [d.pop(k) for k in ("ort", "dinge", "figuren", "kamera")], "liegt auf der Szene", e1)
+    erwarte("Effekt: im geteilten Bild", lambda d: d.update(geteilt={"mit": "x.json"}), "kein geteiltes Bild", e1)
+    erwarte("Effekt: Einblendung steht", lambda d: d.update(einblendungen=[
+        {"id": "t", "art": "bezeichnung", "text": "Im Amt", "ort": [120, 120], "ab": 20}]),
+        "Einblendung t steht, während der Effekt stoerung läuft", e1)
+    erwarte("Effekt: Ding bewegt sich", lambda d: d["dinge"][0].update(spur=[{"zustand": "erledigt", "ab": 100}]),
+            "Ding bildschirm und der Effekt bewegen sich zugleich", e1)
+    erwarte("Effekt: Bühne nach dem Schluss", lambda d: d["figuren"][0].update(spur=[{"geste": "winken", "ab": 170}]),
+            "bleibt das Bild stehen", e2)
+    erwarte("Effekt: kein Standbild", lambda d: d.update(bilder=170), "danach fehlt das Standbild", e2)
+    erwarte("Effekt: Schleife zu kurz", lambda d: d.update(bilder=160), "eine Schleife braucht mindestens 60", e4)
+    erwarte("Effekt: zweimal Grün", lambda d: d["dinge"][0].update(zustand="gehoben"), "trägt Grün, die Szene auch", e4)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Karten für Begriff, Zitat und Zahl, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen, geteiltes Bild und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen, geteiltes Bild, Spezialeffekte und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 

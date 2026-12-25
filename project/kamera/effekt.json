@@ -1,0 +1,18 @@
+{
+  "id": "kamera.szene.effekt",
+  "name": "Spezialeffekt auf der Szene",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Ein Spezialeffekt liegt auf der Szene des Films (EFFEKTE.md): Die Bildstörung setzt mit ihrem Stichwort ein, hält alles andere an und gibt das Bild wieder frei. Danach zeigt der Bildschirm „erledigt“.",
+  "bilder": "auto",
+  "ort": "buero",
+  "dinge": [{"id": "bildschirm", "zustand": "an", "spur": [{"zustand": "erledigt", "wort": [2, 4]}]}],
+  "figuren": [{"id": "a", "sitzt": "stuhl"}],
+  "kamera": [{"bild": 0, "stufe": "gruppe", "motive": ["a", "bildschirm", "tisch"]}],
+  "effekt": {"art": "stoerung", "wort": [0, 6]},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "Am Montag fällt im Amt das Netz aus.", "woerter": [6, 12, 9, 6, 9, 6, 12, 9]},
+    {"text": "Niemand kann den Antrag öffnen, und niemand weiß warum.", "woerter": [14, 9, 6, 12, 16, 6, 14, 9, 14], "pause": 14},
+    {"text": "Am Nachmittag läuft alles wieder.", "woerter": [6, 18, 9, 9, 14], "pause": 30}
+  ]}
+}
