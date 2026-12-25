@@ -97,17 +97,16 @@ Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
 
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
-  Stimme mit Eleven v4 (etwa 150 bis 160 Wörter pro Minute).
-* **Vortrag: plakativ und locker** (entschieden am 25. 12. 2026). Die Stimme
+  Stimme mit Eleven v4 (etwa 160 Wörter pro Minute).
+* **Vortrag: locker** (entschieden am 25. 12. 2026). Die Stimme
   zeigt etwas her, sie erklärt es nicht geduldig. Zügig, leger, mit klaren
   Betonungen. Nicht balsamisch, nicht einfühlsam, die Stimme senkt sich nicht
   in einen Vorlese- oder Tröstton. Sie bleibt dabei natürlich und hetzt nicht.
-* **Modi.** Der Vortrag kennt neben dem Grundton drei Färbungen: suffisant,
-  plakativ, verdutzt. Eine Szene hat einen Modus von Anfang bis Ende, er
-  richtet sich nach ihrem Inhalt und färbt nie nur die Witzstelle. Suffisant
-  gilt Dingen und Abläufen, nie Menschen. Sätze über Betroffene, Recht und
-  Schutz stehen im Grundton. Welche Marken einen Modus ergeben, steht in
-  VIDEO.md Abschnitt 8.
+* **Zwei Färbungen, wo die Szene sie trägt** (entschieden am 25. 12. 2026):
+  verdutzt bei Fragen, plakativ bei Zitaten. Danach geht es im Grundton
+  weiter. Eine Färbung folgt dem Inhalt und markiert nie eine Witzstelle.
+  Fragen und Zitate von Betroffenen und zu ihrem Schutz bleiben im Grundton.
+  Welche Marken einen Modus ergeben, steht in VIDEO.md Abschnitt 8.
 * **Die Stimme lacht nicht** (entschieden am 25. 12. 2026). Witzstellen
   klingen wie die Sätze davor und danach: gleiches Tempo, gleicher Ton, keine
   längere Pause davor oder danach. Kein Lachen, kein hörbares Schmunzeln,

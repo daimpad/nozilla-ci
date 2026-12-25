@@ -546,7 +546,7 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
-* Stimme: plakativ, locker, natürlich, nicht gehetzt und nicht abgehackt. Nicht
+* Stimme: locker, zügig, natürlich, nicht gehetzt und nicht abgehackt. Nicht
   geduldig erklärend, nicht einfühlsam, ohne abgesenkten Vorleseton
   (`SPRACHE.md` Abschnitt 4, entschieden am 25. 12. 2026). Das Tempo kommt zuerst aus dem Text:
   ganze Sätze statt Satzfetzen, Kommas an Atemstellen, die Pausen zwischen den
@@ -555,22 +555,21 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * Trockener Humor: Die Stimme spricht eine Witzstelle wie jeden anderen Satz,
   ohne Lachen, hörbares Schmunzeln oder Kunstpause (`SPRACHE.md` Abschnitte 2
   und 4, entschieden am 25. 12. 2026).
-* Modell und Einstellung: ElevenLabs v4 (`eleven_v4`), Sprache de. Vor dem
-  Text jeder Szene stehen die Marken ihres Modus:
+* Modell und Einstellung: ElevenLabs v4 (`eleven_v4`), Sprache de, Stability
+  0,5. Der Text jeder Szene beginnt mit den Marken des Grundtons. Eine Frage
+  oder ein Zitat kann eigene Marken bekommen, danach stehen wieder die des
+  Grundtons (entschieden nach Hörprobe am 25. 12. 2026, vorher
+  `[calm] [slowly]`):
 
-  | Modus | Marken | Stability |
+  | Modus | Wo | Marken |
   |---|---|---|
-  | plakativ | `[confident] [brisk, bold announcer delivery]` | 0,6 |
-  | locker | `[laid back] [quick, snappy, talking to a friend]` | 0,5 |
-  | suffisant | `[smug] [casual, slightly superior, deadpan]` | 0,5 |
-  | verdutzt | `[puzzled] [casual, mildly baffled, deadpan]` | 0,5 |
+  | locker | Grundton | `[laid back] [quick, snappy, talking to a friend]` |
+  | verdutzt | bei Fragen | `[puzzled] [casual, mildly baffled, deadpan]` |
+  | plakativ | bei Zitaten | `[confident] [brisk, bold announcer delivery]` |
 
-  Die Werte sind ein Vorschlag aus der Hörprobe vom 25. 12. 2026; welcher
-  Modus der Grundton ist, wird nach dem Anhören entschieden. Bis dahin wird
-  keine Folge vertont. Die ruhige Fassung `[calm] [slowly]` vom 24. 12. 2026
-  gilt nicht mehr. Das Modell hat keinen Regler für das Tempo, es ergibt etwa
-  150 bis 160 Wörter pro Minute. Die Marken stehen nur im Text für die
-  Vertonung, nie im Sprechertext oder in den Untertiteln.
+  Das Modell hat keinen Regler für das Tempo, es ergibt etwa 160 Wörter pro
+  Minute. Die Marken stehen nur im Text für die Vertonung, nie im
+  Sprechertext oder in den Untertiteln.
 * Eingeführte englische Wörter und Fachbegriffe sind erlaubt, Denglisch
   („geupdatet“, „Prozess-Owner“) nicht (`SPRACHE.md` Abschnitt 4,
   entschieden am 24. 12. 2026).
