@@ -1,0 +1,152 @@
+[
+ {
+  "id": "kettenglied",
+  "js": "p47kette",
+  "nr": 313,
+  "name": "Kettenglied",
+  "kategorie": "themenbilder",
+  "text": "Eine Kette hält Riesenrad, Turmuhr und Bus fest, und zwei Figuren zerren vergeblich an ihrem Ende. Eine dritte öffnet in der Mitte ein einziges Glied, und alles kommt in Bewegung. Es passt zu kleinen Eingriffen, die an der richtigen Stelle viel lösen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "an der richtigen Stelle ansetzen"
+  }
+ },
+ {
+  "id": "zeigefinger-im-kreis",
+  "js": "p47zeigen",
+  "nr": 314,
+  "name": "Zeigefinger im Kreis",
+  "kategorie": "themenbilder",
+  "text": "Vier riesige Hände zeigen reihum aufeinander, immer schneller. Am Ende zeigen alle auf das Sparschwein in der Mitte. Es passt zu Aufgaben, für die sich niemand zuständig fühlt, bis es ums Geld geht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 204,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeder zeigt auf den anderen"
+  }
+ },
+ {
+  "id": "haushaltsregal",
+  "js": "p47regal",
+  "nr": 316,
+  "name": "Regal des Haushalts",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur will ein neues Ding ins volle Regal schieben und prallt ab. Dann rücken Streusalz und Straßenlaternen zusammen, und es passt dazwischen. Es passt zu digitalen Diensten, die einen festen Platz im Haushalt bekommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Digitales als fester Posten im Haushalt"
+  }
+ },
+ {
+  "id": "stadt-aus-muenzen",
+  "js": "p47stadt",
+  "nr": 329,
+  "name": "Stadt aus Münzen",
+  "kategorie": "themenbilder",
+  "text": "Jeder Bereich der Stadt ist ein Turm aus Münzen. Eine Figur geht mit der Lupe daran vorbei und findet ganz unten den eigenen kleinen Stapel. Es passt zu Haushaltsplänen, in denen ein Verein seinen Posten sucht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 218,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "den eigenen Posten im Haushalt finden"
+  }
+ },
+ {
+  "id": "preisschild",
+  "js": "p47preis",
+  "nr": 332,
+  "name": "Preisschild ohne Ende",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur zieht am kleinen Preisschild eines Geräts, und an derselben Schnur hängen immer größere Schilder: Einführung, Schulung und Pflege. Es passt zu Folgekosten, die beim Kauf niemand erwähnt hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Folgekosten einer Anschaffung"
+  }
+ },
+ {
+  "id": "groschen",
+  "js": "p47groschen",
+  "nr": 382,
+  "name": "Der Groschen fällt",
+  "kategorie": "themenbilder",
+  "text": "Eine Münze rollt eine Schiene hinunter und kippt in einen Schlitz. Über der ratlosen Figur geht das Licht an. Es passt zu dem Augenblick, in dem jemand etwas verstanden hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 104,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erkenntnis"
+  }
+ },
+ {
+  "id": "satzpunkt",
+  "js": "p47punkt",
+  "nr": 384,
+  "name": "Satzpunkt",
+  "kategorie": "themenbilder",
+  "text": "Zettel, Pfeile und Figuren laufen durcheinander, da fällt ein riesiger Punkt ans Ende der Zeile. Alles steht still und hat seinen Platz. Es passt zu einer Entscheidung, die eine lange Debatte beendet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 112,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Entscheidung"
+  }
+ },
+ {
+  "id": "fundbuero",
+  "js": "p47fund",
+  "nr": 420,
+  "name": "Fundbüro für Ideen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur gibt im Fundbüro eine Idee ab. Das Regal steht voll verstaubter Ideen, und abgeholt hat noch nie jemand eine. Es passt zu guten Lösungen, die niemand nachnutzt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ideen, die niemand nachnutzt"
+  }
+ },
+ {
+  "id": "geschenk-an-der-leine",
+  "js": "p47leine",
+  "nr": 447,
+  "name": "Geschenk an der Leine",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand überreicht ein Paket mit Schleife. Die Figur geht damit fort, bis sich das Band strafft: Es führt zurück in die Hand. Es passt zu kostenlosen Angeboten, die eine Bindung mitbringen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kostenlos, aber mit Bindung"
+  }
+ },
+ {
+  "id": "anzug-drei-aermel",
+  "js": "p47anzug",
+  "nr": 450,
+  "name": "Anzug mit drei Ärmeln",
+  "kategorie": "themenbilder",
+  "text": "Zwei Figuren wünschen sich immer mehr an einen Anzug: Taschen, Knöpfe und einen dritten Ärmel. Als er fertig ist, kommt niemand mehr hinein. Es passt zu Anforderungslisten, in denen jeder Wunsch erfüllt wurde.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "überladene Anforderungen"
+  }
+ }
+]

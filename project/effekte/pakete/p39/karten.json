@@ -1,0 +1,152 @@
+[
+ {
+  "id": "lagerfeuer",
+  "js": "p39feuer",
+  "nr": 366,
+  "name": "Lagerfeuer",
+  "kategorie": "themenbilder",
+  "text": "Alle wärmen sich am Feuer, niemand legt nach. Es wird dunkler und kälter, obwohl der Holzstoß gleich danebensteht, bis eine Person aufsteht. Es passt zur Pflege von Gemeingütern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Pflege von Gemeingütern"
+  }
+ },
+ {
+  "id": "sternbild",
+  "js": "p39stern",
+  "nr": 369,
+  "name": "Sternbild",
+  "kategorie": "themenbilder",
+  "text": "Lauter Punkte stehen am Himmel. Drei Linien verbinden sieben davon, und plötzlich ist es ein Wagen, der losrollt. Es passt zum Verknüpfen von Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten verknüpfen"
+  }
+ },
+ {
+  "id": "schneemann",
+  "js": "p39schnee",
+  "nr": 401,
+  "name": "Schneemann im Frühling",
+  "kategorie": "themenbilder",
+  "text": "Ein prächtiger Bau aus Schnee wird eingeweiht. Dann kommt die Sonne, und übrig bleiben Hut und Pfütze. Es passt zu befristeter Förderung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "befristete Förderung"
+  }
+ },
+ {
+  "id": "kerze-an-kerze",
+  "js": "p39kerze",
+  "nr": 431,
+  "name": "Kerze an Kerze",
+  "kategorie": "themenbilder",
+  "text": "Eine Flamme zündet die nächste an, und die erste brennt unverändert weiter. Mit jeder Kerze wird es heller. Es passt zum Teilen von Wissen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Wissen teilen"
+  }
+ },
+ {
+  "id": "schnur-an-der-sonne",
+  "js": "p39schnur",
+  "nr": 437,
+  "name": "Schnur an der Sonne",
+  "kategorie": "themenbilder",
+  "text": "Die Figur zieht an der Schnur wie an einer Lampe, und es ist Abend. Es passt zum Abschluss eines Films.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 110,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Abschluss"
+  }
+ },
+ {
+  "id": "handtuch",
+  "js": "p39tuch",
+  "nr": 442,
+  "name": "Handtuch auf der Liege",
+  "kategorie": "themenbilder",
+  "text": "Im Morgengrauen liegt auf jeder Liege ein Handtuch, und den ganzen Tag kommt niemand. Wer einen Platz sucht, sitzt daneben im Sand. Es passt zu Daten, die gehortet werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Daten, die gehortet werden"
+  }
+ },
+ {
+  "id": "schnee-zum-nachbarn",
+  "js": "p39schipp",
+  "nr": 443,
+  "name": "Schnee zum Nachbarn",
+  "kategorie": "themenbilder",
+  "text": "Der Weg ist geräumt, der Schnee liegt nebenan. Nebenan wird zurückgeschaufelt, bis der ganze Haufen auf dem Zaun liegt. Es passt zu Problemen, die nur verschoben werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "verschobene Probleme"
+  }
+ },
+ {
+  "id": "erst-mit-dem-stock",
+  "js": "p39eis",
+  "nr": 444,
+  "name": "Erst mit dem Stock",
+  "kategorie": "themenbilder",
+  "text": "Eine Person klopft das Eis ab und findet die dünne Stelle. Die anderen gehen in ihrer Spur sicher hinüber. Es passt zum Testen vor der Einführung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Testen vor der Einführung"
+  }
+ },
+ {
+  "id": "sandburg",
+  "js": "p39burg",
+  "nr": 445,
+  "name": "Sandburg mit Graben",
+  "kategorie": "themenbilder",
+  "text": "Zwei Burgen, eine Welle: Die große zerfließt, stehen bleibt die kleine, um die jemand einen Graben gezogen hat. Es passt zur Vorsorge.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Vorsorge"
+  }
+ },
+ {
+  "id": "horizont-rollo",
+  "js": "p39rollo",
+  "nr": 459,
+  "name": "Horizont als Rollo",
+  "kategorie": "themenbilder",
+  "text": "Die Figur zieht den Horizont hoch wie ein Rollo, und dahinter liegt noch eine Landschaft. Es passt, wenn weitergedacht wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 242,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "weiterdenken"
+  }
+ }
+]

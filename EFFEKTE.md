@@ -37,7 +37,7 @@ Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, hö
 Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
 
 Ein Motiv mit einem Tier oder Wesen kommt nur in einen Film, wenn der Auftraggeber es für diesen Film zusagt: `grosse-maschen` (Fische),
-`kuehlschrank` (grüner Pelz mit Augen). Der Szenenplan schlägt es vor und nennt den Grund.
+`stoeckchen` (Hund), `kuehlschrank` (grüner Pelz mit Augen). Der Szenenplan schlägt es vor und nennt den Grund.
 
 ## In der Szene
 
