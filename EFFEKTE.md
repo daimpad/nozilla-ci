@@ -46,7 +46,7 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
 1. **Figuren** kommen aus `MENSCH` (`kern/mensch.js`): dieselbe Hausfigur, in jedem Bild aus Gelenken gerechnet. Die Hand bekommt den Punkt,
    den sie greift, der Fuß den Punkt, auf dem er steht. Gehen, Bücken, Springen, Hängen und Klettern sind fertig (`gang`, `beuge`, `sprung`,
    `haengt`, `leiter`, `freude`, `lid`), Übergänge macht `misch`. Regeln für Körper und Schwerkraft: [`FIGUR.md`](./FIGUR.md), „Bewegung“.
-2. **Große Hände** kommen aus `kern/hand.js`, **Tiere** aus `kern/tiere.js`; beide werden nicht neu gezeichnet. Tiere schließen und öffnen die Augen.
+2. **Große Hände** kommen aus `kern/hand.js` ([`HAND.md`](./HAND.md)), **Tiere** aus `kern/tiere.js`; beide werden nicht neu gezeichnet. Tiere schließen und öffnen die Augen.
 3. **Wolken, Wasser, Leitern und Standflächen** kommen aus `NATUR` (`kern/natur.js`): runde Wolken, Wasser mit wanderndem Moiré, Leitern mit
    Abschluss, eine Platte statt der Horizontlinie.
 4. **Eine Perspektive je Bild:** alles flach von der Seite oder alles isometrisch.
@@ -90,6 +90,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 |---|---|
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
 | `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete; `mensch.js` Figur, `hand.js` große Hand, `tiere.js` Tiere, `natur.js` Wolke, Wasser, Leiter, Platte |
+| `project/effekte/kern/hand.js` | die große Hand für alle Motive ([`HAND.md`](./HAND.md)); keine eigenen Hände zeichnen |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |

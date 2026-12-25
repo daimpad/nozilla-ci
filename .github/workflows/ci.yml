@@ -192,6 +192,9 @@ jobs:
       - name: Bewegliche Figur — Bildfolgen aktuell, Füße rutschen nicht, Hände treffen, Ellbogen beugen richtig
         run: node scripts/build-mensch.mjs --check
 
+      - name: Große Hand — Vorlagen aktuell, jede Haltung zeichnet in jeder Ansicht
+        run: node scripts/build-hand.mjs --check
+
       - name: Angaben geprüft, Register und Katalog aktuell
         run: python3 scripts/build-effekte.py --check
 

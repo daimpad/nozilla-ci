@@ -53,6 +53,11 @@ def pakete():
     return sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ORT, "pakete", "*", "karten.json")))
 
 
+def bausteine():
+    """Dateien neben kern.js, die jedes Paket benutzen darf (hand.js …), in der Reihenfolge, in der sie laden."""
+    return sorted({os.path.basename(p) for p in glob.glob(os.path.join(ORT, "kern", "*.js"))} - {"kern.js", "lies.js", "szenen.js"})
+
+
 def ordner(paket):
     return os.path.join(ORT, "kern") if paket == "kern" else os.path.join(ORT, "pakete", paket)
 
@@ -267,7 +272,7 @@ def seite(r):
     da = {k: n for k, n in r["kategorien"].items() if any(e["kategorie"] == k for e in ef.values())}
     marken = "".join(f'<a class="cat-chip" href="#{k}">{esc(n)} <span>{sum(e["kategorie"] == k for e in ef.values())}</span></a>'
                      for k, n in da.items())
-    daten = {"effekte": ef, "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
+    daten = {"effekte": ef, "kern": bausteine(), "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
     body = (f'<div class="cat-bar"><div class="se-suche"><input id="effekteSuche" type="search" '
             f'placeholder="Effekte filtern: Name, Zweck, Kennung" aria-label="Spezialeffekte filtern"/>'
             f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'

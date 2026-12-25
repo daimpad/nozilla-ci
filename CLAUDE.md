@@ -42,6 +42,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 |---|---|---|
 | Writing a film scene (`project/kamera/`) | [`KATALOG.md`](./KATALOG.md), [`VIDEO.md`](./VIDEO.md) | Catalogue, Picture rules, Text in Video, Transitions and Timing, Checks |
 | House figure: shape, pose, looks, bubbles | [`FIGUR.md`](./FIGUR.md) | People (Hausfigur) |
+| Large hand in close-up (points, grips, writes, taps) | [`HAND.md`](./HAND.md) | Special effects |
 | Creatures and animals | [`WESEN.md`](./WESEN.md), [`TIERE.md`](./TIERE.md) | Fabelwesen, Tiere |
 | Things | [`DINGE.md`](./DINGE.md) | Dinge |
 | Metaphors and special effects (normal scenes, as often as they fit) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
