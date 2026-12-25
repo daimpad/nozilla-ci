@@ -1,7 +1,7 @@
-# Katalog der Spezialeffekte
+# Katalog der Metaphern und Spezialeffekte
 
 Erzeugt von `scripts/build-effekte.py`: geändert werden die Karten der Pakete, nicht diese Datei.
-Wann ein Effekt erlaubt ist und wie eine Szene ihn aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:
+Wann ein Motiv in den Film gehört und wie eine Szene es aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:
 [Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html).
 
 Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:

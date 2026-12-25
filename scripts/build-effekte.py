@@ -206,9 +206,9 @@ def register_text(r):
 
 def katalog_text(r):
     ef = r["effekte"]
-    z = ["# Katalog der Spezialeffekte", "",
+    z = ["# Katalog der Metaphern und Spezialeffekte", "",
          "Erzeugt von `scripts/build-effekte.py`: geändert werden die Karten der Pakete, nicht diese Datei.",
-         "Wann ein Effekt erlaubt ist und wie eine Szene ihn aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:",
+         "Wann ein Motiv in den Film gehört und wie eine Szene es aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:",
          "[Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html).", "",
          "Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:", "",
          "- **Szene**: liegt auf der Szene des Films; `motiv` und `zu` nennt sie, wo sie dabeistehen.",
@@ -265,15 +265,15 @@ def seite(r):
             f'placeholder="Effekte filtern: Name, Zweck, Kennung" aria-label="Spezialeffekte filtern"/>'
             f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'
             f'<nav class="cat-chips" aria-label="Kategorien">{marken}</nav></div>'
-            '<p class="lede">Höchstens einer je Film, und nur, wenn er die Aussage der Szene trägt. Regel: '
+            '<p class="lede">Im Film sind es normale Szenen: so viele, wie die Aussage tragen. Regel: '
             '<a href="https://github.com/daimpad/nozilla-ci/blob/main/EFFEKTE.md">EFFEKTE.md</a>.</p>'
             + "".join(f'<section class="sec se-abschnitt" id="{k}"><h2>{esc(n)}.</h2><div class="se-raster" data-kategorie="{k}"></div></section>'
                       for k, n in da.items())
             + '<script type="application/json" id="effekteDaten">'
             + json.dumps(daten, ensure_ascii=False).replace("</", "<\\/") + "</script>")
-    return portal.layout("spezialeffekte.html", "Spezialeffekte", "Bausteine · Seltene Bilder",
-                         "Bilder, die den Stil an einer Stelle mit Absicht brechen. Jeder läuft, solange er zu sehen ist; "
-                         "mit dem Regler lässt er sich Bild für Bild ansehen.",
+    return portal.layout("spezialeffekte.html", "Spezialeffekte", "Bausteine · Metaphern",
+                         "Bilder, die eine Aussage als Metapher zeigen und dafür den Stil brechen dürfen. Jedes läuft, solange es zu sehen ist; "
+                         "mit dem Regler lässt es sich Bild für Bild ansehen.",
                          body, portal.IDX, head='<link rel="stylesheet" href="spezialeffekte.css"/>',
                          scripts='<script src="spezialeffekte.js"></script>')
 

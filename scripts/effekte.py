@@ -126,12 +126,17 @@ def bis(sz):
     return x["ab"] + x["_ende"] if x["_e"]["lauf"] == "einmal" and x["_danach"] == "szene" else sz.n
 
 
+def beginn(sz):
+    """Erstes Bild der Szene, das der Effekt zeichnet."""
+    e = sz.effekt["_e"]
+    return 0 if not e.get("vorlage") or e.get("vorher") == "effekt" else sz.effekt["ab"]
+
+
 def folge(sz, kurve):
     """[[Bild der Szene, Bild des Effekts, Stärke], …] für jedes Bild, das der Effekt zeichnet."""
     x = sz.effekt
     e, ab, aus = x["_e"], x["ab"], []
-    vorher = 0 if not e.get("vorlage") or e.get("vorher") == "effekt" else ab
-    for i in range(vorher, bis(sz)):
+    for i in range(beginn(sz), bis(sz)):
         t = max(i - ab, 0)
         if e["lauf"] == "schleife":
             staerke = round(kurve(min((i - ab) / EINSATZ, 1)), 4) if e.get("vorlage") and i > ab else 0 if e.get("vorlage") else 1

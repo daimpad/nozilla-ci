@@ -190,8 +190,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung. Ausgenommen sind die
   Figur (nächster Punkt), die Regung im Stand der Wesen und Tiere, das
   Leben im Hintergrund (unten) und ein Spezialeffekt.
-* Spezialeffekte (entschieden am 25. 12. 2026): höchstens einer je Film, nur
-  wenn er die Aussage der Szene trägt, ohne Übergang davor und danach. Er
+* Spezialeffekte (entschieden am 25. 12. 2026) sind normale Szenen und kommen
+  im Film so oft vor, wie sie passen (Abschnitt 7, Metaphern). Ein Effekt
   bricht die Regeln dieses Abschnitts mit Absicht. Was er darf und wie eine
   Szene ihn aufruft: [`EFFEKTE.md`](EFFEKTE.md).
 * Ausnahme nur für die Hausfigur (entschieden am 16. 12. 2026): mildes
@@ -436,6 +436,13 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Menschen, um die es gerade geht, fein dosiert und nie als Schmuck
   (entschieden am 17. 12. 2026). Ein Film zeigt ein bis zwei Wesen, keines,
   wenn keine Stelle eines trägt (entschieden am 17. 12. 2026).
+* Metaphern (entschieden am 25. 12. 2026): Im Film soll mehr geschehen, als
+  dass ein Haus oder ein Innenraum zu sehen ist. Bei jeder Szene steht zuerst
+  die Frage, welches Bild die Aussage als Metapher zeigt; über 300 Motive
+  stehen in [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md), jedes mit seinem
+  Zweck. Richtwert: Nach höchstens zwei Szenen mit Haus oder Innenraum folgt
+  ein anderes Bild. Ein Motiv trägt den Satz, sonst bleibt es weg
+  ([`EFFEKTE.md`](EFFEKTE.md), „Wann“).
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Wiederkehrende Bühnen als Orte nach [`ORTE.md`](ORTE.md) (Büro,
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
