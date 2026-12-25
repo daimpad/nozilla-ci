@@ -187,6 +187,7 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
 - **Vorschaubild:** 16:9. Unten rechts steht der Startknopf, dort bleiben 320 × 320 px (bei 1920 × 1080) frei von Text.
 - **Sprache der Knöpfe:** folgt dem nächsten `lang` (Deutsch, Englisch). Später eingefügte Player startet `nz.player(figure)`.
 - **Andere Domain:** Liegen die Untertitel auf einer anderen Domain als die Seite, braucht `<video>` das Attribut `crossorigin="anonymous"` und der Server die passende CORS-Freigabe.
+- **Lokal ansehen:** nur über einen Webserver (`python3 -m http.server`). Öffnet man die Seite als Datei, sperrt der Browser die Untertitel, und der Schalter fehlt.
 - **iPhone:** Im Vollbild zeigt iOS nur das Video selbst; dort zeichnet das System die Untertitel in seinem eigenen Stil.
 
 `node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Handy und Vollbild im Browser.
