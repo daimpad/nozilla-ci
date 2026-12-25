@@ -128,10 +128,9 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
   /* Schaut dahinter nur ein schmaler Saum hervor, trägt er die Linie: keine doppelten Umrisse */
   const saum = (p, n, ich) => { const da = d => gl.some((b, i) => i !== ich && vorn(b, p[0] + n[0] * d, p[1] + n[1] * d, 0) > -Infinity); return da(2 * g) && (!da(12 * g) || !da(26 * g) && !gl.some(b => (b.teil === "daumen" || b.teil === "ballen") && b.teil !== gl[ich].teil && vorn(b, p[0] + n[0] * 3 * g, p[1] + n[1] * 3 * g, 0) > -Infinity)); };
   const zahl = p => r1(p[0]) + "," + r1(p[1]), bogen = (k, t0, t1) => k.r ? `A${r1(k.r)},${r1(k.r)} 0 ${k.l / k.r * (t1 - t0) > Math.PI ? 1 : 0} 1 ${zahl(k.p(t1))}` : "L" + zahl(k.p(t1));
-  /* Außen trägt die Füllung den Umriss: ein Zug doppelter Breite, darüber die Fläche. So bleibt er ohne Lücke und überall gleich stark.
-     Gerechnet werden die Züge für drei Zwecke: außen (Kehlen runden, vordere Finger), innen (Linien auf der Hand). */
+  /* Gerechnet werden die Züge für drei Zwecke: außen (Umriss), innen (Linien auf der Hand), vorn (Teile vor einem Ding). */
   const aussen = (p, n, ich, d = 1.5 * g) => !gl.some((b, i) => i !== ich && vorn(b, p[0] + n[0] * d, p[1] + n[1] * d, 0) > -Infinity);
-  let fuell = "", davor = "", kehlen = "";
+  let davor = "";
   const suche = (U, teil, gut) => {      // Züge eines Umrisses, auf denen gut(Stück, Stelle) gilt: { teil, s: [[Stück, von, bis], …] }
     const l = [];
     let z = null;
@@ -152,45 +151,94 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
     if (l.length > 1 && z === l[l.length - 1] && l[0].s[0][0] === U[0] && l[0].s[0][1] === 0) l[0].s.unshift(...l.pop().s);
     return l;
   };
-  const kopf = z => z.s[0][0].p(z.s[0][1]), fuss = z => { const q = z.s[z.s.length - 1]; return q[0].p(q[2]); }, lang = z => z.s.reduce((s, q) => s + q[0].l * (q[2] - q[1]), 0);
-  const pfad = z => "M" + zahl(kopf(z)) + z.s.map(q => bogen(q[0], q[1], q[2])).join("");
-  let rand = [], innen = [];
-  const saeume = [];      // Umriss der vorderen Glieder, um die halbe Linie nach außen gerückt
+  /* Ein Zug als Punkte in gleichem Abstand; am Unterarm bleiben sie beim Glätten liegen */
+  const wurzel = bild(S.p.gelenk), schritt = 5 * g, alsPunkte = z => z.s.flatMap(([k, a, b], i) => { const n = Math.max(Math.round(k.l * (b - a) / schritt), 1); return Array.from({ length: n + (i ? 0 : 1) }, (_, j) => { const t = a + (b - a) * (j + (i ? 1 : 0)) / n; const q = k.p(t); return [q[0], q[1], z.teil === "arm" ? Math.min(Math.max(weit(q, wurzel) / g / 60 - 2, 0), 1) : 0, typeof z.teil === "number" ? 1 : 0]; }); });
+  const lang = P => { let l = 0; for (let i = 1; i < P.length; i++) l += weit(P[i - 1], P[i]); return l; }, ende = P => P[P.length - 1];
+  const gleichmaessig = (P, zu) => {
+    const Q = zu ? [...P, P[0]] : P, n = Math.max(Math.round(lang(Q) / schritt), 2), d = lang(Q) / n, l = [Q[0]];
+    for (let i = 1, weg = 0; i < Q.length; i++) { const s = weit(Q[i - 1], Q[i]); while (l.length < n && weg + s >= l.length * d) { const u = (l.length * d - weg) / s; l.push(Q[i].map((v, j) => Q[i - 1][j] + (v - Q[i - 1][j]) * u)); } weg += s; }
+    return zu ? l : [...l, ende(Q)];
+  };
+  /* Glätten nimmt die Knicke an den Gelenken; der zweite Durchgang gibt Kuppen und Knöcheln ihre Rundung zurück */
+  const kern = breit => { const m = Math.ceil(breit * 2.5), k = Array.from({ length: 2 * m + 1 }, (_, i) => Math.exp(-((i - m) ** 2) / (2 * breit * breit))), s = k.reduce((a, b) => a + b); return k.map(v => v / s); }, GROB = kern(3.6), FEIN = kern(2), WEIT = kern(8);
+  const glatt = (P, zu) => {
+    const n = P.length, holen = (A, i) => { if (zu) return A[((i % n) + n) % n]; if (i >= 0 && i < n) return A[i]; const e = A[i < 0 ? 0 : n - 1], q = A[Math.min(Math.max(i < 0 ? -i : 2 * n - 2 - i, 0), n - 1)]; return [2 * e[0] - q[0], 2 * e[1] - q[1]]; };
+    const mittel = (A, k) => { const m = (k.length - 1) / 2; return A.map((q, i) => { if (P[i][2] === 1) return q; let x = 0, y = 0; for (let j = 0; j < k.length; j++) { const q = holen(A, i + j - m); x += q[0] * k[j]; y += q[1] * k[j]; } return [x, y]; }); };
+    const K = zu || n > 24 ? GROB : FEIN, A = mittel(P, K), B = mittel(P.map((q, i) => [q[0] - A[i][0], q[1] - A[i][1]]), K), C = mittel(A.map((q, i) => [q[0] + B[i][0], q[1] + B[i][1]]), FEIN);
+    if (!zu) return C;
+    /* Wo weit und breit keine Kuppe oder Kehle liegt, glättet ein breiterer Zug */
+    const D = mittel(P, WEIT), dreht = P.map((_, i) => { const [a, b, c] = [-5, 0, 5].map(j => holen(A, i + j)), u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) / G; });
+    const eng = mittel(P.map((_, i) => { let m = 0; for (let j = -8; j <= 8; j++) m = Math.max(m, dreht[(i + j + n) % n]); return [Math.min(Math.max((m - 17) / 13, 0), 1), 0]; }), GROB);
+    const F = mittel(C.map((c, i) => c.map((v, j) => D[i][j] + (v - D[i][j]) * eng[i][0])), FEIN);
+    return P.map((q, i) => F[i].map((v, j) => v + (q[j] - v) * (q[2] || 0)));
+  };
+  const kurve = (P, zu) => {      // jeder zweite Punkt trägt, die Bögen treffen sich in den Mitten; auf Geraden genügen die Enden
+    const gerade = i => { const a = P[i - 4], b = P[i], c = P[i + 4]; return a && c && Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < .02 * weit(a, c); };
+    const Q = P.filter((q, i) => !(i % 2) && !gerade(i) || !zu && i === P.length - 1), mitte = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = Q.length;
+    if (zu) return "M" + zahl(mitte(Q[n - 1], Q[0])) + Q.map((q, i) => `Q${zahl(q)} ${zahl(mitte(q, Q[(i + 1) % n]))}`).join("") + "Z";
+    return "M" + zahl(Q[0]) + Q.slice(1, -1).map((q, i) => `Q${zahl(q)} ${zahl(i === n - 3 ? Q[n - 1] : mitte(q, Q[i + 2]))}`).join("") + (n < 3 ? "L" + zahl(Q[n - 1]) : "");
+  };
+  /* Züge aneinanderhängen: Ende an den nächsten Anfang; alle Umrisse laufen gleich herum. Gibt [Punkte, geschlossen] */
+  const kehrt = (a, b) => { const n = a.length, i = Math.max(n - 4, 0), j = Math.min(3, b.length - 1); return (a[n - 1][0] - a[i][0]) * (b[j][0] - b[0][0]) + (a[n - 1][1] - a[i][1]) * (b[j][1] - b[0][1]) < 0; };
+  const ketten = (Z, bis) => {
+    const nach = Z.map(() => -1), vorher = Z.map(() => -1);
+    for (const [i, j] of Z.flatMap((a, i) => Z.map((b, j) => [i, j, weit(ende(a), b[0])])).filter(q => q[2] < bis && (bis === Infinity || !kehrt(Z[q[0]], Z[q[1]]))).sort((a, b) => a[2] - b[2])) if (nach[i] < 0 && vorher[j] < 0 && (i !== j || bis === Infinity)) { nach[i] = j; vorher[j] = i; }
+    const da = new Set(), l = [];
+    for (const i of [...Z.keys()].sort((a, b) => (vorher[a] < 0 ? 0 : 1) - (vorher[b] < 0 ? 0 : 1))) {
+      if (da.has(i)) continue;
+      const P = [];
+      let j = i;
+      while (j >= 0 && !da.has(j)) { da.add(j);
+        /* Greift der nächste Zug zurück, beginnt er erst dort, wo der letzte endet */
+        const n = P.length, e = P[n - 1], v = n > 3 && [e[0] - P[n - 4][0], e[1] - P[n - 4][1]], ab = v ? Z[j].findIndex(q => (q[0] - e[0]) * v[0] + (q[1] - e[1]) * v[1] > 0) : 0;
+        P.push(...Z[j].slice(bis === Infinity || ab < 0 || ab > 6 ? 0 : ab)); j = nach[j]; }
+      l.push([P, j === i]);
+    }
+    return l;
+  };
+  const rand = [], innen = [], saeume = [];
   gl.forEach((b, i) => {
-    const U = umriss(b), voll = "M" + zahl(U[0].p(0)) + U.map(k => U.length === 1 ? bogen(k, 0, .5) + bogen(k, .5, 1) : bogen(k, 0, 1)).join("") + "Z";
-    fuell += voll;
-    const r = suche(U, b.teil, (k, t) => aussen(k.p(t), k.n(t), i));
-    rand.push(...r);
-    innen.push(...suche(U, b.teil, (k, t) => !aussen(k.p(t), k.n(t), i, 7 * g) && frei(k.p(t), i) && !saum(k.p(t), k.n(t), i)).map(z => ({ ...z, wurzel: b.wurzel })));
+    const U = umriss(b), r = suche(U, b.teil, (k, t) => [1.5, 4, 7].every(d => aussen(k.p(t), k.n(t), i, d * g)));
+    rand.push(...r.map(alsPunkte));
+    innen.push(...suche(U, b.teil, (k, t) => !aussen(k.p(t), k.n(t), i, 7 * g) && frei(k.p(t), i) && !saum(k.p(t), k.n(t), i)).map(alsPunkte).filter(P => lang(P) > (b.wurzel ? 56 : 28) * g));
     if (vor.includes(b.teil)) {
-      davor += voll;
-      const V = umriss({ ...b, ra: b.ra + w / 2, rb: b.rb + w / 2 });
-      if (V.length === U.length) saeume.push(...r.map(z => [pfad({ s: z.s.map(q => [V[U.indexOf(q[0])], q[1], q[2]]) }), b.teil]));
+      davor += "M" + zahl(U[0].p(0)) + U.map(k => U.length === 1 ? bogen(k, 0, .5) + bogen(k, .5, 1) : bogen(k, 0, 1)).join("") + "Z";
+      const V = umriss({ ...b, ra: b.ra + w / 2, rb: b.rb + w / 2 });      // um die halbe Linie nach außen, wie der Umriss
+      if (V.length === U.length) saeume.push(...r.map(z => alsPunkte({ ...z, s: z.s.map(q => [V[U.indexOf(q[0])], q[1], q[2]]) })));
       /* Vor einem Ding braucht ein Finger auch die Kante, die sonst der Saum dahinter trägt */
-      saeume.push(...suche(U, b.teil, (k, t) => !aussen(k.p(t), k.n(t), i) && frei(k.p(t), i)).filter(z => lang(z) > 8 * g).map(z => [pfad(z), b.teil]));
+      saeume.push(...suche(U, b.teil, (k, t) => !aussen(k.p(t), k.n(t), i) && frei(k.p(t), i)).map(alsPunkte).filter(P => lang(P) > 8 * g));
     }
   });
-  rand = rand.filter(z => lang(z) > 1.5 * g);
-  /* Wo zwei Kanten in einer Kehle zusammenstoßen, wird sie gerundet */
-  const enden = rand.flatMap((z, i) => [{ z, i, e: 0, p: kopf(z) }, { z, i, e: 1, p: fuss(z) }]);
-  const zurueck = ({ z, e }, um) => { const q = z.s[e ? z.s.length - 1 : 0], d = Math.min(um / q[0].l, (q[2] - q[1]) * .45); return q[0].p(e ? q[2] - d : q[1] + d); };
-  const paare = enden.flatMap((a, i) => enden.slice(i + 1).filter(b => b.i !== a.i).map(b => [a, b, weit(a.p, b.p)])).filter(q => q[2] < 8 * g).sort((p, q) => p[2] - q[2]);
-  for (const [a, b] of paare) {
-    if (a.zu || b.zu || Math.abs(a.p[2] - b.p[2]) > (finger(a.z.teil) && finger(b.z.teil) ? 24 : 60) * g) continue;
-    a.zu = b.zu = true;
-    const m = [0, 1].map(j => (a.p[j] + b.p[j]) / 2), um = Math.min((a.z.teil === "arm" || b.z.teil === "arm" ? 60 : 26) * g, lang(a.z) * .45, lang(b.z) * .45);
-    kehlen += `M${zahl(zurueck(a, um))}Q${zahl(m)} ${zahl(zurueck(b, um))}L${zahl(m)}Z`;
-  }
-  /* Linien, die aneinanderstoßen, zählen als eine. Kurze Reste fallen weg, frei auf der Hand schwebende eher */
-  const kanten = innen.filter(z => lang(z) > (z.wurzel ? 56 : 28) * g), spitzen = z => [kopf(z), fuss(z)], nah = (a, b) => spitzen(a).some(p => spitzen(b).some(q => weit(p, q) < 14 * g));
-  const zuege = kanten.filter(z => {
-    const zug = [z];
-    for (const a of zug) for (const b of kanten) if (!zug.includes(b) && nah(a, b)) zug.push(b);
-    return zug.reduce((l, a) => l + lang(a), 0) > (!zug.some(a => rand.some(b => nah(a, b))) ? 60 : zug.some(a => a.teil === "daumen") ? 28 : 48) * g;
-  }).map(z => [pfad(z), z.teil]);
-  const z = (l, b) => l.length ? `<path d="${l.map(q => q[0]).join("")}" fill="none" stroke="${INK}" stroke-width="${r1(b)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
-  const nur = l => l.filter(q => vor.includes(q[1])), p = Object.fromEntries(Object.entries(S.p).map(([k, v]) => [k, bild(v).slice(0, 2)]));
-  const beide = (stil) => [fuell, kehlen].map(d => d && `<path d="${d}" ${stil}/>`).join("");
-  return { ganz: beide(`fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"`) + beide(`fill="${farbe}" stroke="${farbe}" stroke-width=".8"`) + z(zuege, w), vorn: davor ? `<path d="${davor}" fill="${farbe}"/>` + z([...nur(zuege), ...saeume], w) : "", p, w,
+  /* Umriss: geschlossene Ringe. Winzige Löcher zwischen eingerollten Fingern werden gefüllt */
+  const inhalt = P => P.reduce((s, q, i) => { const n = P[(i + 1) % P.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) / 2;
+  const alle = ketten(rand.filter(P => lang(P) > 1.5 * g), Infinity).map(q => gleichmaessig(q[0], true)).map(P => [P, inhalt(P)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const ringe = alle.filter(([P, f], i) => !i || P.length > 8 && f * alle[0][1] < 0 && Math.abs(f) > 2600 * g * g).map(q => glatt(q[0], true));
+  const fuell = ringe.map(P => kurve(P, true)).join(""), saumlinie = ringe.flat();
+  /* Linien auf der Hand: was aneinanderstößt, wird ein Zug. Neben einer längeren Linie oder dem Umriss läuft keine zweite her;
+     kurze Reste fallen weg; ein Ende nahe am Umriss schließt an ihn an */
+  const zeichne = (Z, umfeld, kurz) => {
+    const offen = ketten(Z, 14 * g).map(q => gleichmaessig(q[0])).sort((a, b) => lang(b) - lang(a)), fertig = [], da = [...umfeld];
+    /* Ein abgeschnittener Zug schließt an die Linie an, neben der er endete */
+    const zum = q => { const d = fertig.flat().reduce((a, d) => weit(d, q) < weit(a, q) ? d : a, [1e9, 1e9]); return weit(d, q) < 11 * g ? d : null; };
+    for (const P of offen) {
+      const eng = P.map(q => da.some(d => Math.abs(d[0] - q[0]) < 11 * g && Math.abs(d[1] - q[1]) < 11 * g && weit(d, q) < 11 * g)), teile = [[]];
+      for (let i = 0; i < P.length;) { let j = i; while (j < P.length && eng[j] === eng[i]) j++; if (eng[i] && j - i > 5) { const a = i && zum(P[i]), b = j < P.length && zum(P[j - 1]); if (a) { ende(teile).push(a); ende(teile).hinten = true; } teile.push(b ? [b] : []); ende(teile).vorn = !!b; } else ende(teile).push(...P.slice(i, j)); i = j; }
+      for (const T of teile) if (T.length > 2 && lang(T) > (T.vorn || T.hinten ? 1.3 : T[T.length >> 1][3] > .5 && weit(T[0], ende(T)) > .97 * lang(T) && umfeld.some(q => weit(q, T[0]) < 26 * g || weit(q, ende(T)) < 26 * g) ? .7 : 1) * kurz * g) { fertig.push(T); da.push(...T); }
+    }
+    return fertig.map(T => {
+      const an = (e, v) => {
+        const r = [e[0] - v[0], e[1] - v[1]], l = Math.hypot(...r) || 1;
+        let best, wert = 75 * g;
+        for (const q of umfeld) { const d = weit(q, e), c = ((q[0] - e[0]) * r[0] + (q[1] - e[1]) * r[1]) / ((d || 1) * l), m = d * (3 - 2 * c); if (d < 1.5 * g) return []; if (c > .3 && m < wert) { best = q; wert = m; } }
+        return best ? [best] : [];
+      }, h = Math.min(4, T.length - 1);
+      return kurve(glatt(gleichmaessig([...(T.vorn ? [] : an(T[0], T[h])), ...T, ...(T.hinten ? [] : an(ende(T), T[T.length - 1 - h]))]), false));
+    });
+  };
+  const zuege = zeichne(innen, saumlinie, 60), vorne = zeichne(saeume, [], 16);
+  const z = l => l.length ? `<path d="${l.join("")}" fill="none" stroke="${INK}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+  const p = Object.fromEntries(Object.entries(S.p).map(([k, v]) => [k, bild(v).slice(0, 2)]));
+  /* Die Füllung trägt den Umriss: ein Zug doppelter Breite, darüber die Fläche. So bleibt er ohne Lücke und überall gleich stark */
+  return { ganz: `<path d="${fuell}" fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"/><path d="${fuell}" fill="${farbe}" stroke="${farbe}" stroke-width=".8"/>` + z(zuege), vorn: davor ? `<path d="${davor}" fill="${farbe}"/>` + z(vorne) : "", p, w,
     stift: { x: r1((p.zeigefinger[0] + p.daumen[0]) / 2), y: r1((p.zeigefinger[1] + p.daumen[1]) / 2), winkel: dreh + (links ? 160 : 20) } };
 }
