@@ -73,10 +73,12 @@ Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:
 - `roentgen` Röntgenblick: was unbemerkt lagert (eigen; 6,7 s; grün)
 - `stempel` Riesenstempel: Beschluss, Bewilligung (eigen; 3,0 s; grün)
 - `strahlen` Strahlen: die Kernaussage tritt hervor (Szene; `motiv`: Ding; Schleife; `variante`: `sonne`, `kranz`; grün)
+- `ultraschall` Ultraschall: verborgene Abhängigkeit (eigen; 8,4 s; grün)
 
 ## Raum und Kamera
 
 - `beben` Erdbeben: Ausfall oder Angriff (Szene; 6,0 s zurück)
+- `brei` Süßer Brei: Automatik ohne Stoppwort (eigen; 10,0 s; grün)
 - `daumen` Daumenabdruck: Identität, Datenspuren (eigen; 7,0 s)
 - `droste` Bild im Bild: Kreislauf, Selbstbeschäftigung (eigen; Schleife)
 - `epizentrum` Epizentrum: Folgen breiten sich aus (eigen; 5,0 s; grün)
