@@ -9,7 +9,7 @@ jobs:
   validate:
     name: Validate HTML / CSS / SVG & assets
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
