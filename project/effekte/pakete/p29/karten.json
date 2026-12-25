@@ -1,8 +1,106 @@
-[{"id": "start", "js": "p29Start", "name": "Start mit Countdown", "kategorie": "themenbilder", "text": "Die Anzeige zählt herunter, der Aktenschrank klappt sein Leitwerk aus und hebt ab wie eine Rakete. Zurück bleibt ein heller Fleck an der Wand. Es passt zum Abschied von der Papierablage.", "film": {"lauf": "einmal", "ende": 200, "danach": "steht", "gruen": true, "zweck": "Abschied von der Papierablage"}},
- {"id": "umlaufbahn", "js": "p29Bahn", "name": "Umlaufbahn", "kategorie": "themenbilder", "text": "Dinge kreisen um eine Person: je wichtiger, desto enger und schneller. Ein Brief wechselt auf die innere Bahn, das Telefon muss nach außen. Es passt zu Prioritäten.", "film": {"lauf": "schleife", "gruen": true, "zweck": "Prioritäten"}},
- {"id": "mikroskop", "js": "p29Mikroskop", "name": "Unter dem Mikroskop", "kategorie": "themenbilder", "text": "Ein Punkt auf dem Papier wird vergrößert, und darin arbeitet eine ganze Werkstatt. Es passt zu unsichtbarer Arbeit hinter einem kleinen Ergebnis.", "film": {"lauf": "einmal", "ende": 240, "danach": "steht", "zweck": "unsichtbare Arbeit"}},
- {"id": "reagenz", "js": "p29Reagenz", "name": "Reagenzglas", "kategorie": "themenbilder", "text": "Zwei Zutaten kommen in einen Kolben, es schäumt über, und als der Schaum zerfällt, steht ein Laptop da, auf dessen Bildschirm das Rathaus offen ist. Es passt zu Neuem, das aus zwei Bekannten entsteht.", "film": {"lauf": "einmal", "ende": 230, "danach": "steht", "gruen": true, "zweck": "Neues aus zwei Bekannten"}},
- {"id": "tauziehen", "js": "p29Tauziehen", "name": "Tauziehen", "kategorie": "themenbilder", "text": "Zwei Personen ziehen an einem Dokument, bis es länger ist als der Raum. Dann schnellt es zurück. Es passt zu Texten, an denen zu viele Seiten zerren.", "film": {"lauf": "einmal", "ende": 196, "danach": "steht", "zweck": "Streit um einen Text"}},
- {"id": "punkttafel", "js": "p29Punkte", "name": "Punkttafel", "kategorie": "themenbilder", "text": "Drei Personen halten ihre Wertung hoch: 9, 9 und 6. Dann merkt die dritte, dass ihre Tafel auf dem Kopf steht. Es passt zu Bewertungen und zu Zahlen, die jemand falsch herum liest.", "film": {"lauf": "einmal", "ende": 200, "danach": "steht", "zweck": "Zahlen falsch gelesen"}},
- {"id": "tennis", "js": "p29Tennis", "name": "Tischtennis mit einem Vorgang", "kategorie": "themenbilder", "text": "Eine Akte fliegt zwischen zwei Schreibtischen hin und her, niemand behält sie. Wer darauf wartet, schaut nur zu. Es passt zu ungeklärter Zuständigkeit.", "film": {"lauf": "schleife", "zweck": "ungeklärte Zuständigkeit"}},
- {"id": "hochsprung", "js": "p29Hochsprung", "name": "Hochsprung", "kategorie": "themenbilder", "text": "Die Latte wird höher gelegt und noch höher. Die Figur überlegt kurz und geht einfach darunter durch. Es passt zu einfachen Lösungen für aufwendige Anforderungen.", "film": {"lauf": "einmal", "ende": 240, "danach": "steht", "gruen": true, "zweck": "einfache Lösung"}}]
+[
+  {
+    "id": "start",
+    "js": "p29Start",
+    "name": "Start mit Countdown",
+    "kategorie": "themenbilder",
+    "text": "Die Anzeige zählt herunter, der Aktenschrank klappt sein Leitwerk aus und hebt ab wie eine Rakete. Zurück bleibt ein heller Fleck an der Wand. Es passt zum Abschied von der Papierablage.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 200,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Abschied von der Papierablage"
+    }
+  },
+  {
+    "id": "umlaufbahn",
+    "js": "p29Bahn",
+    "name": "Umlaufbahn",
+    "kategorie": "themenbilder",
+    "text": "Dinge kreisen um eine Person: je wichtiger, desto enger und schneller. Ein Brief wechselt auf die innere Bahn, das Telefon muss nach außen. Es passt zu Prioritäten.",
+    "film": {
+      "lauf": "schleife",
+      "gruen": true,
+      "zweck": "Prioritäten"
+    }
+  },
+  {
+    "id": "mikroskop",
+    "js": "p29Mikroskop",
+    "name": "Unter dem Mikroskop",
+    "kategorie": "themenbilder",
+    "text": "Ein Punkt auf dem Papier wird vergrößert, und darin arbeitet eine ganze Werkstatt. Es passt zu unsichtbarer Arbeit hinter einem kleinen Ergebnis.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 240,
+      "danach": "steht",
+      "zweck": "unsichtbare Arbeit"
+    }
+  },
+  {
+    "id": "reagenz",
+    "js": "p29Reagenz",
+    "name": "Reagenzglas",
+    "kategorie": "themenbilder",
+    "text": "Zwei Zutaten kommen in einen Kolben, es schäumt über, und als der Schaum zerfällt, steht ein Laptop da, auf dessen Bildschirm das Rathaus offen ist. Es passt zu Neuem, das aus zwei Bekannten entsteht.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 250,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Neues aus zwei Bekannten"
+    }
+  },
+  {
+    "id": "tauziehen",
+    "js": "p29Tauziehen",
+    "name": "Tauziehen",
+    "kategorie": "themenbilder",
+    "text": "Zwei Personen ziehen an einem Dokument, bis es länger ist als der Raum. Dann schnellt es zurück. Es passt zu Texten, an denen zu viele Seiten zerren.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 246,
+      "danach": "steht",
+      "zweck": "Streit um einen Text"
+    }
+  },
+  {
+    "id": "punkttafel",
+    "js": "p29Punkte",
+    "name": "Punkttafel",
+    "kategorie": "themenbilder",
+    "text": "Drei Personen halten ihre Wertung hoch: 9, 9 und 6. Dann merkt die dritte, dass ihre Tafel auf dem Kopf steht. Es passt zu Bewertungen und zu Zahlen, die jemand falsch herum liest.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 200,
+      "danach": "steht",
+      "zweck": "Zahlen falsch gelesen"
+    }
+  },
+  {
+    "id": "tennis",
+    "js": "p29Tennis",
+    "name": "Tischtennis mit einem Vorgang",
+    "kategorie": "themenbilder",
+    "text": "Eine Akte fliegt zwischen zwei Schreibtischen hin und her, niemand behält sie. Wer darauf wartet, schaut nur zu. Es passt zu ungeklärter Zuständigkeit.",
+    "film": {
+      "lauf": "schleife",
+      "zweck": "ungeklärte Zuständigkeit"
+    }
+  },
+  {
+    "id": "hochsprung",
+    "js": "p29Hochsprung",
+    "name": "Hochsprung",
+    "kategorie": "themenbilder",
+    "text": "Die Latte wird höher gelegt und noch höher. Die Figur überlegt kurz und geht einfach darunter durch. Es passt zu einfachen Lösungen für aufwendige Anforderungen.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 294,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "einfache Lösung"
+    }
+  }
+]

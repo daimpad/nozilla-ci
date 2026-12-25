@@ -109,28 +109,32 @@ const flut = {
 
 /* ---- Riesenhand -------------------------------------------------------- */
 const riesenhand = {
-  n: 200, vorlage: { bild: "buero", motiv: "pflanze" },
+  n: 246, vorlage: { bild: "buero", motiv: "pflanze" },
   baue(svg, v, o) {
     svg.innerHTML = szene(o.bild, "rie");
     const w = welt(svg);
     this.p = ding(svg, o.motiv);
     const [x, y, b, h] = mitteVon(this.p);
-    this.m = [x, y - h * 0.12]; this.b = b;
-    this.hinten = neu(w, "", this.p); this.vorn = neu(w, "");
-    w.insertBefore(this.p, this.vorn);
+    this.m = [x, y]; this.b = b; this.h = h; this.g = Math.min(Math.max(b / 150, 0.6), 0.9);
+    this.hinten = neu(w, "", this.p); this.vorn = neu(w, ""); w.insertBefore(this.p, this.vorn); this.oben = w;
   },
   zeige(f) {
-    // herab, zugreifen, hinauf mit dem Ding, warten, zurückstellen
-    const y = -900 * (1 - weg(f, 14, 26)) + -900 * weg(f, 58, 30) + 900 * weg(f, 112, 30) - 900 * weg(f, 158, 28);
-    const zu = weg(f, 42, 9) - weg(f, 146, 9), traegt = f >= 50 && f < 146;
-    const [mx, my] = this.m, o = 46 * (1 - zu), hb = this.b / 2;
-    const p = (dx, dy) => [mx + dx, my + dy + y];
-    const finger = i => finger3([p(-30 - i * 8, -205 - i * 7), p(-hb - 44 - o * 0.6 + i * 24, -128 - i * 17), p(-hb + 6 - o + i * 25, -4 - i * 15)], 48);
-    this.hinten.innerHTML = finger(3) + finger(2) + finger(1);
-    const arm = [p(22, -250), p(60, -1500)], teller = [p(-34, -214), p(52, -210), p(48, -262), p(-6, -262)];
-    const flaeche = (rand, farbe) => zug(arm, 128 + rand, farbe) + `<polygon points="${ecken(teller)}" fill="${farbe}" stroke="${farbe}" stroke-width="${72 + rand}" stroke-linejoin="round"/>`;
-    this.vorn.innerHTML = flaeche(12, INK) + finger(0) + finger3([p(66, -200), p(hb + 48 + o * 0.6, -108), p(hb - 2 + o, 10)], 54) + flaeche(0, WEISS);
-    this.p.setAttribute("transform", `translate(0 ${r1(traegt ? y : 0)})`);
+    const [mx, my] = this.m, g = this.g, k = (l, i) => { let j = 0; while (j + 1 < l.length && f >= l[j + 1][0]) j++; const a = l[j], b = l[j + 1]; if (!b) return a[i]; const u = Math.min((f - a[0]) / (b[0] - a[0]), 1); return mische(a[i], b[i], u * u * (3 - 2 * u)); };
+    // Weg der Hand: [Bild, dx, dy, Drehung, greift 0…1]; erst sucht sie, dann packt sie zu, reißt das Ding hoch, stellt es später behutsam zurück und rückt es zurecht
+    const G = [0, -this.h * 0.36], W = [[0, -150, -1300, 6, 0], [6, -150, -1300, 6, 0], [24, -390, -330, 14, 0.15], [36, -330, -300, 8, 0], [46, -210, -330, -6, 0.2], [56, -20, -190, 0, -0.1], [64, ...G, 0, 0], [71, ...G, 0, 1], [77, G[0] - 4, G[1] + 14, 4, 1], [90, 30, -760, -16, 1], [98, 60, -1300, -10, 1], [138, 60, -1300, 10, 1], [160, 6, G[1] - 90, 5, 1], [172, ...G, 0, 1], [180, ...G, 0, 0], [190, -8, -260, 0, 0]];
+    const H = f < 190, dx = k(W, 1), dy = k(W, 2), dreh = k(W, 3), zu = k(W, 4), traegt = f >= 71 && f < 174;
+    let h;
+    if (H) { // die Finger spielen, solange die Hand noch sucht
+      const sucht = f < 60 ? 1 : 0, spiel = 0.1 * sucht * Math.sin(f * 0.55);
+      h = handZeichnen({ x: mx + dx, y: my + dy, g, haltung: handMischen("offen", "greift", 0.42 + 0.33 * zu + spiel), ansicht: [-30 + 5 * sucht * Math.sin(f * 0.3), -20, 0], dreh: 180 + dreh, arm: 3400, an: "griff", vor: ["daumen"] });
+    } else { // zwei kleine Stupser mit dem Zeigefinger, dann hinaus
+      const t = f - 190, hin = weg(f, 190, 12), raus = weg(f, 222, 22), st = Math.max(Math.sin((f - 204) * Math.PI / 8), 0) * (f >= 204 && f < 220 ? 1 : 0), x = mx + this.b / 2 + 14 * g - 12 * st;
+      h = handZeichnen({ x: mische(mx + 90, x + 40 * (1 - hin), hin) + 500 * raus, y: mische(my - 260, my + this.h * 0.2, hin) - 1300 * raus, g, haltung: handMischen("greift", "zeigt", Math.min(t / 10, 1)), ansicht: [mische(-30, 0, hin), mische(-20, -150, hin), 0], dreh: mische(180, 222, hin), arm: 3400, an: "zeigefinger" });
+    }
+    this.hinten.innerHTML = H ? h.ganz : ""; this.vorn.innerHTML = H ? h.vorn : h.ganz;
+    // die Hand liegt hinter dem Ding, der Daumen davor
+    const n = f - 204, stups = f < 204 ? 0 : -(n < 4 ? 5 * n / 4 : n < 12 ? 5 + 5 * Math.max(n - 8, 0) / 4 : 10), stand = 10 * weg(f, 168, 6);
+    this.p.setAttribute("transform", traegt ? `translate(${r1(dx - G[0] + stand)} ${r1(dy - G[1])}) rotate(${r1(dreh * 0.7)} ${r1(mx)} ${r1(my + G[1])})` : f < 64 ? "" : `translate(${r1(f < 71 ? 0 : stand + stups)} 0)`);
   }
 };
 
@@ -139,14 +143,14 @@ const radierer = {
   n: 190, vorlage: { bild: "buero", motiv: "a" },
   baue(svg, v, o) {
     svg.innerHTML = szene(o.bild, "rad");
-    const w = welt(svg), f = viele(w, o.motiv), b = f.map(d => d.getBBox());
+    const w = this.w = welt(svg), f = viele(w, o.motiv), b = f.map(d => d.getBBox());
     const x0 = Math.min(...b.map(q => q.x)) - 14, x1 = Math.max(...b.map(q => q.x + q.width)) + 14, y0 = Math.min(...b.map(q => q.y)) - 6, y1 = Math.max(...b.map(q => q.y + q.height)) + 10;
-    this.bahn = [];
-    const n = 7;
-    for (let i = 0; i <= n; i++) this.bahn.push([i % 2 ? x1 : x0, mische(y0, y1, i / n)]);
+    // hastige, ungleiche Striche schräg über die Figur; jeder schießt ein Stück über sie hinaus
+    this.bahn = []; const n = this.n0 = 15;
+    for (let i = 0; i <= n; i++) this.bahn.push([(i % 2 ? x1 + 46 * zufall(i + 3) : x0 - 46 * zufall(i + 8)), mische(y0, y1, i / n) + (i % 2 ? -34 : 16)]);
     this.lang = [0];
     this.bahn.slice(1).forEach((p, i) => this.lang.push(this.lang[i] + Math.hypot(p[0] - this.bahn[i][0], p[1] - this.bahn[i][1])));
-    const spur = farbe => `<polyline class="sp" points="${ecken(this.bahn)}" fill="none" stroke="${farbe}" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const spur = farbe => `<polyline class="sp" points="${ecken(this.bahn)}" fill="none" stroke="${farbe}" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>`;
     const gross = 'maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"', voll = c => `<rect x="-2000" y="-2000" width="4000" height="4000" fill="${c}"/>`;
     neu(w, `<defs><mask id="rad-weg" ${gross}>${voll("#fff")}${spur("#000")}</mask><mask id="rad-da" ${gross}>${voll("#000")}${spur("#fff")}</mask>
       <pattern id="rad-strich" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" fill="#000"/><rect width="13" height="22" fill="#fff"/></pattern>
@@ -155,28 +159,29 @@ const radierer = {
     neu(w, `<g mask="url(#rad-da)"><g mask="url(#rad-striche)"><g filter="url(#rad-umriss)">${f.map(d => d.innerHTML).join("")}</g></g></g>`);
     f.forEach(d => d.setAttribute("mask", "url(#rad-weg)"));
     this.sp = [...svg.querySelectorAll(".sp")];
-    this.kruemel = neu(w, '<rect width="9" height="6"/>'.repeat(34)).children;
+    this.kruemel = neu(w, '<rect width="9" height="6"/>'.repeat(46)).children;
     [...this.kruemel].forEach((k, i) => k.setAttribute("fill", i % 3 ? INK : WEISS));
-    this.g = neu(w, `<g>${kasten(-0.75, -0.55, 0, 1.5, 1.1, 24, 3, WEISS)}${kasten(-0.75, -0.55, 24, 1.5, 1.1, 34, 3, "url(#rad-raster)")}</g>`);
-    this.boden = y1 + 16;
+    // Radierer in der Faust, Kante bei (0, 0), schräg zur Seite geneigt; die Hand liegt dahinter, der Daumen davor
+    const h = handZeichnen({ haltung: handMischen("offen", "griff", 0.8), ansicht: "flaeche", dreh: -52, x: 100, y: -112, g: 0.5, arm: 3600, an: "griff", vor: ["daumen"] }), kante = `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`;
+    this.g = neu(w, `<g>${h.ganz}<g transform="rotate(44)"><path d="M-8,-4L-46,-26V-214H54V-26L20,0Z" fill="${WEISS}" ${kante}/><rect x="-52" y="-220" width="112" height="136" fill="url(#rad-raster)" ${kante}/></g>${h.vorn}</g>`);
+    this.luft = neu(w, ""); this.boden = y1 + 16;
   },
+  /* gelaufene Strecke in Strichen: drei Anläufe, dazwischen setzt die Hand kurz ab */
+  strich(f) { const n = this.n0, A = [[26, 48, 0, 5], [54, 78, 5, 11], [84, 104, 11, n]]; let q = 0; for (const [a, b, von, bis] of A) if (f >= a) { const t = Math.min((f - a) / (b - a), 1) * (bis - von), k = Math.min(Math.floor(t), bis - von - 1), r = t - k; q = von + k + r * r * (3 - 2 * r); } return q; },
   zeige(f) {
-    const L = this.lang[this.lang.length - 1], u = anteil(f, 26, 84), l = u * L;
-    let i = 1;
-    while (i < this.lang.length - 1 && this.lang[i] < l) i++;
-    const v = Math.min((l - this.lang[i - 1]) / (this.lang[i] - this.lang[i - 1]), 1), a = this.bahn[i - 1], b = this.bahn[i];
-    const x = mische(a[0], b[0], v), y = mische(a[1], b[1], v);
-    this.sp.forEach(s => { s.setAttribute("stroke-dasharray", `${r1(l)} 9999`); s.style.display = u > 0 ? "" : "none"; });
-    const fern = 1 - weg(f, 6, 20) + weg(f, 114, 20);
-    this.g.setAttribute("transform", `translate(${r1(x + 1500 * fern)} ${r1(y - 500 * fern)}) rotate(${r1(u > 0 && u < 1 ? 5 * Math.sin(f * 1.3) : 0)})`);
-    [...this.kruemel].forEach((k, j) => {
-      const ab = 28 + j * 2.4, t = f - ab;
-      k.style.display = t > 0 ? "" : "none";
-      const q = Math.min(ab - 26, 84) / 84 * L; let m = 1;
-      while (m < this.lang.length - 1 && this.lang[m] < q) m++;
-      const w = Math.min((q - this.lang[m - 1]) / (this.lang[m] - this.lang[m - 1]), 1), kx = mische(this.bahn[m - 1][0], this.bahn[m][0], w), ky = mische(this.bahn[m - 1][1], this.bahn[m][1], w);
-      const ende = this.boden + 26 * zufall(j + 3) - 20, py = Math.min(ky + 1.1 * t * t, Math.max(ende, ky));
-      k.setAttribute("transform", `translate(${r1(kx + (zufall(j) - 0.5) * 6 * Math.min(t, 14))} ${r1(py)}) rotate(${j * 40})`);
+    const n = this.n0, q = this.strich(f), k = Math.min(Math.floor(q), n - 1), v = q - k, a = this.bahn[k], b = this.bahn[k + 1], l = mische(this.lang[k], this.lang[k + 1], v), reibt = [[26, 48], [54, 78], [84, 104]].some(([x, y]) => f >= x && f < y);
+    const setzt = Math.sin(Math.PI * anteil(f, 48, 6)) + Math.sin(Math.PI * anteil(f, 78, 6)), x = mische(a[0], b[0], v) + 26 * setzt, y = mische(a[1], b[1], v) - 60 * setzt;
+    this.sp.forEach(s => { s.setAttribute("stroke-dasharray", `${r1(l)} 9999`); s.style.display = f >= 26 ? "" : "none"; });
+    // in der Bewegung kippt die Hand gegen die Richtung und federt
+    const kipp = reibt ? (k % 2 ? 9 : -9) * Math.sin(Math.PI * v) + 3 * Math.sin(f * 2.1) : 0, her = 1 - weg(f, 6, 20) + weg(f, 110, 20);
+    this.g.setAttribute("transform", `translate(${r1(x + 1500 * her)} ${r1(y - 420 * her)}) rotate(${r1(kipp + 12 * her)})`);
+    this.w.setAttribute("transform", (this.t0 ??= this.w.getAttribute("transform") || "") + (reibt ? ` translate(${r1(2.6 * Math.sin(f * 2.4))} ${r1(1.8 * Math.cos(f * 1.9))})` : ""));
+    this.luft.innerHTML = reibt && v > 0.25 && v < 0.85 ? `<path d="${[0, 1, 2].map(i => { const s = k % 2 ? 1 : -1; return `M${r1(x + s * (58 + 8 * i))},${r1(y - 26 + i * 26)}h${s * (58 - 12 * i)}`; }).join("")}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` : "";
+    [...this.kruemel].forEach((e, j) => {
+      const ab = 27 + j * 1.65, t = f - ab; e.style.display = t > 0 ? "" : "none";
+      const p = this.strich(ab), m = Math.min(Math.floor(p), n - 1), u = p - m, kx = mische(this.bahn[m][0], this.bahn[m + 1][0], u), ky = mische(this.bahn[m][1], this.bahn[m + 1][1], u), ende = this.boden + 34 * zufall(j + 3) - 24;
+      const vy = -5 * zufall(j + 20), py = Math.min(ky + vy * t + 1.1 * t * t, Math.max(ende, ky)), hin = 16 + 4 * zufall(j + 9);
+      e.setAttribute("transform", `translate(${r1(kx + (zufall(j) - 0.5) * 11 * Math.min(t, hin))} ${r1(py)}) rotate(${j * 40})`);
     });
   }
 };
@@ -286,9 +291,7 @@ const falltuer = {
     this.d.setAttribute("transform", `translate(${r1(zittert)} ${r1(zurueck ? oben - prall : unten)})`);
     this.d.style.display = !zurueck && unten > 1200 ? "none" : "";
     const staunt = f >= 44 && f < 116 || f >= 139 && f < 162;
-    const huepft = f >= 139 && f < 151 ? -26 * Math.sin(Math.PI * (f - 139) / 12) : 0;
     this.ruhig.style.display = staunt ? "none" : ""; this.staunt.style.display = staunt ? "" : "none";
-    this.staunt.setAttribute("transform", `translate(0 ${r1(huepft)})`);
   }
 };
 
@@ -329,7 +332,7 @@ const domino = {
     this.g.innerHTML = g + this.platte(N, wankt, true, 0.5);
     // ein Finger stößt die erste Platte an
     const da = weg(f, 8, 18) - weg(f, 46, 18), stoss = 0.45 * weg(f, 30, 8), z = ipw(-0.25 + stoss - 5 * (1 - da), 0.7, 44, this.s);
-    this.finger.innerHTML = da > 0.01 ? zeigehand(z[0], z[1], 9, 0.82) : "";
+    this.finger.innerHTML = da > 0.01 ? handZeichnen({ x: z[0], y: z[1], g: 0.5, haltung: "zeigt", ansicht: "ruecken", dreh: 100, arm: 1500, an: "zeigefinger" }).ganz : "";
     this.g.parentNode.insertBefore(this.finger, this.g);
   }
 };
@@ -369,7 +372,7 @@ const stempel = {
 
 /* ---- Einfrieren -------------------------------------------------------- */
 const einfrieren = {
-  n: 120,
+  n: 130,
   baue(svg) {
     svg.innerHTML = szene("lauf", "ein");
     const a = ding(svg, "a"), w = a.parentNode;
@@ -380,17 +383,18 @@ const einfrieren = {
     this.alle.forEach((g, i) => { if (i % 7 === 3) { g.dataset.t = 1; g.firstChild.innerHTML = TEILE[teile[(i / 7 | 0) % 4]].replaceAll("server-raster", "ein-raster"); const [x, y] = mitteVon(g.firstChild); g.firstChild.setAttribute("transform", `translate(${-x} ${-y})`); } });
   },
   zeige(f) {
-    // Die Zeit der Dinge: läuft, steht von Bild 34 bis 94, läuft weiter
-    const t = Math.min(f, 34) + Math.max(f - 94, 0);
+    // Die Zeit der Dinge: läuft, steht von Bild 34 bis 104, läuft weiter
+    const t = Math.min(f, 34) + Math.max(f - 104, 0);
     this.alle.forEach((g, i) => {
       const vorn = i >= 24, r = 9.4 * zufall(i + 5), l = vorn ? 3.2 + 1.6 * zufall(i + 31) : 1.9 * zufall(i + 31), [x, boden] = ipw(r, l, 0, 3);
       const tempo = 15 + 6 * zufall(i + 60), y = (zufall(i + 90) * 1100 + tempo * t) % 1100 - 1050, a = i + t * 0.09, b = i * 2 + t * 0.13;
       g.setAttribute("transform", `translate(${r1(x + (g.dataset.t ? 0 : 26 * Math.sin(t * 0.16 + i)))} ${r1(boden + y)})` + (g.dataset.t ? ` rotate(${r1(i * 50 + t * 5)}) scale(.8)` : ""));
       if (!g.dataset.t) g.firstChild.innerHTML = blatt(a, b, 0.85);
     });
-    const zyklus = Math.floor(f / 24), weit = 0.9 * zyklus, [dx, dy] = ipw(weit, 0, 0, 3);
-    this.fig.innerHTML = SPUR.lauf[f % 24];
-    this.fig.setAttribute("transform", `translate(${r1(dx)} ${r1(dy)})`);
+    // Die Figur geht weiter, bleibt zwischen den stehenden Dingen stehen und schaut sich um
+    const g = 2.35, q = MENSCH.gang(f + 13, { von: ipw(1.1, 2.6, 0, 3), bis: ipw(6.3, 2.6, 0, 3), g, blick: 45, takt: 11, schritt: 20 }), n = f + 13 - q.dauer, u = Math.min(Math.max(n / 10, 0), 1), s = u * u * (3 - 2 * u);
+    this.fig.innerHTML = MENSCH.zeichne({ ...q, g, lid: MENSCH.lid(f, 4), kopf: { neig: -7 * s }, seh: [0.5 * s, -0.9 * s], brauen: s > 0.5 ? "hoch" : "keine", augen: s > 0.5 ? "gross" : "punkt", mund: s > 0.5 ? "klein" : "laecheln" });
+    this.fig.removeAttribute("transform");
   }
 };
 
@@ -494,7 +498,7 @@ const handy = {
       const y = j * KARTE - (vor % 3) * KARTE, n = ((j % 3) + 3) % 3;
       for (const q of [y, y + 3 * KARTE * 2]) if (q > -KARTE && q < 9) {
         c += `<g transform="translate(0 ${q.toFixed(3)})"><rect x=".25" y=".25" width="4.5" height="3.1" fill="#fff" stroke="${INK}" stroke-width="0.044"/>` +
-          (n === 0 ? `<path d="M.6,2.1L1.9,.9L2.8,1.7L3.4,1.2L4.4,2.1Z" fill="url(#han-r)" stroke="${INK}" stroke-width="0.044"/><path d="M.6,2.7H3.4" stroke="${INK}" stroke-width="0.072"/>`
+          (n === 0 ? `<path d="M.6,2.1L1.9,.9L2.8,1.7L3.4,1.2L4.4,2.1Z" fill="${WEISS}" stroke="${INK}" stroke-width="0.06"/><circle cx="3.9" cy=".85" r=".22" fill="${WEISS}" stroke="${INK}" stroke-width="0.06"/><path d="M.6,2.7H3.4" stroke="${INK}" stroke-width="0.072"/>`
             : n === 1 ? `<path d="M.6,.8H4.3M.6,1.35H3.9M.6,1.9H4.1M.6,2.45H2.6" stroke="${INK}" stroke-width="0.072"/>`
               : `<rect x=".6" y=".65" width="1.4" height="1.4" fill="${GRUEN}" stroke="${INK}" stroke-width="0.044"/><path d="M.88,1.5L1.36,1.68L1.55,.8" fill="none" stroke="${INK}" stroke-width="0.089"/><path d="M2.4,.9H4.3M2.4,1.4H3.8M.6,2.6H4.2" stroke="${INK}" stroke-width="0.072"/>`) + "</g>";
       }
@@ -502,7 +506,7 @@ const handy = {
     this.g.innerHTML = `<g transform="translate(${ox} ${oy})">${kasten(0, 0, 0, 5.7, 10.3, 12, s, "url(#han-r)", WEISS, WEISS, 5)}</g><g transform="${m}"><rect width="5" height="9" fill="${PAPIER}" stroke="${INK}" stroke-width="0.044"/><g clip-path="url(#han-s)">${c}</g><path d="M1.9,9.4H3.1" stroke="${INK}" stroke-width="0.072"/></g>`;
     // Der Finger setzt auf, wischt vom Körper weg, hebt ab und kommt zurück
     const auf = i < 5 ? haus(i / 5) : i < 20 ? 1 : i < 34 ? 1 - haus((i - 20) / 8) : 0, l = 6.9 - KARTE * 0.95 * (wisch - weg(i, 24, 16)), p = ip(2.9, l, 14 + 16 * (1 - auf));
-    this.hand.innerHTML = zeigehand(p[0], p[1], -52, 1.05);
+    this.hand.innerHTML = handZeichnen({ x: p[0], y: p[1], g: 0.74, haltung: handMischen("zeigt", "tippt", 0.35 + 0.65 * auf), ansicht: [8 * auf, 180, 0], dreh: 46 - 5 * wisch * auf, arm: 1900, an: "zeigefinger" }).ganz;
   }
 };
 

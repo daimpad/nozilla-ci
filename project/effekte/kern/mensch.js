@@ -311,7 +311,8 @@ const MENSCH = (() => {
   const lid = (f, saat = 0) => { const q = f + 37 * saat, k = Math.floor(q / 112), d = q - k * 112 - 18 - 76 * zufall(k + 13 * saat + 3); return d >= 0 && d < 6 ? [.45, 1, 1, 1, .6, .25][Math.floor(d)] : 0; };
   function misch(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
-    const m = (p, q, k) => k === "arme" ? [0, 1].map(i => ({ von: (p || [])[i] || {}, nach: (q || [])[i] || {}, t })) : typeof (p ?? q) === "number" ? mische(p ?? 0, q ?? 0, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => m(v, q[i])) : p && q && typeof p === "object" ? alles(p, q) : t < .5 ? p : q;
+    /* Maß, Ort und Strich, die nur eine Haltung nennt, gelten für beide; andere Zahlen fehlen als 0 */
+    const m = (p, q, k) => k === "arme" ? [0, 1].map(i => ({ von: (p || [])[i] || {}, nach: (q || [])[i] || {}, t })) : typeof (p ?? q) === "number" ? ["g", "x", "y", "strich"].includes(k) ? mische(p ?? q, q ?? p, t) : mische(p ?? 0, q ?? 0, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => m(v, q[i])) : p && q && typeof p === "object" ? alles(p, q) : t < .5 ? p : q;
     const alles = (p, q) => Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => k === "blick" ? [k, drehung(p[k] || 0, q[k] ?? p[k] ?? 0, t)] : [k, k in p && k in q || ["huefte", "kopf"].includes(k) || typeof (p[k] ?? q[k]) === "number" || k === "arme" ? m(k === "huefte" ? p[k] || [0, 0] : k === "kopf" ? p[k] || {} : p[k], k === "huefte" ? q[k] || [0, 0] : k === "kopf" ? q[k] || {} : q[k], k) : t < .5 ? p[k] : q[k]]));
     return alles(a, b);
   }

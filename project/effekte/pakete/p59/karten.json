@@ -1,0 +1,163 @@
+[
+ {
+  "id": "schon-vorbereitet",
+  "js": "p59Vorbereitet",
+  "nr": 558,
+  "name": "Hier ist schon etwas vorbereitet",
+  "kategorie": "themenbilder",
+  "text": "Die rohe Pampe verschwindet unter dem Tresen, hervor kommt der fertige Kuchen. Die Kamera schaut nach unten, dort backt jemand seit Stunden. Es passt zur Arbeit hinter einer Vorführung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 280,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Arbeit hinter der Vorführung"
+  }
+ },
+ {
+  "id": "verkostung",
+  "js": "p59Verkostung",
+  "nr": 559,
+  "name": "Drei Löffel, drei Gesichter",
+  "kategorie": "themenbilder",
+  "text": "Dieselbe Suppe: Eine Person strahlt, eine schüttelt sich, eine salzt nach. Das Rezept an der Wand ist unverändert. Es passt zu Bewertungen, die vom Maßstab abhängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Unterschiedliche Bewertung"
+  }
+ },
+ {
+  "id": "geheimzutat",
+  "js": "p59Geheim",
+  "nr": 560,
+  "name": "Geheime Zutat",
+  "kategorie": "themenbilder",
+  "text": "Aus einem Glas ohne Etikett kommt ein kräftiger Schuss. Der Topf wechselt die Form, und niemand weiß, was das war. Es passt zu Trainingsdaten, die nicht dokumentiert sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nicht dokumentierte Trainingsdaten"
+  }
+ },
+ {
+  "id": "pfannkuchen",
+  "js": "p59Pfannkuchen",
+  "nr": 561,
+  "name": "Pfannkuchen an der Decke",
+  "kategorie": "themenbilder",
+  "text": "Der große fliegt hoch und bleibt an der Decke kleben. Der zweite ist klein wie eine Münze und landet sauber, danach gelingt auch der große. Es passt zu Versuchen im Kleinen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 284,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erst im Kleinen testen"
+  }
+ },
+ {
+  "id": "nudelmaschine",
+  "js": "p59Nudel",
+  "nr": 562,
+  "name": "Verordnung in der Nudelmaschine",
+  "kategorie": "themenbilder",
+  "text": "Oben geht ein dicker Paragrafenband hinein, unten kommen lange, weiche Streifen heraus, und die Figur probiert den ersten. Es passt zu verständlicher Sprache.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "zweck": "Verständliche Sprache"
+  }
+ },
+ {
+  "id": "dreimal-gesalzen",
+  "js": "p59Gesalzen",
+  "nr": 563,
+  "name": "Dreimal gesalzen",
+  "kategorie": "themenbilder",
+  "text": "Eine Person salzt und geht, die nächste salzt und geht, die dritte auch. Dann treffen sich die Löffel am Topf, und drei Gesichter ziehen sich zusammen. Es passt zu fehlender Absprache.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 292,
+   "danach": "steht",
+   "zweck": "Fehlende Absprache"
+  }
+ },
+ {
+  "id": "fertiggericht",
+  "js": "p59Fertig",
+  "nr": 564,
+  "name": "Fertiggericht",
+  "kategorie": "themenbilder",
+  "text": "Auf der Packung steht ein Festmahl, auf dem Teller landet ein Klecks. Die Figur isst ihn mit Blick auf die Packung. Es passt zu Produktversprechen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "zweck": "Produktversprechen"
+  }
+ },
+ {
+  "id": "dampfkochtopf",
+  "js": "p59Druck",
+  "nr": 565,
+  "name": "Topf unter Druck",
+  "kategorie": "themenbilder",
+  "text": "Der Deckel rüttelt, die Küche bebt, und jemand legt noch einen Stein darauf. Erst die zweite Person öffnet das Ventil, und es pfeift ein Lied. Es passt zu Beschwerden, die niemand hören will.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 292,
+   "danach":"steht",
+   "gruen": true,
+   "zweck": "Beschwerden ernst nehmen"
+  }
+ },
+ {
+  "id": "fondue",
+  "js": "p59Fondue",
+  "nr": 566,
+  "name": "Verhedderte Gabeln",
+  "kategorie": "themenbilder",
+  "text": "Alle fischen im selben Topf, die Gabeln verhaken sich, und jede Person hat das Brot einer anderen am Spieß. Also halten sie einander die Gabel hin. Es passt zu gemeinsam genutzten Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "zweck": "Gemeinsame Datennutzung"
+  }
+ },
+ {
+  "id": "reste-menue",
+  "js": "p59Reste",
+  "nr": 567,
+  "name": "Menü aus Resten",
+  "kategorie": "themenbilder",
+  "text": "Drei traurige Reste liegen im Kühlschrank. Unter der Haube wird daraus ein Gericht mit einem grünen Blatt obenauf. Es passt dazu, Vorhandenes zu nutzen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Vorhandenes nutzen"
+  }
+ },
+ {
+  "id": "souffle",
+  "js": "p59Souffle",
+  "nr": 568,
+  "name": "Zu früh geöffnet",
+  "kategorie": "themenbilder",
+  "text": "Das Soufflé wächst, die Figur kann nicht warten, öffnet, und es sinkt mit einem Seufzer. Beim zweiten Mal setzt sie sich auf ihre Hände. Es passt zu Geduld im Pilotbetrieb.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 292,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Geduld im Pilotbetrieb"
+  }
+ }
+]
