@@ -630,8 +630,8 @@ Die 122 Namen stehen nach Gruppen in
   dass eine Brille frei darunter steht. Hinter einer Brille bleiben die Augen
   im Glas, auch große Augen und ein Blick zur Seite (`BRILLE_AUGE`,
   `BRILLE_BLICK` in `scripts/build-ausdruck.py`). Der Haarkranz der Halbglatze
-  läuft als eine Form um den Hinterkopf bis zum Nacken, er steht nicht als
-  Balken am Kopf (25. 12. 2026). Offenes Haar steht so weit vom Kopf,
+  läuft als eine Form um den Hinterkopf bis zum Nacken, sein oberer Saum senkt
+  sich nach hinten; er steht nicht als Balken am Kopf (25. 12. 2026). Offenes Haar steht so weit vom Kopf,
   dass neben dem Gesicht ein Streifen Haar frei bleibt (`BOB`, `LANG` in
   `scripts/aussehen/haare.py`); beim Afro entfällt ein schmalerer Rand
   neben dem Kopf, dort endet das Haar am Umriss (`ENG`, `_hell`). Kragen
