@@ -104,7 +104,25 @@ z(
 )
 z("Stoppelschnitt", Schale(rund(-1), ansatz, -14.4, FEIN, 0))
 kranz = [(*p3(a, y, 15.6), 3.8) for a in um(68, 292, 11) for y in (-3.4, 2.2)]
-z("Halbglatze", Wolke(*kranz, fuell=WEISS, strich=2.2), Druck(linien(L((4.6, -11.6), (8.4, -8.8)), w=1.6)))
+
+
+def haarkranz(a):
+    """Höhen des Haarkranzes unter der Glatze: an der Schläfe zwei Locken, hinten bis in den Nacken. Ein Band
+    gleicher Höhe sähe von hinten wie ein Balken aus (Auftraggeber, 25. 12. 2026)."""
+    tief = 2.2 + 8.4 * _s((min(a, 360 - a) - 98) / 34)
+    return [-3.4 + (tief + 3.4) * i / 3 for i in range(4)]
+
+
+z(
+    "Halbglatze",
+    Wolke(
+        *[(*p3(a, y, math.sqrt(16**2 - y * y)), 3.8) for a in um(98, 262, 10) for y in haarkranz(a)],
+        fuell=WEISS,
+        strich=2.5,
+        ganz=True,
+    ),
+    Druck(linien(L((4.6, -11.6), (8.4, -8.8)), w=1.6)),
+)
 z(
     "Überkämmt",
     Wolke(*kranz),

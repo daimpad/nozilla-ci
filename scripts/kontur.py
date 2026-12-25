@@ -334,6 +334,12 @@ def _faeustling(lin, hand, daumenseite):
     return _groesste(_schliessen(_schlauch(zug(finger), radien).union(_schlauch(zug(daumen), DAUMEN_R)), 1.1))
 
 
+def unterarm(lin, ellbogen):
+    """Das Rohr des Unterarms (lin: Mittellinie des Arms) vom Ellbogen an."""
+    um = min(range(len(lin)), key=lambda i: math.dist(lin[i], ellbogen))
+    return _schlauch(lin[min(um, len(lin) - 2):], ARM_R[2:])
+
+
 def lage_im_bild(lage, theta, xy, kopf, sitzt=False):
     """Von vorn und von hinten sitzen die Arme seitlich am Rumpf: Ein Arm, dessen Hand neben dem Körper hängt oder
     neben dem Kopf steht, liegt hinter dem Rumpf, damit die Schulter nicht vor der Brust sitzt."""
@@ -355,7 +361,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     arme: (links, rechts) im Bild, je arm() oder uebergang(). beine: (links,
     rechts), je Punkte (seitlich, vorn, z) von der Hüfte zum Fuß. lage_von(arm,
     xy, tiefen, kopf) sagt, ob ein Arm „hinten“, „zwischen“ (vor dem Körper,
-    hinter dem Kopf) oder „vorn“ liegt. schuh(theta) und linie(punkte, theta)
+    hinter dem Kopf) oder „vorn“ liegt; „kreuzt“: der Oberarm hinter dem Körper, der Unterarm davor. schuh(theta) und linie(punkte, theta)
     geben die Punkte eines Schuhs und die Mittellinie eines Beins. vorn: Beine,
     die weit vor dem Körper liegen, decken ihn (Sitzen).
 
@@ -399,7 +405,10 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         xy, tf = [p for p, _ in pp], [t for _, t in pp]
         lin = _dicht(_ellbogen(xy))
         lage = lage_im_bild(lage_von(g["lage"], xy, tf, (kx, ky), theta), theta, xy, (kx, ky), bool(davor))
-        lagen[lage].append(dict(rohr=_schlauch(lin, ARM_R), hand=_faeustling(lin, g["hand"], g["daumen"]), tiefe=max(tf), start=xy[0]))
+        rohr = _schlauch(lin, ARM_R)
+        if lage == "kreuzt":                  # der Oberarm liegt hinter dem Körper, der Unterarm davor
+            rohr, lage = _schliessen(rohr.difference(rumpf).union(unterarm(lin, xy[1])), .3), "vorn"
+        lagen[lage].append(dict(rohr=rohr, hand=_faeustling(lin, g["hand"], g["daumen"]), tiefe=max(tf), start=xy[0]))
         haende[seite] = xy[2]
     for v in lagen.values():
         v.sort(key=lambda a: a["tiefe"])

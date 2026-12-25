@@ -197,6 +197,11 @@ Hintergrund: Waschmaschine (Trommel als Lauf) und Fahne am Mast (vier Bahnen,
 die zur dunklen Seite gedrehten im Punktraster; sie hängt bei Ruhe und weht in
 einer Böe). Tasse, Glas, Beamer,
 Namensschild, Messgerät und Buch stehen meist auf einem Tisch (z = 24).
+Was auf einem Ding steht, liegt mit seiner ganzen Grundfläche auf ihm; ragt es
+über die Kante, meldet `build-kamera.py` einen Hinweis (Auftraggeber,
+25. 12. 2026). Der Laptop für eine Person am Tisch `[3.0, 2.6]` steht bei
+`[3.3, 2.7, 24]`. Die Trennscheibe des Tresens zeigt das Punktraster wie die
+dunkle Seite jedes Möbels.
 Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
 Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein
 Stempelabdruck ist eine Einblendung.

@@ -99,6 +99,10 @@ def skala(namen):
     return _statur(tuple(namen)).get("skala", 1)
 
 
+def hat_brille(namen):
+    return any(t["gruppe"] == "brille" for t in _ordnung(tuple(namen)))
+
+
 def mund(namen, mund):
     """Der Mund zum Aussehen: Ein Bart kann ihn verdecken, eine Zahnlücke zeigt sich im Lachen."""
     teile = _ordnung(tuple(namen))
