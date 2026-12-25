@@ -39,6 +39,26 @@ Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekun
 Ein Motiv mit einem Tier oder Wesen kommt nur in einen Film, wenn der Auftraggeber es für diesen Film zusagt: `grosse-maschen` (Fische),
 `stoeckchen` (Hund), `kuehlschrank` (grüner Pelz mit Augen). Der Szenenplan schlägt es vor und nennt den Grund.
 
+## Zeichnen
+
+Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeichnet oder ändert, hält sich daran:
+
+1. **Figuren** kommen aus `MENSCH` (`kern/mensch.js`): dieselbe Hausfigur, in jedem Bild aus Gelenken gerechnet. Die Hand bekommt den Punkt,
+   den sie greift, der Fuß den Punkt, auf dem er steht. Gehen, Bücken, Springen, Hängen und Klettern sind fertig (`gang`, `beuge`, `sprung`,
+   `haengt`, `leiter`, `freude`, `lid`), Übergänge macht `misch`. Regeln für Körper und Schwerkraft: [`FIGUR.md`](./FIGUR.md), „Bewegung“.
+2. **Große Hände** kommen aus `kern/hand.js` ([`HAND.md`](./HAND.md)), **Tiere** aus `kern/tiere.js`; beide werden nicht neu gezeichnet. Tiere schließen und öffnen die Augen.
+3. **Wolken, Wasser, Leitern und Standflächen** kommen aus `NATUR` (`kern/natur.js`): runde Wolken, Wasser mit wanderndem Moiré, Leitern mit
+   Abschluss, eine Platte statt der Horizontlinie.
+4. **Eine Perspektive je Bild:** alles flach von der Seite oder alles isometrisch.
+5. **Keine Horizontlinie.** Wer steht, steht auf einer Fläche mit Rand oder frei auf dem Papier.
+6. **Liniendicken** bei 1920 × 1080: Umriss von Figur und Ding 5, Linien darin 3 bis 3,5, was groß im Vordergrund steht 6 bis 7. Zwei Dinge in
+   derselben Entfernung haben dieselbe Dicke. Wird ein Bild vergrößert, wird die Linie danach gewählt, nicht mitvergrößert.
+7. **Weiß ist Weiß:** Hüte, Papier, Bücher und Körper sind gefüllt, nichts dahinter scheint durch. Umrisse sind geschlossen.
+8. **Eine Bewegung hat eine Ursache.** Ein Ding fällt, rollt und schwingt nach seinem Gewicht; es gleitet nicht auf einer geraden Bahn an seinen Platz.
+
+Ein Merkmal bekommt die Figur aus `KOPF`: `quelle.py` des Pakets ruft `koepfe(HIER, {"dutt": ("dutt",)})` aus `kern/koepfe.py` auf. Alle
+Angaben stehen am Anfang der Dateien.
+
 ## In der Szene
 
 ```json
@@ -69,7 +89,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | Datei | Aufgabe |
 |---|---|
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
-| `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete |
+| `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete; `mensch.js` Figur, `hand.js` große Hand, `tiere.js` Tiere, `natur.js` Wolke, Wasser, Leiter, Platte |
 | `project/effekte/kern/hand.js` | die große Hand für alle Motive ([`HAND.md`](./HAND.md)); keine eigenen Hände zeichnen |
 | `project/effekte/kern/tiere.js` | Schwein und Elefant von vorn mit Mienen, Blick und Blinzeln ([`TIERE.md`](./TIERE.md)) |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |

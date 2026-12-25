@@ -145,8 +145,10 @@ Dinge sind eckig (Kanon-Regel 08). Rund ist nur, was lebt: Menschen, Tiere
 ([`TIERE.md`](TIERE.md)) und Pflanzen, also die Krone eines Baums und die
 Blätter einer Pflanze. Ihr Topf und ihr Stamm bleiben eckig. Eier sind
 rund, weil in ihnen Leben wächst; das Nest bleibt eckig (Auftraggeber,
-17. Dezember 2026). Wolken (Stimmung Regen, [`ORTE.md`](ORTE.md)) sind
-eckig, gestuft wie Blöcke. Räder sind rund wie ein Kreis im Raum, in der
+17. Dezember 2026). Wolken in einer Szene sind rund
+mit flacher Unterkante (entschieden am 25. 12. 2026, vorher eckig und gestuft);
+eckig bleibt nur das Zeichen `nz-cloud`. Eine Leiter schließt oben mit einem
+Querholz ab, ihre Holme enden nicht offen (25. 12. 2026). Räder sind rund wie ein Kreis im Raum, in der
 Isometrie eine Ellipse (Auftraggeber, 21. Dezember 2026): der Reifen ein Ring
 in Tinte, die Felge weiß, die Nabe in Tinte, ein großes Rad mit Felgenlinie,
 das Fahrrad mit schmalem Reifen und Speichen (`rad_r`). Ebenso rund sind die

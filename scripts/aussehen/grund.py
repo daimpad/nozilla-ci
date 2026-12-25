@@ -85,15 +85,20 @@ def GL(*p):
     return LineString(p)
 
 
-def spitz(pts, b0, b1=0.3):
-    """Strähne: weiche Linie, von b0 nach b1 zulaufend."""
+def spitz(pts, *b):
+    """Strähne: weiche Linie mit den Halbmessern b, gleichmäßig über die Länge verteilt (zwei: von b0 nach b1)."""
     l = KO.kurve(list(pts), 8)
     n = len(l) - 1
+    b = b if len(b) > 1 else (*b, 0.3)
+
+    def dick(i):
+        q = i / n * (len(b) - 1)
+        j = min(int(q), len(b) - 2)
+        return b[j] + (b[j + 1] - b[j]) * (q - j)
+
     return unary_union(
         [
-            unary_union(
-                [Point(*l[i]).buffer(b0 + (b1 - b0) * i / n), Point(*l[i + 1]).buffer(b0 + (b1 - b0) * (i + 1) / n)]
-            ).convex_hull
+            unary_union([Point(*l[i]).buffer(dick(i)), Point(*l[i + 1]).buffer(dick(i + 1))]).convex_hull
             for i in range(n)
         ]
     )
@@ -183,7 +188,7 @@ class Kugel:
 
 
 class Strang:
-    """Zopf, Strähne: räumliche Mittellinie mit zwei Radien. Mehrere Linien werden eine Form."""
+    """Zopf, Strähne, Schnauzbart: räumliche Mittellinie mit zwei oder mehr Radien. Mehrere Linien werden eine Form."""
 
     def __init__(s, *linien, r=(4, 0.5), fuell=INK, strich=0.6):
         s.l, s.r, s.f, s.w = linien, r, fuell, strich
@@ -310,6 +315,37 @@ class Scheibe:
 
     def __call__(s, th):
         yield 101, Form(C(s.v * sn(th), s.y, s.r, s.ry), s.f, 2.5)
+
+
+class Grat:
+    """Steg über einen Helm von vorn nach hinten: ein Band der Breite 2 b, das hoch über der Hülle r(y) steht.
+    Von vorn ist es ein schmaler Streifen, im Profil nur der leicht erhöhte Umriss."""
+
+    def __init__(s, r, unten, oben, b=2.4, hoch=2.4, fuell=WEISS, strich=2.2):
+        n, halb = 18, []
+        for i in range(n + 1):
+            y = unten + (oben + 0.02 - unten) * math.sin(math.pi / 2 * i / n)
+            halb.append((y, r(y)))
+        s.linie = halb + [(y, -z_) for y, z_ in halb[-2::-1]]
+        s.b, s.h, s.f, s.w, s.mitte = b, hoch, fuell, strich, (unten + oben) / 2 + 3
+
+    def __call__(s, th):
+        teile = []
+        aussen = []
+        for i, (y, z_) in enumerate(s.linie):
+            q = math.hypot(y - s.mitte, z_) or 1
+            h = s.h * min(1, min(i, len(s.linie) - 1 - i) / 6)  # läuft am Rand in die Hülle aus
+            aussen.append((y + (y - s.mitte) / q * h, z_ + z_ / q * h))
+        for i in range(len(s.linie) - 1):
+            ecken = [
+                dreh((x, y, z_), th)
+                for y, z_ in (s.linie[i], s.linie[i + 1], aussen[i], aussen[i + 1])
+                for x in (-s.b, s.b)
+            ]
+            if sum(p[2] for p in ecken) / 8 > -s.b - 0.1:
+                teile.append(MultiPoint([p[:2] for p in ecken]).convex_hull.buffer(0.05))
+        if teile:
+            yield 100, Form(U(*teile).buffer(0.3).buffer(-0.3), s.f, s.w)
 
 
 class Wolke:

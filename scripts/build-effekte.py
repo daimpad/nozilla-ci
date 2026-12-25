@@ -90,6 +90,13 @@ def baue_szenen(paket, summe=None):
                        env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
     if r.returncode or not os.path.isfile(ziel):
         return f"{paket}: quelle.py scheitert\n{(r.stderr or r.stdout).strip()[-1200:]}"
+    # Figuren stehen hier ohne die Muster ihrer Kleidung: Eine Fläche mit fehlendem Muster bliebe durchsichtig
+    # (Auftraggeber, 25. 12. 2026: Hüte und Mützen sind weiß gefüllt)
+    with open(ziel, encoding="utf-8") as fh:
+        text = fh.read()
+    if "url(#nz-au-" in text and 'id="nz-au-' not in text and "id=\\\"nz-au-" not in text:
+        with open(ziel, "w", encoding="utf-8") as fh:
+            fh.write(re.sub(r"url\(#nz-au-[a-z]+\)", "#FFFFFF", text))
     with open(merke, "w", encoding="utf-8") as fh:
         fh.write(summe)
     return None

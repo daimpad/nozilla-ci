@@ -189,6 +189,9 @@ jobs:
           key: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-${{ hashFiles('scripts/**/*.py', 'scripts/**/*.json', 'project/**/*.json', 'project/effekte/**/*.py') }}
           restore-keys: szenen-${{ runner.os }}-${{ hashFiles('scripts/requirements.txt') }}-
 
+      - name: Bewegliche Figur — Bildfolgen aktuell, Füße rutschen nicht, Hände treffen, Ellbogen beugen richtig
+        run: node scripts/build-mensch.mjs --check
+
       - name: Große Hand — Vorlagen aktuell, jede Haltung zeichnet in jeder Ansicht
         run: node scripts/build-hand.mjs --check
 

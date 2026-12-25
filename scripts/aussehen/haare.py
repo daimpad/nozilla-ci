@@ -85,11 +85,10 @@ z("Kurz", kurz())
 
 
 def scheitel(a):
-    return (
-        -15.6 + 8 * _s((a + 20) / 90) + 9 * _s((a - 55) / 45)
-        if a > -22
-        else -15.6 + 9 * _s((-22 - a) / 30) + 9 * _s((-60 - a) / 40)
-    )
+    """Saum des Seitenscheitels: vorn vom Scheitel nach beiden Seiten fallend, im Nacken rundum gleich tief."""
+    if a > -22:
+        return -15.6 + 8 * _s((a + 20) / 90) + 9 * _s((a - 55) / 45) + 6.6 * _s((a - 100) / 70)
+    return -15.6 + 9 * _s((-22 - a) / 30) + 9 * _s((-60 - a) / 40) + 5.6 * _s((-100 - a) / 70)
 
 
 def _s(u):
@@ -99,8 +98,8 @@ def _s(u):
 
 z(
     "Seitenscheitel",
-    Schale(lambda y: rund(3)(y) if y < 0 else 17.6, scheitel, -18.4),
-    Rille([(-22, -14), (-40, -17), (-90, -18)], r=rund(3), farbe=WEISS),
+    Schale(lambda y: rund(3)(y) if y < 0 else R + 3 - 0.42 * y, scheitel, -18.4),
+    Rille([(-22, -14), (-34, -16.4), (-58, -17.6)], r=rund(3), farbe=WEISS, sicht=50),
 )
 z("Stoppelschnitt", Schale(rund(-1), ansatz, -14.4, FEIN, 0))
 kranz = [(*p3(a, y, 15.6), 3.8) for a in um(68, 292, 11) for y in (-3.4, 2.2)]
@@ -147,7 +146,11 @@ def lock(r, k):
     ]
 
 
-z("Locken kurz", kurz(1.6, WEISS, 2.5), Wolke(*lock(16.4, 5), fuell=WEISS, strich=2.5, krause=INK))
+z(
+    "Locken kurz",
+    Schale(rund(1.6), lambda a: ansatz(a) - 4, -(R + 1.6), WEISS, 2.5),  # endet unter den Locken, keine Ecke darunter
+    Wolke(*lock(16.4, 5), fuell=WEISS, strich=2.5, krause=INK),
+)
 z(
     "Afro",
     Kugel(0, -6, -11, 23),
@@ -160,16 +163,16 @@ z(
     # hoher Ansatz, frei über einer Brille (Auftraggeber, 24. 12. 2026: „die Linien sind zu stark aneinander“)
     Schale(rund(1.8), stufe((0, -12.6), (58, -11.6), (82, -4), (100, 3), (180, 8)), -17.3, weich=0.15)
 )
-z("Bob mit Pony", Schale(bobr, stufe((0, -6.4), (70, -6.2), (74, 13), (180, 14)), -BOB))
+z("Bob mit Pony", Schale(bobr, stufe((0, -6.4), (78, -6.2), (83, 16.4), (180, 16.4)), -BOB))
 z(
     "Lang, Mittelscheitel",
-    Schale(langr, stufe((0, -14.6), (30, -9.6), (68, -4), (75, 28), (180, 33)), -LANG),
+    Schale(langr, stufe((0, -14.6), (30, -9.6), (74, -4), (82, 31), (180, 33)), -LANG),
     Rille([(0, -LANG + 0.2), (0, -17), (0, -14.6)], r=langr, farbe=WEISS, sicht=40),  # nur von vorn
 )
 wellr = lambda y: langr(y) + 1.2 * math.sin(y / 2.3) * min(1, max(0, (y + 12) / 12))
 z(
     "Lang, gewellt",
-    Schale(wellr, stufe((0, -15), (30, -9.6), (66, -4), (74, 29), (180, 33)), -LANG, WEISS, 2.5),
+    Schale(wellr, stufe((0, -15), (30, -9.6), (74, -4), (82, 31), (180, 33)), -LANG),
     Rille(
         *[[(a + 5 * (-1) ** i, -8 + i * 5.4) for i in range(8)] for a in (84, 112, 140, 168, 196, 224, 252, 276)],
         r=lambda y: langr(y),
@@ -239,12 +242,17 @@ z(
         r=(3.2, 0.2)
     ),
 )
+# Eine Welle über der Stirn, die nach oben und zur Seite steigt und nach hinten in das kurze Haar ausläuft:
+# eine Form ohne Knoten an der Spitze (Auftraggeber, 25. 12. 2026: Frisuren schließen ab)
 z(
     "Tolle",
-    kurz(1.4),
-    Strang([(-10, -13, 8), (-2, -20, 11), (9, -22, 9), (12, -25, 3)], r=(5.2, 3.4)),
-    Strang([(8, -14, 9), (12, -19, 5), (4, -19, -6)], r=(5, 4)),
-    Rille([(-34, -15), (0, -17.6), (30, -20)], [(-10, -20), (20, -22), (30, -24)], r=lambda y: 16, w=1.6, farbe=WEISS),
+    kurz(1.6),
+    Strang(
+        [(-12, -10.5, 7), (-6, -17, 11), (3, -21, 11), (12, -22.5, 7)],
+        [(-9, -11, 4), (-2, -18, 5), (6, -20, 3), (9, -17, -6)],
+        r=(4.4, 3),
+    ),
+    Rille([(-26, -14.6), (4, -17.4), (26, -20.6)], r=lambda y: 17, w=1.8, farbe=WEISS, sicht=44),
 )
 zufall = random.Random(4)
 z(
@@ -334,7 +342,7 @@ z(
 )
 z(
     "Halb offen",
-    Schale(langr, stufe((0, -12.6), (34, -8), (68, -2), (75, 24), (180, 28)), -LANG),
+    Schale(langr, stufe((0, -12.6), (34, -8), (74, -2), (82, 27), (180, 28)), -LANG),
     Kugel(0, -20, -8, 5.8),
     Rille([(62, -6), (110, -12), (160, -16)], [(-62, -6), (-110, -12), (-160, -16)], r=langr, farbe=WEISS),
 )
