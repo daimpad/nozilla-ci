@@ -100,7 +100,7 @@ Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
   Stimme mit Eleven v4 (etwa 160 Wörter pro Minute).
 * **Vortrag: locker** (entschieden am 25. 12. 2026). Die Stimme
   zeigt etwas her, sie erklärt es nicht geduldig. Zügig, leger, mit klaren
-  Betonungen. Nicht balsamisch, nicht einfühlsam, die Stimme senkt sich nicht
+  Betonungen, in etwas tieferer, sonorer Lage. Nicht balsamisch, nicht einfühlsam, die Stimme senkt sich nicht
   in einen Vorlese- oder Tröstton. Sie bleibt dabei natürlich und hetzt nicht.
 * **Zwei Färbungen, wo die Szene sie trägt** (entschieden am 25. 12. 2026):
   verdutzt bei Fragen, plakativ bei Zitaten. Danach geht es im Grundton

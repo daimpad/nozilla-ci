@@ -563,11 +563,14 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 
   | Modus | Wo | Marken |
   |---|---|---|
-  | locker | Grundton | `[laid back] [quick, snappy, talking to a friend]` |
-  | verdutzt | bei Fragen | `[puzzled] [casual, mildly baffled, deadpan]` |
-  | plakativ | bei Zitaten | `[confident] [brisk, bold announcer delivery]` |
+  | locker | Grundton | `[deep voice] [laid back] [quick, snappy, talking to a friend]` |
+  | verdutzt | bei Fragen | `[deep voice] [puzzled] [casual, mildly baffled, deadpan]` |
+  | plakativ | bei Zitaten | `[deep voice] [confident] [brisk, bold announcer delivery]` |
 
-  Das Modell hat keinen Regler für das Tempo, es ergibt etwa 160 Wörter pro
+  `[deep voice]` steht vor jeder Markengruppe, auch nach einem Wechsel
+  (entschieden am 25. 12. 2026). Die Lage schwankt je Aufnahme: Weicht eine
+  Szene hörbar von den anderen ab, wird sie neu gesprochen, nicht
+  umgerechnet. Das Modell hat keinen Regler für das Tempo, es ergibt etwa 160 Wörter pro
   Minute. Die Marken stehen nur im Text für die Vertonung, nie im
   Sprechertext oder in den Untertiteln.
 * Eingeführte englische Wörter und Fachbegriffe sind erlaubt, Denglisch
