@@ -12,11 +12,11 @@ const HAND = (() => {
 
   /* Zeige-, Mittel-, Ring- und kleiner Finger: Grundgelenk, Längen der drei Glieder, Radien an den vier Punkten */
   const FINGER = [
-    { o: [106, 0, 0], l: [124, 82, 58], r: [40, 36, 33, 28] },
-    { o: [35, 14, 0], l: [138, 92, 62], r: [40, 37, 33, 28] },
-    { o: [-36, 4, 0], l: [128, 86, 60], r: [39, 35, 32, 27] },
-    { o: [-100, -26, -4], l: [96, 60, 52], r: [36, 31, 28, 24] }];
-  const DAUMEN = { o: [62, -236, 18], l: [128, 96, 66], r: [62, 46, 42, 33] };
+    { o: [106, 0, 0], l: [124, 82, 58], r: [37, 33, 30, 25] },
+    { o: [35, 14, 0], l: [142, 95, 62], r: [37, 34, 30, 25] },
+    { o: [-36, 4, 0], l: [132, 89, 60], r: [36, 32, 29, 24] },
+    { o: [-98, -26, -4], l: [100, 63, 52], r: [33, 29, 26, 22] }];
+  const DAUMEN = { o: [62, -236, 18], l: [128, 96, 66], r: [56, 41, 38, 29] };
   const WURZEL = -292;
 
   /* Haltungen. f: je Finger Beugung der drei Gelenke und Spreizung zur Daumenseite; d: je Glied des Daumens Winkel zur
@@ -25,12 +25,12 @@ const HAND = (() => {
     offen: { f: [[3, 5, 3, 13], [2, 4, 3, 3], [3, 5, 3, -8], [4, 7, 4, -21]], d: [[50, 14], [46, 8], [36, 4]], h: [0, 0] },
     flach: { f: [[3, 5, 3, 1], [2, 4, 3, 0], [3, 5, 3, -1], [4, 6, 4, -4]], d: [[36, 14], [22, 10], [12, 8]], h: [0, 0] },
     zeigt: { f: [[2, 4, 3, 2], [80, 102, 72, 0], [83, 102, 72, 0], [85, 100, 70, 2]], d: [[25, 36], [-34, 46], [-66, 18]], h: [0, 0] },
-    greift: { f: [[52, 48, 22, 0], [38, 40, 24, -2], [30, 34, 22, -8], [24, 30, 20, -16]], d: [[24, 35], [9, 49], [-6, 28]], h: [0, 0] },
-    stift: { f: [[50, 48, 14, -2], [60, 66, 30, 0], [66, 74, 38, 0], [70, 78, 40, 0]], d: [[22, 38], [10, 42], [-2, 34]], h: [-18, 0] },
+    greift: { f: [[52, 48, 22, 0], [38, 40, 24, -2], [38, 40, 24, -8], [38, 40, 22, -15]], d: [[24, 35], [9, 49], [-6, 28]], h: [0, 0] },
+    stift: { f: [[50, 48, 14, -2], [62, 78, 46, 0], [66, 80, 48, 0], [68, 78, 46, 0]], d: [[22, 38], [10, 42], [-2, 34]], h: [-18, 0] },
     griff: { f: [[62, 78, 48, 0], [64, 80, 48, 0], [66, 80, 48, 0], [68, 78, 46, 0]], d: [[25, 40], [-20, 52], [-54, 32]], h: [0, 0] },
     faust: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[25, 35], [-32, 45], [-65, 20]], h: [0, 0] },
     daumen: { f: [[82, 104, 74, 0], [83, 104, 74, 0], [85, 104, 74, 0], [87, 102, 72, 2]], d: [[52, 22], [58, 8], [66, -8]], h: [0, 0] },
-    tippt: { f: [[22, 26, 14, 2], [46, 54, 32, 0], [50, 56, 32, 0], [54, 56, 32, 0]], d: [[34, 36], [20, 36], [6, 28]], h: [-8, 0] }
+    tippt: { f: [[22, 26, 14, 2], [62, 78, 46, 0], [65, 80, 46, 0], [68, 78, 46, 0]], d: [[34, 36], [20, 36], [6, 28]], h: [-8, 0] }
   };
   /* Blick auf die Hand: Drehung um die Achsen x, y, z in Grad */
   const ANSICHTEN = { flaeche: [0, 0, 0], ruecken: [0, 180, 0], seite: [0, -90, 0], oben: [-42, 180, 0], vorn: [48, 180, 0] };
@@ -47,10 +47,10 @@ const HAND = (() => {
   }
 
   function skelett(H, arm) {
-    const glieder = [], p = {};
+    const glieder = [], p = { rund: [] };
     const neu = (a, b, ra, rb, teil, extra) => { glieder.push({ a, b, ra, rb, teil, ...extra }); };
     FINGER.forEach((F, i) => {
-      const [a1, a2, a3, s] = H.f[i], u = [Math.sin(s * G), Math.cos(s * G), 0], q = kreuz([0, 0, 1], u);
+      const [a1, a2, a3, s] = H.f[i], u = [Math.sin(s * G), Math.cos(s * G), 0];
       const P = [F.o];
       let o = F.o, a = 0;
       neu([F.o[0] * .42, WURZEL, 0], o, 56, F.r[0] + 1, "teller", { kette: "k" + i });
@@ -61,10 +61,10 @@ const HAND = (() => {
       });
       if (i === 1) p.griff = mal(plus(P[1], P[2]), .5);
       const A = achse(P, F.r);
-      for (let k = 1; k < A.length; k++) neu(A[k - 1][0], A[k][0], A[k - 1][1], A[k][1], i, { kette: "k" + i, zug: i, ende: A[k][2] === 2 });
+      for (let k = 1; k < A.length; k++) neu(A[k - 1][0], A[k][0], A[k - 1][1], A[k][1], i, { kette: "k" + i, zug: i });
       /* Eingerollt schließt sich der Finger: Ein kleiner Rest in der Mitte wird gefüllt */
       const g3 = glieder.filter(b => b.zug === i), mitte = mal(plus(plus(plus(P[0], P[1]), P[2]), o), .25), loch = Math.min(...g3.map(b => { const v = plus(b.b, b.a, -1), t = Math.min(Math.max(punkt(plus(mitte, b.a, -1), v) / punkt(v, v), 0), 1); return Math.hypot(...plus(mitte, plus(b.a, v, t), -1)) - b.ra; }));
-      if (a > 3.6) { const f = Math.max(loch, 0) + 24; neu(mitte, plus(F.o, [0, -14, 34]), f, f, i, { stumm: true }); for (const b of g3) if (b.ende) b.oben = q; }
+      if (a > 3.1) { const f = Math.max(loch, 0) + 32; neu(mitte, plus(F.o, [0, -14, 34]), f, f, i, { stumm: true }); if (a > 3.6) p.rund[i] = mal(plus(P[1], P[2]), .5); }
       p[["zeigefinger", "mittelfinger", "ringfinger", "kleiner"][i]] = o;
     });
     let o = DAUMEN.o;
@@ -83,6 +83,7 @@ const HAND = (() => {
     const [hb, hs] = H.h, d = [-Math.sin(hs * G), -Math.cos(hb * G) * Math.cos(hs * G), Math.sin(hb * G)], q = eins(kreuz(d, [0, 0, 1]));
     for (const s of [-1, 1]) if (arm > 0) neu(plus([0, WURZEL, 0], q, s * 34), plus(plus([0, WURZEL, 0], d, arm), q, s * (34 + Math.min(arm, 900) * .02)), 58, 58 + Math.min(arm, 900) * .02, "arm");
     p.griff = plus(p.griff, [0, -34, -34]);
+    p.kehlen = [0, 1, 2].map(i => plus(mal(plus(FINGER[i].o, FINGER[i + 1].o), .5), [0, 38, 0]));
     p.gelenk = [0, WURZEL, 0]; p.mitte = [0, -130, 0];
     return { glieder, p };
   }
@@ -133,7 +134,7 @@ function handMischen(a, b, u) {
 /* Angaben: x, y Bildpunkt des Ankers · g Größe · haltung Name oder handMischen(…) · ansicht Name oder [x, y, z] in Grad · dreh im Bild, im
    Uhrzeigersinn · links linke Hand · arm Länge · an Anker (Name aus p oder Punkt im Handraum) · strich Liniendicke · vor Teile vor dem Ding */
 function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaeche", dreh = 0, links = false, arm = 1700, an = "mitte", strich, vor = [], farbe = WEISS } = {}) {
-  const { skelett, vorn, umriss, umrissZug } = HAND, G = Math.PI / 180;
+  const { skelett, vorn, umriss, umrissZug, plus } = HAND, G = Math.PI / 180;
   const H = typeof haltung === "string" ? HAND.HALTUNGEN[haltung] : haltung, blick = typeof ansicht === "string" ? HAND.ANSICHTEN[ansicht] : ansicht;
   const S = skelett(H, arm), w = strich || Math.min(Math.max(8 * Math.sqrt(g), 3), 10);
   const dreher = (i, j, a) => p => { const q = [...p], c = Math.cos(a * G), s = Math.sin(a * G); q[i] = p[i] * c - p[j] * s; q[j] = p[i] * s + p[j] * c; return q; };
@@ -142,7 +143,10 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
   const flach = p => { const q = um(p); return [(links ? -q[0] : q[0]) * g, -q[1] * g, q[2] * g]; }, inDreh = dreher(0, 1, dreh);
   const lage = p => inDreh(flach(p));
   const anker = lage(typeof an === "string" ? S.p[an] : an), bild = p => { const q = lage(p); return [q[0] - anker[0] + x, q[1] - anker[1] + y, q[2]]; };
-  const gl = S.glieder.map((b, nr) => ({ ...b, nr, oben: b.oben && Math.abs(um(b.oben)[2]) > .7 ? 26 : 0, A: bild(b.a), B: bild(b.b), ra: b.ra * g + w / 2, rb: b.rb * g + w / 2 }));
+  /* Wie weit die Handfläche zum Betrachter zeigt: 1 ganz, −1 der Handrücken, 0 von der Seite. Die Füllung eines eingerollten Fingers ist nur
+     von der Seite zu sehen und sonst nie breiter als er */
+  const zugewandt = um([0, 0, 1])[2], fuellung = b => b.stumm && Math.abs(zugewandt) > .35 ? { ...b, ra: Math.min(b.ra, 34), rb: Math.min(b.rb, 34) } : b;
+  const gl = S.glieder.map(fuellung).map((b, nr) => ({ ...b, nr, A: bild(b.a), B: bild(b.b), ra: b.ra * g + w / 2, rb: b.rb * g + w / 2 }));
   for (const b of gl) { const [p, q, s, t] = [0, 1].flatMap(i => [Math.min(b.A[i] - b.ra, b.B[i] - b.rb), Math.max(b.A[i] + b.ra, b.B[i] + b.rb)]); b.feld = [p - 8 * g, q + 8 * g, s - 8 * g, t + 8 * g]; }
   /* Nur Glieder, deren Feld in dieselbe Kachel ragt, kommen an einem Bildpunkt in Frage */
   const kachel = 24 * g, kacheln = new Map(), dort = (x, y) => {
@@ -164,7 +168,7 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
       const dx = b.B[0] - b.A[0], dy = b.B[1] - b.A[1], s = Math.min(Math.max(((p[0] - b.A[0]) * dx + (p[1] - b.A[1]) * dy) / (dx * dx + dy * dy || 1), 0), 1);
       return p[2] - b.A[2] - s * (b.B[2] - b.A[2]) + (a.teil === "daumen" ? 34 : b.teil === "daumen" ? -34 : a.teil < b.teil ? 8 : -8) * g < 0;
     }
-    const fest = a.teil === "teller" && b.teil === "teller" || (a.teil === "arm" || b.teil === "arm") && !finger(a.teil) && !finger(b.teil), tiefe = (fest ? -70 * g : a.kette && a.kette === b.kette && !a.oben ? -16 * g : E) + (a.oben && (!finger(b.teil) || a.teil === b.teil) ? a.oben * g : 0), e = E;
+    const fest = a.teil === "teller" && b.teil === "teller" || (a.teil === "arm" || b.teil === "arm") && !finger(a.teil) && !finger(b.teil), tiefe = (fest ? -70 * g : a.kette && a.kette === b.kette ? -16 * g : E), e = E;
     return vorn(b, p[0], p[1], e) > p[2] + tiefe;
   });
   /* Schaut dahinter nur ein schmaler Saum hervor, trägt er die Linie: keine doppelten Umrisse */
@@ -214,7 +218,7 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
     const dreht = P.map((_, i) => { const [a, b, c] = [-5, 0, 5].map(j => holen(A, i + j)), u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) / G; });
     const eng = mittel(P.map((_, i) => [Math.min(Math.max((nah(i, 8, q => dreht[q]) - 13) / 12, 0), 1), 0]), GROB), hand = mittel(P.map((_, i) => [nah(i, 9, q => P[q][3] === 9 ? 1 : 0), 0]), GROB);
     const F = mittel(C.map((c, i) => c.map((v, j) => D[i][j] + (v - D[i][j]) * eng[i][0])), FEIN);
-    return P.map((q, i) => { const m = Math.min(Math.max(hand[i][0], 0), 1) * (1 - (q[2] || 0)); return !zu && (!i || i === n - 1) ? q : [q[0] + (F[i][0] - q[0]) * m, q[1] + (F[i][1] - q[1]) * m]; });
+    return P.map((q, i) => { const m = Math.min(Math.max(hand[i][0], 0), 1) * (1 - (q[2] || 0)); return !zu && (!i || i === n - 1) ? q : [q[0] + (F[i][0] - q[0]) * m, q[1] + (F[i][1] - q[1]) * m, q[2], q[3]]; });
   };
   const kurve = (P, zu, weiter) => {      // jeder zweite Punkt trägt, die Bögen treffen sich in den Mitten; auf Geraden genügen die Enden
     const gerade = i => { const a = P[i - 4], b = P[i], c = P[i + 4]; return a && c && Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < .02 * weit(a, c); };
@@ -239,16 +243,37 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
   /* Unter dieser Länge zählt die Linie zwischen zwei Fingern nicht; an kleinen Händen ist der Strich im Verhältnis dicker und die Linie länger */
   const rand = [], innen = [], kurz = 60 + 9 * Math.max(w / 2 / g - 4, 0);
   const zuege = [...[0, 1, 2, 3, 4].map(z => umrissZug(gl.filter(b => b.zug === z))), ...gl.filter(b => b.zug === undefined && !b.stumm).map(b => umriss(b).map(k => ({ ...k, ich: b.nr })))];
-  for (const U of zuege) {
+  /* Auf dem Handrücken trennt eine Linie je Kehle die Finger (unten, trenner); aus der Kante eines Fingers kommt dort nur die Linie vor dem Daumen.
+     Auf der Handfläche schließt jeder eingerollte Finger als ganze Kuppe ab (kuppe) */
+  const ruecken = zugewandt < -.35, seite = lage([1, 0, 0]), daumenHinter = (p, n) => n[0] * seite[0] + n[1] * seite[1] > 0 && dort(p[0] + n[0] * 4 * g, p[1] + n[1] * 4 * g).some(b => (b.teil === "daumen" || b.teil === "ballen") && vorn(b, p[0] + n[0] * 4 * g, p[1] + n[1] * 4 * g, 0) > -Infinity);
+  const kuppe = i => {
+    const eigene = gl.filter(b => b.teil === i), c = bild(S.p.rund[i]), davor = gl.filter(b => b.teil === "daumen" || b.teil < i && S.p.rund[b.teil]), n = 72, l = [];
+    const drin = (x, y, L) => L.some(b => vorn(b, x, y, 0) > -Infinity);
+    let zug = null, erster = null;
+    for (let k = 0; k <= n; k++) {
+      const w = k / n * PI2, ux = Math.cos(w), uy = Math.sin(w);
+      let a = 0, b = 170 * g;
+      while (b > 0 && !drin(c[0] + ux * b, c[1] + uy * b, eigene)) b -= 8 * g;
+      for (a = b, b += 8 * g; b - a > .2 * g;) { const m = (a + b) / 2; if (drin(c[0] + ux * m, c[1] + uy * m, eigene)) a = m; else b = m; }
+      const q = [c[0] + ux * a, c[1] + uy * a, 0, i], frei = !drin(q[0], q[1], davor) && gl.some(b => b.teil !== i && vorn(b, q[0] + ux * 4 * g, q[1] + uy * 4 * g, 0) > -Infinity);
+      if (!frei) zug = null; else { if (!zug) { l.push(zug = []); if (!k) erster = zug; } zug.push(q); }
+    }
+    if (l.length > 1 && erster && zug && zug !== erster) { zug.push(...erster.slice(1)); l.splice(l.indexOf(erster), 1); }
+    return l.filter(P => P.length > 2).map(gleichmaessig);
+  };
+  const rund = zugewandt > .6 ? S.p.rund : [];
+  zuege.forEach((U, z) => {
     rand.push(...suche(U, 0, (k, t) => [1.5, 4].every(d => aussen(k.p(t), k.n(t), k.ich, d * g))).map(alsPunkte));
-    innen.push(...suche(U, 0, (k, t) => !aussen(k.p(t), k.n(t), k.ich, 4 * g) && frei(k.p(t), k.ich) && !saum(k.p(t), k.n(t), k.ich)).map(alsPunkte));
-  }
+    if (z < 4 && rund[z]) return innen.push(...kuppe(z));
+    innen.push(...suche(U, 0, (k, t) => !aussen(k.p(t), k.n(t), k.ich, 4 * g) && (!(z < 4 && ruecken) || !z && daumenHinter(k.p(t), k.n(t))) && frei(k.p(t), k.ich) && !saum(k.p(t), k.n(t), k.ich)).map(alsPunkte));
+  });
   /* Umriss: geschlossene Ringe. Wo ein Finger auf einen anderen trifft, bleibt eine Ecke, damit jede Kante ihren Schwung behält; alles übrige wird
      ein glatter Zug. Winzige Löcher zwischen eingerollten Fingern werden gefüllt */
+  let gespreizt = 0;
   const ring = K => {
     const P = K.flat(), n = P.length, dreht = i => { const [a, b, c, d] = [-5, 0, 1, 6].map(j => P[(i + j + n) % n]), w = Math.abs(Math.atan2(d[1] - c[1], d[0] - c[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])); return Math.min(w, PI2 - w) / G; };
     const stoss = [];
-    K.reduce((i, Z) => { const e = i + Z.length - 1, s = P[e][3], t = P[(e + 1) % n][3], w = dreht(e); if (s !== t && s !== 9 && t !== 9 && w > 30 || w > (weit(P[e], wurzel) > 200 * g ? 55 : 75)) { const v = ende(stoss); if (v && e - v[0] < 5) { if (w > v[1]) stoss[stoss.length - 1] = [e, w]; } else stoss.push([e, w]); } else if (s !== t) for (let j = -3; j < 5; j++) { const q = (e + j + n) % n; P[q] = [...P[q].slice(0, 3), 9]; } return e + 1; }, 0);
+    K.reduce((i, Z) => { const e = i + Z.length - 1, s = P[e][3], t = P[(e + 1) % n][3], w = dreht(e); if (s !== t && s !== 9 && t !== 9 && w > 12 || w > (weit(P[e], wurzel) > 200 * g ? 55 : 75)) { const v = ende(stoss); if (v && e - v[0] < 5) { if (w > v[1]) stoss[stoss.length - 1] = [e, w]; } else stoss.push([e, w]); } else if (s !== t) for (let j = -3; j < 5; j++) { const q = (e + j + n) % n; P[q] = [...P[q].slice(0, 3), 9]; } return e + 1; }, 0);
     if (!stoss.length) { const Q = glatt(P, true); return { P: Q, d: kurve(Q, true) }; }
     /* Eine Kehle zwischen zwei Fingern läuft spitz zu */
     const spitze = ([e, w]) => { const a = P[(e - 3 + n) % n], b = P[e], c = P[(e + 1) % n], d = P[(e + 4) % n], u = [b[0] - a[0] + c[0] - d[0], b[1] - a[1] + c[1] - d[1]], l = Math.hypot(...u) || 1, m = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2], vor = k => [m[0] + u[0] / l * k, m[1] + u[1] / l * k, 0, b[3]];
@@ -256,7 +281,26 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
       /* Geht in der Kehle eine Linie weiter, endet die Spitze auf ihr */
       const Z = innen.find(Z => lang(Z) > kurz * g && [Z[0], ende(Z)].some(q => weit(q, b) < 12 * g || weit(q, c) < 12 * g)), z = vor(14 * g), q = Z && Z.reduce((a, q) => weit(q, z) < weit(a, z) ? q : a);
       return [q && weit(q, z) < 12 * g ? [q[0], q[1], 0, b[3]] : vor(weit(b, c) * .5 + 3 * g)]; };
-    const l = stoss.map((q, i) => { const v = q[0] + 1, b = stoss[(i + 1) % stoss.length], bis = b[0] + (b[0] < v ? n : 0), T = []; for (let j = v; j <= bis; j++) T.push(P[j % n]); return glatt([...T, ...spitze(b)], false); }).filter(T => T.length > 1);
+    /* Zwischen gespreizten Fingern läuft die Kehle rund aus: Beide Seiten enden, wo sie weit genug auseinander sind, dazwischen liegt ein Bogen */
+    const bogen = stoss.map(([e, w]) => {
+      const s = P[e][3], t = P[(e + 1) % n][3], daumen = s > 3 || t > 3, breit = (daumen ? 46 : 22) * g, bis = daumen ? 26 : 22;
+      if (w < 95) return null;
+      for (let k = 1; k < bis; k++) {
+        const a = P[(e - k + n) % n], b = P[(e + 1 + k) % n], d = weit(a, b);
+        if (d < breit) continue;
+        const a8 = P[(e - k - 8 + 2 * n) % n], b8 = P[(e + 9 + k) % n], weite = Math.abs(Math.atan2(a8[1] - a[1], a8[0] - a[0]) - Math.atan2(b8[1] - b[1], b8[0] - b[0])) / G;
+        if (Math.min(weite, 360 - weite) > (daumen ? 80 : 42) || weit(a, P[e]) < 25 * g) return null;
+        if (!daumen) gespreizt++;
+        const a2 = P[(e - k - 4 + 2 * n) % n], b2 = P[(e + 5 + k) % n], tief = d * .62, vor = (v, h) => { const l = weit(v, h) || 1; return [v[0] + (v[0] - h[0]) / l * tief, v[1] + (v[1] - h[1]) / l * tief]; }, c1 = vor(a, a2), c2 = vor(b, b2);
+        return { k, punkte: Array.from({ length: 11 }, (_, i) => { const z = (i + 1) / 12, y = 1 - z; return [0, 1].map(j => y * y * y * a[j] + 3 * y * y * z * c1[j] + 3 * y * z * z * c2[j] + z * z * z * b[j]).concat(1, s); }) };
+      }
+      return null;
+    });
+    const l = stoss.map((q, i) => {
+      const nr = (i + 1) % stoss.length, b = stoss[nr], von = q[0] + 1 + (bogen[i] ? bogen[i].k : 0), ziel = b[0] + (b[0] < q[0] + 1 ? n : 0) - (bogen[nr] ? bogen[nr].k : 0), T = [];
+      for (let j = von; j <= ziel; j++) T.push(P[j % n]);
+      return T.length ? glatt([...T, ...(bogen[nr] ? bogen[nr].punkte : spitze(b))], false) : [];
+    }).filter(T => T.length > 1);
     return { P: l.flat(), d: l.map((T, i) => kurve(T, false, i > 0)).join("") + "Z" };
   };
   const inhalt = P => P.reduce((s, q, i) => { const n = P[(i + 1) % P.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) / 2;
@@ -300,10 +344,28 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
       const teile = [], eng = P.map(q => nahe(q, 9 * g));
       /* Der Zug läuft noch ein Stück in die Linie hinein, auf die er trifft */
       for (let i = 0; i < P.length; i++) if (!eng[i]) { let j = i; while (j + 1 < P.length && !eng[j + 1]) j++; teile.push(Object.assign(P.slice(Math.max(i - 2, 0), j + 3), { innen: j - i })); i = j; }
-      const amRand = q => umfeld.some(p => weit(p, q) < 22 * g), amLand = q => nahe(q, 40 * g);
+      const amRand = q => umfeld.some(p => weit(p, q) < (q[3] === 4 ? 34 : 22) * g), amLand = q => nahe(q, 40 * g);
       for (const T of teile) if (T.innen > 1 && (lang(T) > (amLand(T[0]) !== amLand(ende(T)) ? kurz : amLand(T[0]) || nahe(T[0], 64 * g) || nahe(ende(T), 64 * g) ? 50 : 110) * g && T.some(q => umfeld.every(p => weit(p, q) > 26 * g)) || lang(T) > 14 * g && lang(T) < 60 * g && amRand(T[0]) && amRand(ende(T)) && quer(T))) { fertig.push(T); da.push(...T); }
     }
-    return fertig.map((T, nr) => {
+    /* Eine Linie am Daumen, die den Umriss an beiden Enden erreicht, schnitte die Hand in zwei Teile: Dort genügt der Umriss */
+    const teilt = T => {
+      const n = T.map(q => umfeld.reduce((a, p) => weit(p, q) < weit(a, q) ? p : a)), daumen = l => l.filter(q => q[3] === 4).length > .5 * T.length, z = T.length - 1;
+      if (lang(T) > 100 * g) return daumen(T) !== daumen(n) && weit(T[0], n[0]) < 50 * g && weit(T[z], n[z]) < 50 * g;
+      /* Von der Seite: kein loser Strich zwischen den eingerollten Fingern und dem Daumen */
+      if (Math.abs(zugewandt) < .35 && lang(T) < 90 * g && !daumen(T) && weit(T[0], n[0]) > 60 * g && weit(T[z], n[z]) > 60 * g) return true;
+      if ([...T, ...n].some(q => q[3] === 4)) return false;
+      /* Kurze Striche zwischen gespreizten Fingern, über einer Kuppe, die zum Betrachter zeigt, und an Kuppen, die sich von der Seite decken */
+      return gespreizt > 1 || lang(T) < 60 * g && Math.abs(zugewandt) < .35 || weit(T[0], n[0]) < 24 * g && weit(T[z], n[z]) < 24 * g && n[0][3] === n[z][3];
+    };
+    for (let i = fertig.length; i--;) if (teilt(fertig[i])) fertig.splice(i, 1);
+    /* Trennlinien auf dem Handrücken: von der Kehle im Umriss gerade zum Ansatz der Finger, alle drei oder keine */
+    const trenner = [];
+    if (ruecken) {
+      const o = bild(S.p.mitte), h = bild(plus(S.p.mitte, [0, 100, 0])), l = weit(o, h) || 1, hx = (h[0] - o[0]) / l, hy = (h[1] - o[1]) / l;
+      const L = S.p.kehlen.map(bild).map(W => { let b = null, tief = Infinity, quer = 0; for (const q of umfeld) { const dx = q[0] - W[0], dy = q[1] - W[1], a = dx * hx + dy * hy; if (Math.abs(dx * hy - dy * hx) < 24 * g && a > -20 * g && a < tief) { tief = a; b = q; quer = dx * hy - dy * hx; } } return b && [b, [W[0] + hy * quer * .7, W[1] - hx * quer * .7], tief / g]; });
+      if (gespreizt < 2 && L.every(Boolean) && Math.max(...L.map(q => q[2])) > Math.max(66, kurz)) for (const [b, W, tief] of L) if (tief > 18) trenner.push(`M${zahl(b)}L${zahl(W)}`);
+    }
+    return trenner.concat(fertig.map((T, nr) => {
       const andere = [...umfeld, ...fertig.filter((_, i) => i !== nr).flat()];
       const an = (e, v) => {
         const r = [e[0] - v[0], e[1] - v[1]], l = Math.hypot(...r) || 1;
@@ -315,9 +377,9 @@ function handZeichnen({ x = 0, y = 0, g = 1, haltung = "offen", ansicht = "flaec
         return best ? [[best[0], best[1], 0, 0]] : [];
       }, h = Math.min(4, T.length - 1);
       return kurve(glatt(gleichmaessig([...an(T[0], T[h]), ...T, ...an(ende(T), T[T.length - 1 - h])]), false), false);
-    });
+    }));
   })();
-  const p = Object.fromEntries(Object.entries(S.p).map(([k, v]) => [k, bild(v).slice(0, 2)]));
+  const p = Object.fromEntries(Object.entries(S.p).filter(([, v]) => typeof v[0] === "number").map(([k, v]) => [k, bild(v).slice(0, 2)]));
   const ganz = `<path d="${fuell}" fill="${farbe}" stroke="${INK}" stroke-width="${r1(w)}" stroke-linejoin="round"/>` + (linien.length ? `<path d="${linien.join("")}" fill="none" stroke="${INK}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"/>` : "");
   /* Teile vor einem Ding: dieselbe Zeichnung, ausgeschnitten entlang dieser Teile. So läuft jede Linie vor dem Ding genau weiter */
   const davor = gl.filter(b => vor.includes(b.teil)).map(b => { const c = { ...b, ra: b.ra + w * .56, rb: b.rb + w * .56 }; return umriss(c).map((k, i) => (i ? "" : "M" + zahl(k.p(0))) + (k.r ? [.5, 1].map(t => `A${r1(k.r)},${r1(k.r)} 0 0 1 ${zahl(k.p(t))}`).join("") : "L" + zahl(k.p(1)))).join("") + "Z"; }).join("");

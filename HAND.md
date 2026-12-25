@@ -11,6 +11,9 @@ niemand zeichnet eine eigene. Die Hausfigur behält ihren Fäustling ([`FIGUR.md
 - Fünf Finger mit Gelenken, Handballen, Handgelenk und Unterarm. Keine Handlinien, keine Fingerfalten, keine Nägel.
 - Weiß mit Umriss in Tinte, nie grün, keine Kleidung, kein Schatten.
 - Alle Linien sind gleich dick: der Umriss und die Kanten, wo ein Finger vor einem anderen oder vor der Hand liegt.
+- Fingerlinien stehen gleichmäßig: auf dem Handrücken alle drei oder keine, auf der Handfläche schließt jeder eingerollte Finger unten ab.
+- Eine Linie am Daumen teilt die Hand nie von Umriss zu Umriss; dort genügt der Umriss.
+- Zwischen gespreizten Fingern läuft die Kehle rund aus.
 - Der Arm läuft aus dem Bild. Endet er im Bild, ist er gerade abgeschnitten; das ist nur an einem Bildrand oder hinter einem Ding richtig.
 
 ## Haltungen und Ansichten
@@ -25,7 +28,7 @@ niemand zeichnet eine eigene. Die Hausfigur behält ihren Fäustling ([`FIGUR.md
 | `griff` | umfasst einen Stiel, eine Stange, einen Henkel |
 | `faust` | Faust |
 | `daumen` | Faust mit gestrecktem Daumen: drückt, zeigt nach oben oder unten |
-| `tippt` | Zeigefinger leicht gebeugt, die anderen locker eingezogen |
+| `tippt` | Zeigefinger leicht gebeugt, die anderen eingerollt |
 
 | Ansicht | Blick |
 |---|---|
