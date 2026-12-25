@@ -41,7 +41,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | Writing a film scene (`project/kamera/`) | [`KATALOG.md`](./KATALOG.md), [`VIDEO.md`](./VIDEO.md) | Catalogue, Picture rules, Text in Video, Transitions and Timing, Checks |
 | House figure: shape, pose, looks, bubbles | [`FIGUR.md`](./FIGUR.md) | People (Hausfigur) |
 | Creatures and animals | [`WESEN.md`](./WESEN.md), [`TIERE.md`](./TIERE.md) | Fabelwesen, Tiere |
-| Things | [`DINGE.md`](./DINGE.md) | People (Hausfigur), Fabelwesen (Leben im Hintergrund) |
+| Things | [`DINGE.md`](./DINGE.md) | Dinge |
 | Places and moods | [`ORTE.md`](./ORTE.md) | Orte |
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |
