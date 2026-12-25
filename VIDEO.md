@@ -436,13 +436,34 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Menschen, um die es gerade geht, fein dosiert und nie als Schmuck
   (entschieden am 17. 12. 2026). Ein Film zeigt ein bis zwei Wesen, keines,
   wenn keine Stelle eines trägt (entschieden am 17. 12. 2026).
-* Metaphern (entschieden am 25. 12. 2026): Im Film soll mehr geschehen, als
-  dass ein Haus oder ein Innenraum zu sehen ist. Bei jeder Szene steht zuerst
-  die Frage, welches Bild die Aussage als Metapher zeigt; über 300 Motive
-  stehen in [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md), jedes mit seinem
-  Zweck. Richtwert: Nach höchstens zwei Szenen mit Haus oder Innenraum folgt
-  ein anderes Bild. Ein Motiv trägt den Satz, sonst bleibt es weg
-  ([`EFFEKTE.md`](EFFEKTE.md), „Wann“).
+* Regie (entschieden am 25. 12. 2026): Der Alltag rahmt, die Fantasie
+  erklärt. Ein Film beginnt bei einem Menschen mit einem konkreten Problem,
+  kippt ins Übersteigerte und kehrt verändert in den Alltag zurück, wenn die
+  Geschichte es hergibt. Reine Büroarbeit abzubilden genügt nicht.
+  * Verhältnis: Etwa ein Drittel der Szenen zeigt Alltag, also einen Ort ohne
+    Motiv, vor allem am Anfang und am Ende. Titel, Leitfrage, Zusammenfassung
+    und Abspann zählen nicht mit.
+  * Nie zwei Innenräume hintereinander, auch nicht zwei verschiedene.
+    Dazwischen steht ein anderes Bild: ein Motiv, eine Szene im Freien, eine
+    leere Bühne als Podest oder eine Fläche nur mit Einblendungen. Diese
+    Bildarten sind gleichwertig; Podest und Fläche geben nach dichten Szenen
+    Ruhe. Eine Kapitelkarte allein trennt zwei Innenräume nicht.
+  * Leitbild: Eine Metapher kehrt im Film zwei- bis dreimal wieder und hat
+    sich jedes Mal verändert, etwa erst das Problem, dann die Wendung, dann
+    die Lösung. Dazu kommen einzelne Motive, wo sie passen. Bei jeder Szene
+    steht zuerst die Frage nach der Metapher, dann nach dem Ort; über 300
+    Motive stehen in [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md). Ein Motiv
+    trägt den Satz, sonst bleibt es weg.
+  * Das Surreale bricht öfter in den vertrauten Raum ein, statt nur daneben
+    zu spielen: Motive der Art „Szene“ verändern den Ort, an dem die
+    Geschichte steht.
+  * Überspitzung darf drastisch sein und auch Figuren treffen: Sie werden
+    verschluckt, gestapelt oder weggeweht und bleiben dabei unverletzt.
+    Betroffene sind ausgenommen: Wer Hilfe sucht oder benachteiligt ist, wird
+    nie zur Pointe.
+  * Rechtsaussagen und Zahlen stehen nach einer Überspitzung noch einmal
+    nüchtern im Bild, damit niemand die Pointe für die Regel hält.
+  Regeln für das einzelne Motiv: [`EFFEKTE.md`](EFFEKTE.md), „Wann“.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
 * Wiederkehrende Bühnen als Orte nach [`ORTE.md`](ORTE.md) (Büro,
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit

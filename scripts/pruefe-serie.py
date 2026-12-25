@@ -510,7 +510,8 @@ def pruefe_katalog(ordner: Path, rel, befunde: list[Befund]):
         mehr = f" und {len(ohne_ort) - 3} weitere" if len(ohne_ort) > 3 else ""
         befunde.append(Befund("Hinweis", "katalog", ohne_ort[0], 0,
                               f"{len(ohne_ort)} von {mit_buehne} Szenen mit Bühne laden keinen Ort "
-                              f"(KATALOG.md, Feld „ort“): {', '.join(ohne_ort[:3])}{mehr}"))
+                              f"(KATALOG.md, Feld „ort“), gut nur als gewolltes Podest (VIDEO.md §7, Regie): "
+                              f"{', '.join(ohne_ort[:3])}{mehr}"))
 
 
 def pruefe(ordner: Path, namen: dict | None = None, benutzt: dict[str, set[str]] | None = None):
