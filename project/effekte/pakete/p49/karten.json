@@ -1,0 +1,152 @@
+[
+ {
+  "id": "koffer-zu",
+  "js": "p49koffer",
+  "nr": 337,
+  "name": "Koffer zu",
+  "text": "Zwei Leute setzen sich auf den Deckel eines übervollen Koffers und hüpfen, bis er aufspringt. Drei Dinge genügen, und er geht zu.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 276,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Softwarewechsel"
+  }
+ },
+ {
+  "id": "gepaeck-fuer-den-briefkasten",
+  "js": "p49post",
+  "nr": 377,
+  "name": "Gepäck für den Briefkasten",
+  "text": "Mit Zelt, Kessel und Ski auf dem Rücken geht jemand zum Briefkasten. Beim zweiten Mal reicht der Brief.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur nötige Daten"
+  }
+ },
+ {
+  "id": "reissleine",
+  "js": "p49leine",
+  "nr": 383,
+  "name": "Reißleine",
+  "text": "Freier Fall, ein Zug an der Leine, und es öffnet sich ein Schirmchen. Es ist viel zu klein, aber es trägt.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 136,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Notfallplan"
+  }
+ },
+ {
+  "id": "mondlandung",
+  "js": "p49mond",
+  "nr": 399,
+  "name": "Mondlandung im Vorgarten",
+  "text": "Ein großer Schritt, Fahne, Gruß. Dann fährt das Bild zurück: Sandkasten, Bettlaken auf der Leine, der Nachbar mäht.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleines Vorhaben, große Worte"
+  }
+ },
+ {
+  "id": "start-ohne-besatzung",
+  "js": "p49start",
+  "nr": 400,
+  "name": "Start ohne Besatzung",
+  "text": "Die Rakete hebt pünktlich ab, die Anzeige meldet Erfolg. Die Besatzung kommt gerade erst mit den Koffern.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einführung ohne die Beschäftigten"
+  }
+ },
+ {
+  "id": "seifenblasen",
+  "js": "p49blasen",
+  "nr": 415,
+  "name": "Seifenblasen und Murmel",
+  "text": "Schillernde Blasen steigen auf und platzen eine nach der anderen. Währenddessen rollt stetig eine Murmel heran.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Mode und Substanz"
+  }
+ },
+ {
+  "id": "rauchmelder",
+  "js": "p49melder",
+  "nr": 422,
+  "name": "Kissen um den Rauchmelder",
+  "text": "Der Rauchmelder piept, also bekommt er ein Kissen umgebunden. Es wird ruhig, und unter der Decke zieht Rauch herein.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "überhörte Warnungen"
+  }
+ },
+ {
+  "id": "feuerwehr",
+  "js": "p49wehr",
+  "nr": 423,
+  "name": "Feuerwehr ohne Feuer",
+  "text": "Beim ersten Mal ist ein Knoten im Schlauch, und die Übung geht baden. Beim Ernstfall sitzt jeder Griff.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Notfallübung"
+  }
+ },
+ {
+  "id": "rettungsring",
+  "js": "p49ring",
+  "nr": 424,
+  "name": "Rettungsring hinter Glas",
+  "text": "Der Ring hängt verschlossen im Kasten, den Schlüssel gibt es im Rathaus zur Sprechzeit. Der Schwimmer hilft sich selbst.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Hilfe zur falschen Zeit"
+  }
+ },
+ {
+  "id": "eieruhr",
+  "js": "p49uhr",
+  "nr": 461,
+  "name": "Eieruhr",
+  "text": "Zwei reden sich fest, die Restzeit läuft ab. Es klingelt, die Blasen platzen, und beide sind fertig.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 116,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "fester Zeitrahmen"
+  }
+ }
+]

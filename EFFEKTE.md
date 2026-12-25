@@ -30,10 +30,14 @@ Szenen (entschieden am 25. 12. 2026; vorher galt: höchstens einer je Film).
 
 Solange der Effekt läuft, gelten für sein Bild diese Regeln aus [`VIDEO.md`](./VIDEO.md) nicht: eine Bewegung zur selben Zeit, Dauer der
 Bewegung, kein Pulsieren und Wackeln, Verlauf und Unschärfe (nur für Licht), schwarze Flächen und die freie Zone unten. Wo das Motiv es verlangt,
-sind auch runde Dinge (Münze, Knopf, Torte), Gesichter und Beine an Dingen und Ziffern erlaubt, dazu ein Schlagschatten, wo er selbst das Motiv ist (`falscher-schatten`, `schattentheater`).
+sind auch runde Dinge (Münze, Knopf, Torte), Gesichter und Beine an Dingen und Ziffern erlaubt, dazu ein Schlagschatten, wo er selbst das Motiv ist (`falscher-schatten`, `schattentheater`). Eine Figur trägt
+Ausrüstung nur, wo das Motiv ohne sie nicht zu verstehen ist: der Raumanzug in `mondlandung`, der Helm in `feuerwehr`.
 
 Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, höchstens drei Figuren, keine Sätze im Bild, keine
 Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
+
+Ein Motiv mit einem Tier oder Wesen kommt nur in einen Film, wenn der Auftraggeber es für diesen Film zusagt: `grosse-maschen` (Fische),
+`kuehlschrank` (grüner Pelz mit Augen). Der Szenenplan schlägt es vor und nennt den Grund.
 
 ## In der Szene
 

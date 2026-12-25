@@ -1,0 +1,152 @@
+[
+ {
+  "id": "ballon-am-faden",
+  "js": "p48Ballon",
+  "nr": 322,
+  "name": "Ballon an einem Faden",
+  "kategorie": "themenbilder",
+  "text": "Eine Person lässt den Ballon mit der Idee los und fährt in den Urlaub. Die anderen springen nach dem Seil und halten ihn schließlich zu zweit. Es passt zu Vorhaben, die nur an einer Person hängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eine Idee hängt an einer Person"
+  }
+ },
+ {
+  "id": "puzzleteil",
+  "js": "p48Puzzle",
+  "nr": 355,
+  "name": "Das letzte Puzzleteil",
+  "kategorie": "themenbilder",
+  "text": "Zwei suchen überall nach dem letzten Teil. Es steckt in der Tasche der Person, die sich meldet und die niemand fragt. Es passt zum Wissen vor Ort und zu Beteiligung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Wissen vor Ort"
+  }
+ },
+ {
+  "id": "eimerkette",
+  "js": "p48Eimer",
+  "nr": 356,
+  "name": "Eimerkette mit Lücke",
+  "kategorie": "themenbilder",
+  "text": "Hand reicht an Hand, nur an einer Stelle fehlt jemand, und dort platscht es jedes Mal. Erst als eine Person näher rückt, kommt das Wasser an. Es passt zu Medienbrüchen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 276,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Medienbruch"
+  }
+ },
+ {
+  "id": "menschenturm",
+  "js": "p48Turm",
+  "nr": 363,
+  "name": "Menschenturm",
+  "kategorie": "themenbilder",
+  "text": "Allein sieht jede Person nur die Mauer. Zu dritt übereinander sehen sie das Meer dahinter. Es passt zur Zusammenarbeit über Zuständigkeiten hinweg.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zusammenarbeit"
+  }
+ },
+ {
+  "id": "schritt-zur-seite",
+  "js": "p48Seite",
+  "nr": 385,
+  "name": "Schritt zur Seite",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur steht lesend im Weg. Sie geht einen Schritt beiseite, und hinter ihr kommt eine endlose Reihe in Gang. Es passt zu kleinen Änderungen mit großer Wirkung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 112,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleine Änderung, große Wirkung"
+  }
+ },
+ {
+  "id": "fremde-schuhe",
+  "js": "p48Schuhe",
+  "nr": 406,
+  "name": "In fremden Schuhen",
+  "kategorie": "themenbilder",
+  "text": "Jemand vom Amt steigt in die Schuhe der Antragstellerin. Unter den Sohlen kleben Formulare, und nach zwei Schritten ist Schluss. Es passt zum Perspektivwechsel und zu Tests mit Nutzenden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 276,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Perspektivwechsel"
+  }
+ },
+ {
+  "id": "kaugummi",
+  "js": "p48Kaugummi",
+  "nr": 411,
+  "name": "Kaugummi am Schuh",
+  "kategorie": "themenbilder",
+  "text": "Die Figur geht los, und der alte Rechner zieht sich als langer Faden hinterher, bis er zurückschnellt. Es passt zu Altlasten, die jeden Aufbruch begleiten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 114,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Altlasten"
+  }
+ },
+ {
+  "id": "zwei-enden-einer-bank",
+  "js": "p48Bank",
+  "nr": 434,
+  "name": "Zwei Enden einer Bank",
+  "kategorie": "themenbilder",
+  "text": "Eine Person sitzt links außen, eine setzt sich rechts außen. Dann rücken beide Stück für Stück zusammen und teilen einen Becher. Es passt zu Begegnung und zu Dritten Orten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Begegnung, Dritte Orte"
+  }
+ },
+ {
+  "id": "rucksack",
+  "js": "p48Rucksack",
+  "nr": 454,
+  "name": "Rucksack voller Steine",
+  "kategorie": "themenbilder",
+  "text": "An jeder Station kommt ein Stein dazu. Vor der Felskante packt die Figur aus und baut aus den Steinen eine Treppe. Es passt zu Berichtspflichten, die am Ende selbst nützen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Berichtspflichten nutzen"
+  }
+ },
+ {
+  "id": "regentropfen",
+  "js": "p48Tropfen",
+  "nr": 456,
+  "name": "Zwei Regentropfen",
+  "kategorie": "themenbilder",
+  "text": "Zwei Tropfen kriechen nebeneinander die beschlagene Scheibe hinab. Sie treffen sich und sind zusammen schneller als alle anderen. Es passt zu Kooperation.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kooperation"
+  }
+ }
+]
