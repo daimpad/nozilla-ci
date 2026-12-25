@@ -532,7 +532,7 @@ Erzählung, Witz, fachliche Prüfung und Prüfweg des Sprechertextes regelt
 Fallgeschichte trägt den Clip (Problem, Wendung, Lösung), die Stimme ordnet
 ein; der Text fließt wie erzählte Prosa, ohne abgehackte Reihen kurzer
 Hauptsätze (im Mittel 10 bis 16 Wörter je Satz); zwei bis vier trockene Witzstellen aus der
-Sache, nie über Menschen; jeder Fakt wird in einer getrennten Sitzung gegen
+Sache, nie über Menschen, nie angesagt oder kommentiert; jeder Fakt wird in einer getrennten Sitzung gegen
 die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 
 * Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“ nur
@@ -546,17 +546,30 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
-* Stimme: natürlich, ruhig, nicht gehetzt und nicht abgehackt. Lieber etwas
-  langsamer, solange es natürlich klingt. Das Tempo kommt zuerst aus dem Text:
+* Stimme: locker, zügig, natürlich, nicht gehetzt und nicht abgehackt. Nicht
+  geduldig erklärend, nicht einfühlsam, ohne abgesenkten Vorleseton
+  (`SPRACHE.md` Abschnitt 4, entschieden am 25. 12. 2026). Das Tempo kommt zuerst aus dem Text:
   ganze Sätze statt Satzfetzen, Kommas an Atemstellen, die Pausen zwischen den
   Sätzen werden nur gedehnt. Den Ton nie nachträglich strecken oder stauchen
   (entschieden am 17. 12. 2026).
+* Trockener Humor: Die Stimme spricht eine Witzstelle wie jeden anderen Satz,
+  ohne Lachen, hörbares Schmunzeln oder Kunstpause (`SPRACHE.md` Abschnitte 2
+  und 4, entschieden am 25. 12. 2026).
 * Modell und Einstellung: ElevenLabs v4 (`eleven_v4`), Sprache de, Stability
-  0,8, vor dem Text jeder Szene die Marken `[calm] [slowly]`. Das Modell hat
-  keinen Regler für das Tempo, es ergibt etwa 150 Wörter pro Minute. Die
-  Marken stehen nur im Text für die Vertonung, nie im Sprechertext oder in
-  den Untertiteln (entschieden nach Hörprobe am 24. 12. 2026, vorher
-  multilingual v2 mit Speed 0,90).
+  0,5. Der Text jeder Szene beginnt mit den Marken des Grundtons. Eine Frage
+  oder ein Zitat kann eigene Marken bekommen, danach stehen wieder die des
+  Grundtons (entschieden nach Hörprobe am 25. 12. 2026, vorher
+  `[calm] [slowly]`):
+
+  | Modus | Wo | Marken |
+  |---|---|---|
+  | locker | Grundton | `[laid back] [quick, snappy, talking to a friend]` |
+  | verdutzt | bei Fragen | `[puzzled] [casual, mildly baffled, deadpan]` |
+  | plakativ | bei Zitaten | `[confident] [brisk, bold announcer delivery]` |
+
+  Das Modell hat keinen Regler für das Tempo, es ergibt etwa 160 Wörter pro
+  Minute. Die Marken stehen nur im Text für die Vertonung, nie im
+  Sprechertext oder in den Untertiteln.
 * Eingeführte englische Wörter und Fachbegriffe sind erlaubt, Denglisch
   („geupdatet“, „Prozess-Owner“) nicht (`SPRACHE.md` Abschnitt 4,
   entschieden am 24. 12. 2026).
