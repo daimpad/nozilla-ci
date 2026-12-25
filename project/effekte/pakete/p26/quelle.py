@@ -9,7 +9,7 @@ d = {"ort": "kursraum", "ohne": leer, "dinge": [x for i, l in enumerate((0.9, 3.
         ding(f"platz{i}", 2.4, l + .55, ding="stuhl"), ding(f"tisch{i}", 3.5, l, ding="tisch", blick="links"), ding(f"laptop{i}", 3.75, l + .5, 24, ding="laptop-hinten"))],
      "figuren": [{"id": k, "sitzt": f"platz{i}"} for i, k in enumerate("abc")]}
 szenerie("p26-zimmer", 1.6, **d)
-sitzend("p26-zimmer", 1.6, "b", d, ruht={}, hoch={"ausdruck": "ueberraschung"}, nass={"ausdruck": "enttaeuschung"}, zu={"ausdruck": "frustration"})
+sitzend("p26-zimmer", 1.6, "b", d, ruht={}, hoch={"mimik": "staunen"}, nass={"ausdruck": "enttaeuschung"}, zu={"ausdruck": "frustration"})
 sitzend("p26-zimmer", 1.6, "a", d, ruht={}, schaut={"mimik": "brauen"})
 sitzend("p26-zimmer", 1.6, "c", d, ruht={}, schaut={"mimik": "staunen"})
 

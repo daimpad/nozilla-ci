@@ -259,7 +259,7 @@ const p37schule = motiv(192, f => {
   // Lehrkraft
   const L = haltung("p37-lehrer", [[0, "sitzt"], [44, "zeigt"], [br - 6, "bremst"], [br + 5, "ruckt"], [br + 32, "atmet"]], f);
   const druck = ab(f, br - 5, 5) , gr = f >= br;
-  const pedal = strich(`M-160 -96L${r1(-118 + druck * 10)} -150`, 5) + bei(-132 + druck * 12, -140, kiste(-13, -62, 26, 104, gr ? GRUEN : WEISS, 3.5) + strich("M-13 -40H13M-13 -18H13M-13 4H13M-13 26H13", 3), 14 + druck * 8);
+  const pedal = strich(`M-160 -96L${r1(-118 + druck * 10)} -150`, 5) + bei(-132 + druck * 12, -140, kiste(-13, -62, 26, 104, gr ? INK : WEISS, 3.5) + strich("M-13 -40H13M-13 -18H13M-13 4H13M-13 26H13", 3, gr ? WEISS : INK), 14 + druck * 8);
   // die KI: Bildschirm auf dem Fahrersitz, zwei Greifer am Lenkrad
   const wach = f >= br + 3, lid = f % 47 > 43 && !wach, dr = f < br ? 7 * Math.sin(f * 0.16) : 0;
   const blick = f < 38 ? 0 : 7, auge = a => wach ? kiste(a - 15, -26, 30, 34, INK, 2) + `<rect x="${a - 8}" y="-20" width="10" height="10" fill="${WEISS}"/>` : lid ? strich(`M${a - 12 + blick} -8h24`, 5) : kiste(a - 10 + blick, -20, 20, 24, INK, 2);

@@ -515,7 +515,7 @@ const p26Post = {
     this.figs.innerHTML = fx;
     // Das falsche Ufer: Zeichen auf dem Brief gegen Zeichen auf dem Schild
     const e = plopp(f, AN + 34, 12);
-    this.nah.innerHTML = e > 0 ? bei(cx + 74 - cam, O - 96 * g, flaeche("M0,0L-44,-62A132,78 0 1 1 -8,-56Z") + this.dreieck(-68, -128, 30, WEISS, 5) + strich("M-20,-140h28M-20,-120h28M8,-154l-22,48", 5) + viereck(32, -154, 48, 48, INK, 0), 0, e) : "";
+    this.nah.innerHTML = e > 0 ? bei(cx + 74 - cam, O - 96 * g, flaeche("M0,0L-44,-62A132,78 0 1 1 -8,-56Z") + this.dreieck(-68, -128, 30, WEISS, 5) + strich("M-20,-140h28M-20,-120h28M8,-154l-22,48", 5) + viereck(32, -154, 48, 48, INK, 0), 0, 0.84 * e) : "";
   }
 };
 

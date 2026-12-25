@@ -164,17 +164,17 @@ const p25Lauf = {
     let st = ""; for (const s of this.spr) for (const [t, y] of [[s.ab, s.von], [s.an, s.auf]]) { const u = (f - t) / 9; if (u > 0 && u < 1) { const x = X + t * V - cam, r = 14 * (1 - u) + 3; st += [-1, 0.2, 1.3].map((k, i) => `<circle cx="${r1(x - 20 + k * (26 + 34 * u))}" cy="${r1(B - y + hebt - 12 - (i === 1 ? 26 : 10) * u)}" r="${r1(r * (i === 1 ? 1 : 0.75))}" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`).join(""); } }
     this.staub.innerHTML = st;
     // Häkchen: warten in der Luft, fliegen nach dem Einsammeln in die Leiste; nur das neueste ist grün
-    let d = "", z = "", neu = -1;
+    let d = "", z = "", flug = "", neu = -1;
     const karte = (x, y, g, farbe) => `<g transform="translate(${r1(x)} ${r1(y)}) scale(${g.toFixed(2)})">${rechteck(-34, -34, 68, 68, farbe, 5)}${haken(0, 3, 44, 9)}</g>`;
     this.hak.forEach((o, i) => { if (f >= o.t) neu = i; });
     this.hak.forEach((o, i) => {
       const t = anteil(f, o.t, 16), [bx, by] = this.box(i), wippt = 7 * Math.sin(f / n * PI2 * 4 + i);
       for (const k of [0, L]) { const x = o.x + k - cam; if ((k || f < o.t) && x > -60 && x < W + 60) d += karte(x, B - o.h + wippt + hebt, 1, WEISS); }
-      if (f >= o.t && t < 1) { const w = haus(t); d += karte(mische(X + 104 + this.eilt[o.t], bx, w), mische(B - o.h + this.hebt[o.t], by, w), 1 + 0.35 * Math.sin(Math.PI * t), i === neu ? GRUEN : WEISS); }
+      if (f >= o.t && t < 1) { const w = haus(t); flug += karte(mische(X + 104 + this.eilt[o.t], bx, w), mische(B - o.h + this.hebt[o.t], by, w), 1 + 0.35 * Math.sin(Math.PI * t), i === neu ? GRUEN : WEISS); }
       // Vor der Naht leert sich die Leiste Feld für Feld, damit die Schleife ohne Sprung anschließt
       z += t >= 1 && f < n - 9 + i * 2 ? `<g transform="translate(${bx} ${by})">${rechteck(-32, -32, 64, 64, i === neu ? GRUEN : WEISS, 5)}${haken(0, 3, 42, 9)}</g>` : rechteck(bx - 32, by - 32, 64, 64, PAPIER, 3.5, ' stroke-dasharray="10 8"');
     });
-    setze(this.ding, d); setze(this.zahl, z);
+    setze(this.ding, d); setze(this.zahl, z + flug);
   }
 };
 
