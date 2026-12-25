@@ -69,12 +69,14 @@ setze(this.hand, h.ganz + stange + h.vorn);
 ```
 
 **Bewegung:** `handMischen("offen", "greift", weg(f, 20, 12))` geht fließend von einer Haltung in die andere, die Winkel der Ansicht mischt
-`mische`. Der Anker bleibt dabei an seinem Bildpunkt. Eine Fingerkuppe als Anker hält den Kontakt zum Ding. Eine Hand kostet rund 10 ms je
+`mische`. Der Anker bleibt dabei an seinem Bildpunkt. Eine Fingerkuppe als Anker hält den Kontakt zum Ding. Eine Hand kostet rund 20 ms je
 Bild, mehr als zwei zugleich ruckeln auf der Portalseite.
 
 ## Bauweise
 
-Jedes Glied ist ein räumlicher Körper aus zwei Kugeln und dem Kegel dazwischen. Eine Kante wird gezeichnet, soweit kein anderes Glied davor
-liegt oder mit ihm verwachsen ist. Danach wird der Umriss zu einem Zug verbunden und geglättet, damit an den Gelenken keine Knicke bleiben;
-doppelte und lose Striche fallen weg. Eine neue Haltung ist deshalb nur ein Eintrag mit Gelenkwinkeln in `HALTUNGEN`.
+Jeder Finger ist ein räumlicher Körper um eine Achse, die an den Gelenken gerundet ist. So ist seine Kante ein durchgehender Bogen und kein
+Zug aus geraden Gliedern. Eine Kante wird gezeichnet, soweit kein anderer Finger davor liegt oder mit ihr verwachsen ist. Umriss und Linien auf der
+Hand liegen auf derselben Kante, deshalb gehen sie ohne Versatz ineinander über. Wo ein Finger auf einen anderen trifft, bleibt eine Ecke; Handteller
+und Handgelenk werden geglättet. `vorn` ist dieselbe Zeichnung wie `ganz`, auf die genannten Teile zugeschnitten.
+Eine neue Haltung ist nur ein Eintrag mit Gelenkwinkeln in `HALTUNGEN`.
 Nach einer Änderung: `node scripts/build-hand.mjs`; `--check` läuft im CI.
