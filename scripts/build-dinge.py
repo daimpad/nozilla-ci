@@ -1168,7 +1168,7 @@ def kloetze(regel=True, kloetze=3.0, gruen=False):
     """Bauklötze: zwei Würfel nebeneinander, ein Brett quer darüber, obenauf ein
     Würfel, der späte Klotz. kloetze: 0 bis 4, jeder Klotz wächst aus seiner
     Grundfläche nach oben, einer nach dem anderen. Der späte Klotz trägt unten rechts
-    auf seiner hellen Seite die Signatur, grün, wenn das Ding Motiv der Einstellung
+    auf seiner hellen Seite ein kleines Quadrat, grün, wenn das Ding Motiv der Einstellung
     ist, sonst als Rahmen in Tinte."""
     s = ""
     h = 18
@@ -1183,7 +1183,7 @@ def kloetze(regel=True, kloetze=3.0, gruen=False):
     if a > 0.005:
         s += quader(0, 0.375, h + 8, 0.6, 0.6, h * a, regel=regel)
         if a >= 0.85:
-            # Die Signatur unten rechts auf der hellen Seite, wie in den Zeichen: grün als
+            # Ein kleines Quadrat unten rechts auf der hellen Seite: grün als
             # die eine grüne Stelle, sonst ein Rahmen in Tinte. Keine grüne Fläche (VIDEO.md).
             l0 = min(sl(0.47, 0.375, 0.975), sl(0.67, 0.375, 0.975))
             pts = [ip(0.6, l0, h + 11), ip(0.6, l0 + 0.2, h + 11), ip(0.6, l0 + 0.2, h + 16), ip(0.6, l0, h + 16)]

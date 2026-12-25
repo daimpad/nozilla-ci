@@ -230,10 +230,7 @@
         return div(ort + "display:flex;flex-direction:column;align-items:center;gap:16px", zahl(x.nummer, 96, p) +
           (x.text ? steigt(p, div(LABEL, marker(x.text, m))) : ""));
       case "zeichen":
-        var e = x.groesse / 64, signatur = '<rect x="54" y="54" width="6" height="6" fill="#00FF9C" stroke="none"/>';
-        return div(ort + "line-height:0;width:" + x.groesse + "px;height:" + x.groesse + "px;" + oeffnet(p), x.svg.replace(signatur, "") + (x.gruen ?
-          div("position:absolute;background:" + GRUEN + ";transform-origin:left;transform:scaleX(" + m + ");left:" + 54 * e + "px;top:" + 54 * e +
-            "px;width:" + 6 * e + "px;height:" + 6 * e + "px") : ""));
+        return div(ort + "line-height:0;width:" + x.groesse + "px;height:" + x.groesse + "px;" + oeffnet(p), x.svg);
       case "karte":
         schatten = 12;
         innen = div(BLATT + "padding:28px 36px 32px;max-width:760px;display:flex;flex-direction:column;gap:12px",

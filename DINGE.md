@@ -212,7 +212,7 @@ Vorgeschlagen am 21. Dezember 2026 für Vorspann und Abspann der Erklärfilme
 obere Leiste hebt sich gerade als Zustand, sie dreht nicht), Vorhang (ein
 Bühnenportal, die Bahnen schieben sich als Zustand zur Seite; wer dahinter
 steht, steht in r vor der Mitte des Dings) und Bauklötze (vier Klötze wachsen
-als Zustand nacheinander, der letzte trägt die Signatur, grün als Motiv). Der
+als Zustand nacheinander, der letzte trägt ein kleines Quadrat, grün als Motiv). Der
 Bildschirm bekommt einen Ladebalken als Zustand, ohne Zahl.
 Seit 23. Dezember 2026 für die Orte Vereinsraum, Vorplatz, Quartier, Amt und
 Rathausplatz ([`ORTE.md`](ORTE.md)): Haus mit Eingang und Rathaus (im Maß der

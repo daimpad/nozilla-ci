@@ -2,11 +2,8 @@
 """Kern-Icons nach project/assets/ schreiben — und pruefen, dass es stimmt.
 
 Die Icons entstehen aus einer einzigen Quelle (templates/google-slides/build/
-icons.py). Dieses Skript exportiert sie als SVG und stellt sicher, dass
-
-  1. jedes Icon die Signal-gruene Signatur unten rechts traegt,
-  2. kein Motiv in die dafuer reservierte Ecke ragt,
-  3. die committeten Dateien dem Stand der Quelle entsprechen.
+icons.py). Dieses Skript exportiert sie als SVG und stellt sicher, dass die
+committeten Dateien dem Stand der Quelle entsprechen.
 
     python3 scripts/build-core-icons.py            # schreiben
     python3 scripts/build-core-icons.py --check    # nur pruefen (CI)
@@ -20,23 +17,14 @@ sys.path.insert(0, os.path.join(ROOT, "templates", "google-slides", "build"))
 import icons as ICONS  # noqa: E402
 
 OUT = os.path.join(ROOT, "project", "assets")
-SIGNATURE_MARK = 'fill="#00FF9C" stroke="none"'
 
 
 def main(check_only):
     problems = []
 
-    # 1 · Freihaltezone um die Signatur
-    for slug, label in ICONS.clearance_violations():
-        problems.append(f"{slug} ({label}) ragt in die fuer die Signatur reservierte Ecke")
-
     written = stale = 0
     for slug, label, _ in ICONS.ALL:
         svg = ICONS.to_svg(slug)
-
-        # 2 · Signatur vorhanden?
-        if SIGNATURE_MARK not in svg:
-            problems.append(f"{slug} traegt keine Signatur")
 
         path = os.path.join(OUT, f"icon-{slug}.svg")
         current = open(path).read() if os.path.exists(path) else None
@@ -50,7 +38,7 @@ def main(check_only):
                 f.write(svg)
             written += 1
 
-    # 3 · Icon-Matrix und Mengenangabe im CI-Dokument mitziehen
+    # Icon-Matrix und Mengenangabe im CI-Dokument mitziehen
     doc_path = os.path.join(ROOT, "index.html")
     doc = open(doc_path).read()
     tiles = "\n".join(
@@ -70,7 +58,7 @@ def main(check_only):
         else:
             open(doc_path, "w").write(updated)
 
-    # 4 · verwaiste Dateien melden (Icon wurde umbenannt oder entfernt)
+    # verwaiste Dateien melden (Icon wurde umbenannt oder entfernt)
     known = {f"icon-{s}.svg" for s, _, _ in ICONS.ALL}
     core_prefixes = tuple(f"icon-{s}." for s, _, _ in ICONS.ALL)
     for name in sorted(os.listdir(OUT)):
@@ -88,7 +76,7 @@ def main(check_only):
     n, h, px, c = len(ICONS.ALL), len(ICONS.HEAVY), len(ICONS.PIXEL), len(ICONS.CONCEPT)
     action = "geprueft" if check_only else f"geschrieben ({written} geaendert)"
     print(f"✓ Kern-Icons {action}: {n} Motive "
-          f"({h} Heavy-Stroke, {px} Pixel-Art, {c} Konzept), alle mit Signatur")
+          f"({h} Heavy-Stroke, {px} Pixel-Art, {c} Konzept)")
     return 0
 
 
