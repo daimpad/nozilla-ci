@@ -42,6 +42,7 @@ PROTHESE = None                   # Nummer des Beins (0 links, 1 rechts im Bild)
 PROTHESE_ROHR = 2.4               # Radius ihres Rohrs unter dem Schaft: im Maß 2 bleiben 4 px Licht zwischen den Linien
 SCHULTER = (14.0, 57.0)           # seitlich, Höhe
 NAHE_SCHULTER = 2.4               # so weit rückt schräg die nahe Schulter nach außen: der Arm hängt neben dem Körper
+NAHE_HOEHER = 4.0                 # so weit sitzt sie im Profil höher
 KNOCHEN = (15.6, 13.8)            # Oberarm und Unterarm
 KNOCHEN_HUEFTE = (18.6, 16.4)     # Hand an der Hüfte: länger, damit der Arm frei steht
 ARM_R = (5.2, 5.0, 4.7, 4.4, 4.1)  # Radius von der Schulter zum Handgelenk
@@ -247,6 +248,14 @@ def _ziel(p, w, l):
     return p[0] + math.cos(w) * l, p[1] + math.sin(w) * l
 
 
+def _gespiegelt(p, a, b):
+    """p an der Geraden durch a und b gespiegelt."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    q = dx * dx + dy * dy or 1
+    n = 2 * ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / q
+    return p[0] - n * dy, p[1] + n * dx
+
+
 def _loese(a, seite, theta):
     """Schulter, Ellbogen, Handgelenk im Raum (x, v in Bildpunkten, z) und die Hand.
 
@@ -262,6 +271,9 @@ def _loese(a, seite, theta):
         s, ts = bild(S)
     elif .1 < abs(st) < .9 and ts > .05:
         S = _plus(S, (NAHE_SCHULTER, 0, 0))
+        s, ts = bild(S)
+    elif abs(st) >= .9 and ts > .05:          # im Profil läge die nahe Schulter sonst in der Mitte des Rumpfs
+        S = _plus(S, (0, 0, NAHE_HOEHER))
         s, ts = bild(S)
     if a[0] == "arm":
         _, pts, hand, lage, laengen = a
@@ -282,6 +294,10 @@ def _loese(a, seite, theta):
         if D < GEBEUGT:                       # stark gebeugt: der Oberarm zeigt zum Ellbogen, die Hand von dort zum Ziel
             e = _ziel(s, _polar(s, bild(roh[0])[0]), l1)
             t = _ziel(e, _polar(e, ziel), l2)
+        # Von der Seite und schräg beugt der Unterarm nur nach vorn: Ein Ellbogen, der nach hinten knickte, klappt
+        # auf die andere Seite der Linie von der Schulter zur Hand.
+        if abs(st) > .5 and ((e[0] - s[0]) * (t[1] - e[1]) - (e[1] - s[1]) * (t[0] - e[0])) * st > 0:
+            e = _gespiegelt(e, s, t)
         return dict(S=S, E=_im_raum(theta, seite, e, te), T=_im_raum(theta, seite, t, tt), hand=HAND[hand],
                     daumen=_daumenseite([s, e, t], hand, st), lage=lage, laengen=laengen,
                     hueft=1.0 if hand == "huefte" else 0.0)

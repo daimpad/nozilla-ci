@@ -158,6 +158,12 @@ zählt in Bildpunkten der Vorderansicht, vorn in Bodeneinheiten.
 | Schritt im Stand | schräg und im Profil steht ein Fuß 0,17 vor, einer 0,17 zurück, schräg stehen die Füße bei ± 10 seitlich; so liegt schräg Luft zwischen den Schuhen, im Profil steht der nahe Schuh vorn. Links ist das Spiegelbild von rechts |
 | Schuh | Grundriss eine Ellipse, halbe Länge 0,30, halbe Breite 0,21 Einheiten, vorn breiter als an der Ferse; Höhe 5,2; 0,15 Einheiten vor dem Knöchel |
 
+**Der Ellbogen beugt nur so, wie ein Arm es kann** (entschieden am 25. 12. 2026):
+Schräg und im Profil geht der Unterarm immer nach vorn, nie über den gestreckten
+Arm hinaus nach hinten. Käme ein Ziel nur mit verdrehtem Ellbogen zustande, klappt
+`_loese` in `kontur.py` ihn auf die andere Seite. Im Profil sitzt die nahe Schulter 4
+höher (`NAHE_HOEHER`), sonst hinge der Arm an der Mitte des Rumpfs.
+
 Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
 Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Liegt
 ein Ziel außer Reichweite, gibt es die Richtung an, und der Arm streckt sich.
@@ -447,6 +453,25 @@ wenn sie sich freut. Sonst steht sie.
   Schritt unter 180 ms (Hausregel 30), ohne dass die Geste verwischt.
 * **Das Schlussbild ist die ruhige Figur.** Wer weniger Bewegung eingestellt
   hat, sieht nur sie.
+
+**Körper und Schwerkraft** (entschieden am 25. 12. 2026, gilt überall, wo sich eine
+Figur bewegt, auch in Metaphern):
+
+* **Füße rutschen nicht.** Ein aufgesetzter Fuß bleibt auf seinem Punkt, bis er sich
+  hebt; die Schritte haben Anfang und Ende. Ausgenommen ist nur Glattes wie Eis.
+* **Bücken läuft durch den ganzen Körper:** erst der Kopf, dann der Oberkörper mit
+  rundem Rücken, dann das Becken, das ein wenig nach hinten ausweicht. Die Füße bleiben
+  stehen. Ein Körper, der als steifer Strich kippt, ist ein Fehler.
+* **Kein Hüpfen auf der Stelle.** Freude zeigen Arme und Kopf. Muss eine Figur springen,
+  geht sie in die Knie, stößt sich ab, die Beine lösen sich nacheinander, und sie
+  federt die Landung ab.
+* **Wer hängt oder schwingt, schwingt ganz:** Rumpf, Beine und Füße folgen nacheinander.
+* **Hände greifen.** Ein Ding liegt in der Hand und in der richtigen Ebene: vor der
+  Handfläche, hinter den Fingern. Es bewegt sich nur, wenn etwas es bewegt.
+
+`project/effekte/kern/mensch.js` rechnet diese Bewegungen für Metaphern
+([`EFFEKTE.md`](EFFEKTE.md), „Zeichnen“). Bildfolgen: [`project/mensch/`](project/mensch/),
+geschrieben und geprüft von `scripts/build-mensch.mjs` (stehende Füße, Griff, Ellbogen).
 
 Ausgenommen sind die Szenen, die aus Skripten erzeugt werden (Sessel,
 Werkzeugrolle, Leinen los). Dort darf sich die Figur träge bewegen, mit

@@ -13,7 +13,7 @@ def z(name, *teile, hut=None, **mehr):
     TEILE[name] = dict(kopf=list(teile), **mehr)
 
 
-bartoben = stufe((0, 0.4), (38, 1.6), (58, -1), (96, -4))
+bartoben = stufe((0, 0.4), (40, 2), (62, 0.8), (96, -2.6))
 
 
 def bart(lang, r0=R + 0.5, fuell=INK, strich=0.6, weit=96, spitz_=2.0, oben=bartoben, mund=True, vorn=6):
@@ -52,19 +52,20 @@ z(
 )
 z("Kinnbart", Strang([(0, 12.4, 11.6), (0, 14.6, 13), (0, 17.4, 13.4)], r=(4, 2.8)))
 z("Ziegenbart", Strang([(0, 12, 12), (0.6, 17, 13.4), (-1, 26, 13.6)], r=(3.4, 0.4)))
-z("Schnauzer", Druck(F(beide(G((0, 2.6), (4, 1.8), (9, 4), (11, 7.2), (6, 6.8), (0, 5.8))), INK, 0.6), zug=True))
+# Schnauzbärte sind Volumen vor der Oberlippe, keine Zeichnung auf dem Kopfrund: Im Profil sitzen sie unter der
+# Nase, stehen über den Umriss des Gesichts vor und bleiben so buschig wie von vorn (Auftraggeber, 25. 12. 2026)
+zwei = lambda *p: [list(p), [(-x, y, q) for x, y, q in p]]  # noqa: E731
+z(
+    "Schnauzer",
+    Strang(*zwei((0, 2.6, 14.8), (3.6, 2.9, 14), (7.4, 4.2, 11.8), (10.4, 6.2, 8.8), (12, 8.2, 6.4)), r=(2.5, 3.1, 3.1, 2.2, 0.8)),
+)
 z(
     "Zwirbelbart",
-    Druck(F(beide(U(spitz([(0, 4), (5, 4.4), (10.6, 5.6), (14, 2.4), (12.6, -0.6)], 2.5, 0.5))), INK, 0.6), zug=True),
+    Strang(*zwei((0, 2.8, 15), (5, 3.4, 13.8), (10.4, 5, 10.4), (14, 2.2, 7.4), (12.8, -0.8, 8)), r=(2.3, 3, 2.3, 1.1, 0.5)),
 )
 z(
     "Walrossbart",
-    Druck(
-        F(beide(G((-0.2, 1.4), (6, 1.8), (10.6, 6), (11.4, 12.6), (7.4, 13), (3, 8.8), (-0.2, 8))), WEISS, 2.2),
-        linien(beide(U(L((4, 4.4), (7.6, 7.6), (8.6, 11)))), w=1.5),
-        zug=True,
-        r=R,
-    ),
+    Strang(*zwei((0, 2.8, 14.4), (4.6, 4, 13.6), (8.2, 7.6, 10.8), (9, 11.6, 8.6)), r=(3.8, 2.8), fuell=WEISS, strich=2.5),
     mund_zu=True,
 )
 z(
@@ -171,37 +172,36 @@ z(
     Rille(*[[(a + i * 22.5, -9.4) for i in range(17)] for a in (0,)], r=lambda y: 17, farbe=WEISS),
     hut=-5,
 )
-schirm = lambda y, r0, vor, b, m=INK, dy=3.4: Platte(
-    *[
-        (q * x, y + dy_, zz)
-        for q, l in (
-            (-1, [(b, 0, 6), (b * 0.98, dy * 0.6, 14), (b * 0.6, dy, r0 + vor)]),
-            (1, [(b * 0.6, dy, r0 + vor), (b * 0.98, dy * 0.6, 14), (b, 0, 6)]),
-        )
-        for x, dy_, zz in l
-    ],
-    fuell=m
-)
+
+
+def schirm(y, vor, b=12.8, m=INK):
+    """Schirm einer Mütze: Er setzt am vorderen Rand an, wo die Mütze um den Kopf liegt, und steht nach vorn."""
+    q = [(b, y, 10), (b * 0.98, y - 0.2, 16), (b * 0.62, y - 0.6, vor)]
+    return Platte(*[(-x, h, t) for x, h, t in q], *q[::-1], fuell=m)
+
+
+# Der Schirm steckt unter der Mütze: Zu sehen ist nur, was vorn unter ihr hervorsteht (25. 12. 2026)
 z(
     "Schirmmütze",
+    schirm(-8.8, 26),
     haube(16.8, -6, -21.4),
     Rille(*[[(a, -6.6), (a, -13), (a, -18), (a, -20.6)] for a in (0, 60, 120, 180, 240, 300)], r=dom(16.8, -6, -21.4)),
     Kugel(0, -21.6, 0, 1.6),
-    schirm(-11.4, 15.6, 10, 12.8, dy=0.6),
     hut=-6,
 )
 z(
     "Schiebermütze",
+    schirm(-9.6, 27),
     Schale(
-        lambda y: 19.4 * max(0, 1 - ((-9 - y) / 11.6) ** 2.6) ** 0.5 if y < -9 else 19.4 - (y + 9) * 0.9,
-        lambda a: -6,
-        -20.6,
-        FEIN,
+        lambda y: 19.4 * max(0, 1 - ((-10 - y) / 11.4) ** 2.6) ** 0.5 if y < -10 else 19.4 - (y + 10) * 0.9,
+        lambda a: -7.4,
+        -21.4,
+        WEISS,
         2.5,
         mitte=lambda y: 1.5,
     ),
-    schirm(-11.2, 15.6, 8, 12.6, dy=0.6),
-    hut=-6,
+    Kugel(0, -21.4, 0, 1.6),
+    hut=-7,
 )
 
 
@@ -230,7 +230,7 @@ z(
         lambda y: 12.8 * max(0, 1 - ((-11 - y) / 13.6) ** 3) ** 0.5 if y < -11 else 12.8,
         lambda a: -10.8,
         -24.5,
-        FEIN,
+        WEISS,
         2.5,
     ),
     Schale(lambda y: 13.2, lambda a: -11.4, -14.6),
@@ -264,13 +264,8 @@ z(
 z(
     "Bauhelm",
     haube(17.4, -7, -23.4),
-    Strang(
-        [(0, -8, 17.6), (0, -16, 14.4), (0, -20.6, 9), (0, -22, 0), (0, -20.6, -9), (0, -16, -14.4), (0, -8, -17.6)],
-        r=(3, 3),
-        fuell=WEISS,
-        strich=2.2,
-    ),
-    Scheibe(-6.6, 20, 2.8, WEISS, 1.6),
+    Grat(dom(17.4, -7, -23.4), -8, -23.4),
+    Scheibe(-6.8, 20, 2.8, WEISS, 3),
     hut=-6,
 )
 z(

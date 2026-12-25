@@ -72,6 +72,10 @@ und [`FIGUR.md`](FIGUR.md).
   1,6-fach (Umriss der Figur 4 px). In einer Fahrt wachsen sie mit dem Zoom.
   Einblendungen, Text und Raster bleiben fest. `scripts/build-kamera.py`
   rechnet das für jede Szene (`strich_nah` in `project/kamera/regeln.json`).
+* **Liniendicken eines Bilds passen zusammen** (entschieden am 25. 12. 2026):
+  Umrisse von Figuren und Dingen, die gleich weit weg sind, haben dieselbe
+  Dicke, Linien darin rund zwei Drittel davon. Kleine Dinge bekommen keine
+  dickeren Linien als große. Werte für Metaphern in [`EFFEKTE.md`](EFFEKTE.md).
 * Figur und Dinge werden in ihrer Geometrie vergrößert, nicht als Bild: die
   Figur im Maß 1,44 (`figur(k=1.44)` in `scripts/build-ausdruck.py`), die Dinge
   mit `scripts/build-dinge.py --video <ordner>`. Ein Bild auf das Doppelte zu
@@ -481,6 +485,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
     nüchtern im Bild, damit niemand die Pointe für die Regel hält.
   Regeln für das einzelne Motiv: [`EFFEKTE.md`](EFFEKTE.md), „Wann“.
 * Szenen in der Isometrie 2 : 1 nach `FIGUR.md`, Abschnitt Bühne.
+* **Ein Bild, eine Perspektive** (entschieden am 25. 12. 2026): Entweder ist
+  alles isometrisch oder alles flach von der Seite gesehen, nie ein
+  isometrischer Tisch in einer flachen Szene.
+* **Keine Horizontlinie** (entschieden am 25. 12. 2026): Kein Strich quer
+  durch das Bild als Boden, Figuren wirken darüber schwebend. Wer steht, steht
+  auf einer Fläche, die im Bild endet (Podest, Platte, Straße, Tisch), oder
+  frei auf dem Papier, dann alle auf derselben Höhe.
+* **Wasser trägt ein Moiré** (entschieden am 25. 12. 2026): Meer, See und
+  Becken sind weiß mit zwei Punktrastern, die sich überlagern und langsam
+  wandern, oben eine Wellenlinie. Ausgenommen ist der Bach in der Platte
+  ([`ORTE.md`](ORTE.md)), er bleibt Papier.
 * Wiederkehrende Bühnen als Orte nach [`ORTE.md`](ORTE.md) (Büro,
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
   Messstelle, Tal, Straße, Vereinsraum, Haus mit Vorplatz, Quartier von oben,

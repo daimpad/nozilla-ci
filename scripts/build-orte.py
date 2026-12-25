@@ -88,9 +88,12 @@ ORTE = REG["orte"]
 # einer Fahrt mit der Welt
 S0 = json.load(open(os.path.join(CI, "project", "kamera", "regeln.json"), encoding="utf-8"))["mass"]["buehne"]
 
-# Wolken: flach, eckig, drei Blöcke wie
-# Stufen; am Himmel g-mal so groß, hinter der Kulisse. (r, l, z, g) je Wolke
-WOLKE = [(-20, 4), (20, 4), (20, -6), (14, -6), (14, -11), (4, -11), (4, -13), (-12, -13), (-12, -6), (-20, -6)]
+# Wolken: rund, unten flach (entschieden am 25. 12. 2026, vorher eckig und gestuft; eckig bleibt das Zeichen
+# nz-cloud). Bögen ab links unten: Sehne x, Sehne y, Halbmesser; dieselben Formen wie project/effekte/kern/natur.js.
+# Am Himmel g-mal so groß, hinter der Kulisse. (r, l, z, g) je Wolke
+WOLKEN = [[(2, -19, 12), (15, -11, 11), (25, -9, 15.5), (23, 9, 14), (17, 13, 11.5), (8, 17, 10)],
+          [(5, -16, 10), (22, -14, 14.5), (30, 2, 17), (24, 12, 13), (9, 16, 10)]]
+WOLKE_K = 40 / 100      # so breit wie bisher: 40 im Szenenmaß
 # Kulissen: Höhen entlang der hinteren Kanten, als Anteil von links vorn (0) … Ecke (1) und
 # Ecke (0) … rechts vorn (1); hinten eine Reihe im Punktraster, davor eine weiße. Gleiche
 # Anteile hintereinander sind senkrechte Kanten (Häuser). Je Kulisse: Bäume auf der nahen
@@ -828,9 +831,15 @@ def am_himmel(hl, cid, inhalt):
             f'<g clip-path="url(#{cid})">{inhalt}</g>')
 
 
+def wolke(x, y, k, boegen):
+    """Eine Wolke, (x, y) ist die Mitte ihrer Unterkante."""
+    d = f"M{f(x - sum(b[0] for b in boegen) / 2 * k)},{f(y)}" + "".join(f" a{f(r * k)},{f(r * k)} 0 0 1 {f(dx * k)},{f(dy * k)}" for dx, dy, r in boegen)
+    return f'<path d="{d} Z" fill="{FL}" stroke="{INK}" stroke-width="{f(FEIN)}" stroke-linejoin="round"/>'
+
+
 def wolken(o, s):
-    return [poly([(x + px * k, y + py * k) for px, py in WOLKE], FL, FEIN)
-            for x, y, k in (wolke_mass(w, s) for w in KULISSEN[o["kulisse"]]["wolken"])]
+    return [wolke(x, y + 4 * k, k * WOLKE_K, WOLKEN[n % 2])
+            for n, (x, y, k) in enumerate(wolke_mass(w, s) for w in KULISSEN[o["kulisse"]]["wolken"])]
 
 
 def wolken_regen(o, s):
@@ -983,7 +992,7 @@ def oberkante(o, st, s):
         return ip(0, 0, WAND_H, s)[1]
     y = min(p[1] for p in himmel_linie(o, s))
     if st in ("regen", "schnee"):
-        y = min([y] + [wolke_mass(w, s)[1] - 13 * wolke_mass(w, s)[2] for w in KULISSEN[o["kulisse"]]["wolken"]])
+        y = min([y] + [wolke_mass(w, s)[1] - 14 * wolke_mass(w, s)[2] for w in KULISSEN[o["kulisse"]]["wolken"]])
     if st == "abend":
         y = min(y, sonne_ort(o, s)[1] - SONNE_R * s)
     if st == "nacht":

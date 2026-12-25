@@ -10,6 +10,8 @@ Teil. Die Muster der Kleidung stehen einmal je SVG-Datei in <defs>: muster(svg).
 import contextlib
 import functools
 
+from shapely.ops import linemerge
+
 from . import haare, kleidung, koerper, kopf
 from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, R, U, affinity, box, cs, flach, sn
 
@@ -221,6 +223,7 @@ HELL = {
     "afro",
     "bob-mit-pony",
     "lang-mittelscheitel",
+    "lang-gewellt",
     "pferdeschwanz",
     "halb-offen",
     "vokuhila",
@@ -266,6 +269,14 @@ def _hell(roh, hell, eng=()):
         )
 
     fl = {seite: flaeche(q[2]) for seite, q in sammel.items()}
+    # Haar hinter und vor dem Kopf ist eine Frisur mit einem Umriss: Vorn liegt genau der Teil der ganzen Form, den
+    # die vordere Hälfte bedeckt. Zwei getrennt gerechnete Ränder ließen an der Naht Lücken und Stummel stehen
+    # (Auftraggeber, 25. 12. 2026: „schließt nicht ab, links ist eine weiße Stelle“).
+    if len(fl) == 2:
+        ganz = flaeche([fl[False], fl[True]])
+        ganz = ganz.buffer(0.7).buffer(-1.4).buffer(0.7)
+        breit = fl[True].buffer(-1.3, join_style="mitre").buffer(1.3, join_style="mitre")
+        fl = {False: ganz, True: flaeche([ganz.intersection(breit.buffer(0.9, join_style="mitre"))])}
     # Neben dem Kopf bleibt vom Haar nur, was breit genug ist: Ein schmaler Rand stünde als zweite Linie am
     # Umriss (Auftraggeber, 24. 12. 2026: „die Linien sind zu stark aneinander“). Dort endet das Haar am Kopf.
     schmal = Point()
@@ -287,7 +298,11 @@ def _hell(roh, hell, eng=()):
         elif q[0] < 0 or hinten.is_empty:
             fertig.append((q[0], q[1], Form(fl[q[0] >= 0], WEISS, 2.5)))
         else:
-            rand = fl[True].boundary.difference(hinten)
+            rand = fl[True].boundary
+            aussen = fl[False].boundary.buffer(0.2)
+            rand = U(rand.difference(hinten), rand.intersection(aussen))
+            if rand.geom_type == "MultiLineString":
+                rand = linemerge(rand)
             rand = U(Point(), *[t for t in getattr(rand, "geoms", [rand]) if t.length > 3])
             fertig.append((q[0], q[1], Form(fl[True], WEISS, 0)))
             fertig.append((q[0], q[1], Form(rand, "none", 2.5)))

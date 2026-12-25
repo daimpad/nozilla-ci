@@ -133,8 +133,8 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
     Sonne ohne Strahlen hinter die ferne Reihe der Kulisse.
-  - Regen: drinnen schräge Haarlinien im Glas. Draußen stehen gestufte, eckige
-    Wolken, es regnet nur am Himmel über der Kulisse, und am
+  - Regen: drinnen schräge Haarlinien im Glas. Draußen stehen runde Wolken mit
+    flacher Unterkante (entschieden am 25. 12. 2026, vorher eckig), es regnet nur am Himmel über der Kulisse, und am
     Boden liegen Pfützen. Der Regen steht still, weil er eine Stimmung ist und
     keine Bewegung.
   - Nacht: Glas in Tinte mit weißen Sternpunkten und weißen Sprossen. Draußen
