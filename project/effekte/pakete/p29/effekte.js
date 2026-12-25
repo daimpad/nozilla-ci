@@ -357,8 +357,8 @@ const p29Tauziehen = {
     const blatt = `<path d="${Q(-h / 2)}V${r1(y + h / 2)}Q${r1(m)},${r1(y + h / 2 + wel + zit)} ${r1(x0)},${r1(y + h / 2)}Z" fill="${WEISS}"${linie(5)}/>${strich(z, 5)}`;
     leute.forEach((p, k) => { const x = k ? x1 - 17 : x0 + 17; p.arme = [0, 1].map(i => i === p.nah ? { zu: [x, y + 26], hand: "faust", haelt: true, lage: "vorn" } : { zu: [x, y - 38], hand: "faust", lage: "hinten" }); });
     // rechts dieselbe Person noch einmal, aber nur dort, wo ihre nahe Hand über dem Blatt liegt
-    [["x", x1 - 80], ["y", y - h], ["width", 80 + 3], ["height", 2 * h]].forEach(([n, v]) => this.klip.setAttribute(n, r1(v)));
-    const [a, b] = leute; setze(this.leute, MENSCH.zeichne(b) + MENSCH.zeichne({ ...a, ding: blatt }) + `<g clip-path="url(#p29e-k)">${MENSCH.zeichne({ ...b, arme: [{ winkel: [-10, 0], lage: "hinten" }, b.arme[1]] })}</g>`);
+    [["x", x1 - 80], ["y", y - 700], ["width", 700], ["height", 1400]].forEach(([n, v]) => this.klip.setAttribute(n, r1(v)));
+    const [a, b] = leute; setze(this.leute, MENSCH.zeichne(b) + MENSCH.zeichne({ ...a, ding: blatt }) + `<g clip-path="url(#p29e-k)">${MENSCH.zeichne({ ...b, arme: [{ winkel: [9 - Math.max(0, b.lehne), 0], hand: "faust", lage: "hinten" }, b.arme[1]] })}</g>`);
     // Das Bild wird weiter, damit beide am Rand des Blatts zu sehen bleiben
     const s = Math.min(1, 900 / (breit / 2 + 360)); this.w.setAttribute("transform", `translate(960 ${B}) scale(${s.toFixed(4)}) translate(-960 ${-B})`);
   }

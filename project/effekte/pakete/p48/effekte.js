@@ -223,7 +223,7 @@ const p48Puzzle = {
   // Umriss eines Teils mit Nasen; Ecke links oben bei (0, 0)
   teil(c, r) {
     const { TB, TH } = this, nase = (x0, y0, x1, y1, s) => { if (!s) return `L${x1},${y1}`; const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, nx = uy * s, ny = -ux * s, p = (a, b) => `${r1(x0 + ux * a + nx * b)},${r1(y0 + uy * a + ny * b)}`, m = l / 2; return `L${p(m - 20, 0)}C${p(m - 9, 14)} ${p(m - 40, 21)} ${p(m - 33, 40)}C${p(m - 26, 61)} ${p(m + 26, 61)} ${p(m + 33, 40)}C${p(m + 40, 21)} ${p(m + 9, 14)} ${p(m + 20, 0)}L${x1},${y1}`; };
-    const quer = (c, r) => r !== 0 ? 0 : c % 2 ? 1 : -1, hoch = (c, r) => c < 0 || c > 3 ? 0 : (c + r) % 2 ? 1 : -1;
+    const quer = (c, r) => r !== 0 || c === 0 || c === 4 ? 0 : c % 2 ? 1 : -1, hoch = (c, r) => c < 0 || c > 3 ? 0 : (c + r) % 2 ? 1 : -1;
     return `M0,0${nase(0, 0, TB, 0, quer(c, r - 1))}${nase(TB, 0, TB, TH, hoch(c, r))}${nase(TB, TH, 0, TH, -quer(c, r))}${nase(0, TH, 0, 0, -hoch(c - 1, r))}Z`;
   },
   baue(svg) {
@@ -542,9 +542,11 @@ const p48Kaugummi = {
       g += `<path d="M${ecken(ob)}L${ecken(un.reverse())}Z" fill="${WEISS}"${linie(5)}/>`;
       if (L > 200) for (const [a, b, d] of [[.03, .34, 40], [.64, .97, 34]]) { const p1 = pt(a), p2 = pt(b), m = pt((a + b) / 2); g += `<path d="M${ecken([p1])}Q${r1(m[0])},${r1(Math.min(m[1] + d * (1 - .7 * weich(f, 40, 30)), B + 34))} ${ecken([p2])}" fill="none"${linie(3.5)}/>`; }
     }
+    // Aufprallstriche hinter Rechner und Figur
+    if (f >= TREFF && f < TREFF + 12) g += strahlen(XE - 62, B - 130, 236 + 5 * (f - TREFF), 44, 9, 190, 350, 5);
     setze(this.zug, g); setze(this.a, MENSCH.zeichne(p));
     const kl = weich(f, TREFF, 6);
-    setze(this.vorn, f >= TREFF ? `<g transform="translate(${r1(x - 40)} ${B + 6}) scale(1 ${r1(.3 + .7 * kl)})"><path d="M-116,8C-112,-52 -74,-30 -52,-38C-22,-48 -8,-16 14,-22C40,-28 58,-14 62,6C64,22 -118,24 -116,8Z" fill="${WEISS}"${linie(5)}/><path d="M-84,-14Q-66,-24 -50,-16" fill="none"${linie(3.5)}/></g>` + (f < TREFF + 12 ? strahlen(XE - 62, B - 110, 128 + 5 * (f - TREFF), 40, 9, 190, 350, 5) : "") : "");
+    setze(this.vorn, f >= TREFF ? `<g transform="translate(${r1(x - 40)} ${B + 6}) scale(1 ${r1(.3 + .7 * kl)})"><path d="M-116,8C-112,-52 -74,-30 -52,-38C-22,-48 -8,-16 14,-22C40,-28 58,-14 62,6C64,22 -118,24 -116,8Z" fill="${WEISS}"${linie(5)}/><path d="M-84,-14Q-66,-24 -50,-16" fill="none"${linie(3.5)}/></g>` : "");
     const cam = weich(f, 10, 74) * 250; this.w.setAttribute("transform", `translate(${r1(-cam)} 0)`);
   }
 };
@@ -621,7 +623,9 @@ const p48Rucksack = {
     this.form = [[[-50, 6], [-40, -26], [8, -31], [44, -24], [51, 8], [36, 31], [-38, 31]], [[-51, 12], [-46, -20], [-10, -31], [42, -28], [50, 2], [44, 31], [-34, 31]], [[-50, -2], [-34, -31], [30, -30], [51, -10], [46, 22], [20, 31], [-42, 31]]];
     const G = this.G, o = { g: G, schritt: 25 }; let x = ST[0], t = 24; const wege = [];
     for (const [ziel, takt] of [[ST[1], 7], [ST[2], 8], [K - 252, 9]]) { const n = gangdauer(ziel - x, { ...o, takt }); wege.push({ ab: t, geh: ziel, takt, schritt: 25 }); x = ziel; t += n + 14; this.an = t - 14; }
-    this.p = person({ wer: "beanie", g: G, x: ST[0], y: B, blick: 90, saat: 5, wege });
+    // Mütze weiß mit Tintenrand (Regel für alle Hüte), aus der schwarzen des CI umgefärbt
+    KOPF.muetze = Object.fromEntries(Object.entries(KOPF.beanie).map(([w, t]) => [w, t.map(q => q.replaceAll('stroke="#FFFFFF" stroke-width="2"', `stroke="${INK}" stroke-width="3.5"`).replaceAll('fill="#000000"', `fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"`))]));
+    this.p = person({ wer: "muetze", g: G, x: ST[0], y: B, blick: 90, saat: 5, wege });
   },
   stein(i, x, y, w = 0) { return `<g transform="${lage(x, y, ` rotate(${r1(w)})`)}">${vieleck(this.form[i], WEISS, 5)}${strich(["M-30,-8L4,-15L26,-6M-8,14L20,10", "M-26,-10L6,-16M8,8L32,2M-24,14L-8,10", "M-28,4L-4,-12L20,-8M10,12L28,6"][i], 3.5, ' stroke-linecap="round"')}</g>`; },
   zeige(f) {

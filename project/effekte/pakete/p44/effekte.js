@@ -460,7 +460,7 @@ const p44Triangel = (() => {
     // Triangel in der Mitte, erhöht
     const hol = weg(f, 146, 14), stoss = weg(f, PLING - 8, 8), D = { x: 960, y: 690, g: 4.3, blick: 0, wer: "dutt", ...miene(f, [[0, "ernst", { brauen: undefined, seh: [f % 60 < 30 ? -0.8 : 0.8, 0] }], [L, "ruhig"], [148, "ernst", { brauen: undefined, seh: [-0.7, 0.5] }], [PLING, "froh"]]), lid: MENSCH.lid(f, 5) };
     // links hängt die Triangel am Band in der erhobenen Faust, rechts kommt der Stab vor dem Körper herüber
-    const HX = 812, HY = 396, holt = [1046, 470], trifft = [974, 512], sr = punkt(holt, trifft, stoss - 0.7 * weg(f, PLING + 3, 12)), schw = klang ? 5 * Math.sin((f - PLING) * 0.9) * Math.exp(-(f - PLING) / 22) : laut ? 2 * Math.sin(f * 0.3) : 0;
+    const HX = 812, HY = 396, holt = [1040, 520], trifft = [974, 512], sr = punkt(holt, trifft, stoss - 0.7 * weg(f, PLING + 3, 12)), schw = klang ? 5 * Math.sin((f - PLING) * 0.9) * Math.exp(-(f - PLING) / 22) : laut ? 2 * Math.sin(f * 0.3) : 0;
     const zurRuhe = mische(70, mische(196, 176, stoss), hol) * Math.PI / 180, stab = h => linie(`M${r1(h[0] - 18 * Math.cos(zurRuhe))},${r1(h[1] - 18 * Math.sin(zurRuhe))}L${r1(h[0] + 104 * Math.cos(zurRuhe))},${r1(h[1] + 104 * Math.sin(zurRuhe))}`, 8, ' stroke-linecap="round"');
     const tri = `<g transform="translate(${HX} ${HY + 8}) rotate(${r1(schw)})">${linie("M0,0V34", 4)}<path d="M-66,150L0,34L66,150H-34" fill="none"${st(klang ? 19 : 13, ' stroke-linecap="round"')}/>${klang ? `<path d="M-66,150L0,34L66,150H-34" fill="none" stroke="${GRUEN}" stroke-width="10" stroke-linecap="round"/>` : `<path d="M-66,150L0,34L66,150H-34" fill="none" stroke="${WEISS}" stroke-width="4" stroke-linecap="round"/>`}</g>`;
     // Lärm: Zacken um Pauke und Becken; Klang: ein ruhiger Ring
@@ -468,8 +468,8 @@ const p44Triangel = (() => {
     const laerm = laut && f > 6 ? zacken(440, 560, 268, 1) + zacken(1490, 560, 268, 7) : "";
     const ring = klang ? [0, 1, 2].map(i => { const u = anteil(f, PLING + i * 9, 40); return u > 0 && (u < 1 || i === 9) ? `<ellipse cx="${HX}" cy="${HY + 120}" rx="${r1(90 + 560 * u)}" ry="${r1(90 + 330 * u)}" fill="none"${st(5 * (1 - u) + 2)}/>` : ""; }).join("") : "";
     const stern = klang ? funken(HX, HY + 120, 108, f > PLING + 8 ? 140 : 164, 0, 1, 10, 6) : "";
-    D.arme = [{ zu: [HX, HY], hand: "faust", haelt: true, ellbogen: -1 }, { ...greif(sr, hol, { hand: "faust", lage: "vorn", ellbogen: 1 }), hand: "faust", haelt: true }];
-    return laerm + ring + mit(D, h => tri + stab(h[1])).svg + stern + stelle(A).svg + stelle(B).svg + portal(R);
+    D.arme = [{ zu: [HX, HY], hand: "faust", haelt: true, ellbogen: -1 }, { ...greif(sr, hol, { hand: "faust", lage: "vorn", ellbogen: -1 }), hand: "faust", haelt: true }];
+    return laerm + ring + stern + mit(D, h => tri + stab(h[1])).svg + stelle(A).svg + stelle(B).svg + portal(R);
   });
 })();
 

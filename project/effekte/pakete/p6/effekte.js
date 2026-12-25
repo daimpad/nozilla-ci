@@ -178,8 +178,8 @@ const p6kopie = {
   },
   baue(svg) {
     svg.innerHTML = blatt0("p6k", `<g></g>`); const w = svg.lastElementChild;
-    w.innerHTML = rechteck(446, 84, 1400, 760, INK, 5).replace("<rect", '<rect transform="translate(14 14)"').replace(`fill="${INK}"`, 'fill="url(#p6k)"') + rechteck(446, 84, 1400, 760, WEISS, 6) + rechteck(446, 84, 1400, 50, PAPIER, 5) + [0, 1, 2].map(i => rechteck(466 + i * 34, 99, 20, 20, WEISS, 4)).join("");
-    this.karten = neu(w, ""); this.haken = neu(w, ""); this.zeiger = neu(w, ""); neu(w, strich("M70,816H446", 5)); this.fig = neu(w, "");
+    w.innerHTML = NATUR.platte(60, 1880, 816, { tiefe: 96 }) + rechteck(446, 84, 1400, 760, INK, 5).replace("<rect", '<rect transform="translate(14 14)"').replace(`fill="${INK}"`, 'fill="url(#p6k)"') + rechteck(446, 84, 1400, 760, WEISS, 6) + rechteck(446, 84, 1400, 50, PAPIER, 5) + [0, 1, 2].map(i => rechteck(466 + i * 34, 99, 20, 20, WEISS, 4)).join("");
+    this.karten = neu(w, ""); this.haken = neu(w, ""); this.zeiger = neu(w, ""); this.fig = neu(w, "");
     this.ort = k => [586 + (k % 5) * 280, 252 + Math.floor(k / 5) * 232]; const N = 14; this.ab = [0, 34]; let t = 62, d = 14; for (let k = 2; k < N; k++) { this.ab[k] = t; t += d; d = Math.max(d * 0.87, 4.5); }
   },
   zeige(f) {
@@ -428,14 +428,20 @@ const p6doppel = {
 };
 
 /* ---- 48 Wolke mit Keller ------------------------------------------------------------ */
+/* Bögen [Sehne x, Sehne y, Halbmesser] als Punktfolge: Mitte 0, halbe Breite b, Unterkante u, Höhenmaß h */
+const ballen = (B, b, u, h) => {
+  const breit = B.reduce((a, q) => a + q[0], 0), P = []; let x = -breit / 2, y = 0;
+  for (const [dx, dy, r] of B) { const s = Math.hypot(dx, dy), m = Math.sqrt(Math.max(r * r - s * s / 4, 0)), cx = x + dx / 2 - dy / s * m, cy = y + dy / 2 + dx / s * m, a0 = Math.atan2(y - cy, x - cx); let a1 = Math.atan2(y + dy - cy, x + dx - cx); if (a1 < a0) a1 += 2 * Math.PI; for (let i = 0; i < 24; i++) { const a = a0 + (a1 - a0) * i / 24; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } x += dx; y += dy; }
+  P.push([x, y]); return P.map(([X, Y]) => [X * 2 * b / breit, u + Y * h]);
+};
 const p6wolke = {
   n: 260,
   baue(svg) {
     const s = this.s = 2.5;
-    // Umriss der Wolke in Stufen, wie die Wolken im CI; der Riss läuft im Zickzack durch die Mitte
-    const U = this.U = [[-640, 70], [-640, -40], [-560, -40], [-560, -130], [-440, -130], [-440, -220], [-250, -220], [-250, -290], [20, -290], [20, -240], [230, -240], [230, -170], [420, -170], [420, -90], [560, -90], [560, -10], [640, -10], [640, 110], [540, 110], [540, 170], [-520, 170], [-520, 70]];
-    const Z = this.Z = [[-10, -290], [-46, -232], [22, -176], [-40, -112], [30, -52], [-34, 12], [26, 70], [-24, 122], [10, 170]];
-    const li = [[-640, 70], [-640, -40], [-560, -40], [-560, -130], [-440, -130], [-440, -220], [-250, -220], [-250, -290], ...Z, [-520, 170], [-520, 70]], re = [...Z, [540, 170], [540, 110], [640, 110], [640, -10], [560, -10], [560, -90], [420, -90], [420, -170], [230, -170], [230, -240], [20, -240], [20, -290]];
+    // Runder Umriss aus Bögen; der Riss läuft im Zickzack durch die Mitte
+    const U = this.U = ballen([[2, -19, 12], [15, -11, 11], [25, -9, 15.5], [23, 9, 14], [17, 13, 11.5], [8, 17, 10]], 620, 170, 11.6), oben = U.findIndex(q => q[1] < 0 && q[0] > -10);
+    const Z = this.Z = [[-10, U[oben][1]], [-46, -232], [22, -176], [-40, -112], [30, -52], [-34, 12], [26, 70], [-24, 122], [10, 170]];
+    const li = [...U.slice(0, oben), ...Z], re = [...Z, ...U.slice(oben).reverse()];
     this.li = li; this.re = re;
     svg.innerHTML = blatt0("p6w", `<clipPath id="p6w-spalt"><path d="M0,0"/></clipPath><g transform="translate(960 400) scale(.94)"></g>`); const w = svg.lastElementChild; this.clip = svg.querySelector("#p6w-spalt path");
     const p = (r, l, z) => ipw(r, l, z, s), wl = (l, z) => p(0, l, z), wr = (r, z) => p(r, 0, z);
@@ -445,7 +451,7 @@ const p6wolke = {
     const kab = (...Q) => strich(linie(...Q), 9) + `<path d="${linie(...Q)}" fill="none" stroke="${WEISS}" stroke-width="3.4" stroke-linejoin="round"/>`;
     neu(w, `<g clip-path="url(#p6w-spalt)"><g class="p6w-keller"><rect x="-700" y="-400" width="1400" height="700" fill="${PAPIER}"/><g transform="translate(-60 -110)">${flaeche([wl(0, 0), wl(9, 0), wl(9, 150), wl(0, 150)], WEISS)}${flaeche([wr(0, 0), wr(11, 0), wr(11, 150), wr(0, 150)], "url(#p6wl)")}${strich(zi, 1.3)}${strich(linie(wl(0, 0), wl(0, 150)), 4)}${flaeche([p(0, 0, 0), p(11, 0, 0), p(11, 9, 0), p(0, 9, 0)], PAPIER)}${strich(Array.from({ length: 11 }, (_, i) => linie(p(i, 0, 0), p(i, 9, 0)) + linie(p(0, i, 0), p(11, i, 0))).join(""), 1.4)}${kab(wl(8, 84), wl(0.2, 84), wr(10, 84))}${[0.9, 2.5, 4.1, 5.7].map(r => kab(p(r + 0.1, 0.6, 66), wr(r + 0.1, 84))).join("")}${[0.9, 2.5, 4.1, 5.7].map(r => schrank(r, 0.9)).join("")}<g></g>${kab(p(1.0, 1.6, 6), p(1.2, 2.6, 0), p(2.6, 2.4, 0), p(3.4, 3.4, 0), p(5.2, 2.9, 0), p(5.6, 1.6, 6))}${kab(p(2.6, 1.6, 6), p(2.4, 3.0, 0), p(4.4, 3.7, 0), p(4.2, 1.6, 6))}</g></g></g>`);
     const inn = w.lastElementChild.querySelector("g[transform]"); this.keller = inn.parentNode; this.leuchten = neu(inn, ""); this.innen = neu(inn, "");
-    this.rand = neu(w, ""); this.L = neu(w, ""); this.R = neu(w, ""); neu(svg, strich("M90,854H1830", 5)); this.fig = neu(svg, "");
+    this.rand = neu(w, ""); this.L = neu(w, ""); this.R = neu(w, ""); neu(svg, NATUR.platte(300, 1620, 848, { tiefe: 76 })); this.fig = neu(svg, "");
   },
   zeige(f) {
     const s = this.s, p = (r, l, z) => ipw(r, l, z, s), sch = 6 * Math.sin(f * 0.05);
@@ -458,8 +464,7 @@ const p6wolke = {
     const halb = (P, d, v) => { const zz = auf > 0.5; let pfad_ = ""; const n = P.length; if (auf <= 0.5) { // geschlossen: der Riss wächst als Linie
         const ohne = v < 0 ? this.U : null; return ohne ? flaeche(ohne, WEISS, 6) : (riss > 0 ? `<path d="${linie(...this.Z)}" pathLength="100" stroke-dasharray="${r1(100 * riss)} 200" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` : ""); }
       return flaeche(P, WEISS, 6); };
-    const fuell = x => strich(x < 0 ? "M-540,20h90M-540,44h50M-400,-90h80M-330,110h110" : "M430,60h110M470,84h70M280,-70h90M250,110h70", 4);
-    setze(this.L, halb(this.li, D[0], -1) + fuell(-1)); setze(this.R, halb(this.re, D[1], 1) + fuell(1)); schiebe(this.L, D[0], dy, ` rotate(${r1(-dreh)} -400 170)`); schiebe(this.R, D[1], dy, ` rotate(${r1(dreh)} 400 170)`);
+    setze(this.L, halb(this.li, D[0], -1)); setze(this.R, halb(this.re, D[1], 1)); schiebe(this.L, D[0], dy, ` rotate(${r1(-dreh)} -400 170)`); schiebe(this.R, D[1], dy, ` rotate(${r1(dreh)} 400 170)`);
     // Lämpchen und Tropfen in den Eimer
     let l = ""; for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const o = p(0.9 + i * 1.6 + 0.4, 1.5, 66 * (0.14 + j * 0.18)), an = (Math.floor(f / 6) + i * 5 + j * 3) % 4 < 2; l += `<circle cx="${r1(o[0])}" cy="${r1(o[1])}" r="3.8" fill="${an ? INK : WEISS}" stroke="${INK}" stroke-width="1.8"/>`; } setze(this.leuchten, l);
     const t = (f % 34) / 34, e = p(2.3, 3.7, 0), o = p(2.3, 3.7, 104), y = mische(o[1], e[1] - 40, Math.min(t * 1.5, 1) ** 2);

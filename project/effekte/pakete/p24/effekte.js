@@ -94,7 +94,7 @@ const schall = {
   n: 170,
   baue(svg) {
     svg.innerHTML = grund("p24s-r", NATUR.platte(130, 1790, 880, { tiefe: 110, dicke: 18 }) + `<g></g><g></g>` + [1122, 1458].map(x => kasten4(x, 672, 20, 218)).join("") + kasten4(1070, 648, 460, 26) + `<g></g><g></g>`);
-    [this.w, this.a] = svg.querySelectorAll("g"); [this.t, this.u] = [...svg.querySelectorAll("g")].slice(2); this.tasse = `<path d="M38,-76H60Q74,-76 74,-60V-46Q74,-30 58,-30H34" fill="none" stroke="${INK}" stroke-width="5"/>` + viereck([[-46, -92], [46, -92], [35, 0], [-35, 0]], WEISS, 5) + viereck([[-42, -66], [42, -66], [38, -40], [-38, -40]], "url(#p24s-r)", 3.5);
+    [this.w, this.a] = svg.querySelectorAll("g"); [this.t, this.u] = [...svg.querySelectorAll("g")].slice(2); this.tasse = `<path transform="scale(-1 1)" d="M38,-76H60Q74,-76 74,-60V-46Q74,-30 58,-30H34" fill="none" stroke="${INK}" stroke-width="5"/>` + viereck([[-46, -92], [46, -92], [35, 0], [-35, 0]], WEISS, 5) + viereck([[-42, -66], [42, -66], [38, -40], [-38, -40]], "url(#p24s-r)", 3.5);
   },
   zeige(f) {
     einstellen(f);

@@ -185,8 +185,8 @@ const p10Stuetzen = {
     } else {
       const u = weich(f, ZURUECK, 5), q = MENSCH.gang(f, { von: N, bis: V, ab: ZURUECK, g: G, takt: 5, schritt: 20, blick: 180 }), fertig = f >= ZURUECK + q.dauer; fig = fertig ? MENSCH.misch({ ...da, x: V[0], y: V[1], beine: steh(V[0], V[1], 180, G), blick: 180 }, { ...unter, blick: 360 }, weich(f, ZURUECK + q.dauer, 11)) : { ...da, ...q, augen: "gross", mund: "staunen", blick: mische(0, 180, u) };
       if (f < ZURUECK + 7) fig.arme = MENSCH.misch({ ...da, augen: "gross", arme: [{ winkel: [70, 60], hand: "offen" }, { zu: [N[0] + 17 * G + 13, N[1] - 48 * G + 4], hand: "offen", lage: "vorn" }] }, fig, weich(f, ZURUECK - 1, 8)).arme;
-      // die Tasse fällt, kippt um und rollt ein Stück
-      const t0 = f - ZURUECK, y0 = N[1] - 48 * G, h = N[1] - 6 - y0, y = y0 + h - fall(t0, 11, h, .12), r = weich(f, ZURUECK + 9, 26); becher = `<g transform="${lage(N[0] + 17 * G + 5 * Math.min(t0, 11) + 60 * r, y - 4, ` rotate(${r1(90 * Math.min(t0 / 11, 1) + 20 * Math.sin(r * 9) * (1 - r))})`)}">${tasse(0, 0)}</g>`;
+      // die Tasse fällt, kippt um und bleibt mit dem Henkel nach oben auf der Platte liegen
+      const t0 = f - ZURUECK, y0 = N[1] - 48 * G, h = N[1] - 20 - y0, y = y0 + h - fall(t0, 11, h, .12), r = weich(f, ZURUECK + 9, 26); becher = `<g transform="${lage(N[0] + 17 * G - 10 * r, y - 4, ` rotate(${r1(-90 * Math.min(t0 / 11, 1) + 20 * Math.sin(r * 9) * (1 - r))})`)}">${tasse(0, 0)}</g>`;
     }
     const draussen = f >= LOS + 8 && f < ZURUECK + 12, z = MENSCH.zeichne(fig);
     if (f < LOS + 20 && !becher) becher = tasse(becherAm[0], becherAm[1] - 19);

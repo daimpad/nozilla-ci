@@ -146,9 +146,9 @@ const p26Wetter = {
     this.fig = {}; for (const k of "abc") this.fig[k] = viele(svg, k);
     this.kopf = ipw(3.2, 4.0, 0, s); { const [ox, oy] = versatz(w); this.o = [ox + this.kopf[0] + 60, oy + this.kopf[1] - 130]; } this.tisch = ipw(t[0] + t[3] / 2, t[1] + t[4] / 2, 24, s);
     this.pf = neu(w, "", viele(svg, "platz0")[0]);
-    this.regen = neu(w, strich("", 4.5, rund)).firstChild;
-    this.spritz = neu(w, strich("", 4, rund)).firstChild;
-    this.w = neu(w, `<g>${NATUR.wolke(0, 28, 232, { form: 0, strich: 5 })}</g><g>${NATUR.wolke(0, 28, 232, { form: 0, strich: 5, fuell: "url(#p26w-r)" })}</g>`);
+    this.regen = neu(w, strich("", 3, rund)).firstChild;
+    this.spritz = neu(w, strich("", 3, rund)).firstChild;
+    this.w = neu(w, `<g>${NATUR.wolke(0, 28, 232, { form: 0, strich: 3.5 })}</g><g>${NATUR.wolke(0, 28, 232, { form: 0, strich: 3.5, fuell: "url(#p26w-r)" })}</g>`);
   },
   zeige(f) {
     const nah = 1 + 0.42 * (weg(f, 26, 40) - weg(f, 200, 34)), [ox, oy] = this.o; this.kam.setAttribute('transform', `translate(960 540) scale(${nah.toFixed(4)}) translate(${r1(mische(-960, -ox, (nah - 1) / 0.42))} ${r1(mische(-540, -oy, (nah - 1) / 0.42))})`);
@@ -370,7 +370,7 @@ const p26Ranke = {
     // Nacht: Mond und Sterne; am Morgen kommt die Sonne hinter der Platte hervor
     let h = "";
     if (f < TAG) { const m = f / TAG, x = 130 + 210 * m, y = 420 - 260 * Math.sin(Math.PI * (0.15 + 0.7 * m)), aus = gleit(f, TAG - 14, 14); h = flaeche(`M${r1(x + 18)},${r1(y - 52 - 240 * aus)}a56,56 0 1 0 0,104a66,66 0 0 1 0,-104Z`); for (let i = 0; i < 18; i++) { const sx = i < 9 ? 60 + 370 * zufall(i + 2) : 1560 + 320 * zufall(i + 2), sy = 50 + 560 * zufall(i + 60), g = 11 * (1 - gleit(f, TAG - 24 + i % 9 * 1.5, 8)); if (Math.hypot(sx - x, sy - y) < 110 || g < 1) continue; h += strich(`M${r1(sx - g)},${r1(sy)}h${r1(2 * g)}M${r1(sx)},${r1(sy - g)}v${r1(2 * g)}`, 3.5, rund); } }
-    const t = gleit(f, TAG - 6, 44); if (t > 0) { const x = 240, y = G + 60 - 620 * t; h += kreis(x, y, 58) + strich([...Array(10).keys()].map(i => { const a = i * PI2 / 10 + f * 0.01; return `M${r1(x + 80 * Math.cos(a))},${r1(y + 80 * Math.sin(a))}L${r1(x + 108 * Math.cos(a))},${r1(y + 108 * Math.sin(a))}`; }).join(""), 5, rund); }
+    const t = gleit(f, TAG - 6, 44); if (t > 0) { const x = 240, y = G + 60 - 620 * t; h += `<clipPath id="p26b-so"><rect x="0" y="0" width="${W}" height="${G - 20}"/></clipPath><g clip-path="url(#p26b-so)">` + kreis(x, y, 58) + strich([...Array(10).keys()].map(i => { const a = i * PI2 / 10 + f * 0.01; return `M${r1(x + 80 * Math.cos(a))},${r1(y + 80 * Math.sin(a))}L${r1(x + 108 * Math.cos(a))},${r1(y + 108 * Math.sin(a))}`; }).join(""), 5, rund) + "</g>"; }
     this.himmel.innerHTML = h;
     // Ranke bis zur Spitze
     const La = u * this.l[n]; let k = 0; while (k < n && this.l[k + 1] <= La) k++;
@@ -500,7 +500,7 @@ const p26Post = {
     // liegt am Hals in der Hand: Verschiebung um den halben Hals
     const flasche = f < LOS ? bei(F[0], F[1], bei(-140, 0, this.bild), F[2], F[3]) : bei(F[0], F[1], this.bild, F[2], F[3]);
     const amStrand = f >= AN - 4;
-    this.flasche0.innerHTML = f >= LOS && !amStrand ? flasche : ""; this.flasche1.innerHTML = amStrand ? flasche : "";
+    this.flasche0.innerHTML = f >= LOS + 14 && !amStrand ? flasche : ""; this.flasche1.innerHTML = amStrand ? flasche : "";
     // Wasser: undurchsichtig mit Moiré; die Welle geht bis unter beide Ufer
     let gischt = ""; const sp = f - AUF; if (sp >= 0 && sp < 20) for (let i = 0; i < 9; i++) { const v = -3.4 + i * 0.85, yy = Y - 8 - (13 + 5 * zufall(i)) * sp * 0.9 + 1.05 * sp * sp; if (yy < Y + 6) gischt += kreis(930 + v * sp * 5, yy, 5 + 6 * zufall(i + 4), WEISS, 3.5); }
     // vordere Welle: der Bauch der Flasche liegt darunter
@@ -509,13 +509,13 @@ const p26Post = {
     const wartet = X < bx - 620, vorbei = X > bx + 160, rb = X > bx + 40 ? 90 : 270, rf = 7 * Math.sin(f * 0.55);
     const bWinkt = { mund: "staunen", augen: "gross", brauen: "hoch", arme: [{ winkel: [128 + rf, 24], hand: "offen" }, { winkel: [140 - rf, 20], hand: "offen" }], lehne: 6 };
     let fx = ""; const sieht = this.sieht = this.sieht || [...Array(306).keys()].map(q => { const e = anteil(q, AUF, AN - AUF); return mische(930, cx - 330, e * e * (3 - 2 * e) * 0.35 + e * 0.65); }), F1 = sieht.findIndex(x => x > bx - 720), F2 = sieht.findIndex(x => x > bx - 10), F3 = sieht.findIndex(x => x > bx + 420);
-    if (cam < 900) fx += MENSCH.zeichne({ ...a, ding: f < LOS ? flasche : "" });
+    if (cam < 900) fx += MENSCH.zeichne({ ...a, ding: f < LOS ? flasche : "" }) + (f >= LOS && f < LOS + 14 ? flasche : "");
     if (Math.abs(cam + 960 - bx) < 1500) { const b = person(f, { x: bx - 40, y: O, blick: 270, g, wer: "schiebermuetze", saat: 8, mund: "ruhig", arme: [{ winkel: [6, 10] }, { winkel: [6, 10] }] }, [["tu", F1, s => ({ ...bWinkt }), 10], ["tu", F2 - 18, { mund: "staunen", augen: "gross", brauen: "hoch", arme: [{ winkel: [10, 14] }, { winkel: [10, 14] }] }, 11], ["dreh", F2 - 6, 90, 12], ["tu", F2 + 5, s => ({ mund: "staunen", augen: "gross", brauen: "hoch", lehne: 10, arme: [{ winkel: [96, 16], hand: "offen" }, { winkel: [112, 12], hand: "offen" }] }), 9], ["tu", F3 - 6, { mund: "welle", brauen: "sorge", lehne: 4, kopf: { neig: 8 }, arme: [{ winkel: [6, 10] }, { winkel: [6, 10] }] }, 14]]); fx += MENSCH.zeichne(b); }
     if (cam > cx - 2200) { const c = person(f, { x: cx + 130, y: O, blick: 270, g, wer: "bart", saat: 2, mund: "ruhig", arme: [{ winkel: [6, 10] }, { winkel: [6, 10] }] }, [["tu", AN - 24, { seh: [0.6, 0.6], kopf: { neig: 10 }, augen: "gross", brauen: "hoch" }, 10], ["tu", AN + 12, { seh: [0.4, 0.9], kopf: { neig: 16 }, lehne: 14, kruemme: 10, arme: [{ winkel: [20, 26] }, { winkel: [20, 26] }] }, 14], ["dreh", AN + 28, 330, 8], ["tu", AN + 28, { seh: [0, 0], kopf: { neig: 0 }, lehne: 0, kruemme: 0, brauen: "hoch", mund: "schief", arme: [{ winkel: [34, 92], hand: "offen" }, { winkel: [34, 92], hand: "offen" }] }, 10]]); fx += this.schild + MENSCH.zeichne(c); } else if (cam > cx - 2600) fx += this.schild;
     this.figs.innerHTML = fx;
     // Das falsche Ufer: Zeichen auf dem Brief gegen Zeichen auf dem Schild
     const e = plopp(f, AN + 34, 12);
-    this.nah.innerHTML = e > 0 ? bei(cx + 74 - cam, O - 96 * g, flaeche("M0,0L-44,-62A132,78 0 1 1 -8,-56Z") + this.dreieck(-120, -128, 30, WEISS, 5) + strich("M-74,-140h28M-74,-120h28M-46,-154l-22,48", 5) + viereck(-22, -154, 48, 48, INK, 0), 0, e) : "";
+    this.nah.innerHTML = e > 0 ? bei(cx + 74 - cam, O - 96 * g, flaeche("M0,0L-44,-62A132,78 0 1 1 -8,-56Z") + this.dreieck(-68, -128, 30, WEISS, 5) + strich("M-20,-140h28M-20,-120h28M8,-154l-22,48", 5) + viereck(32, -154, 48, 48, INK, 0), 0, 0.84 * e) : "";
   }
 };
 

@@ -140,16 +140,18 @@ const tempo = {
     // Eine Runde: mit der Mappe zum Tisch, ablegen, leer zurück, die nächste nehmen
     const { takt, schritt, lauf, runden, vorrat, stunden } = o, G = 3.5, Y = 870, A = 262, B = 640, wegN = MENSCH.gang(0, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }).dauer, LEG = o.leg, R = 2 * (wegN + LEG), r = Math.min(Math.floor(Math.max(f, 0) / R), runden), t = Math.max(f, 0) - r * R, fertig = r >= runden;
     const oben = n => 682 - 28 * n - 15, quelle = n => 722 - 28 * n - 15, trag = (q, s) => [q.x + s * 36 * G, q.y + (q.huefte[1] - 45) * G];
+    // Vor dem Tisch hebt sie die Mappe über den Stapel, dann legt sie von oben ab
+    const hoch = ([x, y]) => [x, mische(y, Math.min(y, oben(r) - 16), sanft(klemme((x - 500) / 190)))];
     let q, w = 1, dr = null, rueck = null, mitte = null, abgelegt = r, noch = vorrat - r - 1, arme, mehr = {};
-    if (!fertig && t < wegN) { q = MENSCH.gang(t, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); mitte = trag(q, 1); }
+    if (!fertig && t < wegN) { q = MENSCH.gang(t, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); mitte = hoch(trag(q, 1)); }
     else if (!fertig && t < wegN + LEG) { // ablegen, loslassen, umdrehen
-      q = MENSCH.gang(999, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); const u = (t - wegN) / LEG, v = klemme(u / 0.5), a = trag(q, 1), z = [786, oben(r) + 15], d = sanft(klemme((u - 0.55) / 0.45));
-      if (u < 0.55) mitte = [mische(a[0], z[0], sanft(v)), mische(a[1], z[1], sanft(v)) - 46 * Math.sin(Math.PI * v)]; else { abgelegt++; rueck = [z[0], z[1]]; w = 1 - klemme((u - 0.5) / 0.4); }
+      q = MENSCH.gang(999, { von: A, bis: B, y: Y, g: G, takt, schritt, lauf }); const u = (t - wegN) / LEG, v = klemme(u / 0.5), a = hoch(trag(q, 1)), z = [786 + (r * 7) % 11 - 5, oben(r)], d = sanft(klemme((u - 0.55) / 0.45));
+      if (u < 0.55) mitte = [mische(a[0], z[0], sanft(v)), mische(a[1], z[1], sanft(v))]; else { abgelegt++; rueck = [z[0], z[1]]; w = 1 - klemme((u - 0.5) / 0.4); }
       q = { ...q, lehne: 14 * Math.sin(Math.PI * klemme(u / 0.8)) + 4 * (1 - d), blick: 90 - 180 * d }; }
     else if (!fertig && t < 2 * wegN + LEG) { q = MENSCH.gang(t - wegN - LEG, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); abgelegt++; }
     else if (!fertig) { // greifen, heben, umdrehen
       q = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); abgelegt++; const u = (t - 2 * wegN - LEG) / LEG;
-      if (noch > 0) { const d = sanft(klemme((u - 0.6) / 0.4)), v = klemme((u - 0.35) / 0.35), a = [mische(trag(q, -1)[0], trag(q, 1)[0], d), trag(q, 1)[1]], z = [102, quelle(noch - 1) + 15]; noch--; w = klemme((u + 0.06) / 0.4); mitte = [mische(z[0], a[0], sanft(v)), mische(z[1], a[1], sanft(v)) - 30 * Math.sin(Math.PI * v)]; dr = d; q = { ...q, blick: 270 + 180 * d }; } }
+      if (noch > 0) { const d = sanft(klemme((u - 0.6) / 0.4)), v = klemme((u - 0.35) / 0.35), a = [mische(trag(q, -1)[0], trag(q, 1)[0], d), trag(q, 1)[1]], z = [102, quelle(noch - 1)]; noch--; w = klemme((u + 0.06) / 0.4); mitte = [mische(z[0], a[0], sanft(v)), mische(z[1], a[1], sanft(v)) - 30 * Math.sin(Math.PI * v)]; dr = d; q = { ...q, blick: 270 + 180 * d }; } }
     else { const e = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); q = wechsel(e, { x: e.x, y: Y, blick: 0, huefte: [0, 0], beine: [], arme: [] }, G, sanft(klemme((f - runden * R + 1) / 10))); noch = 0; mehr = { augen: "froh", mund: "froh" }; }
     // Beide Hände fassen die Mappe von unten; sie liegt vor dem Körper und unter der nahen Hand
     const s = dr !== null ? 2 * dr - 1 : q.blick === 270 ? -1 : 1, nr = r % 2, fasst = mitte || rueck, arm = i => ({ von: (q.arme || [])[i] || {}, nach: { zu: [fasst[0] + -s * (i ? 30 : 56), fasst[1] + (i ? 12 : 6)] }, t: sanft(w) }), haltend = rueck ? { arme: [arm(0), arm(1)] } : mitte ? { arme: [arm(0), arm(1)], ding: `<g transform="translate(${r1(mitte[0])} ${r1(mitte[1] + 15)}) scale(.94)">${mappe(t >= wegN + LEG ? r + 1 : r)}</g>` } : {};

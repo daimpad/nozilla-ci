@@ -1,0 +1,193 @@
+[
+ {
+  "id": "altpapierstadt",
+  "js": "p51stadt",
+  "nr": 475,
+  "name": "Stadt aus Altpapier",
+  "kategorie": "themenbilder",
+  "text": "Rechnung, Fahrschein, Karopapier, Zeitung und Landkarte liegen flach auf dem Boden. Eins nach dem anderen klappt hoch und ist ein Haus, im letzten geht ein grünes Fenster auf. Es passt zu Neuem, das aus Vorhandenem entsteht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 237,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Neues aus Vorhandenem"
+  }
+ },
+ {
+  "id": "kopf-voller-ausschnitte",
+  "js": "p51kopf",
+  "nr": 476,
+  "name": "Kopf voller Ausschnitte",
+  "kategorie": "themenbilder",
+  "text": "Aus dem Kopf der Figur ragen Schnipsel in alle Richtungen. Sie zieht einen nach dem anderen heraus und klebt sie zu einer Glühlampe zusammen. Es passt zum Ordnen von Gedanken.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gedanken ordnen"
+  }
+ },
+ {
+  "id": "foto-telefon",
+  "js": "p51telefon",
+  "nr": 477,
+  "name": "Foto im Strichland",
+  "kategorie": "themenbilder",
+  "text": "In einem gezeichneten Raum steht das Foto eines alten Telefons mit Wählscheibe. Die Figur geht darum herum, tippt es an und hebt den Hörer ab, der als Foto mitkommt. Es passt zu alter Technik in neuer Umgebung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "zweck": "Alte Technik in neuer Umgebung"
+  }
+ },
+ {
+  "id": "foto-hand",
+  "js": "p51hand",
+  "nr": 478,
+  "name": "Fotografierte Hand",
+  "kategorie": "themenbilder",
+  "text": "Eine fotografierte Hand stellt ein gezeichnetes Haus in die gezeichnete Landschaft und rückt es zweimal zurecht. Es passt zu Eingriffen von außen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Eingriff von außen"
+  }
+ },
+ {
+  "id": "echter-himmel",
+  "js": "p51himmel",
+  "nr": 479,
+  "name": "Echter Himmel",
+  "kategorie": "themenbilder",
+  "text": "Vor dem Fenster hängt ein gezeichneter Himmel. Die Figur zieht ihn an der grünen Quaste herunter, er schnellt hoch wie ein Rollo, und dahinter liegt ein fotografierter Wolkenhimmel. Es passt zum Unterschied zwischen Modell und Wirklichkeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 222,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Modell und Wirklichkeit"
+  }
+ },
+ {
+  "id": "riesenblume",
+  "js": "p51blume",
+  "nr": 480,
+  "name": "Riesenblume am Amt",
+  "kategorie": "themenbilder",
+  "text": "Neben dem Amt steht eine Blume aus einem alten Stich. Die Figur gießt sie, die Blume wird dreimal so hoch wie das Haus, und das Haus rückt zur Seite. Es passt zu Vorhaben, die über ihren Rahmen wachsen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Vorhaben wächst über seinen Rahmen"
+  }
+ },
+ {
+  "id": "gesicht-aus-drei-quellen",
+  "js": "p51gesicht",
+  "nr": 481,
+  "name": "Gesicht aus drei Quellen",
+  "kategorie": "themenbilder",
+  "text": "Im Spiegel steht ein fremdes Gesicht: die Kopfform aus der Landkarte, die Augen aus dem Stich, der Mund aus der Zeitung. Die Figur schiebt die Teile zurecht, ähnlich wird es ihr nicht. Es passt zu Profilen aus fremden Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "zweck": "Profil aus fremden Daten"
+  }
+ },
+ {
+  "id": "ausgeschnittenes-ja",
+  "js": "p51ja",
+  "nr": 482,
+  "name": "Ausgeschnittenes Ja",
+  "kategorie": "themenbilder",
+  "text": "Zwei Buchstaben aus verschiedenen Zeitungen springen auf ein Blatt und werden festgeklebt, bis dort JA steht. Die Figur daneben hat nichts gesagt. Es passt zu erzwungener Einwilligung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 219,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erzwungene Einwilligung"
+  }
+ },
+ {
+  "id": "plakatschichten",
+  "js": "p51plakat",
+  "nr": 483,
+  "name": "Plakatwand in Schichten",
+  "kategorie": "themenbilder",
+  "text": "Die Figur reißt ein Plakat ab, darunter kommt das ältere zum Vorschein, darunter das nächste. Ganz unten ist die Wand mit einem Riss. Es passt zu früheren Fassungen und zur Suche nach der Ursache.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 267,
+   "danach": "steht",
+   "zweck": "Frühere Fassungen und Ursache"
+  }
+ },
+ {
+  "id": "stichmaschine",
+  "js": "p51maschine",
+  "nr": 484,
+  "name": "Dampfmaschine mit Telefon",
+  "kategorie": "themenbilder",
+  "text": "Eine Maschine aus alten Stichen stampft und dampft. Die Kamera folgt dem Riemen und findet den Antrieb: ein einziges Handy. Es passt zu Fortschritt, der nur an der Oberfläche stattfindet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fortschritt nur auf der Oberfläche"
+  }
+ },
+ {
+  "id": "fuenf-teile",
+  "js": "p51teile",
+  "nr": 485,
+  "name": "Fünf Teile, drei Bilder",
+  "kategorie": "themenbilder",
+  "text": "Dieselben fünf Ausschnitte werden zu Haus, Schiff und Gesicht umgelegt. Jedes Mal klatscht das Papier auf und federt nach. Es passt zu Bausteinen, die mehrfach verwendet werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 222,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bausteine wiederverwenden"
+  }
+ },
+ {
+  "id": "geraetealbum",
+  "js": "p51album",
+  "nr": 486,
+  "name": "Album der Geräte",
+  "kategorie": "themenbilder",
+  "text": "In den Fotoecken stecken Telefon, Faxgerät und Rechner. Auf der letzten Seite sind vier Ecken leer, und die Figur hält ihr Handy davor. Es passt zu Technik, die altert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Technik altert"
+  }
+ },
+ {
+  "id": "ergaenzte-haelfte",
+  "js": "p51haelfte",
+  "nr": 487,
+  "name": "Ergänzte Hälfte",
+  "kategorie": "themenbilder",
+  "text": "Von einem Foto fehlt die rechte Hälfte. Ein Stift ergänzt die Lokomotive überzeugend, dann taucht das echte Stück auf: Eine Hand hält ein Spielzeug. Es passt zu Inhalten, die eine KI erfindet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "zweck": "Von KI erfundene Inhalte"
+  }
+ }
+]

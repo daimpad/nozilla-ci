@@ -3,4 +3,4 @@ import os, sys
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER + "/../../kern")
 from koepfe import koepfe
 open(HIER + "/szenen.js", "w").close()
-koepfe(HIER, {"dutt": ("dutt",), "bart": ("vollbart",), "schnauzer": ("schnauzer",), "stoppeln": ("dreitagebart",)})
+koepfe(HIER, {"dutt": ("dutt",), "bart": ("vollbart",), "schnauzer": ("schnauzer",), "brille": ("runde-brille",)})
