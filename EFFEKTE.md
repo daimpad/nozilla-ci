@@ -70,6 +70,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 |---|---|
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
 | `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete |
+| `project/effekte/kern/hand.js` | die große Hand für alle Motive ([`HAND.md`](./HAND.md)); keine eigenen Hände zeichnen |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |
