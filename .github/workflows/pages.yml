@@ -58,11 +58,16 @@ jobs:
           pip install --quiet -r scripts/requirements.txt
           python3 scripts/build-bibliothek.py --ziel _site
 
+      - name: Seite der Spezialeffekte bauen
+        run: python3 scripts/build-effekte.py --seite _site
+
       - name: Verlinkte Dateien prüfen
         run: |
           set -e
           for f in _site/ci/index.html _site/ci/icons.html _site/ci/ci-site.js \
                    _site/ci/bibliothek.html _site/ci/bibliothek.js _site/ci/bibliothek.css \
+                   _site/ci/spezialeffekte.html _site/ci/spezialeffekte.js _site/ci/spezialeffekte.css \
+                   _site/project/effekte/kern/szenen.js \
                    _site/design-system.css _site/project/fonts.css \
                    _site/project/assets/nozilla-logo.svg \
                    _site/project/assets/print/briefpapier.pdf; do

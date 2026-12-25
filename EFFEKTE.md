@@ -1,0 +1,61 @@
+# Spezialeffekte
+
+Seltene Bilder, die den Stil an einer Stelle mit Absicht brechen: ein Glühen, ein Erdbeben, eine Schere, die das Bild
+zerschneidet, ein riesiger Mauszeiger. Ihre Wirkung ist eine Mischung aus Lachen, Staunen und Unbehagen. Sie entsteht nur, weil der Rest des Films
+ruhig bleibt (entschieden am 25. 12. 2026).
+
+- Alle Namen, eine Zeile je Effekt: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md)
+- Ansehen und durchspulen: [Spezialeffekte im Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html)
+
+## Wann
+
+1. **Höchstens ein Effekt je Film.** Viele Filme brauchen keinen.
+2. Er trägt die Aussage der Szene. Der Katalog nennt zu jedem den Zweck; passt der Satz des Sprechertexts nicht dazu, bleibt es bei
+   einer gewöhnlichen Szene.
+3. Vor und nach der Szene steht kein Übergang. Der harte Schnitt genügt, und einige Effekte sind selbst der Szenenwechsel.
+4. Wer eine Folge plant, trägt den Effekt mit seinem Grund in den Szenenplan ein.
+
+## Was er darf
+
+Solange der Effekt läuft, gelten für sein Bild diese Regeln aus [`VIDEO.md`](./VIDEO.md) nicht: eine Bewegung zur selben Zeit, Dauer der
+Bewegung, kein Pulsieren und Wackeln, Verlauf und Unschärfe (nur für Licht), schwarze Flächen und die freie Zone unten.
+
+Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, höchstens drei Figuren, keine Sätze im Bild, keine
+Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
+
+## In der Szene
+
+```json
+"effekt": {"art": "beben", "wort": [1, 4]}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `art` | Kennung aus dem Katalog |
+| `ab` oder `wort` | Beginn als Bild oder Stichwort `[satz, wort]`; ohne Angabe Bild 0 |
+| `motiv`, `motive` | Ding oder Figur, an dem er ansetzt, wo der Katalog es verlangt |
+| `zu` | Datei der nächsten Szene, wo der Katalog es verlangt; der Effekt endet auf ihrem ersten Bild |
+| `variante` | eine der Fassungen, sonst die erste |
+| `ende` | einer der Schlüsse, sonst der erste |
+
+- **Szene** im Katalog: Der Effekt liegt auf der Szene des Films. Er hält sie an, danach geht sie weiter („zurück“) oder sein letztes Bild bleibt stehen.
+- **eigen** im Katalog: Er bringt seine Bühne mit. Die Szene hat dann keinen Ort, keine Figuren und keine Dinge, nur Stimme und Einblendungen.
+- Eine **Schleife** wächst in 15 Bildern an und läuft bis zum Schnitt, mindestens 60 Bilder.
+- Während ein Effekt läuft, bewegt sich sonst nichts, auch keine Einblendung. Bleibt sein Bild stehen, darf danach eine Einblendung kommen, aber nichts auf der Bühne.
+- `scripts/build-kamera.py` prüft das. Beispiele: `effekt.json`, `effekt-wechsel.json`, `effekt-eigen.json`, `effekt-schleife.json` in `project/kamera/`.
+
+## Bauweise
+
+Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jedes Bild ist aus seiner Nummer gerechnet, dasselbe Bild sieht immer gleich aus.
+
+| Datei | Aufgabe |
+|---|---|
+| `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
+| `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete |
+| `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
+| `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
+| `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |
+| `scripts/effekt-bilder.mjs` | zeichnet die Bilder eines Effekts für den Film (Playwright) |
+
+Nach einer Änderung: `python3 scripts/build-effekte.py`, dann `python3 scripts/build-effekte.py --probe`; das zeichnet jeden Effekt einmal und meldet Fehler.
+In einem fertigen Video spart `scripts/pruefe-video.py` die Zeit des Effekts aus. Sie wird angesehen, nicht gemessen.

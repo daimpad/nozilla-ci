@@ -43,6 +43,8 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
   `buehne` oder Kennungen; die Stufe muss sie fassen. `versatz: [x, y]` rückt sie in Bildpunkten neben eine Karte.
 - Geteiltes Bild: `"geteilt": {"mit": "andere-szene.json", "wort": [satz, wort]}` stellt eine zweite Szene, die steht,
   in die rechte Hälfte (`seite: "links"` in die linke); die Motive beider rücken von selbst in ihre Hälfte.
+- Spezialeffekt, höchstens einer je Film: `"effekt": {"art": …, "wort": [satz, wort]}`, Regel in `EFFEKTE.md`, Namen in
+  `KATALOG-EFFEKTE.md`.
 - Leben: `regung: "hoert"` oder `"spricht"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`
   (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.
 - Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`

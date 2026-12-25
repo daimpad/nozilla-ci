@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/* Zeichnet Spezialeffekte (EFFEKTE.md) im Browser und gibt ihre Bilder als SVG zurück.
+
+     node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>
+
+   Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "bilder": [[f, staerke], …]}]}
+             ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu die Prüfung, ob dasselbe Bild gleich bleibt
+   Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
+
+   Effekte auf einer Zeichenfläche werden zu einem <image> mit verlustfreiem WebP. effekte.py ruft das Skript auf.
+   Playwright kommt aus dem Projekt oder aus der globalen Installation (npm install -g playwright). */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const CI = path.dirname(path.dirname(fileURLToPath(import.meta.url))), ORT = path.join(CI, "project", "effekte");
+const SCHRIFTEN = [["Space Mono", 700, "SpaceMono-Bold"], ["Zilla Slab", 700, "ZillaSlab-Bold"], ["Inter", 400, "Inter-Regular"], ["Inter", 600, "Inter-SemiBold"]];
+
+function playwright() {
+  const orte = [CI, process.cwd()];
+  try { orte.push(path.join(execFileSync("npm", ["root", "-g"], { encoding: "utf8", shell: process.platform === "win32" }).trim(), "x")); } catch { /* npm fehlt */ }
+  for (const ort of orte) {
+    const lade = createRequire(path.join(ort, "x.js"));
+    for (const name of ["playwright", "@playwright/test", "playwright-core"]) try { return lade(name); } catch { /* weiter */ }
+  }
+  throw new Error("Playwright fehlt: npm install -g playwright && npx playwright install chromium");
+}
+
+/* läuft in der Seite */
+async function zeichne({ auftrag, schriften }) {
+  SCHRIFTEN = schriften;
+  await Promise.all([...document.fonts].map(s => s.load()));
+  Object.assign(SZENEN, auftrag.szenen || {});
+  const e = EFFEKTE[auftrag.js], serie = new XMLSerializer();
+  const el = e.leinwand ? Object.assign(document.createElement("canvas"), { width: W, height: H }) : document.createElementNS(NS, "svg");
+  if (!e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  document.body.replaceChildren(el);
+  await e.baue(el, auftrag.variante || "", { ...(auftrag.vorlage || e.vorlage) });
+  const probe = !auftrag.bilder, aus = [], fertig = new Map();
+  const inhalt = () => [...el.childNodes].map(x => serie.serializeToString(x)).join("").replaceAll(` xmlns="${NS}"`, "");
+  for (const [f, an] of auftrag.bilder || [0, 0.3, 0.65, 1].map(t => [Math.min(Math.round(e.n * t), e.n - 1), 1])) {
+    const k = f + "/" + an;
+    if (!fertig.has(k)) {
+      e.zeige(f, an);
+      fertig.set(k, e.leinwand ? `<image width="${W}" height="${H}" href="${el.toDataURL("image/webp", 1)}"/>`
+        : inhalt());
+    }
+    aus.push(fertig.get(k));
+  }
+  if (probe) {
+    /* erst nach einem Durchlauf vergleichen: Der erste setzt Attribute, die am Bild nichts ändern */
+    const lauf = () => { for (const f of [Math.floor(e.n / 2), e.n - 1, 0]) e.zeige(f, 1); return e.leinwand ? el.toDataURL() : inhalt(); };
+    if (lauf() !== lauf()) throw new Error("Bild 0 sieht beim zweiten Aufruf anders aus");
+  }
+  aus.forEach((b, i) => {
+    const x = !e.leinwand && b.match(/.{0,60}(NaN|undefined|Infinity).{0,20}/);
+    if (x) throw new Error(`ungültiger Wert im ${i + 1}. Bild: ${x[0]}`);
+  });
+  return probe ? [] : aus;
+}
+
+const [von, nach] = process.argv.slice(2);
+if (!nach) { console.error("Aufruf: node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>"); process.exit(2); }
+const { effekte } = JSON.parse(fs.readFileSync(von, "utf8"));
+const schriften = SCHRIFTEN.map(([name, g, datei]) => `@font-face{font-family:"${name}";font-weight:${g};src:url(data:font/ttf;base64,${fs.readFileSync(path.join(CI, "project", "fonts", datei + ".ttf")).toString("base64")})}`).join("");
+const { chromium } = playwright();
+const kanal = process.env.EFFEKTE_BROWSER;      // z. B. „chrome“: der installierte Browser statt des mitgelieferten
+const browser = await chromium.launch(kanal ? { channel: kanal } : {});
+const ergebnis = [];
+let schlecht = 0, dran = 0;
+const arbeite = async () => {
+  while (dran < effekte.length) {
+    const nr = dran++, auftrag = effekte[nr];
+    const seite = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), fehler = [];
+    seite.on("pageerror", x => fehler.push(x.message));
+    await seite.goto(pathToFileURL(path.join(ORT, "blatt.html")).href);
+    const paket = path.join(ORT, "pakete", auftrag.paket);
+    for (const s of [path.join(ORT, "kern", "kern.js"), path.join(ORT, "kern", "szenen.js"), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
+      if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
+    try {
+      ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });
+    } catch (x) {
+      fehler.push(x.message);
+    }
+    if (fehler.length) { schlecht++; console.error(`✗ ${auftrag.paket}/${auftrag.js}: ${[...new Set(fehler)].join("\n  ").slice(0, 900)}`); }
+    await seite.close();
+  }
+};
+try {
+  await Promise.all(Array.from({ length: Math.min(4, effekte.length) }, arbeite));
+} finally {
+  await browser.close();
+}
+if (schlecht) process.exit(1);
+fs.writeFileSync(nach, JSON.stringify(ergebnis));

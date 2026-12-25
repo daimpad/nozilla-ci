@@ -1,0 +1,18 @@
+{
+  "id": "kamera.szene.effekt-schleife",
+  "name": "Spezialeffekt als Schleife",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Ein Spezialeffekt, der bis zum Schnitt weiterläuft (EFFEKTE.md): Mit dem Stichwort beginnt es in der offenen Truhe zu glühen. Er wächst in 15 Bildern an und atmet dann, bis die Szene endet.",
+  "bilder": 240,
+  "ort": "keller",
+  "stimmung": "dunkel",
+  "dinge": [{"id": "truhe", "ding": "truhe", "ort": [4.7, 2.0, 0], "zustand": "offen"}],
+  "figuren": [{"id": "a", "ort": [2.6, 4.0], "theta": 0}],
+  "kamera": [{"bild": 0, "stufe": "halbtotale", "motive": ["a", "truhe"]}],
+  "effekt": {"art": "gluehen", "motiv": "truhe", "wort": [1, 4]},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "Im Keller steht eine Truhe.", "woerter": [6, 14, 9, 6, 14]},
+    {"text": "Darin liegen Daten, die niemand vermisst hat.", "woerter": [9, 9, 14, 6, 14, 12, 9], "pause": 14}
+  ]}
+}

@@ -57,7 +57,8 @@ und [`FIGUR.md`](FIGUR.md).
 * Schwarz als Fläche nur in Blende, Vorhang, Wischen und Schieben, solange
   der Übergang läuft (Abschnitt 6, entschieden am 18. 12. 2026).
 * Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
-  Gestaltungsmittel, Rundungen außer an der Hausfigur.
+  Gestaltungsmittel, Rundungen außer an der Hausfigur. Allein ein Spezialeffekt
+  darf davon abweichen ([`EFFEKTE.md`](EFFEKTE.md)).
 
 ## 4 Linie und Schatten
 
@@ -187,8 +188,12 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Wechsel des Ausdrucks, eine Karte, die kommt oder geht, eine Fahrt zum Ding,
   um das es geht. `scripts/pruefe-video.py` meldet längere Ruhe als Hinweis.
 * Kein Federn, Pulsieren, Wackeln, keine Überblendung. Ausgenommen sind die
-  Figur (nächster Punkt), die Regung im Stand der Wesen und Tiere und das
-  Leben im Hintergrund (unten).
+  Figur (nächster Punkt), die Regung im Stand der Wesen und Tiere, das
+  Leben im Hintergrund (unten) und ein Spezialeffekt.
+* Spezialeffekte (entschieden am 25. 12. 2026): höchstens einer je Film, nur
+  wenn er die Aussage der Szene trägt, ohne Übergang davor und danach. Er
+  bricht die Regeln dieses Abschnitts mit Absicht. Was er darf und wie eine
+  Szene ihn aufruft: [`EFFEKTE.md`](EFFEKTE.md).
 * Ausnahme nur für die Hausfigur (entschieden am 16. 12. 2026): mildes
   Stauchen und Nachschwingen, höchstens 5 Prozent. Bewegungen der Figur sind
   Posenfolgen in [`project/bewegung/`](project/bewegung/), mit Kurven und
@@ -529,4 +534,5 @@ prüft es, dass Klänge nur in Sprechpausen erklingen. Format, Lautheit, Farbe,
 Zwischentöne, Überblendung, Grün und Klang sind Fehler, alles andere Hinweise
 (entschieden am 17. 12. 2026); dazu kommen Untertitel im Bild als Fehler
 (entschieden am 18. 12. 2026). Das Skript sieht, dass sich etwas bewegt, nicht
-was: Posenfolgen der Hausfigur dürfen länger als 600 ms dauern.
+was: Posenfolgen der Hausfigur dürfen länger als 600 ms dauern. Die Zeit eines
+Spezialeffekts spart es aus (`--regung`), sie wird angesehen.

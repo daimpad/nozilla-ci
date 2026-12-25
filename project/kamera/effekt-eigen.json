@@ -1,0 +1,12 @@
+{
+  "id": "kamera.szene.effekt-eigen",
+  "name": "Spezialeffekt mit eigener Bühne",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Ein Spezialeffekt, der seine Bühne mitbringt (EFFEKTE.md): Die Szene hat keinen Ort, keine Figuren und keine Dinge. Bis zum Stichwort steht sein erstes Bild, danach bleibt sein letztes stehen.",
+  "bilder": "auto",
+  "effekt": {"art": "rueckgaengig", "wort": [0, 5]},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "Manches lässt sich mit einem Druck zurücknehmen.", "woerter": [12, 9, 6, 6, 6, 9, 24]}
+  ]}
+}

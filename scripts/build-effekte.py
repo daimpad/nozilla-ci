@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Spezialeffekte (EFFEKTE.md): Register, Katalog und Musterszenen der Pakete.
+
+Ein Paket liegt unter project/effekte/pakete/<name>/:
+
+    karten.json   je Effekt id, name, text, kategorie, film: {lauf, ende | enden, danach,
+                  gruen?, vorher?, motiv?, zweck}; js, wenn der Effekt im Quelltext anders heißt
+    effekte.js    die Zeichnung: EFFEKTE[js] = {n, baue(el, variante, o), zeige(f, an), …}
+    quelle.py     baut szenen.js aus den Bauskripten des CI (Musterszenen, Figurenbilder)
+
+szenen.js ist erzeugt und liegt nicht im Repository: Es entsteht, sobald jemand das Paket
+zeichnet, und neu, wenn sich die Bibliothek ändert.
+
+    python3 scripts/build-effekte.py                    register.json und KATALOG-EFFEKTE.md schreiben
+    python3 scripts/build-effekte.py --check            prüfen, ob beide aktuell sind und jede Karte stimmt
+    python3 scripts/build-effekte.py --szenen [paket …] Musterszenen bauen (ohne Namen: alle)
+    python3 scripts/build-effekte.py --probe [paket …]  jeden Effekt im Browser zeichnen, Fehler melden (Playwright)
+    python3 scripts/build-effekte.py --seite <ziel>     Portalseite <ziel>/ci/spezialeffekte.html samt Musterszenen
+                                                        (Workflow „Deploy CI portal“)
+"""
+
+import concurrent.futures
+import glob
+import hashlib
+import html
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ORT = os.path.join(CI, "project", "effekte")
+REGISTER = os.path.join(ORT, "register.json")
+KATALOG = os.path.join(CI, "KATALOG-EFFEKTE.md")
+FPS = 30
+LAEUFE = ("einmal", "schleife")
+DANACH = ("steht", "szene")
+# Länge eines Effekts in Bildern: kürzer sieht ihn niemand, länger trägt er keinen Satz mehr
+LAENGE = (30, 360)
+
+
+def lies(pfad):
+    with open(pfad, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def pakete():
+    return sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ORT, "pakete", "*", "karten.json")))
+
+
+def ordner(paket):
+    return os.path.join(ORT, "kern") if paket == "kern" else os.path.join(ORT, "pakete", paket)
+
+
+# ── Musterszenen ───────────────────────────────────────────────────────────
+def stand(paket):
+    """Prüfsumme über alles, woraus die Szenen eines Pakets entstehen."""
+    h = hashlib.sha256()
+    quellen = glob.glob(os.path.join(CI, "scripts", "**", "*.py"), recursive=True) \
+        + glob.glob(os.path.join(CI, "scripts", "**", "*.json"), recursive=True) \
+        + [p for d in ("bewegung", "dinge", "kamera", "motive", "orte") for p in glob.glob(os.path.join(CI, "project", d, "*.json"))] \
+        + glob.glob(os.path.join(ORT, "kern", "*.py")) + glob.glob(os.path.join(ordner(paket), "*.py"))
+    for p in sorted(quellen):
+        h.update(os.path.relpath(p, CI).replace(os.sep, "/").encode())
+        with open(p, "rb") as fh:
+            h.update(fh.read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def baue_szenen(paket, summe=None):
+    """szenen.js eines Pakets, wenn es fehlt oder die Bibliothek sich geändert hat; nennt den Fehler oder None."""
+    d = ordner(paket)
+    quelle, ziel, merke = (os.path.join(d, n) for n in ("quelle.py", "szenen.js", "szenen.stand"))
+    if not os.path.isfile(quelle):
+        return None
+    summe = summe or stand(paket)
+    if os.path.isfile(ziel) and os.path.isfile(merke) and open(merke, encoding="utf-8").read() == summe:
+        return None
+    r = subprocess.run([sys.executable, quelle], cwd=ORT, capture_output=True, text=True, encoding="utf-8",
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1"))
+    if r.returncode or not os.path.isfile(ziel):
+        return f"{paket}: quelle.py scheitert\n{(r.stderr or r.stdout).strip()[-1200:]}"
+    with open(merke, "w", encoding="utf-8") as fh:
+        fh.write(summe)
+    return None
+
+
+def baue_alle(namen):
+    with concurrent.futures.ThreadPoolExecutor(max(2, min(8, os.cpu_count() or 2))) as pool:
+        return [x for x in pool.map(baue_szenen, namen) if x]
+
+
+# ── Register ───────────────────────────────────────────────────────────────
+def aus_quelltext(namen):
+    r = subprocess.run(["node", os.path.join(ORT, "kern", "lies.js"), *namen], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit("✗ Spezialeffekte: Der Quelltext lässt sich nicht lesen\n" + r.stderr.strip()[-1500:])
+    return json.loads(r.stdout)
+
+
+def eintrag(paket, k, js, fehler):
+    """Registereintrag einer Karte; Verstöße gehen nach fehler."""
+    wer, f = f"{paket}/{k['id']}", k.get("film")
+    neu = lambda t: fehler.append(f"{wer}: {t}")
+    if not re.fullmatch(r"[a-z][a-z0-9]*(-[a-z0-9]+)*", k["id"]):
+        neu("Kennung aus Kleinbuchstaben, Ziffern und Bindestrichen")
+    if js is None:
+        neu(f"effekte.js kennt „{k.get('js', k['id'])}“ nicht")
+        return None
+    if js["baue"] != "function" or js["zeige"] != "function" or type(js["n"]) is not int:
+        neu("ein Effekt hat n, baue und zeige")
+    if not isinstance(f, dict):
+        neu("Feld film fehlt")
+        return None
+    n, vorlage = js["n"], js.get("vorlage")
+    fremd = set(f) - {"lauf", "ende", "enden", "danach", "gruen", "vorher", "motiv", "zweck"}
+    if fremd:
+        neu(f"film: unbekanntes Feld „{sorted(fremd)[0]}“")
+    if f.get("lauf") not in LAEUFE:
+        neu(f"film: lauf ist {' oder '.join(LAEUFE)}")
+    if not str(f.get("zweck", "")).strip() or len(f["zweck"]) > 60:
+        neu("film: zweck in höchstens 60 Zeichen")
+    aus = {"paket": paket, "js": k.get("js", k["id"]), "name": k["name"], "kategorie": k.get("kategorie"), "zweck": f.get("zweck"),
+           "bilder": n, "lauf": f.get("lauf")}
+    if f.get("lauf") == "einmal":
+        # Kehrt der Effekt zur Szene zurück, geht sie danach weiter; sonst bleibt sein letztes Bild
+        schluss = lambda e, d: [e, d or ("szene" if vorlage and e >= n - 2 else "steht")]
+        enden = f.get("enden") or {"": f.get("ende")}
+        for name, e in enden.items():
+            if type(e) is not int or not 1 <= e <= n:
+                neu(f"film: ende{' ' + name if name else ''} ist ein Bild von 1 bis {n}")
+        if f.get("danach") not in (None, *DANACH) or f.get("danach") == "szene" and not vorlage:
+            neu("film: danach ist steht oder, auf einer Szene, szene")
+        if "enden" in f:
+            aus["enden"] = {name: schluss(e, f.get("danach")) for name, e in enden.items()}
+        else:
+            aus["ende"], aus["danach"] = schluss(f.get("ende"), f.get("danach"))
+    elif "ende" in f or "enden" in f:
+        neu("film: Eine Schleife hat kein ende")
+    if not LAENGE[0] <= n <= LAENGE[1]:
+        neu(f"{n} Bilder, erlaubt {LAENGE[0]} bis {LAENGE[1]}")
+    if f.get("gruen"):
+        aus["gruen"] = True
+    if f.get("vorher"):
+        aus["vorher"] = f["vorher"]
+        if f["vorher"] != "effekt" or not vorlage:
+            neu("film: vorher ist nur „effekt“, und nur auf einer Szene")
+    if js.get("varianten"):
+        aus["varianten"] = js["varianten"]
+    if js["leinwand"]:
+        aus["leinwand"] = True
+    if vorlage:
+        fremd = set(vorlage) - {"bild", "motiv", "motive", "zu", "unter"}
+        if fremd or "bild" not in vorlage:
+            neu("vorlage: {bild, motiv?, motive?, zu?, unter?}")
+        aus["vorlage"] = vorlage
+        wer_ = [vorlage[x] for x in ("motiv",) if x in vorlage] + list(vorlage.get("motive", []))
+        if wer_:
+            # Figuren heißen in den Musterszenen a, b, c
+            arten = {"figur" if re.fullmatch(r"[a-z]", m) else "ding" for m in wer_}
+            aus["motiv"] = f.get("motiv") or (arten.pop() if len(arten) == 1 else "beides")
+            if aus["motiv"] not in ("figur", "ding", "beides"):
+                neu("film: motiv ist figur, ding oder beides")
+    return aus
+
+
+def register():
+    """(Register, Fehler) aus allen Paketen."""
+    namen = pakete()
+    js, fehler, eintraege = aus_quelltext(namen), [], {}
+    kategorien = lies(os.path.join(ORT, "kategorien.json"))
+    for p in namen:
+        karten = lies(os.path.join(ORT, "pakete", p, "karten.json"))
+        for k in karten:
+            e = eintrag(p, k, js[p].get(k.get("js", k["id"])), fehler)
+            if e is None:
+                continue
+            if k["id"] in eintraege:
+                fehler.append(f"{p}/{k['id']}: Die Kennung steht schon in {eintraege[k['id']]['paket']}")
+            if e["kategorie"] not in kategorien:
+                fehler.append(f"{p}/{k['id']}: Kategorie „{e['kategorie']}“ gibt es nicht")
+            eintraege[k["id"]] = dict(e, text=k["text"])
+    return {"kategorien": kategorien, "effekte": dict(sorted(eintraege.items()))}, fehler
+
+
+def register_text(r):
+    j = lambda x: json.dumps(x, ensure_ascii=False)
+    z = [f'  {j(k)}: {j(e)}' for k, e in r["effekte"].items()]
+    return '{"kategorien": ' + j(r["kategorien"]) + ',\n "effekte": {\n' + ",\n".join(z) + "}}\n"
+
+
+def katalog_text(r):
+    ef = r["effekte"]
+    z = ["# Katalog der Spezialeffekte", "",
+         "Erzeugt von `scripts/build-effekte.py`: geändert werden die Karten der Pakete, nicht diese Datei.",
+         "Wann ein Effekt erlaubt ist und wie eine Szene ihn aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:",
+         "[Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html).", "",
+         "Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:", "",
+         "- **Szene**: liegt auf der Szene des Films; `motiv` und `zu` nennt sie, wo sie dabeistehen.",
+         "  **eigen**: bringt seine Bühne mit, die Szene hat keine.",
+         "- Dauer in Sekunden bis zu seinem Schluss oder **Schleife** (läuft bis zum Schnitt).",
+         "- **zurück**: Die Szene geht danach weiter. Sonst bleibt sein letztes Bild stehen.",
+         "- **grün**: trägt die eine grüne Stelle des Bildes.", ""]
+    zahl = lambda n: f"{n / FPS:.1f}".replace(".", ",") + " s"
+    for kat, name in r["kategorien"].items():
+        hier = [(k, e) for k, e in ef.items() if e["kategorie"] == kat]
+        if not hier:
+            continue
+        z += [f"## {name}", ""]
+        for k, e in hier:
+            v = e.get("vorlage")
+            teile = ["Szene" if v else "eigen"]
+            if v:
+                teile += [f"`motiv`: {e['motiv'] if e['motiv'] != 'beides' else 'Ding oder Figur'}".replace(": figur", ": Figur").replace(": ding", ": Ding")] if "motiv" in v else []
+                teile += [f"`motive`: {len(v['motive'])}"] if "motive" in v else []
+                teile += ["`unter`: worauf es steht, freiwillig"] if "unter" in v else []
+                teile += ["`zu`"] if "zu" in v else []
+            if e["lauf"] == "schleife":
+                teile.append("Schleife")
+            elif "enden" in e:
+                teile.append("`ende`: " + ", ".join(f"`{n}` {zahl(b)}{' zurück' if d == 'szene' else ''}" for n, (b, d) in e["enden"].items()))
+            else:
+                teile.append(zahl(e["ende"]) + (" zurück" if e["danach"] == "szene" else ""))
+            if e.get("varianten"):
+                teile.append("`variante`: " + ", ".join(f"`{x}`" for x in e["varianten"]))
+            if e.get("gruen"):
+                teile.append("grün")
+            z.append(f"- `{k}` {e['name']}: {e['zweck']} ({'; '.join(teile)})")
+        z.append("")
+    return "\n".join(z)
+
+
+# ── Portalseite und Probe ──────────────────────────────────────────────────
+def lade(datei, name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(CI, "scripts", datei))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def seite(r):
+    portal = lade("build-ci-site.py", "effekte_portal")
+    ef, esc = r["effekte"], html.escape
+    da = {k: n for k, n in r["kategorien"].items() if any(e["kategorie"] == k for e in ef.values())}
+    marken = "".join(f'<a class="cat-chip" href="#{k}">{esc(n)} <span>{sum(e["kategorie"] == k for e in ef.values())}</span></a>'
+                     for k, n in da.items())
+    daten = {"effekte": ef, "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
+    body = (f'<div class="cat-bar"><div class="se-suche"><input id="effekteSuche" type="search" '
+            f'placeholder="Effekte filtern: Name, Zweck, Kennung" aria-label="Spezialeffekte filtern"/>'
+            f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'
+            f'<nav class="cat-chips" aria-label="Kategorien">{marken}</nav></div>'
+            '<p class="lede">Höchstens einer je Film, und nur, wenn er die Aussage der Szene trägt. Regel: '
+            '<a href="https://github.com/daimpad/nozilla-ci/blob/main/EFFEKTE.md">EFFEKTE.md</a>.</p>'
+            + "".join(f'<section class="sec se-abschnitt" id="{k}"><h2>{esc(n)}.</h2><div class="se-raster" data-kategorie="{k}"></div></section>'
+                      for k, n in da.items())
+            + '<script type="application/json" id="effekteDaten">'
+            + json.dumps(daten, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    return portal.layout("spezialeffekte.html", "Spezialeffekte", "Bausteine · Seltene Bilder",
+                         "Bilder, die den Stil an einer Stelle mit Absicht brechen. Jeder läuft, solange er zu sehen ist; "
+                         "mit dem Regler lässt er sich Bild für Bild ansehen.",
+                         body, portal.IDX, head='<link rel="stylesheet" href="spezialeffekte.css"/>',
+                         scripts='<script src="spezialeffekte.js"></script>')
+
+
+def schreibe_seite(r, ziel):
+    """Seite nach <ziel>/ci und alles, was sie nachlädt, nach <ziel>/project/effekte."""
+    for p in ["kern", *pakete()]:
+        von = ordner(p)
+        nach = os.path.join(ziel, os.path.relpath(von, CI))
+        os.makedirs(nach, exist_ok=True)
+        for d in glob.glob(os.path.join(von, "*.js")):
+            shutil.copy(d, nach)
+    os.makedirs(os.path.join(ziel, "ci"), exist_ok=True)
+    with open(os.path.join(ziel, "ci", "spezialeffekte.html"), "w", encoding="utf-8") as fh:
+        fh.write(seite(r))
+
+
+def probe(r, namen):
+    """Zeichnet jeden Effekt in jeder Fassung an vier Bildern (scripts/effekt-bilder.mjs)."""
+    auftraege = [{"js": e["js"], "paket": e["paket"], "variante": v} for e in r["effekte"].values() if e["paket"] in namen
+                 for v in (e.get("varianten") or {"": 1})]
+    with tempfile.TemporaryDirectory(prefix="effekte-") as o:
+        von = os.path.join(o, "auftrag.json")
+        with open(von, "w", encoding="utf-8") as fh:
+            json.dump({"effekte": auftraege}, fh)
+        if subprocess.run(["node", os.path.join(CI, "scripts", "effekt-bilder.mjs"), von, os.path.join(o, "bilder.json")]).returncode:
+            sys.exit("✗ Probe der Spezialeffekte")
+    print(f"✓ {len(auftraege)} Fassungen von {sum(e['paket'] in namen for e in r['effekte'].values())} Effekten gezeichnet")
+
+
+def szenen_oder_ende(namen):
+    fehler = baue_alle(["kern", *namen])
+    for f in fehler:
+        print("✗", f)
+    if fehler:
+        sys.exit(1)
+
+
+def main():
+    nach = lambda option: sys.argv[sys.argv.index(option) + 1:]
+    if "--szenen" in sys.argv:
+        namen = nach("--szenen") or pakete()
+        szenen_oder_ende(namen)
+        print(f"✓ Musterszenen für {len(namen)} Pakete")
+        return
+    r, fehler = register()
+    if fehler:
+        print("✗ Spezialeffekte:")
+        for f in fehler:
+            print("  " + f)
+        sys.exit(1)
+    dateien = {REGISTER: register_text(r), KATALOG: katalog_text(r)}
+    if "--check" in sys.argv:
+        for pfad, inhalt in dateien.items():
+            if not os.path.isfile(pfad) or open(pfad, encoding="utf-8").read() != inhalt:
+                sys.exit(f"✗ {os.path.relpath(pfad, CI)} ist nicht aktuell: python3 scripts/build-effekte.py ausführen und committen.")
+        szenen_oder_ende(pakete())
+        print(f"✓ {len(r['effekte'])} Spezialeffekte in {len(pakete())} Paketen, Register und Katalog aktuell, Musterszenen gebaut")
+        return
+    if "--probe" in sys.argv:
+        namen = nach("--probe") or pakete()
+        szenen_oder_ende(namen)
+        probe(r, namen)
+        return
+    if "--seite" in sys.argv:
+        ziel = os.path.abspath(nach("--seite")[0])
+        szenen_oder_ende(pakete())
+        schreibe_seite(r, ziel)
+        print(f"✓ Portalseite mit {len(r['effekte'])} Spezialeffekten")
+        return
+    for pfad, inhalt in dateien.items():
+        with open(pfad + ".partial", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(inhalt)
+        os.replace(pfad + ".partial", pfad)
+    print(f"✓ {len(r['effekte'])} Spezialeffekte in {len(pakete())} Paketen")
+
+
+if __name__ == "__main__":
+    main()

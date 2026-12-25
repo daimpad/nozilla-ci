@@ -569,8 +569,10 @@ def abschnitte(s):
     hinweis = {k: f"Sinnbild; neben Personen: {v}" for k, v in s["sinnbilder"].items()}
     hinweis.update({k: "Miniatur, nur in der Übersicht quartier" for k in s["miniaturen"]})
     return [
-        ("szenen", "Szenen", "Proben aus project/kamera/, ganz abspielbar, mit Einblendungen und ohne Ton.",
-         [(k_szene, (os.path.join(K.QUELLE, x.name + ".json"),)) for x in K.szenen()]),
+        # Szenen mit einem Spezialeffekt brauchen den Browser; ihre Effekte laufen auf ci/spezialeffekte.html.
+        ("szenen", "Szenen", "Proben aus project/kamera/, ganz abspielbar, mit Einblendungen und ohne Ton. "
+         'Seltene Bilder stehen auf der Seite <a href="spezialeffekte.html">Spezialeffekte</a>.',
+         [(k_szene, (os.path.join(K.QUELLE, x.name + ".json"),)) for x in K.szenen() if not x.effekt]),
         ("motive", "Motive", "Vorlagen-Szenen für wiederkehrende Situationen; die Figuren blinzeln im Stand.",
          [(k_motiv, (k,)) for k, _ in s["motive"]]),
         ("orte", "Orte", "Bühnen mit Boden, Wänden oder Kulisse, je in allen ihren Stimmungen.", [(k_ort, (k,)) for k in O.ORTE]),
