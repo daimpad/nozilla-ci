@@ -549,7 +549,7 @@ def i_test_net(p):
 # ── Dialekt B — Pixel-Art als String-Art ──────────────────────────────────
 # Ein Motiv ist im Code direkt zu erkennen: '#' Signal-Gruen, 'o' dunkleres
 # Gruen, '+' helles Gruen, 'x' Tinte, '.' leer. Raster 8x8 auf 6er-Zellen ab
-# (4,4) — die rechte untere Ecke bleibt damit der Signatur.
+# (4,4).
 _PX_PALETTE = {"#": "green", "o": "deep", "+": "soft", "x": "ink"}
 
 
@@ -945,143 +945,16 @@ DIALECT = {**{s: "heavy" for s, _, _ in HEAVY},
            **{s: "concept" for s, _, _ in CONCEPT}}
 
 
-# Die Signatur: derselbe 6x6-Punkt unten rechts, den auch die 462 Katalog-
-# Icons tragen. Sie wird zentral beim Zeichnen gesetzt — nicht in den
-# einzelnen Motiven —, damit kein kuenftiges Icon sie vergessen kann.
-# Ganzzahlig, damit das Kernset denselben Quelltext ausgibt wie der Katalog
-# (rect x="54" …, nicht x="54.0" …) — eine Marke, eine Schreibweise.
-SIGNATURE = (54, 54, 6, 6)
-RESERVED = (52.0, 52.0)          # Faustregel fuer Entwuerfe: Ecke frei lassen
-
-
-def _sign(pen):
-    pen.solid(*SIGNATURE, GREEN)
-
-
 def draw(slide, slug, x, y, size, color):
     pen = Pen(slide, x, y, size, color)
     BY_SLUG[slug][1](pen)
-    _sign(pen)
 
 
 def to_svg(slug, color="currentColor"):
     lbl, fn = BY_SLUG[slug]
     pen = SvgPen(color)
     fn(pen)
-    _sign(pen)
     return pen.svg(lbl)
-
-
-class BoundsPen:
-    """Zeichnet nichts, sammelt nur Geometrie — fuer die Pruefung, ob ein Motiv
-    in die fuer die Signatur reservierte Ecke ragt. Bewusst exakt statt per
-    Huellrechteck: ein Stern oder ein Kreis beruehrt seine Bounding-Box-Ecke nie."""
-
-    HALF = 2.0                      # halbe Strichstaerke
-
-    def __init__(self):
-        self.color = "ink"
-        self.segs = []              # Strecken (Umrisse)
-        self.discs = []             # (cx, cy, r, gefuellt)
-        self.boxes = []             # gefuellte Rechtecke
-        self.polys = []             # gefuellte Vielecke
-
-    def line(self, x1, y1, x2, y2):
-        self.segs.append((x1, y1, x2, y2))
-
-    def _rect_segs(self, x, y, w, h):
-        self.segs += [(x, y, x + w, y), (x + w, y, x + w, y + h),
-                      (x + w, y + h, x, y + h), (x, y + h, x, y)]
-
-    def rect(self, x, y, w, h, fill=None):
-        self._rect_segs(x, y, w, h)
-        if fill is not None:
-            self.boxes.append((x, y, x + w, y + h))
-
-    def solid(self, x, y, w, h, fill):
-        self.boxes.append((x, y, x + w, y + h))
-
-    def circle(self, cx, cy, r, fill=None):
-        self.discs.append((cx, cy, r, fill is not None))
-
-    def dot(self, cx, cy, r, fill):
-        self.discs.append((cx, cy, r, True))
-
-    def poly(self, pts, close=False, fill=None):
-        pairs = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if close else [])
-        self.segs += [(a[0], a[1], b[0], b[1]) for a, b in pairs]
-        if fill is not None:
-            self.polys.append(list(pts))
-
-
-def _seg_hits_rect(x1, y1, x2, y2, r):
-    """Liang-Barsky: schneidet die Strecke das Rechteck?"""
-    rx0, ry0, rx1, ry1 = r
-    dx, dy = x2 - x1, y2 - y1
-    p = (-dx, dx, -dy, dy)
-    q = (x1 - rx0, rx1 - x1, y1 - ry0, ry1 - y1)
-    t0, t1 = 0.0, 1.0
-    for pi, qi in zip(p, q):
-        if pi == 0:
-            if qi < 0:
-                return False
-        else:
-            t = qi / pi
-            if pi < 0:
-                if t > t1:
-                    return False
-                t0 = max(t0, t)
-            else:
-                if t < t0:
-                    return False
-                t1 = min(t1, t)
-    return True
-
-
-def _disc_hits_rect(cx, cy, rad, filled, r):
-    from math import hypot
-    rx0, ry0, rx1, ry1 = r
-    nx, ny = max(rx0, min(cx, rx1)), max(ry0, min(cy, ry1))
-    near = hypot(cx - nx, cy - ny)
-    if filled:
-        return near <= rad
-    far = max(hypot(cx - x, cy - y) for x in (rx0, rx1) for y in (ry0, ry1))
-    return near <= rad + BoundsPen.HALF and far >= rad - BoundsPen.HALF
-
-
-def _point_in_poly(px, py, pts):
-    inside = False
-    j = len(pts) - 1
-    for i in range(len(pts)):
-        xi, yi = pts[i]; xj, yj = pts[j]
-        if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / (yj - yi) + xi:
-            inside = not inside
-        j = i
-    return inside
-
-
-def clearance_violations():
-    """Motive, die in die reservierte Ecke ragen — leere Liste heisst sauber."""
-    # Gesperrt ist genau die Flaeche des Punktes (54..60), geweitet um die halbe
-    # Strichstaerke der Motive — nicht der ganze Quadrant: der Katalog reicht
-    # selbst bis y=54, nur eben nicht in die Ecke.
-    h = BoundsPen.HALF
-    sx, sy, sw, sh = SIGNATURE
-    zone = (sx - h, sy - h, sx + sw + h, sy + sh + h)
-    bad = []
-    for slug, label, fn in ALL:
-        pen = BoundsPen()
-        fn(pen)
-        hit = (any(_seg_hits_rect(*seg, zone) for seg in pen.segs)
-               or any(_disc_hits_rect(*d, zone) for d in pen.discs)
-               or any(b[2] > zone[0] and b[3] > zone[1] and b[0] < zone[2] and b[1] < zone[3]
-                      for b in pen.boxes)
-               or any(_point_in_poly(cx, cy, poly)
-                      for poly in pen.polys
-                      for cx in (zone[0], zone[2]) for cy in (zone[1], zone[3])))
-        if hit:
-            bad.append((slug, label))
-    return bad
 
 
 def wordmark(slide, x, y, w, color, green=GREEN):

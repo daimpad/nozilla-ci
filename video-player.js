@@ -56,8 +56,7 @@
     }
   };
 
-  /* Paths of the CI icons nz-play, nz-pause … (project/assets/icons), without
-     their signature square: next to a control it reads as a stray dot. */
+  /* Paths of the CI icons nz-play, nz-pause … (project/assets/icons). */
   var ICON = {
     play: '<path d="M18 10 L52 32 L18 54 Z"/>',
     pause: '<rect x="16" y="12" width="10" height="40"/><rect x="38" y="12" width="10" height="40"/>',
@@ -78,7 +77,7 @@
   };
   function icon(name) {
     return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" aria-hidden="true" focusable="false">' +
-      ICON[name] + "</svg>";
+      ICON[name] + '</svg>';
   }
 
   function el(tag, cls, attrs) {

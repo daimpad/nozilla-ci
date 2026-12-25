@@ -70,8 +70,8 @@
 .page-head p { font-family: var(--nz-font-display); font-size: 21px; line-height: 1.35; color: var(--nz-text-muted); max-width: 62ch; }
 
 /* ── Startseite: Hero ────────────────────────────────────────────────────────
-   Links das Werkzeug (Suche), rechts die Bühne (Icon-Mosaik). Das grüne Feld
-   unten rechts im Mosaik sitzt dort, wo jedes Icon seine Signatur trägt. */
+   Links das Werkzeug (Suche), rechts die Bühne (Icon-Mosaik). Ein Feld
+   im Mosaik, das unten rechts, ist grün. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hero {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

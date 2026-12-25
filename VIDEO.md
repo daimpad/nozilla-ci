@@ -519,8 +519,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 * Gegenstände aus `project/assets/dinge/`, Zeichen aus `project/assets/`
   (`icon-*.svg`) und `project/assets/icons/` (`nz-*.svg`), nicht neu
   gezeichnet. Über der Szene steht ein Zeichen als Einblendung `zeichen`:
-  quadratisch in drei Größen, Striche wie im Zeichensatz, ganz in Tinte; die
-  Signatur wird nur grün, wenn das Zeichen die grüne Stelle des Bilds ist.
+  quadratisch in drei Größen, Striche wie im Zeichensatz, ganz in Tinte,
+  ohne grünen Punkt daneben (entschieden am 25. 12. 2026).
   Zeichen mit Schrift oder fremden Farben kommen nicht ins Bild
   (`project/kamera/regeln.json`, einblendungen.zeichen).
 
