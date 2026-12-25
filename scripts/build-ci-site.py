@@ -39,7 +39,7 @@ NAV = [
         ("bibliothek.html", "Bibliothek", ""),
         ("spezialeffekte.html", "Spezialeffekte", ""),
         ("design-system.html", "Design System", ""),
-        ("web-elemente.html", "Web-Elemente", "21"),
+        ("web-elemente.html", "Web-Elemente", "22"),
     ]),
     ("Anwendung", [
         ("print.html", "Print", "2"),
@@ -223,7 +223,7 @@ def build_index():
         ("KPI / Stats", "stats"), ("Stepper", "stepper"), ("Timeline", "timeline"),
         ("Banner", "banner"), ("Segmented Control", "segmented"), ("Button-Group", "segmented"),
         ("Range-Slider", "range"), ("Spinner", "loading"), ("Skeleton", "loading"),
-        ("Empty-State", "misc"), ("Description-List", "misc"), ("Count-Badge", "misc"),
+        ("Video-Player", "video"), ("Untertitel", "video"), ("Empty-State", "misc"), ("Description-List", "misc"), ("Count-Badge", "misc"),
     ]:
         idx.append({"t": label, "c": "Element", "u": f"web-elemente.html#{anchor}",
                     "k": f"{label} {anchor} element komponente baustein".lower()})
@@ -309,7 +309,7 @@ def p_index():
         ("katalog.html", "Icon-Katalog", "462 Motive in 68 Kategorien — durchsuchbar."),
         ("bilder.html", "Bilder", "Favicon, Social Preview und alle Marken-Grafiken."),
         ("design-system.html", "Design System", "Foundations und Kern-Komponenten, Light und Dark."),
-        ("web-elemente.html", "Web-Elemente", "21 Bausteine — Akkordeon, Modal, Toast und mehr."),
+        ("web-elemente.html", "Web-Elemente", "22 Bausteine — Akkordeon, Modal, Toast und mehr."),
         ("sprache.html", "Sprache", "Tonalität, Wortwahl, richtig gegen falsch."),
         ("print.html", "Print", "Briefpapier und Visitenkarte — Vorschau und PDF."),
         ("vorlagen.html", "Vorlagen", "Präsentationen und 14 Dokument-Vorlagen."),
@@ -359,7 +359,7 @@ def p_index():
       </section>"""
     facts = [(str(n_icons), "Kern-Icons", "icons.html"), ("462", "Katalog", "katalog.html"),
              (str(len(COLORS)), "Farbwerte", "farbe.html"), ("3", "Schriften", "typografie.html"),
-             ("21", "Web-Elemente", "web-elemente.html"), ("14", "Vorlagen", "vorlagen.html")]
+             ("22", "Web-Elemente", "web-elemente.html"), ("14", "Vorlagen", "vorlagen.html")]
     factrow = "".join(f'<a href="{h}"><b>{v}</b><span>{l} →</span></a>' for v, l, h in facts)
     body = f"""
       <nav class="facts" aria-label="Kennzahlen">{factrow}</nav>
@@ -790,7 +790,7 @@ def p_komponenten():
           <a class="card-link" href="../design-system.html"><div class="nz-label">Design System</div>
             <h3>Foundations &amp; Kern.</h3><p>Buttons, Cards, Formulare, Alerts, Tabellen — mit Light- und Dark-Theme.</p></a>
           <a class="card-link" href="../components.html"><div class="nz-label">Web-Elemente</div>
-            <h3>21 Bausteine.</h3><p>Akkordeon, Modal, Toast, Dropdown, Stepper, Timeline und mehr.</p></a>
+            <h3>22 Bausteine.</h3><p>Akkordeon, Modal, Toast, Dropdown, Stepper, Timeline und mehr.</p></a>
           <a class="card-link" href="../index.html"><div class="nz-label">CI-Dokument</div>
             <h3>Das Original.</h3><p>Die vollständige Fassung als durchgehendes Dokument.</p></a>
         </div>
@@ -1063,12 +1063,12 @@ def p_designsystem():
 
 
 def p_webelemente():
-    inner = extract_body("components.html")
+    inner = extract_body("components.html").replace('="project/', '="../project/')
     body = jump_nav(inner) + inner
     write("web-elemente.html", "Web-Elemente.", "Bausteine",
-          "21 wiederverwendbare Bausteine — die meisten laufen ohne JavaScript.",
-          body, head=extract_style("components.html"),
-          scripts='<script src="../design-system.js" defer></script>')
+          "22 wiederverwendbare Bausteine — die meisten laufen ohne JavaScript.",
+          body, head='<link rel="stylesheet" href="../video-player.css"/>\n' + extract_style("components.html"),
+          scripts='<script src="../design-system.js" defer></script>\n<script src="../video-player.js" defer></script>')
 
 
 def p_dokument():

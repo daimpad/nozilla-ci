@@ -17,7 +17,9 @@
   <meta name="twitter:image" content="project/assets/og-image.png"/>
   <link rel="stylesheet" href="project/fonts.css"/>
   <link rel="stylesheet" href="design-system.css"/>
+  <link rel="stylesheet" href="video-player.css"/>
   <script src="design-system.js" defer></script>
+  <script src="video-player.js" defer></script>
   <style>
     body { padding-bottom: var(--nz-space-10); }
     .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--nz-space-4); padding: var(--nz-space-4) var(--nz-space-6); background: var(--nz-bg); border-bottom: var(--nz-stroke-rule) solid var(--nz-line); }
@@ -67,6 +69,7 @@
         <a class="nz-badge" href="#segmented">Segmented</a>
         <a class="nz-badge" href="#range">Range</a>
         <a class="nz-badge" href="#loading">Loading</a>
+        <a class="nz-badge" href="#video">Video-Player</a>
         <a class="nz-badge" href="#misc">Mehr</a>
       </nav>
     </section>
@@ -275,6 +278,19 @@
           <span class="nz-skeleton nz-skeleton--block" style="margin-top:12px;"></span>
         </div>
       </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section" id="video">
+      <div class="section__head"><span class="section__num">Video</span><h2>Video-Player.</h2></div>
+      <p class="nz-muted">Untertitel lassen sich <mark>ein- und ausschalten</mark>. Sie stehen in der Freizone des Films (VIDEO.md, Abschnitt 2), auf dem Handy unter dem Bild. Tasten, solange der Player den Fokus hat: <kbd class="nz-kbd">Leertaste</kbd> Abspielen, <kbd class="nz-kbd">←</kbd> <kbd class="nz-kbd">→</kbd> 5 Sekunden, <kbd class="nz-kbd">U</kbd> Untertitel, <kbd class="nz-kbd">M</kbd> Ton, <kbd class="nz-kbd">F</kbd> Vollbild. Die Probe hat keinen Ton.</p>
+      <figure class="nz-player demo" data-nz-player aria-label="Probe des Video-Players">
+        <video controls playsinline preload="metadata" poster="project/assets/video/player-probe.jpg">
+          <source src="project/assets/video/player-probe.mp4" type="video/mp4"/>
+          <track kind="subtitles" src="project/assets/video/player-probe.de.vtt" srclang="de" label="Deutsch" default/>
+          <track kind="subtitles" src="project/assets/video/player-probe.en.vtt" srclang="en" label="English"/>
+        </video>
+      </figure>
     </section>
 
     <!-- MISC -->

@@ -165,6 +165,34 @@ nz.toast({ title: "Gespeichert", body: "Alle Messpunkte grün.", variant: "signa
 
 ---
 
+### Video-Player
+
+Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er braucht nur zwei Dateien, `video-player.css` und `video-player.js`, und läuft mit oder ohne `design-system.css`. Die Schriften kommen aus `project/fonts.css`. Probe: [`components.html#video`](./components.html).
+
+```html
+<link rel="stylesheet" href="video-player.css"/>
+<script src="video-player.js" defer></script>
+
+<figure class="nz-player" data-nz-player aria-label="Titel des Films">
+  <video controls playsinline preload="metadata" poster="vorschau.jpg">
+    <source src="film.mp4" type="video/mp4"/>
+    <track kind="subtitles" src="untertitel.de.vtt" srclang="de" label="Deutsch" default/>
+    <track kind="subtitles" src="untertitel.en.vtt" srclang="en" label="English"/>
+  </video>
+</figure>
+```
+
+- **Untertitel an oder aus:** Mit `default` an einer Spur sind sie anfangs an. Die Wahl der Besucher\*innen bleibt im Browser gespeichert (`localStorage`, Schlüssel `nz-untertitel`) und gilt für alle Filme der Seite. Bei zwei Spuren erscheint ein Knopf für die Sprache, ohne Spur fehlt der Schalter.
+- **Aussehen:** Inter Regular, Schwarz auf Weiß, 40 px bezogen auf 1920 px Breite, mittig in der Freizone (VIDEO.md, Abschnitt 2), harter Wechsel. Ist der Player schmaler als 560 px, stehen sie mit 16 px unter dem Bild.
+- **Tasten im Player:** Leertaste oder K abspielen, ← und → 5 Sekunden, U oder C Untertitel, M Ton, F Vollbild.
+- **Vorschaubild:** 16:9. Unten rechts steht der Startknopf, dort bleiben 320 × 320 px (bei 1920 × 1080) frei von Text.
+- **Sprache der Knöpfe:** folgt dem nächsten `lang` (Deutsch, Englisch). Später eingefügte Player startet `nz.player(figure)`.
+- **Andere Domain:** Liegen die Untertitel auf einer anderen Domain als die Seite, braucht `<video>` das Attribut `crossorigin="anonymous"` und der Server die passende CORS-Freigabe.
+- **Lokal ansehen:** nur über einen Webserver (`python3 -m http.server`). Öffnet man die Seite als Datei, sperrt der Browser die Untertitel, und der Schalter fehlt.
+- **iPhone:** Im Vollbild zeigt iOS nur das Video selbst; dort zeichnet das System die Untertitel in seinem eigenen Stil.
+
+`node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Handy und Vollbild im Browser.
+
 ## 🎨 Farben
 
 Unsere Palette hat **genau drei Rollen** — mehr nicht.
