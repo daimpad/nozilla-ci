@@ -182,9 +182,9 @@
   .nz-player__btn--cc svg { display: none; }
   .nz-player__btn--cc { letter-spacing: .04em; }
 }
-@container (max-width: 339.98px) {
+@container (max-width: 379.98px) {
   .nz-player__time span { display: none; }
-  /* Two languages: full screen stays in the row on a phone of 390 px */
+  /* Full screen stays in the row on a phone of 390 px, with two languages as well */
   .nz-player__time { padding-left: 6px; padding-right: 4px; }
   .nz-player__btn--cc { padding: 0 4px; letter-spacing: 0; }
 }

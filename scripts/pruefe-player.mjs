@@ -182,6 +182,7 @@ try {
     const klein = await p.locator(".nz-player__btn:visible, .nz-player__seek").evaluateAll((n) => n.map((x) => x.getBoundingClientRect()).filter((b) => b.width < 44 || b.height < 44).length);
     pruefe(`${breite} px: Tippflächen mindestens 44 px`, klein === 0, klein);
     await foto(p, `6-handy-${breite}`);
+    if (breite >= 390) pruefe(`${breite} px: alle Knöpfe in einer Reihe`, await p.locator(".nz-player__bar .nz-player__btn:visible").evaluateAll((n) => new Set(n.map((x) => Math.round(x.getBoundingClientRect().top))).size) === 1);
     await cc.tap();
     pruefe(`${breite} px: Schalter nimmt auch die Fläche weg`, (await p.boundingBox()).height < voll.height - 40);
     await kontext.close();
