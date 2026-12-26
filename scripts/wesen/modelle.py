@@ -110,7 +110,6 @@ def ohr_von_vorn(t, mehr=0.55):
     return zeichne
 
 
-BOCK_VERSATZ = 2.5  # Widder: Beine der fernen Seite so weit zurück, der nahen so weit vor (gang.py ebenso)
 BT_ARM_DX = 7.0     # Bedenkenträger verfeinert: Hand so weit nach außen (Anmerkung 17:13; leben.py dreht um sie)
 
 
@@ -554,40 +553,6 @@ def erdmaennchen(R):
     R.augen(kopf, plus=3)
     R.vor(24, kopf, aus=-0.8, plus=5)
     R.flach(kopf, [25], plus=4)
-
-
-@modell("sturer-bock")
-def sturer_bock(R):
-    # Anmerkung 16:18: Widder auf vier Beinen. Der Wollkörper ist lang (vorn bis unter den Kopf, hinten weit
-    # zurück), die Vorderbeine stehen vorn, die Hinterbeine hinten; im Profil steht er wie ein Widder, von vorn
-    # wie gezeichnet. Der Kopf sitzt vorn oben, die Hörner als unveränderte Bilder seitlich am Kopf.
-    leib = R.volumen(4, tiefe=lambda y, w, x: (0.8 * w + 4, -0.8 * w - 22), umriss=ellipse_d(0, -28, 19.5, 13),
-                     stil=buckel_stil(16, 0.62))
-    # Anmerkung 17:13 (schräg „Position der Füße verfeinern“): die Hinterbeine standen von vorn gezeichnet weit
-    # außen (±14,5) und im Raum ebenso, schräg standen drei Beine in einer Reihe und eins abseits. Jetzt stehen
-    # alle vier im Raum auf gleicher Spur (hinten ±8, vorn ±6), von vorn weiter wie gezeichnet (vorn_x); die
-    # Beine der fernen Seite stehen etwas zurück (BOCK_VERSATZ), so sind im Profil alle vier zu sehen
-    for beine, zb in (([0, 1], -26), ([2, 3], -26), ([5, 6], 6), ([7, 8], 6)):
-        x = (R[beine[0]].box[0] + R[beine[0]].box[2]) / 2
-        sx = 1 if x > 0 else -1
-        xb = sx * (8.0 if zb < 0 else abs(x))
-        R.bild(beine, ort=(xb, -8.5, zb + sx * BOCK_VERSATZ), plus=-2 if zb < 0 else 2, vorn_x=x - xb)
-    ZK = 13.0
-
-    def tiefe(y, w, x):
-        sch = min(1.0, max(0.0, (y + 50) / 12))
-        return ZK + 0.8 * w + 7 * sch, ZK - 0.6 * w
-    kopf = R.volumen(13, tiefe=tiefe, plus=2)
-    for i in (9, 10):
-        R.bild(i, ort=(R[i].mitte[0] * 0.92, R[i].mitte[1], ZK - 5), plus=-1)
-    R.platte(11, dreh="innen", z=ZK - 2, schwenk=30, plus=-1, hinter=kopf)
-    R.platte(12, dreh="innen", z=ZK - 2, schwenk=30, plus=-1, hinter=kopf)
-    R.flach(kopf, [14, 15, 16], plus=4)
-    R.augen(kopf, plus=3)
-    R.flach(kopf, [25], plus=5)
-    R.flach(kopf, [26], plus=5)
-    R.auf(kopf, [27, 28])
-    R.auf(kopf, [29])
 
 
 # ---- Tiere (Seitenzeichnungen: x der Zeichnung = Tiefe, 90° = gezeichnet) ----

@@ -1014,42 +1014,6 @@ def erdmaennchen(gruen=False):
     return s, (-27, -97, 22, 2)
 
 
-def sturer_bock(gruen=False):
-    """Sturheit: Arme verschränkt, gespaltene Hufe, gedrehte Hörner mit Ringen, Spitzbart, Ohren waagerecht."""
-    s = ""
-    for sx in (-1, 1):
-        x = sx * 8
-        s += F([(x - 6, 0, "e"), (x - 5.5, -4), (x - 3, -7), (x + 3, -7), (x + 5.5, -4), (x + 6, 0, "e"), (x + 0.8, 0, "e"), (x, -3.2, "e"), (x - 0.8, 0, "e")])
-    s += F(zotteln(oval(0, -21, 17, 15, 12), 2.2, lehne=0.3, seed=121, varianz=0.25), SIG if gruen else FL)
-    s += F(glied(kurve([((-15, -28), (-8, -20), (4, -20), (12, -23))], 6), 6.5, 5.5))
-    s += F([(11, -27, "e"), (15, -27), (17.5, -24), (15, -20.5), (11, -20.5, "e"), (13.5, -24, "e")])
-    s += F(glied(kurve([((15, -30), (8, -24), (-4, -23), (-12, -24))], 6), 6.5, 5.5))
-    s += F([(-11, -27.5, "e"), (-15, -27.5), (-17.5, -24.5), (-15, -21), (-11, -21, "e"), (-13.5, -24.5, "e")])
-    koerper, s = s, ""
-    for sx in (-1, 1):
-        horn = kurve([((sx * 7, -68), (sx * 14, -79), (sx * 28, -78), (sx * 29, -67)),
-                      ((sx * 29, -67), (sx * 29.5, -59), (sx * 21, -56), (sx * 19, -62))], 7)
-        s += F(glied(horn, 9, 4))
-        for t in (0.2, 0.35, 0.5, 0.65):
-            i = int(t * (len(horn) - 1))
-            a, b = horn[i - 1], horn[i + 1]
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            l = math.hypot(dx, dy) or 1
-            w = (9 + (4 - 9) * t) / 2
-            s += L([(horn[i][0] - dy / l * w, horn[i][1] + dx / l * w), (horn[i][0] + dy / l * w, horn[i][1] - dx / l * w)], 1.3)
-    s += F([(-5, -40, "e"), (-6, -34), (-3, -30), (0, -24, "e"), (2, -29), (5.5, -33), (5, -40, "e")])
-    for sx in (-1, 1):
-        s += F([(sx * 13, -59, "e"), (sx * 20, -61.5), (sx * 27, -59, "e"), (sx * 21, -55), (sx * 14, -55.5, "e")][::sx])
-        s += L([(sx * 16, -57.5), (sx * 23, -58.5)], 1.2)
-    s += F([(0, -72), (9, -70), (15, -63), (15, -53), (12, -45), (8, -39.5), (0, -37.5), (-8, -39.5), (-12, -45), (-15, -53), (-15, -63), (-9, -70)])
-    s += wechsel(linie("M-11,-58 L-3,-57 M3,-57 L11,-58", 2.2)
-                 + L([(-12, -65, "e"), (-7, -62), (-2, -60.5, "e")], 2.0) + L([(2, -60.5, "e"), (7, -62), (12, -65, "e")], 2.0),
-                 glubsch(-7, -57.5, 4.6) + glubsch(7, -57.5, 4.6))
-    s += L([(-3.5, -48.5), (-2, -46.5)], 1.6) + L([(3.5, -48.5), (2, -46.5)], 1.6)
-    s += wechsel(linie("M-4,-42.5 L4,-42.5", 2.0), ruhig(0, -43, 4))
-    return koerper + regt("kopf", s, schieben=(0, 4)), (-36, -82, 36, 2)
-
-
 def gluehwuermchen(gruen=False):
     """Lichtblick: Leuchtsegmente am Hinterleib, Halsschild über dem Köpfchen, Deckflügel, ein Hautflügel, drei Beinchen."""
     s = ""

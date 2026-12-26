@@ -25,6 +25,7 @@ Aufruf:
 import importlib.util
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,6 +64,29 @@ def kreis_pfad(x, y, r):
             f"C{f(x + c)},{f(y - r)} {f(x + r)},{f(y - c)} {f(x + r)},{f(y)} "
             f"C{f(x + r)},{f(y + c)} {f(x + c)},{f(y + r)} {f(x)},{f(y + r)} "
             f"C{f(x - c)},{f(y + r)} {f(x - r)},{f(y + c)} {f(x - r)},{f(y)} Z")
+
+
+def versetzt(d, k, dx=0.0, dy=0.0):
+    """Ein Pfad mit absoluten Punkten (M, L, C, Q, Z) im Maß k an einem anderen Ort."""
+    n = iter(range(len(d)))
+    return re.sub(r"-?\d+(?:\.\d+)?", lambda m: f(float(m.group()) * k + (dy if next(n) % 2 else dx)), d)
+
+
+def spiegelt(d, sx):
+    """Derselbe Pfad, bei sx = −1 an der senkrechten Achse gespiegelt."""
+    n = iter(range(len(d)))
+    return d if sx > 0 else re.sub(r"-?\d+(?:\.\d+)?", lambda m: m.group() if next(n) % 2 else f(-float(m.group())), d)
+
+
+def zug(p):
+    """Weicher geschlossener Zug durch die Punkte p (Catmull-Rom), wie tierkurve in project/effekte/kern/tiere.js."""
+    n = len(p)
+    d = f"M{f(p[0][0])},{f(p[0][1])}"
+    for i in range(n):
+        a, b, c, e = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
+        d += (f" C{f(b[0] + (c[0] - a[0]) / 6)},{f(b[1] + (c[1] - a[1]) / 6)} "
+              f"{f(c[0] - (e[0] - b[0]) / 6)},{f(c[1] - (e[1] - b[1]) / 6)} {f(c[0])},{f(c[1])}")
+    return d + " Z"
 
 
 def pupille(x, y, r):
@@ -771,29 +795,143 @@ def erdmaennchen(gruen=False):
     return s, (-26, -96, 22, 2)
 
 
-def sturer_bock(gruen=False):
+def suendenbock(gruen=False):
+    """Schuldzuweisung: Jemand hat ihm ein Schild umgehängt. Er sieht zur Seite, wer es war; die Ohren hängen."""
     s = ""
-    s += flaeche("M-14,0 C-16,-4 -13,-7 -8,-7 C-3,-7 -2,-4 -3,0 Z") + flaeche("M3,0 C2,-4 3,-7 8,-7 C13,-7 16,-4 14,0 Z")
-    s += flaeche("M-16,-6 C-20,-18 -16,-34 0,-35 C16,-34 20,-18 16,-6 C11,-2 -11,-2 -16,-6 Z", SIG if gruen else FL)
-    # Arme verschränkt
-    s += roehre("M-14,-26 C-6,-20 6,-20 13,-24", 5.5)
-    s += roehre("M14,-28 C6,-22 -6,-22 -13,-22", 5.5)
-    koerper, s = s, ""
-    # Hörner eingerollt
-    s += roehre("M-8,-68 C-16,-78 -28,-76 -28,-66 C-28,-58 -20,-56 -18,-62", 6)
-    s += roehre("M8,-68 C16,-78 28,-76 28,-66 C28,-58 20,-56 18,-62", 6)
-    # Kopf, Kinn hoch, Augen trotzig zu, Bart
-    s += flaeche("M-5,-40 C-6,-34 -3,-30 0,-29 C3,-30 6,-34 5,-40 Z")
-    s += flaeche("M-15,-54 C-16,-66 -8,-72 0,-72 C8,-72 16,-66 15,-54 C15,-44 8,-38 0,-38 "
-                 "C-8,-38 -15,-44 -15,-54 Z")
-    s += flaeche("M-15,-60 C-22,-60 -26,-56 -24,-53 C-21,-53 -18,-55 -15,-56 Z")
-    s += flaeche("M15,-60 C22,-60 26,-56 24,-53 C21,-53 18,-55 15,-56 Z")
-    s += wechsel(linie("M-11,-58 L-3,-57 M3,-57 L11,-58", 2.2)
-                 + linie("M-11,-64 C-8,-62 -5,-61 -2,-61 M2,-61 C5,-61 8,-62 11,-64", 2.0),
-                 glubsch(-7, -57.5, 4.6) + glubsch(7, -57.5, 4.6))
-    s += punkt(-2.5, -48, 1.1) + punkt(2.5, -48, 1.1)
-    s += wechsel(linie("M-4,-43 L4,-43", 2.0), ruhig(0, -43.5, 4))
-    return koerper + regt("kopf", s, schieben=(0, 4)), (-36, -80, 36, 2)
+    k, dy = 0.3, -74                      # Kopf aus dem Motif „Sündenbock“ (project/effekte/pakete/p55), im Maß der Figur
+    kopf = lambda d: versetzt(d, k, 0, dy)
+    # Hufe gespalten, Rumpf, Hände auf den Hüften
+    for sx in (-1, 1):
+        s += flaeche(f"M{sx * 2.5},-14 L{sx * 2.5},-4 C{sx * 2},-1 {sx * 2.5},0 {sx * 5},0 L{sx * 15},0 "
+                     f"C{sx * 17},0 {sx * 16.5},-3 {sx * 15},-5 L{sx * 14},-14 Z") + linie(f"M{sx * 9.5},0 L{sx * 9},-6")
+    s += flaeche("M-13,-56 C-17,-46 -19,-32 -18,-22 C-17,-12 -10,-10 0,-10 C10,-10 17,-12 18,-22 C19,-32 17,-46 13,-56 Z")
+    s += roehre("M-14,-48 C-24,-43 -29,-36 -27,-31 C-25,-27 -20,-26 -16,-26", 5.5)
+    s += roehre("M14,-48 C24,-43 29,-36 27,-31 C25,-27 20,-26 16,-26", 5.5)
+    # das Schild (Ding, eckig) an seiner Schnur
+    s += linie("M-8,-47 L-10,-32 M8,-47 L10,-32")
+    s += eckig(-13, -32, 26, 18, SIG if gruen else FL)
+    s += linie("M0,-28.2 L0,-22.4", 3) + pupille(0, -18.2, 1.6)
+    rumpf, s = s, ""
+    # Ohren hängen, Hörner mit Ringen
+    for sx, name in ((-1, "ohr_l"), (1, "ohr_r")):
+        o = lambda d: kopf(spiegelt(d, sx))
+        s += regt(name, f'<g transform="rotate({24 * sx} {f(sx * 14)} {f(dy - 8)})">'
+                  + flaeche(o("M46,-44 C80,-62 122,-60 142,-45 C126,-24 86,-16 46,-16 Z")) + linie(o("M70,-34 C92,-44 108,-46 120,-44"))
+                  + "</g>", drehen=(sx * 14, dy - 8, sx * 16))
+        s += flaeche(o("M14,-72 C20,-128 52,-168 104,-164 C128,-160 138,-140 132,-122 C112,-138 78,-128 52,-68 Z"))
+        s += linie(o("M23,-107 L45,-96 M39,-139 L64,-115 M70,-160 L87,-130"))
+    # Bart, Kopf mit schmaler Schnauze, Stirnlocke
+    s += flaeche(kopf("M-19,80 C-24,108 -10,116 2,131 C8,116 24,106 19,80 Z"))
+    s += flaeche(zug([(x * k, y * k + dy) for x, y in
+                      ((0, -86), (40, -80), (62, -50), (60, -8), (45, 34), (43, 66), (29, 92), (0, 100),
+                       (-29, 92), (-43, 66), (-45, 34), (-60, -8), (-62, -50), (-40, -80))]))
+    s += linie(kopf("M-9,-84 C-5,-72 -5,-62 -9,-54 M8,-85 C10,-74 8,-66 5,-60"))
+    for ex in (-9.8, 9.8):
+        s += glubsch(ex, dy - 5, 6.2, 0.85, -0.45, 0.5)
+    s += wechsel(linie(f"M-16,{f(dy - 13)} C-13,{f(dy - 16)} -9,{f(dy - 17.5)} -5.5,{f(dy - 17)} "
+                       f"M16,{f(dy - 13)} C13,{f(dy - 16)} 9,{f(dy - 17.5)} 5.5,{f(dy - 17)}", 2.0))
+    s += linie(kopf("M-19,48 C-16,43 -12,43 -8,47 M19,48 C16,43 12,43 8,47"))
+    s += wechsel(linie(kopf("M-18,78 C-10,68 8,68 18,74"), 2.0), ruhig(0, dy + 22, 4))
+    return rumpf + s, (-46, -126, 46, 2)
+
+
+def kroete(gruen=False):
+    """Kompromiss, der zu schlucken ist: sitzt breit auf dem Teller, das Maul ein Strich, die Lider halb."""
+    k, dy = 0.34, -7
+    p = lambda punkte, sx=1: [(sx * x * k, y * k + dy) for x, y in punkte]
+    o = lambda d, sx=1: versetzt(spiegelt(d, sx), k, 0, dy)
+    # Teller (Ding), dahinter nichts
+    teller = flaeche("M-66,-8 C-58,-1 -44,0 -30,0 L30,0 C44,0 58,-1 66,-8 Z")
+    s = ""
+    for sx in (-1, 1):
+        # Hinterbein angewinkelt, lange Zehen nach außen
+        s += flaeche(o("M84,-20 C86,-8 88,2 97,2 C105,2 106,-7 111,-9 C113,-2 116,3 124,3 C132,3 134,-6 139,-10 "
+                       "C142,-4 146,-1 153,-2 C160,-4 154,-16 138,-32 Z", sx))
+        s += flaeche(zug(p(((66, -70), (96, -92), (130, -86), (150, -56), (142, -22), (112, -8), (78, -12)), sx)))
+    s += flaeche(zug(p(((0, -146), (44, -146), (82, -132), (98, -110), (107, -100), (108, -88), (105, -78), (112, -58),
+                        (106, -28), (78, -6), (0, -1), (-78, -6), (-106, -28), (-113, -52), (-106, -64), (-112, -78),
+                        (-105, -90), (-97, -112), (-82, -132), (-44, -146)))), SIG if gruen else FL)
+    s += regt("kehle", linie(o("M-54,-78 C-57,-50 -34,-36 0,-36 C34,-36 57,-50 54,-78")), schieben=(0, 2.4))
+    for sx in (-1, 1):
+        # Vorderbein, Zehen einwärts, Drüse hinter dem Auge
+        s += flaeche(o("M82,-62 C98,-50 92,-30 74,-18 C78,-8 80,4 72,5 C64,6 64,-3 60,-5 C59,3 57,9 50,9 C42,9 42,0 40,-3 "
+                       "C37,3 33,6 27,3 C20,-2 30,-14 40,-22 C56,-30 62,-40 58,-52", sx))
+        s += flaeche(zug(p(((74, -124), (91, -118), (102, -99), (97, -86), (83, -93), (72, -108)), sx)), FL, FEIN)
+    for x, y, r in ((-126, -58, 7), (122, -66, 5.5), (131, -42, 7), (0, -132, 6)):
+        s += kreis(x * k, y * k + dy, r * k, FL, FEIN)
+    # Augen auf ihren Höckern, die Pupille liegt quer
+    for sx in (-1, 1):
+        s += flaeche(o("M12,-136 C12,-170 28,-192 56,-192 C84,-192 98,-168 90,-132 C70,-118 34,-118 12,-136 Z", sx))
+        s += glubsch(sx * 53 * k, -157 * k + dy, 8.6, -0.3, 0.1, 0.56) + lid(sx * 53 * k, -157 * k + dy, 8.6, -0.12)
+    s += wechsel(linie(o("M-74,-84 C-46,-90 46,-90 74,-84"), 2.2),
+                 linie(o("M-74,-92 C-46,-80 46,-80 74,-92"), 2.2))
+    s += pupille(-9 * k, -111 * k + dy, 1.1) + pupille(9 * k, -111 * k + dy, 1.1)
+    return teller + s, (-68, -76, 68, 2)
+
+
+def archiveule(gruen=False):
+    """Erfahrungswissen: sitzt auf dem Aktenstapel und zeigt mit dem Flügel auf den einen Ordner, um den es geht."""
+    k, dy = 0.32, -24
+    o = lambda d, sx=1: versetzt(spiegelt(d, sx), k, 0, dy)
+    s = ""
+    # Stapel aus drei Ordnern (Dinge, eckig), der mittlere steht vor
+    s += eckig(-33, -8, 62, 8) + eckig(-24, -16, 66, 8, SIG if gruen else FL) + eckig(-31, -24, 60, 8)
+    s += eckig(-27, -6, 9, 4, FL, FEIN) + eckig(26, -14, 11, 4, FL, FEIN) + eckig(-25, -22, 9, 4, FL, FEIN)
+    # Schwanz fehlt von vorn, Krallen greifen die Kante, Leib mit Brustfedern
+    s += flaeche(zug([(x * k, y * k + dy) for x, y in
+                      ((0, -262), (58, -236), (88, -164), (84, -80), (50, -16), (0, -4), (-50, -16), (-84, -80), (-88, -164), (-58, -236))]))
+    s += zehen(-9, 3, 2.4, dy) + zehen(9, 3, 2.4, dy)
+    s += linie(o("M-42,-112 C-34,-98 -22,-98 -14,-112 M14,-112 C22,-98 34,-98 42,-112 M-28,-80 C-20,-66 -8,-66 0,-80 "
+                 "M0,-80 C8,-66 20,-66 28,-80 M-14,-48 C-6,-34 6,-34 14,-48"))
+    s += flaeche(o("M-80,-168 C-118,-130 -114,-60 -64,-22 C-60,-70 -58,-120 -80,-168 Z")) + linie(o("M-94,-108 C-88,-84 -80,-66 -72,-52"))
+    s += regt("fluegel", flaeche(o("M76,-172 C150,-144 196,-70 206,34 L178,-10 L174,26 L146,-26 L136,4 L112,-62 C100,-96 84,-118 76,-172 Z")),
+              drehen=(24, dy - 52, 9))
+    rumpf, s = s, ""
+    # Kopf mit Federohren und Augenkreisen
+    for sx in (-1, 1):
+        s += flaeche(o("M34,-262 L74,-322 L86,-240 Z", sx))
+    s += flaeche(zug([(x * k, y * k + dy) for x, y in
+                      ((0, -290), (66, -280), (108, -232), (100, -176), (54, -142), (0, -136), (-54, -142), (-100, -176), (-108, -232), (-66, -280))]))
+    for sx in (-1, 1):
+        s += kreis(sx * 41 * k, -206 * k + dy, 14.2, FL, FEIN)
+    for sx in (-1, 1):
+        s += glubsch(sx * 41 * k, -206 * k + dy, 10, 0.75, 0.6, 0.5) + lid(sx * 41 * k, -206 * k + dy, 10, -0.5)
+    s += f'<path d="{o("M-12,-196 C-4,-206 4,-206 12,-196 L2,-162 Z")}" fill="{INK}" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+    return rumpf + regt("kopf", s, drehen=(0, dy - 46, 9)), (-40, -130, 70, 2)
+
+
+def strohmann(gruen=False):
+    """Vorgeschoben: Kopf aus Sackleinen, Rock an der Stange, aus Ärmeln und Saum steht Stroh. Er redet, ohne etwas zu sagen."""
+    k, dy = 0.3, -70
+    o = lambda d: versetzt(d, k, 0, dy)
+    halme = lambda x, y, winkel, l, faecher=((-34, 0.8), (-16, 1.05), (2, 0.9), (19, 1.1), (36, 0.75)): linie(" ".join(
+        f"M{f(x)},{f(y)} L{f(x + l * q * math.sin(math.radians(a)))},{f(y + l * q * math.cos(math.radians(a)))}"
+        for a, q in ((winkel + d, q) for d, q in faecher)))
+    s = eckig(-3, -28, 6, 28)                                    # Stange
+    s += halme(-10, -27, -8, 9) + halme(11, -27, 9, 9)
+    for sx, name in ((-1, "arm_l"), (1, "arm_r")):
+        s += regt(name, halme(sx * 45, -61 if sx < 0 else -52, sx * (100 if sx < 0 else 84), 11)
+                  + roehre(f"M{sx * 14},-60 C{sx * 24},{-58 if sx < 0 else -50} {sx * 34},{-58 if sx < 0 else -50} {sx * 44},{-61 if sx < 0 else -52}", 8.5),
+                  drehen=(sx * 14, -60, sx * -15))
+    # Rock mit Aufschlägen, ein Flicken (Ding, eckig) trägt das Grün
+    s += flaeche("M-14,-64 C-19,-62 -20,-57 -20,-50 L-21,-27 L21,-27 L20,-50 C20,-57 19,-62 14,-64 Z")
+    s += linie("M0,-46 L0,-27 M-10,-64 L-7,-55 L0,-46 L7,-55 L10,-64", 2.0) + pupille(4.5, -41, 1.3) + pupille(4.5, -34, 1.3)
+    s += f'<g transform="rotate(-8 -11 -37)">{eckig(-16.5, -42.5, 11, 11, SIG if gruen else FL, FEIN)}</g>'
+    s += linie("M-18.6,-36.4 L-15,-36.9 M-7,-38 L-3.6,-38.5 M-12.1,-44.4 L-11.7,-41.2 M-10.6,-33 L-10.1,-29.8")
+    rock, s = s, ""
+    # Hals mit Stroh, Kopf, Naht, Hut
+    s += eckig(-5, dy - 2, 10, 9)
+    s += halme(-11, dy - 3, -52, 10, ((-24, 0.9), (4, 1.1), (30, 0.9))) + halme(11, dy - 3, 52, 10, ((-30, 0.9), (-4, 1.1), (24, 0.9)))
+    s += flaeche(o("M-46,-8 C-84,-40 -88,-128 -52,-160 C-26,-178 26,-178 52,-160 C88,-128 84,-40 46,-8 C16,4 -16,4 -46,-8 Z"))
+    s += linie(o("M-60,-22 C-24,-8 24,-8 60,-22"), 2.0)
+    for ex in (-29, 29):
+        s += linie(o(f"M{ex - 13},-111 L{ex + 13},-85 M{ex + 13},-111 L{ex - 13},-85"), 2.5)
+    s += flaeche(o("M-9,-80 L9,-80 L0,-64 Z"), FL, FEIN)
+    s += wechsel(flaeche(o("M-32,-52 C-12,-58 12,-58 32,-52 C28,-26 12,-18 0,-18 C-12,-18 -28,-26 -32,-52 Z"), INK, 2.0),
+                 linie(o("M-32,-46 C-12,-34 12,-34 32,-46"), 2.0) + linie(o("M-17,-49 L-17,-32 M0,-46 L0,-28 M17,-49 L17,-32")))
+    s += flaeche(o("M-58,-146 C-52,-226 -28,-236 0,-236 C28,-236 52,-226 58,-146 Z"))
+    s += flaeche(o("M-130,-146 C-60,-172 60,-172 130,-146 C138,-134 124,-126 110,-130 C50,-150 -50,-150 -110,-130 C-124,-126 -138,-134 -130,-146 Z"))
+    return rock + regt("kopf", s, drehen=(0, dy, 5)), (-57, -143, 57, 2)
 
 
 def gorilla(gruen=False):
@@ -885,8 +1023,11 @@ WESEN = [
     ("kugelfisch", "Kugelfisch", "Wichtigtuerei", kugelfisch, True),
     ("bedenkentraeger", "Bedenkenträger", "Bedenken", bedenkentraeger, True),
     ("erdmaennchen", "Erdmännchen", "Neugier", erdmaennchen, True),
-    ("sturer-bock", "Sturer Bock", "Sturheit", sturer_bock, True),
+    ("suendenbock", "Sündenbock", "Schuldzuweisung", suendenbock, True),
     ("gluehwuermchen", "Glühwürmchen", "Lichtblick", gluehwuermchen, True),
+    ("kroete", "Kröte auf dem Teller", "schwer verdaulicher Kompromiss", kroete, True),
+    ("archiveule", "Archiveule", "Erfahrungswissen", archiveule, True),
+    ("strohmann", "Strohmann", "verdeckte Interessen", strohmann, True),
 ]
 
 # Regung im Stand je Wesen (Abschnitt Regung): wenige typische Bewegungen im Takt, dann Ruhe.
@@ -914,8 +1055,11 @@ REGUNG = {
     "kugelfisch": takt("surrt mit den Flossen", [["flosse_l", "flosse_r"]] * 4, 2, 2, zyklus=100),
     "bedenkentraeger": takt("hebt den Arm: aber, aber", [["arm"]] * 2, 4, 4, abstand=10, zyklus=130),
     "erdmaennchen": takt("schaut sich um", [["blick"]], 6, 6, halten=24, zyklus=130),
-    "sturer-bock": takt("senkt die Hörner zum Stoß", [["kopf"]] * 2, 3, 5, abstand=10, zyklus=130),
+    "suendenbock": takt("lässt die Ohren sinken", [["ohr_l", "ohr_r"]], 8, 8, halten=14, zyklus=130),
     "gluehwuermchen": takt("surrt mit dem Flügel", [["fluegel"]] * 4, 2, 2, zyklus=90, blinzeln=0),
+    "kroete": takt("bläht die Kehle", [["kehle"]] * 3, 5, 5, abstand=12, zyklus=120),
+    "archiveule": takt("legt den Kopf schief und zeigt", [["kopf"], ["fluegel"]], 7, 7, halten=8, zyklus=140),
+    "strohmann": takt("redet mit Armen und Kopf", [["arm_l", "kopf"], ["arm_r", "-kopf"]] * 2, 4, 4, abstand=9, zyklus=120, blinzeln=0),
 }
 
 

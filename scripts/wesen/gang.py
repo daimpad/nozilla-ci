@@ -532,24 +532,6 @@ def g_erdmaennchen(W):
     return g
 
 
-@gang_von("sturer-bock", "trabt auf vier Beinen (diagonal), der Kopf nickt im Takt")
-def g_sturer_bock(W):
-    g = Gang(W, "gehen", 18)
-    beine = W.wahl(-20, -18, 20, 1, art=G.Bild)
-    for i in beine:
-        x0, _, x1, _ = W.lage[i]
-        u = (x0 + x1) / 2
-        hinten = abs(u) > 10
-        q = (-26.0 if hinten else 6.0) + (1 if u > 0 else -1) * M.BOCK_VERSATZ
-        # diagonal: hinten links mit vorn rechts, hinten rechts mit vorn links
-        phase = 0.0 if (u < 0) == hinten else 0.5
-        g.bein([i], u, -16, phase, 20, 2.8, q=q)
-    g.wipp, g.roll = 1.0, 1.5
-    g.takt = [("kopf", 0.3, 9, 0.0)]
-    g.koerper()
-    return g
-
-
 # ── Tiere (Seitenzeichnung: u läuft in Blickrichtung) ────────────────────────────────────────────────────
 
 def beine_seite(W, idx, v_huefte, phasen, grad, heben, g):

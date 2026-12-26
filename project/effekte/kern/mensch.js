@@ -139,22 +139,45 @@ const MENSCH = (() => {
   }
 
   /* ---- Gesicht (build-ausdruck.py, gesicht()) ---- */
-  function gesicht(p, th, w) {
-    const t = th * RAD, st = Math.sin(t), cm = Math.cos(t), al = Math.asin(.36), zug = 1 - .25 * Math.abs(st), seh = p.seh || [0, 0], lid = p.lid || 0, augen = lid > .75 && !["froh", "sanft", "kneifen"].includes(p.augen) ? "zu" : p.augen || "punkt", brauen = p.brauen || "keine", mund = p.mund || "laecheln";
-    const dx = seh[0] * .32 * R, dy = seh[1] * .22 * R, Y = v => dy + v * R, innen = v => Math.sqrt(Math.max(0, 1 - v * v)) - .1, wm = w * .74, wf = w * .82;
-    const zieh = (d, b = wm) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, linie = (a, b, c, d, br) => zieh(`M${P([a, b])}L${P([c, d])}`, br), bogen = (a, b, c, d, e, g, br) => zieh(`M${P([a, b])}Q${P([c, d])} ${P([e, g])}`, br);
-    let mx = dx + .66 * R * st, pos = [-al, al].map(e => [dx + R * Math.sin(t + e) * zug, Math.min(Math.cos(t + e) / Math.cos(al), 1)]).filter(q => q[1] > .13), zurueck = 0, bz = 0, s = "";
+  /* Platz der Augen und Mitte des Munds; seh dreht das Gesicht, am Rand des Kopfs bleibt es stehen */
+  const innen = v => Math.sqrt(Math.max(0, 1 - v * v)) - .1;
+  function augenplatz(t, augen, seh) {
+    const st = Math.sin(t), al = Math.asin(.36), zug = 1 - .25 * Math.abs(st), dx = seh[0] * .32 * R;
+    let mx = dx + .66 * R * st, pos = [-al, al].map(e => [dx + R * Math.sin(t + e) * zug, Math.min(Math.cos(t + e) / Math.cos(al), 1)]).filter(q => q[1] > .13), zurueck = 0;
     for (const [ex, c] of pos) zurueck = Math.max(zurueck, Math.abs(ex) - (innen(-.12 + seh[1] * .22) * R - (augen === "gross" ? .19 : .15) * R * Math.max(c, .7)));
     if (zurueck > 0) { zurueck *= Math.sign(pos[0][0] + pos[pos.length - 1][0]); pos = pos.map(([a, c]) => [a - zurueck, c]); mx -= zurueck; }
+    return { mx, pos };
+  }
+  /* Wie weit seh das Gesicht dreht, [quer, senkrecht] in Einheiten, und wohin ein Punkt auf dem Kopf dabei wandert */
+  function versatz(p, th) {
+    const seh = p.seh || [0, 0], t = th * RAD, von = augenplatz(t, p.augen, [0, 0]).pos, nach = augenplatz(t, p.augen, seh).pos;
+    return [von.length && nach.length ? Math.round((nach[0][0] - von[0][0]) * 4) / 4 : 0, von.length ? Math.round(seh[1] * .22 * R * 4) / 4 * .8 : 0];
+  }
+  const wandert = (x, y, dx, dy) => { const k = Math.max(1 - (x * x + y * y) / (R * 1.07) ** 2, 0) ** .95; return [x + dx * k, y + dy * k]; };
+  /* Hinter Gläsern sitzen die Augen mitten im Glas der gespeicherten Richtung und wandern mit ihm; der Blick rückt sie darin nur wenig (build-ausdruck.py, BRILLE_BLICK) */
+  function glasaugen(p, th, augen) {
+    const n = Math.round(th / 45) * 45 * RAD, seh = p.seh || [0, 0], d = versatz(p, th), profil = Math.abs(Math.sin(n)) > .9;
+    return augenplatz(n, augen, [0, 0]).pos.map(([ex, c]) => { const [x, y] = wandert(profil ? Math.sign(ex) * 10.3 : ex, -.12 * R, ...d); return [x + .6 * seh[0], c, y + .12 * R + .7 * seh[1]]; });
+  }
+  /* Ein unbekannter Name ließe Auge, Braue oder Mund einfach weg: lieber ein Fehler in der Probe. augen „keine“ ist für Motive, die die Augen selbst zeichnen */
+  const NAMEN = { augen: ["keine", "punkt", "gross", "klein", "froh", "sanft", "zu", "halb", "kneifen"], brauen: ["keine", "hoch", "weit", "gerade", "tief", "sorge", "aerger", "skeptisch"],
+    mund: ["keiner", "ruhig", "laecheln", "klein", "froh", "runter", "staunen", "o", "warnen", "lachen", "sprechen", "gerade", "schief", "schmunzeln", "welle", "gepresst"] };
+  function gesicht(p, th, w) {
+    for (const k in NAMEN) if (p[k] && !NAMEN[k].includes(p[k])) throw new Error(`MENSCH: ${k} „${p[k]}“ gibt es nicht (${NAMEN[k].join(", ")})`);
+    const t = th * RAD, st = Math.sin(t), cm = Math.cos(t), seh = p.seh || [0, 0], lid = p.lid || 0, augen = lid > .75 && !["froh", "sanft", "kneifen"].includes(p.augen) ? "zu" : p.augen || "punkt", brauen = p.brauen || "keine", mund = p.mund || "laecheln";
+    const dy = seh[1] * .22 * R, Y = v => dy + v * R, wm = w * .74, wf = w * .82;
+    const zieh = (d, b = wm) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, linie = (a, b, c, d, br) => zieh(`M${P([a, b])}L${P([c, d])}`, br), bogen = (a, b, c, d, e, g, br) => zieh(`M${P([a, b])}Q${P([c, d])} ${P([e, g])}`, br);
+    let { mx, pos } = augenplatz(t, augen, seh), bz = 0, s = "";
+    const glas = KOPF[p.wer]?.glas; if (glas) pos = glasaugen(p, th, augen);
     for (const [ex, c] of pos) bz = Math.max(bz, Math.abs(ex) + .16 * R * Math.max(c, .35) - innen(-.55 + seh[1] * .22) * R);
     bz *= Math.sign(mx);
-    pos.forEach(([ex, c], i) => {
-      const nach = pos.length === 1 ? (st < 0 ? 1 : -1) : mx > ex + .01 ? 1 : -1, b = .17 * R * Math.max(c, .35), r = { punkt: .15, gross: .19, klein: .1 }[augen];
-      if (r) s += `<ellipse cx="${z1(ex)}" cy="${z1(Y(-.12))}" rx="${z1(r * R * (c > .98 ? 1 : Math.max(c, .7)))}" ry="${z1(r * R * (1 - lid))}" fill="${INK}"/>`;
+    pos.forEach(([ex, c, dg = dy], i) => {
+      const Y = v => dg + v * R, eng = glas ? .6 : .7, nach = pos.length === 1 ? (st < 0 ? 1 : -1) : mx > ex + .01 ? 1 : -1, b = .17 * R * Math.max(c, .35), r = { punkt: .15, gross: glas ? .165 : .19, klein: .1 }[augen];
+      if (r) s += `<ellipse cx="${z1(ex)}" cy="${z1(Y(-.12))}" rx="${z1(r * R * (c > .98 ? 1 : Math.max(c, eng)))}" ry="${z1(r * R * (1 - lid))}" fill="${INK}"/>`;
       else if (augen === "froh") s += bogen(ex - b, Y(-.06), ex, Y(-.3), ex + b, Y(-.06), wf);
       else if (augen === "sanft") s += bogen(ex - b, Y(-.18), ex, Y(.04), ex + b, Y(-.18), wf);
       else if (augen === "zu") s += linie(ex - b, Y(-.12), ex + b, Y(-.12), wf);
-      else if (augen === "halb") { const a = .17 * R, rx = a * Math.max(c, .7); s += `<path d="M${P([ex - rx, Y(-.14)])}A${z1(rx)} ${z1(a)} 0 0 0 ${P([ex + rx, Y(-.14)])}Z" fill="${INK}"/>` + linie(ex - rx * 1.3, Y(-.14), ex + rx * 1.3, Y(-.14)); }
+      else if (augen === "halb") { const a = .17 * R, rx = a * Math.max(c, eng); s += `<path d="M${P([ex - rx, Y(-.14)])}A${z1(rx)} ${z1(a)} 0 0 0 ${P([ex + rx, Y(-.14)])}Z" fill="${INK}"/>` + linie(ex - rx * 1.3, Y(-.14), ex + rx * 1.3, Y(-.14)); }
       else if (augen === "kneifen") s += zieh(`M${P([ex - nach * b, Y(-.25)])}L${P([ex + nach * b * .7, Y(-.12)])}L${P([ex - nach * b, Y(.01)])}`, wf);
       const bb = .16 * R * Math.max(c, .35), e = ex - bz, au = e - nach * bb, inn = e + nach * bb, art = brauen === "skeptisch" ? (i === 0 ? "weit" : "tief") : brauen;
       s += { hoch: () => bogen(e - bb, Y(-.48), e, Y(-.6), e + bb, Y(-.48)), weit: () => bogen(e - bb, Y(-.52), e, Y(-.7), e + bb, Y(-.52)), gerade: () => linie(e - bb, Y(-.5), e + bb, Y(-.5)), tief: () => linie(e - bb, Y(-.4), e + bb, Y(-.4)), sorge: () => linie(au, Y(-.42), inn, Y(-.6)), aerger: () => linie(au, Y(-.6), inn, Y(-.38)) }[art]?.() || "";
@@ -175,7 +198,34 @@ const MENSCH = (() => {
   }
   /* Haar, Bart, Hut: aus quelle.py für die nächste gespeicherte Richtung, [hinter dem Kopf, davor] */
   const teile = new Map();
-  function aussehen(wer, th, w) {
+  /* Dreht seh das Gesicht, dreht das Haar mit: Was auf dem Kopf liegt, wandert wie auf einer Kugel, der Umriss bleibt.
+     Lange Stücke werden vorher geteilt, damit ein Hutband sich wölbt und nicht knickt */
+  function mitdrehen(t, dx, dy) {
+    const ort = (x, y) => wandert(x / 3, y / 3, dx, dy).map(v => z1(v * 3)).join(",");
+    return t.replace(/ d="([^"]+)"/g, (_, d) => {
+      let aus = "", x = 0, y = 0, ax = 0, ay = 0;
+      const teilt = (n, wo) => { for (let i = 1; i <= n; i++) aus += "L" + ort(...wo(i / n)); };
+      for (const [, art, z] of d.matchAll(/([MLQZ])([^MLQZ]*)/g)) {
+        const v = z.match(/-?[\d.]+/g)?.map(Number) || [];
+        if (art === "Z") { const l = Math.hypot(ax - x, ay - y); if (l > 12) teilt(Math.ceil(l / 8), u => [x + (ax - x) * u, y + (ay - y) * u]); aus += "Z"; x = ax; y = ay; continue; }
+        for (let i = 0; i < v.length; i += art === "Q" ? 4 : 2) {
+          const [p, q, e, g] = art === "Q" ? v.slice(i, i + 4) : [0, 0, v[i], v[i + 1]], l = Math.hypot(e - x, g - y);
+          if (art === "M" && !i) { aus += "M" + ort(e, g); ax = e; ay = g; }
+          else if (l > 12) { const X = x, Y = y; teilt(Math.ceil(l / 8), art === "Q" ? u => [(1 - u) ** 2 * X + 2 * u * (1 - u) * p + u * u * e, (1 - u) ** 2 * Y + 2 * u * (1 - u) * q + u * u * g] : u => [X + (e - X) * u, Y + (g - Y) * u]); }
+          else aus += art === "Q" ? "Q" + ort(p, q) + " " + ort(e, g) : "L" + ort(e, g);
+          x = e; y = g;
+        }
+      }
+      return ` d="${aus}"`;
+    });
+  }
+  function aussehen(p, th, w) {
+    const wer = p.wer || "", fertig = haarfuer(wer, th, w); if (!wer) return fertig;
+    const [dx, dy] = versatz(p, th), s = wer + th + "/" + z1(w) + "/" + dx + "/" + dy; if (!dx && !dy) return fertig;
+    if (!teile.has(s)) teile.set(s, [fertig[0], mitdrehen(fertig[1], dx, dy)]);
+    return teile.get(s);
+  }
+  function haarfuer(wer, th, w) {
     const l = KOPF[wer];
     if (!wer) return ["", ""];
     if (!l) throw new Error(`MENSCH: „${wer}“ fehlt in KOPF, siehe koepfe() in quelle.py`);
@@ -199,6 +249,14 @@ const MENSCH = (() => {
     const links = [], rechts = [];
     for (const [z, b, v, r] of kurve(RUMPF, 3)) { links.push(quer(z, -Math.hypot(b * ct, (st > 0 ? r : v) * st))); rechts.push(quer(z, Math.hypot(b * ct, (st > 0 ? v : r) * st))); }
     const rumpf = rund([...links, ...rechts.reverse()]);
+    /* Alles außer dem Rumpf samt halber Linie: Ein abgewandter Arm, der vor einem Ding liegt, kommt hinter dem Rumpf hervor.
+       Die Kennung hängt am Umriss, gleiche Kennungen auf einer Seite meinen also dieselbe Fläche */
+    const neben = () => {
+      const l = [], r = [], h = w / 2, lang = kurve(RUMPF, 3).map(([z, b, v, t]) => [z < 20 ? z - h : z > 66 ? z + h : z, b, v, t]);
+      for (const [z, b, v, t] of lang) { l.push(quer(z, -Math.hypot(b * ct, (st > 0 ? t : v) * st) - h)); r.push(quer(z, Math.hypot(b * ct, (st > 0 ? v : t) * st) + h)); }
+      const d = "M-400 -400H400V400H-400Z" + rund([...l, ...r.reverse()]); let n = 7; for (let i = 0; i < d.length; i++) n = (n * 31 + d.charCodeAt(i)) >>> 0;
+      return { id: "mn" + n.toString(36), d };
+    };
     /* Kopf */
     const kp = p.kopf || {}, kw = neigung(67) + (kp.neig || 0) * kipp * RAD, hals = auf(67.5), K = plus(plus(hals, [Math.sin(kw), -Math.cos(kw)], 13.9 * (1 - .3 * vor)), [(kp.dx || 0) * kipp + 1.6 * st, kp.dy || 0]);
     /* Arme */
@@ -225,14 +283,21 @@ const MENSCH = (() => {
     function teil(d, fuell = WEISS) { return `<path d="${d}" fill="${fuell}" stroke="${INK}" stroke-width="${z1(w)}" stroke-linejoin="round"/>`; }
     const hand = (a, i) => {
       const [fi, da, r] = HAND[a.hand] || HAND.locker, wl = Math.atan2(a.v[1], a.v[0]) + a.hw * RAD * (seitlich > .5 ? f : i ? 1 : -1), steil = Math.abs(Math.sin(wl)) > .75;
-      let q = a.wie.daumen; if (!q) q = !steil ? (Math.cos(wl) > 0 ? -1 : 1) : seitlich > .5 ? (Math.sin(wl) > 0 ? -f : f) : (Math.sin(wl) > 0 ? 1 : -1) * (i ? 1 : -1);
+      /* Die Hand hat ein Vorn und Hinten: waagerecht liegt der Daumen oben, am hängenden Arm vorn, an der erhobenen Hand
+         zum Kopf. Von der Seite heißt das hinten, nur bei einer Hand hinter dem Kopf vorn */
+      let q = a.wie.daumen; if (!q) q = !steil ? (Math.cos(wl) > 0 ? -1 : 1) : seitlich > .5 ? (Math.sin(wl) < 0 && (a.H[0] - K[0]) * f < -6 ? f : -f) : (Math.sin(wl) > 0 ? 1 : -1) * (i ? 1 : -1);
       const z = l => { const o = []; for (let j = 0; j < l.length; j += 2) o.push(plus(a.H, dreh([l[j], l[j + 1] * q], wl))); return o; }, zug = (l, b, c) => `<path d="${offen(l)}" fill="none" stroke="${c}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, F = z(fi), D = z(da);
       return zug(F, 2 * r + w, INK) + zug(D, 4.4 + w, INK) + zug(F, 2 * r - w, WEISS) + zug(D, 4.4 - w, WEISS);
     };
     const lagen = { hinten: "", kreuzt: "", zwischen: "", haelt: "", vorn: "" };
     for (const i of nah ? [0, 1] : [1, 0]) {
       const a = A[i], s = i ? 1 : -1, nahe = s * st < 0, innen = Math.abs(a.M[0] - auf(45)[0]) < 14 && a.M[1] < H[1] + 6 && a.M[1] > K[1] + 12, amKopf = Math.hypot(a.M[0] - K[0], a.M[1] - K[1]) < R + 3 && a.M[1] > K[1] - 5;
-      const lage = a.wie.lage || (seitlich > .5 ? (nahe ? "vorn" : "hinten") : ct < 0 ? "hinten" : innen ? "kreuzt" : amKopf ? "vorn" : "hinten"), l = gebogen([a.S, a.E, a.H]), h = hand(a, i);
+      let lage = a.wie.lage || (seitlich > .5 ? (nahe ? "vorn" : "hinten") : ct < 0 ? "hinten" : innen ? "kreuzt" : amKopf ? "vorn" : "hinten"), l = gebogen([a.S, a.E, a.H]), h = hand(a, i);
+      /* Der abgewandte Arm sitzt hinter der Brust: Seine Schulter ist nie zu sehen, auch wenn die Hand vor einem Ding liegt */
+      if (lage === "vorn" && seitlich > .5 && !nahe) {
+        if (Math.abs(a.M[0] - auf(45)[0]) < 9 && a.M[1] < H[1] + 4 && a.M[1] > K[1] + 15) lage = "kreuzt";
+        else { const n = neben(); lagen.vorn += `<clipPath id="${n.id}"><path d="${n.d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${n.id})">${teil(rohr(l, ARM_R))}</g>` + h; continue; }
+      }
       if (lage === "kreuzt") {
         /* Ellbogen vor dem Rumpf: der ganze Arm liegt davor. Ellbogen daneben: Oberarm dahinter, Unterarm davor; seine
            innere Kante beginnt in der Ellenbeuge oder, wenn die vor dem Rumpf läge, am Umriss des Rumpfs */
@@ -252,8 +317,8 @@ const MENSCH = (() => {
       }
       else { lagen[lage] += teil(rohr(l, ARM_R)); lagen[a.wie.haelt && lage !== "vorn" ? "haelt" : lage] += h; }
     }
-    const [haarH, haarV] = aussehen(p.wer || "", th, w), kopfgruppe = s => s && `<g transform="translate(${P(K)}) rotate(${z1(kw / RAD)})">${s}</g>`, haar = s => s && `<g transform="scale(${1 / 3})">${s}</g>`;
-    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + haar(haarV));
+    const [haarH, haarV] = aussehen(p, th, w), kopfgruppe = s => s && `<g transform="translate(${P(K)}) rotate(${z1(kw / RAD)})">${s}</g>`, haar = s => s && `<g transform="scale(${1 / 3})">${s}</g>`;
+    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + (KOPF[p.wer]?.glas ? haar(haarV) : "") + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + (KOPF[p.wer]?.glas ? "" : haar(haarV)));
     const beine = [...B].sort((a, b) => a.nahe - b.nahe).map(b => b.svg).join(""), einheiten = s => `<g transform="translate(${r1(p.x)} ${r1(p.y)}) scale(${g})">${s}</g>`;
     const koerper = p.beineVorn ? teil(rumpf) + beine : beine + teil(rumpf);
     const svg = (p.hinten || "") + einheiten(kopfgruppe(haar(haarH)) + lagen.hinten + koerper + (vor > .3 && ct < 0 ? "" : lagen.zwischen + kopf)) + (p.ding || "") + einheiten(lagen.haelt + lagen.vorn) + (p.vorn || "");

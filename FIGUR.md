@@ -205,7 +205,28 @@ breit, der Daumen rund 4,5. Es gibt zehn Formen (`HAND` in `kontur.py`):
 | abgewandt | abgewandter Arm, schräg von vorn; der Daumen zeigt weg und ist nicht zu sehen |
 
 Der Daumen sitzt waagerecht oben, am hängenden Arm zum Bauch und am erhobenen
-zum Kopf. Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit
+zum Kopf.
+
+**Die Hand hat ein Vorn und ein Hinten** (Auftraggeber, 26. 12. 2026). Aus jeder
+Blickrichtung zeigt der Daumen nach oben oder nach hinten zum Körper, nie nach
+unten und nie vom Kopf weg: beim Winken zum Kopf, beim Zeigen und Reichen nach
+oben, am hängenden Arm nach vorn zum Bauch. Hebt die Figur den Arm, dreht sich
+die Hand mit. Nach unten zeigt er nur, wenn die Aussage „dagegen“ ist oder die
+Hand etwas von oben fasst.
+
+**Die ferne Schulter ist nicht zu sehen.** Schräg und im Profil kommt der
+abgewandte Arm hinter der Brust hervor, auch wenn er gehoben ist; sein oberer
+Teil liegt nie auf der Brust. Wendet sich die Figur ab, bleibt von ihm höchstens
+die Hand.
+
+**Was am Kopf sitzt, dreht mit dem Gesicht.** Haare, Hut und Brille wandern mit,
+wenn das Gesicht zur Seite sieht. Die Augen einer Figur mit Brille liegen im
+Glas.
+
+In den Motiven setzt `project/effekte/kern/mensch.js` diese vier Regeln selbst;
+ein Name für Augen, Brauen oder Mund, den es nicht gibt, bricht die Probe ab.
+
+Umgerechnet auf den Boden wird ein seitlicher Wert `L` mit
 `L / (24 · √2)`.
 
 ### Reihenfolge der Teile

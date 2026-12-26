@@ -926,14 +926,12 @@ class Relief:
         return b
 
     def bild(self, idx, ort=None, plus=0.0, hinter=None, x=0.0, paar=None, paar_plus=-0.5, quetsch=None,
-             spreiz=0.0, bis=None, vorn_x=0.0):
+             spreiz=0.0, bis=None):
         """Formen, die bleiben, wie sie sind, und mit ihrem Ort wandern (ort: Raumpunkt ihrer Mitte).
         quetsch: Breite, auf die sie in der Ansicht von der Kante her schrumpfen (Seitenzeichnung von vorn,
         Vorderzeichnung im Profil); ab 45° volle Breite. spreiz (Seitenzeichnung): von vorn um so viel weiter
         nach außen (Beine, die mit dem Ellbogen seitlich abstehen), ab 45° nicht mehr. bis: ab diesem Winkel
-        nicht mehr gezeichnet (das ferne von zwei gleichen Dingen im Profil, Anmerkung 17:15). vorn_x: von vorn
-        um so viel verschoben, ab 45° nicht mehr (steht von vorn, wo es gezeichnet ist, im Raum aber an ort;
-        Hinterbeine des Widders, Anmerkung 17:13)."""
+        nicht mehr gezeichnet (das ferne von zwei gleichen Dingen im Profil, Anmerkung 17:15)."""
         Fs = self._nimm(idx)
         x0 = min(F.box[0] for F in Fs)
         x1 = max(F.box[2] for F in Fs)
@@ -954,7 +952,6 @@ class Relief:
                 if quetsch is not None:
                     q = quetsch + (1.0 - quetsch) * min(1.0, g / 45.0)
                 X = X + sx * spreiz * (1.0 - min(1.0, g / 45.0))
-                X = X + vorn_x * (1.0 - min(1.0, abs(a.grad) / 45.0))
                 return _mach(X, Y, a, q)
             return mach
 

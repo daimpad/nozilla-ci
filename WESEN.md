@@ -45,7 +45,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | --- | --- |
 | Umriss | 2,5, runde Enden und Ecken; in Szenen näher heran kräftiger ([`VIDEO.md`](VIDEO.md), Abschnitt 4) |
 | Feine Linien | 1,8 für Mund, Brauen und Lider |
-| Farben | Weiß und Tinte; eine grüne Stelle je Bild, am Wesen oder an dem, worum es geht (Blitz des Vogels, Licht des Glühwürmchens, Truhe des Drachen) |
+| Farben | Weiß und Tinte; eine grüne Stelle je Bild, am Wesen oder an dem, worum es geht (Blitz des Vogels, Licht des Glühwürmchens, Truhe des Drachen, Ordner der Archiveule) |
 | Form | Lebewesen rund, Dinge eckig (Hausregel 31): Akten, Truhe, Aquarium, Helm und Blitz sind eckig |
 | Schwarze Flächen | nur Pupille, Nase und Schnabel; ausgenommen die Fassungen „flächig schwarz“ (Abschnitt Fassungen) |
 | Zeichen | höchstens eines je Wesen (Fragezeichen, Ausrufezeichen, Wolke, Z) |
@@ -80,8 +80,17 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | Kugelfisch | Wichtigtuerei | aufgeblasen, Lider halb |
 | Bedenkenträger | Bedenken | Kröte unter einer Sorgenwolke |
 | Erdmännchen | Neugier | auf der Kiste, ganz lang gestreckt |
-| Sturer Bock | Sturheit | Hörner, Arme verschränkt, Augen trotzig zu |
+| Sündenbock | Schuldzuweisung | Ziegenkopf mit gerippten Hörnern, hängende Ohren, Seitenblick, ein umgehängtes Schild mit Ausrufezeichen |
 | Glühwürmchen | Lichtblick | großes Licht, kleines Gesicht |
+| Kröte auf dem Teller | schwer verdaulicher Kompromiss | breit auf dem Teller, das Maul ein Strich, Lider halb, Pupillen quer |
+| Archiveule | Erfahrungswissen | sitzt auf drei Aktenordnern, der Flügel zeigt auf den richtigen |
+| Strohmann | verdeckte Interessen | Kopf aus Sackleinen mit Kreuzaugen und zugenähtem Mund, Hut, Jacke auf einer Stange, Stroh aus den Ärmeln |
+
+Der Sündenbock ersetzt seit dem 26. Dezember 2026 den Sturen Bock und dessen
+Fassung als Widder. Er, die Kröte, die Archiveule und der Strohmann stammen aus
+den Motiven `suendenbock`, `kroete-auf-dem-teller`, `archiveule` und `strohmann`
+([`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md)); dort spielen sie eine ganze Szene,
+hier stehen sie als Wesen in jeder Szene bereit.
 
 Jedes Wesen gibt es weiß (`wesen-<name>.svg`) und mit seiner grünen Stelle
 (`wesen-<name>-gruen.svg`), den Yeti nur weiß. Übersicht mit Eigenschaft neben
@@ -128,11 +137,10 @@ Tieren: [`wesen-fassungen.svg`](project/assets/wesen/wesen-fassungen.svg).
 | Kugelfisch | verfeinert, flächig |
 | Bedenkenträger | verfeinert, flächig |
 | Erdmännchen | Bestand |
-| Sturer Bock | verfeinert (als Widder auf vier Beinen) |
 
-* Echse und Glühwürmchen haben keine Fassung, die Tiere stehen in
-  [`TIERE.md`](TIERE.md). Zusammen sind es 46 Fassungen von 22 Wesen und
-  9 Tieren.
+* Echse, Glühwürmchen, Sündenbock, Kröte, Archiveule und Strohmann haben
+  keine Fassung, die Tiere stehen in [`TIERE.md`](TIERE.md). Zusammen sind es
+  45 Fassungen von 21 Wesen und 9 Tieren.
 * Die Fassungen stehen ohne Grün und ohne Zeichen: Frage- und Ausrufezeichen,
   der Blitz des Vogels, Zahn, Zunge und Zitterlinien fielen am 18. Dezember
   weg, ebenso die Topfpflanze des Yeti.
@@ -232,7 +240,7 @@ Ein Wesen, das steht, regt sich: Es tut in kurzen Stößen das, wofür es bekann
 ist (der Gorilla trommelt abwechselnd mit beiden Fäusten auf die Brust, der
 Vogel flattert, der Biber klatscht mit dem Schwanz), wenige Schläge im
 Rhythmus, dann Ruhe bis zum nächsten Stoß. Wesen mit Glubschaugen blinzeln
-dazwischen (3 Bilder zu, etwa alle 4,3 s; nicht Strauß und Glühwürmchen). So
+dazwischen (3 Bilder zu, etwa alle 4,3 s; nicht Strauß, Glühwürmchen und Strohmann). So
 erkennt man ein Tier und keinen Menschen. Die Regung ist eine Ausnahme von
 [`VIDEO.md`](VIDEO.md), Abschnitt 6: Sie zählt nicht als Bewegung und läuft
 auch in den 33 Bildern Stand.
@@ -276,8 +284,11 @@ auch in den 33 Bildern Stand.
 | Kugelfisch | surrt mit den Flossen | 4 | 0,5 s | 3,3 s |
 | Bedenkenträger | hebt den Arm: aber, aber | 2 | 0,6 s | 4,3 s |
 | Erdmännchen | schaut sich um | 1 | 1,2 s | 4,3 s |
-| Sturer Bock | senkt die Hörner zum Stoß | 2 | 0,6 s | 4,3 s |
+| Sündenbock | lässt die Ohren sinken | 1 | 1,0 s | 4,3 s |
 | Glühwürmchen | surrt mit dem Flügel | 4 | 0,5 s | 3,0 s |
+| Kröte auf dem Teller | bläht die Kehle | 3 | 1,1 s | 4,0 s |
+| Archiveule | legt den Kopf schief und zeigt | 2 | 1,5 s | 4,7 s |
+| Strohmann | redet mit Armen und Kopf | 4 | 1,2 s | 4,0 s |
 
 Stoß: Dauer der Schläge eines Stoßes; alle: Abstand von Stoß zu Stoß.
 

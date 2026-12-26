@@ -24,5 +24,7 @@ def koepfe(ordner, wer):
             aus[name][th] = [re.sub(r"url\(#nz-au-[a-z]+\)", "#FFFFFF", "".join(f.svg(K, -hx, -hy) for f in l)) for l in (hinten, vorn)]
         if AU.mund(teile, "ruhig") == "keiner":
             aus[name]["mund"] = 1
+        if AU.hat_brille(teile) and "sonnenbrille" not in teile:      # die Augen liegen auf dem Glas, nicht dahinter
+            aus[name]["glas"] = 1
     with open(os.path.join(ordner, "szenen.js"), "a", encoding="utf-8") as d:
         d.write(f"Object.assign(KOPF, {json.dumps(aus, ensure_ascii=False, separators=(',', ':'))});\n")

@@ -377,7 +377,9 @@ const p50tuer = {
     l.push([[-70, 0, 112], () => { let g = quader(K, [-96, -44], [0, 34], [92, 132], { s: R }); for (let i = 0; i < 6; i++) { const v = 8 * (zufall(i) - .5), y = 34 + i * 4; g += quader(K, [-88 + v, -54 + v], [y, y + 3.6], [100 + v, 124 + v], { s: WEISS }); } return g; }]);
     // Drinnen: beide Hände gegen das Blatt
     const B = [6, 0, 52 + 6 * ende], h = [S(30, 62 + 14 * ende, 8), S(48, 58 + 20 * ende, 8)];
-    l.push([[6, 0, 50], () => mensch(K, B, { blick: 0, wer: "runde-brille", lehne: 20 - druck - 8 * ende, mund: ende > .5 ? "staunen" : "gepresst", brauen: ende > .5 ? "hoch" : "aerger", augen: ende > .5 ? "gross" : "kneifen", arme: [{ zu: h[0], hand: "offen" }, { zu: h[1], hand: "offen" }], beine: [{ fuss: [-2, 0, 44] }, { fuss: [14, 0, 74], winkel: 18 }] })]);
+    // Steht die Kamera vor dem Türblatt, verdeckt das Blatt ihn und seine Hände: dann kommt er vor dem Blatt an die Reihe
+    const davor = -(K.x + 36) * Math.sin(a) + (K.z + 4) * Math.cos(a) < 0;
+    l.push([davor ? [-40, 0, 50] : [6, 0, 50], () => mensch(K, B, { blick: 0, wer: "runde-brille", lehne: 20 - druck - 8 * ende, mund: ende > .5 ? "staunen" : "gepresst", brauen: ende > .5 ? "hoch" : "aerger", augen: ende > .5 ? "gross" : "kneifen", arme: [{ zu: h[0], hand: "offen" }, { zu: h[1], hand: "offen" }], beine: [{ fuss: [-2, 0, 44] }, { fuss: [14, 0, 74], winkel: 18 }] })]);
     setze(this.g, malen(K, l));
   }
 };

@@ -581,23 +581,6 @@ def h_erdmaennchen(W):
     return handlung((BEWEGUNG, {"h_auf": 1}), "pause", (BEWEGUNG, {"h_kopf": 1, "bx": -0.9, "bw": 1}))
 
 
-@handlung_von("sturer-bock", "Widerspruch: stemmt die Beine, schüttelt den Kopf")
-def h_sturer_bock(W):
-    kopf = W.gl("kopf")
-    W.dreh(kopf, "h_schuettel", 0, -50, "hoch", 18, q=10.0)
-    beine = W.wahl(-20, -18, 20, 1, art=G.Bild)
-    for i in beine:
-        x0, _, x1, _ = W.lage[i]
-        u = (x0 + x1) / 2
-        q = -26.0 if abs(u) > 10 else 6.0           # Hinterbeine außen und hinten, Vorderbeine innen und vorn
-        W.dreh([i], "h_stemm", u, -16, "bild", 7 if u > 0 else -7, q=q)
-        W.dreh([i], "h_stemm", u, -16, "nick", 14 if q > 0 else -14, q=q)
-    W.mass(W.alle(), "h_stemm", 0, 0, 1.0, 0.96, 1)
-    return handlung((BEWEGUNG, {"h_stemm": 1, "kopf": 0.4}),
-                    [(0, 5, {"h_schuettel": 1}), (5, 5, {"h_schuettel": -1}), (10, 5, {"h_schuettel": 1}),
-                     (15, 5, {"h_schuettel": -1}), (20, 5, {"h_schuettel": 0})])
-
-
 # ── Tiere ──
 
 def abheben(W, kanal_hoch, hoehe, vor, flug, schlag):

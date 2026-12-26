@@ -215,7 +215,7 @@ const p52hauch = { n: 118, ...eigen(f => {
   const luft = weg(f, 6, 10), aus = weg(f, 18, 7) * (1 - weg(f, 50, 8)), sieht = weg(f, 58, 9), zeigt = weg(f, 76, 12);
   const ruhe = { x: 610, y: 1220, g, blick: 40, wer: "zopf", strich: 6, augen: "punkt", mund: "ruhig", lid: f < 58 ? 0 : M.lid(f, 5) };
   let p = f < 18 ? { ...ruhe, lehne: -5 * luft, kopf: { neig: -5 * luft }, brauen: "hoch", mund: luft > .5 ? "klein" : "ruhig" } : { ...ruhe, lehne: -5 + 15 * aus + 5 * sieht, kopf: { neig: -5 + 9 * aus + 3 * sieht }, augen: aus > .5 ? "zu" : "punkt", mund: aus > .3 ? "staunen" : "klein" };
-  if (f >= 58) { p = { ...p, augen: "gross", brauen: "hoch", mund: f < 80 ? "staunen" : "lachen", seh: [.9 * sieht, -.3 * sieht] }; if (zeigt > 0) p.arme = [{}, { von: {}, nach: { zu: [838, 330], hand: "zeigen", lage: "vorn" }, t: zeigt }]; }
+  if (f >= 58) { p = { ...p, augen: "gross", brauen: "hoch", mund: f < 80 ? "staunen" : "lachen", seh: [.9 * sieht, -.3 * sieht] }; if (zeigt > 0) p.arme = [{}, { von: {}, nach: { zu: [880, 372], hand: "zeigen", lage: "vorn" }, t: zeigt }]; }
   let s = R(B[0], B[1], B[2], B[3], PAPIER);
   // Im Zimmer hängt ein Schlüssel. Er war immer da, erst der Pfeil zeigt auf ihn
   const pendelt = 5 * Math.sin(f * .07); s += G(SL[0], SL[1], S("M0,0V74") + `<path d="M0,66a34,34 0 1 1 -.1,0ZM0,84a16,16 0 1 0 .1,0Z" fill-rule="evenodd" fill="${f >= 66 ? GRUEN : WEISS}" stroke="${INK}" stroke-width="5"/>` + V([[-9, 133], [9, 133], [9, 226], [38, 226], [38, 208], [24, 208], [24, 192], [9, 192], [9, 240], [-9, 240]], f >= 66 ? GRUEN : WEISS), pendelt);

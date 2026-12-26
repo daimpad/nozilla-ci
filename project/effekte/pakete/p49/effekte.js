@@ -556,7 +556,7 @@ const p49blasen = {
     const topf = { zu: [X + 12 * g, G - 38 * g], hand: "faust", haelt: true }, steht = { x: X, y: G, blick: 90, g, wer: "bob", beine: fuesse(X, G, 90, g), lid: MENSCH.lid(f, 6), huefte: [0, 0] };
     const mund0 = [X + 15.5 * g, G - 82 * g], pust = { ...steht, arme: [topf, { zu: [X + 30 * g, G - 53 * g], hand: "faust", haelt: true }], mund: "klein", augen: wach > 0.2 ? "zu" : "punkt", lehne: 2 + 5 * wach, kopf: { neig: 3 + 3 * wach } };
     const schaut = { ...steht, arme: pust.arme, mund: "staunen", augen: "gross", brauen: "hoch", seh: [0.7, -0.7], kopf: { neig: -9 }, lehne: 0 };
-    const schade = { ...steht, arme: [topf, { winkel: [30, 14], hand: "faust", haelt: true }], mund: "traurig", brauen: "sorge", augen: "punkt", seh: [0.4, 0.8], kopf: { neig: 13, dy: 1 }, kruemme: 10, lehne: 2 };
+    const schade = { ...steht, arme: [topf, { winkel: [30, 14], hand: "faust", haelt: true }], mund: "runter", brauen: "sorge", augen: "punkt", seh: [0.4, 0.8], kopf: { neig: 13, dy: 1 }, kruemme: 10, lehne: 2 };
     let p = ueber(pust, schaut, gleit(f, 104, 10)); p = ueber(p, schade, gleit(f, 150, 16));
     if (f >= FALL) p = dazu(p, { arme: [topf, { winkel: [24, 8], hand: "offen" }] }, gleit(f, FALL - 1, 5));
     const tief = anteil(f, 214, 24);

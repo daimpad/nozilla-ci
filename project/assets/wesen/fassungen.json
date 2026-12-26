@@ -10,7 +10,11 @@
  },
  "ohne_fassung": [
   "Echse",
+  "Sündenbock",
   "Glühwürmchen",
+  "Kröte auf dem Teller",
+  "Archiveule",
+  "Strohmann",
   "Ente"
  ],
  "fassungen": [
@@ -353,16 +357,6 @@
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/erdmaennchen-bestand.svg",
    "sha256": "411b4dc2cb01bced8f3854064da60a80a505ce704a728e111d47122b7d044ea4"
-  },
-  {
-   "schluessel": "sturer-bock",
-   "name": "Sturer Bock",
-   "eigenschaft": "Sturheit",
-   "art": "wesen",
-   "stil": "verfeinert",
-   "zeichnung": "verfeinert",
-   "datei": "project/assets/wesen/fassungen/sturer-bock-verfeinert.svg",
-   "sha256": "180d31e445cf52d71c74ddaf28080ffc1f3aa4e4f4d3d865175099593ab70d97"
   },
   {
    "schluessel": "tier:taube",

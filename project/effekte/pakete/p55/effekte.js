@@ -288,10 +288,10 @@ function schnecke({ miene: m = TIERMIENEN.offen, blick = [0, 0], zu = 0, schub =
   // Haus: Spirale mit Rippen
   s += kreis(-18, -132, 104, WEISS, w); let p = []; for (let i = 0; i <= 60; i++) { const a = 0.6 + i / 60 * Math.PI * 4.4, r = 104 * (1 - i / 60 * 0.93); p.push([-18 - 6 * i / 60 + r * Math.cos(a), -132 + 8 * i / 60 + r * Math.sin(a)]); } s += tierlinie(tierkurve(p), w);
   let rip = ""; for (let i = 0; i < 9; i++) { const a = 2.4 + i * 0.52; rip += `M${ecken([[-18 + 96 * Math.cos(a), -132 + 96 * Math.sin(a)]])}L${ecken([[-18 + 78 * Math.cos(a + 0.06), -132 + 78 * Math.sin(a + 0.06)]])}`; } s += tierlinie(rip, fein);
-  // Fühler mit Augen, Mund, Dienstmütze
+  // Fühler mit Augen, Mund
   const e = [[212 + d * 0.5, -226], [274 + d * 0.7, -218]];
   s += e.map(([x, y], i) => rohr(`M${220 + i * 34},-140Q${r1(x - 4)},-180 ${r1(x)},${y}`, 11, w) + kreis(x, y, 24, WEISS, fein)).join("") + e.map(([x, y]) => tierauge(x, y, 24, m, blick, zu, fein)).join("");
-  return s + maul(268, -92, 13, m, fein) + tierflaeche(`M203,-140C196,-176 222,-190 248,-186C276,-184 288,-164 284,-138Z`, w) + eck(200, -148, 88, 16, "url(#p55d-r)", fein) + tierflaeche("M284,-140Q312,-138 318,-124Q300,-128 282,-130Z", w);
+  return s + maul(268, -92, 13, m, fein) ;
 }
 const baum = (x, art, s = 1) => {      // 0 Sommer, 1 Herbst, 2 Winter, 3 Frühling
   let g = tierflaeche("M-13,0L-9,-150H9L13,0Z", 4.5);
@@ -332,7 +332,7 @@ const eilschnecke = {
     // Der Empfänger: Bart bis zum Boden, blickt den Weg hinauf
     if (cam < 2600) { this.emp.innerHTML = ""; return; }
     const X = this.ZIEL + 1080, M = 3.9, b = { x: X, y: 850, g: M, wer: "", strich: 5, lid: MENSCH.lid(f, 7), sitz: [X, 728], beine: [{ fuss: [X - 34, 850] }, { fuss: [X - 48, 846] }] };
-    const lage = g => g < 222 ? { ...b, blick: 300, brauen: "sorge", augen: "muede", arme: [HAENGT, Arm(26, 40)] } : g < 262 ? { ...b, blick: 276, lehne: 7, brauen: "hoch", mund: "klein", arme: [HAENGT, Arm(112, 118, "offen")] } : { ...b, blick: 306, brauen: "sorge", augen: "zu", arme: [HAENGT, Arm(26, 40)], huefte: [0, 1.5], kopf: { neig: 7 } };
+    const lage = g => g < 222 ? { ...b, blick: 300, brauen: "sorge", augen: "halb", arme: [HAENGT, Arm(26, 40)] } : g < 262 ? { ...b, blick: 276, lehne: 7, brauen: "hoch", mund: "klein", arme: [HAENGT, Arm(112, 118, "offen")] } : { ...b, blick: 306, brauen: "sorge", augen: "zu", arme: [HAENGT, Arm(26, 40)], huefte: [0, 1.5], kopf: { neig: 7 } };
     const q = ueber(f, lage, [222, 262], 10), st = MENSCH.stelle({ ...q, ding: "@@" }), [kx, ky] = st.kopf, wa = 5 * Math.sin(f * 0.09), R = 15.5 * M;
     // Haarkranz und Bart im Raster (grau), der Bart läuft über die Knie bis auf den Boden
     const haar = form(`M${r1(kx + R * 0.35)},${r1(ky - R * 0.9)}C${r1(kx + R * 1.25)},${r1(ky - R * 0.8)} ${r1(kx + R * 1.5)},${r1(ky + R * 0.2)} ${r1(kx + R * 1.2)},${r1(ky + R * 0.95)}C${r1(kx + R * 0.95)},${r1(ky + R * 0.5)} ${r1(kx + R * 0.75)},${r1(ky)} ${r1(kx + R * 0.35)},${r1(ky - R * 0.9)}Z`, "url(#p55d-r)", 4.5);
@@ -379,16 +379,29 @@ const bock = {
 };
 
 /* ---- 520 Kröte auf dem Teller -------------------------------------------- */
-/* Kröte von vorn, sitzt bei y = 0, rund 250 breit und 190 hoch. blase 0 bis 1: Kehle; streck 0 bis 1: im Sprung */
+/* Kröte von vorn, sitzt bei y = 0, rund 310 breit und 185 hoch. blase 0 bis 1: Kehle; streck 0 bis 1: im Sprung */
 function kroete({ miene: m = TIERMIENEN.offen, blick = [0, 0], zu = 0, blase = 0, streck = 0, w = 5 } = {}) {
-  const fein = w * 0.7, st = streck * 40, bx = blick[0] * 5;
-  let s = [-1, 1].map(q => tierflaeche(`M${q * 62},-70C${q * 118},-88 ${q * 142},-52 ${q * 128},${-14 + st}C${q * 122},${2 + st} ${q * 78},${2 + st} ${q * 70},-8Z`, w) + tierflaeche(`M${q * 74},${-12 + st * 1.3}C${q * 104},${-20 + st * 1.3} ${q * 142},${-8 + st * 1.4} ${q * 152},${st * 1.4}H${q * 78}Z`, w)).join("");
-  s += tierflaeche(tierkurve([[0, -150], [62, -146], [98, -110], [100, -58], [76, -12], [0, -4], [-76, -12], [-100, -58], [-98, -110], [-62, -146]], true), w);
-  s += tierflaeche(`M-56,-62Q0,${r1(-46 + 22 * blase)} 56,-62Q${r1(62 + 12 * blase)},${r1(-34 + 8 * blase)} 0,${r1(-18 + 12 * blase)}Q${r1(-62 - 12 * blase)},${r1(-34 + 8 * blase)} -56,-62Z`, fein);
-  s += [-1, 1].map(q => tierflaeche(`M${q * 34},-34C${q * 52},-38 ${q * 58},-20 ${q * 54},${-4 + st}L${q * 66},${2 + st}H${q * 26}L${q * 34},${-6 + st}Z`, w)).join("");
-  s += [[-74, -78, 6], [78, -88, 7], [-86, -52, 4], [70, -58, 4], [0, -132, 5], [-22, -122, 3.5], [88, -68, 3.5]].map(([x, y, r]) => kreis(x, y, r, WEISS, 3)).join("");
-  s += [-1, 1].map(q => kreis(q * 52, -148, 35, WEISS, w) + tierauge(q * 52 + bx * 0.4, -150, 25, m, blick, zu, fein)).join("");
-  const mx = bx, my = -96; s += tierlinie(`M${mx - 74},${my - 7 * m.mund}Q${mx},${r1(my + 20 * m.mund + 8)} ${mx + 74},${my - 7 * m.mund}`, w) + linie(`M${mx - 9},-116v.5M${mx + 9},-116v.5`, 5);
+  const fein = w * 0.7, st = streck * 40, bx = blick[0] * 5, beide = fn => fn(-1) + fn(1), sp = (l, q) => l.map(([x, y]) => [q * x, y]);
+  // Zehen: ein Zug mit runden Kuppen, von innen nach außen; e: Spitzen der Zehen, a und z: Ansatz am Bein
+  const fuss = (a, e, z, tief) => { let d = `M${ecken([a])}`; e.forEach(([x, y], i) => { const [v, n] = [e[i - 1], e[i + 1]], l = v ? [(v[0] + x) / 2, Math.min(v[1], y) - tief] : a, r = n ? [(x + n[0]) / 2, Math.min(n[1], y) - tief] : z; d += `C${ecken([[mische(l[0], x, 0.7), mische(l[1], y, 0.75)], [x - 9 * Math.sign(e[e.length - 1][0] - e[0][0]), y + 3], [x, y + 3]])}C${ecken([[x + 9 * Math.sign(e[e.length - 1][0] - e[0][0]), y + 3], [mische(r[0], x, 0.7), mische(r[1], y, 0.75)], r])}`; }); return d; };
+  // Hinterbeine: angewinkelt neben dem Leib, die langen Zehen nach außen
+  let s = beide(q => tierflaeche(fuss([q * 84, -20 + st], sp([[96, -1 + st * 1.4], [124, 0 + st * 1.4], [151, -5 + st * 1.4]], q), [q * 138, -30 + st], 9) + "Z", w)
+    + tierflaeche(tierkurve(sp([[66, -70], [96, -92], [130, -86], [150, -56], [142, -22 + st * 0.6], [112, -8 + st], [78, -12 + st]], q), true), w) + tierlinie(`M${q * 104},${-26 + st * 0.6}Q${q * 122},${-34 + st * 0.5} ${q * 126},-54`, fein));
+  // Leib: breit, ohne Hals; der Rand hat Warzen
+  s += tierflaeche(tierkurve([[0, -146], [44, -146], [82, -132], [97, -112], [106, -104], [109, -92], [106, -82], [112, -60], [106, -28], [78, -6], [0, -1], [-78, -6], [-106, -28], [-113, -52], [-108, -66], [-112, -78], [-106, -90], [-97, -112], [-82, -132], [-44, -146]], true), w);
+  // Bauch, darüber die Kehle: bläht sich beim Atmen
+  s += tierlinie(`M-62,-30Q-58,-9 -30,-6M62,-30Q58,-9 30,-6`, fein);
+  s += tierflaeche(`M-55,-80C${r1(-57 - 3 * blase)},${r1(-52 + 8 * blase)} -34,${r1(-40 + 16 * blase)} 0,${r1(-40 + 16 * blase)}C34,${r1(-40 + 16 * blase)} ${r1(57 + 3 * blase)},${r1(-52 + 8 * blase)} 55,-80`, fein);
+  // Vorderbeine: Ellbogen nach außen, Zehen einwärts gestellt
+  s += beide(q => tierflaeche(`M${q * 82},-62C${q * 98},-50 ${q * 92},-30 ${q * 72},${-18 + st * 0.8}` + fuss([q * 72, -18 + st * 0.8], sp([[74, 1 + st], [55, 5 + st], [36, 3 + st], [22, -4 + st]], q), [q * 40, -22 + st * 0.8], 8).slice(`M${ecken([[q * 72, -18 + st * 0.8]])}`.length) + `C${q * 56},-30 ${q * 62},-40 ${q * 58},-52`, w));
+  // Drüsen hinter den Augen, Warzen verschieden groß
+  s += beide(q => tierflaeche(tierkurve(sp([[74, -124], [90, -118], [101, -100], [97, -88], [84, -94], [73, -108]], q), true), fein) + tierlinie(`M${q * 84},-111h.1M${q * 91},-101h.1`, 5.5));
+  s += [[-92, -70, 6.5], [-99, -46, 4.5], [97, -66, 5], [90, -50, 7], [100, -36, 3.8], [3, -134, 5], [-15, -128, 3.4]].map(([x, y, r]) => kreis(x, y, r, WEISS, 3)).join("") + tierlinie("M83,-74h.1M17,-129h.1", 5.5);
+  // Augen auf ihren Höckern, die Pupille liegt quer
+  s += beide(q => { const x = q * 54, ax = x + bx * 0.4, r = 26, weit = { ...m, weit: Math.min(m.weit, 1.1) }; return tierflaeche(`M${q * 14},-138C${q * 14},-168 ${q * 28},-190 ${q * 56},-190C${q * 84},-190 ${q * 96},-166 ${q * 88},-134Q${x},-118 ${q * 14},-138Z`, w)
+    + tierauge(ax, -156, r, weit, blick, zu, fein).replace(/(<circle cx="[^"]+" cy="[^"]+") r="([^"]+)"\/>/, (_, a, h) => a.replace("circle", "ellipse") + ` rx="${r1(h * 1.18)}" ry="${r1(h * 0.86)}"/>`); });
+  // Maul: so breit wie der Kopf, die Winkel in kleinen Falten
+  const mx = bx, my = -92 + blick[1] * 2, h = 7 * m.mund; s += tierlinie(`M${r1(mx - 80)},${r1(my - h)}C${r1(mx - 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 80)},${r1(my - h)}M${r1(mx - 85)},${r1(my - h - 7)}q-1,8 7,12M${r1(mx + 85)},${r1(my - h - 7)}q1,8 -7,12`, w * 0.9) + linie(`M${r1(mx - 9)},-111l-2,3M${r1(mx + 9)},-111l2,3`, 5.5);
   return s;
 }
 const teller = {
@@ -411,7 +424,7 @@ const teller = {
     const SX = lauf(f, [[0, 1500], [zieht, 1385, da - zieht]]), n = klemme((f - sprung) / (land - sprung)), hockt = f > sprung - 10 && f < sprung ? sanft((f - sprung + 10) / 8) : f >= land && f < land + 10 ? Math.exp(-(f - land) / 3) : 0;
     const kx = mische(TX, SX, n), ky = mische(T - 34, 742, n) - 4 * 170 * n * (1 - n);
     const m = miene(f, [[0, "offen"], [52, "skeptisch"], [112, "offen"], [150, "staunt"], [178, "offen"], [300, "froh"], [326, "froh"]]), gx = f < steht ? -1 : f < zieht ? mische(-1, 0.9, klemme((f - ab) / 80)) : 0.9;
-    const kr = an(kroete({ miene: m, blick: [f > land ? 0.5 : gx, f < steht ? -0.25 : -0.7], zu: Math.max(tierblinzeln(f, 300, 96), tierblinzeln(f, 300, 134), tierblinzeln(f, 300, 236)), blase: 0.5 + 0.5 * Math.sin(f * 0.16), streck: Math.sin(Math.PI * n) }), kx, ky, mische(0.98, 0.84, n) * (1 - 0.2 * hockt), 0, mische(0.98, 0.84, n) * (1 + 0.08 * hockt));
+    const kr = an(kroete({ miene: m, blick: [f > land ? 0.5 : gx, f < steht ? -0.25 : -0.7], zu: Math.max(tierblinzeln(f, 300, 96), tierblinzeln(f, 300, 134), tierblinzeln(f, 300, 236)), blase: 0.5 + 0.5 * Math.sin(f * 0.16), streck: Math.sin(Math.PI * n) }), kx, ky, mische(0.98, 0.84, n) * (1 - 0.2 * hockt) * mische(0.78, 1, sanft((heb - 0.1) / 0.4)), 0, mische(0.98, 0.84, n) * (1 + 0.08 * hockt));      // unter der Haube macht sie sich klein
     const tellerbild = form(`M${TX - 190},${T - 34}Q${TX - 170},${T - 14} ${TX - 90},${T - 13}H${TX + 90}Q${TX + 170},${T - 14} ${TX + 190},${T - 34}Z`, WEISS, 5);
     // Besteck: in den Fäusten, später auf dem Tisch
     const gabel = linie("M0,-60V-128M-14,-160V-134Q-14,-126 0,-126Q14,-126 14,-134V-160M0,-160V-126", 5) + rohr("M0,20V-56", 7, 4), messer = form("M-7,-60V-150Q10,-140 10,-110V-60Z", WEISS, 4) + rohr("M0,20V-56", 7, 4), legt = 138, liegt = f >= legt + 10;
@@ -425,7 +438,7 @@ const teller = {
       const s = schreiten((3000 - zx) / (26 * M), 26), griff = [{ zu: [SX + 70, 584], hand: "faust" }, { zu: [SX + 64, 578], hand: "faust" }];
       if (g < 261) return { ...b, x, blick: 270, mund: "laecheln", arme: [HAENGT, HAENGT] };
       if (g < da) return { ...b, x, blick: 270, mund: "laecheln", lehne: g > zieht ? 8 : 0, arme: griff, ...(g > zieht ? { huefte: [0, s.huefte[1]], beine: s.fuesse.map(e => ({ fuss: [x - e.fuss[0] * M, Y - 6 + e.fuss[1] * M], winkel: e.winkel })).reverse() } : {}) };
-      return { ...b, x, blick: 296, augen: g > land ? "froh" : "auf", mund: "laecheln", arme: g < land + 4 ? [griff[0], Arm(58, 30, "offen")] : [griff[0], HAENGT] };
+      return { ...b, x, blick: 296, augen: g > land ? "froh" : "punkt", mund: "laecheln", arme: g < land + 4 ? [griff[0], Arm(58, 30, "offen")] : [griff[0], HAENGT] };
     };
     const q = ueber(f, lage, [18, 50, 90, 126, legt, steht, ab, an_, 261, zieht, da, land + 4], 8), hd = MENSCH.stelle({ ...q, ding: "@@" }).haende;
     if (!liegt) { q.ding = an(messer, hd[1][0], hd[1][1], 0.8, 6) ; q.vorn = ""; q.hinten = ""; }
@@ -536,7 +549,7 @@ const haarspalter = {
     const lage = n => {
       if (n < 60) return { ...b, ...MENSCH.beuge(1, 0.34), brauen: "tief", mund: "klein", arme: [ruhe, { zu: [X - 40, T - 40], hand: "faust" }] };
       if (n < 144) return { ...b, lehne: n > HIEB - 2 ? 8 : 4, brauen: "tief", mund: n > HIEB - 14 ? "gepresst" : "schief", arme: [ruhe, { winkel: [hebt, 22], hand: "faust" }] };
-      if (n < 266) return { ...b, x, blick: 74, ...MENSCH.beuge(1, 0.3), augen: "auf", brauen: "hoch", mund: "klein", arme: [ruhe, { zu: [X - 60, T - 26], hand: "faust" }] };
+      if (n < 266) return { ...b, x, blick: 74, ...MENSCH.beuge(1, 0.3), augen: "punkt", brauen: "hoch", mund: "klein", arme: [ruhe, { zu: [X - 60, T - 26], hand: "faust" }] };
       return { ...b, blick: 60, augen: "froh", mund: "lachen", kopf: { neig: 6 }, arme: [ruhe, Arm(118, 40, "faust")] };
     };
     const q = ueber(f, lage, [60, 144, 266], 9), h = MENSCH.stelle({ ...q, ding: "@@" }).haende[1];
@@ -604,15 +617,15 @@ const erbsen = {
     }
     this.flut.innerHTML = fl;
     // Person: zählt am Tisch, erschrickt, läuft, rutscht den Handlauf hinab, greift zu
-    const zaehlt = f < 70, hx = zaehlt ? mische(630, 760, schieb) : 800, b = { x, y: x > ta && f >= tE ? B1 - 4 : B0 - 4, g: M, wer: "brille", strich: 5, lid: MENSCH.lid(f, 3) }, sy = B0 - 206 + (B1 - B0) * klemme((x - ta) / (te - ta)), my = B0 - 6;
+    const zaehlt = f < 70, sieht = { kruemme: 20, kopf: { neig: 24 }, seh: [0.7, 1] }, hx = zaehlt ? mische(630, 760, schieb) : 800, b = { x, y: x > ta && f >= tE ? B1 - 4 : B0 - 4, g: M, wer: "brille", strich: 5, lid: MENSCH.lid(f, 3) }, sy = B0 - 206 + (B1 - B0) * klemme((x - ta) / (te - ta)), my = B0 - 6;
     const lage = n => {
-      if (n < 70) return { ...b, x: X0, blick: 40, y: my, mund: "ruhig", brauen: "tief", kopf: { neig: 8 }, arme: [HAENGT, { zu: [hx, TY - 20], hand: "offen" }] };
-      if (n < los) return { ...b, x: X0, blick: 78, y: my, ...STAUNT, arme: [HAENGT, Arm(74, 20, "offen")] };
-      if (n < tA) { const s = schreiten((x + 840) / (52 * M), 52, true); return { ...b, y: my, blick: 90, mund: "o", brauen: "hoch", lehne: 10, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(84, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, my + q.fuss[1] * M], winkel: q.winkel })) }; }
-      if (n < tE) return { ...b, y: sy + 120, blick: 90, sitz: [x, sy], lehne: -12, augen: "gross", mund: "lachen", arme: [Arm(-38, 14), Arm(100, 8, "offen")], beine: [{ fuss: [x + 100, sy + 74], winkel: 10 }, { fuss: [x + 112, sy + 62], winkel: 10 }] };
-      if (n < FANG) { const s = schreiten((x + 840) / (44 * M), 44, true); return { ...b, blick: 90, mund: "o", brauen: "hoch", lehne: 8, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(62, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, b.y + q.fuss[1] * M], winkel: q.winkel })) }; }
+      if (n < 70) return { ...b, x: X0, blick: 62, y: my, mund: "ruhig", brauen: "tief", lehne: 10, ...sieht, arme: [HAENGT, { zu: [hx, TY - 20], hand: "offen" }] };
+      if (n < los) return { ...b, x: X0, blick: 78, y: my, ...STAUNT, lehne: 8, ...sieht, arme: [HAENGT, Arm(74, 20, "offen")] };
+      if (n < tA) { const s = schreiten((x + 840) / (52 * M), 52, true); return { ...b, y: my, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(74, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, my + q.fuss[1] * M], winkel: q.winkel })) }; }
+      if (n < tE) return { ...b, y: sy + 120, blick: 90, sitz: [x, sy], lehne: -10, ...sieht, augen: "gross", mund: "lachen", arme: [Arm(-38, 14), Arm(90, 8, "offen")], beine: [{ fuss: [x + 100, sy + 74], winkel: 10 }, { fuss: [x + 112, sy + 62], winkel: 10 }] };
+      if (n < FANG) { const s = schreiten((x + 840) / (44 * M), 44, true); return { ...b, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(56, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, b.y + q.fuss[1] * M], winkel: q.winkel })) }; }
       if (n < 286) return { ...b, x: XF, blick: 88, ...MENSCH.beuge(1, 1), arme: [Arm(-10, 20), { zu: [ende[0] - 6, B1 - 20], hand: "faust" }] };
-      return { ...b, x: XF, blick: 40, augen: "froh", mund: "lachen", arme: [HAENGT, Arm(140, 14, "faust")] };
+      return { ...b, x: XF, blick: 62, augen: "gross", mund: "lachen", seh: [1, -0.7], kopf: { neig: -8 }, arme: [HAENGT, Arm(140, 14, "faust")] };
     };
     const q = ueber(f, lage, [70, los, tA, tE, FANG, 286], 8), hd = MENSCH.stelle({ ...q, ding: "@@" }).haende[1], hatsie = f >= FANG + 10;
     const gruen = p => kreis(p[0], p[1], 14, GRUEN, 4.5); if (hatsie) q.ding = gruen([hd[0] + 4, hd[1] - 17]);
