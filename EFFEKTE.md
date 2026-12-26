@@ -123,12 +123,12 @@ Ein Motiv klingt nur, wenn die Szene es sagt. `klang` ist die Bedeutung (ein kur
 Rascheln, Tropfen, Ratsche). Welcher Klang zu welchem Motiv passt, steht in der Klangbibliothek der Serien; hier zählt nur, wann er erklingt.
 
 - Klang und Geräusch erklingen nur in Sprechpausen ([`VIDEO.md`](./VIDEO.md) §6). Der nächste Satz wartet, bis sie ausgeklungen sind.
-- Ein Geräusch liegt mit seiner lautesten Stelle auf dem Höhepunkt. Das Motiv beginnt dafür so viel später, dass der Höhepunkt in die Pause nach dem Satz
-  seines Stichworts fällt. Das Geräusch ersetzt den Akzent des Schlagzeugs: Beides zugleich gibt es nicht.
-- Ein Klang folgt einem harten Höhepunkt frühestens nach zwei Vierteln (0,7 s), so lange steht das Bild für sich. Einem weichen Höhepunkt und einer
-  Schleife darf er gleich folgen. Nach einem Geräusch kommt er, wenn es ausgeklungen ist.
-- Er nimmt die nächste Sprechpause. Der folgende Satz wartet höchstens vier Viertel (1,4 s) auf den Einsatz; käme der Klang mehr als 2,5 s zu spät, ist das
-  ein Fehler: das Stichwort näher an das Satzende legen oder den Klang streichen.
+- Das Motiv beginnt so viel später, dass der Höhepunkt in die Pause nach dem Satz seines Stichworts fällt.
+- Ein Geräusch liegt mit seiner lautesten Stelle auf dem Höhepunkt. Das Geräusch ersetzt den Akzent des Schlagzeugs: Beides zugleich gibt es nicht.
+- Ein Klang setzt genau auf dem Höhepunkt ein und ersetzt dort ebenfalls den Akzent. Bis zum 26. 12. 2026 kam er zwei Viertel danach; das klang verspätet.
+- Trägt ein Motiv beides, hat das Geräusch den Höhepunkt, und der Klang folgt auf dem nächsten Viertel (0,36 s).
+- Der folgende Satz wartet höchstens vier Viertel (1,4 s) auf den Einsatz. Fällt der Höhepunkt in einen Satz und käme der Klang mehr als ein Viertel nach
+  seinem Bild, ist das ein Fehler: das Stichwort näher an das Satzende legen oder den Klang streichen.
 - Steht nur `true` oder ein Name da, rechnet `build-kamera.py` mit 36 Bildern für den Klang und `[3, 21]` für das Geräusch. Die Serien setzen die gemessenen
   Längen ein.
 

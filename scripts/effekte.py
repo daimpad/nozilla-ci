@@ -44,9 +44,9 @@ SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist si
 # Bilder. Steht in der Szene nur true oder ein Name, rechnet der Plan mit diesen Längen, die Serien setzen die gemessenen ein.
 KLANG_VORGABE = 36              # Bilder, bis ein Klang ausgeklungen ist
 GERAEUSCH_VORGABE = (3, 21)     # Bilder vor und nach seiner lautesten Stelle
-KLANG_NACH_AKZENT = 22          # zwei Viertel: So lange hat ein harter Höhepunkt den Schlag für sich
+KLANG_NACH_GERAEUSCH = 10       # ein Viertel (10,7 Bilder): So viel später als ein Geräusch auf dem Höhepunkt kommt der Klang
 KLANG_WARTE = 43                # vier Viertel: So lange wartet der nächste Satz höchstens auf den Einsatz
-KLANG_SPAET = 75                # später nach seinem frühesten Bild gehört ein Klang nicht mehr zum Motiv
+KLANG_SPAET = 11                # ein Viertel: später nach seinem Bild hört man einen Klang als verspätet
 RUECKEN = 5             # so viele Bilder rückt ein Effekt höchstens vor sein Stichwort (ein halbes Viertel)
 
 _register = _treffer = None
@@ -239,15 +239,15 @@ def hoehepunkt(x):
 
 
 def setze(x, start, frei, ende, auf):
-    """Beginn eines Effekts mit Stichwort: bei start, mit auf auf dem Takt der Musik. Mit einem Geräusch beginnt er so viel
-    später, dass es in die Pause nach dem Satz fällt, der in Bild ende aufhört: Über einem Wort klingt nichts."""
+    """Beginn eines Effekts mit Stichwort: bei start, mit auf auf dem Takt der Musik. Klingt er, beginnt er so viel später,
+    dass sein Höhepunkt in die Pause nach dem Satz fällt, der in Bild ende aufhört: Über einem Wort klingt nichts."""
     stand = dict(x)
     while True:
         x.clear()
         x.update(stand, ab=start)
         if auf is not None:
             lege(x, frei, auf)
-        fehlt = ende - (hoehepunkt(x) - x["_geraeusch"][0]) if "_geraeusch" in x else 0
+        fehlt = ende - (hoehepunkt(x) - x.get("_geraeusch", (0,))[0]) if "_geraeusch" in x or "_klang" in x else 0
         if fehlt <= 0:
             return x["ab"]
         start += fehlt
@@ -256,24 +256,26 @@ def setze(x, start, frei, ende, auf):
 def pause(x, ende, naechster, stille, schlag, letzte=False):
     """Klang und Geräusch des Effekts in der Pause, die in Bild ende beginnt; liefert, wann der nächste Satz beginnt.
 
-    Das Geräusch liegt mit seiner lautesten Stelle auf dem Höhepunkt und ersetzt den Akzent des Schlagzeugs. Der Klang
-    kommt nach einem harten Höhepunkt frühestens zwei Viertel später, nach einem weichen mit ihm, und nie vor dem Ende des
-    Geräuschs. Er nimmt die erste Pause, die dann offen ist; der nächste Satz wartet, bis er ausgeklungen ist."""
+    Der Klang setzt auf dem Höhepunkt ein, das Geräusch liegt dort mit seiner lautesten Stelle; was dort klingt, ersetzt den
+    Akzent des Schlagzeugs. Trägt das Motiv beides, hat das Geräusch den Höhepunkt, und der Klang folgt auf dem nächsten
+    Viertel. Liegt sein Bild noch im Satz, wartet er auf die Pause; der nächste Satz wartet, bis er ausgeklungen ist."""
     if x is None or "ab" not in x or not ("_klang" in x or "_geraeusch" in x):
         return naechster
-    hoch, frueh = hoehepunkt(x), 0
+    hoch = hoehepunkt(x)
     offen = lambda bild: letzte or bild <= max(naechster, ende + KLANG_WARTE)
     if "_geraeusch" in x:
         vor, nach = x["_geraeusch"]
-        x["_geraeusch_ab"], frueh = hoch - vor, hoch + nach
+        x["_geraeusch_ab"] = hoch - vor
         x.pop("_akzent", None)
         if hoch - vor >= ende and offen(hoch - vor):
             naechster = max(naechster, hoch + nach + stille)
-            ende = hoch + nach                  # ein Klang danach gehört in dieselbe Pause
+            ende = hoch - vor                   # der Klang danach gehört in dieselbe Pause
     if "_klang" in x and "_klang_ab" not in x:
-        x["_klang_frueh"] = schlag(max(frueh, hoch + (KLANG_NACH_AKZENT if x["_hoch"][1] else 0)))
-        ab = schlag(max(x["_klang_frueh"], ende))
+        x["_klang_soll"] = schlag(hoch + KLANG_NACH_GERAEUSCH) if "_geraeusch" in x else hoch
+        ab = x["_klang_soll"] if x["_klang_soll"] >= ende else schlag(ende)
         if offen(ab):
+            if ab == hoch:
+                x.pop("_akzent", None)
             x["_klang_ab"] = ab
             naechster = max(naechster, ab + x["_klang"] + stille)
     return naechster

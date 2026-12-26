@@ -4367,8 +4367,8 @@ def pruefe(sz):
             for wer_, von, bis_2 in andere:
                 if von < bis_ and bis_2 > ab:
                     fehler.append(f"{was} von {name} ab Bild {ab} und {wer_} klingen zugleich")
-        if "_klang_ab" in x and x["_klang_ab"] - x["_klang_frueh"] > EF.KLANG_SPAET:
-            fehler.append(f"Klang von {name}: Die nächste Sprechpause kommt {(x['_klang_ab'] - x['_klang_frueh']) / FPS:.1f} s".replace(".", ",")
+        if "_klang_ab" in x and x["_klang_ab"] - x["_klang_soll"] > EF.KLANG_SPAET:
+            fehler.append(f"Klang von {name}: Die nächste Sprechpause kommt {(x['_klang_ab'] - x['_klang_soll']) / FPS:.1f} s".replace(".", ",")
                           + " zu spät. Den Satz nach dem Höhepunkt enden lassen, oder „klang“ streichen")
 
     # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand und das Leben im
@@ -5886,8 +5886,8 @@ def selbsttest():
                 falsch.append(f"effekt{name}.json: Akzent {akzent} zum Höhepunkt {hoch}")
     if "schlaege" in bilder_json(szene(lambda d: (d["stimme"].update(raster=True), d["effekt"].update(takt=False)), e1))["effekt"]:
         falsch.append("takt: false legt den Effekt trotzdem auf den Takt")
-    # Klang und Geräusch (EFFEKTE.md, Klang): nie über einem Wort, der nächste Satz wartet; das Geräusch sitzt auf dem Höhepunkt
-    # und ersetzt den Akzent, der Klang lässt dem Akzent zwei Viertel
+    # Klang und Geräusch (EFFEKTE.md, Klang): nie über einem Wort, der nächste Satz wartet; was klingt, sitzt auf dem Höhepunkt
+    # und ersetzt den Akzent; der Klang folgt nur einem Geräusch, auf dem nächsten Viertel
     frei = lambda sz, von, bis_: not any(w["ab"] < bis_ and w["bis"] > von for w in sz.stimme)
     for name, d0 in (("", e1), ("-eigen", e3), ("-schleife", e4)):
         for raster in (False, True):
@@ -5900,8 +5900,7 @@ def selbsttest():
                     continue
                 if "Geräusch" in toene and (toene["Geräusch"][0] + x["_geraeusch"][0] != hoch or "_akzent" in x):
                     falsch.append(f"{wo}: Geräusch ab {toene['Geräusch'][0]}, Höhepunkt {hoch}, Akzent {x.get('_akzent')}")
-                if "Klang" in toene and (toene["Klang"][0] < hoch + (22 if x["_hoch"][1] else 0) or raster and auf_schlag(toene["Klang"][0]) != toene["Klang"][0]
-                                         or "Geräusch" in toene and toene["Klang"][0] < toene["Geräusch"][1]):
+                if "Klang" in toene and (toene["Klang"][0] - hoch not in ((10, 11) if "Geräusch" in toene else (0,)) or "_akzent" in x):
                     falsch.append(f"{wo}: Klang ab {toene['Klang'][0]}, Höhepunkt {hoch}, Geräusch {toene.get('Geräusch')}")
                 if sz.n - max(t[1] for t in toene.values()) < STANDBILD or \
                         [(e["bild"], e["name"]) for e in bilder_json(sz)["ereignisse"] if e["name"].startswith("effekt-")] != \
@@ -5912,6 +5911,8 @@ def selbsttest():
     erwarte("Effekt: Geräusch", ef(geraeusch=5), "geraeusch ist true, ein Name", e1)
     erwarte("Effekt: Geräusch über einem Wort", lambda d: (d["effekt"].pop("wort", None), d["effekt"].update(ab=0, takt=60, geraeusch=[4, 20]),
                                                          d.pop("einblendungen", None)), "liegt über dem Wort", e1)
+    erwarte("Effekt: Klang zu spät", lambda d: (d["effekt"].pop("wort", None), d["effekt"].update(ab=0, takt=60, klang=30),
+                                                d.pop("einblendungen", None)), "zu spät", e1)
     erwarte("Effekt unbekannt", ef(art="feuerwerk"), "„feuerwerk“ gibt es nicht", e1)
     erwarte("Effekt: Feld unbekannt", ef(laut=True), "effekt: {art, ab | wort", e1)
     erwarte("Effekt: Bild und Stichwort", ef(ab=40), "entweder ab oder wort", e1)
