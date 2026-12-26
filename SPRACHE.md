@@ -91,7 +91,8 @@ Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
 * **Aktualität.** Vor dem Veröffentlichen wird neu geprüft, wenn das
   Abrufdatum älter als sechs Monate ist. Kein „derzeit“, „zurzeit“ oder
   „neu“ ohne Jahr. „Aktuell“ als Eigenschaft von Daten bleibt erlaubt (Probe
-  Daten-Serie, 18. 12. 2026). Der Abspann nennt den Stand.
+  Daten-Serie, 18. 12. 2026). Stehen Zahlen im
+  Film, die sich ändern, nennt eine der drei Zeilen des Abspanns ihren Stand.
 
 ## 4 Form
 
@@ -149,7 +150,7 @@ Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
    Faktentabelle.
 3. Faktenprüfung in einer getrennten Sitzung (Auftrag unten).
 4. Kaltleser und Bewertungsbogen (Auftrag unten).
-5. Freigabe durch Damian.
+5. Freigabe je Serie durch Damian, nach dem Lesen im Google-Dokument.
 6. Eine Szene mit Witzstelle vertonen und anhören, dazu jedes englische Wort
    des Clips (Abschnitt 4). Verrät die Stimme die Stelle, wird die Szene neu
    gesprochen, nicht der Ton bearbeitet.
@@ -196,4 +197,5 @@ oder gestrichen, nie deutlicher angekündigt.
 
 Alle vorhandenen Sprechertexte werden einmal nach Bewertungsbogen und
 Kaltleser geprüft, mit einem Bericht je Serie (entschieden am 18. 12. 2026).
-Schon Vertontes wird bewertet und nur nach Entscheidung neu vertont.
+Alle Folgen werden neu vertont, auch die schon vertonten (entschieden am
+26. 12. 2026, vorher nur nach Entscheidung).

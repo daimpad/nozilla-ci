@@ -25,11 +25,11 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 **Video, figures, places, voice** (details on demand)
 
 Core rules that always hold:
-- People are always the house figure: white with ink outline, never green, the only round form (things are square, radius 0, except wheels and lenses); exactly one mark per person, no clothing; at most three figures per picture
+- People are always the house figure: white with ink outline, never green; only living things are round, things are square, radius 0, except what DINGE.md „Was rund ist“ names (wheels, lenses); exactly one mark per person, no clothing; at most three figures per picture
 - One green spot per picture, and only for the thing the shot is about or a check sign; no gradients, no opacity fades, no blur, no cast shadows
 - One perspective per picture (all flat or all isometric), no horizon line, equal line weight at equal distance, round clouds in scenes, water with moiré (VIDEO.md §4, §7); feet never slide, no hopping on the spot, bending runs through the whole body, when walking one leg is always behind the body, turning back is one continuous turn, seen from behind the arms hang beside the body (FIGUR.md, Bewegung); the hand has a front and a back: the thumb points up or back to the body, never down; the far shoulder is never visible
 - Black surfaces as contrast: machines, tools and the thing the shot is about are often black where it looks natural, never the whole picture; an open door or hatch with nothing behind it is black, at least moiré (EFFEKTE.md, Zeichnen)
-- Creatures and animals only with a purpose, at most one creature per picture, one to two per film; never as decoration
+- Creatures and animals only with a purpose, at most one creature per picture, one to two per film, motifs with a creature as the main thing included; never as decoration
 - Everyday life frames, fantasy explains (VIDEO.md §7, Regie): about one third of the scenes shows an everyday place, never two interiors in a row; for every scene look for a motif in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) first, one metaphor returns changed two or three times
 - Only keywords and numbers in the picture; subtitles never burned in, the lower fifth (216 px) stays free; text appears on the house curve in 500 ms, numbers never count up
 - Every film has background music (VIDEO.md §6, decided 26.12.2026): always the swing on the ride cymbal at 168 quarters per minute, never another music or a loop, set anew for each film. It gives the beat (every sentence start and every cut on a quarter), recedes under questions, comes closer under quotes and falls silent at least once per film, before the most important punchline; intro and outro keep their own sound
@@ -61,7 +61,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 **The 10 Rules**
 - ✓ Do: Paper background, ink lines, signal-green for action only
 - ✓ Do: Sharp corners, hard shadows, proper type hierarchy
-- ✗ Never: Rounded corners (except the house figure), gradients, filters, emoji, stock photos, buzzwords
+- ✗ Never: Rounded corners (except living things, DINGE.md), gradients, filters, emoji, stock photos, buzzwords
 
 ---
 

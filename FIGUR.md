@@ -401,7 +401,10 @@ die Haltung, und das Gesicht bleibt mild (siehe
 
 Die Webseite nutzt nur diese zwei. Weitere Haltungen stehen im Baukasten
 [Ausdruck und Gestik](#ausdruck-und-gestik): Die Figur darf zeigen und gehen.
-Sie rennt nicht und hält nichts in der Hand. Wenn eine Szene sagen soll, dass
+Aus dem Baukasten rennt sie nicht und hält nichts in der Hand: Seine Haltungen
+sind fertig gezeichnet und greifen nicht auf einen Punkt. In einem Motiv
+([`EFFEKTE.md`](EFFEKTE.md)) rechnet `MENSCH` jedes Bild aus Gelenken, dort
+greift, trägt und läuft sie. Wenn eine Szene mit der Figur aus dem Baukasten sagen soll, dass
 jemand etwas tut, steht die Figur neben der Sache, und die Sache bewegt sich.
 
 ## Größen
@@ -497,7 +500,9 @@ Figur bewegt, auch in Metaphern):
   stehen. Ein Körper, der als steifer Strich kippt, ist ein Fehler.
 * **Kein Hüpfen auf der Stelle.** Freude zeigen Arme und Kopf. Muss eine Figur springen,
   geht sie in die Knie, stößt sich ab, die Beine lösen sich nacheinander, und sie
-  federt die Landung ab.
+  federt die Landung ab. Die Geste `huepfen` und der Ausdruck `begeisterung` aus dem
+  Baukasten sind älter und zeigen nur einen Sprung am Ort; eine neue Szene nimmt
+  stattdessen `freude`.
 * **Wer hängt oder schwingt, schwingt ganz:** Rumpf, Beine und Füße folgen nacheinander.
 * **Hände greifen.** Ein Ding liegt in der Hand und in der richtigen Ebene: vor der
   Handfläche, hinter den Fingern. Es bewegt sich nur, wenn etwas es bewegt.
@@ -766,16 +771,16 @@ kritisch und negativ, kommunikativ) und 23 Gesten (Zeigen, Grüßen, Hände und
 Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
 
 * **Ein Ausdruck ist Gesicht, Haltung und höchstens ein Zeichen.** Die
-  Überzeichnung bleibt mittel: Gesicht und Arme tragen, ein Sprung ist die
-  Ausnahme (Begeisterung, Hüpfen).
+  Überzeichnung bleibt mittel: Gesicht und Arme tragen, kein Sprung am Ort
+  (Abschnitt Bewegung, Körper und Schwerkraft).
 * **Negative Gefühle trägt die Haltung.** Frustration, Enttäuschung,
   Besorgnis, Ärger und Überforderung haben ein mildes Gesicht und kein
   Zeichen.
 * **Keine einzelnen Finger.** Die Hand ist ein runder Ballen mit Daumen.
-  Zustimmung zeigt die Faust mit dem Daumen nach oben und grünem Häkchen. Dinge stehen neben der Figur,
-  sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
+  Zustimmung zeigt die Faust mit dem Daumen nach oben und grünem Häkchen. Dinge stehen neben der Figur
+  aus dem Baukasten, sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
 * **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm und mit
-  schwingenden Armen im Schritt. Die Figur rennt nicht.
+  schwingenden Armen im Schritt. Die Figur aus dem Baukasten rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
 * **Im Gespräch** steht die Figur in 45° oder 315° und schaut zur anderen.
 * **Ein freies Zeichen** steht auf der Seite ohne erhobenen Arm, ein Arm vor Auge
@@ -892,7 +897,8 @@ Proben: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltu
 * keinen Schatten und keine Schattierung
 * keine Hautfarbe; sie ist weiß, weil die Fläche weiß ist, nicht weil die
   Person es ist
-* kein Requisit, das sie hält
+* kein Requisit, das zu ihr gehört. Was sie in einem Motiv greift, ist ein Ding
+  der Szene und bleibt danach liegen
 
 Haare, Kleidung und Statur trägt sie nur, wenn die Szene sie nennt (siehe
 „Aussehen“). Ohne Angabe steht die neutrale Figur für jeden Menschen, der mit

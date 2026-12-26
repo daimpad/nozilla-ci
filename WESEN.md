@@ -35,7 +35,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | Was | Tiere | Fabelwesen |
 | --- | --- | --- |
 | Ansicht | gezeichnet von der Seite, Blick nach rechts | gezeichnet von vorn; auf dem Gerüst auch schräg und im Profil (Abschnitt Ansichten) |
-| Gesicht | ein Auge, kein Mund | zwei große Augen mit Pupille und zwei Glanzpunkten, Mund |
+| Gesicht | ein Auge, kein Mund außer bei Hund und Katze | zwei große Augen mit Pupille und zwei Glanzpunkten, Mund |
 | Proportionen | lesbar, nicht naturgetreu | übersteigert: Kopf so groß wie der Körper oder größer, kleine Gliedmaßen |
 | Mimik | keine traurigen oder bösen Gesichter | übersteigerte Gefühle, wenn sie die Eigenschaft tragen (Angst, Sorge, Trotz); nie böse oder verletzend |
 
@@ -363,8 +363,8 @@ bleibt alles wie im Abschnitt davor.
   Lemminge gehen nur mit dem, woran sie hängen. Diese Wesen gehen in Szenen
   nicht.
 * Kein `gesicht` und kein `gruen`: Die Fassung bleibt ohne Grün. Das Grün
-  steht als Zeichen am Wesen (`zeichen` mit `an` und `gruen`) oder liegt auf
-  dem Ding, um das es geht.
+  liegt auf dem Ding, um das es geht. Ein Zeichen am Wesen (`zeichen` mit `an`)
+  bleibt in Tinte (entschieden am 25. 12. 2026, VIDEO.md Abschnitt 7).
 * Die Striche haben das Maß der Vorlage und wachsen näher heran mit allen anderen
   der Szene ([`VIDEO.md`](VIDEO.md), Abschnitt 4): Der Umriss ist 2,5, Röhren
   werden breiter, feine Linien nehmen den nächsten Strich der Szene.
@@ -378,7 +378,7 @@ bleibt alles wie im Abschnitt davor.
   Der Datenhamster (verfeinert) steigt auf, lebt im Stand und stopft ein
   Dokument in die Backe. Dann dreht er sich nach rechts, trippelt zur Katze
   (Umriss allein, −45°) und dreht sich wieder nach vorn. Über ihm steht das
-  Zeichen Dokument und wird grün, dann sinkt die Katze ab. `pruefe-video.py
+  Zeichen Dokument, dann sinkt die Katze ab. `pruefe-video.py
   --regung` an den gerenderten Bildern (ohne Einblendung, stiller Ton) fand
   neun Bewegungen, keine davon zugleich, und außer der Lautheit des stillen
   Tons keinen Fehler. Hinweise gab es zur Länge des Wegs (1,5 s), zum Abgang
