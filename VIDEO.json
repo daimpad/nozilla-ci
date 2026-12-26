@@ -16,12 +16,13 @@
   "figur": {"mass": 1.44},
   "schatten": {"versatz": 12, "farbe": "#000000", "unschaerfe": 0},
   "schrift": {
+    "kleinstePx": 28,
     "titel": {"familie": "Zilla Slab", "gewicht": 700, "minPx": 96, "maxPx": 136},
     "zwischentitel": {"familie": "Zilla Slab", "gewicht": 700, "px": 64},
     "text": {"familie": "Inter", "gewicht": 400, "px": 32, "zeilenabstand": 1.4},
     "textAufKarte": {"familie": "Inter", "gewicht": 400, "px": 40, "zeilenabstand": 1.4},
     "textZusammenfassung": {"familie": "Inter", "gewicht": 400, "px": 52},
-    "bezeichnung": {"familie": "Space Mono", "gewicht": 700, "px": 24, "sperrungEm": 0.12, "versalien": true, "imBildPx": 32, "aufKartePx": 28},
+    "bezeichnung": {"familie": "Space Mono", "gewicht": 700, "px": 28, "sperrungEm": 0.12, "versalien": true, "imBildPx": 32, "aufKartePx": 28},
     "untertitel": {"familie": "Inter", "gewicht": 400, "px": 40, "zeilen": 2, "zeichenJeZeile": 42}
   },
   "bewegung": {"kurve": "cubic-bezier(.2, 0, 0, 1)", "kurvePunkte": [0.2, 0, 0, 1], "minMs": 400, "maxMs": 600, "gleichzeitig": 1},

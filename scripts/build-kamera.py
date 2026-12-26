@@ -641,10 +641,17 @@ def rahmenkarte_breite(art, text):
             + breite_text(text, z["schrift"]) + m["zeile_rand_rechts"])
 
 
+#: Zeichen für Tausender und Dezimalstelle je Sprache der Texte im Bild; Deutsch ist die Quelle. Eine andere
+#: Sprache setzt szene.py (erklaervideos, bildtexte.py), sie kommt mit übersetzten Einblendungen.
+ZAHLEN = {"de": (".", ","), "en": (",", ".")}
+SPRACHE = "de"
+
+
 def zahl(w):
-    """Ein Wert, wie er im Bild steht: deutsche Schreibweise mit Tausenderpunkt."""
+    """Ein Wert, wie er im Bild steht, in der Schreibweise der Sprache: deutsch „1.240“ und „2,5“."""
+    tausender, dezimal = ZAHLEN[SPRACHE]
     ganz, _, rest = f"{w:,}".partition(".")
-    return ganz.replace(",", ".") + ("," + rest if rest else "")
+    return ganz.replace(",", tausender) + (dezimal + rest if rest else "")
 
 
 def tabelle_mass(t):
@@ -4817,7 +4824,7 @@ def selbsttest():
         falsch.append(f"Tabelle: {fehler}, Grün {mess.get('gruen_max')}")
     aus = bilder_json(sz)["einblendungen"][0]["tabelle"]
     if aus["kopf_ab"] != [24, 44, 59, 98] or aus["zellen_ab"] != [[24, 44, 59, 98]] * 2 \
-            or aus["breiten"] != [125, 136, 142, 171] or aus["luecken"] != [[1, 2]]:
+            or aus["breiten"] != [130, 151, 142, 192] or aus["luecken"] != [[1, 2]]:
         falsch.append(f"Tabelle in den Bildern: {aus}")
     teile = sz.einblendung_teile({"art": "tabelle", "tabelle": {"spalten": ["a", "b", "c"], "zeilen": [["1", "2", "3"]] * 2},
                                   "schritte": [{"spalte": 1}, {"kopf": 1}, {"zeile": 0}]})
@@ -4825,6 +4832,12 @@ def selbsttest():
         falsch.append(f"Teile der Tabelle: Kopf und Feld vor Spalte und Zeile, sonst der frühere Schritt: {teile}")
     if (zahl(1240), zahl(2.5), zahl(12500.75)) != ("1.240", "2,5", "12.500,75"):
         falsch.append(f"Zahl im Bild: {zahl(1240)}, {zahl(2.5)}, {zahl(12500.75)}")
+    global SPRACHE
+    SPRACHE = "en"
+    englisch = [zahl(1240), zahl(2.5), zahl(12500.75)]
+    SPRACHE = "de"
+    if englisch != ["1,240", "2.5", "12,500.75"]:
+        falsch.append(f"Zahl im Bild, englisch: {englisch}")
 
     def tb(**felder):
         def aendern(d):
@@ -4921,7 +4934,7 @@ def selbsttest():
     ab_ = aus["stapelbalken"]["abschnitte"]
     if takt != [14, 54, 93, 108, 123] or aus.get("marker_ab") != 78 or sz.n != 157 + STANDBILD \
             or [a["ab"] for a in ab_] != [38, 54, 93, 108] or [a["breiten"] for a in ab_] != [[160, 160], [853, 853], [107, 107], [80, 0]] \
-            or [a["reihen"] for a in ab_] != [[0, 0], [0, 0], [1, 0], [0, None]] or aus["stapelbalken"]["wechsel_ab"] != [123] \
+            or [a["reihen"] for a in ab_] != [[1, 1], [0, 0], [1, 0], [0, None]] or aus["stapelbalken"]["wechsel_ab"] != [123] \
             or pruefe(sz)[0]:
         falsch.append(f"Gestapelter Balken: Takt {takt}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, {ab_}, {pruefe(sz)[0]}")
     teile = sz.marker_schritt({"art": "stapelbalken", "marker": 0, "stapelbalken": {"abschnitte": [["a", 1], ["b", 2]]},
@@ -4985,7 +4998,7 @@ def selbsttest():
     if takt != [24, 44, 83, 98] or aus.get("marker_ab") != 68 or sz.n != 113 + STANDBILD \
             or aus["marker"]["text"] != "4,2" or aus["marker"]["ab"] != 59 \
             or [l["schritte"] for l in ld["linien"]] != [[{"bis": 4, "ab": 44}, {"bis": 7, "ab": 83}], [{"bis": 7, "ab": 98}]] \
-            or [l["ende_y"] for l in ld["linien"]] != [321.5, 281.5] or pruefe(sz)[0]:
+            or [l["ende_y"] for l in ld["linien"]] != [331.5, 287.5] or pruefe(sz)[0]:
         falsch.append(f"Liniendiagramm: Takt {takt}, Marker {aus.get('marker_ab')}, {sz.n} Bilder, {aus.get('marker')}, "
                       f"{[l['schritte'] for l in ld['linien']]}, Enden {[l['ende_y'] for l in ld['linien']]}, {pruefe(sz)[0]}")
 
@@ -5057,16 +5070,16 @@ def selbsttest():
     knoten = [{"id": "v", "text": "Verein", "ort": [500, 200]}, {"id": "s", "text": "Stadt", "ort": [150, 100]},
               {"id": "h", "text": "*Hochschule*", "ort": [850, 100]}]
     kanten = [{"von": "v", "nach": "s"}, {"von": "v", "nach": "h", "gestrichelt": True}]
-    gut = {"matrix": ({**achsen, "felder": felder}, [{"feld": [0, 1], "wort": [0, 5]}], (1090, 560, 48)),
+    gut = {"matrix": ({**achsen, "felder": felder}, [{"feld": [0, 1], "wort": [0, 5]}], (1090, 572, 48)),
            "gegenueber": ({"seiten": seiten}, [{"seite": 1, "wort": [0, 5]}, {"zelle": [0, 1], "wort": [0, 9]}], (848, 241, None)),
            "pruefliste": ({"punkte": ["Namen entfernt", "Quelle genannt"], "haken": [0, 1], "gruen": 1, "kopf": "Vorher"},
                           [{"haken": 0, "wort": [0, 5]}, {"haken": 1, "wort": [0, 9]}], (367, 241, 128)),
            "treppe": ({"stufen": ["Papier", "Tabelle", "*Datenbank*"]}, [{"stufe": 1, "wort": [0, 5]}, {"stufe": 2, "wort": [0, 9]}],
-                      (833, 362, 128)),
+                      (833, 368, 128)),
            "netz": ({"knoten": knoten, "kanten": kanten}, [{"knoten": "s", "wort": [0, 5]}, {"knoten": "h", "wort": [0, 9]}],
-                    (994, 266, 128)),
+                    (1009, 266, 128)),
            "fenster": ({"titel": "Anmeldung", "felder": [["Name", "Erika Beispiel"], ["Telefon"]], "knopf": "Anmelden", "gruen": True},
-                       [{"feld": 0, "wort": [0, 5]}, {"knopf": True, "wort": [0, 9]}], (740, 481, 128))}
+                       [{"feld": 0, "wort": [0, 5]}, {"knopf": True, "wort": [0, 9]}], (740, 493, 128))}
     for art, (inhalt, schritte, soll) in gut.items():
         faelle.append("Blatt mit Formen: " + art)
         sz = szene(fo(art, inhalt, schritte), frm)

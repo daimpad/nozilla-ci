@@ -46,6 +46,7 @@ erwartet = {
     "Titel": f"| {s['titel']['minPx']}–{s['titel']['maxPx']} px |",
     "Zwischentitel": f"| {s['zwischentitel']['px']} px |",
     "Text": f"Zeilenabstand {str(s['text']['zeilenabstand']).replace('.', ',')} | {s['text']['px']} px |",
+    "Kleinste Schrift": f"Kleinste Schrift: {s['kleinstePx']} px",
     "Bezeichnung": f"Sperrung {str(s['bezeichnung']['sperrungEm']).replace('.', ',')} em | {s['bezeichnung']['px']} px |",
     "Text auf einer Karte": f"| Text auf einer Karte | Inter Regular, Zeilenabstand 1,4 | {s['textAufKarte']['px']} px |",
     "Text der Zusammenfassung": f"| Text der Zusammenfassung | Inter Regular | {s['textZusammenfassung']['px']} px |",
@@ -140,6 +141,29 @@ for wo, ist, soll in (("bezeichnung.schrift", kamera["einblendungen"]["bezeichnu
                       ("rahmenkarte zusammenfassung.schrift", kamera["rahmenkarte"]["mass"]["zusammenfassung"]["schrift"], s["textZusammenfassung"]["px"])):
     if ist != soll:
         fehlt.append(f"project/kamera/regeln.json {wo} ist {ist}, VIDEO.json nennt {soll}")
+
+
+def schriften(x, wo=""):
+    """Alle Schriftgrößen eines Blocks: Schlüssel „schrift“ und „…_schrift“, darunter auch die Größen je Schrift."""
+    for k, v in x.items():
+        pfad = f"{wo}.{k}" if wo else k
+        if k == "schrift" and isinstance(v, dict):
+            yield from ((f"{pfad}.{n}", px) for n, px in v.items() if not n.endswith("_zeile"))
+        elif isinstance(v, dict):
+            yield from schriften(v, pfad)
+        elif k == "schrift" or k.endswith("_schrift"):
+            yield pfad, v
+
+
+gemessen = [(f"VIDEO.json schrift.{r}.{k}", px) for r, m in s.items() if isinstance(m, dict)
+            for k, px in m.items() if k.lower().endswith("px")]
+gemessen += [(f"project/kamera/regeln.json einblendungen.{wo}", px) for wo, px in schriften(kamera["einblendungen"])]
+gemessen += [(f"project/kamera/regeln.json rahmenkarte.{wo}", px) for wo, px in schriften(kamera["rahmenkarte"])]
+karten = kamera["einblendungen"]["formen"]["karten"]
+gemessen += [(f"project/kamera/regeln.json einblendungen.formen.karten.{k}", karten[k]) for k in ("bezeichnung", "text")]
+for wo, px in gemessen:
+    if px < s["kleinstePx"]:
+        fehlt.append(f"{wo} ist {px} px, die kleinste Schrift ist {s['kleinstePx']} px")
 fahrt_bilder = a["fahrtMs"] * 30 // 1000
 if kamera["fahrt"]["bilder"] != [fahrt_bilder, fahrt_bilder]:
     fehlt.append(f"project/kamera/regeln.json fahrt.bilder weicht von ablauf.fahrtMs ab (erwartet [{fahrt_bilder}, {fahrt_bilder}])")
@@ -150,4 +174,4 @@ if round(int(w["farben"]["gedaempftHex"][-2:], 16) / 255, 2) != 0.66:
 if fehlt:
     print("VIDEO.json passt nicht zu VIDEO.md:\n  " + "\n  ".join(fehlt))
     sys.exit(1)
-print(f"✓ VIDEO.json passt zu VIDEO.md ({len(erwartet)} Werte)")
+print(f"✓ VIDEO.json passt zu VIDEO.md ({len(erwartet)} Werte), {len(gemessen)} Schriftgrößen ab {s['kleinstePx']} px")

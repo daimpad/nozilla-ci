@@ -112,11 +112,15 @@ und [`FIGUR.md`](FIGUR.md).
 | Text | Inter Regular, Zeilenabstand 1,4 | 32 px |
 | Text auf einer Karte | Inter Regular, Zeilenabstand 1,4 | 40 px |
 | Text der Zusammenfassung | Inter Regular | 52 px |
-| Bezeichnung | Space Mono Bold, Versalien, Sperrung 0,12 em | 24 px |
+| Bezeichnung | Space Mono Bold, Versalien, Sperrung 0,12 em | 28 px |
 | Bezeichnung über Ding oder Figur | Space Mono Bold wie oben | 32 px |
 | Bezeichnung auf einer Karte | Space Mono Bold wie oben | 28 px |
 | Untertitel | Inter Regular, Weiß auf Schwarz | 40 px |
 
+* Kleinste Schrift: 28 px (gesetzt am 26. 12. 2026). Füllt der Film ein
+  Telefon im Querformat (390 Punkte hoch), sind das rund 10 Punkte; 24 px
+  wären knapp 9. Ausgenommen sind Aufschriften, die zu einem Ding gehören und
+  nichts erklären. `pruefe-video-werte.py` hält die Maße dagegen.
 * Karten, Bezeichnungen im Bild und Zusammenfassung sind größer als Tabelle und
   Grafik, damit sie auf dem Telefon lesbar bleiben (entschieden am 24. 12. 2026).
 * Titel als Satz mit Satzpunkt. Untertitel höchstens zwei Zeilen zu je
@@ -135,29 +139,29 @@ und [`FIGUR.md`](FIGUR.md).
 * Balken und andere Flächen einer Grafik sind weiß mit Kante, nie grün; der
   Marker sitzt am Wert.
 * Tabelle (entschieden am 17. 12. 2026): Linien wie im Design-System. Kopf in
-  Space Mono 24 px in Versalien, Linie 3 px unter dem Kopf, Haarlinien 2 px
+  Space Mono 28 px in Versalien, Linie 3 px unter dem Kopf, Haarlinien 2 px
   zwischen den Zeilen, keine senkrechten Linien, auf einem Blatt mit Kante
   und Schatten. Felder sind Stichworte in Inter 32 px in einer Zeile; ein
   Prüfzeichen steht in Tinte allein in seinem Feld, ein offenes Feld ist
   gestrichelt.
 * Balkenbild (entschieden am 17. 12. 2026): waagerechte Balken auf einem
-  Blatt, die Bezeichnung in Space Mono 24 px darüber, der Wert in Inter
+  Blatt, die Bezeichnung in Space Mono 28 px darüber, der Wert in Inter
   32 px rechts daneben, mit Tausenderpunkt.
 * Gestapelter Balken (entschieden am 17. 12. 2026): ein waagerechter Balken
   aus Abschnitten auf einem Blatt, jeder weiß mit Kante, ein offener Abschnitt
-  gestrichelt. Die Bezeichnungen in Space Mono 24 px hängen an Leitlinien
+  gestrichelt. Die Bezeichnungen in Space Mono 28 px hängen an Leitlinien
   unter dem Balken wie eine Treppe; eine Bezeichnung rückt eine Zeile tiefer,
   wenn sie sonst die Leitlinie eines späteren Abschnitts schneiden würde. Auf
   Wunsch steht der Wert in Inter 32 px hinter der Bezeichnung. Der Marker sitzt
   an der Bezeichnung (oder am Wert), nie auf der Fläche.
 * Liniendiagramm (entschieden am 17. 12. 2026): Achsen links und unten (2 px),
   höchstens drei Linien in 3 px mit spitzen Ecken, ohne Punkte, die
-  Bezeichnung in Space Mono 24 px am Ende jeder Linie. Unter der Achse stehen
+  Bezeichnung in Space Mono 28 px am Ende jeder Linie. Unter der Achse stehen
   nur die Zeitpunkte, die zählen, die Einheit steht über dem Achsenfeld, eine
   Skala mit Zahlen gibt es nicht. Nur der Wert, der zählt, steht in Inter
   32 px über seinem Punkt (ein Quadrat in Tinte) und trägt den Marker.
 * Blatt mit Formen (entschieden am 24. 12. 2026): sieben weitere Grafiken auf
-  einem Blatt mit Kante und Schatten, Bezeichnungen in Space Mono 24 px,
+  einem Blatt mit Kante und Schatten, Bezeichnungen in Space Mono 28 px,
   Stichworte in Inter 32 px in einer Zeile.
   Zeitstrahl: Achse 3 px, je Station eine Leitlinie 2 px, die Zeit darüber,
   das Stichwort darunter als Treppe wie beim gestapelten Balken, ein offenes
