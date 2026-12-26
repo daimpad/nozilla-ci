@@ -104,6 +104,8 @@ const koerperpunkt = (p, seit, vor, hoch) => { const a = p.blick * Math.PI / 180
 /* Miene mit der Zeit: [[ab, Miene, mehr], …] */
 const miene = (f, l) => { let r = l[0]; for (const q of l) if (f >= q[0]) r = q; return { ...MIENE[r[1]], seh: undefined, ...(r[2] || {}) }; };
 const G = 4.4;
+/* Linien auf schwarzem Grund */
+const hell = s => s.replaceAll(`stroke="${INK}"`, `stroke="${WEISS}"`);
 
 /* ---- Festplatz: Himmel, Zelte, Wimpel, Boden ---- */
 const wimpel = (x0, y0, x1, y1, durch, n) => { const P = u => [mische(x0, x1, u), mische(y0, y1, u) + 4 * durch * u * (1 - u)]; return linie(weich(Array.from({ length: 13 }, (_, i) => P(i / 12)), false), 4) + Array.from({ length: n }, (_, i) => { const a = P((i + 0.18) / n), b = P((i + 0.82) / n); return vieleck([a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 46]], WEISS, 4); }).join(""); };
@@ -125,8 +127,8 @@ const p44Mikrofon = effekt(240, blatt0("p44a-r", buehnenboden("url(#p44a-r)")), 
   // Wer die Schraube findet
   const B = spiel(f, { x: 2110, y: F + 14, g: 4.5, blick: 270, wer: "afro", ...MIENE.ruhig }, [[70, "geh", 1168, { dauer: 58, schritt: 23 }], [130, 6, { ...MIENE.ernst, seh: [0, 0.5], kopf: { neig: 8 } }], [178, 10, { ...MIENE.froh, seh: undefined, kopf: { neig: 0 } }], [196, 12, { blick: 320 }]]);
   const griff = [X + 48 + 4 * Math.cos(dreh * 14), 646 + 9 * Math.sin(dreh * 14)], q = weg(f, 130, 14) - weg(f, 184, 12); if (q > 0) B.arme = [{}, greif(griff, q, { hand: "faust", haelt: true })];
-  const w = dreh * 14, staender = vieleck([[X - 96, F + 22], [X + 96, F + 22], [X + 60, F - 4], [X - 60, F - 4]], WEISS, 6) + eck(X - 13, 646, 26, F - 646 - 2, WEISS, 6) + eck(X - 6, my + 30, 12, 646 - my - 30, WEISS, 5) + eck(X - 22, 624, 44, 44, WEISS, 6) + eck(X + 22, 636, 16, 20, WEISS, 5) + `<g transform="translate(${X + 46} 646) scale(1 ${r1(0.35 + 0.65 * Math.abs(Math.cos(w)))})">${eck(-8, -22, 16, 44, WEISS, 5)}</g>`;
-  const kopf = `<g transform="translate(${X} ${r1(my)}) rotate(-62)">${eck(-17, -4, 34, 62, WEISS, 5)}${eck(-21, -10, 42, 14, an ? GRUEN : WEISS, 5)}<rect x="-27" y="-64" width="54" height="54" fill="${R}"${st(5)}/>${linie("M-27,-37H27M0,-64V-10", 3)}</g>`;
+  const w = dreh * 14, staender = vieleck([[X - 96, F + 22], [X + 96, F + 22], [X + 60, F - 4], [X - 60, F - 4]], INK, 6) + eck(X - 13, 646, 26, F - 646 - 2, INK, 6) + eck(X - 6, my + 30, 12, 646 - my - 30, INK, 5) + eck(X - 22, 624, 44, 44, INK, 6) + hell(linie(`M${X - 15},631h30v30h-30ZM${X - 5},680V${F - 14}`, 3)) + eck(X + 22, 636, 16, 20, INK, 5) + `<g transform="translate(${X + 46} 646) scale(1 ${r1(0.35 + 0.65 * Math.abs(Math.cos(w)))})">${eck(-8, -22, 16, 44, INK, 5)}</g>`;
+  const kopf = `<g transform="translate(${X} ${r1(my)}) rotate(-62)">${eck(-17, -4, 34, 62, INK, 5)}${eck(-21, -10, 42, 14, an ? GRUEN : WEISS, 5)}${eck(-27, -64, 54, 54, INK, 5)}${hell(linie("M-22,-50H22M-22,-37H22M-22,-24H22M-11,-60V-15M0,-60V-15M11,-60V-15", 2.6))}</g>`;
   const ton = an ? [0, 1, 2].map(i => { const t = f - 192 - i * 5; return t > 0 && (f % 26 < 20 || f > 230) ? linie(`M${962 - 30 - i * 20},${404 - i * 34}Q${962},${380 - i * 42} ${962 + 30 + i * 20},${404 - i * 34}`, 8) : ""; }).join("") : "";
   return staender + stelle(A).svg + kopf + stelle(B).svg + ton + portal(R);
 });
@@ -141,8 +143,8 @@ const p44Riesenrad = (() => {
     const nach = f > HALT - 10 ? 7 * Math.sin((f - HALT + 10) * 0.2) * Math.exp(-(f - HALT + 10) / 34) : 0, gemerkt = f >= 178;
     // Rad
     let sp = "", ring = ""; for (let i = 0; i < 16; i++) { const a = w + i * PI2 / 16; sp += `M${NX},${NY}L${r1(NX + RR * Math.cos(a))},${r1(NY + RR * Math.sin(a))}`; const b = a + PI2 / 16; ring += `M${r1(NX + (RR - 46) * Math.cos(a))},${r1(NY + (RR - 46) * Math.sin(a))}L${r1(NX + RR * Math.cos(b))},${r1(NY + RR * Math.sin(b))}M${r1(NX + RR * Math.cos(a))},${r1(NY + RR * Math.sin(a))}L${r1(NX + (RR - 46) * Math.cos(b))},${r1(NY + (RR - 46) * Math.sin(b))}`; }
-    const rad = linie(sp, 5) + linie(ring, 3) + kreis(NX, NY, RR, "none", 8) + kreis(NX, NY, RR - 46, "none", 6);
-    const bock = linie(`M${NX},${NY}L${NX - 210},${F}M${NX},${NY}L${NX + 210},${F}`, 24) + linie(`M${NX},${NY}L${NX - 210},${F}M${NX},${NY}L${NX + 210},${F}`, 13).replaceAll(INK, WEISS) + linie(`M${NX - 122},690H${NX + 122}`, 10) + eck(NX - 260, F - 6, 520, 22, WEISS, 6);
+    const rad = linie(sp, 8) + kreis(NX, NY, RR - 23, "none", 50) + hell(linie(ring, 3.4));
+    const bock = linie(`M${NX},${NY}L${NX - 210},${F}M${NX},${NY}L${NX + 210},${F}`, 22) + linie(`M${NX - 122},690H${NX + 122}`, 10) + eck(NX - 260, F - 6, 520, 22, INK, 6);
     const kab = Array.from({ length: 6 }, (_, i) => {
       const a = w + i * PI2 / 6, x = NX + RR * Math.cos(a), y = NY + RR * Math.sin(a), pend = nach + 2.5 * Math.sin(f * 0.11 + i), g = i === 4 ? "afro" : i === 5 ? "vollbart" : null; let innen = "", haende = "";
       if (g !== null) {
@@ -156,7 +158,7 @@ const p44Riesenrad = (() => {
     // Riemen vom Tretrad zur Nabe
     const r0 = 72, r1_ = 46, d = Math.hypot(NX - KX, NY - KY), al = Math.atan2(NY - KY, NX - KX), be = Math.acos((r0 - r1_) / d), T = (x, y, r, a) => [x + r * Math.cos(a), y + r * Math.sin(a)], o0 = T(KX, KY, r0, al - be), o1 = T(NX, NY, r1_, al - be), u0 = T(KX, KY, r0, al + be), u1 = T(NX, NY, r1_, al + be), lauf_ = (t * 12) % 40;
     const riemen = linie(`M${o0.map(r1)}L${o1.map(r1)}M${u1.map(r1)}L${u0.map(r1)}`, 14) + `<path d="M${o0.map(r1)}L${o1.map(r1)}" fill="none" stroke="${WEISS}" stroke-width="6" stroke-dasharray="26 14" stroke-dashoffset="${r1(-lauf_)}"/><path d="M${u1.map(r1)}L${u0.map(r1)}" fill="none" stroke="${WEISS}" stroke-width="6" stroke-dasharray="26 14" stroke-dashoffset="${r1(-lauf_)}"/>`;
-    const nabe = kreis(NX, NY, r1_ + 6, WEISS, 7) + kreis(NX, NY, 16, WEISS, 6) + linie([0, 1, 2].map(i => `M${T(NX, NY, 18, w * 1 + i * PI2 / 3).map(r1)}L${T(NX, NY, 46, w + i * PI2 / 3).map(r1)}`).join(""), 5);
+    const nabe = kreis(NX, NY, r1_ + 6, INK, 7) + kreis(NX, NY, 16, WEISS, 6) + linie([0, 1, 2].map(i => `M${T(NX, NY, 18, w * 1 + i * PI2 / 3).map(r1)}L${T(NX, NY, 46, w + i * PI2 / 3).map(r1)}`).join(""), 5).replaceAll(INK, WEISS);
     // Tretbock und Person
     const pa = T(KX, KY, 29, k), pb = T(KX, KY, 29, k + Math.PI), an = f >= 186, muede = weg(f, HALT + 6, 14), schnauf = steht ? 4 * Math.sin((f - HALT) * 0.3) * Math.exp(-(f - HALT) / 60) : 0;
     // Sitzt auf dem Sattel, die Füße gehen mit den Pedalen, beide Hände am Lenker
@@ -166,7 +168,7 @@ const p44Riesenrad = (() => {
     const stirn = stelle({ ...P, ding: "" }).kopf; P.arme = [{ von: { zu: griff, hand: "faust" }, nach: { zu: [stirn[0] + 58, stirn[1] - 40], hand: "locker" }, t: wisch, hand: wisch > 0.2 ? "locker" : "faust", lage: "vorn" }, { zu: [griff[0] + 6, griff[1] - 2], hand: "faust" }];
     const pedal = (p, z) => linie(`M${KX},${KY}L${p.map(r1)}`, 13) + eck(p[0] - 26, p[1] - 6, 52, 13, WEISS, 5);
     const scheibe = kreis(KX, KY, r0, an ? GRUEN : WEISS, 7) + linie([0, 1, 2, 3, 4].map(i => `M${T(KX, KY, 20, k + i * PI2 / 5).map(r1)}L${T(KX, KY, 60, k + i * PI2 / 5).map(r1)}`).join(""), 5) + kreis(KX, KY, 16, WEISS, 5);
-    const gestell = linie(`M430,730L${KX},${KY}L612,600M430,730L596,690M430,730L372,${F + 6}M612,600L668,${F + 6}`, 24) + linie(`M430,730L${KX},${KY}L612,600M430,730L596,690M430,730L372,${F + 6}M612,600L668,${F + 6}`, 12).replaceAll(INK, WEISS) + linie(`M612,600L596,566H560`, 14) + vieleck([[384, 716], [476, 716], [462, 738], [398, 738]], WEISS, 6) + eck(318, F + 2, 404, 24, WEISS, 6);
+    const gestell = linie(`M430,730L${KX},${KY}L612,600M430,730L596,690M430,730L372,${F + 6}M612,600L668,${F + 6}`, 22) + linie(`M612,600L596,566H560`, 14) + vieleck([[384, 716], [476, 716], [462, 738], [398, 738]], INK, 6) + eck(318, F + 2, 404, 24, INK, 6);
     const tropfen = f > 70 && f < 176 ? [0, 1].map(i => { const v = ((f + i * 13) % 26) / 26, q = [stirn[0] - 82 - 40 * v, stirn[1] - 50 + 110 * v * v - 30 * v]; return `<path d="M${r1(q[0])},${r1(q[1])}q-9,14 0,18q9,-4 0,-18Z" fill="${WEISS}"${st(4)}/>`; }).join("") : "";
     return bock + rad + riemen + nabe + kab + gestell + pedal(pb) + scheibe + pedal(pa) + stelle(P).svg + tropfen;
   });
@@ -194,8 +196,8 @@ const p44Zaubertrick = (() => {
     const bord = quader(0, -166, 250, 112, 30, 24, { w: 5 }), stuetze = quader(0, -166, 40, 40, 0, 30, { w: 5 });
     const kiste = (() => {
       const innenleer = f >= 60, o = quader(0, 0, 300, 180, TI, KO, {
-        oben: deckel > 0.02 ? R : WEISS,
-        auf: (i, E) => i === 0 ? (tuer > 0 ? rahmen(E, 0.1, 0.08, 0.9, 0.92, R) + linie(`M${E(0.1, 0.08).map(r1)}L${E(0.24, 0.24).map(r1)}V${r1(E(0.24, 0.78)[1])}L${E(0.1, 0.92).map(r1)}M${E(0.9, 0.08).map(r1)}L${E(0.76, 0.24).map(r1)}V${r1(E(0.76, 0.78)[1])}L${E(0.9, 0.92).map(r1)}M${E(0.24, 0.24).map(r1)}L${E(0.76, 0.24).map(r1)}`, 3) : linie(`M${E(0.1, 0.08).map(r1)}L${E(0.9, 0.08).map(r1)}L${E(0.9, 0.92).map(r1)}L${E(0.1, 0.92).map(r1)}Z`, 4) + stern(...E(0.5, 0.5), 52, c)) : i === 2 ? (innenleer ? rahmen(E, 0.12, 0.04, 0.88, 0.8, PAPIER) + linie(`M${E(0.12, 0.04).map(r1)}L${E(0.26, 0.2).map(r1)}L${E(0.74, 0.2).map(r1)}L${E(0.88, 0.04).map(r1)}`, 3) : "") : stern(...E(0.5, 0.5), 44, Math.abs(s))
+        oben: deckel > 0.02 ? INK : WEISS,
+        auf: (i, E) => i === 0 ? (tuer > 0 ? rahmen(E, 0.1, 0.08, 0.9, 0.92, INK) + hell(linie(`M${E(0.1, 0.08).map(r1)}L${E(0.24, 0.24).map(r1)}V${r1(E(0.24, 0.78)[1])}L${E(0.1, 0.92).map(r1)}M${E(0.9, 0.08).map(r1)}L${E(0.76, 0.24).map(r1)}V${r1(E(0.76, 0.78)[1])}L${E(0.9, 0.92).map(r1)}M${E(0.24, 0.24).map(r1)}L${E(0.76, 0.24).map(r1)}`, 3)) : linie(`M${E(0.1, 0.08).map(r1)}L${E(0.9, 0.08).map(r1)}L${E(0.9, 0.92).map(r1)}L${E(0.1, 0.92).map(r1)}Z`, 4) + stern(...E(0.5, 0.5), 52, c)) : i === 2 ? (innenleer ? rahmen(E, 0.12, 0.04, 0.88, 0.8, INK) + hell(linie(`M${E(0.12, 0.04).map(r1)}L${E(0.26, 0.2).map(r1)}L${E(0.74, 0.2).map(r1)}L${E(0.88, 0.04).map(r1)}`, 3)) : "") : stern(...E(0.5, 0.5), 44, Math.abs(s))
       });
       // Türblatt vorn, offen nach unten; Klappe hinten, hängt am unteren Scharnier
       const blatt = tuer > 0 && tiefe(0, 1) > 0 ? (() => { const w = tuer * Math.PI * 0.86, z = 92 + 165 * Math.sin(w), y = TI + 18 + 165 * Math.cos(w); return vieleck([P(-120, TI + 18, 92), P(120, TI + 18, 92), P(120, y, z), P(-120, y, z)], WEISS, 5); })() : "";
@@ -235,7 +237,7 @@ const p44Zaubertrick = (() => {
 const p44Vorhang = (() => {
   const R = "url(#p44c-r)", F = 868, G = [620, 330, 680, 470];
   // Das Gerät von vorn: glatt, mit Häkchen auf dem Schirm
-  const vorn = eck(596, 796, 728, 66, WEISS, 6) + eck(...G, WEISS, 6) + `<rect x="1236" y="336" width="58" height="458" fill="${R}"/>` + eck(690, 392, 470, 250, WEISS, 6) + linie("M706,408H1144V626H706Z", 3) + haken(925, 520, 150, 26) + [0, 1, 2, 3].map(i => eck(690 + i * 74, 690, 46, 46, WEISS, 5)).join("") + eck(1016, 690, 144, 46, WEISS, 5) + linie("M1034,713H1142", 5);
+  const vorn = eck(596, 796, 728, 66, WEISS, 6) + eck(...G, WEISS, 6) + `<rect x="1236" y="336" width="58" height="458" fill="${R}"/>` + eck(690, 392, 470, 250, INK, 6) + hell(linie("M706,408H1144V626H706Z", 3) + haken(925, 520, 150, 26)) + [0, 1, 2, 3].map(i => eck(690 + i * 74, 690, 46, 46, WEISS, 5)).join("") + eck(1016, 690, 144, 46, WEISS, 5) + linie("M1034,713H1142", 5);
   // Blumen, die auf die Bühne fliegen
   const strauss = (x, y, w) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${vieleck([[-24, -6], [24, -6], [7, 56], [-7, 56]], WEISS, 5)}${[[-24, -22], [0, -36], [24, -22]].map(([a, b]) => linie(`M${a / 3},6L${a},${b}`, 4) + kreis(a, b, 14, WEISS, 4.5) + `<circle cx="${a}" cy="${b}" r="4"/>`).join("")}${linie("M-14,20H14", 4)}</g>`;
   const W0 = [[26, 420, 1120, 470, 906, -80], [38, 1500, 1130, 1210, 922, 70], [52, 900, 1130, 790, 926, -100]];
@@ -243,7 +245,7 @@ const p44Vorhang = (() => {
   // Von hinten: offenes Gestell, lose Kabel. Buchsen links, Stecker hängen herab
   const buchse = [[760, 470], [860, 470], [960, 470], [1060, 470], [1160, 470]];
   const kabelweg = (i, p) => `M${1180 - i * 84},736C${1180 - i * 84},${r1(Math.max(p[1] + 60, 600) + 60)} ${r1(p[0])},${r1(p[1] + 130)} ${r1(p[0])},${r1(p[1] + 34)}`;
-  const kabel = (i, p, an) => linie(kabelweg(i, p), 13) + `<path d="${kabelweg(i, p)}" fill="none" stroke="${WEISS}" stroke-width="5"/>` + eck(p[0] - 13, p[1], 26, 38, WEISS, 5) + (an ? "" : linie(`M${r1(p[0] - 6)},${r1(p[1])}v-13m12,13v-13`, 5));
+  const kabel = (i, p, an) => linie(kabelweg(i, p), 13) + `<path d="${kabelweg(i, p)}" fill="none" stroke="${WEISS}" stroke-width="6"/>` + (an ? "" : hell(linie(`M${r1(p[0] - 6)},${r1(p[1])}v-15m12,15v-15`, 5))) + eck(p[0] - 13, p[1], 26, 38, WEISS, 5);
   const innen = f => {
     const lose = i => { const s = Math.sin(f * 0.09 + i * 1.4) * 5; return [[838, 640], [742, 668], [966, 676], [1050, 640], [1140, 690]][i].map((v, j) => v + (j ? 0 : s)); };
     const Y = F + 26, gr = 4.7, an = f >= 226, ab = 180, beugt = weg(f, ab - 6, 9) - weg(f, ab + 3, 9), nimm = weg(f, 200, 9), q = weg(f, 211, 13), ziel = [760, 484];
@@ -251,9 +253,9 @@ const p44Vorhang = (() => {
     P.arme = P.arme.map(q => q || {}); if (f >= 172 && f < 184) { P.lehne = 13 * beugt; P.huefte = [-2 * beugt, 6 * beugt]; P.kopf = { neig: 12 * beugt }; P.arme = [{ winkel: [4, 6], hand: "faust", haelt: true }, {}]; }
     const los = lose(0), stecker = punkt(f < 211 ? los : [838, 640], ziel, q), hand = [stecker[0] - 8, stecker[1] + 24];
     if (f >= 200) P.arme = [greif(hand, f < 232 ? nimm : 1 - weg(f, 232, 14), { hand: "faust", haelt: true }), {}];
-    const koffer = (kx, ky) => eck(kx - 62, ky, 124, 70, WEISS, 6) + linie(`M${r1(kx - 24)},${r1(ky)}v-22h48v22M${r1(kx - 62)},${r1(ky + 26)}h124`, 6), steht = [596, Y - 58];
-    const rahmen = eck(596, 796, 728, 66, WEISS, 6) + eck(...G, PAPIER, 6) + eck(620, 330, 680, 34, WEISS, 6) + eck(620, 364, 30, 436, WEISS, 6) + eck(1270, 364, 30, 436, WEISS, 6) + eck(690, 402, 540, 92, WEISS, 5) + buchse.map(([a, b], i) => eck(a - 22, b - 40, 44, 34, i === 0 && an ? GRUEN : WEISS, 5) + `<path d="M${a - 6},${b - 30}v14m12,-14v14"${st(5)}/>`).join("") + eck(690, 736, 540, 60, WEISS, 5) + linie("M716,766H1204", 4) + linie("M620,560H520L440,862M1300,560H1400L1480,862", 12);
-    return rahmen + [1, 2, 3, 4].map(i => kabel(i, lose(i))).join("") + kabel(0, stecker, an) + (f < ab + 3 ? mit(P, h => koffer(h[0][0], Math.min(h[0][1] + 20, steht[1]))).svg : koffer(...steht) + stelle(P).svg) + (an && f < 242 ? funken(760, 430, 58, 84, 0.55, 0.95, 5, 6) : "");
+    const koffer = (kx, ky) => eck(kx - 62, ky, 124, 70, INK, 6) + linie(`M${r1(kx - 24)},${r1(ky)}v-22h48v22`, 8) + hell(linie(`M${r1(kx - 58)},${r1(ky + 26)}h116`, 4)) + eck(kx - 34, ky + 19, 14, 16, WEISS, 3) + eck(kx + 20, ky + 19, 14, 16, WEISS, 3), steht = [596, Y - 58];
+    const rahmen = eck(596, 796, 728, 66, WEISS, 6) + eck(...G, INK, 6) + eck(620, 330, 680, 34, WEISS, 6) + eck(620, 364, 30, 436, WEISS, 6) + eck(1270, 364, 30, 436, WEISS, 6) + eck(690, 402, 540, 92, WEISS, 5) + buchse.map(([a, b], i) => eck(a - 22, b - 40, 44, 34, i === 0 && an ? GRUEN : WEISS, 5) + `<path d="M${a - 6},${b - 30}v14m12,-14v14"${st(5)}/>`).join("") + eck(690, 736, 540, 60, WEISS, 5) + linie("M716,766H1204", 4) + linie("M620,560H520L440,862M1300,560H1400L1480,862", 12);
+    return rahmen + [1, 2, 3, 4].map(i => kabel(i, lose(i))).join("") + kabel(0, stecker, an) + (f < ab + 3 ? mit(P, h => koffer(h[0][0], Math.min(h[0][1] + 20, steht[1]))).svg : stelle(P).svg + koffer(...steht)) + (an && f < 242 ? funken(760, 430, 116, 146, 0.58, 0.92, 5, 7) : "");
   };
   return effekt(268, `<defs>${RASTER("p44c-r")}</defs><rect width="1920" height="1080" fill="${PAPIER}"/>`, f => {
     const z = weg(f, 122, 26), zu = fall(f, 64, 16), hinten = f >= 122;
@@ -275,7 +277,7 @@ const p44Vorhang = (() => {
 const p44Reihe = (() => {
   const R = "url(#p44f-r)", F = 884, FX = [470, 1450], FY = [96, 596];
   const st5 = (x, y, g) => vieleck(Array.from({ length: 10 }, (_, i) => { const w = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? g * 0.44 : g; return [x + q * Math.cos(w), y + q * Math.sin(w)]; }), WEISS, 4);
-  const stuhl = x => linie(`M${x - 84},742V${F + 10}M${x + 84},742V${F + 10}M${x - 66},700V${F - 22}M${x + 66},700V${F - 22}`, 10) + eck(x - 78, 506, 156, 150, WEISS, 6) + linie(`M${x - 62},656V724M${x + 62},656V724`, 10) + `<rect x="${x - 72}" y="${628}" width="144" height="22" fill="${R}"/>` + vieleck([[x - 72, 696], [x + 72, 696], [x + 96, 742], [x - 96, 742]], WEISS, 6) + eck(x - 96, 742, 192, 20, WEISS, 6);
+  const stuhl = x => linie(`M${x - 84},742V${F + 10}M${x + 84},742V${F + 10}M${x - 66},700V${F - 22}M${x + 66},700V${F - 22}`, 10) + eck(x - 78, 506, 156, 150, INK, 6) + hell(linie(`M${x - 64},520h128v122h-128Z`, 3)) + linie(`M${x - 62},656V724M${x + 62},656V724`, 10) + vieleck([[x - 72, 696], [x + 72, 696], [x + 96, 742], [x - 96, 742]], INK, 6) + eck(x - 96, 742, 192, 20, INK, 6) + hell(linie(`M${x - 90},742h180`, 3));
   const schild = x => vieleck([[x - 46, 732], [x + 46, 732], [x + 36, 640], [x - 36, 640]], WEISS, 5) + vieleck([[x + 36, 640], [x + 46, 732], [x + 58, 722], [x + 46, 640]], R, 4) + st5(x, 686, 30);
   const X = [480, 804, 1116, 1440], kordel = [360, 960, 1560].map(x => eck(x - 9, 770, 18, 196, WEISS, 5) + kreis(x, 762, 17, WEISS, 5) + vieleck([[x - 50, 986], [x + 50, 986], [x + 34, 962], [x - 34, 962]], WEISS, 5)).join("") + [360, 960].map(x => `<path d="M${x + 14},790Q${x + 300},930 ${x + 586},790" fill="none" stroke="${INK}" stroke-width="22"/><path d="M${x + 14},790Q${x + 300},930 ${x + 586},790" fill="none" stroke="${WEISS}" stroke-width="13"/>`).join("");
   return effekt(256, blatt0("p44f-r", ""), f => {
@@ -305,7 +307,7 @@ const p44Enthuellung = effekt(230, blatt0("p44b-r", buehnenboden("url(#p44b-r)")
   const schatten = [[3, 16, 15], [6, 14, 13], [8, 12, 11]].map(([a, b, c]) => `<path d="M${r1(T[a][0])},${r1(T[a][1] + 20)}L${r1(T[b][0])},${r1(T[b][1] - 8)}L${r1(T[c][0])},${r1(T[c][1] - 8)}Z" fill="${R}"/>`).join("");
   const tuch = flaeche(weich(T), WEISS, 5) + schatten + linie(falte(3, 16, -10) + falte(4, 15, 8) + falte(6, 14, -8) + falte(6, 13, 10) + falte(8, 12, -6) + falte(8, 11, 12) + falte(2, 17, -8), 3.4);
   // Sockel
-  const S = 790, B = 360, sockel = eck(S - 26, 806, B + 52, 70, WEISS, 6) + eck(S, 660, B, 146, WEISS, 6) + `<rect x="${S + B - 60}" y="666" width="56" height="136" fill="${R}"/>` + eck(S - 26, 632, B + 52, 30, WEISS, 6) + vieleck([[S - 26, 632], [S + B + 26, 632], [S + B - 6, 596], [S + 6, 596]], WEISS, 6) + eck(S + 96, 686, 130, 74, WEISS, 5) + haken(S + 161, 722, 52, 11);
+  const S = 790, B = 360, sockel = eck(S - 26, 806, B + 52, 70, WEISS, 6) + eck(S, 660, B, 146, INK, 6) + eck(S - 26, 632, B + 52, 30, WEISS, 6) + vieleck([[S - 26, 632], [S + B + 26, 632], [S + B - 6, 596], [S + 6, 596]], WEISS, 6) + eck(S + 96, 686, 130, 74, WEISS, 5) + haken(S + 161, 722, 52, 11);
   // Wer enthüllt: die rechte Hand im Bild hält das Tuch, die andere zeigt auf das Ergebnis
   const halt = [T[0][0] - 2, T[0][1] + 4];
   const P = spiel(f, { x: 584, y: F, g: 4.66, blick: 0, wer: "vollbart", ...MIENE.froh }, [[36, 8, { ...MIENE.muehe, blick: 24, lehne: -4 }], [50, 8, { lehne: 9 }], [60, 12, { ...MIENE.froh, lehne: -3 }], [76, 12, { blick: 0, lehne: 0, arme: [{ winkel: [112, 10], hand: "offen" }, {}] }], [132, 12, { arme: HAENGT }], [138, 10, { ...MIENE.staunt, blick: 40, seh: [0.4, 0.2] }], [168, 12, { ...MIENE.ratlos, seh: [0.5, 0.6], kopf: { neig: 8 }, lehne: 5 }]]);
@@ -361,7 +363,7 @@ const p44Karussell = (() => {
   // Umgebung: Haus, Zelt, Bäume, Riesenrad, Bude; wiederholt sich je Runde
   const baum = (x, h) => linie(`M${x},790V${790 - h * 0.5}`, 14) + `<path d="${weich([[x - 80, 790 - h * 0.5], [x - 104, 790 - h * 0.72], [x - 62, 790 - h * 0.92], [x, 790 - h], [x + 66, 790 - h * 0.9], [x + 100, 790 - h * 0.7], [x + 78, 790 - h * 0.5], [x, 790 - h * 0.44]])}" fill="${WEISS}"${st(5)}/>`;
   const insel = (x0, x1) => steg(x0, x1, 776, 868, 30, 16);
-  const haus_ = (x, auf, gruen) => eck(x - 200, 470, 400, 330, WEISS, 6) + `<rect x="${x + 134}" y="474" width="62" height="322" fill="${R}"/>` + vieleck([[x - 240, 474], [x, 290], [x + 240, 474]], WEISS, 6) + eck(x + 90, 316, 44, 100, WEISS, 5) + linie(`M${x - 202},456L${x},308L${x + 202},456`, 3) + [-168, 88].map(q => eck(x + q, 520, 80, 82, WEISS, 5) + linie(`M${x + q + 40},520v82M${x + q},561h80`, 4)).join("") + eck(x - 60, 578, 120, 222, auf > 0 ? R : gruen ? GRUEN : WEISS, 6) + (auf > 0 ? vieleck([[x + 60, 578], [x + 60 + 80 * auf, 578 + 26 * auf], [x + 60 + 80 * auf, 800 + 30 * auf], [x + 60, 800]], gruen ? GRUEN : WEISS, 6) : kreis(x - 40, 696, 6, INK, 0)) + eck(x - 80, 800, 160, 16, WEISS, 5);
+  const haus_ = (x, auf, gruen) => eck(x - 200, 470, 400, 330, WEISS, 6) + `<rect x="${x + 134}" y="474" width="62" height="322" fill="${R}"/>` + vieleck([[x - 240, 474], [x, 290], [x + 240, 474]], WEISS, 6) + eck(x + 90, 316, 44, 100, WEISS, 5) + linie(`M${x - 202},456L${x},308L${x + 202},456`, 3) + [-168, 88].map(q => eck(x + q, 520, 80, 82, WEISS, 5) + linie(`M${x + q + 40},520v82M${x + q},561h80`, 4)).join("") + eck(x - 60, 578, 120, 222, auf > 0 ? INK : gruen ? GRUEN : WEISS, 6) + (auf > 0 ? vieleck([[x + 60, 578], [x + 60 + 80 * auf, 578 + 26 * auf], [x + 60 + 80 * auf, 800 + 30 * auf], [x + 60, 800]], gruen ? GRUEN : WEISS, 6) : kreis(x - 40, 696, 6, INK, 0)) + eck(x - 80, 800, 160, 16, WEISS, 5);
   const umgebung = (auf, gruen, vor) => steg(130 - 700 * vor, 860, 776, mische(868, 944, vor), 30, 18) + haus_(420, auf, gruen) + baum(760, 300) + insel(960, 1590) + zelt(1140, 806, 330, 270, R) + baum(1500, 250) + insel(1700, 2060) + eck(1740, 560, 280, 240, WEISS, 5) + eck(1770, 640, 220, 84, PAPIER, 5) + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${1720 + i * 54},560h54v30q-27,26 -54,0Z" fill="${i % 2 ? R : WEISS}"${st(4)}/>`).join("") + insel(2150, 2680) + baum(2260, 320) + zelt(2520, 806, 240, 190, R);
   // Wagen am Gestänge, Sitz bei (0, 0), innen: Person
   const wagen = (innen, k) => linie("M0,-420V230", 11) + linie("M0,-420V230", 4).replace(INK, WEISS) + innen + (k ? `<path d="M-128,18H-40V-22H-70L-92,-60H-112L-108,18ZM-128,18L-116,96H112L140,40L70,18Z" fill="${WEISS}"${st(6)}/>` + linie("M-104,58H118", 4) + kreis(-70, 98, 30, WEISS, 6) + kreis(74, 98, 30, WEISS, 6) + kreis(-70, 98, 8, WEISS, 4) + kreis(74, 98, 8, WEISS, 4) : `<path d="M-134,-6L-104,100H92L156,-14L96,12H-100Z" fill="${WEISS}"${st(6)}/>` + linie("M-122,38H132M-112,70H112", 4) + `<path d="M156,-14l-14,-34l34,10Z" fill="${WEISS}"${st(5)}/>`);
@@ -409,8 +411,8 @@ const p44Karussell = (() => {
 /* ---- 414 Hau den Lukas ---- */
 const p44Lukas = (() => {
   const R = "url(#p44h-r)", X = 1120, F = 884, OBEN = 214, UNTEN = 720;
-  const skala = Array.from({ length: 9 }, (_, i) => linie(`M${X - 62},${UNTEN - 10 - i * 58}h${i % 2 ? 26 : 40}M${X + 62},${UNTEN - 10 - i * 58}h${i % 2 ? -26 : -40}`, 5)).join("");
-  const turm = vieleck([[X - 74, 780], [X + 74, 780], [X + 60, OBEN - 26], [X - 60, OBEN - 26]], WEISS, 6) + vieleck([[X + 34, 778], [X + 72, 778], [X + 58, OBEN - 24], [X + 34, OBEN - 24]], R, 0) + eck(X - 13, OBEN, 26, 540, PAPIER, 5) + skala.replaceAll(`M${X + 62}`, `M${X + 60}`) + eck(X - 150, 780, 300, 96, WEISS, 6) + linie(`M${X - 150},806H${X + 150}`, 4) + `<rect x="${X - 147}" y="846" width="294" height="27" fill="${R}"/>` + eck(X - 90, OBEN - 50, 180, 26, WEISS, 6);
+  const skala = Array.from({ length: 9 }, (_, i) => linie(`M${X - 58},${UNTEN - 10 - i * 58}h${i % 2 ? 20 : 34}M${X + 58},${UNTEN - 10 - i * 58}h${i % 2 ? -20 : -34}`, 5)).join("");
+  const turm = vieleck([[X - 74, 780], [X + 74, 780], [X + 60, OBEN - 26], [X - 60, OBEN - 26]], INK, 6) + eck(X - 13, OBEN, 26, 540, WEISS, 5) + hell(skala) + eck(X - 150, 780, 300, 96, WEISS, 6) + linie(`M${X - 150},806H${X + 150}`, 4) + `<rect x="${X - 147}" y="846" width="294" height="27" fill="${R}"/>` + eck(X - 90, OBEN - 50, 180, 26, WEISS, 6);
   const grund = blatt0("p44h-r", wiese() + zelt(300, 800, 420, 300, R) + zelt(1640, 800, 400, 270, R) + wimpel(-20, 60, X - 60, 150, 60, 12) + wimpel(X + 60, 150, 1940, 50, 50, 10) + turm);
   return effekt(258, grund, f => {
     const T1 = 48, T2 = 130, ZUG = 200, KX = 962, KY = 812;                 // Schläge, Zug an der Schnur, Amboss
@@ -421,7 +423,7 @@ const p44Lukas = (() => {
     A.lehne = mische(14, -9, u) * (1 - ruht); A.kruemme = 8 * (1 - u) * (1 - ruht); A.huefte = [mische(-2, 0, u) * (1 - ruht), 1.5 * (1 - u) * (1 - ruht)];
     const sx = ax + mische(24, -8, u), sy = ay - mische(52, 57, u) * g, bogen = mische(44, -124, u) * Math.PI / 180, rad = mische(122, 138, u), H = [sx + rad * Math.cos(bogen), sy + rad * Math.sin(bogen)], HH = punkt(H, [782, 646], ruht), win = mische(mische(9, -205, u), 76, ruht) * Math.PI / 180, l = mische(196, 206, ruht);
     const K = [HH[0] + l * Math.cos(win), HH[1] + l * Math.sin(win)], E = [HH[0] - 44 * Math.cos(win), HH[1] - 44 * Math.sin(win)], amStiel = q => [HH[0] + q * Math.cos(win), HH[1] + q * Math.sin(win)];
-    const hammer = linie(`M${E.map(r1)}L${K.map(r1)}`, 19, ' stroke-linecap="round"') + linie(`M${E.map(r1)}L${K.map(r1)}`, 9, ' stroke-linecap="round"').replace(INK, WEISS) + `<g transform="translate(${r1(K[0])} ${r1(K[1])}) rotate(${r1(win * 180 / Math.PI)})">${eck(-42, -70, 84, 140, WEISS, 6)}<rect x="8" y="-66" width="31" height="132" fill="${R}"/>${linie("M-42,-44H42M-42,44H42", 5)}</g>`;
+    const hammer = linie(`M${E.map(r1)}L${K.map(r1)}`, 19, ' stroke-linecap="round"') + linie(`M${E.map(r1)}L${K.map(r1)}`, 9, ' stroke-linecap="round"').replace(INK, WEISS) + `<g transform="translate(${r1(K[0])} ${r1(K[1])}) rotate(${r1(win * 180 / Math.PI)})">${eck(-42, -70, 84, 140, INK, 6)}${hell(linie("M-40,-46H40M-40,46H40", 4))}</g>`;
     A.arme = [{ zu: amStiel(-24), hand: "faust", haelt: true }, { zu: amStiel(20), hand: "faust", haelt: true }];
     if (ruht > 0) A.arme = [{ zu: amStiel(mische(-24, 0, ruht)), hand: "faust", haelt: true }, { von: { zu: amStiel(20) }, nach: {}, t: ruht, hand: ruht < 0.4 ? "faust" : "locker" }];
     A.ding = hammer;
@@ -448,15 +450,14 @@ const p44Triangel = (() => {
     const mi = laut ? "froh" : klang ? "zu" : f < L + 16 ? "staunt" : "rechts";
     const spieler = (x, wer, seite, q) => ({ x, y: F - 14, g: 4.45, blick: 0, wer, ...miene(f, [[0, "froh"], [L, "staunt"], [L + 18, "ruhig", { seh: [seite * 0.8, -0.2] }], [PLING, "ruhig", { augen: "zu" }]]), huefte: [0, laut ? 2.2 * (1 - schlag(q)) : 0], lid: laut ? 0 : MENSCH.lid(f, x) });
     const A = spieler(440, "vollbart", 1, 0), hl = laut ? 1 - schlag(0) : 0.25, hr = laut ? 1 - schlag(0.5) : 0.25;
-    const pauke = `<g transform="translate(440 ${r1(716 + bebt * 0.5)})">${linie("M-120,60L-150,172M120,60L150,172", 10)}<path d="M-168,-30V40C-168,130 168,130 168,40V-30Z" fill="${WEISS}"${st(6)}/><path d="M60,104C140,90 164,70 164,40V-30H60Z" fill="${R}"/><ellipse cx="0" cy="-30" rx="168" ry="38" fill="${WEISS}"${st(6)}/>${linie("M-140,10V46M-70,28V66M0,34V72M70,28V66M140,10V46", 7)}</g>`;
+    const pauke = `<g transform="translate(440 ${r1(752 + bebt * 0.5)})">${linie("M-120,60L-146,148M120,60L146,148", 10)}<path d="M-168,-30V40C-168,130 168,130 168,40V-30Z" fill="${INK}"${st(6)}/><ellipse cx="0" cy="-30" rx="168" ry="38" fill="${WEISS}"${st(6)}/>${hell(linie("M-140,14V46M-70,30V66M0,36V72M70,30V66M140,14V46", 6))}</g>`;
     // Schlegel: die Faust hält das Ende, der Kopf trifft das Fell
-    const faeuste = [[352, 612, -1, hl], [528, 612, 1, hr]].map(([x, y, s, h]) => [x + s * 10 * h, y - 70 * h]), koepf = [[398, 672, -1, hl], [482, 672, 1, hr]].map(([x, y, s, h]) => [x + s * 6 * h, y - 128 * h]);
-    A.arme = faeuste.map((q, i) => ({ zu: q, hand: "faust", haelt: true, lage: "vorn", ellbogen: i ? 1 : -1 }));
-    A.ding = pauke + faeuste.map((h, i) => { const z = koepf[i], n = Math.hypot(z[0] - h[0], z[1] - h[1]), e = [(z[0] - h[0]) / n, (z[1] - h[1]) / n]; return linie(`M${r1(h[0] - e[0] * 26)},${r1(h[1] - e[1] * 26)}L${r1(z[0])},${r1(z[1])}`, 9, ' stroke-linecap="round"') + kreis(z[0], z[1], 17, WEISS, 5); }).join("");
+    A.arme = [hl, hr].map(h => ({ winkel: [mische(62, 60, h), mische(-70, 86, h)], hand: "faust", haelt: true, lage: "vorn" }));
+    const schlegel = (h, i) => { const s = i ? -1 : 1, w = mische(16, -64, i ? hr : hl) * Math.PI / 180, e = [s * Math.cos(w), Math.sin(w)], z = [h[0] + e[0] * 92, h[1] + e[1] * 92]; return linie(`M${r1(h[0] - e[0] * 26)},${r1(h[1] - e[1] * 26)}L${r1(z[0])},${r1(z[1])}`, 9, ' stroke-linecap="round"') + kreis(z[0], z[1], 17, WEISS, 5); };
     // Becken rechts: die Hände halten sie außen am Griff
-    const zus = laut ? Math.pow(Math.abs(Math.cos(Math.PI * t / 20)), 0.6) : 0.55, B = spieler(1490, "afro", -1, 0.5), ab = mische(20, 104, zus), by = 636;
+    const zus = laut ? Math.pow(Math.abs(Math.cos(Math.PI * t / 20)), 0.6) : 0.55, B = spieler(1490, "afro", -1, 0.5), ab = mische(20, 92, zus), by = 652;
     const becken = s => `<g transform="translate(${r1(1490 + s * ab)} ${by}) rotate(${r1(s * 8)})"><ellipse cx="${-s * 14}" cy="0" rx="22" ry="100" fill="${WEISS}"${st(6)}/><ellipse cx="${-s * 10}" cy="0" rx="12" ry="62" fill="none"${st(3)}/></g>`;
-    B.arme = [-1, 1].map(s => ({ zu: [1490 + s * (ab + 12), by], hand: "faust", haelt: true, lage: "vorn", ellbogen: s })); B.ding = becken(-1) + becken(1);
+    B.arme = [-1, 1].map(s => ({ zu: [1490 + s * (ab + 32), by + 4], hand: "faust", ellbogen: -s })); B.ding = becken(-1) + becken(1);
     // Triangel in der Mitte, erhöht
     const hol = weg(f, 146, 14), stoss = weg(f, PLING - 8, 8), D = { x: 960, y: 690, g: 4.3, blick: 0, wer: "dutt", ...miene(f, [[0, "ernst", { brauen: undefined, seh: [f % 60 < 30 ? -0.8 : 0.8, 0] }], [L, "ruhig"], [148, "ernst", { brauen: undefined, seh: [-0.7, 0.5] }], [PLING, "froh"]]), lid: MENSCH.lid(f, 5) };
     // links hängt die Triangel am Band in der erhobenen Faust, rechts kommt der Stab vor dem Körper herüber
@@ -469,7 +470,7 @@ const p44Triangel = (() => {
     const ring = klang ? [0, 1, 2].map(i => { const u = anteil(f, PLING + i * 9, 40); return u > 0 && (u < 1 || i === 9) ? `<ellipse cx="${HX}" cy="${HY + 120}" rx="${r1(90 + 560 * u)}" ry="${r1(90 + 330 * u)}" fill="none"${st(5 * (1 - u) + 2)}/>` : ""; }).join("") : "";
     const stern = klang ? funken(HX, HY + 120, 108, f > PLING + 8 ? 140 : 164, 0, 1, 10, 6) : "";
     D.arme = [{ zu: [HX, HY], hand: "faust", haelt: true, ellbogen: -1 }, { ...greif(sr, hol, { hand: "faust", lage: "vorn", ellbogen: -1 }), hand: "faust", haelt: true }];
-    return laerm + ring + stern + mit(D, h => tri + stab(h[1])).svg + stelle(A).svg + stelle(B).svg + portal(R);
+    return laerm + ring + stern + mit(D, h => tri + stab(h[1])).svg + mit(A, h => pauke + h.map(schlegel).join("")).svg + stelle(B).svg + portal(R);
   });
 })();
 

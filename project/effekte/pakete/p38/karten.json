@@ -8,7 +8,7 @@
   "text": "Den ganzen Tag wird gegossen, das Wasser verliert sich auf dem Weg. Am Ende blüht der Weg, und trocken bleibt nur das Beet. Es passt zu Mitteln, die versickern, bevor sie ankommen.",
   "film": {
    "lauf": "einmal",
-   "ende": 296,
+   "ende": 320,
    "danach": "steht",
    "gruen": true,
    "zweck": "Mittel, die versickern"

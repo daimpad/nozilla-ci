@@ -47,6 +47,25 @@ FLAECHE = (5000, 30000) # Millionstel, die sich beim Höhepunkt ändern: bis hie
 HAND = {
     "kulisse": 78,        # die Wand schlägt auf; gemessen war das Ende ihres Wackelns
     "karten": 202,        # das Kartenhaus liegt; gemessen war das Ende des Wackelns vor dem Einsturz
+    # Zweite Durchsicht vom 26. 12. 2026: Große schwarze Dinge ändern beim Bewegen viel Fläche und zogen den Höhepunkt zu sich
+    "anhang-auf-der-treppe": 148,   # der Koffer ist oben
+    "aufzug": 91,                   # die Presse hat zugedrückt
+    "ausbruch": 128,                # das Buch steht auf dem Boden
+    "birne": 63,                    # die Birne trifft die Mauer
+    "deckel-sucht-topf": 184,       # der passende Deckel sitzt
+    "glas-halb-voll": 206,          # das leere Glas steht wieder da
+    "hammer-fuer-alles": 22,        # der erste Nagel ist drin
+    "kopier-kette": 175,            # die letzte Kopie hängt und ist nur noch ein Fleck
+    "lochung": 63,                  # der Locher stanzt
+    "marionetten": 160,             # der Faden zieht die Hand hoch
+    "pfannkuchen": 52,              # der Pfannkuchen klebt an der Decke
+    "punkttafel": 176,              # die dritte Tafel steht
+    "reste-menue": 176,             # die Haube ist zu
+    "rezept-ohne-mengen": 190,      # der Teig steckt in der Tür
+    "schublade-zu": 83,             # die Schublade knallt zu
+    "seil-durchs-nadeloehr": 53,    # das Seil stößt an die Nadel
+    "sofa-im-treppenhaus": 111,     # das Sofa steckt fest
+    "solo": 196,                    # die Lücke im Notenblatt schließt sich
 }
 
 

@@ -121,9 +121,9 @@ const p51telefon = legetrick("p51c", 246, { bild: ["telefon", "hoerer"] }, (f, i
   const g = 5.2, Y = 850, TY = 608, S = .5, TX = 960;
   // Raum: Boden als Platte, Tisch, Lampe, Bild
   let s = NATUR.platte(300, 1620, Y - 30, { tiefe: 190, dicke: 20 });
-  s += zug("M960,0V96", 5) + form("M860,170L905,96H1015L1060,170Z") + kasten(420, 150, 210, 160) + form("M434,296L500,216L548,270L574,240L616,296Z", WEISS, 3.5) + kreis(580, 192, 15, WEISS, 3.5);
+  s += zug("M960,0V96", 5) + form("M860,170L905,96H1015L1060,170Z", INK) + kasten(420, 150, 210, 160) + form("M434,296L500,216L548,270L574,240L616,296Z", WEISS, 3.5) + kreis(580, 192, 15, WEISS, 3.5);
   s += kasten(1330, 150, 200, 14) + kasten(1350, 74, 26, 76, WEISS, 4) + kasten(1380, 60, 32, 90, WEISS, 4) + form("M1420,150L1436,70L1462,76L1446,150Z", WEISS, 4);
-  const tisch = [[TX - 250, 0], [TX + 226, 0]].map(([x]) => kasten(x, TY + 34, 24, Y - TY - 44)).join("") + form(`M${TX - 250},${TY - 40}H${TX + 250}L${TX + 290},${TY + 22}H${TX - 290}Z`) + kasten(TX - 290, TY + 22, 580, 20);
+  const tisch = [[TX - 214, 0], [TX + 140, 0]].map(([x]) => kasten(x, TY + 34, 24, Y - TY - 44)).join("") + form(`M${TX - 250},${TY - 40}H${TX + 250}L${TX + 290},${TY + 22}H${TX - 290}Z`) + kasten(TX - 290, TY + 22, 580, 20);
   // Figur: hinter dem Tisch herum, dann vor die rechte Seite
   const geht = f < 104, ziel = 1238, w = MENSCH.gang(f, { von: 560, bis: ziel, y: Y - 60, ab: 6, g, takt: 11 });
   // antippen: zwei Mal, dann abheben
@@ -308,7 +308,7 @@ const p51plakat = legetrick("p51i", 270, { bild: ["fax", "telefon", "hoerer", "l
     const { b, ab, r } = P[i], k = f - ab, ecke = r < 0 ? [R, U] : [L, U], start = r < 0 ? 1478 : 442, ende = i === 2 ? 640 : r < 0 ? 442 : 1478;
     if (k >= -12) {
       // laufen, die Ecke in der Hand
-      const lauf = MENSCH.gang(f, { von: start, bis: ende, y: Y - 6, ab: ab + 3, g, takt: 7, lauf: true }), x = k < 3 ? start : k >= 3 + 63 ? ende : lauf.x, seite = r < 0 ? 270 : 90;
+      const lauf = MENSCH.gang(f, { von: start, bis: ende, y: Y - 6, ab: ab + 3, g, takt: 9, schritt: 30 }), x = k < 3 ? start : k >= 3 + 63 ? ende : lauf.x, seite = r < 0 ? 270 : 90;
       if (k < 72) {
         const hand = [x + mische(ecke[0] - start, -r * 34, MENSCH.weich((k - 12) / 30)), mische(U, Y - 6 - 62 * g, MENSCH.weich((k - 3) / 24))];
         // ist die Figur am Ende, löst sich der Rest von selbst und schwingt über sie hinweg
@@ -320,7 +320,7 @@ const p51plakat = legetrick("p51i", 270, { bild: ["fax", "telefon", "hoerer", "l
           if (lappen && lappen.length > 2) { if (schwung) vorn += vieleck(lappen, WEISS, 5); else s += vieleck(lappen, WEISS, 5); }
         }
         const zu = k < -9 ? null : k < 3 ? [start, Y - 6 - 27 * g].map((v, j) => mische(v, ecke[j], MENSCH.weich((k + 9) / 9))) : k < 51 ? hand : null;
-        if (!fig) fig = { ...(k >= 3 && k < 66 ? lauf : { x, y: Y - 6, blick: seite }), zu, r, k };
+        if (!fig) fig = { ...(k >= 3 && k < 66 ? { ...lauf, lehne: (lauf.lehne || 0) + 9 * MENSCH.weich((k - 3) / 12) * (1 - MENSCH.weich((k - 48) / 12)) } : { x, y: Y - 6, blick: seite }), zu, r, k };
         if (frei) { const v = (k - N) / 15, y = mische(380, Y + 6, Math.min(v * v, 1)); if (v < 1) vorn = lage(vieleck([[-300, -190], [-120, -230], [60, -170], [260, -210], [320, 40], [180, 200], [-60, 160], [-280, 210], [-340, 20]].map(p => p.map(q => q * (1 - .45 * v))), WEISS, 5) + zug("M-160,-90L-40,-20L60,-80M-60,70L80,40L150,90", 4), { x: mische(r < 0 ? 300 : 1620, r < 0 ? 270 : 1650, v), y, dreh: r * 70 * v, mass: [1, 1 - .3 * v] }); }
       }
       if (k >= N + 15) haufen += lage(vieleck([[-100, 0], [-116, -40], [-70, -84], [-20, -66], [16, -104], [70, -78], [112, -44], [96, 0]], WEISS, 5) + zug("M-70,-84L-40,-30L16,-104M-40,-30L30,-20L70,-78M30,-20L112,-44", 3.5), { x: (r < 0 ? 270 : 1650) + (i === 2 ? 70 : 0), y: Y + 12 + (i === 2 ? 14 : 0), mass: reihe(f, ab + N + 15, [1.1, .92, 1]) });
@@ -351,7 +351,7 @@ const p51maschine = legetrick("p51j", 243, { bild: ["lokkessel", "lokschlot", "l
   // Maschine: vier Ausschnitte stampfen im Wechsel
   const teil = (n, hub, kipp = 0) => { const b = B(n); return lage(`<use href="#${id}-${n}"/>`, { x: OX + (b.x + b.b / 2) * S, y: OY + (b.y + b.h) * S - hub + 6, dreh: kipp, mass: S, um: [b.b / 2, b.h] }); }, auf = i => [0, 26, 34, 10][(takt + i) % 4];
   s += teil("lokschlot", auf(0) + 4, takt % 2 ? 2 : -2) + teil("lokdom", auf(2) + 6, takt % 2 ? -2 : 2) + teil("lokdach", auf(1) * .7, 0) + teil("lokkessel", [0, 5, 0, 8][takt % 4], [0, .5, 0, -.5][takt % 4]);
-  s += kasten(RX - 26, RY, 52, Y - RY - 6, WEISS, w(5)) + riemen + kreis(RX, RY, RR, WEISS, w(6)) + kreis(RX, RY, RR - 30, `url(#${id}-linien)`, w(5)) + Array.from({ length: 6 }, (_, i) => { const a = (dreh + i * 60) * Math.PI / 180; return zug(`M${RX},${RY}L${r1(RX + (RR - 30) * Math.cos(a))},${r1(RY + (RR - 30) * Math.sin(a))}`, 15) + `<path d="M${RX},${RY}L${r1(RX + (RR - 30) * Math.cos(a))},${r1(RY + (RR - 30) * Math.sin(a))}" stroke="${WEISS}" stroke-width="7"/>`; }).join("") + kreis(RX, RY, 26, WEISS, w(5));
+  s += kasten(RX - 26, RY, 52, Y - RY - 6, WEISS, w(5)) + riemen + kreis(RX, RY, RR, INK, w(6)) + kreis(RX, RY, RR - 30, `url(#${id}-linien)`, w(5)) + Array.from({ length: 6 }, (_, i) => { const a = (dreh + i * 60) * Math.PI / 180; return zug(`M${RX},${RY}L${r1(RX + (RR - 30) * Math.cos(a))},${r1(RY + (RR - 30) * Math.sin(a))}`, 15) + `<path d="M${RX},${RY}L${r1(RX + (RR - 30) * Math.cos(a))},${r1(RY + (RR - 30) * Math.sin(a))}" stroke="${WEISS}" stroke-width="7"/>`; }).join("") + kreis(RX, RY, 26, WEISS, w(5));
   // Kurbelstange vom Rad zur Maschine
   { const a = dreh * Math.PI / 180, p = [RX + 82 * Math.cos(a), RY + 82 * Math.sin(a)]; s += zug(`M${ecken([p])}L1090,640`, 20) + `<path d="M${ecken([p])}L1090,640" stroke="${WEISS}" stroke-width="10" stroke-linecap="round"/>` + kreis(...p, 11, INK, 0) + kreis(1090, 640, 11, INK, 0); }
   // Antrieb: das Handy steckt in einer Klammer, darunter die Riemenscheibe
@@ -477,7 +477,7 @@ const p51haelfte = legetrick("p51m", 249, { bild: ["fotolinks", "fotorechts"] },
 /* Haltungen und Gehen aneinandergereiht: [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt }], …], wie in p56 */
 const spiel = (f, start, liste) => {
   let P = { arme: [{}, {}], ...start };
-  const steht = q => { const a = q.blick * Math.PI / 180; return [-1, 1].map(s => ({ fuss: [q.x + s * 7.5 * Math.cos(a) * q.g, q.y - (s * Math.sin(a) < 0 ? 0 : 3 * Math.abs(Math.sin(a)) * q.g)] })); };
+  const steht = q => MENSCH.stand(q.x, q.y, q.blick, q.g);
   for (const [ab, n, q, mehr = {}] of liste) {
     if (f < ab) break;
     if (n === "geh") {

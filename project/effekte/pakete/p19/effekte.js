@@ -168,6 +168,8 @@ const dichter = (id, r, e = 6) => `<pattern id="${id}" width="${e}" height="${e}
 /* Szene und Ding aufbauen: Ersatz für das Ding an derselben Stelle der Zeichenfolge, Boden davor, Luft darüber */
 function aufbau(svg, o, pre) {
   svg.innerHTML = szene(o.bild, pre);
+  // Die Szene endet sonst hart an der Freizone und schneidet der Platte die vordere Ecke ab
+  svg.querySelector("g[clip-path]")?.removeAttribute("clip-path");
   const S = stoff(svg, o.motiv), letzte = S.g[S.g.length - 1];
   S.boden = neu(S.w, "", S.g[0]); S.neu = neu(S.w, "", letzte.nextSibling); S.luft = neu(S.w, "");
   return S;

@@ -249,7 +249,7 @@ const tuer = {
     const Q = art ? (a, t, z) => this.P(a, t, z) : (a, t, z) => this.P(t, a, z), p = (...q) => q.map(x => Q(...x)), R = "url(#p22t-r)", c = 3.6, h = 1.02, j = 0.34, T = -0.32, Z = 88, K = 100;
     const a0 = c - h - j, a1 = c + h + j, i0 = c - h, i1 = c + h, loch = p([i0, 0, 1.6], [i1, 0, 1.6], [i1, 0, Z], [i0, 0, Z]);
     const zug = (e, w) => strich("M" + ecken(p([i0 - e, 0, 0], [i0 - e, 0, Z + e * 28], [i1 + e, 0, Z + e * 28], [i1 + e, 0, 0])), w);
-    const hinten = vieleck(loch, WEISS, 2.5) + vieleck(p([i0, T, 0], [i0, 0, 0], [i0, 0, Z], [i0, T, Z]), art ? WEISS : R, 3) + vieleck(p([i0, T, 1.6], [i1, T, 1.6], [i1, 0, 1.6], [i0, 0, 1.6]), WEISS, 2.5)
+    const hinten = vieleck(loch, INK, 2.5) + vieleck(p([i0, T, 0], [i0, 0, 0], [i0, 0, Z], [i0, T, Z]), art ? WEISS : R, 3) + vieleck(p([i0, T, 1.6], [i1, T, 1.6], [i1, 0, 1.6], [i0, 0, 1.6]), WEISS, 2.5)
       + vieleck(p([i0, T * 0.68, 42], [i0, T * 0.32, 42], [i0, T * 0.32, 52], [i0, T * 0.68, 52]), INK, 1);
     // Zarge mit Bekleidung in einem Stück, dazu Kopfleiste
     const vorn = vieleck(p([a1, T, 0], [a1, 0, 0], [a1, 0, K], [a1, T, K]), art ? WEISS : R, 4) + `<path d="M${ecken(p([a0, 0, 0], [a1, 0, 0], [a1, 0, K], [a0, 0, K]))}ZM${ecken(loch)}Z" fill="${art ? R : WEISS}" fill-rule="evenodd" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`
@@ -291,7 +291,7 @@ const tuer = {
 const treppe = {
   n: 96,
   baue(svg) {
-    const P = this.P = blick(4.2, 804, 235), A = 1.5, HO = 6, R = "url(#p22h-r)";
+    const P = this.P = blick(4.2, 804, 235), A = 1.5, HO = 6;
     svg.innerHTML = papierbild("p22h-r", "<g></g>"); const g = svg.lastElementChild;
     // vier Schenkel zu 4, 4, 2 und 2 Stufen: nach zwölf Stufen liegt die Stelle im Bild wieder auf dem Anfang
     const T = this.t = []; let r = 0, l = 0;
@@ -300,8 +300,9 @@ const treppe = {
       const [r, l, z] = T[i], q = (...x) => x.map(y => P(...y)), o = z;
       const links = [0, 1, 2, 3, 8, 9, 10, 11].includes(i), rechts = [4, 5, 6, 7, 8, 9, 10, 11].includes(i);
       let s = "";
-      if (links) s += vieleck(q([r, l + A, fuss], [r + A, l + A, fuss], [r + A, l + A, o], [r, l + A, o]), R, 0) + strich(`M${ecken(q([r, l + A, o]))}L${ecken(q([r + A, l + A, o]))}`, 4);
+      if (links) s += vieleck(q([r, l + A, fuss], [r + A, l + A, fuss], [r + A, l + A, o], [r, l + A, o]), INK, 1.5) + strich(`M${ecken(q([r, l + A, o]))}L${ecken(q([r + A, l + A, o]))}`, 4);
       if (rechts) s += vieleck(q([r + A, l, fuss], [r + A, l + A, fuss], [r + A, l + A, o], [r + A, l, o]), WEISS, 1, "").replace('stroke="#000"', 'stroke="#fff"') + strich(`M${ecken(q([r + A, l, o]))}L${ecken(q([r + A, l + A, o]))}`, 4);
+      if (i > 4 && i < 9 || i === 11) s += strich(`M${ecken(q([r + A, l, i === 11 ? fuss : o - HO]))}L${ecken(q([r + A, l, o]))}`, 4);
       return s + vieleck(q([r, l, o], [r + A, l, o], [r + A, l + A, o], [r, l + A, o]), PAPIER, 4);
     };
     const q = (...x) => ecken(x.map(y => P(...y)));
@@ -309,14 +310,24 @@ const treppe = {
       // Kanten des Sockels
       strich(`M${q([7.5, 0, 24])}L${q([7.5, 0, fuss])}L${q([7.5, 7.5, fuss])}L${q([3, 7.5, fuss])}L${q([3, 7.5, 60])}M${q([7.5, 7.5, fuss])}L${q([7.5, 7.5, 48])}`, 4, ' stroke-linejoin="round"');
     this.f = [0, 1, 2].map(() => neu(svg, ""));
+    // Weg über 24 Stufen in der Ebene: eine Runde und davor wie danach eine halbe; die Höhe der Stufen kommt in geht() dazu
+    let p = [0.75, 0.75]; const W = this.w = [], ab = -6;
+    for (let i = ab; i <= 18; i++) { const n = Math.floor(i / 12), t = T[((i % 12) + 12) % 12]; W.push([t[0] + 0.75 + 3 * n, t[1] + 0.75 + 3 * n]); }
+    const ecke = W.filter((q, i) => !i || i === W.length - 1 || W[i + 1][0] - q[0] !== q[0] - W[i - 1][0]);
+    const o = this.o = { punkte: ecke.map(q => P(...q)), g: 1.95, schritt: 23 }, dauer = MENSCH.weg(0, { ...o, takt: 1 }).dauer; o.takt = 8 * 73 / dauer;
+  },
+  /* Eine Person nach t Bildern: 24 Bilder und drei Schritte je Stufe, nach 288 Bildern ist sie im Bild wieder am Anfang */
+  geht(t) {
+    const q = MENSCH.weg(t + 146, this.o), s0 = t / 24, W = this.w, P = this.P, HO = 6 * 4.2;
+    // Strecke eines Punktes am Boden in Stufen, gesucht in der Nähe der Person
+    const lage = (x, y) => { let best = [1e9, 0]; const v = Math.max(Math.floor(s0) - 2, -6); for (let i = v; i < Math.min(v + 5, 18); i++) { const a = P(...W[i + 6]), b = P(...W[i + 7]), d = [b[0] - a[0], b[1] - a[1]], u = Math.min(Math.max(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0), 1), w = Math.hypot(x - a[0] - u * d[0], y - a[1] - u * d[1]); if (w < best[0] - 0.01) best = [w, i + u]; } return best[1]; };
+    const hoch = (s, von, bis) => { const i = Math.floor(s); return HO * (i + weich((s - i - von) / (bis - von))); };
+    return { ...q, g: 1.95, y: q.y - hoch(lage(q.x, q.y), 0.5, 0.86), beine: q.beine.map(b => ({ ...b, fuss: [b.fuss[0], b.fuss[1] - hoch(lage(...b.fuss), 0.35, 0.47)] })) };
   },
   zeige(f) {
-    const D = 24;
     this.f.map((g, j) => {
-      const q = (f / D + j * 4) % 12, i = Math.floor(q), u = q - i, [r, l, z, dr, dl] = this.t[i], a = Math.min(Math.max((u - 0.3) / 0.35, 0), 1), hoch = a * a * (3 - 2 * a);
-      const p = this.P(r + 0.75 + dr * 1.5 * u, l + 0.75 + dl * 1.5 * u, z + 6 * hoch);
-      setze(g, figur("p22-treppe", dr ? (dr > 0 ? "r" : "rz") : dl > 0 ? "l" : "lz", schritt((q * 1.5) * SCHRITT / 0.75), 1.7));
-      schiebe(g, ...p); return [p[1], g];
+      const t = f + 96 * j, q = t > 276 ? MENSCH.misch(this.geht(t), this.geht(t - 288), weich((t - 276) / 12)) : this.geht(t);
+      setze(g, M(f, { ...q, g: 1.95 }, j).svg); return [q.y, g];
     }).sort((a, b) => a[0] - b[0]).forEach(([, g]) => g.parentNode.append(g));
   }
 };
@@ -455,26 +466,20 @@ const spiegel = {
     this.bild = svg.querySelector("g[clip-path] > g"); this.fig = svg.lastElementChild;
     this.a = P(1.2, 2.15, 0); this.b = P(-1.2, 2.15, 0);
   },
-  haltung(f) {
-    // winken, springen, sich umdrehen und mit den Schultern zucken
-    const T = ((f % this.n) + this.n) % this.n;
-    if (T < 8) return ["steht", 0, 0];
-    if (T < 44) return ["winkt", T < 20 ? (T - 8) / 2 : 6 + (Math.floor((T - 20) / 6) % 2), 0];
-    if (T < 54) return ["winkt", 5 - (T - 44) / 2, 0];
-    if (T < 72) return ["steht", 0, 0];
-    if (T < 110) { const t = T - 78; return ["hoch", T < 98 ? (T - 72) / 2 : 5 - (T - 98) / 2, t > 0 && t < 18 ? -42 * 4 * (t / 18) * (1 - t / 18) : 0]; }
-    if (T < 126) return ["steht", 0, 0];
-    if (T < 130) return ["dreh", 0, 0];
-    if (T < 136) return ["dreh", 1, 0];
-    if (T < 164) return ["zuckt", (T - 136) / 2, 0];
-    if (T < 174) return ["zuckt", 5 - (T - 164) / 2, 0];
-    if (T < 178) return ["dreh", 0, 0];
-    return ["steht", 0, 0];
+  /* Haltung nach T Bildern: winken, die Arme hochwerfen, sich umdrehen und mit den Schultern zucken. Dasselbe gilt im Spiegel, nur ist der
+     Blick dort an der Glasebene gespiegelt; was rechts im Bild geschieht, geschieht auch im Spiegel rechts */
+  haltung(f, [x, y], bild) {
+    const T = ((f % this.n) + this.n) % this.n, g = this.gr, ab = { winkel: [-3, 15] }, an = (a, n) => weich((T - a) / n), steht = { x, y, g, blick: bild ? 45 : 225, arme: [ab, ab], mund: "laecheln" }, da = { ...steht, blick: 315 };
+    // Hände zu Orten im Bild führen: ziel(s) für die linke (-1) und die rechte (1), h von 0 hängend bis 1 am Ziel
+    const greift = (P, h, ziel, aus) => { const A = MENSCH.stelle({ ...P, ding: "@@" }).haende; return A.map((a, k) => { const s = a[0] < A[1 - k][0] ? -1 : 1, z = ziel(s); return z && h > 0 ? { zu: [x + mische(a[0] - x, z[0] * g, h) + s * aus * g * Math.sin(Math.PI * h), y + mische(a[1] - y, z[1] * g, h)], hand: "offen", ellbogen: s * h } : ab; }); };
+    if (T < 58) { const w = Math.sin(PI2 * (T - 20) / 13) * an(18, 5) * (1 - an(42, 5)); return { ...steht, arme: greift(steht, an(8, 12) - an(44, 13), s => s > 0 && [31 + 6 * w, -68 + 2 * Math.abs(w)], 5) }; }
+    if (T < 126) { const h = an(70, 11) - an(106, 13), w = Math.sin(PI2 * (T - 76) / 18); return { ...steht, arme: greift(steht, h, s => [s * (31 + 2.5 * w), -78 - 2 * w * s], 8), kopf: { neig: 4 * w * h, dy: -0.5 * h }, ...(h > 0.4 ? { augen: "froh", mund: "froh" } : {}) }; }
+    if (T < 138) return MENSCH.wechsel(steht, da, (T - 126) / 12);
+    if (T < 178) { const h = an(139, 10) - an(166, 11); return { ...da, arme: greift(da, h, s => [s * 36, -46], 2), kopf: { neig: 5 * h, dy: 1.2 * h }, ...(h > 0.4 ? { mund: "schief", brauen: "hoch" } : {}) }; }
+    return T < 191 ? MENSCH.wechsel(da, steht, (T - 178) / 12) : steht;
   },
-  zeige(f) {
-    const eins = (g, k, o, t) => { const [n, i, dy] = this.haltung(t); setze(g, figur(k, n, i, 1.5)); schiebe(g, o[0], o[1] + dy); };
-    eins(this.fig, "p22-spiegel", this.a, f); eins(this.bild, "p22-spiegelbild", this.b, f - 30);
-  }
+  gr: 2.75,
+  zeige(f) { setze(this.fig, M(f, this.haltung(f, this.a, false)).svg); setze(this.bild, M(f - 30, this.haltung(f - 30, this.b, true)).svg); }
 };
 
 /* ---- 203 Drehbühne ------------------------------------------------------ */

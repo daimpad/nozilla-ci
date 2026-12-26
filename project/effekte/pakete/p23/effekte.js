@@ -92,7 +92,7 @@ const puppe = {
     const d = 0.07 * e, H = h2, offen = hub > 0.5;
     let g = "";
     const wand = z0 => f([P(0, e, z0), P(e, e, z0), P(e, e, z0 + H), P(0, e, z0 + H)], R) + f([P(e, 0, z0), P(e, e, z0), P(e, e, z0 + H), P(e, 0, z0 + H)], WEISS);
-    if (offen) g += f([P(0, 0, H), P(e, 0, H), P(e, e, H), P(0, e, H)], WEISS) + f([P(d, d, H), P(e - d, d, H), P(e - d, e - d, H), P(d, e - d, H)], R, 3) + (innen || "");
+    if (offen) g += f([P(0, 0, H), P(e, 0, H), P(e, e, H), P(0, e, H)], WEISS) + f([P(d, d, H), P(e - d, d, H), P(e - d, e - d, H), P(d, e - d, H)], INK, 3) + (innen || "");
     g += wand(0) + (offen ? linie("M" + ecken([P(0, e, H)]) + "L" + ecken([P(e, e, H)]) + "L" + ecken([P(e, 0, H)]), 4.5) : "");
     const z = H + hub; g += wand(z) + f([P(0, 0, z + H), P(e, 0, z + H), P(e, e, z + H), P(0, e, z + H)], WEISS);
     // Griff am Deckel, Schild vorn
@@ -182,6 +182,8 @@ const ranken = {
     svg.insertAdjacentHTML("afterbegin", `<defs>${RASTER("p23u-r")}</defs>`);
     const d = viele(svg, o.motiv)[0], w = d.parentNode, b = d.getBBox(), alle = [...d.querySelectorAll("polygon,path,ellipse,circle,rect")].filter(e => e.getAttribute("fill") !== "none"), pt = svg.createSVGPoint();
     const M = d.firstElementChild.transform.baseVal.numberOfItems ? d.firstElementChild.transform.baseVal.getItem(0).matrix : { e: 0, f: 0 };
+    // Schattenseite des Geräts schwarz, damit das Grünzeug sichtbar etwas Schweres verschluckt
+    d.querySelectorAll('polygon[fill^="url("]').forEach(p => p.setAttribute("fill", INK));
     // Knoten der Ranken: überall auf dem Ding und knapp darüber hinaus
     const g = this.g = Math.max(Math.sqrt(b.width * b.height / 85), 13), P = [];
     for (let y = b.y - g * 0.4; y < b.y + b.height + g; y += g) for (let x = b.x - g; x < b.x + b.width + g; x += g) {
@@ -254,13 +256,13 @@ const kette = {
     // Eimer am Seil über zwei Rollen, am anderen Ende hängt der Riegel der Klappe
     const ex = 900, ey = 300 + tief, rx = 1110, ry = 520 - tief, eb = sink >= 1 ? 1 : 0;
     this.e.innerHTML = `<rect x="${ex + 16}" y="159" width="${rx - ex - 32}" height="14" fill="${WEISS}"${strich(5)}/><path d="M${ex},${ey - 70}V150H${rx}V${ry}" fill="none"${strich(4)}/><circle cx="${ex + 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><circle cx="${rx - 16}" cy="166" r="18" fill="${WEISS}"${strich(5)}/><path d="M${ex - 52},${ey - 8}L${ex},${ey - 70}L${ex + 52},${ey - 8}" fill="none"${strich(4)}/><polygon points="${ex - 56},${ey - 10} ${ex + 56},${ey - 10} ${ex + 42},${ey + 74} ${ex - 42},${ey + 74}" fill="url(#p23k-r)"${strich(5)}/>
-      <rect x="${rx - 40}" y="${ry}" width="80" height="60" fill="${WEISS}"${strich(5)}/>`;
+      <rect x="${rx - 40}" y="${ry}" width="80" height="60" fill="${INK}"${strich(5)}/>`;
     // Das Gewicht gibt den schrägen Stab frei, er stößt die Ordner an
     const los = T + 2 + F + 10, kipp = klemme((f - los) / 9), N = 8, X0 = 1190, AB = 40, HO = 150, B = 24, st = los + 5, TK = 4.2, q = (f - st) / TK;
     const lehnt = p => p + Math.asin(klemme((AB * Math.cos(p) - B) / HO, 0, 1)); const ww = []; const G = lehnt(0) * 1.0, kk = Math.min(Math.floor(q), N - 1);
     for (let i = N - 1; i >= 0; i--) ww[i] = q < 0 || i > kk ? 0 : i === kk ? (q >= N ? lehnt(0.12) : G * Math.pow(q - kk, 1.4)) : lehnt(ww[i + 1]);
     let dd = ""; for (let i = 0; i < N; i++) dd += `<g transform="translate(${X0 + i * AB + B} ${Y}) rotate(${r1(ww[i] * 57.3)})"><rect x="${-B}" y="${-HO}" width="${B}" height="${HO}" fill="${i % 2 ? WEISS : "url(#p23k-r)"}"${strich(5)}/><rect x="${-B + 6}" y="${-HO + 24}" width="12" height="34" fill="${WEISS}"${strich(3)}/></g>`;
-    dd += `<g transform="translate(1110 ${Y}) rotate(${r1(-4 + 44 * kipp * kipp)})"><rect x="-9" y="-190" width="18" height="190" fill="${WEISS}"${strich(5)}/><circle cy="-196" r="20" fill="${WEISS}"${strich(5)}/></g>`;
+    dd += `<g transform="translate(1110 ${Y}) rotate(${r1(-4 + 44 * kipp * kipp)})"><rect x="-9" y="-190" width="18" height="190" fill="${WEISS}"${strich(5)}/><circle cy="-196" r="20" fill="${INK}"${strich(5)}/></g>`;
     this.d.innerHTML = dd;
     // Schalter und Lampe
     const an = f >= st + N * TK + 1, x1 = X0 + N * AB + 62;

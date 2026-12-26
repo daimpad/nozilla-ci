@@ -239,6 +239,8 @@ const skizze = {
     const o = gerueckt(svg, "p20-kaffeemaschine", "p20s-r", 960, 480); this.g = o.g;
     this.k = verschoben(kanten(o.g.firstChild), o.dx, o.dy).map((q, i) => ({ q, l: Math.hypot(q[2] - q[0], q[3] - q[1]), i })).sort((a, b) => b.l - a.l);
     const E = this.k.length;
+    // Die Schattenseiten der fertigen Maschine sind schwarz, die Kanten zwischen ihnen weiß
+    o.g.querySelectorAll('polygon[fill^="url("]').forEach(p => { p.setAttribute("fill", INK); p.setAttribute("stroke", WEISS); });
     this.hilf = neu(svg, linie("", 1.8)).firstChild; this.grob = neu(svg, linie("", 3.2)).firstChild; this.rein = neu(svg, linie("", 5)).firstChild;
     // grob: je Kante drei wacklige Züge, die über die Ecke hinausschießen
     this.z = [];
@@ -266,7 +268,7 @@ const bauplan = {
   baue(svg, v, o) {
     const plan = szene(o.bild, "p20b2").replace(/fill="url\(#[^"]*\)"/g, 'fill="#FFFFFF"').replaceAll(PAPIER, "#FFFFFF").replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r1(Math.max(w * 0.45, 0.9))}"`);
     let netz = ""; for (let x = 0; x <= W; x += 48) netz += `M${x},0V${H}`; for (let y = 0; y <= H; y += 48) netz += `M0,${y}H${W}`;
-    svg.innerHTML = `<g class="echt">${szene(o.bild, "p20b")}</g><defs><clipPath id="p20b-w"><rect height="${H}"/></clipPath></defs><g clip-path="url(#p20b-w)"><g>${plan}</g><path d="${netz}" stroke="${INK}" stroke-width=".5"/><g class="mass"></g></g><g class="kante"><path d="M0,0V${H}" stroke="${INK}" stroke-width="8"/><path d="M-26,60H26V-60H-26Z" transform="translate(0 960)" fill="${WEISS}"${strich(6)}/></g>`;
+    svg.innerHTML = `<g class="echt">${szene(o.bild, "p20b")}</g><defs><clipPath id="p20b-w"><rect height="${H}"/></clipPath></defs><g clip-path="url(#p20b-w)"><g>${plan}</g><path d="${netz}" stroke="${INK}" stroke-width=".5"/><g class="mass"></g></g><g class="kante"><path d="M0,0V${H}" stroke="${INK}" stroke-width="8"/><path d="M-26,60H26V-60H-26Z" transform="translate(0 960)" fill="${INK}"${strich(6)}/></g>`;
     this.r = svg.querySelector("#p20b-w rect"); this.m = svg.querySelector(".mass"); this.k = svg.querySelector(".kante");
     const echt = svg.querySelector(".echt"), w = weltIn(echt), [ox, oy] = versatz(w);
     // Maßlinien: Strecke, Richtung des Abstands, Teilung; zuerst die beiden vorderen Kanten der Platte
@@ -350,7 +352,7 @@ const siebdruck = {
     this.x = 250; this.y = 60; this.g = 0.74;
     svg.innerHTML = `<rect width="${W}" height="${H}" fill="${PAPIER}"/><defs>${RASTER("p20d-h")}${[1, 2, 3].map(k => `<clipPath id="p20d-${k}"><rect width="${W}" height="0"/></clipPath>`).join("")}</defs>
       <g class="b"><path d="M-95,-54H2015V1203H-95Z" fill="${WEISS}"${strich(8)}/><rect x="-4" y="-4" width="1928" height="1088" fill="${PAPIER}"${strich(7)}/><g>${schicht(raster(ton), 1)}${schicht(ohneGruen, 2)}${schicht(s, 3)}</g></g>
-      <g class="r"><rect x="196" y="-34" width="1528" height="68" fill="url(#p20d-h)"${strich(6)}/><rect x="196" y="22" width="1528" height="20" fill="${INK}"/><rect x="820" y="-96" width="280" height="62" fill="${WEISS}"${strich(6)}/></g>`;
+      <g class="r"><rect x="196" y="-34" width="1528" height="68" fill="url(#p20d-h)"${strich(6)}/><rect x="196" y="22" width="1528" height="20" fill="${INK}"/><rect x="820" y="-96" width="280" height="62" fill="${INK}"${strich(6)}/></g>`;
     this.c = [1, 2, 3].map(k => svg.querySelector(`#p20d-${k} rect`)); this.r = svg.querySelector(".r"); this.b = svg.querySelector(".b");
     // Farbe vor der Rakel
     this.farbe = neu(svg, `<path/>`, this.r).firstChild;

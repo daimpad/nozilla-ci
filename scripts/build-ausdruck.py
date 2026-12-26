@@ -350,12 +350,18 @@ ARME_RUECK = {"ohr": [(36, 0, 52), (23, 0, 81)], "melden": [(28, 0, 44), (37, -0
               "winken": [(28, 0, 44), (39, -0.3, 65)], "gruessen": [(28, 0, 44), (39, -0.3, 65)], "stopp": [(30, 0, 46), (40, -0.1, 64)],
               "abwehr": [(30, 0, 46), (40, -0.1, 62)], "hoch": [(42, -0.1, 80)], "gestik": [(26, 0, 44), (38, -0.1, 52)],
               "zucken": [(26, 0, 43), (40, -0.1, 56)], "praesentieren": [(26, 0, 43), (40, -0.1, 47)],
-              "zeigen_oben": [(40, -0.1, 78)], "haende_brust": [(22, 0, 42), (12, 0.2, 40)],
+              "zeigen_oben": [(40, -0.1, 78)], **{n: [(22, 0, 42), (12, 0.2, 40)] for n in ("haende_brust", "verschraenkt", "verschraenkt_u")},
               **{n: [(25.7, 0.16, 69), (21.1, 0.02, 83.2)] for n in ("kopf", "hinterkopf")}}
 # Schräg von hinten hebt sich der abgewandte Arm neben dem Körper, nicht hinter dem Kopf
 ARME_RUECK_FERN = {"hueften": [(31, -0.28, 36.8), (23.6, -0.06, 25.8)], "faust": [(29.9, -0.25, 38.8), (31.7, -0.3, 51.8)],
                    "abwehr": [(28.9, -0.22, 38.8), (33.1, -0.35, 50.8)], "zucken": [(29.6, -0.24, 38.8), (38.1, -0.49, 44.8)],
-                   **{n: [(26.2, -0.17, 58.7), (21.7, -0.04, 70.9)] for n in ("kopf", "hinterkopf")}}
+                   **{n: [(26.2, -0.17, 58.7), (21.7, -0.04, 70.9)] for n in ("kopf", "hinterkopf")},
+                   **{n: [(22, 0, 42), (12, 0.2, 40)] for n in ("kinn", "uhr")}}
+# Schräg von hinten liegt der nahe Arm sichtbar neben dem Körper, auch wenn die Hand vor Bauch, Brust oder Kinn
+# steht; dahinter sähe die Figur aus, als fehlte ihr ein Arm (Auftraggeber, 26. 12. 2026)
+ARME_RUECK_NAH = {"haende_bauch": [(21, 0, 42), (17, 0.5, 37)], "verschraenkt": [(22, 0, 43), (15, 0.5, 46)],
+                  "verschraenkt_u": [(22, 0, 42), (15, 0.5, 43)], "haende_brust": [(21, 0.05, 44), (14, 0.5, 58)],
+                  "kinn": [(21, 0.05, 44), (12, 0.45, 62)], "uhr": [(21, 0, 43), (14, 0.5, 50)]}
 # Von vorn zeigte der Unterarm auf den Betrachter: Die Hand geht zur Seite, sonst steht der Ellbogen ab
 ARME_VORN = {"unterarme_vor": [(22, 0, 42), (14, 0.3, 42)], "kinn": [(10, 0.3, 42), (4, 0.3, 60)], "gestik_tief": [(22, 0, 42), (33, 0, 42)]}
 # Lage einer Haltung, wo die Regel aus FIGUR.md nicht reicht: zwischen
@@ -451,7 +457,8 @@ def _armform(h, theta, seite):
     elif math.cos(t) > 0.1:
         eigen = (ARME_FERN if fern else ARME_NAH).get(name)
     else:
-        eigen = (ARME_RUECK_FERN.get(name) if fern else None) or ARME_RUECK.get(name)
+        nah = abs(math.sin(t)) > 0.1 and not fern
+        eigen = (ARME_RUECK_FERN if fern else ARME_RUECK_NAH if nah else {}).get(name) or ARME_RUECK.get(name)
     if eigen:
         h = eigen
         if fern and (name.startswith("schwingen") or name == "haende_bauch"):
@@ -479,7 +486,8 @@ def _lage(name, xy, tf, kopf, theta):
     if name in ("haende_bauch", "unterarme_vor", "daumen", "uhr") and math.cos(math.radians(round(theta / 45) * 45)) > 0.9:
         return "kreuzt"               # von vorn hängt der Ellbogen neben dem Körper, nur der Unterarm liegt davor
     if math.cos(math.radians(theta)) < -0.3 and name in ("verschraenkt", "verschraenkt_u", "haende_bauch", "haende_brust", "kinn", "uhr"):
-        return "hinten"               # von hinten verdeckt der Körper die Hände vor Bauch, Brust und Kinn
+        # von hinten verdeckt der Körper die Hände vor Bauch, Brust und Kinn; schräg liegt der nahe Arm davor
+        return "vorn" if tf[0] > 0.02 else "hinten"
     if name in ("kinn", "haengend", "locker", "ohr", "hueften", "schwingen_vor", "schwingen_zurueck") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
         return "vorn"
     lage = "vorn" if name in ("ohr", "kopf", "hinterkopf") and tf[0] > 0.02 and (name == "ohr" or abs(math.sin(math.radians(theta))) > 0.9) else arm_lage(name, tf)

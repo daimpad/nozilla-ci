@@ -57,7 +57,7 @@ function zeichnung(svg, fein = 18) {
     if (e.tagName === "polygon" || e.tagName === "polyline") t = [{ p: zahlen(a("points")), zu: e.tagName === "polygon" }];
     else if (e.tagName === "rect") { const [x, y, b, h] = [z("x"), z("y"), z("width"), z("height")]; if (b >= W && h >= H && a("fill") === PAPIER) return; t = [{ p: [x, y, x + b, y, x + b, y + h, x, y + h], zu: true }]; }
     else if (e.tagName === "line") t = [{ p: [z("x1"), z("y1"), z("x2"), z("y2")] }];
-    else if (e.tagName === "circle" || e.tagName === "ellipse") { const rx = z("r") || z("rx"), ry = z("r") || z("ry"), n = Math.max(Math.min(Math.ceil(Math.max(rx, ry) * 0.7), 72), 10), p = []; for (let i = 0; i < n; i++) p.push(z("cx") + rx * Math.cos(i * PI2 / n), z("cy") + ry * Math.sin(i * PI2 / n)); t = [{ p, zu: true }]; }
+    else if (e.tagName === "circle" || e.tagName === "ellipse") { const rx = z("r") || z("rx"), ry = z("r") || z("ry"), n = Math.max(Math.min(Math.ceil(5 * Math.sqrt(Math.max(rx, ry) * Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])))), 72), 10), p = []; for (let i = 0; i < n; i++) p.push(z("cx") + rx * Math.cos(i * PI2 / n), z("cy") + ry * Math.sin(i * PI2 / n)); t = [{ p, zu: true }]; }
     else if (e.tagName === "path") t = zuege(a("d"));
     else return;
     // in Bildpunkte umrechnen und fein teilen
@@ -379,7 +379,7 @@ const buegeleisen = {
     for (const q of this.z) for (const t of q.t) { const n = t.p.length / 2; t.e = new Uint16Array(n * 3); t.w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const [a, b, c, u, w] = finde(t.p[2 * i], t.p[2 * i + 1]); t.e.set([a, b, c], 3 * i); t.w.set([u, w], 2 * i); } }
     // Bügeleisen von der Seite, Spitze nach rechts, Sohle auf y = 0
     const st = strich(8), P = `<path d="M-300,-160C-420,-190 -470,-60 -640,-120C-800,-180 -860,-60 -1200,-140" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M-300,-160C-420,-190 -470,-60 -640,-120C-800,-180 -860,-60 -1200,-140" fill="none" stroke="${WEISS}" stroke-width="7" stroke-linecap="round"/>`;
-    const eisen = `${P}<path d="M-250,-34L-250,-150C-250,-196 -200,-200 -130,-200L20,-196C120,-190 210,-120 258,-34Z" fill="${WEISS}"${st}/><path d="M-250,-34L-250,-84L212,-84C232,-68 246,-52 258,-34Z" fill="url(#raster)"${st}/><path d="M-262,-34H276C262,-14 244,0 216,0H-262Z" fill="${INK}"${st}/>
+    const eisen = `${P}<path d="M-250,-34L-250,-150C-250,-196 -200,-200 -130,-200L20,-196C120,-190 210,-120 258,-34Z" fill="${INK}"${st}/><path d="M-250,-34L-250,-84L212,-84C232,-68 246,-52 258,-34Z" fill="${WEISS}"${st}/><path d="M-262,-34H276C262,-14 244,0 216,0H-262Z" fill="${INK}"${st}/>
       <path d="M-206,-196V-290C-206,-322 -190,-330 -160,-330H-6C40,-330 62,-290 70,-190L22,-194C18,-250 8,-280 -20,-280H-140C-154,-280 -158,-274 -158,-262V-198Z" fill="${WEISS}"${st}/><circle cx="96" cy="-128" r="22" fill="${WEISS}"${st}/><path d="M96,-128V-146"${st}/>`;
     // Die große Hand umfasst den Griff von oben, der Arm läuft nach hinten oben aus dem Bild
     const hand = handZeichnen({ haltung: "griff", ansicht: "vorn", an: "griff", x: -76, y: -300, g: 0.82, dreh: 158, strich: 8 }).ganz;

@@ -38,7 +38,9 @@ Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekun
 
 Ein Motiv mit einem Tier oder Wesen kommt nur in einen Film, wenn der Auftraggeber es für diesen Film zusagt: `grosse-maschen` (Fische),
 `stoeckchen` (Hund), `kuehlschrank` (grüner Pelz mit Augen), `papiertiger`, `platzhirsch`, `eilschnecke`, `suendenbock`, `kroete-auf-dem-teller`,
-`archiveule`, `sphinx` und `sphinx-collage`. Der Szenenplan schlägt es vor und nennt den Grund.
+`archiveule`, `sphinx` und `sphinx-collage`. Der Szenenplan schlägt es vor und nennt den Grund. Als Nebensache kommt ein Tier außerdem in
+`papagei-rechner` (Papagei), `eisberg` (Maus), `sprint-auf-langstrecke` (Schnecke am Horizont) und `navi-am-see` (Fisch) vor; der Szenenplan
+nennt es mit.
 
 ## Zeichnen
 

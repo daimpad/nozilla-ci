@@ -2,7 +2,7 @@
    Bauweise siehe pipeline/LIESMICH.md, Figurenbilder aus quelle.py und posen.py. */
 "use strict";
 {
-const K = "p7";
+const K = "p7", HER = 332;
 /* ---- Bewegung der Figuren (gleich in allen nachgebesserten Paketen) ----
    spiel(f, start, [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt, lauf, y }], …]) → Angaben für MENSCH.stelle().
    Jeder Eintrag ändert nur, was er nennt; der Rest bleibt. Gegangen wird in Blickrichtung, beim Drehen setzt die Figur die Füße um. */
@@ -108,7 +108,7 @@ const papageiRechner = {
     const B = this.B = 900;
     svg.innerHTML = papierfrei("p7p-r") + boden(110, 1810, B, 130) + `<defs><clipPath id="p7p-c"><rect x="742" y="112" width="996" height="576"/></clipPath></defs>
       ${flaeche([[1160, 730], [1320, 730], [1342, B - 26], [1138, B - 26]], "url(#p7p-r)", 5)}${rechteck(1030, B - 30, 420, 34, WEISS, 5)}
-      <rect x="714" y="84" width="1080" height="660"/>${rechteck(700, 70, 1080, 660, WEISS, 7)}${rechteck(740, 110, 1000, 580, PAPIER, 5)}<rect x="1690" y="704" width="44" height="12"/>
+      <rect x="714" y="84" width="1080" height="660"/>${rechteck(700, 70, 1080, 660, INK, 7)}${rechteck(740, 110, 1000, 580, PAPIER, 5)}<rect x="1690" y="704" width="44" height="12" fill="${WEISS}"/>
       <g clip-path="url(#p7p-c)">${rechteck(730, 636, 1020, 16, WEISS, 5)}<g></g><g></g></g><g></g><g></g>`;
     const k = [...svg.children].slice(-3); [this.vogel, this.blasen] = [...k[0].children].slice(-2); [this.ruf, this.f] = k.slice(1);
     // Einsätze des Papageis: Beginn, Folge der Zeichen
@@ -305,8 +305,10 @@ const orakel = {
     setze(this.streif, ""); setze(this.fall, "");
     setze(this.streif, g); setze(this.fig, spalt + "<g></g>"); this.fig._bild = null;
     // Die Figur hört andächtig zu, dann sieht sie das Papier
-    const [n, i] = ablauf([[0, "schaut", 2, 0], [76, "schaut", 3, 0], [80, "liest", 0, 0.4], [150, "ueberfordert", 0, 0.6], [212, "ueberfordert", 6, -0.8], [222, "schaut", 4, 0], [225, "schaut", 3, 0], [228, "schaut", 2, 0]], f);
-    stelle(this.fig.lastElementChild, n, i, this.fo[0], this.fo[1], 0.95);
+    { const [x, y] = this.fo, g = 2.8, kopf = [-1, 1].map(i => ({ zu: [x + (17.5 * i - 0.5) * g, y - 84 * g], ellbogen: i })), ruhig = { arme: [{}, {}], augen: "punkt", brauen: undefined, mund: "laecheln", lehne: 0, kopf: { neig: 0 }, seh: [0, 0] };
+    setze(this.fig.lastElementChild, MENSCH.zeichne(spiel(f, { x, y, g, blick: 252, saat: 3, ...ruhig }, [
+      [18, 12, { lehne: 5, kopf: { neig: -8 } }], [44, 14, { lehne: 0, kopf: { neig: -5 } }], [74, 14, { blick: 318, kopf: { neig: 6 }, seh: [-0.6, 0.8], mund: "klein" }], [96, 10, { augen: "gross", brauen: "hoch" }], [120, 16, { lehne: 4, kopf: { neig: 10 }, seh: [0.4, 0.9] }],
+      [148, 14, { blick: HER, arme: kopf, brauen: "sorge", mund: "welle", lehne: 0, kopf: { neig: -4 } }], [166, 14, { kopf: { neig: 5 } }], [184, 14, { kopf: { neig: -4 } }], [212, 14, { ...ruhig, blick: 252 }]]))); }
   }
 };
 
@@ -351,12 +353,17 @@ const wuerfelAnzug = {
     // Arme: rechts der Stempel, links hält das Blatt
     const heb = weg(t, 38, 7) - weg(t, 45, 4), sx = mische(1090, 992, weg(t, 36, 9) - weg(t, 54, 9)), sy = 742 - 130 * heb + (t >= 49 || t < 38 ? -18 * weg(t, 50, 6) * (1 - weg(t, 60, 8)) : 0);
     const an = zurueck ? 0 : weg(t, 36, 9) - weg(t, 54, 9), px = mische(1128, 992, an), py = mische(T - 4, 740, an) - 150 * heb;
-    const st = `<g transform="translate(${r1(px)} ${r1(py)})">${rechteck(-42, 44, 84, 26, INK, 4)}${rechteck(-32, 26, 64, 20, WEISS, 6)}${rechteck(-11, -30, 22, 56, WEISS, 6)}</g>`;
-    const halt = zurueck ? 0 : weg(t, 8, 8) - weg(t, 54, 8), lx = mische(812, 888, halt), ly = mische(T - 6, 726, halt);
-    const arm = (s, hx, hy) => { const e = [s < 0 ? mische(728, 742, halt) : mische(1206, 1190, an), 610 + (s < 0 ? 0 : -40 * heb)]; return zug([[960 + s * 172, 490], e, [hx, hy]], 78, INK) + zug([[960 + s * 172, 490], e, [hx, hy]], 66, "#fff") + zug([[960 + s * 172, 490], e, [mische(hx, e[0], 0.18), mische(hy, e[1], 0.18)]], 66, "url(#p7w-r)"); };
-    const faust = (x, y) => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="40" ry="33" fill="${WEISS}" stroke="${INK}" stroke-width="7"/>`;
-    setze(this.arme, arm(-1, lx, ly) + faust(lx, ly));
-    setze(this.stempel, st + arm(1, px + 6, py - 4) + faust(px, py - 6));
+    const st = `<g transform="translate(${r1(px)} ${r1(py)})">${rechteck(-42, 44, 84, 26, INK, 4)}${rechteck(-32, 26, 64, 20, WEISS, 6)}${rechteck(-11, -62, 22, 88, WEISS, 6)}</g>`;
+    const halt = zurueck ? 0 : weg(t, 8, 8) - weg(t, 54, 8), lx = mische(812, 888, halt), ly = mische(T + 24, 726, halt);
+    // Hände wie in HAND.md: Die eine liegt auf der Tischkante und hält das Blatt, die andere umfasst den Griff des Stempels
+    const G = 0.29, aermel = (s, hx, hy, ex, ey) => {
+      const A = [960 + s * 172, 490], E = [ex, ey], l = Math.hypot(hx - ex, hy - ey), u = [(hx - ex) / l, (hy - ey) / l], q = (a, b) => [hx + u[0] * a - u[1] * b, hy + u[1] * a + u[0] * b];
+      return flaeche([q(-34, -31), q(16, -31), q(16, 31), q(-34, 31)], WEISS, 6) + zug([A, E, q(-42, 0)], 78, INK) + zug([A, E, q(-42, 0)], 66, "#fff") + zug([A, E, q(-42, 0)], 66, "url(#p7w-r)");
+    };
+    const lw = [lx - 6, ly - 78], rw = [px + 74, py - 52], L1 = handZeichnen({ haltung: handMischen("flach", "greift", 0.35 - 0.2 * halt), ansicht: "vorn", dreh: 180 - mische(38, 14, halt), x: lw[0], y: lw[1], an: "gelenk", g: G, arm: 90, strich: 6, links: false });
+    const R1 = handZeichnen({ haltung: "griff", ansicht: "ruecken", dreh: -118, an: "griff", x: px, y: py - 4, g: G, arm: 90, strich: 6, links: false });
+    setze(this.arme, L1.ganz + aermel(-1, ...lw, mische(698, 742, halt), mische(566, 610, halt)));
+    setze(this.stempel, st + R1.ganz + aermel(1, ...rw, mische(1272, 1204, an), mische(550, 600, an) - 40 * heb));
   }
 };
 
@@ -395,8 +402,8 @@ const kopierKette = {
     const l = !fertig && s >= 0 && s < 12 ? anteil(s, 0, 11) : -1;
     setze(this.licht, l >= 0 ? strich(`M${X(k) - 150},${r1(Y - 152 + 304 * l)}H${X(k) + 150}`, 14) + strich(`M${X(k) - 146},${r1(Y - 152 + 304 * l)}H${X(k) + 146}`, 5).replace(INK, WEISS) + strich(`M${X(k) - 60},640L${X(k) - 146},${r1(Y - 140 + 304 * l)}M${X(k) + 60},640L${X(k) + 146},${r1(Y - 140 + 304 * l)}`, 4, ' stroke-dasharray="14 12"') : "");
     const zu = fertig ? weg(f, 180, 8) - weg(f, 199, 4) : 0, [ax, ay] = [mx + ruettel, 640];
-    const auge = o => zu > 0.5 ? kreuz(o, 60, 30, 8) : `<circle cx="${o}" cy="60" r="19" fill="${WEISS}" stroke="${INK}" stroke-width="6"/><circle cx="${o + (u > 0.05 && u < 0.95 ? 7 : 0)}" cy="${l >= 0 ? 52 : 60}" r="8"/>`;
-    setze(this.maschine, `<rect x="-116" y="14" width="260" height="172"/>${rechteck(-130, 0, 260, 172, WEISS, 7)}${rechteck(-150, -22, 300, 30, WEISS, 7)}<rect x="-128" y="-14" width="256" height="13"/>${rechteck(-100, 102, 200, 48, "url(#p7k-r)", 5)}${auge(-50)}${auge(50)}<circle cx="-88" cy="190" r="22" fill="${WEISS}" stroke="${INK}" stroke-width="8"/><circle cx="88" cy="190" r="22" fill="${WEISS}" stroke="${INK}" stroke-width="8"/>`);
+    const auge = o => zu > 0.5 ? kreuz(o, 60, 30, 8).replaceAll(INK, WEISS) : `<circle cx="${o}" cy="60" r="19" fill="${WEISS}" stroke="${INK}" stroke-width="6"/><circle cx="${o + (u > 0.05 && u < 0.95 ? 7 : 0)}" cy="${l >= 0 ? 52 : 60}" r="8"/>`;
+    setze(this.maschine, `<rect x="-116" y="14" width="260" height="172"/>${rechteck(-130, 0, 260, 172, INK, 7)}${rechteck(-150, -22, 300, 30, WEISS, 7)}<rect x="-128" y="-14" width="256" height="13"/>${rechteck(-100, 102, 200, 48, "url(#p7k-r)", 5)}${auge(-50)}${auge(50)}<circle cx="-88" cy="190" r="22" fill="${WEISS}" stroke="${INK}" stroke-width="8"/><circle cx="88" cy="190" r="22" fill="${WEISS}" stroke="${INK}" stroke-width="8"/>`);
     schiebe(this.maschine, ax, ay - 16);
   }
 };
@@ -448,7 +455,7 @@ const heisseLuft = {
     // Publikum von hinten, groß angeschnitten am unteren Rand: erst Zuhören, dann folgen die Köpfe dem Ballon
     const t = MENSCH.weich(anteil(f, 118, 26)), wink = 8 * Math.sin(f * .28) * anteil(f, 150, 10);
     setze(this.p1, MENSCH.zeichne({ x: 1470, y: 1330, g: 6, blick: 180, wer: "dutt", strich: 6, arme: [{ winkel: [8, -6] }, { winkel: [8, -6] }], kopf: { neig: -9 * t + 2 * Math.sin(f * .07), dy: 1.5 * t } }));
-    setze(this.p2, MENSCH.zeichne({ x: 1755, y: 1350, g: 6, blick: 180, wer: "locken", strich: 6, arme: [{ winkel: [8, -6] }, { von: { winkel: [8, -6] }, nach: { winkel: [128 + wink, 24 + wink], hand: "offen" }, t: MENSCH.weich(anteil(f, 134, 18)) }], kopf: { neig: -11 * t + 2 * Math.sin(f * .06 + 1), dy: 1.5 * t } }));
+    setze(this.p2, MENSCH.zeichne({ x: 1755, y: 1350, g: 6, blick: 180, wer: "locken", strich: 6, arme: [{ von: { winkel: [8, -6] }, nach: { winkel: [140 + wink, 18 + wink], hand: "offen" }, t: MENSCH.weich(anteil(f, 134, 18)) }, { winkel: [8, -6] }], kopf: { neig: -11 * t + 2 * Math.sin(f * .06 + 1), dy: 1.5 * t } }));
   }
 };
 
@@ -515,7 +522,7 @@ const anleitungAutomat = {
     let g = `<rect x="${X + 16}" y="96" width="800" height="${B - 96}"/>${rechteck(X, 80, 800, B - 80, WEISS, 5.5)}${rechteck(X + 60, 26, 210, 54, R, 5.5)}${rechteck(X + 470, 0, 80, 80, WEISS, 5.5)}${rechteck(X + 590, 40, 130, 40, WEISS, 5.5)}`;
     g += rechteck(X + 60, 140, 420, 260, PAPIER, 5.5);                                    // Anzeige
     for (let i = 0; i < 7; i++) g += strich(`M${X + 540},${156 + i * 34}H${X + 740}`, 5.5);   // Lüftung
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) g += rechteck(X + 330 + c * 68, 460 + r * 62, 44, 38, (r * 5 + c * 3) % 4 ? WEISS : INK, 4);
+    g += rechteck(X + 310, 440, 424, 202, INK, 5.5); for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) g += rechteck(X + 330 + c * 68, 460 + r * 62, 44, 38, (r * 5 + c * 3) % 4 ? WEISS : R, 4);
     g += rechteck(X + 60, 450, 210, 170, R, 5.5) + strich(`M${X + 60},535H${X + 270}M${X + 165},450V620`, 4) + strich(`M${X},690H${X + 800}`, 5.5) + rechteck(X + 330, 720, 400, 96, R, 5.5) + strich(`M${X + 463},720V816M${X + 596},720V816`, 4);
     this.auto.innerHTML = `<g>${g}<g></g><g></g></g>`; this.rumpf = this.auto.firstChild; [this.gesicht, this.lampe] = [...this.rumpf.children].slice(-2);
     this.rumpf.insertAdjacentHTML("beforeend", rechteck(X - 30, B - 200, 62, 142, WEISS, 5.5) + `<rect x="${X - 30}" y="${B - 184}" width="16" height="110"/>`);

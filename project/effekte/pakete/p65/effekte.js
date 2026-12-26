@@ -6,6 +6,8 @@ const strichArt = (w, fill = "none") => ` fill="${fill}" stroke="${INK}" stroke-
 const linie = (d, w = 5, fill = "none") => `<path d="${d}"${strichArt(w, fill)}/>`;
 const eck = (x, y, b, h, fill = WEISS, w = 5) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(b, 0))}" height="${r1(Math.max(h, 0))}" fill="${fill}"${w ? ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"` : ""}/>`;
 const vieleck = (p, fill = WEISS, w = 5) => `<polygon points="${ecken(p)}" fill="${fill}"${w ? ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"` : ""}/>`;
+/* helle Linie auf schwarzer Fläche */
+const hell = (d, w = 5) => `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${r1(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const kreis = (x, y, r, fill = WEISS, w = 5) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(Math.max(r, 0))}" fill="${fill}"${w ? ` stroke="${INK}" stroke-width="${w}"` : ""}/>`;
 const grund = (id, innen = "") => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${innen}`;
 const an = (x, y, innen, dreh = 0, sx = 1, sy = sx) => `<g transform="translate(${r1(x)} ${r1(y)})${dreh ? ` rotate(${dreh.toFixed(2)})` : ""}${sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(4)} ${sy.toFixed(4)})` : ""}">${innen}</g>`;
@@ -183,7 +185,7 @@ const p65Formular = {
     q += miene(wind(110), 104, 1.75, this.mime(f), { raster: "p65a-r" });
     if (rollt > .02) { const x = wind(hh), Rr = R * rollt; q += eck(-B / 2 + x - 8, hh - Rr * .4, B + 16, Rr * 2, WEISS, 6) + linie(`M${r1(-B / 2 + x + 20)},${r1(hh + Rr * .5)}h${r1(B - 90)}M${r1(-B / 2 + x + 90)},${r1(hh + Rr * 1.05)}h${r1(B - 130)}`, 3.5) + [-1, 1].map(s => `<ellipse cx="${r1(x + s * (B / 2 + 8))}" cy="${r1(hh + Rr * .6)}" rx="${r1(11 * rollt)}" ry="${r1(Rr)}"${strichArt(5, WEISS)}/>` + `<path d="M${r1(x + s * (B / 2 + 8))},${r1(hh + Rr * .1)}a${r1(5 * rollt)},${r1(Rr * .5)} 0 1 1 -${r1(3 * rollt)},${r1(Rr * .8)}"${strichArt(3.5)}/>`).join(""); }
     // Klammer an der Schiene
-    setze(this.blatt, eck(560, 34, 800, 26, WEISS, 5) + an(960, OBEN, q, dreh) + eck(842, OBEN - 40, 236, 54, "url(#p65a-r)", 5) + eck(900, OBEN - 58, 118, 26, WEISS, 5));
+    setze(this.blatt, eck(560, 34, 800, 26, WEISS, 5) + an(960, OBEN, q, dreh) + eck(842, OBEN - 40, 236, 54, INK, 5) + eck(900, OBEN - 58, 118, 26, WEISS, 5));
     // überflüssige Felder fallen aus der Rolle, prallen auf und bleiben liegen
     let ab = ""; const PL = [[430, 975, -7], [1290, 968, 9], [640, 988, 4], [1130, 985, -12], [860, 972, 6], [980, 996, -3], [300, 990, 12], [1480, 988, -6], [740, 965, -10], [1210, 1000, 3]];
     PL.forEach(([zx, zy, w], i) => { const t0 = 96 + i * 3.1, t = f - t0; if (t < 0) return; const F = this.felder[(i * 4 + 1) % 13], b = Math.min(F[2], 250), n = 15, u = Math.min(t / 26, 1), x0 = 960 + (zufall(i) - .5) * 420, y0 = OBEN + 300, hoehe = fall(t, n, zy - 23 - y0, .16), x = mische(x0, zx, Math.min(t / 22, 1)), dr = w + (x0 < zx ? -1 : 1) * 200 * Math.max(1 - t / 22, 0) ** 1.5 * (i % 2 ? 1 : .6); ab += an(x, zy - 23 - hoehe, eck(-b / 2, -23, b, 46, WEISS, 4.5), dr); void u; });
@@ -201,7 +203,7 @@ const p65Stempel = {
   baue(svg) {
     svg.innerHTML = grund("p65b-r"); [this.luft, this.boden, this.mass, this.hinten, this.koerper, this.vorn, this.oben] = lagen(this.alle = neu(svg, ""), 7);
     this.mime = mime(["ruhig", { da: 0 }], [[34, 9, ["ruhig", { by: -.4 }]], [46, 6, ["ruhig", { bx: 0, by: 1 }]], [54, 8, ["angst", { by: 1 }]], [70, 5, ["angst", { by: -1, bx: .2 }]], [79, 5, ["angst", { by: 1 }]], [87, 6, ["kneift", { mo: .3, mb: 24 }]], [108, 12, ["kneift", { mb: 8, mk: 0, mo: .5, bh: .6, braue: -8 }]], [124, 6, ["grimmig", { by: .8, bh: -.1 }]], [133, 4, ["angst", { mo: 1, mb: 22 }]], [147, 3, ["kneift", {}]], [160, 7, ["skeptisch", { aufl: 0, bx: 0, by: .9, bh: .7 }]], [170, 6, ["staunt", { bx: -1, by: .5 }]], [184, 8, ["verlegen", { bx: -.6, by: .2 }]], [196, 8, ["ruhig", { bx: .8 }]], [226, 9, ["froh", { bx: -1, by: .7 }]]], 2);
-    const mach = h => handZeichnen({ haltung: h, ansicht: "vorn", an: "griff", x: 0, y: 0, g: .6, dreh: 180, strich: 6, arm: 1700, vor: [0, "daumen"] });
+    const mach = h => handZeichnen({ haltung: h, ansicht: "vorn", an: "griff", x: 0, y: 0, g: .6, dreh: 180, strich: 6, arm: 1700 });
     this.zu = mach("greift"); this.offen = [0, .25, .5, .75, 1].map(u => mach(handMischen("greift", "offen", u * .7)));
   },
   zeige(f) {
@@ -221,12 +223,13 @@ const p65Stempel = {
     // Stempel: Griff, Hals, Körper mit Gesicht, Platte; Luft holen dehnt ihn
     const holt = weich(f, 108, 14) * (1 - weich(f, 128, 6)), st = feder(f, 145, .9, 4), sx = 1 + .07 * holt + .1 * st, sy = 1 + .06 * holt - .12 * st, m = this.mime(f);
     const klam = weich(f, 60, 7) * (1 - weich(f, 128, 5)), flat = f >= 132 && f < 145 ? 1 : 0, armDa = weich(f, 56, 6);
-    const A = q => { const s = [q * 104, -150], ruh = [q * 132, -84], fest = [q * 58, -352 + 6 * q], frei = [q * 190, -262 + 24 * Math.sin(f * 1.7 + q)], stolz = [q * 124, -100]; let e = [0, 1].map(k => mische(ruh[k], fest[k], klam)); if (flat) e = [0, 1].map(k => mische(e[k], frei[k], weich(f, 131, 4))); if (f >= 145) e = [0, 1].map(k => mische(frei[k], stolz[k], weich(f, 145, 10))); return arm(s, [mische(s[0], e[0], armDa), mische(s[1], e[1], armDa)], q, 7, klam > .5 ? .8 : 1, 13 * armDa); };
-    const fest = vieleck([[-40, -352], [40, -352], [30, -262], [-30, -262]], WEISS, 6), leib = eck(-22, -264, 44, 56, "url(#p65b-r)", 6) + eck(-108, -212, 216, 180, WEISS, 6) + eck(-142, -34, 284, 34, "url(#p65b-r)", 6) + miene(0, -138, 1.5, m, { raster: "p65b-r" });
+    const A = q => { const s = [q * 104, -150], ruh = [q * 132, -84], fest = [q * 62, -366 + 6 * q], frei = [q * 190, -262 + 24 * Math.sin(f * 1.7 + q)], stolz = [q * 124, -100]; let e = [0, 1].map(k => mische(ruh[k], fest[k], klam)); if (flat) e = [0, 1].map(k => mische(e[k], frei[k], weich(f, 131, 4))); if (f >= 145) e = [0, 1].map(k => mische(frei[k], stolz[k], weich(f, 145, 10))); return arm(s, [mische(s[0], e[0], armDa), mische(s[1], e[1], armDa)], q, 7, klam > .5 ? .8 : 1, 13 * armDa); };
+    const fest = vieleck([[-40, -352], [40, -352], [30, -262], [-30, -262]], INK, 6), leib = eck(-22, -264, 44, 56, "url(#p65b-r)", 6) + eck(-108, -212, 216, 180, WEISS, 6) + eck(-142, -34, 284, 34, INK, 6) + miene(0, -138, 1.5, m, { raster: "p65b-r" });
     const T = s => an(x + zitt, y - huepf, s, neig, sx, sy), arme = armDa > 0 ? A(-1) + A(1) : "";
     // Hand: greift von oben, hält, bleibt nach dem Sprung oben und zieht sich zurück
-    const greift = weich(f, 0, 14), los = anteil(f, 128, 5), hy = f < 132 ? y - 318 - 420 * (1 - greift) : 500 - 318 - 760 * weich(f, 136, 22), h = f < 128 ? this.zu : this.offen[Math.min(Math.round(los * 4), 4)], hx = X0 + (f < 132 ? 8 : 8), gr = f < 9 ? this.offen[Math.max(3 - Math.floor(f / 3), 1)] : h;
-    setze(this.hinten, hy < -700 ? "" : an(hx, hy, gr.ganz)); setze(this.koerper, T(fest + leib)); setze(this.vorn, hy < -700 || f >= 132 ? "" : an(hx, hy, gr.vorn)); setze(this.oben, T(arme) + (f >= 145 ? knall(X0 - 0, GR - 10, 190, (f - 145) / 9, 8, Math.PI, PI2) : ""));
+    const greift = weich(f, 0, 14), los = anteil(f, 128, 5), hy = f < 132 ? y - 356 - 420 * (1 - greift) : 500 - 356 - 760 * weich(f, 136, 22), h = f < 128 ? this.zu : this.offen[Math.min(Math.round(los * 4), 4)], hx = X0 + (f < 132 ? 8 : 8), gr = f < 9 ? this.offen[Math.max(3 - Math.floor(f / 3), 1)] : h;
+    // Der Knauf steckt in der Hand: Alle Finger liegen vor ihm, unten schaut er heraus
+    setze(this.koerper, T(fest + leib)); setze(this.vorn, hy < -700 ? "" : an(hx, hy, gr.ganz)); setze(this.oben, T(arme) + (f >= 145 ? knall(X0 - 0, GR - 10, 190, (f - 145) / 9, 8, Math.PI, PI2) : ""));
   }
 };
 
@@ -277,7 +280,7 @@ const p65Drucker = {
     neu(svg, eck(956, TISCH, 560, 28, WEISS, 6) + [984, 1460].map(x => eck(x, TISCH + 30, 28, BODEN - TISCH - 48, WEISS, 6)).join("") + eck(970, 900, 532, 18, WEISS, 5));
     [this.blaetter, this.drucker, this.mensch, this.vorn] = lagen(svg, 4);
     neu(svg, "");
-    this.A = person({ wer: "locke", g: 5.6, x: 900, y: BODEN - 18, blick: 90, saat: 2, haltung: [[0, 0, { mund: "ruhig", seh: [.4, .1] }], [8, 8, { brauen: "aerger", mund: "gepresst" }], [54, 8, { brauen: "hoch", augen: "gross", mund: "klein" }], [112, 10, { brauen: "sorge", augen: "punkt", mund: "runter", seh: [.3, .3] }], [134, 10, { brauen: "keine", mund: "laecheln", lehne: 7, seh: [.4, .1] }], [176, 10, { lehne: 17 }], [200, 12, { lehne: 2 }], [218, 10, { brauen: "keine", augen: "froh", mund: "froh", lehne: 0 }]] });
+    this.A = person({ wer: "locke", g: 5.6, x: 832, y: BODEN - 18, blick: 90, saat: 2, haltung: [[0, 0, { mund: "ruhig", seh: [.4, .1] }], [8, 8, { brauen: "aerger", mund: "gepresst", lehne: 9 }], [54, 8, { brauen: "hoch", augen: "gross", mund: "klein", lehne: -3 }], [112, 10, { brauen: "sorge", augen: "punkt", mund: "runter", seh: [.3, .3] }], [134, 10, { brauen: "keine", mund: "laecheln", lehne: 13, seh: [.4, .1] }], [176, 10, { lehne: 21 }], [200, 12, { lehne: 2 }], [218, 10, { brauen: "keine", augen: "froh", mund: "froh", lehne: 0 }]] });
     this.mime = mime(["ruhig", { da: 0 }], [[36, 7, ["staunt", { bx: -1, by: -.3 }]], [52, 7, ["grimmig", { bx: -1, by: -.1 }]], [72, 8, ["grimmig", { bx: 1, by: -.4, auf: .4 }]], [90, 7, ["grimmig", { bx: -1, by: 0, mb: 26 }]], [130, 9, ["skeptisch", { bx: -.9, by: -.5, mk: -.4 }]], [152, 10, ["selig", { bx: -.6, rot: 1 }]], [176, 10, ["ruhig", { bx: -.7, by: -.7, rot: .7 }]], [198, 7, ["staunt", { bx: 0, by: -.9 }]], [212, 8, ["grimmig", { braue: 10, mk: .7, bx: 0, by: .4, auf: .9 }]], [262, 9, ["froh", { bx: -.7 }]]], 5);
   },
   zeige(f) {
@@ -292,8 +295,8 @@ const p65Drucker = {
     const bx = FX + fb * .13, bb = fb * .68, drin = f >= 198, sinkt = 1 - .6 * anteil(f, 214, 50), Hp = 150 * sinkt;
     q += vieleck([[bx - 14 * c, y0 - h + 4], [bx + bb + 14 * c, y0 - h + 4], [bx + bb + 22 * c, y0 - h - 66], [bx - 6 * c, y0 - h - 66]], "url(#p65d-r)", 5);
     if (drin) q += eck(bx + 18, y0 - h - Hp - 14, 250, Hp + 30, WEISS, 5) + eck(bx + 10, y0 - h - Hp, 250, Hp + 16, WEISS, 5);
-    q += eck(L, y0 - h, sb, h, "url(#p65d-r)", 6) + (sb > 30 ? linie([.3, .42, .54].map(k => `M${r1(L + sb * .25)},${r1(y0 - h * k)}h${r1(sb * .5)}`).join(""), 4) : "");
-    q += eck(FX, y0 - h, fb, h, WEISS, 6) + eck(L - 8 * Math.min(s * 3, 1), y0 - h - 8, fb + sb + 16 * Math.min(s * 3, 1), 26, WEISS, 6);
+    q += eck(L, y0 - h, sb, h, INK, 6) + (sb > 30 ? hell([.3, .42, .54].map(k => `M${r1(L + sb * .25)},${r1(y0 - h * k)}h${r1(sb * .5)}`).join(""), 4) : "");
+    q += eck(FX, y0 - h, fb, h, WEISS, 6) + eck(L - 8 * Math.min(s * 3, 1), y0 - h - 8, fb + sb + 16 * Math.min(s * 3, 1), 26, INK, 6);
     // Front im Maß der Drehung: Gesicht, Tasten, Ausgabeschlitz
     const sch = -h + 204, front = eck(-150, sch - 9, 300, 20, INK, 0) + eck(136, -h + 40, 40, 24, f >= 212 && Math.floor(f / 5) % 2 ? "url(#p65d-r)" : WEISS, 4) + miene(-14, -h + 86, 1.6, { ...m, mo: 0 }, { ab: 33, raster: "p65d-r", mund: 46 });
     q += `<g transform="translate(${r1(FX + fb / 2 + bebt)} ${r1(y0)}) scale(${c.toFixed(4)} 1)">${front}</g>`;
@@ -308,9 +311,9 @@ const p65Drucker = {
     const ruh = MENSCH.stelle({ ...p, arme: [{ winkel: [6, 14] }, { winkel: [2, 14] }] }).haende, zieh = (a, b, u) => [mische(a[0], b[0], u), mische(a[1], b[1], u)];
     let arme = [{ winkel: [6, 14] }, { winkel: [2, 14] }], ding = "";
     // Hiebe von oben, Aufprall in Bild 35 und 47
-    if (f < 66) { const hoch = [998, 462], drauf = [1012, top], pl = [[8, ruh[0]], [24, hoch], [31, hoch], [35, drauf], [38, drauf], [43, [1000, 470]], [47, drauf], [52, drauf], [65, ruh[0]]]; let i = 0; while (i < pl.length - 2 && f >= pl[i + 1][0]) i++; const [a, b] = [pl[i], pl[i + 1]], u = anteil(f, a[0], b[0] - a[0]); if (f >= 8) arme[0] = { zu: zieh(a[1], b[1], b[1] === drauf ? u * u : weichU(u)), hand: "offen", lage: "vorn" }; }
+    if (f < 66) { const hoch = [998, 462], drauf = [1044, top - 6], pl = [[8, ruh[0]], [24, hoch], [31, hoch], [35, drauf], [38, drauf], [43, [1000, 470]], [47, drauf], [52, drauf], [65, ruh[0]]]; let i = 0; while (i < pl.length - 2 && f >= pl[i + 1][0]) i++; const [a, b] = [pl[i], pl[i + 1]], u = anteil(f, a[0], b[0] - a[0]); if (f >= 8) arme[0] = { zu: zieh(a[1], b[1], b[1] === drauf ? u * u : weichU(u)), hand: "offen", lage: "vorn" }; }
     // Tätscheln: die Hand liegt auf und streicht
-    if (f >= 130 && f < 162) { const u = weich(f, 130, 10) * (1 - weich(f, 152, 9)), st = Math.sin((f - 140) * .5); arme[0] = { zu: zieh(ruh[0], [1000 + 24 * st, top - 3 - 5 * Math.max(Math.cos((f - 140) * .5), 0)], u), hand: "locker", lage: "vorn" }; }
+    if (f >= 130 && f < 162) { const u = weich(f, 130, 10) * (1 - weich(f, 152, 9)), st = Math.sin((f - 140) * .5); arme[0] = { zu: zieh(ruh[0], [1034 + 24 * st, top - 6 - 5 * Math.max(Math.cos((f - 140) * .5), 0)], u), hand: "locker", lage: "vorn" }; }
     // neues Papier: vom unteren Boden aufgenommen, aufgerichtet, von oben ins Fach gesteckt
     const auf = weich(f, 175, 14), steckt = anteil(f, 190, 8) ** 2, loslassen = weich(f, 200, 12), Px = mische(988, bx + 10, auf), Py = mische(mische(866, y0 - h - 74 - 128, auf), y0 - h - 150, steckt), Ph = mische(34, 130, auf);
     const stoss = f >= 198 ? "" : eck(Px + 8, Py - 14 * auf, 250, Ph, WEISS, 5) + eck(Px, Py, 250, Ph, WEISS, 5) + (auf < .3 ? linie(`M${r1(Px)},${r1(Py + 12)}h250M${r1(Px)},${r1(Py + 23)}h250`, 3) : "");
@@ -433,7 +436,7 @@ const p65Tabs = {
     this.P = [...Array(20)].map((_, i) => i < 7 ? [190 + i * 137, 650, -4 + 8 * zufall(i)] : i < 14 ? [176 + (i - 7) * 143, 770, -6 + 12 * zufall(i + 3)] : [228 + (i - 14) * 148, 864, -3 + 6 * zufall(i + 5)]);
     this.art = [...Array(20)].map((_, i) => i === 16 ? "singt" : ["redet", "gaehnt", "redet", "schaut", "redet", "lacht", "schaut"][(i * 3) % 7]);
     this.folge = [...Array(20).keys()].filter(i => i !== 16).sort((a, b) => this.P[b][0] - this.P[a][0] + 260 * (zufall(a) - zufall(b)));
-    this.A = person({ wer: "brille", g: 4.5, x: 1194, y: BODEN, blick: 292, saat: 3, wege: [{ ab: 22, dreh: 345, n: 9 }, { ab: 46, dreh: 292, n: 9 }, { ab: 170, dreh: 68, n: 12 }, { ab: 206, dreh: 270, n: 12 }, { ab: 219, geh: 846, takt: 9, schritt: 20, blick: 270 }], haltung: [[0, 0, { mund: "ruhig", seh: [-.6, .3] }], [26, 8, { mund: "runter", brauen: "sorge", kopf: { neig: -4 } }], [50, 9, { mund: "laecheln", brauen: "keine", kopf: { neig: 0 } }], [186, 10, { mund: "laecheln", seh: [.4, .5] }], [204, 8, { seh: [-.6, .3] }], [276, 10, { mund: "froh", seh: [-.6, .4], kopf: { neig: 7 } }]] });
+    this.A = person({ wer: "brille", g: 4.5, x: 1194, y: BODEN, blick: 292, saat: 3, wege: [{ ab: 22, dreh: 345, n: 9 }, { ab: 46, dreh: 292, n: 9 }, { ab: 170, dreh: 14, n: 12 }, { ab: 206, dreh: 270, n: 12 }, { ab: 219, geh: 846, takt: 9, schritt: 20, blick: 270 }], haltung: [[0, 0, { mund: "ruhig", seh: [-.6, .3] }], [26, 8, { mund: "runter", brauen: "sorge", kopf: { neig: -4 } }], [50, 9, { mund: "laecheln", brauen: "keine", kopf: { neig: 0 } }], [186, 10, { mund: "laecheln", seh: [.4, .5] }], [204, 8, { seh: [-.6, .3] }], [276, 10, { mund: "froh", seh: [-.6, .4], kopf: { neig: 7 } }]] });
     this.letzt = mime(["ruhig", { da: 0 }], [[22, 8, "singt"], [204, 9, ["staunt", { bx: -.6 }]], [222, 8, ["ruhig", { bx: .9, by: -.2 }]], [262, 9, ["verlegen", { bx: .8, by: -.6 }]], [286, 9, ["froh", { bx: .7, by: -.6 }]]], 5);
   },
   // Browserfenster als Wesen: Leiste mit drei Kästchen, darunter das Gesicht; (0, 0) unten Mitte
@@ -471,11 +474,11 @@ const p65Tabs = {
     // Person: Hände an den Ohren, dann winkt sie, deckt zu, geht zum Sofa und setzt sich
     let p = this.A(f); const ohr = weich(f, 28, 8) * (1 - weich(f, 48, 8)), wink = weich(f, 54, 8) * (1 - weich(f, 160, 9)), sitz = weich(f, 264, 16), dreh = weich(f, 260, 12);
     if (f >= 260) p = { ...p, blick: 270 + 22 * dreh, beine: steh(846, BODEN, 270 + 22 * dreh, 4.5) };
-    const dk = weich(f, 182, 9) * (1 - weich(f, 199, 8)); if (dk > 0) p = MENSCH.misch(p, { ...p, ...MENSCH.beuge(1, .8) }, dk);
+    const dk = weich(f, 182, 9) * (1 - weich(f, 199, 8)); if (dk > 0) p = { ...p, huefte: [2.5 * dk, 9 * dk], kopf: { neig: 7 * dk, dreh: 0 } };   // geht von vorn gesehen leicht in die Knie
     const ruh = [{ winkel: [4, 14] }, { winkel: [6, 16] }], S0 = MENSCH.stelle({ ...p, arme: ruh }); let arme = p.unterwegs ? p.arme : ruh;
     if (ohr > 0) arme = [{ zu: [mische(S0.haende[0][0], S0.haende[0][0] < S0.haende[1][0] ? 1110 : 1272, ohr), mische(S0.haende[0][1], 566, ohr)], hand: "offen", lage: "vorn" }, { zu: [mische(S0.haende[1][0], S0.haende[0][0] < S0.haende[1][0] ? 1272 : 1110, ohr), mische(S0.haende[1][1], 566, ohr)], hand: "offen", lage: "vorn" }];
     if (wink > 0) arme = [ruh[0], ueber(ruh[1], { winkel: [72 + 10 * Math.sin(f * .3), 34 + 26 * Math.sin(f * .3 - .6)], hand: "offen" }, wink)];
-    if (dk > 0) arme = [0, 1].map(i => ({ zu: [mische(S0.haende[i][0], 1306 + 34 * i, dk), mische(S0.haende[i][1], dy + 8, dk)], hand: "faust", lage: "vorn" }));
+    if (dk > 0) arme = [ruh[0], { zu: [mische(S0.haende[1][0], 1312, dk), mische(S0.haende[1][1], dy + 6, dk)], hand: "faust", lage: "vorn" }];
     p = sitzend(p, sitz, { vor: 66, sitz: 74 }); if (sitz > 0) arme = [ueber(ruh[0], { winkel: [30, 52] }, sitz), ueber(ruh[1], { winkel: [mische(34, 62, weich(f, 276, 12)), 44], hand: "offen" }, sitz)];
     setze(this.mensch, MENSCH.zeichne({ ...p, arme }));
   }
@@ -505,7 +508,7 @@ const p65Server = {
     const zitter = heiss * 2.4 * Math.sin(f * 1.7) * (.5 + .5 * Math.sin(f * .13)), wank = heiss * 1.1 * Math.sin(f * .09), tief = Math.sin(Math.PI * anteil(f, 218, 34)) * 1, sx = 1 + .02 * heiss * Math.sin(f * .2) + .045 * tief, m = this.mime(f), kopf = OB + 176;
     let s = eck(X + 30, UN, 56, 34, WEISS, 6) + eck(X + B - 86, UN, 56, 34, WEISS, 6), g = eck(-B / 2, OB - UN, B, UN - OB, WEISS, 7) + eck(-B / 2 + 26, OB - UN + 26, B - 52, 306, WEISS, 5);
     // Einschübe mit Lämpchen; im Fieber flackern alle, zuletzt ruhig, eines grün
-    for (let i = 0; i < 4; i++) { const y = OB - UN + 354 + i * 82; g += eck(-B / 2 + 26, y, B - 52, 66, WEISS, 5) + linie([0, 1, 2, 3, 4, 5].map(j => `M${-B / 2 + 52 + j * 22},${y + 18}v30`).join(""), 5) + [0, 1, 2, 3].map(j => { const an_ = heiss > .3 ? zufall(Math.floor(f / 4) * 7 + i * 5 + j) > .45 : (Math.floor(f / 22) + i + j) % 3 === 0; return eck(B / 2 - 178 + j * 34, y + 22, 21, 21, i === 0 && j === 3 && f >= 244 ? GRUEN : an_ ? INK : WEISS, 4); }).join(""); }
+    for (let i = 0; i < 4; i++) { const y = OB - UN + 354 + i * 82; g += eck(-B / 2 + 26, y, B - 52, 66, INK, 5) + hell([0, 1, 2, 3, 4, 5].map(j => `M${-B / 2 + 52 + j * 22},${y + 18}v30`).join(""), 5) + [0, 1, 2, 3].map(j => { const an_ = heiss > .3 ? zufall(Math.floor(f / 4) * 7 + i * 5 + j) > .45 : (Math.floor(f / 22) + i + j) % 3 === 0; return eck(B / 2 - 178 + j * 34, y + 22, 21, 21, i === 0 && j === 3 && f >= 244 ? GRUEN : an_ ? WEISS : INK, 0) + hell(`M${B / 2 - 178 + j * 34},${y + 22}h21v21h-21Z`, 3); }).join(""); }
     const fy = kopf - UN + 6; g += miene(0, fy, 2.15, m, { raster: "p65h-r", ab: 32, mund: 47 });
     if (heiss > .05 && f > 14) { const da = weich(f, 14, 8) * krank; g += [-1, 1].map(q => `<ellipse cx="${q * 158}" cy="${r1(fy + 74)}" rx="${r1(46 * da)}" ry="${r1(27 * da)}" fill="url(#p65h-r)"/>`).join(""); }
     // Wickel um die Stirn, Knoten rechts
@@ -649,7 +652,7 @@ const p65Kekse = {
     neu(w, eck(190, 230, 250, 18, WEISS, 5) + [225, 315, 405].map(x => linie(`M${x},248v20q0,14 14,14`, 6)).join("") + `<path d="M225,282q-46,16 -42,132h84q4,-116 -42,-132Z"${strichArt(5, WEISS)}/>` + eck(170, 690, 260, 22, WEISS, 5) + linie(`M196,712V${BODEN}M404,712V${BODEN}`, 13)); 
     neu(w, eck(TUER + 40, BODEN - 4, 210, 18, "url(#p65k-r)", 5) + eck(TUER + 44, 520, 18, 54, WEISS, 5)); this.klingel = neu(w, "");
     [this.tuer, this.mensch, this.vorn] = lagen(w, 3); this.schild = neu(w, "");
-    this.A = person({ wer: "schnauz", g: 5.2, x: 545, y: BODEN, blick: 66, saat: 6, wege: [{ ab: 56, geh: 672, takt: 9, schritt: 13, blick: 90 }], haltung: [[0, 0, { mund: "ruhig", seh: [.3, .2] }], [40, 8, { mund: "klein", brauen: "hoch", seh: [.7, 0] }], [98, 8, { mund: "ruhig", brauen: "keine" }], [122, 7, { mund: "klein", augen: "gross", brauen: "sorge" }], [180, 9, { mund: "ruhig", augen: "punkt", brauen: "keine" }], [262, 10, { mund: "laecheln" }]] });
+    this.A = person({ wer: "schnauz", g: 5.2, x: 545, y: BODEN, blick: 66, saat: 6, wege: [{ ab: 56, geh: 672, takt: 9, schritt: 13, blick: 90 }, { ab: 264, dreh: 292, n: 14 }], haltung: [[0, 0, { mund: "ruhig", seh: [.3, .2] }], [40, 8, { mund: "klein", brauen: "hoch", seh: [.7, 0] }], [98, 8, { mund: "ruhig", brauen: "keine" }], [122, 7, { mund: "klein", augen: "gross", brauen: "sorge" }], [180, 9, { mund: "ruhig", augen: "punkt", brauen: "keine" }], [262, 10, { mund: "laecheln" }]] });
     // Schokostückchen: je Keks ein eigenes Muster
     this.form = [...Array(6)].map((_, k) => { let s = `<path d="M${[...Array(26)].map((_, i) => { const a = i / 26 * PI2, r = 92 * (1 + .035 * (zufall(i + k * 31) - .5) * 2); return `${r1(r * Math.cos(a))},${r1(r * Math.sin(a))}`; }).join("L")}Z"${strichArt(6, WEISS)}/>`; for (let i = 0; i < 9; i++) { const a = i / 9 * PI2 + k, r = 62 + 14 * zufall(i * 3 + k), x = r * Math.cos(a), y = r * Math.sin(a); if (Math.abs(x) < 50 && y > -34 && y < 52) continue; s += an(x, y, `<path d="M-11,3q1,-13 12,-12t10,11t-11,8t-11,-7Z" fill="${INK}"/>`, 40 * i); } return s; });
     // Menge draußen: Reihen, die nach hinten kleiner werden
@@ -689,10 +692,10 @@ const p65Kekse = {
     // Person: horcht, öffnet, drückt gegen den Fuß, zeigt eins, schließt
     let p = this.A(f); const ruh = [{ winkel: [4, 14] }, { winkel: [5, 15] }]; let arme = p.unterwegs ? p.arme : ruh; const zurueck = weich(f, 192, 12) * (1 - weich(f, 232, 10)); if (zurueck > 0) p = { ...p };
     const S0 = MENSCH.stelle({ ...p, arme: ruh }), h0 = S0.haende, zu = (a, b, u) => [mische(a[0], b[0], u), mische(a[1], b[1], u)], griff = [Math.max(TUER - B + 34, 796), 624];
-    if (f >= 76 && f < 206) { const u = weich(f, 76, 6) * (1 - weich(f, 196, 9)); arme = [arme[0], { zu: zu(h0[1], griff, u), hand: "faust", lage: "vorn" }]; if (klemm > 0 && f < 190) { const d = klemm * (1 - weich(f, 180, 8)); p = MENSCH.misch(p, { ...p, ...MENSCH.beuge(.28, .4) }, d); } }
-    const eins = weich(f, 186, 9) * (1 - weich(f, 216, 10)); if (eins > 0) arme = [{ zu: zu(h0[0], [836, 556], eins), hand: "zeigt" }, arme[1]];
-    if (f >= 226 && f < 262) { const u = weich(f, 226, 8) * (1 - weich(f, 243, 10)); arme = [arme[0], { zu: zu(h0[1], griff, u), hand: "faust", lage: "vorn" }]; }
-    if (f >= 262) p = { ...p, ...MENSCH.wechsel({ ...p, blick: 90 }, { ...p, blick: 292 }, weich(f, 264, 12)), beine: steh(672, BODEN, mische(90, 292, 0), 5.2) };
+    if (f >= 76 && f < 206) { const u = weich(f, 76, 6) * (1 - weich(f, 196, 9)); arme = [{ zu: zu(h0[0], griff, u), hand: "faust", lage: "vorn" }, arme[1]]; if (klemm > 0 && f < 190) { const d = klemm * (1 - weich(f, 180, 8)); p = MENSCH.misch(p, { ...p, ...MENSCH.beuge(.28, .4) }, d); } }
+    const eins = weich(f, 186, 9) * (1 - weich(f, 216, 10)); if (eins > 0) arme = [arme[0], { zu: zu(h0[1], [846, 520], eins), hand: "zeigen" }];
+    if (f >= 226 && f < 262) { const u = weich(f, 226, 8) * (1 - weich(f, 243, 10)); arme = [{ zu: zu(h0[0], griff, u), hand: "faust", lage: "vorn" }, arme[1]]; }
+    if (f >= 264) { const k = weich(f, 264, 14); p = { ...p, beine: p.beine.map((b, i) => ({ ...b, fuss: [mische(b.fuss[0], i ? 640 : 706, k), mische(b.fuss[1], i ? BODEN : BODEN - 14, k)] })) }; }   // steht am Ende breiter, ein Fuß vor dem anderen
     setze(this.mensch, MENSCH.zeichne({ ...p, arme }));
     // Plakette: genau einer
     const g = f < 268 ? 0 : mische(1.8, 1, weich(f, 268, 6)); setze(this.schild, g ? an(392, 640, kreis(0, 0, 34, GRUEN, 5) + linie("M-15,1l10,13l20,-26", 7), 0, g) : "");

@@ -182,11 +182,17 @@ const p25Lauf = {
 /* Die Person steht groß im Vordergrund, vom unteren Bildrand angeschnitten; ihre Hand führt den Stift aus der Ferne */
 const FERN = i => ({ blick: 72, brauen: "tief", mund: "gepresst", seh: [0.8, -0.1], lehne: 3 + 2 * Math.sin(i * 0.05) });
 pose("", { "g-lenkt": FERN, "g-atmet": i => ({ blick: 50, augen: "gross", brauen: "hoch", mund: "klein", h: [HAENGT, HAENGT], kopf: { neig: 3 } }), "g-jubelt": i => ({ blick: 6, ...FROH, h: [Arm(146 + 9 * Math.sin(i * 0.3), 18, "faust"), Arm(142 - 9 * Math.sin(i * 0.3), 18, "faust")], kopf: { neig: 4 * Math.sin(i * 0.3) } }) });
+/* Spielautomat von vorn, mit dünnen Linien, damit er hinter dem Kampf zurückbleibt. x Mitte, y Boden, art: Bild auf dem Schirm */
+const automat = (x, y, art) => {
+  const w = 2.5, R = "url(#p25g-r)", pix = l => l.map(([a, b, c = 1, e = 1]) => `<rect x="${-54 + a * 12}" y="${-318 + b * 12}" width="${c * 12}" height="${e * 12}"/>`).join("");
+  const bild = [[[1, 1, 2], [4, 1, 2], [7, 1, 2], [1, 3, 2], [7, 3, 2], [4, 5], [3, 8, 3]], [[3, 1, 3], [2, 2], [4, 2], [6, 2], [2, 3, 5], [3, 4], [5, 4], [4, 7], [4, 9]], [[0, 2, 1, 3], [8, 5, 1, 3], [5, 4], [4, 0], [4, 2], [4, 6], [4, 8]]][art];
+  return `<g transform="translate(${x} ${y})">${rechteck(-92, -470, 184, 470, WEISS, w)}${rechteck(-92, -470, 184, 62, R, w)}${rechteck(-66, -454, 132, 30, WEISS, w)}${rechteck(-74, -392, 148, 176, WEISS, w)}${rechteck(-62, -330, 124, 0, WEISS, 0)}${rechteck(-62, -380, 124, 152, WEISS, w)}<g transform="translate(0 -48)">${pix(bild)}</g>${rechteck(-104, -200, 208, 34, R, w)}${strich("M-58,-200V-222", w + 1)}<circle cx="-58" cy="-228" r="9" fill="${WEISS}" stroke="${INK}" stroke-width="${w}"/>${rechteck(4, -210, 26, 10, WEISS, w)}${rechteck(44, -210, 26, 10, WEISS, w)}${rechteck(-42, -128, 84, 92, WEISS, w)}${strich("M-14,-108v18M14,-108v18", w + 1)}</g>`;
+};
 const p25Gegner = {
   n: 255,
   baue(svg) {
-    svg.innerHTML = grund("p25g-r", NATUR.platte(1010, 1830, 860, { tiefe: 60 }) + "<g></g><g></g><g></g><g></g>");
-    [this.balken, this.gegner, this.stift, this.fig] = [...svg.children].slice(3);
+    svg.innerHTML = grund("p25g-r", `<g>${NATUR.platte(40, 1880, 742, { tiefe: 40, strich: 2.5 })}${[[190, 0], [440, 1], [690, 2], [940, 0], [1190, 1], [1460, 0], [1730, 2]].map(([x, a]) => automat(x, 730, a)).join("")}</g>` + NATUR.platte(1010, 1830, 860, { tiefe: 60 }) + "<g></g><g></g><g></g><g></g>");
+    [this.balken, this.gegner, this.stift, this.fig] = [...svg.children].slice(-4);
     this.T = [34, 76, 118, 160];
     // Unterschriften, jede anders
     this.zug = [0, 1, 2, 3].map(k => { const p = [[0, 0]]; for (let i = 1; i < 13; i++) p.push([i * 21, (i % 2 ? -1 : 1) * (10 + 26 * zufall(i * 7 + k * 31)) * (i > 10 ? 0.3 : 1)]); return p; });
@@ -210,10 +216,10 @@ const p25Gegner = {
     // Beine und Arme aus Tinte, die Faust hält einen Stempel
     g += strich(`M170,${BH}V${BH + 58}h-46M400,${BH}V${BH + 58}h-46`, 10);
     const arm = mische(-60, 60, wut) + 12 * Math.sin(f / 15 * Math.PI) * (tot ? 0 : 1);
-    g += strich(`M4,330L-96,${r1(300 + arm * 0.6)}L-128,${r1(196 + arm)}`, 10) + `<g transform="translate(-128 ${r1(184 + arm)}) rotate(${r1(-14 + arm * 0.3)})">${rechteck(-70, -96, 140, 40, "url(#p25g-r)", 6)}${rechteck(-22, -56, 44, 78, WEISS, 6)}<rect x="-76" y="-112" width="152" height="16"/></g>`;
+    g += strich(`M4,330L-96,${r1(300 + arm * 0.6)}L-128,${r1(196 + arm)}`, 10) + `<g transform="translate(-128 ${r1(184 + arm)}) rotate(${r1(-14 + arm * 0.3)})">${rechteck(-70, -96, 140, 40, INK, 6)}${rechteck(-22, -56, 44, 78, WEISS, 6)}<rect x="-76" y="-112" width="152" height="16"/></g>`;
     g += strich(`M${BW - 4},330L${BW + 74},420L${BW + 10},480`, 10);
     }
-    g += `<rect x="16" y="16" width="${BW}" height="${BH}"/>` + rechteck(0, 0, BW, BH, WEISS, 8) + rechteck(0, 0, BW, 46, "url(#p25g-r)", 8) + auge(190, 1) + auge(372, -1) + `<path d="${mund}" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+    g += `<rect x="16" y="16" width="${BW}" height="${BH}"/>` + rechteck(0, 0, BW, BH, WEISS, 8) + rechteck(0, 0, BW, 46, INK, 8) + auge(190, 1) + auge(372, -1) + `<path d="${mund}" fill="${WEISS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
     T.forEach((t, i) => {
       const x = 60 + (i % 2) * 236, y = 410 + (i >> 1) * 128, u = anteil(f, t + 6, 13), p = this.zug[i], n = u * (p.length - 1), k = Math.floor(n), q = p.slice(0, k + 1).map(e => [x + 6 + e[0] * 0.72, y - 24 + e[1]]);
       if (k < p.length - 1) q.push([x + 6 + mische(p[k][0], p[k + 1][0], n - k) * 0.72, y - 24 + mische(p[k][1], p[k + 1][1], n - k)]);
@@ -366,7 +372,7 @@ const p25Briefmarke = {
     welle = [0, 1, 2, 3].map(k => `M-545,${-66 + k * 44}q32,-30 64,0t64,0t64,0t64,0t64,0t64,0`).join("");
     this.abdruck.innerHTML = `<circle r="138" fill="none" stroke="${INK}" stroke-width="11"/><circle r="92" fill="none" stroke="${INK}" stroke-width="7"/><path d="M-70,-24h140M-70,24h140" stroke="${INK}" stroke-width="8"/><path d="M-46,0h20m14,0h24m14,0h20" stroke="${INK}" stroke-width="22"/>${strich(welle, 9)}${ausrufe(108, 122, 200, 340, 9, 8)}${ausrufe(108, 122, 20, 160, 9, 8)}`;
     // Stempel von vorn: Fuß, Hals, Griff
-    this.stempel.innerHTML = `<rect x="-146" y="-46" width="292" height="46"/>` + rechteck(-160, -92, 320, 56, "url(#p25m-r)", 8) + rechteck(-40, -250, 80, 160, WEISS, 8) + rechteck(-86, -420, 172, 176, WEISS, 8) + strich("M-86,-372H86M-86,-292H86", 6);
+    this.stempel.innerHTML = `<rect x="-146" y="-46" width="292" height="46"/>` + rechteck(-160, -92, 320, 56, WEISS, 8) + rechteck(-40, -250, 80, 160, INK, 8) + rechteck(-86, -420, 172, 176, INK, 8) + strich("M-78,-372H78M-78,-292H78", 5).replaceAll(INK, WEISS);
   },
   zeige(f) {
     // Szene schrumpft und bekommt ihren Rand, dann schiebt sich der Umschlag darunter
@@ -427,7 +433,7 @@ const p25Lochung = {
     this.loch = this.blatt.lastElementChild;
     this.L = [[92, 330], [92, 750]];                              // Löcher im Maß der Szene
     // Locher von oben: Körper, Hebel, zwei Stempel
-    this.locher.innerHTML = `<rect x="-212" y="-296" width="330" height="620"/>` + rechteck(-230, -310, 330, 620, "url(#p25o-r)", 7) + `<g>${rechteck(-206, -262, 190, 524, WEISS, 7)}${strich("M-176,-262V262M-46,-262V262", 5)}</g>` + [-155, 155].map(y => rechteck(-10, y - 44, 92, 88, WEISS, 6) + `<circle cx="36" cy="${y}" r="26" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`).join("");
+    this.locher.innerHTML = `<rect x="-212" y="-296" width="330" height="620"/>` + rechteck(-230, -310, 330, 620, INK, 7) + `<g>${rechteck(-206, -262, 190, 524, WEISS, 7)}${strich("M-176,-262V262M-46,-262V262", 5)}</g>` + [-155, 155].map(y => rechteck(-10, y - 44, 92, 88, WEISS, 6) + `<circle cx="36" cy="${y}" r="26" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`).join("");
     this.hebel = this.locher.children[2]; this.st = [...this.locher.querySelectorAll("circle")];
     // Offener Ordner: Rücken und hinterer Deckel
     this.ordner.innerHTML = `<rect x="18" y="18" width="1590" height="880"/>` + rechteck(0, 0, 1590, 880, "url(#p25o-r)", 8) + rechteck(0, 0, 120, 880, WEISS, 8);
@@ -498,7 +504,7 @@ const p25Randnotiz = {
     const P = (...q) => ecken(q.map(x => ipw(...x, s)));
     neu(w, kasten(0.8, 0, 0, 0.16, 7, 104, s, "url(#p25n-r)", WEISS, WEISS, 4), t1);
     this.zu = ding(svg, "tuer2");
-    const h = document.createElementNS(NS, "g"); h.innerHTML = szene("p25-tueren-offen", "p25o2"); this.auf = neu(w, `<polygon points="${P([1, 4.52, 0], [1, 5.78, 0], [1, 5.78, 78], [1, 4.52, 78])}" fill="url(#p25n-r)"/>` + ding(h, "tuer2").outerHTML);
+    const h = document.createElementNS(NS, "g"); h.innerHTML = szene("p25-tueren-offen", "p25o2"); this.auf = neu(w, `<polygon points="${P([1, 4.52, 0], [1, 5.78, 0], [1, 5.78, 78], [1, 4.52, 78])}" fill="${INK}"/>` + ding(h, "tuer2").outerHTML);
     neu(w, `<clipPath id="p25n-tuer"><polygon points="${P([1, 4.6, 0], [1, 5.7, 0], [1, 5.7, 76], [1, 4.6, 76])}"/></clipPath>`);
     this.fig = neu(w, "<g></g>"); w.insertBefore(this.fig, this.auf.nextSibling);
     const B = (...q) => { const p = ipw(...q, s); return [p[0] + this.o[0], p[1] + this.o[1]]; }, m = B(1, 1.75, 46), n = B(1, 5.15, 0);

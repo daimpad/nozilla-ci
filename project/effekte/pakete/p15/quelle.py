@@ -19,11 +19,6 @@ def sitzend(name, tot, szene, fid, **lagen):
 
 # 91 Amtsschimmel
 
-# 92 Elefant im Raum
-R = {"ort": "sitzungsraum", "ohne": ["laptop", "akten", "stuhl2", "stuhl5", "stuhl7", "stuhl8", "tafel"], "figuren": [{"id": "a", "sitzt": "stuhl1"}, {"id": "b", "sitzt": "stuhl3"}, {"id": "c", "sitzt": "stuhl6"}]}
-szenerie("raum", 1.6, **R)
-for f in "abc": sitzend("raum", 1.6, R, f, ruhig={}, redet={"geste": "erklaeren"}, staunt={"mimik": "staunen"})
-
 # 120 lange Bank
 
 # 127 roter Faden
@@ -48,7 +43,7 @@ szenerie("kabel4", 1.75, buehne=buehne(9, 7), dinge=[D("tisch", 2.0, 1.2), D("bi
 z["p15-kabel-an"] = sz("p15-kabel-an", {"kamera": voll, "figuren": [], "buehne": buehne(9, 7), "dinge": [D("bildschirm", 2.8, 1.25, 24, zustand="erledigt")]}, 1.75)
 
 # 131 Stapel: vier Folgen im selben Büro
-szenerie("stapel", 1.75, buehne=buehne(9, 7), dinge=[D("tisch", 4.6, 3.0), D("bildschirm", 5.4, 3.05, 24), D("pflanze", 8.0, 0.6)])
+szenerie("stapel", 1.98, buehne=buehne(7, 7), dinge=[D("tisch", 4.4, 3.0), D("bildschirm", 5.2, 3.05, 24), D("pflanze", 5.8, 0.6)])
 
 # 132 leerer Stuhl
 K = lambda extra: {"buehne": buehne(8, 7), "dinge": [D("stuhl1", 1.6, 4.4), D("stuhl2", 1.6, 1.6), D("stuhl3", 4.6, 1.4, blick="links")] + extra, "figuren": [{"id": "a", "sitzt": "stuhl1"}, {"id": "b", "sitzt": "stuhl3"}]}

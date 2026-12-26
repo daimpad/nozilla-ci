@@ -122,7 +122,7 @@ const schere = {
     this.naht = svg.querySelector(".naht");
     this.s = svg.querySelector(".s");
     const halb = `<path d="M-60,-26 L70,-44 L330,-40 L620,-4 L620,4 L70,14 L-40,22 L-150,64 L-176,24 Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="miter"/><path d="M70,-14 L560,-3" stroke="${INK}" stroke-width="3"/>
-      <ellipse cx="-280" cy="98" rx="142" ry="88" transform="rotate(-20 -280 98)" fill="none" stroke="${INK}" stroke-width="54"/><ellipse cx="-280" cy="98" rx="142" ry="88" transform="rotate(-20 -280 98)" fill="none" stroke="#fff" stroke-width="40"/>`;
+      <ellipse cx="-280" cy="98" rx="142" ry="88" transform="rotate(-20 -280 98)" fill="none" stroke="${INK}" stroke-width="54"/><path d="M-150,0A150,96 0 0 1 -62,-73" transform="translate(-280 98) rotate(-20)" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
     this.s.innerHTML = `<g>${halb}</g><g><g transform="scale(1 -1)">${halb}</g></g><circle r="17" fill="${INK}"/>`;
   },
   zeige(f) {
@@ -276,11 +276,11 @@ const tastatur = {
     const trifft = (i, name, r, l) => { const z = this.ip(r, l, 3), h = handZeichnen({ ...this.lage, haltung: this.griff([0, 1, 2, 3].map(j => +(j === i))), an: name, x: z[0], y: z[1] }); return h.p.gelenk; };
     this.gelenk = trifft(1, "mittelfinger", 4.5, 2.5); const e = trifft(3, "kleiner", 10.45, 1.8); this.rueckt = [e[0] - this.gelenk[0], e[1] - this.gelenk[1]];
   },
-  quader(r, l, z, b, t, h, oben, links) {
+  quader(r, l, z, b, t, h, oben, links, rechts = "#fff") {
     const P = (...q) => q.map(x => this.ip(...x).map(r1).join(",")).join(" ");
     const s = ` stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
     return `<polygon points="${P([r, l + t, z], [r + b, l + t, z], [r + b, l + t, z + h], [r, l + t, z + h])}" fill="${links}"${s}/>` +
-      `<polygon points="${P([r + b, l, z], [r + b, l + t, z], [r + b, l + t, z + h], [r + b, l, z + h])}" fill="#fff"${s}/>` +
+      `<polygon points="${P([r + b, l, z], [r + b, l + t, z], [r + b, l + t, z + h], [r + b, l, z + h])}" fill="${rechts}"${s}/>` +
       `<polygon points="${P([r, l, z + h], [r + b, l, z + h], [r + b, l + t, z + h], [r, l + t, z + h])}" fill="${oben}"${s}/>`;
   },
   zeige(f) {
@@ -289,7 +289,7 @@ const tastatur = {
     const gedrueckt = {}, finger = [0, 0, 0, 0];
     for (const [ab, n, c] of this.an) { const d = c === "EIN" && f > ab + 4 && f < 140 ? 1 : druck(ab); gedrueckt[c] = Math.max(gedrueckt[c] || 0, d); finger[n] = Math.max(finger[n], d); }
     const gruen = f >= 101 && f < 146, E = this.E;
-    let s = this.quader(-0.35, -0.35, -46, 12.3, 5.7, 40, "#fff", "url(#tas-r)");
+    let s = this.quader(-0.35, -0.35, -46, 12.3, 5.7, 40, INK, INK, INK);
     for (const k of this.t) {
       const d = gedrueckt[k.ein ? "EIN" : k.c] || 0, h = 34 - 25 * d;
       s += this.quader(k.r + 0.07, k.l + 0.07, -6, k.b - 0.14, 0.86, h, k.ein && gruen ? GRUEN : "#fff", "url(#tas-r)");
@@ -302,8 +302,8 @@ const tastatur = {
     const u = weg(f, 78, 18) - weg(f, 146, 18), wippt = 4 * Math.sin(PI2 * f / 84), h = handZeichnen({ ...this.lage, haltung: this.griff(finger), an: "gelenk", x: this.gelenk[0] + this.rueckt[0] * u, y: this.gelenk[1] + this.rueckt[1] * u - 46 * Math.sin(Math.PI * u) + wippt });
     this.hand.innerHTML = h.ganz;
   },
-  /* Fingerhaltung: d 0 schwebt, 1 drückt */
-  griff: d => ({ f: [[8, 26, 14, 6], [6, 26, 14, 1], [7, 26, 14, -5], [8, 28, 14, -13]].map((q, i) => [q[0] + 11 * d[i], q[1] + 9 * d[i], q[2] + 5 * d[i], q[3]]), d: [[40, 16], [26, 10], [20, 6]], h: [-6, 0] })
+  /* Fingerhaltung: d 0 schwebt, 1 drückt. Weit gespreizt und fast gestreckt: So steht jeder Finger frei, auch wenn der daneben drückt */
+  griff: d => ({ f: [[4, 10, 6, 14], [2, 10, 6, 3], [4, 10, 6, -9], [6, 12, 8, -24]].map((q, i) => [q[0] + 15 * d[i], q[1] + 12 * d[i], q[2] + 6 * d[i], q[3]]), d: [[48, 14], [42, 8], [34, 4]], h: [-4, 0] })
 };
 
 /* ---- 9 Zerfall in Quadrate, 10 Bildstörung: auf Leinwand -------------- */

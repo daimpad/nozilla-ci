@@ -49,8 +49,8 @@ const schal = effekt(290, f => {
     if (jubel > 0) { const j = { ...k, lehne: 0, ...froh, arme: [] }; j.arme[nah] = { winkel: [96 + 9 * Math.sin(f * .22 + saat), 40], hand: "offen" }; j.arme[1 - nah] = { zu: [e - s * 8, Y - hb + 6] }; k = MENSCH.misch(k, j, jubel); }
     return wer(f, saat, { ...k, wer: name });
   };
-  const knaeuel = (x, s, h) => { const w = x * 1.4; return `<path d="M${P(h[0], h[1])}Q${P(x + s * 20, B - 70)} ${P(x, B - 58)}" fill="none" stroke="${INK}" stroke-width="3"/>` + um(x, B - 26, w, kr(0, 0, 32, WEISS, 4.5) + lin("M-26 -14Q0 -4 26 -16M-30 4Q0 16 30 2M-12 -28Q-4 0 -14 28M10 -30Q18 0 8 30", 3)); };
-  return boden(190, 1730) + pfosten + tuch + faden(zick, naht) + (f < 238 ? knaeuel(l.x + 30, 1, [eL - 14, Y + 30]) + knaeuel(r.x - 30, -1, [eR + 14, Y + 30]) : knaeuel(816, 1, [816, B - 40]) + knaeuel(1104, -1, [1104, B - 40])) + wer1(l, eL, 1, "p58-dutt", 1) + wer1(r, eR, -1, "p58-schnauzer", 2);
+  const knaeuel = (x, s, h) => { const w = x * 1.4; return `<path d="M${P(h[0], h[1])}Q${P(mische(h[0], x, .45), B - 44)} ${P(x + s * 20, B - 52)}" fill="none" stroke="${INK}" stroke-width="3"/>` + um(x, B - 40, w, kr(0, 0, 32, WEISS, 4.5) + lin("M-26 -14Q0 -4 26 -16M-30 4Q0 16 30 2M-12 -28Q-4 0 -14 28M10 -30Q18 0 8 30", 3)); };
+  return boden(190, 1730) + pfosten + tuch + faden(zick, naht) + [[l, 1, eL], [r, -1, eR]].map(([q, s, e]) => { const x = q.x - s * 112, fern = sanft(f, 236, 8); return knaeuel(x, s, [mische(e - s * 14, x + s * 58, fern), mische(Y + 30, B - 12, fern ** 2)]); }).join("") + wer1(l, eL, 1, "p58-dutt", 1) + wer1(r, eR, -1, "p58-schnauzer", 2);
 });
 
 /* ---- 549 Laufmasche -------------------------------------------------------- */
@@ -58,27 +58,27 @@ const streckebis = (p, u) => { const l = [0]; for (let i = 1; i < p.length; i++)
 const nadelzu = (g, zu) => um(0, 0, 0, `<path d="M-66 -13H58${zu ? "" : ""}" fill="none"${""} stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M-66 13L58 ${zu ? 13 : 58}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><circle cx="-70" cy="0" r="15" fill="none" stroke="${INK}" stroke-width="13"/><path d="M-66 -13H58M-66 13L58 ${zu ? 13 : 58}" fill="none" stroke="${GRUEN}" stroke-width="6" stroke-linecap="round"/><circle cx="-70" cy="0" r="15" fill="none" stroke="${GRUEN}" stroke-width="6"/>${fl("M52 -26H74Q88 -26 88 0Q88 26 74 26H52Z", GRUEN, 4.5)}`, g);
 const laufmasche = effekt(280, f => {
   const N = [452, B - 196], weg = [N, [452, B - 34], [1262, B - 34], [1262, B - 268]], u = f < 50 ? .03 * sanft(f, 36, 10) : .03 + .97 * anteil(f, 50, 104) ** 1.15, da = streckebis(weg, u), d = "M" + da.map(q => P(...q)).join("L"), spitze = da[da.length - 1], zu = f >= 176, bebt = f >= 50 && f < 154 ? 1.5 * Math.sin(f * 2) : 0;
-  const stoff = haus(520, B, 270, 420, STRICK, 5) + re(560, B - 120, 58, 120, PAPIER, 4) + re(530, B - 206, 60, 52, PAPIER, 4) +
+  const stoff = haus(520, B, 270, 420, STRICK, 5) + re(560, B - 120, 58, 120, INK, 4) + re(530, B - 206, 60, 52, PAPIER, 4) +
     re(655, B - 68, 500, 68, STRICK) + lin(`M690 ${B - 52}h50M790 ${B - 52}h50M890 ${B - 52}h50M990 ${B - 52}h50M1090 ${B - 52}h40`, 4) +
-    fl(`M1155 ${B}V${B - 330}H1330V${B - 470}L1375 ${B - 545}L1420 ${B - 470}V${B - 330}H1600V${B}Z`, STRICK) + kr(1375, B - 430, 27, WEISS, 4) + lin(`M1375 ${B - 430}V${B - 448}M1375 ${B - 430}H1387`, 4) + fl(`M1340 ${B}V${B - 110}Q1375 ${B - 150} 1410 ${B - 110}V${B}Z`, PAPIER, 4) + [1190, 1470, 1535].map(x => re(x, B - 270, 38, 62, PAPIER, 4)).join("");
+    fl(`M1155 ${B}V${B - 330}H1330V${B - 470}L1375 ${B - 545}L1420 ${B - 470}V${B - 330}H1600V${B}Z`, STRICK) + kr(1375, B - 430, 27, WEISS, 4) + lin(`M1375 ${B - 430}V${B - 448}M1375 ${B - 430}H1387`, 4) + fl(`M1340 ${B}V${B - 110}Q1375 ${B - 150} 1410 ${B - 110}V${B}Z`, INK, 4) + [1190, 1470, 1535].map(x => re(x, B - 270, 38, 62, PAPIER, 4)).join("");
   const riss = u <= .001 ? "" : `<path d="${d}" fill="none" stroke="${INK}" stroke-width="44" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PAPIER}" stroke-width="35" stroke-linejoin="round" stroke-linecap="square"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="35" stroke-dasharray="3.5 15"/>`;
   /* Hammer: zwei Schläge, dann hängt die Schlaufe an der Kralle */
-  const schlag = f < 28 ? Math.max(0, Math.cos((f + 3) * PI2 / 13)) : 0, zieht = sanft(f, 30, 14), X = 326, lauf = { von: X, bis: 1146, y: B, g: G, ab: 74, lauf: true }, an = 74 + MENSCH.gang(0, lauf).dauer;
+  const schlag = f < 28 ? Math.max(0, Math.cos((f + 3) * PI2 / 13)) : 0, zieht = sanft(f, 30, 14), X = 326, YF = B + 30, lauf = { von: X, bis: 1146, y: YF, g: G, ab: 74, lauf: true }, an = 74 + MENSCH.gang(0, lauf).dauer;
   const hand = [mische(X + 72 - 40 * schlag, X + 46, zieht), mische(N[1] + 46 - 30 * schlag, N[1] + 52, zieht)], hw = mische(-52 * schlag, -18, zieht);
   const hammer = um(hand[0], hand[1], hw, `${re(-6, -34, 12, 84, WEISS, 4.5)}${fl("M-26 -64H26V-30H-26Q-42 -36 -50 -54Z", GRAU, 4.5)}`), kralle = [hand[0] + 24 * Math.cos(hw * Math.PI / 180), hand[1] - 46];
   const schlaufe = f >= 30 && f < 62 ? faden(`M${P(N[0], N[1] - 4)}Q${P((N[0] + kralle[0]) / 2, N[1] + 30 + 40 * sanft(f, 52, 9))} ${P(mische(kralle[0], N[0] - 30, sanft(f, 50, 11)), mische(kralle[1], N[1] + 60, sanft(f, 50, 11)))}Q${P((N[0] + kralle[0]) / 2, N[1] + 50 + 50 * sanft(f, 52, 9))} ${P(N[0], N[1] + 8)}`, 1, 5).replaceAll(GRUEN, WEISS) : "";
   const nagel = lin(`M${N[0] - 26} ${N[1]}H${N[0] - 2}M${N[0] - 27} ${N[1] - 9}V${N[1] + 9}`, 7);
   let k, ding = "";
-  const steh = steht(X, 90, { arme: [{ zu: hand, haelt: true }, { winkel: [14, 40] }], seh: [.6, 0], mund: f < 30 ? "gepresst" : "ruhig" });
+  const steh = steht(X, 90, { y: YF, arme: [{ zu: hand, haelt: true }, { winkel: [14, 40] }], seh: [.6, 0], mund: f < 30 ? "gepresst" : "ruhig" });
   if (f < 64) { k = { ...steh, lehne: 5 - 7 * schlag - 6 * zieht }; ding = hammer; if (f >= 48) k = { ...k, ...staunt, seh: [.7, .6] }; }
   else if (f < 74) k = { ...steh, lehne: -1, ...staunt };
   else if (f < an) k = { ...MENSCH.gang(f, lauf), augen: "gross", brauen: "aerger", mund: "gepresst" };
-  else k = steht(1146, 90);
+  else k = steht(1146, 90, { y: YF });
   const pinO = [1262, B - 262], traeg = sanft(f, 70, 10);
-  if (f >= 70) { const vor = f < an ? [k.x + 92, B - 50 * G + 6 * Math.sin(f * .8)] : [mische(1146 + 92, pinO[0] - 52, sanft(f, an, 16)), mische(B - 50 * G, pinO[1] + 4, sanft(f, an, 16))]; if (f < 190) k.arme = [{ zu: [mische(X + 60, vor[0], traeg), vor[1]], haelt: true }, k.arme?.[1] || { winkel: [14, 40] }]; ding = um(vor[0] + 52, vor[1], 0, nadelzu(Math.max(pop(f, 70, 10), .01) * .86, zu)); if (f >= an) k = { ...k, brauen: f < 176 ? "aerger" : undefined, mund: f < 176 ? "gepresst" : "laecheln", lehne: 5 * sanft(f, an, 12) * (1 - sanft(f, 184, 12)) }; }
-  if (f >= 188) { const vorn = um(pinO[0], pinO[1] + 4, 0, nadelzu(.86, true)); ding = ""; k = MENSCH.wechsel({ ...k, arme: [{ zu: [pinO[0] - 52, pinO[1] + 4] }, { winkel: [14, 40] }] }, steht(1146, 0, { arme: [{ winkel: [8, 14] }, { zu: [1146 + 34, B - 92 * G + 24] }], mund: "froh", augen: "froh", kopf: { neig: 5 } }), (f - 188) / 14); k.vornhin = vorn; }
+  if (f >= 70) { const vor = f < an ? [k.x + 92, YF - 50 * G + 6 * Math.sin(f * .8)] : [mische(1146 + 92, pinO[0] - 52, sanft(f, an, 16)), mische(YF - 50 * G, pinO[1] + 4, sanft(f, an, 16))]; if (f < 190) k.arme = [{ zu: [mische(X + 60, vor[0], traeg), vor[1]], haelt: true }, k.arme?.[1] || { winkel: [14, 40] }]; ding = um(vor[0] + 52, vor[1], 0, nadelzu(Math.max(pop(f, 70, 10), .01) * .86, zu)); if (f >= an) k = { ...k, brauen: f < 176 ? "aerger" : undefined, mund: f < 176 ? "gepresst" : "laecheln", lehne: 5 * sanft(f, an, 12) * (1 - sanft(f, 184, 12)) }; }
+  if (f >= 188) { const vorn = um(pinO[0], pinO[1] + 4, 0, nadelzu(.86, true)); ding = ""; k = MENSCH.wechsel({ ...k, arme: [{ zu: [pinO[0] - 52, pinO[1] + 4] }, { winkel: [14, 40] }] }, steht(1146, 0, { y: YF, arme: [{ winkel: [8, 14] }, { zu: [1146 + 34, YF - 92 * G + 24] }], mund: "froh", augen: "froh", kopf: { neig: 5 } }), (f - 188) / 14); k.vornhin = vorn; }
   const klick = f >= 176 && f < 188 ? [-60, -30, 0, 30, 60].map(w => um(pinO[0], pinO[1], w, lin(`M0 -${r1(56 + 3 * (f - 176))}V-${r1(78 + 3 * (f - 176))}`, 4))).join("") : "";
-  return boden(230, 1690) + um(0, bebt, 0, stoff) + riss + nagel + schlaufe + (k.vornhin || "") + wer(f, 1, { ...k, wer: "p58-zopf", ding }) + klick;
+  return NATUR.platte(230, 1690, B + 26, { tiefe: 110, dicke: 18 }) + um(0, bebt, 0, stoff) + riss + nagel + schlaufe + (k.vornhin || "") + wer(f, 1, { ...k, wer: "p58-zopf", ding }) + klick;
 });
 
 /* ---- 550 Webstuhl der Stadt ----------------------------------------------- */
@@ -194,13 +194,13 @@ const zelt = effekt(300, f => {
 const naehmaschine = effekt(280, f => {
   /* Tischplatte schräg von vorn, die Naht läuft auf einer Linie über alles, was darauf liegt */
   const OB = 684, UN = 796, NAHT = 744, li = 330, re2 = 1590, schr = 56, start = 480, stopp = 196, ende = 1218, xm = f < 14 ? start : f < stopp ? mische(start, ende, ((f - 14) / (stopp - 14)) ** 1.12) : ende, an = f >= 14 && f < stopp, stich = an ? Math.abs(Math.sin(f * 1.25)) : 0;
-  const tisch = re(li - 6, UN + 18, 26, B - UN - 18) + re(re2 - 20, UN + 18, 26, B - UN - 18) + fl(`M${li} ${OB}H${re2}L${re2 + schr} ${UN}H${li - schr}Z`) + re(li - schr, UN, re2 - li + 2 * schr, 22);
+  const tisch = re(li - schr + 22, UN + 18, re2 - li + 2 * schr - 44, B - UN - 10) + lin([1, 2, 3].map(i => `M${li - schr + 22 + i * (re2 - li + 2 * schr - 44) / 4} ${UN + 24}V${B + 8}`).join("") + [0, 1, 2, 3].map(i => `M${li - schr - 14 + (i + .5) * (re2 - li + 2 * schr - 44) / 4 + 22} ${UN + 50}h28`).join(""), 4) + fl(`M${li} ${OB}H${re2}L${re2 + schr} ${UN}H${li - schr}Z`) + re(li - schr, UN, re2 - li + 2 * schr, 22);
   const lage = (a, b, o, u, fuell, w = 4.5) => { const s = y => (y - OB) / (UN - OB) * schr, z = (X, y) => X + (X - 960) / 630 * s(y); return fl(`M${P(z(a, o), o)}L${P(z(b, o), o)}L${P(z(b, u), u)}L${P(z(a, u), u)}Z`, fuell, w); };
   const ding = lage(420, 620, 698, 784, STREIF) + lage(680, 790, 704, 782, WEISS) + lin("M694 720H772M690 734H748M686 770H780", 3.5) + lage(850, 965, 706, 780, WEISS) + lin("M848 708L908 746L965 708", 4) + `<ellipse cx="1072" cy="744" rx="62" ry="27"${st(4.5, WEISS)}/><ellipse cx="1072" cy="741" rx="38" ry="15"${st(3.5, WEISS)}/>` + fl("M1040 736Q1048 708 1078 712Q1108 714 1106 736Q1074 752 1040 736Z", GRAU, 4);
   const naht = xm > start + 6 ? faden(Array.from({ length: Math.floor((xm - start) / 17) + 1 }, (_, i) => `M${r1(start + i * 17)} ${NAHT}h${r1(Math.min(9, xm - start - i * 17))}`).join(""), 1, 6) : "";
   /* Maschine von der Seite, Nadel vorn rechts: sie schiebt sich über den Tisch */
   const rad = an ? f * 34 : 34 * 14, ruck = an ? 2.2 * Math.sin(f * 2.5) : 0, umw = stopp <= f && f < stopp + 10 ? 3 * Math.sin((f - stopp) * 1.4) * (1 - (f - stopp) / 10) : 0;
-  const maschine = um(xm, NAHT - 6 + ruck, umw, `${fl("M-250 26H42V44H-250Z")}${fl("M-250 26V-124Q-250 -160 -214 -160H-10Q30 -160 30 -120V-44H-22V-88H-160V26Z")}${kr(-268, -108, 34, GRAU)}${um(-268, -108, rad, lin("M-28 0H28M0 -28V28", 4))}${re(-14, -44, 34, 18)}${lin(`M0 -26V${r1(-2 + 10 * stich)}`, 6)}${re(-20, 12, 40, 8, WEISS, 3.5)}${re(-86, -188, 22, 28, WEISS, 4)}${re(-90, -192, 30, 6, WEISS, 3)}${faden("M-64 -172Q-20 -196 2 -160", 1, 3.5)}${lin("M-212 -128H-122M-212 -108H-150", 3.5)}${kr(-62, -124, 12, WEISS, 4)}`);
+  const maschine = um(xm, NAHT - 6 + ruck, umw, `${fl("M-250 26H42V44H-250Z")}${fl("M-250 26V-124Q-250 -160 -214 -160H-10Q30 -160 30 -120V-44H-22V-88H-160V26Z", INK)}${kr(-268, -108, 34, GRAU)}${um(-268, -108, rad, lin("M-28 0H28M0 -28V28", 4))}${re(-14, -44, 34, 18)}${lin(`M0 -26V${r1(-2 + 10 * stich)}`, 6)}${re(-20, 12, 40, 8, WEISS, 3.5)}${re(-86, -188, 22, 28, WEISS, 4)}${re(-90, -192, 30, 6, WEISS, 3)}${faden("M-64 -172Q-20 -196 2 -160", 1, 3.5)}${lin("M-212 -128H-122M-212 -108H-150", 4).replace(INK, WEISS)}${kr(-62, -124, 12, WEISS, 4)}`);
   /* Die Person steht hinter dem Tisch; der linke Arm liegt auf der Platte, rechts der Schalter */
   const X = 1376, Y = B - 14, druck = [1500, 758], hau = sanft(f, stopp - 14, 6), zu2 = f >= stopp - 9, frei = sanft(f, stopp + 18, 16);
   const schalter = um(druck[0], druck[1], 0, `${re(-42, -6, 84, 26)}${fl(`M-26 -6V${zu2 ? -12 : -24}Q0 ${zu2 ? -24 : -38} 26 ${zu2 ? -12 : -24}V-6Z`, GRAU)}`);
@@ -264,7 +264,7 @@ const schnitt = effekt(310, f => {
     if (i > 0) { const g0 = gib(i - 1); if (f >= g0 + 8 && f < g0 + 50) { const t = sanft(f, g0 + 8, 12) * (1 - sanft(f, g0 + 40, 8)); a[0] = { von: a[0], nach: { zu: [Math.max(ort[0] + 46, X - 160), ort[1] + 22] }, t, lage: "vorn" }; } }
     if (h > 0) a = [-1, 1].map((s, j) => ({ von: a[j], nach: { zu: [X + s * griffe[i][0], oben + griffe[i][1] * flach + 6] }, t: sanft(f, hebt - 6, 7), lage: "vorn" }));
     const nadel = naeht ? lin(`M${P(X + 42 + 8 * r, T - 28 - 12 * Math.abs(r))}L${P(X + 22 + 8 * r, T - 12 - 12 * Math.abs(r))}`, 5) : "", gibt = i < 2 && f >= g - 6 && f < g + 26, nimmt = i > 0 && f >= gib(i - 1) + 2 && f < gib(i - 1) + 44;
-    const k = steht(X, 0, { arme: a, seh: naeht ? [.1, .8] : gibt ? [.8, .2] : nimmt ? [-.8, .2] : h > .5 ? [0, 0] : [i && f < ab[i] ? -.6 : 0, .2], ...(f >= 272 ? froh : h > .4 ? { mund: "laecheln" } : { mund: "ruhig" }) });
+    const k = steht(X, 0, { y: B - 14, arme: a, seh: naeht ? [.1, .8] : gibt ? [.8, .2] : nimmt ? [-.8, .2] : h > .5 ? [0, 0] : [i && f < ab[i] ? -.6 : 0, .2], ...(f >= 272 ? froh : h > .4 ? { mund: "laecheln" } : { mund: "ruhig" }) });
     const B1 = ort[0] > X - 220 && ort[0] <= X + 220 && (i === 0 ? f < gib(0) + 22 : i === 1 ? f >= gib(0) + 22 && f < gib(1) + 22 : f >= gib(1) + 22) ? bogen(...ort) : "";
     return wer(f, saat, { ...k, wer: name, ding: tisch(X) + B1 + S + nadel });
   };

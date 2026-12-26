@@ -71,7 +71,7 @@ const p1kulisse = {
     quelle.innerHTML = szene("p1platz", "p1ku");
     const haus = ding(quelle, "rathaus");
     neu(w, `<filter id="p1ku-weiss" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="r"/><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in" result="w"/><feMerge><feMergeNode in="r"/><feMergeNode in="w"/></feMerge></filter>`, w.firstChild);
-    this.stuetze = neu(w, "");
+    this.fig = neu(w, ""); this.stuetze = neu(w, "");
     this.wand = neu(w, `<g></g><g filter="url(#p1ku-weiss)"></g><g></g>`);
     const [vorn, hinten, latten] = this.wand.children;
     vorn.append(haus); hinten.innerHTML = haus.outerHTML.replaceAll('data-id="rathaus"', "");
@@ -83,6 +83,12 @@ const p1kulisse = {
   },
   zeige(f) {
     // erst wackelt die Wand, dann kippt sie nach vorn, federt nach und steht am Ende wieder auf
+    // Wer dahinter arbeitet, erschrickt, wenn die Wand fällt, und zuckt danach ertappt mit den Schultern
+    { const g = 2.05, [x, y] = ipw(1.4, 5.7, 0, this.s), u = (ab, n) => MENSCH.weich((f - ab) / n);
+      const ruhig = { g, x, y, strich: 3.8, blick: 45, beine: MENSCH.stand(x, y, 45, g), arme: [{}, {}], mund: "gerade", augen: "punkt", lehne: 0, kopf: { neig: 5 } }, schreck = { ...ruhig, arme: [{ winkel: [58, 74], hand: "offen" }, { winkel: [66, 66], hand: "offen" }], augen: "gross", brauen: "hoch", mund: "staunen", lehne: -8, kopf: { neig: -4 } };
+      const ertappt = { ...ruhig, blick: 28, beine: MENSCH.stand(x, y, 28, g), arme: [{ winkel: [24, 88], hand: "offen" }, { winkel: [24, 88], hand: "offen" }], mund: "schief", brauen: "sorge", kopf: { neig: 6 } };
+      const q = f < 104 ? MENSCH.misch(ruhig, schreck, u(68, 8)) : f < 140 ? MENSCH.wechsel(schreck, ertappt, Math.min((f - 104) / 13, 1)) : MENSCH.wechsel(ertappt, ruhig, Math.min((f - 140) / 13, 1));
+      this.fig.innerHTML = MENSCH.zeichne({ ...q, lid: MENSCH.lid(f, 4) }); }
     const t = anteil(f, 52, 26), faellt = Math.PI / 2 * t * t * t, prall = f >= 78 && f < 92 ? 0.09 * Math.sin(Math.PI * (f - 78) / 14) : 0, zurueck = sanft(f, 146, 30);
     const phi = Math.max((faellt - prall) * (1 - zurueck), 0) + (f > 24 && f < 52 ? 0.035 * Math.sin((f - 24) * 0.62) ** 2 * (1 + (f - 24) / 12) : 0);
     this.wand.setAttribute("transform", kippen(phi, 1, this.fuss));

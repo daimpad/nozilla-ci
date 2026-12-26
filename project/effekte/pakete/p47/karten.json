@@ -38,7 +38,7 @@
   "text": "Eine Figur will ein neues Ding ins volle Regal schieben und prallt ab. Dann rücken Streusalz und Straßenlaternen zusammen, und es passt dazwischen. Es passt zu digitalen Diensten, die einen festen Platz im Haushalt bekommen.",
   "film": {
    "lauf": "einmal",
-   "ende": 234,
+   "ende": 269,
    "danach": "steht",
    "gruen": true,
    "zweck": "Digitales als fester Posten im Haushalt"
@@ -53,7 +53,7 @@
   "text": "Jeder Bereich der Stadt ist ein Turm aus Münzen. Eine Figur geht mit der Lupe daran vorbei und findet ganz unten den eigenen kleinen Stapel. Es passt zu Haushaltsplänen, in denen ein Verein seinen Posten sucht.",
   "film": {
    "lauf": "einmal",
-   "ende": 218,
+   "ende": 237,
    "danach": "steht",
    "gruen": true,
    "zweck": "den eigenen Posten im Haushalt finden"
@@ -113,7 +113,7 @@
   "text": "Eine Figur gibt im Fundbüro eine Idee ab. Das Regal steht voll verstaubter Ideen, und abgeholt hat noch nie jemand eine. Es passt zu guten Lösungen, die niemand nachnutzt.",
   "film": {
    "lauf": "einmal",
-   "ende": 252,
+   "ende": 269,
    "danach": "steht",
    "gruen": true,
    "zweck": "Ideen, die niemand nachnutzt"
@@ -143,7 +143,7 @@
   "text": "Zwei Figuren wünschen sich immer mehr an einen Anzug: Taschen, Knöpfe und einen dritten Ärmel. Als er fertig ist, kommt niemand mehr hinein. Es passt zu Anforderungslisten, in denen jeder Wunsch erfüllt wurde.",
   "film": {
    "lauf": "einmal",
-   "ende": 252,
+   "ende": 300,
    "danach": "steht",
    "gruen": true,
    "zweck": "überladene Anforderungen"

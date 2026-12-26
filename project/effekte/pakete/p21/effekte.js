@@ -126,7 +126,7 @@ const schleife = {
 
 /* ---- 156 Zwei Geschwindigkeiten ------------------------------------------- */
 const tempo = {
-  n: 228,
+  n: 256,
   baue(svg) {
     const raum = NATUR.platte(40, 920, 870, { tiefe: 60 }) + "<g></g>" + tischFlach(30, 176, 862, 140) + tischFlach(700, 926, 862, 180) + "<g></g>";
     svg.innerHTML = grund("p21-r-tempo", `<clipPath id="p21-l"><rect width="960" height="${H}"/></clipPath><g clip-path="url(#p21-l)">${raum}</g><g transform="translate(960 0)"><g clip-path="url(#p21-l)">${raum}</g></g>` + linie(`M960,-10V${H + 10}`, 8));
@@ -155,13 +155,13 @@ const tempo = {
     else { const e = MENSCH.gang(999, { von: B, bis: A, y: Y, g: G, takt, schritt, lauf }); q = wechsel(e, { x: e.x, y: Y, blick: 0, huefte: [0, 0], beine: [], arme: [] }, G, sanft(klemme((f - runden * R + 1) / 10))); noch = 0; mehr = { augen: "froh", mund: "froh" }; }
     // Beide Hände fassen die Mappe von unten; sie liegt vor dem Körper und unter der nahen Hand
     const s = dr !== null ? 2 * dr - 1 : q.blick === 270 ? -1 : 1, nr = r % 2, fasst = mitte || rueck, arm = i => ({ von: (q.arme || [])[i] || {}, nach: { zu: [fasst[0] + -s * (i ? 30 : 56), fasst[1] + (i ? 12 : 6)] }, t: sanft(w) }), haltend = rueck ? { arme: [arm(0), arm(1)] } : mitte ? { arme: [arm(0), arm(1)], ding: `<g transform="translate(${r1(mitte[0])} ${r1(mitte[1] + 15)}) scale(.94)">${mappe(t >= wegN + LEG ? r + 1 : r)}</g>` } : {};
-    g[0].innerHTML = this.uhr(stunden * f / 205);
+    g[0].innerHTML = this.uhr(stunden * f / 240);
     g[1].innerHTML = Array.from({ length: Math.max(noch, 0) }, (_, i) => `<g transform="translate(102 ${722 - i * 28}) scale(.94)">${mappe(vorrat - 1 - i)}</g>`).join("") + Array.from({ length: abgelegt }, (_, i) => `<g transform="translate(${786 + (i * 7) % 11 - 5} ${682 - i * 28}) scale(.94)">${mappe(i)}</g>`).join("") + MENSCH.zeichne({ ...q, g: G, lid: MENSCH.lid(f, lauf ? 1 : 5), ...mehr, ...haltend });
   },
   zeige(f) {
     MUSTER = "p21-r-tempo";
-    this.haelfte(this.s[0], f - 6, { takt: 3, schritt: 30, lauf: true, leg: 10, runden: 4, vorrat: 4, stunden: 8 });
-    this.haelfte(this.s[1], f - 6, { takt: 17, schritt: 17, lauf: false, leg: 22, runden: 4, vorrat: 4, stunden: 0.55 });
+    this.haelfte(this.s[0], f - 6, { takt: 5, schritt: 30, lauf: true, leg: 14, runden: 3, vorrat: 3, stunden: 8 });
+    this.haelfte(this.s[1], f - 6, { takt: 17, schritt: 17, lauf: false, leg: 22, runden: 3, vorrat: 3, stunden: 0.55 });
   }
 };
 
@@ -200,7 +200,7 @@ const leben = {
       }
     }
     const gr = zwei && f >= R + 8 + 62 + MENSCH.gang(0, { von: 672, bis: 1530, ...o }).dauer - 6;
-    this.a.innerHTML = linie("M1720,720V400", 9) + `<path d="M1720,404C1770,392 1806,430 1862,414V506C1806,522 1770,484 1720,498Z" fill="${gr ? GRUEN : WEISS}"${strich(6)}/>` + (dahinter ? a : ""); this.h.innerHTML = ""; this.v.innerHTML = v + (dahinter ? "" : a);
+    this.a.innerHTML = `<rect x="820" y="720" width="310" height="370" fill="${INK}"/>` + linie("M1720,720V400", 9) + `<path d="M1720,404C1770,392 1806,430 1862,414V506C1806,522 1770,484 1720,498Z" fill="${gr ? GRUEN : WEISS}"${strich(6)}/>` + (dahinter ? a : ""); this.h.innerHTML = ""; this.v.innerHTML = v + (dahinter ? "" : a);
     let k = ""; for (let i = 0; i < 3; i++) k += this.kopf(90 + i * 74, 90, !(i === 2 && f >= 88));
     // der Raum setzt sich zurück: Streifen klappen zu und wieder auf
     let s = ""; for (let i = 0; i < 12; i++) { const u = klemme((f - R - 1 - i * 0.35) / 6), z = klemme((f - R - 9 - i * 0.35) / 6), b = 160 * (sanft(u) - sanft(z)); if (b > 1) s += kasten4(i * 160 + 80 - b / 2, -10, b, H + 20, i % 2 ? "url(#p21-r-leben)" : WEISS, 4); }
@@ -287,7 +287,7 @@ const zeitlupe = {
   n: 280,
   baue(svg) { svg.innerHTML = grund("p21-r-zeitlupe", "<g></g><g></g>"); [this.a, this.r] = [...svg.children].slice(-2); },
   /* Papierkorb von vorn, etwas von oben gesehen; hinten = Innenseite, sonst Vorderwand */
-  korb: (hinten, k, X, Y) => { const p = (x, y) => [X(x), Y(y)], l = (...q) => "M" + ecken([p(q[0], q[1])]) + "L" + ecken([p(q[2], q[3])]); return hinten ? viereck([p(1356, 700), p(1384, 672), p(1528, 672), p(1556, 700)], "url(#p21-r-zeitlupe)", 5) : viereck([p(1356, 700), p(1556, 700), p(1532, 886), p(1380, 886)], WEISS, 5) + linie(l(1359, 720, 1553, 720) + [0.2, 0.4, 0.6, 0.8].map(t => l(1359 + 194 * t, 720, 1380 + 152 * t, 886)).join(""), 3.5); },
+  korb: (hinten, k, X, Y) => { const p = (x, y) => [X(x), Y(y)], l = (...q) => "M" + ecken([p(q[0], q[1])]) + "L" + ecken([p(q[2], q[3])]); return hinten ? viereck([p(1356, 700), p(1384, 672), p(1528, 672), p(1556, 700)], INK, 5) : viereck([p(1356, 700), p(1556, 700), p(1532, 886), p(1380, 886)], WEISS, 5) + linie(l(1359, 720, 1553, 720) + [0.2, 0.4, 0.6, 0.8].map(t => l(1359 + 194 * t, 720, 1380 + 152 * t, 886)).join(""), 3.5); },
   /* zerknülltes Blatt, Halbmesser r */
   ball: (x, y, r, w) => { const p = Array.from({ length: 9 }, (_, i) => { const a = i * PI2 / 9, q = r * (0.82 + 0.3 * zufall(i + 2)); return [q * Math.cos(a), q * Math.sin(a)]; }); return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${viereck(p, WEISS, 5)}${linie(`M${ecken([p[0]])}L${r1(-r * 0.2)},${r1(r * 0.1)}L${ecken([p[4]])}M${r1(-r * 0.2)},${r1(r * 0.1)}L${ecken([p[6]])}M${ecken([p[2]])}L${r1(r * 0.2)},${r1(r * 0.3)}`, 3.5)}</g>`; },
   /* Der Wurf von der Seite nach Bild z: ausholen, loslassen bei 22, fliegen, fallen bei 48. k Vergrößerung um den Punkt c */
@@ -306,9 +306,9 @@ const zeitlupe = {
     else if (f < B) g = this.vorn(18.5 + 8.5 * (f - A) / (B - A), 2.5, [690, 600], -1, f); // nah an der Hand: das Blatt löst sich
     else if (f < C) { // von oben in den Korb
       const u = (f - B) / (C - B), fall = klemme((u - 0.1) / 0.75), Q = (s, y = 0) => [[-s, -s], [s, -s], [s, s], [-s, s]].map(p => [960 + p[0], 540 + p[1] + y]);
-      g = viereck([[180, 60], [1740, 60], [1740, 1020], [180, 1020]], PAPIER, 5) + linie([1, 2, 3, 4, 5].map(i => `M${180 + i * 260},60V1020`).join("") + "M440,380H700M960,260H1220M700,700H960M1220,760H1480M180,640H440M1480,420H1740", 3) + viereck(Q(340), WEISS, 7) + viereck(Q(300), "url(#p21-r-zeitlupe)", 5) + viereck(Q(205), WEISS, 4) + linie([0, 1, 2, 3].map(i => `M${ecken([Q(300)[i]])}L${ecken([Q(205)[i]])}`).join(""), 4) + this.ball(mische(330, 965, 1 - (1 - fall) * (1 - fall)) - (u > 0.85 ? 10 * Math.sin((u - 0.85) * 40) * (1 - u) / 0.15 : 0), mische(170, 545, 1 - (1 - fall) * (1 - fall)), mische(270, 92, fall * fall), fall * 140); }
+      g = viereck([[180, 60], [1740, 60], [1740, 1020], [180, 1020]], PAPIER, 5) + linie([1, 2, 3, 4, 5].map(i => `M${180 + i * 260},60V1020`).join("") + "M440,380H700M960,260H1220M700,700H960M1220,760H1480M180,640H440M1480,420H1740", 3) + viereck(Q(340), WEISS, 7) + viereck(Q(300), "url(#p21-r-zeitlupe)", 5) + viereck(Q(205), INK, 4) + linie([0, 1, 2, 3].map(i => `M${ecken([Q(300)[i]])}L${ecken([Q(205)[i]])}`).join(""), 4) + this.ball(mische(330, 965, 1 - (1 - fall) * (1 - fall)) - (u > 0.85 ? 10 * Math.sin((u - 0.85) * 40) * (1 - u) / 0.15 : 0), mische(170, 545, 1 - (1 - fall) * (1 - fall)), mische(270, 92, fall * fall), fall * 140); }
     else if (f < E) { // tief hinter dem Korb: die Figur ganz klein, das Blatt kommt näher
-      const u = (f - C) / (E - C); g = NATUR.platte(420, 1240, 560, { tiefe: 90, strich: 4 }) + MENSCH.zeichne({ x: 830, y: 560, g: 2.1, strich: 4, arme: [{ winkel: [12, -8] }, { winkel: [150 - 20 * u, 14], hand: "offen" }], augen: "gross", mund: "o", lid: 0 }) + (u < 0.93 ? "" : viereck([[500, 760], [560, 724], [1360, 724], [1420, 760]], "url(#p21-r-zeitlupe)", 7)) + this.ball(mische(872, 970, u), mische(380, 770, u * u) - 4 * 170 * u * (1 - u), mische(15, 170, u * u), u * 160) + viereck([[500, 760], [1420, 760], [1360, 1100], [560, 1100]], WEISS, 7) + linie("M506,806H1414M684,806L716,1090M868,806L880,1090M1052,806L1044,1090M1236,806L1208,1090", 5); }
+      const u = (f - C) / (E - C); g = NATUR.platte(420, 1240, 560, { tiefe: 90, strich: 4 }) + MENSCH.zeichne({ x: 830, y: 560, g: 2.1, strich: 4, arme: [{ winkel: [12, -8] }, { winkel: [150 - 20 * u, 14], hand: "offen" }], augen: "gross", mund: "o", lid: 0 }) + (u < 0.93 ? "" : viereck([[500, 760], [560, 724], [1360, 724], [1420, 760]], INK, 7)) + this.ball(mische(872, 970, u), mische(380, 770, u * u) - 4 * 170 * u * (1 - u), mische(15, 170, u * u), u * 160) + viereck([[500, 760], [1420, 760], [1360, 1100], [560, 1100]], WEISS, 7) + linie("M506,806H1414M684,806L716,1090M868,806L880,1090M1052,806L1044,1090M1236,806L1208,1090", 5); }
     else g = this.vorn(60, 1, [960, 540], f - 53, f) + schlag(f - E, 1456, 640, 120, 9);
     // Zeichen für die Wiederholung: zwei Pfeile zurück, dazu Rahmenecken
     if (f >= A && f < E) z = viereck([[150, 70], [150, 130], [98, 100]], INK, 3) + viereck([[212, 70], [212, 130], [160, 100]], INK, 3) + linie("M50,110V40H120M1870,110V40H1800M50,970V1040H120M1870,970V1040H1800", 8);
