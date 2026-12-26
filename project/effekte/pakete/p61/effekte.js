@@ -106,7 +106,7 @@ const p61burg = (() => {
   const turm = (x, b, h, k) => D(`${zinnen(x - 14, -h - 46, b + 28, 4)}H${x + b}V0H${x}V${-h - 12}H${x - 14}Z`) + S(`M${x},${-h - 12}h${b}`, 3.5) + steine(x, -h, b, h - 60, k) + D(`M${x + b / 2 - 15},${-h + 130}v-46a15,17 0 0 1 30,0v46z`, RP);
   let s = D(`${zinnen(120, -430, 400, 6)}V0H120Z`) + steine(130, -400, 380, 170, 3);
   s += V([[232, -430], [232, -580], [408, -580], [408, -430]]) + V([[212, -580], [320, -690], [428, -580]]) + D("M302,-488v-34a18,20 0 0 1 36,0v34z", RP);
-  s += D("M222,0V-190a98,98 0 0 1 196,0V0z") + D("M240,0V-186a80,80 0 0 1 160,0V0z", RP) + S("M280,-254V0M320,-266V0M360,-254V0M240,-190H400M240,-130H400M240,-70H400", 5);
+  s += D("M222,0V-190a98,98 0 0 1 196,0V0z") + D("M240,0V-186a80,80 0 0 1 160,0V0z", INK) + S("M280,-248V-6M320,-260V-6M360,-248V-6M246,-190H394M246,-130H394M246,-70H394", 5, WEISS);
   s += turm(0, 140, 520, 11) + turm(500, 140, 520, 29);
   return s;
 })();
@@ -117,7 +117,7 @@ const p61schloss = { n: 268, ...eigen(f => {
   // Tür: geht von allein wieder auf, zwei Mal drückt sie jemand zu
   const w = lauf(f, [[0, 58], [6, 58], [16, 3], [24, 3], [40, 62], [46, 62], [55, 3], [RUF + 6, 3], [RUF + 26, 44], [KOMMT + 40, 38], [HIER - 6, 38], [HIER, 2]])[0] + (f < 6 ? 2 * Math.sin(f * .7) : 0) + 12 * Math.max(feder(f, HIER, 16), 0), a = w * Math.PI / 180;
   const TX = 700, TB = 214, TH = 520, kante = TX + 14 + TB * (1 - Math.cos(a)), kipp = 34 * Math.sin(a);
-  s += R(TX - 12, Y - TH - 34, TB + 52, 34) + R(TX - 12, Y - TH, 26, TH) + R(TX + TB + 14, Y - TH, 26, TH);
+  s += R(TX - 12, Y - TH - 34, TB + 52, 34) + R(TX + 14, Y - TH, TB, TH, INK) + R(TX - 12, Y - TH, 26, TH) + R(TX + TB + 14, Y - TH, 26, TH);
   const blatt = V([[TX + TB + 14, Y - TH + 4], [kante, Y - TH + 4 - kipp], [kante, Y + kipp * .6], [TX + TB + 14, Y - 2]]) + (w < 80 ? V([[mische(kante, TX + TB + 14, .16), mische(Y - TH + 50 - kipp, Y - TH + 50, .16)], [mische(kante, TX + TB + 14, .84), mische(Y - TH + 50 - kipp, Y - TH + 50, .84)], [mische(kante, TX + TB + 14, .84), Y - 290], [mische(kante, TX + TB + 14, .16), Y - 290 - kipp * .3]], RP, 3.5) : "") + K(mische(kante, TX + TB + 14, .13), Y - 220, 11, WEISS);
   // Burg, von rechts geschoben
   const schieber = spiel(f, { x: 2700, y: Y + 6, g, blick: 270, wer: "bart", saat: 5, lehne: 15, augen: "kneifen", ...SCHWER, arme: [{ winkel: [70, 20] }, { winkel: [70, 20] }] }, [[KOMMT, "geh", 1818, { takt: 7.1, schritt: 19, arme: [{ winkel: [74, 12], hand: "offen" }, { winkel: [74, 12], hand: "offen" }] }], [HIER + 6, 12, { lehne: -4, ...FROH, brauen: "keine", arme: [{ winkel: [100, 30], hand: "offen" }, { winkel: [-6, 20] }], kopf: { neig: -8 }, seh: [0, -.6] }]]);
@@ -164,7 +164,7 @@ const p61pueree = (() => {
     const blatt = f >= FERTIG ? G(bl[0], bl[1] + 6 - 120 * (1 - sprung) ** 2, D("M0,0C-4,-30 -14,-44 -58,-50C-54,-14 -34,2 0,0Z", GRUEN) + D("M0,0C4,-36 18,-56 66,-62C62,-20 36,2 0,0Z", GRUEN), 58 * rutscht + 3 * bebt) : "";
     const dampf = f < 60 ? [-120, 10, 130].map((x, i) => S(`M${X + x},${TY - 170 - 14 * ((f + i * 9) % 20) / 20}q16,-20 0,-40t0,-40`, 3.5)).join("") : "";
     // Herd mit Topf, daneben das Vorbild
-    const topf = G(330, TY, R(-120, -170, 240, 170) + R(-134, -186, 268, 22) + D("M-134,-140h-30v44h30M134,-140h30v44h-30", "none") + stange([40, -190], [120, -400], 12) + R(-58 + 160, -424, 74, 26) + S("M-104,-60H104", 3.5)), vorbild = G(1560, TY, D(rundweg(KNOLLE.map(q => [q[0] * .74, q[1] * .86]))) + S("M-70,-96q8,-9 17,-1M20,-150q8,-9 17,-1M58,-70q8,-9 17,-1M-24,-46q8,-9 17,-1", 5) + S("M-120,-6C-150,-40 -160,-60 -154,-92M-104,-1C-126,-26 -132,-44 -128,-62", 0));
+    const topf = G(330, TY, R(-120, -170, 240, 170, INK) + R(-134, -186, 268, 22) + D("M-134,-140h-30v44h30M134,-140h30v44h-30", "none") + stange([40, -190], [120, -400], 12) + R(-58 + 160, -424, 74, 26) + S("M-104,-60H104", 3.5, WEISS)), vorbild = G(1560, TY, D(rundweg(KNOLLE.map(q => [q[0] * .74, q[1] * .86]))) + S("M-70,-96q8,-9 17,-1M20,-150q8,-9 17,-1M58,-70q8,-9 17,-1M-24,-46q8,-9 17,-1", 5) + S("M-120,-6C-150,-40 -160,-60 -154,-92M-104,-1C-126,-26 -132,-44 -128,-62", 0));
     const schrank = R(130, TY, 1660, 34) + R(170, TY + 34, 1580, 196) + S(`M560,${TY + 34}v196M960,${TY + 34}v196M1360,${TY + 34}v196M200,${TY + 230}v26M1720,${TY + 230}v26`) + [365, 760, 1160, 1555].map(x => S(`M${x - 34},${TY + 78}h68`, 5)).join("");
     const leiste = S("M1250,210H1750M1290,210v-34M1710,210v-34", 5) + S("M1330,210v26M1450,210v26M1570,210v26M1680,210v26") + R(1322, 236, 16, 120) + K(1330, 388, 34) + S("M1306,376q24,14 48,0", 3.5) + R(1442, 236, 16, 96) + S("M1450,332C1400,372 1410,430 1450,436C1490,430 1500,372 1450,332M1450,332C1428,372 1432,420 1450,436C1468,420 1472,372 1450,332", 3.5) + R(1562, 236, 16, 100) + D("M1540,336h60v78a12,12 0 0 1 -12,12h-36a12,12 0 0 1 -12,-12z") + S("M1556,356v46M1570,356v46M1584,356v46", 3.5) + D("M1652,236h56v150q-28,20 -56,0z", RP);
     const stolz = [{ winkel: [66, 42], hand: "offen" }, { winkel: [66, 42], hand: "offen" }];
@@ -190,8 +190,9 @@ const p61wischen = (() => {
       const m = (px1 + px2) / 2, a = (px2 - px1) / 2 + 60 * rest, b = 40 * Math.max(rest, .25), n = 18; return D(rundweg([...Array(n)].map((_, i) => { const w = PI2 * i / n, k = 1 + .06 * Math.sin(i * 2.1 + 1) + .03 * Math.sin(f * .2 + i * 1.7); return [m + a * k * Math.cos(w), Y + 8 + b * k * Math.sin(w)]; })), "url(#p61w-m)"); })() : "";
     // Becken mit Standhahn
     let becken = R(236, 706, 108, 178) + S("M262,706v178", 3.5) + D("M96,640H470C470,690 440,716 390,716H176C126,716 96,690 96,640Z") + R(82, 618, 402, 26);
-    const HX = 418, griff = [HX, 508], dw = 90 * dreht;
-    becken += S(`M${HX},618V566Q${HX},534 384,534H352Q322,534 322,566V574`, 34) + S(`M${HX},618V566Q${HX},534 384,534H352Q322,534 322,566V574`, 24, WEISS) + R(HX - 9, 508, 18, 26) + G(HX, 504, D("M-44,-10H44V10H-44Z", GRUEN) + K(0, 0, 15, GRUEN), 0, 1).replace("scale", "scale") + (dreht > 0 && dreht < 1 ? strahlen(HX, 500, 56, 84, 5, -Math.PI, 0) : "");
+    /* Der Hebel steht über den Beckenrand hinaus: So erreicht man ihn mit Abstand zum Becken */
+    const HX = 440, dw = -34 + 36 * dreht, am = q => [HX + q * Math.cos(dw * Math.PI / 180), 576 + q * Math.sin(dw * Math.PI / 180)], griff = am(94);
+    becken += S(`M${HX},618V566Q${HX},534 406,534H352Q322,534 322,566V574`, 34) + S(`M${HX},618V566Q${HX},534 406,534H352Q322,534 322,566V574`, 24, WEISS) + G(HX, 576, D("M0,-9H112V9H0Z", GRUEN) + K(0, 0, 15, GRUEN), dw) + (dreht > 0 && dreht < 1 ? strahlen(HX, 540, 50, 78, 3, -Math.PI * .8, -Math.PI * .4) : "");
     const strahl = laeuft > .02 ? D(`M${322 - 11 * laeuft},578V${622}H${322 + 11 * laeuft}V578Z`, WEISS) + S(`M322,${584 + (f * 7) % 18}v12`, 3.5) : f < ZU + 60 ? (() => { const t = (f - ZU - 12) % 22; return D(`M322,${584 + t * t * .12}q9,14 0,20q-9,-6 0,-20z`, WEISS, 3.5); })() : "";
     // Überlauf am rechten Rand, läuft hinunter in die Pfütze
     const o = laeuft, ue = o > .02 ? D(`M452,614C500,606 520,626 524,664V${Y + 4}q14,12 34,8V668C552,626 520,598 452,602Z`, WEISS) + S([0, 1, 2, 3, 4].map(i => `M${534 + 8 * (i % 2)},${Math.min(676 + (f * 11 + i * 44) % 200, Y - 34)}v26`).join(""), 3.5) + (o < 1 ? "" : S(`M500,${Y + 2}q8,-${14 + 5 * Math.sin(f)} 20,-14M582,${Y + 2}q-6,-${16 + 5 * Math.cos(f)} -18,-16`, 3.5)) : "";
@@ -204,7 +205,7 @@ const p61wischen = (() => {
     const mopp = stange(lo, top, 11) + G(mx, Y + 2, [-3, -2, -1, 0, 1, 2, 3].map(i => { const z = -14 * Math.cos(ph) * (1 - ruhe) * (1 + .1 * Math.abs(i)); return D(`M${i * 13 - 8},-16Q${r1(i * 17 - 8 + z * .5)},4 ${r1(i * 21 - 9 + z)},22h18Q${r1(i * 17 + 9 + z * .5)},2 ${i * 13 + 8},-16Z`, WEISS, 3.5); }).join("") + R(-52, -30, 104, 18));
     a.ding = mopp;
     // Wer den Hahn zudreht: schlendert hinter der Pfütze vorbei
-    let b = spiel(f, { x: 2060, y: Y - 40, g: 4.1, blick: 270, wer: "zoepfe", saat: 7, mund: "laecheln", arme: RUHT }, [[40, "geh", 520, { takt: 6.2, schritt: 21 }], [ZU - 10, 9, { arme: [{ zu: griff, hand: "offen" }, { zu: [griff[0] + 20, griff[1]], hand: "faust" }], kopf: { neig: 4 }, seh: [0, .3] }], [ZU + 1, 11, { arme: [{ zu: [griff[0] + 34, griff[1] + 4], hand: "offen" }, { zu: [griff[0] - 20, griff[1]], hand: "faust" }] }], [ZU + 22, 14, { blick: 90, arme: RUHT, kopf: { neig: 0 }, seh: [0, 0] }], [ZU + 44, 12, { arme: [{ winkel: [66, 40], hand: "daumen" }, {}], ...FROH }]]);
+    let b = spiel(f, { x: 2060, y: Y - 40, g: 4.1, blick: 270, wer: "zoepfe", saat: 7, mund: "laecheln", arme: RUHT }, [[40, "geh", 642, { takt: 6.2, schritt: 21 }], [ZU - 12, 11, { arme: [{ winkel: [14, 24] }, { zu: griff, hand: "faust" }], lehne: 8, kopf: { neig: 4 }, seh: [0, .5] }], [ZU + 22, 14, { blick: 90, lehne: 0, arme: RUHT, kopf: { neig: 0 }, seh: [0, 0] }], [ZU + 44, 12, { arme: [{ winkel: [66, 40], hand: "daumen" }, {}], ...FROH }]]);
     const spritz = f < ZU + 30 ? [0, 1, 2].map(i => { const q = (ph / Math.PI + i * .33) % 1, r = cos => cos; const d = Math.cos(ph) > 0 ? 1 : -1; return eile > .25 ? G(mx + d * (70 + 90 * q), Y - 20 - (70 + 40 * i) * q * (1 - q) * 3, K(0, 0, 6 - 2 * q, WEISS, 3.5)) : ""; }).join("") : "";
     return boden(-60, 1980, Y) + becken + strahl + (f > 40 ? M.zeichne(b) : "") + pf + ue + spritz + M.zeichne(a) + (f > 70 && f < ZU + 40 ? schweiss(M.stelle(a).kopf, 15.5 * g, f, .9) : "") + wolkenlos();
   }) };
@@ -453,7 +454,7 @@ const p61sprenger = (() => {
   const N = 262, AUF = [MITTE - 22, MITTE + T - 22, MITTE + 2 * T - 26], ZU = [MITTE + 17, MITTE + T + 17, 999];
   const offen = f => AUF.reduce((o, a, i) => o + weg(f, a, 11) - weg(f, ZU[i], 11), 0);
   const schirm = (o, w) => { const a = (7 + 60 * o) * Math.PI / 180, L = 200, e = q => [L * Math.sin(a * q), -336 + L * Math.cos(a * q)], dach = 62 * o;
-    return G(0, 0, stange([0, 16], [0, -350], 8) + S("M0,16q0,24 -18,24t-18,-22", 12) + D(`M0,-344Q${ecken([[-L * .62 * Math.sin(a), -340 - dach * .1]])} ${ecken([e(-1)])}` + [-1, -.5, 0, .5].map(q => { const m = e(q + .25), z = e(q + .5); return `Q${r1(m[0])},${r1(m[1] - 14 - 22 * o)} ${ecken([z])}`; }).join("") + `Q${ecken([[L * .62 * Math.sin(a), -340 - dach * .1]])} 0,-344Z`) + S(`M0,-344Q${ecken([[-L * .2 * Math.sin(a), -290]])} ${ecken([e(-.5)])}M0,-344Q${ecken([[L * .2 * Math.sin(a), -290]])} ${ecken([e(.5)])}M0,-344V${r1(e(0)[1])}`, 3.5) + S("M0,-344v-26", 5), w); };
+    return G(0, 0, stange([0, 16], [0, -350], 8) + S("M0,16q0,24 -18,24t-18,-22", 12) + D(`M0,-344Q${ecken([[-L * .62 * Math.sin(a), -340 - dach * .1]])} ${ecken([e(-1)])}` + [-1, -.5, 0, .5].map(q => { const m = e(q + .25), z = e(q + .5); return `Q${r1(m[0])},${r1(m[1] - 14 - 22 * o)} ${ecken([z])}`; }).join("") + `Q${ecken([[L * .62 * Math.sin(a), -340 - dach * .1]])} 0,-344Z`, INK) + S(`M0,-344Q${ecken([[-L * .2 * Math.sin(a), -290]])} ${ecken([e(-.5)])}M0,-344Q${ecken([[L * .2 * Math.sin(a), -290]])} ${ecken([e(.5)])}M0,-344V${r1(e(0)[1])}`, 3.5, WEISS) + S("M0,-344v-26", 5), w); };
   return { n: N, ...eigen(f => {
     const g = 4.6, o = offen(f), zoom = weg(f, 128, 34), k = mische(1.2, .66, zoom), tx = mische(960 - 1.2 * 700, 24, zoom), ty = mische(930 - 1.2 * Y, 872 - .66 * Y, zoom);
     const stolz = f > ZU[1] + 6 && f < AUF[2];
@@ -522,7 +523,7 @@ const p61ufer = (() => {
     const raus = weg(f, 8, 16), faellt = f < 24 ? 0 : (f - 24), bw = Math.min(faellt * faellt * .7, 74), bx = L - 230 + 200 * raus + faellt * 3, by = Y - 12 + Math.max(faellt - 5, 0) ** 2 * 1.5;
     const wasserY = 930, brett = by < wasserY + 130 ? G(bx + 110, by, R(-120, -12, 250, 22) + S("M-90,-2h150", 3.5), bw) : "";
     // Ziel: Haus mit Fahne
-    const ziel = R(1660, Y - 210, 200, 210) + V([[1636, Y - 206], [1760, Y - 330], [1884, Y - 206]]) + R(1730, Y - 120, 62, 120, RP) + stange([1590, Y], [1590, Y - 580], 11) + D(`M1596,${Y - 578}q30,${-14 + 8 * Math.sin(f * .2)} 60,0t60,0v78q-30,${14 - 8 * Math.sin(f * .2)} -60,0t-60,0z`, GRUEN);
+    const ziel = R(1660, Y - 210, 200, 210) + V([[1636, Y - 206], [1760, Y - 330], [1884, Y - 206]]) + R(1730, Y - 120, 62, 120, INK) + stange([1590, Y], [1590, Y - 580], 11) + D(`M1596,${Y - 578}q30,${-14 + 8 * Math.sin(f * .2)} 60,0t60,0v78q-30,${14 - 8 * Math.sin(f * .2)} -60,0t-60,0z`, GRUEN);
     // Bretter klappen nacheinander nach links um, jedes zweite bekommt einen Bock
     let bruecke = "", boecke = "";
     for (let i = 0; i < n; i++) {

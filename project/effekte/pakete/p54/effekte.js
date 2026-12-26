@@ -249,7 +249,7 @@ const p54Eis = {
     // Lampe: Arm von rechts, der Kopf neigt sich über das Eis, geht an; ihre Strahlen sind Striche
     const heran = weich(f, 14, 26), K = [mische(1560, 1220, heran), mische(330, 190, heran)], wi = mische(28, 52, heran), fuss = [1640, B + 6], ell = [mische(1750, 1640, heran), mische(560, 430, heran)], arm = (a, b) => rohr(`M${ecken([a])}L${ecken([b])}`, 22);
     const an_ = f >= AN && f < 196; let st = ""; if (an_) for (let j = 0; j < 7; j++) { const a = (wi + 90 + (j - 3) * 13) * Math.PI / 180, r0 = 150 + 10 * Math.sin(f * 0.25 + j), l = j % 2 ? 60 : 95; st += `M${r1(K[0] + r0 * Math.cos(a))},${r1(K[1] + r0 * Math.sin(a))}L${r1(K[0] + (r0 + l) * Math.cos(a))},${r1(K[1] + (r0 + l) * Math.sin(a))}`; }
-    setze(this.lampe, `<path d="M${fuss[0] - 110},${B + 10}a110,30 0 0 1 220,0v18h-220Z"${strichArt(5, WEISS)}/>` + arm([fuss[0], B - 14], ell) + arm(ell, [K[0] + 24, K[1] - 34]) + `<circle cx="${r1(ell[0])}" cy="${r1(ell[1])}" r="20"${strichArt(5, WEISS)}/>` + an(K[0], K[1], `${an_ ? `<path d="M-46,58a46,46 0 0 0 92,0Z"${strichArt(5, WEISS)}/>` : ""}<path d="M-34,-62h68l62,120h-192Z"${strichArt(6, WEISS)}/><path d="M-34,-62v-26h68v26"${strichArt(5, "url(#p54c-r)")}/>`, wi) + (st ? linie(st, 5) : ""));
+    setze(this.lampe, `<path d="M${fuss[0] - 110},${B + 10}a110,30 0 0 1 220,0v18h-220Z"${strichArt(5, WEISS)}/>` + arm([fuss[0], B - 14], ell) + arm(ell, [K[0] + 24, K[1] - 34]) + `<circle cx="${r1(ell[0])}" cy="${r1(ell[1])}" r="20"${strichArt(5, WEISS)}/>` + an(K[0], K[1], `${an_ ? `<path d="M-46,58a46,46 0 0 0 92,0Z"${strichArt(5, WEISS)}/>` : ""}<path d="M-34,-62h68l62,120h-192Z"${strichArt(6, INK)}/><path d="M-34,-62v-26h68v26"${strichArt(5, "url(#p54c-r)")}/>`, wi) + (st ? linie(st, 5) : ""));
   }
 };
 
@@ -287,7 +287,7 @@ const p54Deckel = {
     setze(this.hand, h);
     const zugK = weich(f, HEBT, PL - HEBT) * (f < PL ? 1 : 0); kipp -= 1.4 * zugK; const nach = f >= PL ? 2.4 * feder(f, PL, 0.5, 8) : 0;
     // Deckel: Rändel wandern beim Drehen, zuletzt fliegt er in hohem Bogen, prallt auf und rollt aus
-    const t = f - PL, dk = d => { let q = eck(-206, -78, 412, 78, WEISS, 6); for (let i = -9; i <= 9; i++) { const x = (i + ((dreh / 20) % 1)) * 21.5; if (Math.abs(x) < 198) q += linie(`M${r1(x)},-52V-14`, 3.5); } return q + eck(-206, -78, 412, 16, "url(#p54d-r)", 5) + linie(d, 3.5); }, delle = "M-120,-78q26,14 60,0";
+    const t = f - PL, dk = d => { let q = eck(-206, -78, 412, 78, INK, 6); for (let i = -9; i <= 9; i++) { const x = (i + ((dreh / 20) % 1)) * 21.5; if (Math.abs(x) < 198) q += `<path d="M${r1(x)},-50V-14" stroke="${WEISS}" stroke-width="4" stroke-linecap="round"/>`; } return q + eck(-206, -78, 412, 16, WEISS, 5) + linie(d, 3.5); }, delle = "M-120,-78q26,14 60,0";
     const FL = 34, ZX = 345; let D; if (t < 0) D = an(X, 330, dk(delle), -5 * zugK, 1, 1); else {
       const u = Math.min(t / FL, 1), y0 = 330, y1 = BODEN + 14, v = -560, y = y0 + (y1 - y0) * u * u + v * u * (1 - u) * 1.9, nachp = t > FL ? 34 * Math.abs(Math.sin(Math.min((t - FL) / 12, 1) * Math.PI)) + 9 * Math.abs(Math.sin(Math.min(Math.max(t - FL - 12, 0) / 8, 1) * Math.PI)) : 0;
       D = an(mische(X, ZX, u), y - nachp, dk(delle), -360 * u + (t > FL ? 7 * feder(f, PL + FL, 0.42, 7) : 0));
@@ -354,7 +354,7 @@ const p54Entlassung = {
   baue(svg) {
     const id = "p54f-r", { BODEN, WX } = this, B = BODEN + 34;
     // Schnitt durch das Haus: links der Raum, rechts das Freie; dazwischen die Mauer mit dem Fallgitter
-    svg.innerHTML = grund(id, `${NATUR.platte(60, 1870, BODEN, { tiefe: 120 })}<g>${eck(110, 96, WX - 74, 44, `url(#${id})`, 5)}${eck(110, 140, 36, BODEN - 176, `url(#${id})`, 5)}${eck(300, 230, 250, 210, WEISS, 5)}${linie("M362,230V440M425,230V440M488,230V440", 9)}</g><g></g><g>${NATUR.wolke(1590, 300, 280, { form: 1 })}<path d="M1756,${BODEN - 28}v-150" ${strichArt(16).trim()}/><path d="M1756,${BODEN - 30}v-148" stroke="${WEISS}" stroke-width="7"/><circle cx="1756" cy="${BODEN - 250}" r="86"${strichArt(5, WEISS)}/>${linie(`M1712,${BODEN - 280}a52,52 0 0 1 34,-26M1780,${BODEN - 200}a52,52 0 0 0 24,-28`, 3.5)}</g><g></g><g></g><g></g>`); void B;
+    svg.innerHTML = grund(id, `${NATUR.platte(60, 1870, BODEN, { tiefe: 120 })}<g>${eck(110, 96, WX - 74, 44, `url(#${id})`, 5)}${eck(110, 140, 36, BODEN - 176, `url(#${id})`, 5)}${eck(300, 230, 250, 210, INK, 5)}<path d="M362,233V437M425,233V437M488,233V437" stroke="${WEISS}" stroke-width="13"/></g><g></g><g>${NATUR.wolke(1590, 300, 280, { form: 1 })}<path d="M1756,${BODEN - 28}v-150" ${strichArt(16).trim()}/><path d="M1756,${BODEN - 30}v-148" stroke="${WEISS}" stroke-width="7"/><circle cx="1756" cy="${BODEN - 250}" r="86"${strichArt(5, WEISS)}/>${linie(`M1712,${BODEN - 280}a52,52 0 0 1 34,-26M1780,${BODEN - 200}a52,52 0 0 0 24,-28`, 3.5)}</g><g></g><g></g><g></g>`); void B;
     [this.raum, this.gitter, this.draussen, this.wache, this.spalten, this.papier] = [...svg.children].filter(q => q.tagName === "g").slice(-6);
     this.waechter = person({ wer: "brille", g: 4.3, x: 1040, y: BODEN - 24, blick: 300, saat: 2, wege: [{ ab: 100, dreh: 330, n: 12 }, { ab: 212, dreh: 300, n: 12 }], haltung: [
       [30, 9, { seh: [-0.6, 0.6], kopf: { neig: 6 }, mund: "klein" }], [62, 8, (f) => ({ kopf: { neig: 2 + 6 * Math.max(Math.sin((f - 62) * 0.55), 0) * (f < 86 ? 1 : 0) }, seh: [0, 0], mund: "froh" })]] });
