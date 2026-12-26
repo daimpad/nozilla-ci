@@ -321,7 +321,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   des Satzes, und der Klang setzt in der Pause danach ein. Der nächste Satz
   wartet, bis der Klang 30 dB leiser ist als beim Einsatz. Dafür wird die
   Aufnahme in der Mitte der Satzpause geteilt und die Pause gedehnt; gekürzt
-  wird eine Pause nie. Welcher Klang zu welchem Ereignis gehört, legt die
+  wird eine Pause nie. Auch ein Motiv kann einen Klang und ein Geräusch tragen
+  ([`EFFEKTE.md`](EFFEKTE.md), Klang). Welcher Klang zu welchem Ereignis gehört, legt die
   Klangbibliothek der Serien fest.
 * Hintergrundmusik (entschieden am 26. 12. 2026): Unter jedem Film läuft
   ein Swing auf dem Becken eines Jazz-Drumsets, 168 Viertel je Minute wie das

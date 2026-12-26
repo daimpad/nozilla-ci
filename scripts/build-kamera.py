@@ -187,7 +187,8 @@ Schema einer Szene:
                 Hälfte. Die zweite Szene steht (keine Stimme, Spur, Fahrt,
                 Einblendung), Stimme, Bewegungen und Einblendungen gehören
                 dieser Szene.
-    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?, takt?}, optional:
+    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?, takt?,
+                klang?, geraeusch?}, optional:
                 ein Spezialeffekt (EFFEKTE.md, KATALOG-EFFEKTE.md; geprüft von
                 scripts/effekte.py). Er liegt auf dieser Szene oder bringt seine
                 Bühne mit, dann hat sie keine. Solange er läuft, bewegt sich sonst
@@ -1305,6 +1306,7 @@ class Szene:
             for e in self._spuren():
                 if "wort" in e[2]:
                     raise ValueError(f"{e[1] or 'kamera'}: Stichwort ohne Stimme")
+            EF.pause(self.effekt, 0, 0, 0, lambda bild: bild, letzte=True)
         self._pruefe_folge()
         if self.d["bilder"] == "auto":
             self.n = self._ende() + STANDBILD
@@ -2074,7 +2076,7 @@ class Szene:
                 continue
             if ("ab" if art != "kamera" else "bild") in e:
                 raise ValueError(f"{ref or 'kamera'}: entweder ab/bild oder wort")
-            if "klang" in e and art not in ("ding", "licht"):
+            if "klang" in e and art not in ("ding", "licht", "effekt"):
                 raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen und des Lichts")
             cues.append((art, ref, e))
         raster = st.get("raster", False)
@@ -2088,6 +2090,8 @@ class Szene:
         auf = lambda bild: auf_schlag(bild) == bild
         if raster and self.effekt is not None and "ab" in self.effekt:
             EF.lege(self.effekt, 0, auf)
+        schlag = auf_schlag if raster else (lambda bild: bild)
+        t = schlag(EF.pause(self.effekt, 0, t, SATZPAUSE, schlag))      # klingt ein Motiv vor dem ersten Satz, wartet er
         for s, satz in enumerate(st["saetze"]):
             woerter = satz["text"].split()
             if len(woerter) != len(satz["woerter"]):
@@ -2105,9 +2109,10 @@ class Szene:
             for c in hier:
                 if not 0 <= c[2]["wort"][1] < len(zeiten):
                     raise ValueError(f"{c[1] or 'kamera'}: Satz {s} hat kein Wort {c[2]['wort'][1]}")
-            zeitpunkt = lambda c: ende if "klang" in c[2] else zeiten[c[2]["wort"][1]][0]
+            traegt = lambda art, e: art != "effekt" and "klang" in e
+            zeitpunkt = lambda c: ende if traegt(c[0], c[2]) else zeiten[c[2]["wort"][1]][0]
             for art, ref, e in sorted(hier, key=zeitpunkt):
-                if "klang" in e:
+                if traegt(art, e):
                     # ein Ding steht nach ANKUNFT Bildern, das Licht wechselt hart: beide mit dem Satzende
                     ank = 0 if art == "licht" else ANKUNFT
                     start = max(ende - ank, frei)
@@ -2118,13 +2123,13 @@ class Szene:
                         start = gegangen.setdefault(tuple(e["wort"]), start)
                 e["bild" if art == "kamera" else "ab"] = start
                 e["_wort"] = zeiten[e["wort"][1]][0]
-                if raster and art == "effekt":
-                    EF.lege(e, frei, auf)
-                    start = e["ab"]
+                if art == "effekt":
+                    start = EF.setze(e, start, frei, ende, auf if raster else None)
                 # Auf der Rahmenkarte steht zwischen zwei Bewegungen eine Pause, sonst liest die
                 # Prüfung fertiger Videos zwei Zeilen als eine Bewegung; ebenso nach dem Öffnen der
                 # zweiten Hälfte eines geteilten Bildes, in der gleich darauf etwas erscheint
                 frei = start + self._dauer(art, e) + (RAHMEN_PAUSE if art in ("kartenzeile", "teilung") else 0)
+            naechster = EF.pause(self.effekt, ende, naechster, SATZPAUSE, schlag, s + 1 == len(st["saetze"]))
             if raster and s + 1 < len(st["saetze"]):
                 naechster = auf_schlag(naechster)
             self.saetze.append({"satz": s, "ab": zeiten[0][0], "bis": ende, "pause": pause,
@@ -2146,8 +2151,11 @@ class Szene:
         for art, ref, e in self._spuren():
             ab = e.get("bild" if art == "kamera" else "ab", 0)
             ende.append(ab + self._dauer(art, e))
-            if "klang" in e:
+            if "klang" in e and art != "effekt":
                 ende.append(ab + (0 if art == "licht" else ANKUNFT) + e["klang"])
+        ende.extend(bis for _, _, bis in EF.toene(self.effekt))
+        if self.effekt is not None and self.effekt["_e"]["lauf"] == "schleife":
+            ende.append(self.effekt["ab"] + EF.SCHLEIFE_MIN - STANDBILD)
         return max(ende)
 
     # ── Figuren ────────────────────────────────────────────────────────────
@@ -4315,7 +4323,7 @@ def pruefe(sz):
         mess["woerter"] = len(sz.stimme)
         verzug = []
         for art, ref, e in sz._spuren():
-            if "_wort" in e and "klang" not in e:
+            if "_wort" in e and "klang" not in e and "geraeusch" not in e:
                 verzug.append(e["bild" if art == "kamera" else "ab"] - (e["_wort"] - VORLAUF))
         mess["verzug_max_s"] = round(max(verzug, default=0) / FPS, 2)
         if sz.karte is not None:
@@ -4341,6 +4349,27 @@ def pruefe(sz):
                 ueber = [w for w in sz.stimme if w["ab"] < e["ab"] + e["klang"] and w["bis"] > e["ab"]]
                 if ueber:
                     fehler.append(f"Klang des Lichts ab Bild {e['ab']} liegt über dem Wort „{ueber[0]['text']}“")
+
+    # 9 Klang und Geräusch eines Motivs: in Sprechpausen, nah am Höhepunkt, allein (EFFEKTE.md, Klang)
+    if sz.effekt is not None:
+        x, name = sz.effekt, sz.effekt["art"]
+        toene = EF.toene(x)
+        andere = [(f"der Klang von {did}", e["ab"] + ANKUNFT, e["ab"] + ANKUNFT + e["klang"])
+                  for did, d in sz.dinge.items() for e in d.get("spur", []) if "klang" in e]
+        andere += [("der Klang des Lichts", e["ab"], e["ab"] + e["klang"]) for e in sz.d.get("licht", []) if "klang" in e]
+        for was, ab, bis_ in toene:
+            ueber = [w for w in sz.stimme if w["ab"] < bis_ and w["bis"] > ab]
+            if ueber:
+                fehler.append(f"{was} von {name} ab Bild {ab} liegt über dem Wort „{ueber[0]['text']}“: Das Stichwort des "
+                              f"Motivs näher an das Satzende legen, oder „{'geraeusch' if was == 'Geräusch' else 'klang'}“ streichen")
+            if ab < 0 or bis_ > sz.n:
+                fehler.append(f"{was} von {name} (Bild {ab} bis {bis_ - 1}) liegt nicht in der Szene ({sz.n} Bilder)")
+            for wer_, von, bis_2 in andere:
+                if von < bis_ and bis_2 > ab:
+                    fehler.append(f"{was} von {name} ab Bild {ab} und {wer_} klingen zugleich")
+        if "_klang_ab" in x and x["_klang_ab"] - x["_klang_frueh"] > EF.KLANG_SPAET:
+            fehler.append(f"Klang von {name}: Die nächste Sprechpause kommt {(x['_klang_ab'] - x['_klang_frueh']) / FPS:.1f} s".replace(".", ",")
+                          + " zu spät. Den Satz nach dem Höhepunkt enden lassen, oder „klang“ streichen")
 
     # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand und das Leben im
     # Hintergrund laufen weiter und zählen nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt
@@ -4513,6 +4542,9 @@ def bilder_json(sz):
     if sz.effekt is not None:
         # Ein Effekt bricht die Regeln mit Absicht: Die Prüfung fertiger Videos spart ihn ganz aus
         ereig.append({"bild": sz.effekt["ab"], "name": "effekt", "effekt": sz.effekt["art"]})
+        for was, ab, bis_ in EF.toene(sz.effekt):
+            ereig.append({"bild": ab, "name": "effekt-geraeusch" if was == "Geräusch" else "effekt-klang",
+                          "effekt": sz.effekt["art"], "klang": bis_ - ab})
         kaesten.append({"wer": "effekt", "art": "effekt", "von": sz.effekt["ab"],
                         "bis": EF.bis(sz) if sz.effekt["_e"].get("vorlage") else sz.n, "kasten": [0, 0, W, H]})
     kaesten = sorted(kaesten, key=lambda x: (x["von"], x["wer"]))
@@ -5854,7 +5886,32 @@ def selbsttest():
                 falsch.append(f"effekt{name}.json: Akzent {akzent} zum Höhepunkt {hoch}")
     if "schlaege" in bilder_json(szene(lambda d: (d["stimme"].update(raster=True), d["effekt"].update(takt=False)), e1))["effekt"]:
         falsch.append("takt: false legt den Effekt trotzdem auf den Takt")
+    # Klang und Geräusch (EFFEKTE.md, Klang): nie über einem Wort, der nächste Satz wartet; das Geräusch sitzt auf dem Höhepunkt
+    # und ersetzt den Akzent, der Klang lässt dem Akzent zwei Viertel
+    frei = lambda sz, von, bis_: not any(w["ab"] < bis_ and w["bis"] > von for w in sz.stimme)
+    for name, d0 in (("", e1), ("-eigen", e3), ("-schleife", e4)):
+        for raster in (False, True):
+            for felder in ({"klang": 30}, {"geraeusch": [4, 20]}, {"klang": "ein_name", "geraeusch": True}):
+                wo = f"effekt{name}.json mit {felder}{' auf dem Raster' if raster else ''}"
+                sz = szene(lambda d: (d["stimme"].update(raster=raster), d["effekt"].update(felder)), dict(d0, bilder="auto"))
+                x, toene, hoch = sz.effekt, dict((t[0], t[1:]) for t in EF.toene(sz.effekt)), EF.hoehepunkt(sz.effekt)
+                if pruefe(sz)[0] or len(toene) != len(felder) or not all(frei(sz, *t) for t in toene.values()):
+                    falsch.append(f"{wo}: {toene}, {pruefe(sz)[0]}")
+                    continue
+                if "Geräusch" in toene and (toene["Geräusch"][0] + x["_geraeusch"][0] != hoch or "_akzent" in x):
+                    falsch.append(f"{wo}: Geräusch ab {toene['Geräusch'][0]}, Höhepunkt {hoch}, Akzent {x.get('_akzent')}")
+                if "Klang" in toene and (toene["Klang"][0] < hoch + (22 if x["_hoch"][1] else 0) or raster and auf_schlag(toene["Klang"][0]) != toene["Klang"][0]
+                                         or "Geräusch" in toene and toene["Klang"][0] < toene["Geräusch"][1]):
+                    falsch.append(f"{wo}: Klang ab {toene['Klang'][0]}, Höhepunkt {hoch}, Geräusch {toene.get('Geräusch')}")
+                if sz.n - max(t[1] for t in toene.values()) < STANDBILD or \
+                        [(e["bild"], e["name"]) for e in bilder_json(sz)["ereignisse"] if e["name"].startswith("effekt-")] != \
+                        [(t[0], "effekt-geraeusch" if k == "Geräusch" else "effekt-klang") for k, t in toene.items()]:
+                    falsch.append(f"{wo}: Szenenende {sz.n} oder Ereignisse")
     ef = lambda **f: lambda d: d["effekt"].update(f)
+    erwarte("Effekt: Klang", ef(klang=0), "klang ist true, ein Name", e1)
+    erwarte("Effekt: Geräusch", ef(geraeusch=5), "geraeusch ist true, ein Name", e1)
+    erwarte("Effekt: Geräusch über einem Wort", lambda d: (d["effekt"].pop("wort", None), d["effekt"].update(ab=0, takt=60, geraeusch=[4, 20]),
+                                                         d.pop("einblendungen", None)), "liegt über dem Wort", e1)
     erwarte("Effekt unbekannt", ef(art="feuerwerk"), "„feuerwerk“ gibt es nicht", e1)
     erwarte("Effekt: Feld unbekannt", ef(laut=True), "effekt: {art, ab | wort", e1)
     erwarte("Effekt: Bild und Stichwort", ef(ab=40), "entweder ab oder wort", e1)
