@@ -18,11 +18,12 @@ const iphone = process.argv.includes("--iphone");
 const bilder = process.argv.includes("--bilder") ? process.argv[process.argv.indexOf("--bilder") + 1] : null;
 if (bilder) mkdirSync(bilder, { recursive: true });
 const warte = (ms) => new Promise((f) => setTimeout(f, ms));
-const PORT = iphone ? 4446 : 4445;
+const PORT = 4445;
 const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
 const server = await probeServer(dirname(dirname(fileURLToPath(import.meta.url))));
 const treiber = spawn("safaridriver", ["-p", String(PORT)], { stdio: "inherit" });
+treiber.on("exit", (code, signal) => console.log(`safaridriver beendet (Code ${code}, Signal ${signal})`));
 let sitzung = "";
 async function ruf(art, weg, daten) {
   const a = await fetch(`http://127.0.0.1:${PORT}${weg}`, { method: art, signal: AbortSignal.timeout(weg === "/session" ? 420000 : 60000),
