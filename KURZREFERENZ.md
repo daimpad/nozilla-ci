@@ -112,7 +112,7 @@ Ausgelagert aus [CLAUDE.md](./CLAUDE.md): die verdichteten Regeln und Entscheidu
 
 **Checks** (VIDEO.md §9)
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
-- Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`), subtitles in the picture; everything else is a hint
+- Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`), subtitles in the picture, flashing (a quarter of the picture or more, over three flashes per second; measured inside effects too, over three light/dark changes per second is a hint); everything else is a hint
 
 **Names** ([`NAMEN.md`](./NAMEN.md), decided 18.12.2026)
 - Places, organisations and people are invented and come from the pool `project/namen/namen.json`; real is only the thing a film explains (with source). If that thing itself shows real places (e.g. a council portal), the series lists them with an E-number in `namen-ausnahmen.txt`
