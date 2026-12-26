@@ -515,7 +515,7 @@ const p65Server = {
     if (weg_ < 1) g += an(tx, ty, eck(-10, -12, 196, 24, WEISS, 5) + `<rect x="8" y="-4" width="${r1(166 * saeule)}" height="8" fill="${INK}"/>` + linie("M60,-12v8M90,-12v8M120,-12v8M150,-12v8", 3), tw);
     s += an(X + B / 2 + zitter, UN, g, wank, sx, 1 - .03 * tief);
     // Hitze steigt auf, am Schluss ein langer Atem
-    if (f > 6) for (let i = 0; i < 5; i++) { const t = (f + i * 17) % 50, u = t / 50, w = 58 * Math.sin(Math.PI * u) * (f < 6 + 50 ? weich(f, 6, 20) : 1) * krank; if (w > 4) s += linie(`M${r1(X + 70 + i * 100)},${r1(OB - 20 - 62 * u)}q14,-15 0,-30t0,-30`.replace(/14|-15|-30/g, v => r1(+v * w / 58)), 6); }
+    if (f > 6) for (let i = 0; i < 5; i++) { const t = (f + i * 17) % 50, u = t / 50, w = 58 * Math.sin(Math.PI * u) * (f < 6 + 50 ? weich(f, 6, 20) : 1) * krank; if (w > 4) s += linie(`M${r1(X + 70 + i * 100)},${r1(OB - 20 - 62 * u)}` + "q14,-15 0,-30t0,-30".replace(/14|-15|-30/g, v => r1(+v * w / 58)), 6); }
     if (f >= 234 && f < 268) { const u = (f - 234) / 34; s += [0, 1, 2].map(i => { const v = Math.min(Math.max(u * 1.5 - i * .2, 0), 1); return v > 0 && v < 1 ? NATUR.wolke(X + B / 2 + 110 + 420 * haus(v), kopf + 60 + i * 44 - 30 * v, 190 * Math.sin(Math.PI * Math.min(v * 1.1, 1)) * (1 - i * .2), { form: i, strich: 4.5 }) : ""; }).join(""); }
     if (heiss > .3 && f > 22) s += [0, 1].map(i => { const t = (f + i * 29) % 56; return t < 40 ? tropfen(X + (i ? B - 54 : 60), kopf - 40 + t * 3, 12 * Math.min(t / 6, 1) * krank) : ""; }).join("");
     setze(this.schrank, s);

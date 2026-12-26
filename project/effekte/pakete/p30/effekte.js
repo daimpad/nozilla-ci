@@ -64,7 +64,7 @@ function schrift(text, x, y, g, fill = INK) {
   return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${(g / 1000).toFixed(4)})" fill="${fill}">${d}</g>`;
 }
 /* runde Staubwolke aus drei Ballen, Mitte (0, 0) */
-const wolke = (r, k, w = 4) => { if (r < 1) return ""; const rund = [[-0.62, 0.18, 0.5], [-0.12, -0.22, 0.62], [0.5, 0.08, 0.55]].map(([a, b, c], i) => [r * a, r * b, r * c * (0.9 + 0.25 * zufall(k * 3 + i))]), kreis = (p, q, farbe) => `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(p[2] + q)}" fill="${farbe}"/>`; return rund.map(p => kreis(p, w / 2, INK)).join("") + rund.map(p => kreis(p, -w / 2, WEISS)).join(""); };
+const wolke = (r, k, w = 4) => { if (r < 1) return ""; const rund = [[-0.62, 0.18, 0.5], [-0.12, -0.22, 0.62], [0.5, 0.08, 0.55]].map(([a, b, c], i) => [r * a, r * b, r * c * (0.9 + 0.25 * zufall(k * 3 + i))]), kreis = (p, q, farbe) => `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(Math.max(p[2] + q, 0))}" fill="${farbe}"/>`; return rund.map(p => kreis(p, w / 2, INK)).join("") + rund.map(p => kreis(p, -w / 2, WEISS)).join(""); };
 /* Schriftstück von vorn, Mitte (0, 0), Breite b */
 function papier(b, h, zeilen = 5, w = 5, k = 1) { let d = ""; for (let i = 0; i < zeilen; i++) { const y = -h / 2 + h * (i + 1) / (zeilen + 1); d += `M${r1(-b * 0.34)},${r1(y)}h${r1(b * 0.68 * (i === zeilen - 1 ? 0.55 : 0.8 + 0.2 * zufall(i + k)))}`; } return rechteck(-b / 2, -h / 2, b, h, WEISS, w) + strich(d, w * 0.9); }
 /* Sprechblase, Spitze bei (0, 0), Mitte bei (x, y), halbe Maße a und b */

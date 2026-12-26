@@ -237,7 +237,7 @@ const p64hinaus = film("p64hi", 240, function (f, R, D, S) {
       w.quader([cx - b, cx + b], [Y0, Y0 + h], [cz - t, cz + t], { seite: { l: R, r: R }, ohne: "uo", w: 4, deko: { v: fe(2 * b, 1), r: fe(2 * t, 2), l: fe(2 * t, 3) } });
       if (zufall(n * 7 + k) > .4) dach(cx - b, cx + b, cz - t, cz + t, Y0 + h, 90, 10); else w.quader([cx - b, cx + b], [Y0 + h, Y0 + h + 16], [cz - t, cz + t], { w: 4 }); } }
     /* Bäume an der Allee */
-    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) w.ding([s * 330, Y0 + 60, -430 - k * 260], K => { const [x, y, m] = K.p([s * 330, Y0 + 130, -430 - k * 260]), [a, b] = K.p([s * 330, Y0, -430 - k * 260]); return m * 60 > 3000 ? "" : `<path d="M${zahl(a)},${zahl(b)}L${zahl(x)},${zahl(y)}"${stift(K.w(m) * 1.4)}/><circle cx="${zahl(x)}" cy="${zahl(y)}" r="${zahl(62 * m)}" fill="${WEISS}"${stift(K.w(m))}/>`; });
+    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) w.ding([s * 330, Y0 + 60, -430 - k * 260], K => { const [x, y, m] = K.p([s * 330, Y0 + 130, -430 - k * 260]), [a, b] = K.p([s * 330, Y0, -430 - k * 260]); return m <= 0 || m * 60 > 3000 ? "" : `<path d="M${zahl(a)},${zahl(b)}L${zahl(x)},${zahl(y)}"${stift(K.w(m) * 1.4)}/><circle cx="${zahl(x)}" cy="${zahl(y)}" r="${zahl(62 * m)}" fill="${WEISS}"${stift(K.w(m))}/>`; });
     /* Alles steht als Modell auf einem Tisch */
     w.quader([-PX - 60, PX + 60], [Y0 - 70, Y0 - 1], [-PZ - 60, PZ + 60], { rang: 0, seite: { v: R } }); w.quader([-PX - 420, PX + 420], [Y0 - 190, Y0 - 71], [-PZ - 330, PZ + 330]); for (const x of [-PX - 340, PX + 160]) w.quader([x, x + 180], [Y0 - 2300, Y0 - 190], [-PZ - 250, -PZ - 70]);
   });
