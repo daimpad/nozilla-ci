@@ -1,0 +1,152 @@
+[
+ {
+  "id": "bueste-mit-ohren",
+  "js": "p63bueste",
+  "nr": 606,
+  "name": "Büste bekommt Ohren",
+  "kategorie": "themenbilder",
+  "text": "Eine antike Büste redet ohne Pause, der Kiefer klappt, Zettel fallen heraus. Die Figur klebt ihr zwei große ausgeschnittene Ohren an, da verstummt sie, neigt den Kopf und bekommt einen einzigen Zettel ins Ohr. Es passt zu Beteiligung, bei der zugehört statt verkündet wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zuhören statt verkünden"
+  }
+ },
+ {
+  "id": "rathaus-am-ballon",
+  "js": "p63ballon",
+  "nr": 607,
+  "name": "Rathaus am Ballon",
+  "kategorie": "themenbilder",
+  "text": "Ein Ballon aus einer alten Goldprägung hebt das gezeichnete Rathaus vom Boden. Darunter hängt alles, was niemand auf dem Plan hatte: Rohre, Kabel, der Keller mit dem Faxgerät und dem Kollegen. Zuletzt hält die Figur das Ganze an einem Kabel fest. Es passt zum Umzug in die Cloud und zu Altlasten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Umzug in die Cloud, Altlasten"
+  }
+ },
+ {
+  "id": "mond-auf-der-sackkarre",
+  "js": "p63mond",
+  "nr": 608,
+  "name": "Mond auf der Sackkarre",
+  "kategorie": "themenbilder",
+  "text": "Die Figur schneidet den fotografierten Mond vom Himmel und rollt ihn zum Haus. Er passt nicht durch die Tür. Sie bricht ein Stück ab, trägt es hinein, und es passt genau auf den Teller. Es passt zu großen Versprechen, die klein anfangen müssen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zu großes Versprechen, kleiner anfangen"
+  }
+ },
+ {
+  "id": "kommodenhochhaus",
+  "js": "p63kommoden",
+  "nr": 609,
+  "name": "Kommodenhochhaus",
+  "kategorie": "themenbilder",
+  "text": "Zwei Türme aus fotografierten Kommoden. Ein Blatt mit Gesicht klettert von Schublade zu Schublade, jede schlägt hinter ihm zu. Der Sprung zum Nachbarturm geht schief, doch die Figur hält schon ein Brett bereit. Es passt zu Anträgen zwischen zwei Ämtern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 216,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antrag zwischen Zuständigkeiten, Brücke bauen"
+  }
+ },
+ {
+  "id": "auge-am-fenster",
+  "js": "p63auge",
+  "nr": 610,
+  "name": "Auge am Fenster",
+  "kategorie": "digital",
+  "text": "Ein Auge aus einem alten Stich klebt an der Scheibe und folgt der Figur auf Schritt und Tritt. Dreht sie sich um, schaut es unschuldig zur Decke. Sie zieht es ab, dahinter hängt ein Preisschild mit ihrem Kopf. Es passt zu Tracking und Datenhandel.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Tracking: beobachtet werden und zur Ware werden"
+  }
+ },
+ {
+  "id": "taschenuhr-auf-der-flucht",
+  "js": "p63uhr",
+  "nr": 611,
+  "name": "Taschenuhr auf der Flucht",
+  "kategorie": "themenbilder",
+  "text": "Eine fotografierte Taschenuhr mit Beinen rennt los, die Figur fliegt waagerecht an der Kette hinterher. Sie setzt sich hin und hält fest, bis die Uhr aufgibt und sich daneben setzt. Es passt zu Fristen, die ein Vorhaben vor sich hertreiben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fristdruck: Zeit läuft davon, Tempo selbst bestimmen"
+  }
+ },
+ {
+  "id": "papierwellen",
+  "js": "p63wellen",
+  "nr": 612,
+  "name": "Papierwellen",
+  "kategorie": "themenbilder",
+  "text": "Ein Schiff aus einem alten Stich fährt durch vier Lagen Papierwellen. Die Kamera fährt hinter die Kulisse: Dort kurbelt eine einzige Person. Setzt sie sich hin, steht das Meer still, und das Schiff sackt zusammen. Es passt zu Abhängigkeit von einzelnen Personen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 261,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Alles hängt an einer Person hinter den Kulissen"
+  }
+ },
+ {
+  "id": "baum-mit-steckern",
+  "js": "p63baum",
+  "nr": 613,
+  "name": "Baum mit Steckern",
+  "kategorie": "themenbilder",
+  "text": "Die Figur zieht einen alten Baum auf dem Rollwagen herein, seine Wurzeln sind Kabel. In die Dose passt der Stecker nicht. Unter einer Klappe liegt noch eine Leitung, sie passt, und der Baum treibt aus. Es passt zu Anschlüssen an vorhandene Systeme.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Neues braucht den passenden Anschluss, Schnittstellen"
+  }
+ },
+ {
+  "id": "schreibmaschine-tippt-stadt",
+  "js": "p63tippt",
+  "nr": 614,
+  "name": "Schreibmaschine tippt Stadt",
+  "kategorie": "themenbilder",
+  "text": "Jeder Anschlag einer alten Schreibmaschine setzt ein Haus auf den Wagen, eine kleine Figur spaziert darauf entlang. Ein Tippfehler stellt ihr eine Mauer in den Weg. Die Rücktaste nimmt sie weg, an ihrer Stelle steht ein Tor. Es passt zu Plänen und Vorschriften, die Wirklichkeit schaffen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 231,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Texte schaffen Wirklichkeit, Fehler zurücknehmen"
+  }
+ },
+ {
+  "id": "denkmal-steigt-ab",
+  "js": "p63denkmal",
+  "nr": 615,
+  "name": "Denkmal steigt ab",
+  "kategorie": "themenbilder",
+  "text": "Eine antike Statue steigt vom Sockel, watschelt mit steifen Beinen zum Spender, zieht eine Nummer und stellt sich in die Schlange. Den angebotenen Vortritt lehnt sie ab. Es passt zu Privilegien, Gleichbehandlung und Institutionen, die von oben herunterkommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 261,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gleichbehandlung: auch Große ziehen eine Nummer"
+  }
+ }
+]

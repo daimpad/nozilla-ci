@@ -37,7 +37,8 @@ Das gilt weiter: die vier Farben, eine grüne Stelle, nie eine grüne Figur, hö
 Deckkraft als Blende. Die ganze Fläche wechselt höchstens dreimal in der Sekunde zwischen Hell und Dunkel; schnelleres Blitzen kann Anfälle auslösen.
 
 Ein Motiv mit einem Tier oder Wesen kommt nur in einen Film, wenn der Auftraggeber es für diesen Film zusagt: `grosse-maschen` (Fische),
-`stoeckchen` (Hund), `kuehlschrank` (grüner Pelz mit Augen). Der Szenenplan schlägt es vor und nennt den Grund.
+`stoeckchen` (Hund), `kuehlschrank` (grüner Pelz mit Augen), `papiertiger`, `platzhirsch`, `eilschnecke`, `suendenbock`, `kroete-auf-dem-teller`,
+`archiveule`, `sphinx` und `sphinx-collage`. Der Szenenplan schlägt es vor und nennt den Grund.
 
 ## Zeichnen
 
@@ -55,6 +56,12 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
    derselben Entfernung haben dieselbe Dicke. Wird ein Bild vergrößert, wird die Linie danach gewählt, nicht mitvergrößert.
 7. **Weiß ist Weiß:** Hüte, Papier, Bücher und Körper sind gefüllt, nichts dahinter scheint durch. Umrisse sind geschlossen.
 8. **Eine Bewegung hat eine Ursache.** Ein Ding fällt, rollt und schwingt nach seinem Gewicht; es gleitet nicht auf einer geraden Bahn an seinen Platz.
+9. **Raum und Kamerafahrt:** `auge` und `Welt` am Anfang von `pakete/p64/effekte.js` rechnen eine frei bewegliche Kamera und verdecken jede Fläche
+   richtig, auch wenn Dinge ineinandergreifen. Figur und Hand stehen darin an einem Raumpunkt, immer in der Ansicht des Hauses.
+10. **Ein Ding mit Gesicht** ist erst ein gewöhnliches Ding, dann schlägt es die Augen auf. Lider, Brauen, Blick und Mund kommen aus `miene` am
+    Anfang von `pakete/p65/effekte.js`.
+11. **Collage:** `legetrick` in `pakete/p63/effekte.js` legt gerasterte Fotografien und Stiche mit sichtbarer Schnittkante ins gezeichnete Bild, alle
+    drei Bilder eine neue Lage. Nur gemeinfreie oder eigene Vorlagen ohne erkennbare Person (Statuen sind erlaubt); die Herkunft steht in `quelle.py`.
 
 Ein Merkmal bekommt die Figur aus `KOPF`: `quelle.py` des Pakets ruft `koepfe(HIER, {"dutt": ("dutt",)})` aus `kern/koepfe.py` auf. Alle
 Angaben stehen am Anfang der Dateien.

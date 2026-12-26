@@ -81,6 +81,8 @@ const arbeite = async () => {
     const nr = dran++, auftrag = effekte[nr];
     const seite = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), fehler = [];
     seite.on("pageerror", x => fehler.push(x.message));
+    // Kaputte Pfade und negative Maße lässt der Browser still weg und meldet sie nur in der Konsole
+    seite.on("console", m => { if (m.type() === "error" && m.text().startsWith("Error: <")) fehler.push(m.text().slice(0, 200)); });
     await seite.goto(pathToFileURL(path.join(ORT, "blatt.html")).href);
     const paket = path.join(ORT, "pakete", auftrag.paket);
     for (const s of [...["kern.js", ...BAUSTEINE, "szenen.js"].map(d => path.join(ORT, "kern", d)), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
