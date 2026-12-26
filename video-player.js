@@ -26,10 +26,13 @@
    Second number, if given: second of the first spoken word.
 
    <figcaption class="nz-player__license"> inside the figure (optional): the
-   licence under the bar. The script adds the signs and the copy button:
+   licence under the bar. The script adds the signs and the copy button.
+   nz-player__except names what the licence does not cover; it is copied too:
      <figcaption class="nz-player__license" data-nz-title="Titel" data-nz-source="https://…">
-       <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>
-       <span class="nz-player__author">Name</span>
+       <span class="nz-player__terms">
+         <span><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span class="nz-player__except">ohne Stimme, Klänge und Musik</span></span>
+         <span class="nz-player__author">Name</span>
+       </span>
      </figcaption>
 ============================================================================ */
 (function () {
@@ -319,6 +322,7 @@
     var deed = license && license.querySelector("a[rel~='license']");
     if (deed) {
       var author = license.querySelector(".nz-player__author");
+      var except = license.querySelector(".nz-player__except");
       var signs = el("span", "nz-player__signs", { "aria-hidden": "true" });
       signs.innerHTML = SIGN.cc + SIGN.by;
       license.insertBefore(signs, license.firstChild);
@@ -338,7 +342,8 @@
         var source = license.getAttribute("data-nz-source") || (canonical && canonical.href) || location.href.split("#")[0];
         var title = license.getAttribute("data-nz-title") || root.getAttribute("aria-label") || document.title;
         var text = t.quotes[0] + title + t.quotes[1] + (author ? t.by + author.textContent.trim() : "") +
-          ", " + source + ", " + t.license + deed.textContent.trim() + ", " + deed.href;
+          ", " + source + ", " + t.license + deed.textContent.trim() +
+          (except ? " (" + except.textContent.trim() + ")" : "") + ", " + deed.href;
         clearTimeout(copyTimer);
         copyText(text).then(
           function () { showCopy(t.copied, t.copied, true); },

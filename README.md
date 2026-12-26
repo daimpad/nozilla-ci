@@ -181,8 +181,10 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
     <track kind="subtitles" src="untertitel.en.vtt" srclang="en" label="English"/>
   </video>
   <figcaption class="nz-player__license" data-nz-title="Titel des Films" data-nz-source="https://nozilla.de/…">
-    <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>
-    <span class="nz-player__author">Damian Paderta, nozilla</span>
+    <span class="nz-player__terms">
+      <span><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span class="nz-player__except">ohne Stimme, Klänge und Musik</span></span>
+      <span class="nz-player__author">Damian Paderta, nozilla</span>
+    </span>
   </figcaption>
 </figure>
 ```
@@ -193,7 +195,7 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
 - **Vorschaubild:** 16:9. In der Mitte steht das Startzeichen, ein grünes Dreieck ohne Kasten; dort bleiben 360 × 360 px (bei 1920 × 1080) frei von Text.
 - **Start:** Unter der Maus wird das Vorschaubild heller, das Dreieck bleibt kräftig. Beim Abspielen holt es Schwung und schießt nach rechts aus dem Bild. Bleibt der Zeiger zwei Sekunden auf dem Bild, startet der Film von selbst und läuft weiter, auch wenn der Zeiger geht. Erlaubt der Browser ohne Klick keinen Ton, startet er stumm, oben links steht „Ton einschalten“, und der nächste Klick auf das Bild schaltet den Ton ein. Der Selbststart gilt nur für den ersten Start, nicht auf dem Handy, nicht im Datensparmodus und nicht bei verringerter Bewegung. Bei verringerter Bewegung verschwindet es sofort.
 - **Hinweis auf die KI-Stimme:** `data-nz-voice="7.2 11.4"` an der `figure`, nur bei Filmen mit KI-Stimme. Oben rechts im Bild erscheint einmal „AI · Voice Clone Damian Paderta“: ab der ersten Zahl (Titelkarte nach dem Intro, in Sekunden), mindestens 5 Sekunden und bis 2 Sekunden nach der zweiten Zahl (erstes gesprochenes Wort, kann entfallen). Wer später einsteigt, sieht ihn dort. Der Hinweis steht nur hier, nicht in der Filmdatei und nicht in der Lizenzzeile. Im Vollbild des iPhones ist er nicht zu sehen und wartet, bis der Film wieder auf der Seite läuft.
-- **Lizenzzeile:** `<figcaption class="nz-player__license">` steht unter der Leiste, auch ohne JavaScript. Das Skript ergänzt die Zeichen von Creative Commons und den Knopf, der Titel, Name, Adresse und Lizenz als einen Satz kopiert. Ohne `data-nz-source` gilt die Adresse der Seite, ohne `data-nz-title` das `aria-label` des Players.
+- **Lizenzzeile:** `<figcaption class="nz-player__license">` steht unter der Leiste, auch ohne JavaScript. Das Skript ergänzt die Zeichen von Creative Commons und den Knopf, der Titel, Name, Adresse und Lizenz als einen Satz kopiert. Ohne `data-nz-source` gilt die Adresse der Seite, ohne `data-nz-title` das `aria-label` des Players. `nz-player__except` nennt, was die Lizenz nicht umfasst; bei den Erklärfilmen sind das Stimme, Klänge und Musik (entschieden am 26. 12. 2026), weil ElevenLabs die Weitergabe einzelner Klänge untersagt. Der Knopf kopiert die Ausnahme mit.
 - **Sprache der Knöpfe:** folgt dem nächsten `lang` (Deutsch, Englisch). Später eingefügte Player startet `nz.player(figure)`.
 - **Andere Domain:** Liegen die Untertitel auf einer anderen Domain als die Seite, braucht `<video>` das Attribut `crossorigin="anonymous"` und der Server die passende CORS-Freigabe.
 - **Lokal ansehen:** nur über einen Webserver (`python3 -m http.server`). Öffnet man die Seite als Datei, sperrt der Browser die Untertitel, und der Schalter fehlt.

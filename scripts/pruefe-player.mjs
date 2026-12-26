@@ -344,11 +344,11 @@ try {
     const { kontext, seite, p } = await oeffne({ permissions: ["clipboard-read", "clipboard-write"] });
     const zeile = p.locator(".nz-player__license");
     const knopf = p.getByRole("button", { name: "Lizenzangabe kopieren" });
-    pruefe("Lizenz: Zeile nennt Lizenz und Namen, keine KI", /^CC BY 4\.0 Damian Paderta, nozilla Kopieren$/.test((await zeile.innerText()).replace(/\s+/g, " ").trim().replace(/kopieren$/i, "Kopieren")), await zeile.innerText());
+    pruefe("Lizenz: Zeile nennt Lizenz, Ausnahme und Namen, keine KI", /^CC BY 4\.0, ohne Stimme, Klänge und Musik Damian Paderta, nozilla Kopieren$/.test((await zeile.innerText()).replace(/\s+/g, " ").trim().replace(/kopieren$/i, "Kopieren")), await zeile.innerText());
     await knopf.click();
     await p.getByRole("button", { name: "Kopiert" }).waitFor({ timeout: 2000 });
     const text = motor === "chromium" && await seite.evaluate(() => navigator.clipboard.readText());
-    if (motor === "chromium") pruefe("Lizenz: Knopf kopiert die ganze Angabe", text === "„Probe des Video-Players“ von Damian Paderta, nozilla, https://daimpad.github.io/nozilla-ci/components.html, Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de", text);
+    if (motor === "chromium") pruefe("Lizenz: Knopf kopiert die ganze Angabe", text === "„Probe des Video-Players“ von Damian Paderta, nozilla, https://daimpad.github.io/nozilla-ci/components.html, Lizenz: CC BY 4.0 (ohne Stimme, Klänge und Musik), https://creativecommons.org/licenses/by/4.0/deed.de", text);
     await foto(p, "9-lizenz-kopiert");
     await knopf.waitFor({ timeout: 4000 });
     pruefe("Lizenz: Knopf sagt danach wieder „Kopieren“", (await knopf.innerText()).trim().toLowerCase() === "kopieren");
@@ -367,7 +367,7 @@ try {
   for (const breite of [320, 390]) {
     const { kontext, p } = await oeffne({ viewport: { width: breite, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const z = await p.locator(".nz-player__license").evaluate((n) => ({ h: n.getBoundingClientRect().height, ueber: n.scrollWidth - n.clientWidth }));
-    pruefe(`${breite} px: Lizenzzeile höchstens zwei Zeilen hoch, nichts läuft heraus`, z.h <= 62 && z.ueber <= 0, z);
+    pruefe(`${breite} px: Lizenzzeile höchstens drei Zeilen hoch, nichts läuft heraus`, z.h <= 75 && z.ueber <= 0, z);
     await kontext.close();
   }
   // ── Fehlende Dateien, dunkles Thema, ohne JavaScript ──────────────────
