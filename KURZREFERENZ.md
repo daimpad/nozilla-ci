@@ -76,6 +76,8 @@ Ausgelagert aus [CLAUDE.md](./CLAUDE.md): die verdichteten Regeln und Entscheidu
 
 **Text in Video** (VIDEO.md §5–6)
 - Only keywords and numbers in the picture; whole sentences of the speaker only in the subtitle
+- Smallest type 28 px (set 26.12.2026): labels, table heads, axes, step numbers; exempt is only lettering that belongs to a thing and explains nothing; `scripts/pruefe-video-werte.py` checks the sizes in `VIDEO.json`, `regeln.json` and `formen.py`
+- Texts in another language (set 26.12.2026): German in the scene is the source, a file per language in erklaervideos replaces the overlays, `build-kamera.py` measures the translated text and writes numbers in the notation of the language (`ZAHLEN`)
 - Subtitles never in the picture (decided 18.12.2026): every film is rendered without burned-in subtitles; they lie beside it as a file (SRT, WebVTT per language for the web), the free zone (lower fifth, 216 px) stays empty for the player
 - Player for the website: `video-player.js` and `video-player.css` (README.md, section „Video-Player“): subtitles can be switched and the choice is remembered, 40 px of 1920 in the free zone, under the picture below 560 px; white on black; the start sign stands in the middle, a preview image keeps 360 × 360 px there free of text; with the mouse on it the preview turns lighter, after two seconds the film starts by itself (silent where the browser wants a click first), and with the first play the triangle shoots out to the right; `scripts/pruefe-player.mjs` checks it in the browser
 - Text and graphics appear on the house curve in 500 ms, one after another, never via opacity: a line rises out of its line box (clipped), sheets open from top, markers and bars grow, lines are drawn

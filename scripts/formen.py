@@ -691,7 +691,7 @@ def _treppe(x):
             # die Schrittzahl steht hart, sobald die Stufe steht
             _gruppe(teil, "hart", [_feld(sx + m["zahl_einzug"], grund - m["zahl_einzug"] - zg, zg, zg, fuellung="tinte"),
                                    _text(sx + m["zahl_einzug"], grund - m["zahl_einzug"] - zg, zg, zg, str(k + 1), "bezeichnung",
-                                         "mitte", farbe="weiss", groesse=zg // 2)], nach=BEWEGUNG),
+                                         "mitte", farbe="weiss")], nach=BEWEGUNG),
             _gruppe(teil, "steigt", [_text(sx + 2, grund - hk - m["bezeichnung_ueber"], bb(v) + 12, s["bezeichnung_zeile"], v,
                                            "bezeichnung")])]
     return _ein_blatt(breite, grund + m["unten"], gruppen)
