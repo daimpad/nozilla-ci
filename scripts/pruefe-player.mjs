@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /* Prüft den Video-Player (video-player.js/.css) im Browser an der Probe aus components.html.
  *
- *   node scripts/pruefe-player.mjs [--bilder <ordner>]
+ *   node scripts/pruefe-player.mjs [--bilder <ordner>] [--browser firefox|webkit]
  *
  * Schalter, Tasten, Sprache, gemerkte Wahl, Lage und Größe der Untertitel, Handy, Vollbild und die
- * Fassung ohne JavaScript. EFFEKTE_BROWSER=chrome nimmt den Chrome des Rechners (wie build-effekte.py).
+ * Fassung ohne JavaScript. WebKit ist die Maschine von Safari, nicht Safari selbst: das echte prüft
+ * scripts/pruefe-player-safari.mjs auf einem Mac. EFFEKTE_BROWSER=chrome nimmt den Chrome des Rechners (wie build-effekte.py).
  */
-import { createServer } from "node:http";
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
-import { dirname, extname, join, normalize } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { probeServer } from "./probe-server.mjs";
 
 const WURZEL = dirname(dirname(fileURLToPath(import.meta.url)));
 const bilder = process.argv.includes("--bilder") ? process.argv[process.argv.indexOf("--bilder") + 1] : null;
@@ -23,25 +24,12 @@ function playwright() {
   }
 }
 
-const ART = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".vtt": "text/vtt",
-  ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ttf": "font/ttf" };
-// Mit Teilabruf (Range): Ohne ihn kann der Browser im Film nicht springen.
-const server = createServer((anfrage, antwort) => {
-  const datei = join(WURZEL, normalize(decodeURIComponent(anfrage.url.split("?")[0])));
-  if (!datei.startsWith(WURZEL) || !existsSync(datei) || !statSync(datei).isFile()) { antwort.writeHead(404).end(); return; }
-  const gross = statSync(datei).size;
-  const kopf = { "Content-Type": ART[extname(datei)] ?? "application/octet-stream", "Accept-Ranges": "bytes" };
-  const teil = /bytes=(\d+)-(\d*)/.exec(anfrage.headers.range ?? "");
-  if (!teil) { antwort.writeHead(200, { ...kopf, "Content-Length": gross }); createReadStream(datei).pipe(antwort); return; }
-  const von = Number(teil[1]), bis = teil[2] ? Number(teil[2]) : gross - 1;
-  antwort.writeHead(206, { ...kopf, "Content-Length": bis - von + 1, "Content-Range": `bytes ${von}-${bis}/${gross}` });
-  createReadStream(datei, { start: von, end: bis }).pipe(antwort);
-});
-await new Promise((fertig) => server.listen(0, "127.0.0.1", fertig));
+const server = await probeServer(WURZEL);
 const SEITE = `http://127.0.0.1:${server.address().port}/components.html`;
 
 const kanal = process.env.EFFEKTE_BROWSER;
-const browser = await playwright().chromium.launch(kanal ? { channel: kanal } : {});
+const motor = process.argv.includes("--browser") ? process.argv[process.argv.indexOf("--browser") + 1] : "chromium";
+const browser = await playwright()[motor].launch(kanal && motor === "chromium" ? { channel: kanal } : {});
 const fehler = [];
 const pruefe = (name, gut, ist = "") => {
   console.log(`${gut ? "✓" : "✗"} ${name}${gut ? "" : `  (${JSON.stringify(ist)})`}`);
@@ -49,6 +37,8 @@ const pruefe = (name, gut, ist = "") => {
 };
 
 async function oeffne(optionen = {}, vorher) {
+  if (motor === "firefox") delete optionen.isMobile;             // Firefox kennt die Handy-Nachbildung nicht, die Breite genügt
+  if (motor !== "chromium") delete optionen.permissions;         // dort gibt es das Recht nicht, das Kopieren prüft das copy-Ereignis unten
   const kontext = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...optionen });
   const seite = await kontext.newPage();
   seite.on("pageerror", (e) => pruefe("keine Fehler im Skript", false, e.message));
@@ -72,7 +62,7 @@ const masse = (seite) => seite.evaluate(() => {
   const r = (n) => { const b = document.querySelector(n).getBoundingClientRect(); return { l: b.left, o: b.top, b: b.width, h: b.height, u: b.bottom, r: b.right }; };
   const s = getComputedStyle(document.querySelector(".nz-player__caption p"));
   return { video: r(".nz-player video"), text: r(".nz-player__caption p"), leiste: r(".nz-player__bar"), px: parseFloat(s.fontSize),
-    schrift: s.fontFamily, farbe: s.color, grund: s.backgroundColor, breit: document.documentElement.scrollWidth - innerWidth };
+    schrift: s.fontFamily, farbe: s.color, grund: s.backgroundColor, breit: document.querySelector(".nz-player").scrollWidth - document.querySelector(".nz-player").clientWidth };
 });
 const foto = async (ziel, name) => { if (bilder) await ziel.screenshot({ path: join(bilder, `${name}.png`) }); };
 
@@ -89,8 +79,9 @@ try {
     await foto(p, "2-untertitel");
     const m = await masse(seite);
     pruefe("Schrift 40 px auf 1920 px, mindestens 16 px", Math.abs(m.px - Math.max(16, m.video.b * 40 / 1920)) < 0.1, m);
-    pruefe("Inter, Weiß auf Schwarz", m.schrift.startsWith("Inter") && m.farbe === "rgb(255, 255, 255)" && m.grund === "rgb(0, 0, 0)", m);
+    pruefe("Inter, Weiß auf Schwarz", /^"?Inter/.test(m.schrift) && m.farbe === "rgb(255, 255, 255)" && m.grund === "rgb(0, 0, 0)", m);
     pruefe("Untertitel im unteren Fünftel", m.text.o >= m.video.u - m.video.h * 0.2 - 0.5 && m.text.u <= m.video.u + 0.5, m);
+    pruefe("Zwei Zeilen bleiben zwei Zeilen", m.text.h < m.px * 3.5, m);
     pruefe("Untertitel mittig", Math.abs(m.text.l + m.text.r - m.video.l - m.video.r) < 2, m);
     pruefe("Leiste liegt unter dem Bild", m.leiste.o >= m.video.u - 0.5, m);
     await cc.click();
@@ -158,10 +149,10 @@ try {
     await foto(seite, "4-vollbild");
     await seite.evaluate(() => { const v = document.querySelector(".nz-player video"); v.playbackRate = 0.25; v.play(); });
     await seite.waitForFunction(() => document.querySelector(".nz-player").classList.contains("is-idle"), null, { timeout: 6000 });
-    pruefe("Leiste geht nach 3 Sekunden, Untertitel bleiben", (await masse(seite)).leiste.o >= 1080 && (await p.locator(".nz-player__caption p").isVisible()));
+    pruefe("Leiste geht nach 3 Sekunden, Untertitel bleiben", (await masse(seite)).leiste.o >= await seite.evaluate(() => innerHeight) && (await p.locator(".nz-player__caption p").isVisible()));
     await foto(seite, "5-vollbild-ruhig");
     await seite.keyboard.press("Tab");
-    pruefe("Eine Taste holt die Leiste zurück", (await masse(seite)).leiste.u <= 1080.5);
+    pruefe("Eine Taste holt die Leiste zurück", (await masse(seite)).leiste.u <= await seite.evaluate(() => innerHeight) + 0.5);
     pruefe("Hinter dem Vollbild bekommt nichts den Fokus", await seite.evaluate(() => document.activeElement === document.body || document.fullscreenElement.contains(document.activeElement)));
     await seite.keyboard.press("f");
     await seite.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
@@ -356,8 +347,8 @@ try {
     pruefe("Lizenz: Zeile nennt Lizenz und Namen, keine KI", /^CC BY 4\.0 Damian Paderta, nozilla Kopieren$/.test((await zeile.innerText()).replace(/\s+/g, " ").trim().replace(/kopieren$/i, "Kopieren")), await zeile.innerText());
     await knopf.click();
     await p.getByRole("button", { name: "Kopiert" }).waitFor({ timeout: 2000 });
-    const text = await seite.evaluate(() => navigator.clipboard.readText());
-    pruefe("Lizenz: Knopf kopiert die ganze Angabe", text === "„Probe des Video-Players“ von Damian Paderta, nozilla, https://daimpad.github.io/nozilla-ci/components.html, Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de", text);
+    const text = motor === "chromium" && await seite.evaluate(() => navigator.clipboard.readText());
+    if (motor === "chromium") pruefe("Lizenz: Knopf kopiert die ganze Angabe", text === "„Probe des Video-Players“ von Damian Paderta, nozilla, https://daimpad.github.io/nozilla-ci/components.html, Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de", text);
     await foto(p, "9-lizenz-kopiert");
     await knopf.waitFor({ timeout: 4000 });
     pruefe("Lizenz: Knopf sagt danach wieder „Kopieren“", (await knopf.innerText()).trim().toLowerCase() === "kopieren");

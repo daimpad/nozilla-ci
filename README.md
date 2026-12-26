@@ -199,7 +199,7 @@ Player für die Erklärfilme, mit Untertiteln zum Ein- und Ausschalten. Er brauc
 - **Lokal ansehen:** nur über einen Webserver (`python3 -m http.server`). Öffnet man die Seite als Datei, sperrt der Browser die Untertitel, und der Schalter fehlt.
 - **iPhone:** Im Vollbild zeigt iOS nur das Video selbst; dort zeichnet das System die Untertitel in seinem eigenen Stil.
 
-`node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Hinweis auf die KI-Stimme, Lizenzzeile, Handy und Vollbild im Browser.
+`node scripts/pruefe-player.mjs` prüft Schalter, Tasten, Lage der Untertitel, Hinweis auf die KI-Stimme, Lizenzzeile, Handy und Vollbild im Browser. Mit `--browser firefox` oder `--browser webkit` in den anderen Maschinen; das echte Safari und das iPhone im Simulator prüft `scripts/pruefe-player-safari.mjs` auf einem Mac (Workflow „Player in Safari und Firefox“).
 
 ## 🎨 Farben
 

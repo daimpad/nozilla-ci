@@ -1,0 +1,57 @@
+# Der Video-Player außerhalb von Chrome: Firefox und das echte Safari auf einem Mac, dazu Safari im iPhone-Simulator.
+# Läuft nur, wenn sich am Player etwas ändert. Chrome prüft ci.yml bei jedem Pull Request.
+name: Player in Safari und Firefox
+
+on:
+  pull_request:
+    paths:
+      - video-player.css
+      - video-player.js
+      - design-system.css
+      - components.html
+      - scripts/pruefe-player*.mjs
+      - scripts/probe-server.mjs
+      - .github/workflows/player.yml
+  workflow_dispatch:
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Safari auf dem Mac
+        run: |
+          sudo safaridriver --enable
+          node scripts/pruefe-player-safari.mjs --bilder bilder
+      - name: Safari im iPhone-Simulator
+        if: ${{ !cancelled() }}
+        run: node scripts/pruefe-player-safari.mjs --iphone --bilder bilder
+      - name: Bilder zum Ansehen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: safari
+          path: bilder
+          retention-days: 7
+
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright mit Firefox und WebKit
+        run: |
+          npm install --global playwright@1.62.1
+          playwright install --with-deps firefox webkit
+      - name: Firefox
+        run: node scripts/pruefe-player.mjs --browser firefox
+      - name: WebKit
+        if: ${{ !cancelled() }}
+        run: node scripts/pruefe-player.mjs --browser webkit
