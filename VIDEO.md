@@ -320,14 +320,15 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Aufnahme in der Mitte der Satzpause geteilt und die Pause gedehnt; gekürzt
   wird eine Pause nie. Welcher Klang zu welchem Ereignis gehört, legt die
   Klangbibliothek der Serien fest.
-* Hintergrundmusik (entschieden am 26. 12. 2026): Unter dem ganzen Film läuft
+* Hintergrundmusik (entschieden am 26. 12. 2026): Unter jedem Film läuft
   ein Swing auf dem Becken eines Jazz-Drumsets, 168 Viertel je Minute wie das
   Intro. Er gibt den Takt vor: Jeder Schnitt und jeder Satzanfang liegt auf
   einem Viertel (7 Viertel sind 75 Bilder); dafür wird eine Pause gedehnt, nie
   gekürzt (`"raster": true` im Block `stimme`). Lautheit gegen die Stimme:
   allein −7 LU, unter der Stimme −17, unter einem Zitat −12,5, weit weg −20,
-  unter einer Frage −22 und nur Hi-Hat und Bassdrum, im Abspann −5. Vor einer
-  Pointe darf sie ganz schweigen, das legt die Regie fest. In Intro und Outro
+  unter einer Frage −22 und nur Hi-Hat und Bassdrum, im Abspann −5. Mindestens
+  einmal je Film schweigt sie ganz, vor der wichtigsten Pointe; die Stelle legt
+  die Regie fest. In Intro und Outro
   schweigt sie, unter einem Klang der Bibliothek sinkt sie um 6 dB. Die Regel
   „Klänge nur in Sprechpausen“ gilt weiter für die Klänge der Bibliothek. Die
   Musik setzt das Werkzeug der Serien für jeden Film neu.
