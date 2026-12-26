@@ -100,7 +100,7 @@ const rede = (f, x, y, s, an) => an ? li([0, 1, 2].map(i => { const w = (-24 + i
 const p57stempel = {
   n: 246,
   baue(svg) { this.g = raum("p57a-r", svg); },
-  kopf: (id, druck = 0) => kr(0, -232, 42, 6.5) + li("M-22,-250q8,-12 22,-13", 5) + fl("M-24,-194C-30,-150 -46,-128 -58,-112H58C46,-128 30,-150 24,-194Z", 6.5) + re(-30, -202, 60, 18, 5.5) + re(-122, -114, 244, 62 - druck * 10, 6.5) + li("M-92,-84H92", 4) + re(-108, -52 - druck * 10, 216, 30 + druck * 10, 6, INK),
+  kopf: (id, druck = 0) => kr(0, -232, 42, 6.5, INK) + li("M-22,-250q8,-12 22,-13", 6).replace(INK, WEISS) + fl("M-24,-194C-30,-150 -46,-128 -58,-112H58C46,-128 30,-150 24,-194Z", 6.5, INK) + re(-30, -202, 60, 18, 5.5) + re(-122, -114, 244, 62 - druck * 10, 6.5) + li("M-92,-84H92", 4) + re(-108, -52 - druck * 10, 216, 30 + druck * 10, 6, INK),
   abdruck: farbe => `<ellipse cx="0" cy="0" rx="74" ry="50" fill="none" stroke="${farbe}" stroke-width="8"/>` + haken(-2, 4, 56, 13, farbe),
   zeige(f) {
     // Drei Papiere im Takt von 40, dann die Brotdose; Stoß je bei 22
@@ -275,7 +275,7 @@ const p57uhr = {
   baue(svg) { this.g = raum("p57h-r", svg); },
   kopf(zeit, klingelt) {
     const h = zeit / 12, C = [0, -150], z = (w, l, b) => li(`M${C[0]},${C[1]}L${r1(C[0] + l * Math.sin(w * RUND))},${r1(C[1] - l * Math.cos(w * RUND))}`, b), k = klingelt * 5 * Math.sin(zeit * 0.7);
-    return li(`M-50,-40L-74,4M50,-40L74,4`, 14) + [-1, 1].map(q => `<g transform="translate(${q * 74 + k} -262) rotate(${q * 34})">${fl("M-44,10A44,44 0 0 1 44,10Z", 6) + li("M0,10V26", 8)}</g>`).join("") + li(`M${k * 1.6},-262V-290`, 8) + kr(k * 1.6, -296, 12, 5) + kr(...C, 122, 6.5) + kr(...C, 104, 4) + li(Array.from({ length: 12 }, (_, i) => { const w = i * 30 * RUND, a = i % 3 ? 88 : 78; return `M${ecken([[C[0] + a * Math.sin(w), C[1] - a * Math.cos(w)]])}L${ecken([[C[0] + 97 * Math.sin(w), C[1] - 97 * Math.cos(w)]])}`; }).join(""), 6) + z(h, 50, 12) + z(zeit, 78, 8) + kr(...C, 9, 4, INK);
+    return li(`M-50,-40L-74,4M50,-40L74,4`, 14) + [-1, 1].map(q => `<g transform="translate(${q * 74 + k} -262) rotate(${q * 34})">${fl("M-44,10A44,44 0 0 1 44,10Z", 6, INK) + li("M-28,-2A30,30 0 0 1 -8,-20", 5).replace(INK, WEISS) + li("M0,10V26", 8)}</g>`).join("") + li(`M${k * 1.6},-262V-290`, 8) + kr(k * 1.6, -296, 12, 5) + kr(...C, 122, 6.5) + kr(...C, 104, 4) + li(Array.from({ length: 12 }, (_, i) => { const w = i * 30 * RUND, a = i % 3 ? 88 : 78; return `M${ecken([[C[0] + a * Math.sin(w), C[1] - a * Math.cos(w)]])}L${ecken([[C[0] + 97 * Math.sin(w), C[1] - 97 * Math.cos(w)]])}`; }).join(""), 6) + z(h, 50, 12) + z(zeit, 78, 8) + kr(...C, 9, 4, INK);
   },
   zeige(f) {
     // Jede Akte treibt die Zeiger: Winkel wächst mit jeder Landung schneller; nach dem Griff laufen sie aus
@@ -324,7 +324,7 @@ const p57kringel = {
   kopf(f, an) {
     const C = [0, -172], n = 10, k = Math.floor(f / 3), r0 = 34, r1_ = 62;
     const kr_ = an > 0 ? um(...C, an, Array.from({ length: n }, (_, i) => { const w = (i * 36) * RUND, alt = (k - i + 100 * n) % n; return li(`M${ecken([[r0 * Math.cos(w), r0 * Math.sin(w)]])}L${ecken([[r1_ * Math.cos(w), r1_ * Math.sin(w)]])}`, mische(15, 4, alt / (n - 1))); }).join("")) : "";
-    return fl("M-24,-60H24L34,2H-34Z", 6, "url(#p57j-r)") + re(-56, -6, 112, 16, 6) + re(-168, -284, 336, 226, 6.5) + re(-148, -264, 296, 172, 5) + kr(0, -75, 5, 4) + kr_ + (an < 1 ? um(...C, 1 - an, li("M-52,-12v16M52,-12v16", 13) + li("M-30,24q30,24 60,0", 9)) : "") + li("M-128,-206L-92,-246", 5);
+    return fl("M-24,-60H24L34,2H-34Z", 6, "url(#p57j-r)") + re(-56, -6, 112, 16, 6) + re(-168, -284, 336, 226, 6.5) + re(-148, -264, 296, 172, 5, INK) + kr(0, -75, 5, 4) + (kr_ + (an < 1 ? um(...C, 1 - an, li("M-52,-12v16M52,-12v16", 13) + li("M-30,24q30,24 60,0", 9)) : "") + li("M-128,-206L-92,-246", 5)).replaceAll(`stroke="${INK}"`, `stroke="${WEISS}"`);
   },
   zeige(f) {
     const s = 0.88, X = 1080;
@@ -386,7 +386,7 @@ const p57trichter = {
   zeige(f) {
     const s = 0.8, X = 900, voll = sanft(f, 24, 40) * (1 - 0.96 * weich(anteil(f, 112, 56))), schuett = f > 14 && f < 112, wackel = f > 116 && f < 178 ? Math.sin(f * 1.7) * 3 : schuett ? Math.sin(f * 2.3) * 1.2 : 0;
     const zt = (x, y, w, g = 1) => um(x, y, g, re(-19, -13, 38, 26, 3.5) + li("M-10,-4H10M-10,4H4", 3), w);
-    const L = folge(f, LINKS, [[118, 14, { p: [-206, -640], h: "flach", d: 30 }], [182, 14, LINKS]]), R = folge(f, { p: [386, -270], h: "greift", d: -62 }, [[216, 16, { p: [386, -276], h: "greift" }]]);
+    const L = folge(f, LINKS, [[118, 14, { p: [-206, -640], h: "flach", d: 30 }], [182, 14, LINKS]]), R = folge(f, RECHTS, [[214, 14, { p: [236, -204], h: "offen" }]]);
     if (f > 130 && f < 184) L.p = [L.p[0] - 14 * Math.max(0, Math.sin((f - 130) / 2.8)) * (1 - sanft(f, 178, 5)), L.p[1]];
     const A = herr("p57l-r", { arme: [L, R] }), K = A.kragen, h = A.hand[1], oben = -282, B_ = 206;
     // Trichter: Rand, Haufen, Kegel, gebogene Tülle nach rechts über das Glas
@@ -397,11 +397,11 @@ const p57trichter = {
     // Karton von oben, zwei Klappen; die Zettel fallen in den Trichter
     const kw = mische(0, -128, sanft(f, 2, 14)) + 128 * sanft(f, 112, 14), kyy = -1000 - 330 * sanft(f, 114, 16) + (schuett ? 5 * Math.sin(f * 1.1) : 0), karton = um(-210, kyy, 1, fl("M-120,-92H120V92H-120Z", 6.5) + fl("M-120,-92L-160,-140H-40L-20,-92Z", 6) + fl("M120,-92L160,-140H40L20,-92Z", 6) + re(-30, -10, 60, 40, 5) + li("M-120,60H120", 4), -kw * -1 * -1 + 0);
     const fall = this.zettel.map(z => { const t = f - z.ab; if (t < 0 || t > 13) return ""; const u = t / 13; return zt(kx + mische(-96 + z.d, z.x * 0.9, u), mische(-930, ky + oben - 60 * voll, u * u * 0.6 + u * 0.4), z.w + t * 14); }).join("");
-    // Glas in der rechten Hand, ein Tropfen
-    const tr = f < 178 ? 0 : sanft(f, 178, 18), faellt = anteil(f, 200, 9), GX = h[0] + 8, boden = h[1] - 104, tropfen = (x, y, g) => um(x, y, g, fl("M0,-30C6,-14 18,-4 18,8A18,18 0 0 1 -18,8C-18,-4 -6,-14 0,-30Z", 5, GRUEN));
-    const glas = fl(`M${GX - 52},${boden - 70}Q${GX - 50},${boden} ${GX},${boden}Q${GX + 50},${boden} ${GX + 52},${boden - 70}Z`, 6) + li(`M${GX},${boden}V${boden + 108}M${GX - 34},${boden + 108}H${GX + 34}`, 7), drin = f >= 209 ? fl(`M${GX - 30},${boden - 12}H${GX + 30}Q${GX + 16},${boden - 3} ${GX},${boden - 3}T${GX - 30},${boden - 12}Z`, 4, GRUEN) : "";
+    // Das Glas steht auf dem Tisch genau unter der Tülle; ein einziger Tropfen
+    const tr = f < 178 ? 0 : sanft(f, 178, 18), faellt = anteil(f, 200, 9), GX = K[0] + 393, boden = -282, tropfen = (x, y, g) => um(x, y, g, fl("M0,-30C6,-14 18,-4 18,8A18,18 0 0 1 -18,8C-18,-4 -6,-14 0,-30Z", 5, GRUEN));
+    const glas = li(`M${GX},${boden}V${boden + 78}`, 9) + `<ellipse cx="${GX}" cy="${boden + 82}" rx="46" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>` + fl(`M${GX - 66},${boden - 116}Q${GX - 72},${boden} ${GX},${boden}Q${GX + 72},${boden} ${GX + 66},${boden - 116}Z`, 6), drin = f >= 209 ? fl(`M${GX - 46},${boden - 22}H${GX + 46}Q${GX + 26},${boden - 4} ${GX},${boden - 4}T${GX - 46},${boden - 22}Z`, 4, GRUEN) : "";
     const tropf = tr > 0 && faellt < 1 ? tropfen(muend[0], mische(muend[1] + 26 * tr, boden - 12, faellt * faellt), tr * 1.05) : "";
-    setze(this.g, imRaum(s, X, A.koerper + um(kx, ky, 1, kopf) + tisch("p57l-r", 560) + fall + karton + glas + drin + tropf + A.arm[0] + A.arm[1]));
+    setze(this.g, imRaum(s, X, A.koerper + um(kx, ky, 1, kopf) + tisch("p57l-r", 560) + fall + karton + A.arm[0] + A.arm[1] + glas + drin + tropf));
   }
 };
 

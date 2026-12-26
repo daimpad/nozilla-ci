@@ -141,7 +141,7 @@ const p63ballon = legetrick("p63b", 258, { bild: ["ballon", "fax"], papier: ["pa
   const schwing = schwebt ? 1.5 * Math.sin((f - 111) / 16) : [24, 39, 57].some(q => f >= q && f < q + 9) ? [1.4, -1.2, .6][Math.floor(f / 3) % 3] : 0, zieht = MENSCH.weich((f - 9) / 15);
   let s = NATUR.wolke(290, 300, 250, { form: 1 }) + NATUR.wolke(1530, 236, 300, { form: 2 }) + NATUR.platte(70, 1850, Y, { tiefe: 120, dicke: 22 });
   // Loch, sobald sich das Haus löst
-  if (hub > 4) s += vieleck([[HX - 232, Y - 6], [HX + 232, Y - 6], [HX + 192, Y - 66], [HX - 192, Y - 66]], WEISS, 5) + `<polygon points="${ecken([[HX - 232, Y - 6], [HX + 232, Y - 6], [HX + 192, Y - 66], [HX - 192, Y - 66]])}" fill="url(#${id})"/>`;
+  if (hub > 4) s += vieleck([[HX - 232, Y - 6], [HX + 232, Y - 6], [HX + 192, Y - 66], [HX - 192, Y - 66]], INK, 5);
 
   // unter dem Haus: Erde, Rohre, Kabel, der Keller
   const pendel = (i, a) => schwebt ? a * Math.sin((f - 111) / 11 + i * 1.7) : 0;
@@ -159,7 +159,7 @@ const p63ballon = legetrick("p63b", 258, { bild: ["ballon", "fax"], papier: ["pa
   // Haus und Ballon
   const RY = -186, knick = 1 - zieht, seil = (x0, x1) => { const x2 = x1 * BM, y2 = RY - 30 - 26 - (150 * BM) - 6, mx = (x0 + x2) / 2 + Math.sign(x0) * 26 * knick, my = (RY + 40 + y2) / 2 + 34 * knick; return zug(`M${x0},${RY + 40}Q${r1(mx)},${r1(my)} ${r1(x2)},${r1(y2)}`, 3.6); };
   const ballon = lage(`<use href="#${id}-ballon"/>`, { x: 0, y: RY - 24 - BB.h * BM / 2 + 10 * knick, um: [BB.b / 2, BB.h / 2], mass: [BM * (1 + .02 * knick), BM * (1 - .03 * knick)], dreh: wackel(f, 6, 1.2).dreh });
-  const alles = ballon + [[-164, -214], [-60, -150], [60, 150], [164, 214]].map(q => seil(...q)).join("") + unten + rathausZ(330, 128).replace("url(#@)", `url(#${id})`);
+  const alles = ballon + [[-164, -214], [-60, -150], [60, 150], [164, 214]].map(q => seil(...q)).join("") + unten + rathausZ(330, 128).replace("url(#@)", INK);
   const gruppe = `<clipPath id="${id}-loch"><rect x="0" y="-400" width="${W}" height="${Y - 8 + 400}"/></clipPath><g clip-path="url(#${id}-loch)">` + lage(alles, { x: HX, y: GRUND - hub - 400, dreh: schwing, um: [0, -400] }) + "</g>";
 
   // Kabel vom Rohrende zur Dose, später zur Hand
@@ -329,7 +329,7 @@ const p63kommoden = legetrick("p63d", 222, { bild: ["k1", "k2", "k4", "k5"], roh
 
 /* ---- 610 Auge am Fenster ---- */
 const p63auge = legetrick("p63e", 252, { bild: ["auge"], roh: ["iris"], papier: ["zeitung", "punkte"] }, (f, id) => {
-  const Y = 850, A = B("auge"), I = B("iris"), M = .62, EX = 930, EY = 418;
+  const Y = 850, A = B("auge"), I = B("iris"), M = .62, EX = 930, EY = 456;
   const FX = 540, FY = 128, FB = 780, FH = 520;                       // Fenster
   const aq = ([x, y]) => [x * A.q - A.x, y * A.q - A.y], IM = aq([598, 487]);
   const SPALT = [[400, 530], [430, 470], [480, 430], [540, 400], [620, 390], [700, 400], [770, 430], [830, 470], [880, 510], [930, 530], [880, 560], [780, 590], [700, 605], [620, 610], [540, 600], [470, 575], [420, 560]].map(aq);
@@ -351,10 +351,10 @@ const p63auge = legetrick("p63e", 252, { bild: ["auge"], roh: ["iris"], papier: 
   const schild = lage(zug("M0,-46V96", 4.5) + form("M-40,84H40L92,140V356H-92V140Z", GRUEN, 6) + kreis(0, 112, 11, WEISS, 5) + lage(kasten(-72, -26, 144, 154, WEISS, 5) + kopf, { y: 178 }) + [0, 14, 22, 38, 52, 60, 78, 94, 102, 118].map((x, i) => zug(`M${x - 58},318V344`, i % 3 ? 4 : 8)).join(""), { x: EX, y: FY + 40, dreh: pend, mass: .82 });
 
   // Figur
-  const g = 3.6, HALT = 1190, STEH = 1112;
+  const g = 3.6, HALT = 1132, STEH = 1054;
   const p = spiel(f, { x: 440, y: Y + 6, blick: 90, g, wer: "pferdeschwanz", strich: 5.4, mund: "ruhig", brauen: "gerade", kopf: { neig: 0 } }, [
     [0, "geh", HALT, { takt: 7, schritt: 24 }], [60, 6, { mund: "schief", brauen: "skeptisch" }], [66, 6, { blick: 180 }], [81, 6, { blick: 110, mund: "ruhig" }], [93, 3, { blick: 180, brauen: "hoch", mund: "o" }],
-    [99, "geh", STEH, { takt: 6, schritt: 20, blick: 270 }], [117, 6, { blick: 270, mund: "gepresst", brauen: "tief", lehne: -5 }], [AB, 6, { lehne: 8 }], [141, "geh", STEH + 72, { takt: 6, schritt: 20, blick: 270 }], [159, 6, { lehne: 0, mund: "o", brauen: "hoch" }], [189, 9, { mund: "schief", brauen: "skeptisch", kopf: { neig: 13 } }], [225, 6, { mund: "gepresst", brauen: "aerger" }]]);
+    [99, "geh", STEH, { takt: 6, schritt: 20, blick: 270 }], [117, 6, { blick: 270, mund: "gepresst", brauen: "tief", lehne: 9 }], [AB, 6, { lehne: 5 }], [141, "geh", STEH + 72, { takt: 6, schritt: 20, blick: 270 }], [159, 6, { lehne: 0, mund: "o", brauen: "hoch" }], [189, 9, { mund: "schief", brauen: "skeptisch", kopf: { neig: 13 } }], [225, 6, { mund: "gepresst", brauen: "aerger" }]]);
   const st = MENSCH.stelle(p), K = st.kopf;
 
   // Auge: am Glas, beim Abziehen, in den Händen
@@ -365,7 +365,7 @@ const p63auge = legetrick("p63e", 252, { bild: ["auge"], roh: ["iris"], papier: 
   if (f >= 69 && f < 84 || f >= 96 && f < 117) blick = [UNSCHULD[0] + (f % 18 < 9 ? 0 : 26), UNSCHULD[1]];
   if (f >= 117 && f < AB) blick = [70, 30];
   // abziehen: unten löst es sich zuerst, oben klebt es noch
-  const ZIEH = [[1, 0, 0], [.96, -1, 2], [.9, -2, 4], [.97, -1, 1], [.84, -4, 7], [.74, -7, 10]];
+  const ZIEH = [[1, 0, 0], [.97, -1, 2], [.93, -2, 4], [.98, -1, 1], [.91, -4, 6], [.87, -7, 9]];
   let e;
   if (f < 117) e = { x: EX, y: EY };
   else if (f < 135) { const z = ZIEH[Math.min(Math.floor((f - 117) / 3), 5)]; e = { x: EX + z[2] * 1.5, y: EY - A.h * M * (1 - z[0]) / 2, dreh: z[1], neig: -z[2], mass: [M, M * z[0]] }; }
@@ -377,7 +377,7 @@ const p63auge = legetrick("p63e", 252, { bild: ["auge"], roh: ["iris"], papier: 
   const eck = (dx, dy) => { const w = (e.dreh || 0) * Math.PI / 180, k = Array.isArray(e.mass) ? e.mass : [e.mass || M, e.mass || M], x = dx * k[0], y = dy * k[1]; return [e.x + x * Math.cos(w) - y * Math.sin(w), e.y + x * Math.sin(w) + y * Math.cos(w)]; };
   const greift = f >= 111, inHand = f >= 135;
   if (greift) {
-    const an = MENSCH.weich((f - 111) / 6), e1 = eck(96, A.h / 2 - 22), e2 = eck(150, A.h / 2 - 34), u = MENSCH.weich((f - 138) / 9), h1 = [p.x - 74, Y - 88], h2 = eck(110, -110);
+    const an = MENSCH.weich((f - 111) / 6), e1 = eck(44, A.h / 2 - 20), e2 = eck(92, A.h / 2 - 26), u = MENSCH.weich((f - 138) / 9), h1 = [p.x - 74, Y - 88], h2 = eck(110, -110);
     const zu1 = inHand ? [mische(e1[0], h1[0], u), mische(e1[1], h1[1], u)] : e1, zu2 = inHand ? [mische(e2[0], h2[0], u), mische(e2[1], h2[1], u)] : e2;
     p.arme = [{ von: p.arme[0] || {}, nach: { zu: zu2 }, t: an }, { von: p.arme[1] || {}, nach: { zu: zu1 }, t: an }];
     if (an >= 1) p.arme = [{ zu: zu2, haelt: true }, { zu: zu1, haelt: true }];
@@ -489,8 +489,8 @@ const p63wellen = legetrick("p63g", 264, { bild: ["schiff"], papier: ["karte", "
   // Antrieb: Kurbelrad, Pleuel zu den vier Wellen, alles sichtbar hinter dem Rahmen
   const RX = 1920, RY = 648, R = 80, kurbel = [RX + 46 * Math.cos(kw), RY + 46 * Math.sin(kw)];
   const hebel = [[640, 0], [700, 2.1], [762, 4.1], [826, .9]].map(([y, ph], i) => { const a = [1574, y + 50 + 26 * Math.cos(kw + ph) * (1 - .4 * ruhe)], b = [RX + 50 * Math.cos(kw + ph), RY + 50 * Math.sin(kw + ph)]; return zug(`M${r1(a[0])},${r1(a[1])}L${r1(b[0])},${r1(b[1])}`, 15) + `<path d="M${r1(a[0])},${r1(a[1])}L${r1(b[0])},${r1(b[1])}" stroke="${WEISS}" stroke-width="6" stroke-linecap="round"/>` + kreis(a[0], a[1], 9, WEISS, 4) + kreis(b[0], b[1], 7, WEISS, 4); }).join("");
-  const bock = form(`M${RX - 24},${RY - 10}L${RX - 96},${BODEN + 6}H${RX - 66}L${RX},${RY + 40}L${RX + 66},${BODEN + 6}H${RX + 96}L${RX + 24},${RY - 10}Z`, WEISS, 5);
-  const rad = kreis(RX, RY, R, WEISS, 6) + kreis(RX, RY, R - 16, WEISS, 3.5) + [0, 1, 2].map(i => { const a = kw + i * Math.PI / 3; return zug(`M${r1(RX - (R - 16) * Math.cos(a))},${r1(RY - (R - 16) * Math.sin(a))}L${r1(RX + (R - 16) * Math.cos(a))},${r1(RY + (R - 16) * Math.sin(a))}`, 4); }).join("");
+  const bock = form(`M${RX - 24},${RY - 10}L${RX - 96},${BODEN + 6}H${RX - 66}L${RX},${RY + 40}L${RX + 66},${BODEN + 6}H${RX + 96}L${RX + 24},${RY - 10}Z`, INK, 5);
+  const rad = kreis(RX, RY, R, INK, 6) + kreis(RX, RY, R - 16, WEISS, 3.5) + [0, 1, 2].map(i => { const a = kw + i * Math.PI / 3; return zug(`M${r1(RX - (R - 16) * Math.cos(a))},${r1(RY - (R - 16) * Math.sin(a))}L${r1(RX + (R - 16) * Math.cos(a))},${r1(RY + (R - 16) * Math.sin(a))}`, 4); }).join("");
   const griff = zug(`M${RX},${RY}L${r1(kurbel[0])},${r1(kurbel[1])}`, 18) + `<path d="M${RX},${RY}L${r1(kurbel[0])},${r1(kurbel[1])}" stroke="${WEISS}" stroke-width="8" stroke-linecap="round"/>` + kreis(RX, RY, 13, WEISS, 5) + kreis(kurbel[0], kurbel[1], 20, GRUEN, 5);
   // eine einzige Person hält das alles in Gang
   const g = 3.7, SX = 2040, HOCK = 2170, hocker = lage(kasten(-52, -92, 104, 16, WEISS, 5) + zug("M-38,-76L-46,0M38,-76L46,0M-42,-34H42", 7), { x: HOCK, y: BODEN + 8 });
@@ -529,11 +529,11 @@ const p63baum = legetrick("p63h", 252, { bild: ["eiche"], papier: ["punkte", "pa
   let s = NATUR.platte(60, 1860, Y - 10, { tiefe: 92, dicke: 20 });
   // Säule mit einer Dose, die nur zwei Löcher hat
   const wank = STOSS.some(q => f >= q && f < q + 6) ? reihe(f - (f >= STOSS[1] ? STOSS[1] : STOSS[0]), 0, [3, -2]) : 0;
-  const dose = lage(kasten(-16, -110, 32, 110, WEISS, 5) + kasten(-58, -10, 116, 14, WEISS, 5) + kasten(-34, -226, 68, 120, WEISS, 6) + kasten(-34, -206, 14, 80, WEISS, 4) + kreis(-27, -184, 4, INK, 0) + kreis(-27, -148, 4, INK, 0) + zug("M2,-200H20M2,-184H20", 4), { x: DOSE, y: Y + 6, dreh: wank });
+  const dose = lage(kasten(-16, -110, 32, 110, WEISS, 5) + kasten(-58, -10, 116, 14, WEISS, 5) + kasten(-34, -226, 68, 120, INK, 6) + kasten(-34, -206, 14, 80, WEISS, 4) + kreis(-27, -184, 4, INK, 0) + kreis(-27, -148, 4, INK, 0) + zug("M2,-200H20M2,-184H20", 4.5).replace(INK, WEISS), { x: DOSE, y: Y + 6, dreh: wank });
 
   // Bodenklappe: darunter die zweite Leitung
   const auf = f < 129 ? 0 : reihe(f, 129, [16, 42, 78, 112, 104, 108]);
-  const loch = form(`M${KLAPPE - 58},${Y + 14}H${KLAPPE + 62}L${KLAPPE + 78},${Y + 48}H${KLAPPE - 70}Z`, WEISS, 5) + (f >= 129 ? `<path d="M${KLAPPE - 58},${Y + 14}H${KLAPPE + 62}L${KLAPPE + 78},${Y + 48}H${KLAPPE - 70}Z" fill="url(#${id})"/>` : zug(`M${KLAPPE - 12},${Y + 36}h28`, 6));
+  const loch = form(`M${KLAPPE - 58},${Y + 14}H${KLAPPE + 62}L${KLAPPE + 78},${Y + 48}H${KLAPPE - 70}Z`, f >= 129 ? INK : WEISS, 5) + (f >= 129 ? "" : zug(`M${KLAPPE - 12},${Y + 36}h28`, 6));
   const deckel = auf ? (() => { const a = auf * Math.PI / 180, hx = KLAPPE + 70, hy = Y + 31, l = 130, q = [hx - l * Math.cos(a), hy - l * Math.sin(a) * .8]; return vieleck([[KLAPPE + 62, Y + 14], [KLAPPE + 78, Y + 48], [q[0] + 8, q[1] + 17], [q[0] - 8, q[1] - 17]], WEISS, 5); })() : "";
 
   // Figur zieht den Baum am eigenen Kabel herein
@@ -570,7 +570,7 @@ const p63baum = legetrick("p63h", 252, { bild: ["eiche"], papier: ["punkte", "pa
   }
   // Baum auf dem Rollwagen, Wurzeln aus Kabeln
   const ANT = KLICK + 15, ruckt = f >= ANT && f < ANT + 12 ? reihe(f, ANT, [2.4, -2, 1.4, -.6]) : zieht ? 1.6 * Math.sin(f / 4) : f < 72 ? reihe(f, 60, [2.6, -1.4, .6, 0]) : 0, BY = Y - 70;
-  const wagen = [-150, 150].map(q => kreis(WX + q, Y + 2, 32, WEISS, 6) + kreis(WX + q, Y + 2, 8, WEISS, 4) + [0, 1, 2].map(i => { const a = rollt + i * Math.PI / 3; return zug(`M${r1(WX + q - 25 * Math.cos(a))},${r1(Y + 2 - 25 * Math.sin(a))}L${r1(WX + q + 25 * Math.cos(a))},${r1(Y + 2 + 25 * Math.sin(a))}`, 3); }).join("")).join("") + kasten(WX - 220, BY + 6, 440, 26, WEISS, 6);
+  const wagen = [-150, 150].map(q => kreis(WX + q, Y + 2, 32, INK, 6) + kreis(WX + q, Y + 2, 25, WEISS, 3) + kreis(WX + q, Y + 2, 8, WEISS, 4) + [0, 1, 2].map(i => { const a = rollt + i * Math.PI / 3; return zug(`M${r1(WX + q - 25 * Math.cos(a))},${r1(Y + 2 - 25 * Math.sin(a))}L${r1(WX + q + 25 * Math.cos(a))},${r1(Y + 2 + 25 * Math.sin(a))}`, 3); }).join("")).join("") + kasten(WX - 220, BY + 6, 440, 26, WEISS, 6);
   const STAMM = [(319 + 575) / 2, E.h - 14], schwing = zieht ? -16 : f < 78 ? reihe(f, 60, [22, 10, -8, -4, 2, 0]) : 0;
   const wurzeln = [[-96, -190, 58, 12], [-52, -250, 96, 30], [30, 118, 74, 20], [84, 196, 92, -8]].map(([a, b, tief, w], i) => { const e = [WX + b + schwing * .7, BY + 32 + tief - 34], l = kabel([[WX + a, BY - 4], [WX + (a + b) / 2, BY - 34], [WX + b, BY - 10], e], 12); return l + stecker({ x: e[0], y: e[1], dreh: 90 + w * .5 + schwing }, .72); }).join("");
   // Blätter: sprießen, sobald der Strom oben ankommt
@@ -678,7 +678,7 @@ const p63denkmal = legetrick("p63j", 264, { bild: ["dkopf", "dleib", "darmnah", 
   s += lage(kasten(-150, -26, 300, 30, WEISS, 6) + kasten(-122, -122, 244, 96, WEISS, 6) + kasten(-142, -150, 284, 28, WEISS, 6) + kasten(-70, -104, 140, 60, WEISS, 4) + zug("M-48,-86H48M-48,-72H30M-48,-58H42", 4) + (f >= LAND ? [[-52, 0], [30, 0]].map(([x]) => `<path d="M${x},-153q12,-7 30,0Z"${strichel(3)} fill="${INK}"/>`).join("") : ""), { x: SX, y: Y + 8 });
   // Nummernspender
   const NX = X2 + 184, wank = f >= ZUPF && f < ZUPF + 9 ? reihe(f, ZUPF, [-4, 3, -1]) : wumm ? 1.5 : 0;
-  s += lage(kasten(-46, -8, 92, 14, WEISS, 5) + kasten(-13, -210, 26, 204, WEISS, 5) + kasten(-46, -304, 92, 104, WEISS, 6) + kreis(6, -262, 24, WEISS, 5) + kreis(6, -262, 8, WEISS, 4) + kasten(-52, -238, 14, 26, WEISS, 4) + (f < ZUPF ? form(`M-52,-236H-${64 + (f >= ZUPF - 9 ? 14 : 0)}V-214H-52Z`, GRUEN, 4) : f < ZUPF + 24 ? "" : form(`M-52,-236H-${reihe(f, ZUPF + 24, [58, 64])}V-214H-52Z`, WEISS, 4)), { x: NX, y: Y + 4 - Math.abs(wumm) * .5, dreh: wank });
+  s += lage(kasten(-46, -8, 92, 14, WEISS, 5) + kasten(-13, -210, 26, 204, WEISS, 5) + kasten(-46, -304, 92, 104, INK, 6) + kreis(6, -262, 24, WEISS, 5) + kreis(6, -262, 8, WEISS, 4) + kasten(-52, -238, 14, 26, WEISS, 4) + (f < ZUPF ? form(`M-52,-236H-${64 + (f >= ZUPF - 9 ? 14 : 0)}V-214H-52Z`, GRUEN, 4) : f < ZUPF + 24 ? "" : form(`M-52,-236H-${reihe(f, ZUPF + 24, [58, 64])}V-214H-52Z`, WEISS, 4)), { x: NX, y: Y + 4 - Math.abs(wumm) * .5, dreh: wank });
   // Schalter am Ende der Schlange
   s += lage(kasten(-84, -214, 190, 214, WEISS, 6) + kasten(-104, -236, 224, 26, WEISS, 6) + kasten(-60, -452, 160, 216, WEISS, 6) + [0, 1, 2, 3, 4, 5].map(i => zug(`M-60,${-452 + 24 * (i + 1)}H100`, 4)).join("") + zug("M20,-308V-262M-30,-262H70", 4) + kasten(-60, -184, 142, 154, WEISS, 4), { x: 1742, y: Y + 6 });
 
@@ -692,7 +692,9 @@ const p63denkmal = legetrick("p63j", 264, { bild: ["dkopf", "dleib", "darmnah", 
   // Staub und Risse beim Aufprall
   const staub = f >= LAND && f < LAND + 15 ? [-1, 1].map(k => { const t = Math.floor((f - LAND) / 3); return NATUR.wolke(X1 + 20 + k * (96 + t * 26), Y + 22, 130 - t * 18, { form: k > 0 ? 1 : 2, strich: 4.5 }); }).join("") : "";
   const krumen = beb && beb !== LAND ? [-34, 6, 40].map(x => vieleck([[st.x + x, Y + 8], [st.x + x + 12, Y + 2], [st.x + x + 15, Y + 13]], WEISS, 3)).join("") : "";
-  return lage(s + mensch(b) + mensch(a) + statue({ ...st, y: st.y + 14 * (f < SPRUNG ? .4 : 1) }) + krumen + staub, { y: wumm });
+  const figur = statue({ ...st, y: st.y + 14 * (f < SPRUNG ? .4 : 1) });
+  // Beim Vortritt schwingt der Steinarm hinter dem Kopf vorbei, nicht über das Gesicht
+  return lage(s + (f >= ANK ? figur : "") + mensch(b) + mensch(a) + (f >= ANK ? "" : figur) + krumen + staub, { y: wumm });
 });
 Object.assign(EFFEKTE, { p63bueste, p63ballon, p63mond, p63kommoden, p63auge, p63uhr, p63wellen, p63baum, p63tippt, p63denkmal });
 }

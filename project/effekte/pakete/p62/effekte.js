@@ -106,7 +106,7 @@ const flaeche = (x, y, b, h) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Mat
 /* Rand um ein Bild, ganz außerhalb: füllt das Bild die Fläche, ist er nicht zu sehen */
 const rahmen = (x, y, b, h, w = 5) => `<rect x="${r1(x - w / 2)}" y="${r1(y - w / 2)}" width="${r1(b + w)}" height="${r1(h + w)}" fill="none" stroke="${INK}" stroke-width="${w}"/>`;
 /* Bilderrahmen mit Leiste */
-const leiste = (x, y, b, h, d = 26) => `<path d="M${r1(x - d)},${r1(y - d)}h${r1(b + 2 * d)}v${r1(h + 2 * d)}h${r1(-b - 2 * d)}ZM${r1(x)},${r1(y)}v${r1(h)}h${r1(b)}v${r1(-h)}Z" fill="${WEISS}" stroke="none"/>` + rahmen(x, y, b, h) + rahmen(x - d + 5, y - d + 5, b + 2 * d - 10, h + 2 * d - 10) + S(`M${x - d + 3},${y - d + 3}L${x - 3},${y - 3}M${x + b + d - 3},${y - d + 3}L${x + b + 3},${y - 3}M${x - d + 3},${y + h + d - 3}L${x - 3},${y + h + 3}M${x + b + d - 3},${y + h + d - 3}L${x + b + 3},${y + h + 3}`, 3.5);
+const leiste = (x, y, b, h, d = 26, fuell = WEISS, linie = INK) => `<path d="M${r1(x - d)},${r1(y - d)}h${r1(b + 2 * d)}v${r1(h + 2 * d)}h${r1(-b - 2 * d)}ZM${r1(x)},${r1(y)}v${r1(h)}h${r1(b)}v${r1(-h)}Z" fill="${fuell}" stroke="none"/>` + rahmen(x, y, b, h) + rahmen(x - d + 5, y - d + 5, b + 2 * d - 10, h + 2 * d - 10) + S(`M${x - d + 3},${y - d + 3}L${x - 3},${y - 3}M${x + b + d - 3},${y - d + 3}L${x + b + 3},${y - 3}M${x - d + 3},${y + h + d - 3}L${x - 3},${y + h + 3}M${x + b + d - 3},${y + h + d - 3}L${x + b + 3},${y + h + 3}`, 3.5, linie);
 /* ==== 595 Schublade zu, Schublade auf ====================================
    Blick von oben auf den Schreibtisch. Die Szene liegt in einer Schublade, die beim Schließen klemmt; in der nächsten liegt das nächste Bild. */
 const p62lade = wechsel("p62la", 196, (f, bild) => {
@@ -119,8 +119,8 @@ const p62lade = wechsel("p62la", 196, (f, bild) => {
   const h = -Math.abs(bumm), ding = (x, y, w, svg, k = 1) => G(x + bumm * k * .4, y + h * k, svg, w + bumm * k * .5);
   const taste = [...Array(4)].map((_, z) => [...Array(12)].map((_, q) => z === 3 && q > 2 && q < 9 ? (q === 3 ? R(-268 + q * 45, -78 + z * 40, 260, 30, WEISS, 3.5) : "") : R(-268 + q * 45, -78 + z * 40, 35, 30, WEISS, 3.5)).join("")).join("");
   const platte = R(-40, -42.5, W + 80, K0 + 40) + S(`M0,${K0 - 16}H${W}`, 3.5) +
-    ding(960, 226, 0, R(-292, -98, 584, 190) + taste) + ding(1420, 236, 8, D("M-44,-62Q0,-84 44,-62L52,40Q0,92 -52,40Z") + S("M0,-72V-10M-50,-10H50", 3.5)) +
-    ding(1690, 214, 0, K(0, 0, 84) + K(0, 0, 58, "url(#p62-r)", 3.5) + D("M80,-20h34q22,0 22,20t-22,20h-34Z"), 1.6) +
+    ding(960, 226, 0, R(-292, -98, 584, 190, INK) + taste) + ding(1420, 236, 8, D("M-44,-62Q0,-84 44,-62L52,40Q0,92 -52,40Z") + S("M0,-72V-10M-50,-10H50", 3.5)) +
+    ding(1690, 214, 0, K(0, 0, 84) + K(0, 0, 58, INK, 3.5) + D("M80,-20h34q22,0 22,20t-22,20h-34Z"), 1.6) +
     ding(330, 190, -7, R(-150, -200, 300, 380) + S("M-112,-60h210M-112,-20h224M-112,20h180M-112,60h224M-112,100h120", 3.5)) + ding(560, 210, 24, R(-9, -120, 18, 210) + V([[-9, 90], [9, 90], [0, 122]]) + S("M-9,-96h18", 3.5), 1.4);
   // Hand: schiebt zweimal zu, zieht die zweite auf
   let hand = "";
@@ -178,7 +178,7 @@ const p62umhang = wechsel("p62um", 262, (f, bild) => {
   const wipp = f > AB && f < HOCH ? 5 * Math.sin((f - AB) / 4.6 * Math.PI * 2) : 0;
   const y0 = PY + lauf(f, [[42, 0], [47, -18], [60, TIEF]])[0] + wipp, y1 = PY + lauf(f, [[HOCH + 2, TIEF], [HOCH + 15, -18], [HOCH + 20, 0]])[0] + wipp;
   const HAENGT = HOCH + 20, STUPS = HAENGT + 44, W0 = 6.5, kipp = f < HAENGT + 5 ? 0 : f < STUPS ? W0 * (1 - Math.exp(-(f - HAENGT - 5) / 5) * Math.cos((f - HAENGT - 5) / 4.2)) : W0 * Math.exp(-(f - STUPS) / 4.5) * Math.cos((f - STUPS) / 3.4) * (f < STUPS + 22 ? 1 : 0);
-  const gemaelde = (q, d, y, w) => `<g transform="translate(${r1(PX + d)} ${r1(y)})${w ? ` rotate(${w.toFixed(2)} ${B / 2} -60)` : ""}">${bild(q, lage(0, 0, s))}${leiste(0, 0, B, T)}</g>`;
+  const gemaelde = (q, d, y, w) => `<g transform="translate(${r1(PX + d)} ${r1(y)})${w ? ` rotate(${w.toFixed(2)} ${B / 2} -60)` : ""}">${bild(q, lage(0, 0, s))}${leiste(0, 0, B, T, 26, INK, WEISS)}</g>`;
   // Träger: links vorwärts, rechts rückwärts; die Hände bleiben am Rahmen
   const griff = (x, y, sd) => [{ zu: [x - sd * 4, y + T - 34], hand: "faust", haelt: true }, { zu: [x + sd * 26, y + T + 22], hand: "offen", haelt: true }];
   const paarung = (nr, d, y) => {
@@ -228,7 +228,7 @@ const p62stock = wechsel("p62st", 186, (f, bild) => {
   const pendel = 6 * Math.sin(f / 9);
   zw += `<g transform="rotate(${pendel.toFixed(1)} 1700 ${O + 250})">` + S(`M1700,${O + 250}q-30,70 0,150t0,120`, 5) + G(1700, O + 520, R(-20, 0, 40, 46) + R(-14, 46, 8, 22, WEISS, 3.5) + R(6, 46, 8, 22, WEISS, 3.5)) + "</g>";
   // Die Tasse steht seit Jahren auf dem Rohr
-  const tx = 730, tasse = G(tx, D0, D("M-34,-66H34V-12Q34,0 20,0H-20Q-34,0 -34,-12Z") + S("M34,-54h12q14,0 14,17t-14,17h-12", 5) + S("M-14,-66L-30,-100", 5) + S("M-34,-24H34", 3.5), 0, 1.55) + S(`M${tx - 120},${D0 - 6}h34M${tx + 86},${D0 - 6}h46M${tx + 104},${D0 - 18}h16`, 3.5);
+  const tx = 730, tasse = G(tx, D0, S("M34,-54h12q14,0 14,17t-14,17h-12", 5) + D("M-34,-66H34V-12Q34,0 20,0H-20Q-34,0 -34,-12Z", INK) + S("M-14,-66L-30,-100", 5) + S("M-31,-24H31", 3.5, WEISS), 0, 1.55) + S(`M${tx - 120},${D0 - 6}h34M${tx + 86},${D0 - 6}h46M${tx + 104},${D0 - 18}h16`, 3.5);
   // Handwerker: sucht, sieht die Kamera, zeigt die leeren Hände
   const X = 1430, g = 4.4, Y = D0 + 2;
   const fig = M.zeichne(spiel(f, { x: X, y: Y, g, blick: 90, wer: "beanie", saat: 5, arme: paar(90, { zu: [X + 38, Y - 392], hand: "offen", lage: "vorn" }, { winkel: [14, 30] }), brauen: "skeptisch", mund: "schief", seh: [.8, 0] }, [
@@ -310,8 +310,8 @@ const p62kamera = wechsel("p62ka", 170, (f, bild) => {
   const wand = (q, x, sd) => { const k = sd > 0 ? x + W : x; return V([[k, 420], [k + sd * 210, E], [k + sd * 176, E], [k, 500]]) + stange([k, 900], [k + sd * 172, 900], 14) + R(sd > 0 ? k + 2.5 : k - 24.5, -120, 22, E + 120) + bild(q, lage(x, 0)) + S(`M${x - 2.5},-120V${E}M${x + W + 2.5},-120V${E}M${x},-2.5H${x + W}`, 5) + R(sd > 0 ? k + 130 : k - 214, E - 34, 84, 34); };
   const studio = `<rect x="-900" y="-900" width="6600" height="3200" fill="${PAPIER}"/>` + V([[-900, E], [5700, E], [5700, 1640], [-900, 1640]]) + S(`M-900,1120H5700`, 3.5) + S([...Array(20)].map((_, i) => `M${1000 + i * 150},1120V1640`).join(""), 3.5);
   // Scheinwerfer auf Stativ, sein Kabel liegt quer über dem Weg
-  const SX = 2610, licht = stange([SX, 420], [SX, 1000], 16) + stange([SX, 980], [SX - 92, 1110], 12) + stange([SX, 980], [SX + 74, 1110], 12) + stange([SX, 980], [SX, 1126], 12) + G(SX, 380, V([[-60, -58], [66, -74], [66, 74], [-60, 58]]) + R(-104, -40, 44, 80) + S("M66,-74L104,-112M66,74L104,112", 5) + V([[66, -74], [104, -112], [104, 112], [66, 74]], RP), 168);
-  const zug = f < 14 ? 0 : 1 - Math.exp(-(f - 14) / 10), kabel = d => `M${SX},1126C${SX - 90},1230 ${X2 + 60},1250 ${X2 - 60},1196S${X1 + 150},${r1(1150 - 40 * zug)} ${X1 + 60},${r1(1176 - 30 * zug)}S${X1 - 120},1250 ${X1 - 300},1210S1500,1300 1200,1240`, strippe = `<path d="${kabel(0)}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="${kabel(0)}" fill="none" stroke="${WEISS}" stroke-width="8" stroke-linecap="round"/>`;
+  const SX = 2610, licht = stange([SX, 420], [SX, 1000], 16) + stange([SX, 980], [SX - 92, 1110], 12) + stange([SX, 980], [SX + 74, 1110], 12) + stange([SX, 980], [SX, 1126], 12) + G(SX, 380, V([[-60, -58], [66, -74], [66, 74], [-60, 58]], INK) + S("M-28,-44V44M4,-48V48", 5, WEISS) + R(-104, -40, 44, 80, INK) + S("M66,-74L104,-112M66,74L104,112", 5) + V([[66, -74], [104, -112], [104, 112], [66, 74]], RP), 168);
+  const zug = f < 14 ? 0 : 1 - Math.exp(-(f - 14) / 10), kabel = d => `M${SX},1126C${SX - 90},1230 ${X2 + 60},1250 ${X2 - 60},1196S${X1 + 150},${r1(1150 - 40 * zug)} ${X1 + 60},${r1(1176 - 30 * zug)}S${X1 - 120},1250 ${X1 - 300},1210S1500,1300 1200,1240`, strippe = `<path d="${kabel(0)}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
   // Zwei vom Team: Eine erschrickt, einer beugt sich zur Kamera
   const g = 6.2, a = M.zeichne(spiel(f, { x: X1, y: Y + 40, g, blick: 90, wer: "knoten", saat: 2, arme: RUHT, mund: "ruhig" }, [
     [16, 7, { arme: [{ winkel: [70, 60], hand: "offen" }, { winkel: [96, 40], hand: "offen" }], lehne: 9, ...STAUNT }], [FALL + 4, 10, { blick: 45, lehne: 0, arme: [{ winkel: [30, 118], hand: "offen" }, { winkel: [30, 118], hand: "offen" }], kopf: { neig: 8 } }], [FALL + 22, 10, { seh: [.3, .7], brauen: "sorge", mund: "klein" }], [HEBT + 2, 12, { arme: RUHT, seh: [.6, .2], mund: "schief" }]]));
@@ -341,7 +341,7 @@ const p62kugel = wechsel("p62ku", 226, (f, bild) => {
   const liegt = 1 - .75 * wirbelt * (1 - weg(f, 132, 34)), hy = CY + RG - 78 * u * (.35 + .65 * liegt) + 300 * (1 - u), decke = D(`M${CX - 460},${r1(hy + 16)}q90,-30 190,-10t210,-8t200,6t220,-2V${CY + RG + 400}H${CX - 460}Z`);
   const innen = bild(f < TAUSCH ? "a" : "b", lage(PX, PY, s)) + (u > .02 ? decke : "") + schnee;
   const glas = `<circle cx="${CX}" cy="${CY}" r="${r1(rand + 2.5)}" fill="none" stroke="${INK}" stroke-width="5"/>` + S(`M${r1(CX - rand * .87)},${r1(CY - rand * .24)}A${r1(rand * .9)},${r1(rand * .9)} 0 0 1 ${r1(CX - rand * .56)},${r1(CY - rand * .7)}M${r1(CX - rand * .46)},${r1(CY - rand * .77)}l${r1(rand * .05)},${r1(-rand * .025)}`, 9);
-  const fy = CY + RG, fuss = D(`M${CX - 250},${fy - 64}Q${CX},${fy + 20} ${CX + 250},${fy - 64}L${CX + 306},${Y - 14}Q${CX},${Y + 26} ${CX - 306},${Y - 14}Z`) + S(`M${CX - 268},${fy - 30}Q${CX},${fy + 56} ${CX + 268},${fy - 30}`, 3.5) + R(CX - 70, fy + 40, 140, 42, WEISS, 3.5);
+  const fy = CY + RG, fuss = D(`M${CX - 250},${fy - 64}Q${CX},${fy + 20} ${CX + 250},${fy - 64}L${CX + 306},${Y - 14}Q${CX},${Y + 26} ${CX - 306},${Y - 14}Z`, INK) + S(`M${CX - 262},${fy - 30}Q${CX},${fy + 56} ${CX + 262},${fy - 30}`, 3.5, WEISS) + R(CX - 70, fy + 40, 140, 42, WEISS, 3.5);
   const kugel = `<g transform="rotate(${kipp.toFixed(2)} ${CX} ${Y})"><circle cx="${CX}" cy="${CY}" r="${r1(rand)}" fill="${PAPIER}"/>${aus("p62ku-c", innen, `<circle cx="${CX}" cy="${CY}" r="${r1(rand)}"/>`)}${glas}${u > 0 ? fuss : ""}</g>`;
   // Figur stößt zweimal an und staunt über das Ergebnis
   const g = 4.4, X = 1252, an = a => { const q = kipp * Math.PI / 180, x = CX + RG * Math.cos(a) + 6, y = CY + RG * Math.sin(a); return [CX + (x - CX) * Math.cos(q) - (y - Y) * Math.sin(q), Y + (x - CX) * Math.sin(q) + (y - Y) * Math.cos(q)]; };
@@ -365,10 +365,10 @@ const p62schluessel = (() => {
     // Der Schlüssel läuft zurück, beim Aufziehen vorwärts in drei halben Drehungen
     const schub = i => M.weich(anteil(f, DREH + i * 17, 13)), halb = schub(0) + schub(1) + schub(2), dreh = Math.PI / 2 + (m - LAUF[STEHT]) * .19 - halb * Math.PI;
     const c = Math.sin(dreh), sch = (() => {
-      const h = Math.max(Math.abs(c), .1), fl = sd => D(`M-13,0C-40,${r1(sd * 30 * h)} -52,${r1(sd * 70 * h)} -44,${r1(sd * 98 * h)}C-34,${r1(sd * 126 * h)} 34,${r1(sd * 126 * h)} 44,${r1(sd * 98 * h)}C52,${r1(sd * 70 * h)} 40,${r1(sd * 30 * h)} 13,0Z`) + `<ellipse cx="0" cy="${r1(sd * 76 * h)}" rx="17" ry="${r1(22 * h)}" fill="${PAPIER}" stroke="${INK}" stroke-width="5"/>`;
-      return stange([-KX + PX + B + 22, 0], [-10, 0], 30) + R(-KX + PX + B + 24, -32, 22, 64) + fl(1) + fl(-1) + R(-17, -21, 34, 42);
+      const h = Math.max(Math.abs(c), .1), fl = sd => D(`M-13,0C-40,${r1(sd * 30 * h)} -52,${r1(sd * 70 * h)} -44,${r1(sd * 98 * h)}C-34,${r1(sd * 126 * h)} 34,${r1(sd * 126 * h)} 44,${r1(sd * 98 * h)}C52,${r1(sd * 70 * h)} 40,${r1(sd * 30 * h)} 13,0Z`, INK) + `<ellipse cx="0" cy="${r1(sd * 76 * h)}" rx="17" ry="${r1(22 * h)}" fill="${PAPIER}" stroke="${INK}" stroke-width="5"/>`;
+      return stange([-KX + PX + B + 22, 0], [-10, 0], 30) + R(-KX + PX + B + 24, -32, 22, 64) + fl(1) + fl(-1) + R(-17, -21, 34, 42, INK);
     })();
-    const RY = PY + T + 62, rad = (rx, i) => G(rx, RY + 38, K(0, 0, 50) + K(0, 0, 30, WEISS, 3.5) + S("M-30,0H30M0,-30V30", 3.5) + K(0, 0, 8, INK, 0), x * 1.15);
+    const RY = PY + T + 62, rad = (rx, i) => G(rx, RY + 38, K(0, 0, 50, INK) + K(0, 0, 30, WEISS, 3.5) + S("M-30,0H30M0,-30V30", 3.5) + K(0, 0, 8, INK, 0), x * 1.15);
     const kasten = `<g transform="translate(${r1(x)} ${r1(-hub)}) rotate(${kipp.toFixed(2)} ${PX + B / 2} ${Y})">` + G(KX, KY, sch) + bild("a", lage(PX, PY, s)) + leiste(PX, PY, B, T, 30) + R(PX - 40, PY + T + 30, B + 80, 34) + [[-15, -15], [B + 15, -15], [-15, T + 15], [B + 15, T + 15]].map(([a, b]) => K(PX + a, PY + b, 6, INK, 0)).join("") + "</g>" + `<g transform="translate(${r1(x)} 0)">${[PX + 120, PX + B - 120].map(rad).join("")}</g>`;
     const boden_ = boden(50, 1870, Y + 8, 100);
     // Figur: kommt, stutzt, dreht dreimal, lässt los
@@ -395,7 +395,7 @@ const p62fern = { n: 262, ...eigen(f => {
   const mundA = silbe < 0 ? (f >= 200 ? "gepresst" : "staunen") : ["klein", "o", "staunen"][silbe];
   // Tisch mit der Fernbedienung
   const tisch = R(TX - 116, Y - 176, 232, 18) + stange([TX - 84, Y - 158], [TX - 84, Y - 8], 11) + stange([TX + 84, Y - 158], [TX + 84, Y - 8], 11);
-  const fern = () => R(-21, -62, 42, 124) + K(0, -42, 8, WEISS, 3.5) + [0, 1, 2].map(i => [-9, 9].map(x => R(x - 5, -22 + i * 18, 10, 10, WEISS, 3.5)).join("")).join("") + S("M-9,40H9", 3.5);
+  const fern = () => R(-21, -62, 42, 124, INK) + K(0, -42, 8, WEISS, 3.5) + [0, 1, 2].map(i => [-9, 9].map(x => R(x - 5, -22 + i * 18, 10, 10, WEISS, 3.5)).join("")).join("") + S("M-9,40H9", 5, WEISS);
   const inHand = f >= NIMMT + 4, hx = XA + 118, hy = Y - 262;
   const druck = [...LAUT, STUMM, ...WILD].some(t => f >= t - 2 && f < t + 3);
   const halten = (dx = 0, dy = 0, tipp = 0) => paar(90, { zu: [hx + dx, hy + dy], hand: "faust", haelt: true }, { zu: [hx + dx + 4, hy + dy - 26 + tipp], hand: "faust", haelt: true });
@@ -416,7 +416,7 @@ const p62fern = { n: 262, ...eigen(f => {
   // Anzeige wie am Fernseher: Lautstärke, dann das Zeichen für stumm
   const lautsprecher = fuell => D("M-58,-26H-22L26,-68V68L-22,26H-58Z", fuell);
   const OX = 1640, OY = 170, anzeige = stumm ? G(OX, OY, lautsprecher(GRUEN) + S("M56,-34L118,34M118,-34L56,34", 12), 0, 1.25 + .5 * (1 - weg(f, STUMM, 8))) : f >= LAUT[0] ? G(OX - 60, OY, lautsprecher(WEISS) + [0, 1, 2, 3, 4].map(i => R(56 + i * 34, 30 - i * 17, 22, 38 + i * 17, i < 2 + laut - .5 ? INK : WEISS)).join("")) : "";
-  const liegt = inHand && f < LEGT ? "" : G(TX - 40, Y - 186, `<g transform="scale(1 .28)">${R(-62, -21, 124, 42)}${K(-42, 0, 8, WEISS, 3.5)}</g>` + R(-62, -8, 124, 12)), haelt = inHand && f < LEGT ? G(...(q => [q[0] + 8, q[1] - 34])(M.stelle(A).haende[0]), fern(), f < MERKT ? 24 : 34) : "";
+  const liegt = inHand && f < LEGT ? "" : G(TX - 40, Y - 186, `<g transform="scale(1 .28)">${R(-62, -21, 124, 42, INK)}${K(-42, 0, 8, WEISS, 3.5)}</g>` + R(-62, -8, 124, 12, INK)), haelt = inHand && f < LEGT ? G(...(q => [q[0] + 8, q[1] - 34])(M.stelle(A).haende[0]), fern(), f < MERKT ? 24 : 34) : "";
   const buehne = boden(330, 1700, Y, 120) + G(500, Y - 6, D("M-46,0L-56,-74H56L46,0Z") + S("M0,-74C-6,-140 -46,-170 -84,-176M0,-74C4,-160 30,-206 74,-226M0,-74C0,-170 -14,-222 -22,-262", 5) + D("M-84,-176q-44,-26 -14,-54q34,10 14,54Z") + D("M74,-226q10,-52 52,-40q6,40 -52,40Z") + D("M-22,-262q-34,-40 2,-70q28,34 -2,70Z"));
   // Wilde Knöpfe: Bild gestaucht, auf dem Kopf, gespiegelt, dann wieder normal, nur der Ton bleibt weg
   const phase = f < WILD[0] ? 0 : f < WILD[1] ? 1 : f < WILD[2] ? 2 : f < WILD[3] ? 3 : 0;

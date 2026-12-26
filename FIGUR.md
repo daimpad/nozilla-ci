@@ -490,7 +490,8 @@ Figur bewegt, auch in Metaphern):
 * **Im Stand steht ein Fuß vor dem anderen,** im Profil um eine halbe Schuhlänge.
 * **Arme setzen an der Schulter an** und knicken nach außen oder nach hinten, nie nach
   innen oder hinter den Rücken. Von hinten gesehen und im Weggehen hängen sie neben dem
-  Körper, nicht davor und nicht gekreuzt.
+  Körper, nicht davor und nicht gekreuzt. Beide Arme sind zu sehen, solange nicht ein Ding
+  davor steht.
 * **Bücken läuft durch den ganzen Körper:** erst der Kopf, dann der Oberkörper mit
   rundem Rücken, dann das Becken, das ein wenig nach hinten ausweicht. Die Füße bleiben
   stehen. Ein Körper, der als steifer Strich kippt, ist ein Fehler.

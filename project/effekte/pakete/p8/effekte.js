@@ -289,9 +289,9 @@ const schluesselbund = {
   baue(svg) {
     svg.innerHTML = papierfrei("p8s-r") + "<g></g><g></g><g></g><g></g>";
     [this.tueren, this.bund, this.f, this.vorn] = [...svg.children].slice(-4);
-    const D = this.D = 330; let g = boden(-600, 1470, 850, 110);
+    const D = this.D = 330, HI = this.HI = 782 - 846; let g = boden(-600, 1470, 850, 110) + `<g transform="translate(0 ${HI})">`; // Türen stehen auf der hinteren Kante des Bodens
     for (let i = -1; i < 5; i++) { const x = i * D, t = (i + 8) % 4; g += rechteck(x - 112, 250, 224, 596, "url(#p8s-r)", 5) + rechteck(x - 88, 274, 176, 572, WEISS, 5) + [rechteck(x - 58, 310, 116, 150, PAPIER, 3.5) + rechteck(x - 58, 650, 116, 150, WEISS, 3.5), rechteck(x - 58, 310, 116, 90, PAPIER, 3.5) + rechteck(x - 58, 430, 116, 90, PAPIER, 3.5) + rechteck(x - 58, 650, 116, 150, WEISS, 3.5), rechteck(x - 58, 310, 116, 210, PAPIER, 3.5), rechteck(x - 58, 310, 116, 60, PAPIER, 3.5) + strich(`M${x - 58},650h116M${x - 58},680h116M${x - 58},710h116`, 3.5)][t] + this.schloss(x + 58, 570); }
-    this.tueren.innerHTML = g;
+    this.tueren.innerHTML = g + "</g>";
   },
   schloss: (x, y) => rechteck(x - 16, y - 34, 32, 74, WEISS, 3.5) + `<circle cx="${x}" cy="${y - 14}" r="9" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/><circle cx="${x}" cy="${y + 14}" r="5"/><path d="M${x - 3},${y + 14}h6l3,16h-12Z"/>`,
   /* Schlüssel: Loch bei (0, 0), Spitze unten; w ist die Strichstärke im Bild geteilt durch das Maß */
@@ -326,7 +326,7 @@ const schluesselbund = {
     if (rutscht < .5) p.ding = band(`M${ecken([ob])}Q${r1(sch[0] + 5 * g)},${r1(sch[1] - 5 * g)} ${ecken([h])}l3,26`);
     setze(this.f, MENSCH.zeichne(p));
     // Der neue Schlüssel springt aus dem Schloss an den Ring
-    let v = ""; TT.forEach((t, j) => { const u = anteil(f, t, 17); if (u <= 0 || u >= 1) return; const q = MENSCH.weich(u), x0 = tuer[j] * D + 58 - kam - (j ? 0 : 0), m = mische(.42, S, q); v += `<g transform="translate(${r1(mische(x0, bx, q))} ${r1(mische(584, by + R, q) - 130 * 4 * u * (1 - u))}) rotate(${r1(-90 + 450 * q)}) scale(${m.toFixed(3)})">${this.schluessel(j, 5 / m)}</g>`; });
+    let v = ""; TT.forEach((t, j) => { const u = anteil(f, t, 17); if (u <= 0 || u >= 1) return; const q = MENSCH.weich(u), x0 = tuer[j] * D + 58 - kam - (j ? 0 : 0), m = mische(.42, S, q); v += `<g transform="translate(${r1(mische(x0, bx, q))} ${r1(mische(584 + this.HI, by + R, q) - 130 * 4 * u * (1 - u))}) rotate(${r1(-90 + 450 * q)}) scale(${m.toFixed(3)})">${this.schluessel(j, 5 / m)}</g>`; });
     setze(this.bund, hinter + v); v = "";
     if (schwer > .8 && !halt) { const s = (kam * .8) % 60; v += strich(`M${r1(bx - R - 150 - s)},${Y + 14}h-46M${r1(bx - R - 90 - s)},${Y + 26}h-34`, 5); }
     if (f >= 246) for (let j = 0; j < 2; j++) { const u = ((f - 246 + j * 11) % 22) / 22; v += `<path d="M0,-13Q10,0 0,9Q-10,0 0,-13Z" transform="translate(${r1(X + 190 + 26 * u + 22 * j)} ${r1(545 + 20 * j - 30 * u + 80 * u * u)})" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`; }
@@ -340,8 +340,8 @@ const schredder = {
   baue(svg) {
     svg.innerHTML = papierfrei("p8r-r") + boden(60, 1860, 850, 130) + "<g></g><g></g><g></g><g></g><g></g><g></g>";
     [this.hinten, this.blatt1, this.masch, this.kopien, this.karton, this.f] = [...svg.children].slice(-6);
-    const kiste = (x, b) => `<rect x="${x + 12}" y="392" width="${b}" height="320"/>${rechteck(x, 380, b, 320, WEISS, 5)}`, bein = x => rechteck(x, 736, 46, 116, WEISS, 5);
-    this.masch.innerHTML = bein(740) + bein(1384) + kiste(710, 190) + kiste(1220, 250) + rechteck(696, 456, 24, 208, INK, 3) + rechteck(1460, 456, 24, 208, INK, 3) + rechteck(700, 700, 780, 40, "url(#p8r-r)", 5) + "<g></g><g></g>";
+    const kiste = (x, b) => rechteck(x, 380, b, 320, INK, 5), bein = x => rechteck(x, 736, 46, 116, WEISS, 5);
+    this.masch.innerHTML = bein(740) + bein(1384) + kiste(710, 190) + rechteck(728, 400, 154, 280, WEISS, 4) + kiste(1220, 250) + rechteck(696, 456, 24, 208, INK, 3) + rechteck(1460, 456, 24, 208, INK, 3) + rechteck(700, 700, 780, 40, "url(#p8r-r)", 5) + "<g></g><g></g>";
     [this.zahn, this.ged] = [...this.masch.children].slice(-2);
     // offener Karton, in den die heilen Blätter fallen
     this.hinten.innerHTML = flaeche([[1560, 716], [1820, 716], [1840, 738], [1540, 738]], "url(#p8r-r)", 5);
@@ -375,7 +375,7 @@ const schredder = {
     const dreh = (Math.min(Math.max(f, 58), 118) - 58) * 9, rad = (y, w) => `<g transform="translate(805 ${y}) rotate(${w})"><circle r="42" fill="none" stroke="${INK}" stroke-width="13" stroke-dasharray="${r1(42 * PI2 / 16)}"/><circle r="35" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><path d="M-12,0H12M0,-12V12" stroke="${INK}" stroke-width="3.5"/></g>`;
     setze(this.zahn, rad(462, dreh) + rad(552, -dreh + 22) + rad(642, dreh));
     const m = plopp(f, 100, 9), druckt = start.slice(1).some(t => f >= t - 8 && f < t + 26), blink = druckt && f % 14 < 7;
-    setze(this.ged, rechteck(1252, 404, 186, 176, PAPIER, 5) + (m > .02 ? `<g transform="translate(1345 492) scale(${m.toFixed(3)})">${portrait(0, 0, 1.7).replace(/stroke-width="[\d.]+"/g, 'stroke-width="3"')}</g>` : strich("M1290,492h22M1334,492h22M1378,492h22", 5)) + strich("M1252,612h130M1252,640h130M1252,668h90", 3.5) + rechteck(1404, 610, 34, 26, blink ? INK : WEISS, 3.5));
+    setze(this.ged, rechteck(1252, 404, 186, 176, PAPIER, 5) + (m > .02 ? `<g transform="translate(1345 492) scale(${m.toFixed(3)})">${portrait(0, 0, 1.7).replace(/stroke-width="[\d.]+"/g, 'stroke-width="3"')}</g>` : strich("M1290,492h22M1334,492h22M1378,492h22", 5)) + strich("M1252,612h130M1252,640h130M1252,668h90", 4.5).replace(INK, WEISS) + rechteck(1404, 610, 34, 26, blink ? INK : WEISS, 3.5));
     setze(this.f, MENSCH.zeichne(p));
   }
 };

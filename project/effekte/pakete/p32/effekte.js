@@ -150,18 +150,29 @@ const p32schall = {
 const gerichtet = p => { let q = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; q += a[0] * b[1] - b[0] * a[1]; } return q < 0 ? [...p].reverse() : p; };
 function rundum(p) { let d = ""; p = gerichtet(p); for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? "Q" + ecken([a]) + " " : "M") + ecken([m]); } const a = p[0], b = p[1]; return d + "Q" + ecken([a]) + " " + ecken([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) + "Z"; }
 const vereint = (d, w = AUSSEN) => d ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${2 * w}" stroke-linejoin="round"/><path d="${d}" fill="${WEISS}"/>` : "";
-/* Zapfen: läuft von oben nach unten, unten rund; q0, q1 obere Ecken, tief Weg nach unten in Bildpunkten */
-function zapfen(q0, q1, tief) {
-  if (tief < 1) return "";
-  const b = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 2, k = Math.min(tief, b), p = [[q0[0], q0[1] - 8], [q0[0], q0[1] + (tief - k) * 0.5]], n = 8;
-  for (let i = 0; i <= n; i++) { const w = Math.PI * i / n, t = (1 - Math.cos(w)) / 2; p.push([mische(q0[0], q1[0], t), mische(q0[1], q1[1], t) + tief - k + k * Math.sin(w)]); }
-  p.push([q1[0], q1[1] + (tief - k) * 0.5], [q1[0], q1[1] - 8]);
-  return "M" + ecken(gerichtet(p)).replace(/ /g, "L") + "Z";
+/* Guss: Die Masse läuft an einer Kante herab wie Zuckerguss, in einem Zug gezeichnet.
+   ort(t) gibt für t von 0 bis 1 den Bildpunkt auf der Kante, tief(q, t) die Länge nach q Bildpunkten Weg. Ergebnis: Stücke [oben, unten] */
+function guss(ort, tief, n = 160) {
+  const teile = []; let q = 0, alt = null, stueck = null;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, [x, y] = ort(t), h = tief(q += alt ? Math.hypot(x - alt[0], y - alt[1]) : 0, t); alt = [x, y];
+    if (h > 0) { if (!stueck) teile.push(stueck = [[], []]); stueck[0].push([x, y]); stueck[1].push([x, y + h]); if (i === 0) stueck[0].an = 1; if (i === n) stueck[0].zu = 1; } else stueck = null;
+  }
+  return teile.filter(k => k[0].length > 2);
+}
+const pf = l => "M" + l.map(q => `${r1(q[0])},${r1(q[1])}`).join("L");
+/* Kante deckt weiß ab, nur der untere Rand bekommt eine Linie: So rundet sich die Masse über die Kante */
+const gussbild = teile => teile.map(([o, u]) => `<path d="${pf([...o.map(q => [q[0], q[1] - 7]), ...[...u].reverse()])}Z" fill="${WEISS}"/>` + strich(pf([...(o.an ? [o[0]] : []), ...u, ...(o.zu ? [o[o.length - 1]] : [])]), AUSSEN)).join("");
+/* Tropfen einer Kante: unregelmäßig verteilt, jeder mit eigener Breite, Länge und eigenem Beginn; unten rund, dazwischen weich gekehlt */
+function tropfen(lang, keim, abstand, kurz, weit) {
+  const l = []; let q = abstand * (.3 + .4 * zufall(keim));
+  for (let i = 0; q < lang; i++) { const z = zufall(keim + i * 7 + 3); l.push({ q, b: abstand * (.26 + .1 * zufall(keim + i * 5 + 1)), h: mische(kurz, weit, i % 3 === 1 ? .55 + .45 * z : .4 * z), ab: zufall(keim + i * 3 + 2) }); q += abstand * (.72 + .6 * zufall(keim + i * 11 + 4)); }
+  return (x, u) => l.reduce((h, t) => { const d = Math.abs(x - t.q) / t.b; return d > 1.9 ? h : h + t.h * MENSCH.weich((u - .35 * t.ab) / .65) * Math.exp(-Math.pow(d, 3.6)); }, 0);
 }
 /* Fladen am Boden: Mitte [r, l], Halbmesser R mit Wellen, Höhe Z, Unterkante z0, in den Grenzen g = [r0, l0, r1, l1] */
 function fladen(s, [mr, ml], R, Z, z0, g, keim = 0, f = 0) {
   if (R <= 0.05) return "";
-  const N = 44, ringe = [0, 0.5, 0.82, 1].map(t => {
+  const N = 88, ringe = [0, 0.5, 0.82, 1].map(t => {
     const ein = Math.min(R * 0.5, Z / 34) * (1 - Math.sqrt(1 - t * t * 0.98)), p = [];
     for (let i = 0; i < N; i++) {
       const w = PI2 * i / N, r = R * (1 + 0.13 * Math.sin(3 * w + keim) + 0.08 * Math.sin(5 * w + keim * 2.3 + f * 0.02) + 0.05 * Math.sin(8 * w - keim)) - ein;
@@ -179,10 +190,10 @@ function blasen(f, n, ort, gross = 1) {
   for (let i = 0; i < n; i++) {
     const takt = 34 + Math.floor(zufall(i + 3) * 26), t = f + zufall(i) * takt, runde = Math.floor(t / takt), u = t / takt - runde, p = ort(zufall(i * 5 + runde * 31), zufall(i * 11 + runde * 17));
     if (!p) continue;
-    const r = gross * (17 + 14 * zufall(i * 3 + runde)) * haus(Math.min(u / 0.5, 1)), [x, y] = p;
-    if (r < 8) continue;
-    if (u < 0.8) g += `<path d="M${r1(x - r)},${r1(y)}A${r1(r)},${r1(r)} 0 0 1 ${r1(x + r)},${r1(y)}Q${r1(x)},${r1(y + r * 0.7)} ${r1(x - r)},${r1(y)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/>`;
-    else g += strich(`M${r1(x - r * 0.8)},${r1(y - 6)}l-8,-11M${r1(x)},${r1(y - r * 0.6)}v-13M${r1(x + r * 0.8)},${r1(y - 6)}l8,-11`, AUSSEN);
+    const r = gross * (10 + 13 * zufall(i * 3 + runde)) * haus(Math.min(u / 0.5, 1)), [x, y] = p;
+    if (r < 5) continue;
+    if (u < 0.8) g += `<path d="M${r1(x - r)},${r1(y)}A${r1(r)},${r1(r)} 0 0 1 ${r1(x + r)},${r1(y)}Q${r1(x)},${r1(y + r * 0.7)} ${r1(x - r)},${r1(y)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/>` + (r > 13 ? strich(`M${r1(x + r * .28)},${r1(y - r * .62)}A${r1(r * .66)},${r1(r * .66)} 0 0 1 ${r1(x + r * .62)},${r1(y - r * .22)}`, INNEN) : "");
+    else g += strich(`M${r1(x - r * 0.8)},${r1(y - 6)}l-8,-11M${r1(x)},${r1(y - r * 0.6)}v-13M${r1(x + r * 0.8)},${r1(y - 6)}l8,-11`, INNEN);
   }
   return g;
 }
@@ -194,16 +205,18 @@ function versinkt(c, [r, l, z, a, b], Z, s) {
   c.setAttribute("points", ecken([[A[0] - 300, -4000], [A[0] - 300, A[1]], A, V, B, [B[0] + 300, B[1]], [B[0] + 300, -4000]]));
   return linie(A, V, B);
 }
-/* Kragen um eine Figur, die in der Masse steht: Fußpunkt x, y, Höhe der Oberfläche in Bildpunkten */
-const kragen = (x, y, h, b) => `<path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 14)} ${r1(x)},${r1(y - h + 16)}Q${r1(x + b * 0.9)},${r1(y - h + 14)} ${r1(x + b)},${r1(y - h - 6)}L${r1(x + b)},${r1(y - h + 24)}H${r1(x - b)}Z" fill="${WEISS}"/><path d="M${r1(x - b)},${r1(y - h - 6)}Q${r1(x - b * 0.9)},${r1(y - h + 10)} ${r1(x)},${r1(y - h + 12)}Q${r1(x + b * 0.9)},${r1(y - h + 10)} ${r1(x + b)},${r1(y - h - 6)}" fill="none" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linecap="round"/>`;
+/* Was rund in der Masse steht: Ausschnitt oberhalb der Fläche, vorn mit einem Bogen, und die Linie dazu */
+const bogen = (x, y, b, e = b * .42) => [...Array(17)].map((_, i) => { const w = Math.PI * i / 16; return [x + b * Math.cos(w), y + e * Math.sin(w)]; });
+const ueber = (x, y, b, e) => ecken([[x - 500, -3000], [x + 500, -3000], [x + 500, y], ...bogen(x, y, b, e), [x - 500, y]]);
+const kragen = (x, y, b, e = b * .42) => strich(pf(bogen(x, y, b, e)), AUSSEN);
 /* Topf, Mitte des Bodens bei (0, 0); h Höhe, b halbe Breite */
 const TOPF = [62, 78];
+const weich = (f, ab, n) => MENSCH.weich((f - ab) / n);
 function topf(b, h) {
-  const e = b / 2, henkel = v => `<path d="M${v * b},${-h + 16}h${v * 24}v22h${-v * 24}" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>`;
-  return henkel(-1) + henkel(1) + `<path d="M${-b},${-h}V0A${b},${e} 0 0 0 ${b},0V${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M${-b + 14},${-h + 34}V-6" stroke="${INK}" stroke-width="${INNEN}" fill="none"/><path d="M${-b},${-h}A${b},${e} 0 0 0 ${b},${-h}A${b},${e} 0 0 0 ${-b},${-h}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/>`;
+  const e = b / 2, henkel = v => `<path d="M${v * b},${-h + 18}h${v * 22}v18h${-v * 22}" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  return henkel(-1) + henkel(1) + `<path d="M${-b},${-h}V0A${b},${e} 0 0 0 ${b},0V${-h}A${b},${e} 0 0 0 ${-b},${-h}Z" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M${-b + 13},${-h + 42}V-2M${-b + 3},${-h + 4}A${b - 3},${e - 2} 0 0 0 ${b - 3},${-h + 4}" stroke="${WEISS}" stroke-width="${INNEN}" fill="none"/>`;
 }
-const deckel = b => `<path d="M${-b - 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${b + 4},0A${b + 4},${b / 2 + 2} 0 0 0 ${-b - 4},0Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M${-b * 0.72},-4Q0,${-b * 0.75} ${b * 0.72},-4" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/><path d="M-9,${-b * 0.36}h18v-16h-18z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>`;
-
+const deckel = b => { const B = b + 4, e = b / 2 + 2; return `<path d="M${-B},0A${B},${e} 0 0 0 ${B},0C${b * .95},${-b * .42} ${b * .45},${-b * .56} 0,${-b * .56}S${-b * .95},${-b * .42} ${-B},0Z" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/><path d="M${-B + 5},5A${B - 4},${e - 3} 0 0 0 ${B - 5},5M${-b * .62},${-b * .2}Q${-b * .4},${-b * .38} ${-b * .12},${-b * .42}" fill="none" stroke="${WEISS}" stroke-width="${INNEN}"/><circle cy="${r1(-b * .56 - 9)}" r="10" fill="${INK}"/>`; };
 const SCHNITT = 132;
 const p32brei = {
   n: 306,
@@ -240,42 +253,40 @@ const p32brei = {
     const Z = 44 * Math.pow(anteil(f, 64, 68), 1.25), R = 0.5 + 8.4 * Math.pow(anteil(f, 60, 70), 1.1), da = f >= 60;
     let d = "";
     if (quillt > 0) {
-      const b = bt + 6 * quillt, e = b / 2;
-      d += `M${-b},${-ht}A${b},${e} 0 0 0 ${b},${-ht}C${b + 4},${r1(-ht - dom * 1.25)} ${-b - 4},${r1(-ht - dom * 1.25)} ${-b},${-ht}Z`;
-      // Zungen am Topf hinunter
-      [[-0.95, -0.55, 26, 1], [-0.5, 0.02, 30, 1.25], [0.08, 0.5, 34, 1.1], [0.56, 0.95, 28, 0.9]].forEach(([u, v, ab, t]) => {
-        const y = q => -ht + e * Math.sqrt(Math.max(1 - q * q, 0)); d += zapfen([u * b, y(u) - 6], [v * b, y(v) - 6], (ht + 18) * t * weg(f, ab, 24));
-      });
+      const b = bt + 5 * quillt, e = b / 2, rand = t => { const w = Math.PI * (1 - t); return [b * Math.cos(w), -ht + e * Math.sin(w)]; };
+      if (!this.tp) this.tp = tropfen(260, 5, 44, 18, 82);
+      const [[, u]] = guss(rand, (q, t) => .5 + (9 + this.tp(q, weg(f, 24, 40))) * quillt * Math.min(1, 6 * t + .25, 6 * (1 - t) + .25), 90);
+      d = `<path d="${pf(u)}C${b + 6},${r1(-ht - dom * 1.25)} ${-b - 6},${r1(-ht - dom * 1.25)} ${-b},${r1(-ht)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>`;
     }
-    setze(this.topf, `<g transform="translate(${r1(mx + rueck * 0.6)} ${r1(my)})">${topf(bt, ht)}${vereint(d)}${quillt > 0.2 ? blasen(f, 4, (a, b) => [(a - 0.5) * bt * 1.3, -ht - dom * (0.25 + 0.4 * b)], 0.8) : ""}<g transform="translate(${r1(quillt * 6)} ${r1(-ht - dom * 0.86 - Math.abs(rueck) * 3)}) rotate(${r1(rueck * 1.5 + quillt * (-9 + 4 * Math.sin(f * 0.13)))})">${deckel(bt)}</g>${f < 30 ? strich([-26, 4, 30].map((x, i) => { const u = (f / 26 + i / 3) % 1; return `M${x},${r1(-ht - 44 - u * 30)}q10,-10 0,-20q-10,-10 0,-20`; }).join(""), AUSSEN) : ""}</g>`);
-    // Auf der Tischplatte, dann über die Kanten
-    const g = [2.7, 3.0, 4.7, 4.1], rt = 1.75 * weg(f, 36, 34), ti = f >= 36 ? fladen(s, [3.7, 3.55], rt, 4.5, 24, g, 2, f) : "";
-    let z = "";
-    if (ti && Z < 26) {
-      [[2.95, 3.3, 52, 1], [3.42, 3.68, 58, 0.7], [3.8, 4.2, 50, 1.1], [4.32, 4.62, 56, 0.85]].forEach(([u, v, ab, t]) => { z += zapfen(ipw(u, 4.1, 28, s), ipw(v, 4.1, 28, s), 28 * s * Math.min(1, t * weg(f, ab, 26))); });
-      [[3.94, 3.68, 54, 1], [3.45, 3.14, 60, 0.9]].forEach(([u, v, ab, t]) => { z += zapfen(ipw(4.7, u, 28, s), ipw(4.7, v, 28, s), 28 * s * Math.min(1, t * weg(f, ab, 26))); });
-    }
-    setze(this.tischbrei, vereint(ti + z));
+    setze(this.topf, `<g transform="translate(${r1(mx + rueck * 0.6)} ${r1(my)})">${topf(bt, ht)}${d}<g transform="translate(${r1(quillt * 6)} ${r1(-ht - dom * 0.86 - Math.abs(rueck) * 3)}) rotate(${r1(rueck * 1.5 + quillt * (-9 + 4 * Math.sin(f * 0.13)))})">${deckel(bt)}</g>${f < 30 ? strich([-26, 4, 30].map((x, i) => { const u = (f / 26 + i / 3) % 1; return `M${x},${r1(-ht - 54 - u * 30)}q10,-10 0,-20q-10,-10 0,-20`; }).join(""), INNEN) : ""}</g>`);
+    // Auf der Tischplatte, dann über beide vorderen Kanten
+    const g = [2.7, 3.0, 4.7, 4.1], rt = 1.75 * weg(f, 36, 34), ti = f >= 36 ? fladen(s, [3.7, 3.55], rt, 4.5, 24, g, 2, f) : "", kante = t => t < .645 ? [2.7 + 2 * t / .645, 4.1] : [4.7, 4.1 - 1.1 * (t - .645) / .355];
+    if (!this.tt) this.tt = tropfen(420, 13, 48, 24, 92);
+    setze(this.tischbrei, vereint(ti) + (ti && Z < 26 ? gussbild(guss(t => ipw(...kante(t), 28, s), (q, t) => { const [r, l] = kante(t), a = Math.min(Math.max((rt * .8 - Math.hypot(r - 3.7, l - 3.55)) / .5, 0), 1); return a > 0 ? 4 * s + a * (8 + this.tt(q, weg(f, 50, 40))) : 0; }, 130)) : ""));
     // Am Boden: erst ein Fladen, dann der ganze Raum
     const G = [T, T, 6, 6];
-    setze(this.bodenK, da ? vereint(fladen(s, [3.7, 3.7], R, Math.max(Z, 3), 0, G, 0.7, f)) + blasen(f, 9, (a, b) => { const r = T + 0.4 + a * 5, l = T + 0.4 + b * 5; return Math.hypot(r - 3.7, l - 3.7) < R * 0.78 ? ipw(r, l, Math.max(Z, 3), s) : null; }) : "");
+    setze(this.bodenK, da ? vereint(fladen(s, [3.7, 3.7], R, Math.max(Z, 3), 0, G, 0.7, f)) + blasen(f, 7, (a, b) => { const r = T + 0.4 + a * 5, l = T + 0.4 + b * 5; return Math.hypot(r - 3.7, l - 3.7) < R * 0.78 ? ipw(r, l, Math.max(Z, 3), s) : null; }) : "");
     const hoehe = ([r, l, , a, b]) => { const e = R * 0.86 - Math.hypot(r + a / 2 - 3.7, l + b / 2 - 3.7); return da ? Math.max(Z, 3) * Math.min(Math.max(e / 0.7, 0), 1) : 0; };
     for (const [c, F, el, saum] of this.dk) { const h = hoehe(F), l = versinkt(c, F, h, s), da = h < F[2] + F[5]; zeig(el, da); setze(saum, l && da && el.dataset.id !== "tisch" ? strich(l, AUSSEN) : ""); }
-    versinkt(this.zutisch[0], this.zutisch[1], Z, s); zeig(this.platte, Z < 28);
-    const spiegel = ipw(3.7, 3.55, Math.max(Z, 28), s)[1], imBrei = Z > 24;
-    this.zutopf[0].setAttribute("points", imBrei ? ecken([[mx - 400, -4000], [mx + 400, -4000], [mx + 400, spiegel + 8], [mx - 400, spiegel + 8]]) : ALLES);
+    versinkt(this.zutisch[0], [3.2, 3.05, 24, 1, 1], Z, s); zeig(this.platte, Z < 27.5);
+    const spiegel = ipw(3.7, 3.55, Math.max(Z, 28), s)[1], imBrei = Z > 26;
+    this.zutopf[0].setAttribute("points", imBrei ? ueber(mx, spiegel, bt + 10, bt / 2 + 5) : ALLES);
     zeig(this.tischbrei, Z < 25);
     // Über die Vorderkanten der Bühne
     let v = "";
-    const da2 = (r, l) => Math.min(Math.max((R * 0.84 - Math.hypot(r - 3.7, l - 3.7)) / 2.6, 0), 1);
-    for (let i = 0; i < 9; i++) { const u = 0.5 + i * 0.6, w = 0.2 + 0.16 * zufall(i); v += zapfen(ipw(u - w, 6, 2, s), ipw(u + w, 6, 2, s), (60 + 130 * zufall(i + 8)) * da2(u, 6)) + zapfen(ipw(6, u + w, 2, s), ipw(6, u - w, 2, s), (60 + 130 * zufall(i + 18)) * da2(6, u)); }
-    const [kx, ky] = this.kochort;
-    setze(this.vornK, (hoehe([5.0, 2.2, 0, 0.7, 0.7]) > 2 ? kragen(kx, ky, hoehe([5.0, 2.2, 0, 0.7, 0.7]) * s, 78) : "") + (imBrei ? kragen(mx, spiegel, 0, bt + 34) : "") + vereint(v));
-    // Koch
-    const [n, i] = haltung([[0, "steht"], [28, "staunt", 0, 1.5], [54, "stopp", 0, 1.5], [92, "ratlos", 0, 1.8], [116, "ruft", 0, 1.5]], f);
-    setze(this.koch, figur("p32-koch", n, i)); const kh = hoehe([5.0, 2.2, 0, 0.7, 0.7]);
-    schiebe(this.koch, this.kochort[0], this.kochort[1]); versinkt(this.kochclip[0], [5.0, 2.2, 0, 0.7, 0.7], kh, s);
-    if (kh > 0.6) this.kochclip[0].setAttribute("points", ecken([[-400, -2000], [400, -2000], [400, -kh * s], [-400, -kh * s]])); else this.kochclip[0].setAttribute("points", ALLES);
+    const da2 = (r, l) => Math.min(Math.max((R * 0.76 - Math.hypot(r - 3.7, l - 3.7)) / 2.6, 0), 1);
+    const Zf = Math.max(Z, 3), vorn = t => t < .5 ? [T + (6 - T) * 2 * t, 6] : [6, 6 - (6 - T) * (2 * t - 1)];
+    if (!this.tv) this.tv = tropfen(1150, 31, 74, 22, 150);
+    if (da) v = gussbild(guss(t => ipw(...vorn(t), Zf, s), (q, t) => { const a = da2(...vorn(t)); return a > 0 ? Zf * s + a * 14 + a * this.tv(q, weg(f, 74, 56)) : 0; }, 420));
+    const [kx, ky] = this.kochort, kh = hoehe([5.0, 2.2, 0, 0.7, 0.7]) * s, g3 = 2.68;
+    // Koch: erschrickt, wehrt ab, dreht sich ratlos um, ruft um Hilfe
+    const bl = 270 + 90 * weich(f, 90, 14), auf = weich(f, 116, 9), H = [[0, 1, { arme: [{}, {}], mund: "laecheln" }], [26, 7, { arme: [{ winkel: [34, 92], hand: "offen" }, { winkel: [44, 84], hand: "offen" }], lehne: -6, augen: "gross", brauen: "hoch", mund: "o" }], [54, 9, { arme: [{ winkel: [62, 88], hand: "offen" }, { winkel: [72, 80], hand: "offen" }], lehne: -8, augen: "gross", brauen: "sorge", mund: "welle" }],
+      [84, 8, { arme: [{}, {}], lehne: 0, augen: "gross", brauen: "sorge", mund: "gerade" }], [100, 9, { arme: [{ winkel: [30, 112], hand: "offen" }, { winkel: [30, 112], hand: "offen" }], lehne: 0, augen: "punkt", brauen: "sorge", mund: "gerade" }]];
+    let kp = { wer: "kochmuetze", g: g3, x: kx, y: ky, blick: bl, strich: AUSSEN, beine: MENSCH.stand(kx, ky, bl, g3), lid: MENSCH.lid(f, 3), huefte: [0, 0], lehne: 0, kopf: {} };
+    for (const [ab, n, h] of H) if (f >= ab) kp = MENSCH.misch({ arme: [{}, {}], ...kp }, { ...kp, ...h }, weich(f, ab, n));
+    if (auf > 0) { const w = 10 * Math.sin((f - 116) * .8); kp = MENSCH.misch(kp, { ...kp, arme: [{ winkel: [112 + w, 50], hand: "offen" }, { winkel: [112 - w, 50], hand: "offen" }], augen: "gross", brauen: "hoch", mund: "staunen", kopf: { neig: 0 } }, auf); }
+    setze(this.koch, MENSCH.zeichne(kp)); this.kochclip[0].setAttribute("points", kh > 2 ? ueber(kx, ky - kh, 62) : ALLES);
+    setze(this.vornK, (kh > 2 ? kragen(kx, ky - kh, 62) : "") + (imBrei ? kragen(mx, spiegel, bt + 10, bt / 2 + 5) : "") + v);
   },
   draussen(f) {
     const s = this.sp, r = 3.02, P = (l, z) => ipw(r, l, z, s), G = [3.02, T, 9, 8], tuer = [3.3, 5.85];
@@ -285,33 +296,42 @@ const p32brei = {
     [[1.3, 2.15, 16], [2.55, 3.4, 9], [3.8, 4.65, 4]].forEach(([l0, l1, ab], i) => {
       const voll = weg(f, ab, 22), h = 40 * voll, y = 36 + h, w = 2.4 * Math.sin(f * 0.2 + i);
       if (voll > 0) glas += flaeche([P(l1 - 0.03, 36.6), P(l0 + 0.03, 36.6), P(l0 + 0.03, Math.min(y + w, 75.6)), P((l0 + l1) / 2, Math.min(y - w * 0.6, 75.6)), P(l1 - 0.03, Math.min(y + w, 75.6))], WEISS, INNEN);
-      [[0.04, 0.3, 0, 0.8], [0.26, 0.6, 5, 1.1], [0.55, 0.82, 2, 0.9]].forEach(([u, v, nach, t]) => { d += zapfen(ipw(r + 0.12, l1 - u, 39, s), ipw(r + 0.12, l1 - v, 39, s), 40 * s * Math.min(t * weg(f, ab + 18 + nach, 46), 1)); });
-      const q = weg(f, ab + 14, 12); if (q > 0) d += rundum([P(l1, 36), P(l1, 36 + 10 * q), P((l0 + l1) / 2, 37 + 15 * q), P(l0, 36 + 10 * q), P(l0, 36), ipw(r + 0.3 * q, l0 + 0.1, 33, s), ipw(r + 0.36 * q, (l0 + l1) / 2, 31, s), ipw(r + 0.3 * q, l1 - 0.1, 33, s)]);
+      const q = weg(f, ab + 14, 12), aus = weg(f, ab + 18, 50); if (!this.tf) this.tf = [0, 1, 2].map(k => tropfen(90, 41 + 9 * k, 34, 22, 74));
+      if (q > 0) d += gussbild(guss(t => ipw(r + .12 * q, mische(l1, l0, t), 37, s), (x, t) => q * Math.min(1, 5 * t + .3, 5 * (1 - t) + .3) * (12 + this.tf[i](x, aus)), 60));
     });
-    const auf = weg(f, 22, 16), tb = auf > 0 ? rundum([P(6.5, 4), P(6.5, 4 + 58 * auf), P(6.2, 4 + 72 * auf), P(5.85, 4 + 76 * auf), P(5.5, 4 + 72 * auf), P(5.2, 4 + 58 * auf), P(5.2, 4), ipw(r + 0.9 * auf, 5.2, 2, s), ipw(r + 1.25 * auf, 5.8, 0, s), ipw(r + 0.9 * auf, 6.5, 2, s)]) : "";
+    // Die Tür gibt nach: dahinter ist es schwarz, der Brei quillt heraus
+    const auf = weg(f, 22, 16), kuppe = [[6.44, 4], [6.46, 30], [6.38, 50], [6.16, 63], [5.86, 67], [5.55, 62], [5.32, 48], [5.24, 28], [5.26, 4]].map(([l, z]) => ipw(r + .5 * auf * (1 - z / 90), l, 4 + (z - 4) * auf, s));
+    const tb = auf > 0 ? flaeche([P(6.5, 4), P(6.5, 78), P(5.2, 78), P(5.2, 4)], INK, AUSSEN) + vereint(rundum([...kuppe, ipw(r + 1.0 * auf, 5.2, 1, s), ipw(r + 1.3 * auf, 5.85, 0, s), ipw(r + 1.0 * auf, 6.5, 1, s)])) : "";
     const pocht = f > 8 && f < 24 ? 3 * Math.sin(f * 2.2) : 0;
-    setze(this.wandP, glas + vereint(d + tb) + (pocht ? strich(linie(ipw(r, 5.0, 84, s), ipw(r, 4.86, 92, s)) + linie(ipw(r, 6.7, 78, s), ipw(r, 6.86, 85, s)) + linie(ipw(r, 6.72, 40, s), ipw(r, 6.95, 42, s)), AUSSEN) : ""));
+    setze(this.wandP, glas + d + tb + (pocht ? strich(linie(ipw(r, 5.0, 84, s), ipw(r, 4.86, 92, s)) + linie(ipw(r, 6.7, 78, s), ipw(r, 6.86, 85, s)) + linie(ipw(r, 6.72, 40, s), ipw(r, 6.95, 42, s)), AUSSEN) : ""));
     const da = f >= 26, b = da ? fladen(s, tuer, R, Z, 0, G, 1.9, f) + (R2 > 0.1 ? fladen(s, [3.2, 2.8], R2, Z, 0, G, 4.2, f) : "") : "";
-    setze(this.bodenP, da ? vereint(b) + blasen(f, 11, (x, y) => { const a = 3.5 + x * 5, l = 0.5 + y * 7; return Math.hypot(a - tuer[0], l - tuer[1]) < R * 0.78 ? ipw(a, l, Z, s) : null; }) : "");
+    setze(this.bodenP, da ? vereint(b) + blasen(f, 8, (x, y) => { const a = 3.5 + x * 5, l = 0.5 + y * 7; return Math.hypot(a - tuer[0], l - tuer[1]) < R * 0.78 ? ipw(a, l, Z, s) : null; }) : "");
     const hoehe = ([x, l, , a, w]) => { const m = [x + a / 2, l + w / 2], e = Math.max(R * 0.86 - Math.hypot(m[0] - tuer[0], m[1] - tuer[1]), R2 * 0.86 - Math.hypot(m[0] - 3.2, m[1] - 2.8)); return da ? Z * Math.min(Math.max(e / 0.8, 0), 1) : 0; };
     for (const [c, F] of this.dp) versinkt(c, F, hoehe(F), s);
     let v = "";
-    const da2 = (x, l) => Math.min(Math.max((R * 0.84 - Math.hypot(x - tuer[0], l - tuer[1])) / 3, 0), 1);
-    for (let i = 0; i < 14; i++) { const u = 0.45 + i * 0.62, w = 0.2 + 0.17 * zufall(i + 30); if (u > 3.3) v += zapfen(ipw(u - w, 8, 2, s), ipw(u + w, 8, 2, s), (50 + 120 * zufall(i + 38)) * da2(u, 8)); if (u < 7.7) v += zapfen(ipw(9, u + w, 2, s), ipw(9, u - w, 2, s), (50 + 120 * zufall(i + 48)) * da2(9, u)); }
-    this.vornbrei = vereint(v);
-    // Gast: weicht zurück, zuckt mit den Schultern, holt den Löffel heraus
-    const isst = f >= 122, t = isst ? (f - 122) % 34 : 0;
-    const [n, i] = isst ? (t < 12 ? ["loeffel", t / 1.6] : t < 16 ? ["loeffel", 7] : t < 24 ? ["loeffel", 7 - (t - 16)] : ["kaut", Math.floor(t / 5) % 2]) : haltung([[0, "steht"], [28, "weicht", 0, 1.6], [92, "ratlos", 0, 1.6], [112, "ratlos", 4, -1.6]], f);
-    const F = [6.6, 5.4, 0, 0.7, 0.7], gh = hoehe(F), [hx, hy] = haende("p32-gast", n, i).slice().sort((p, q) => q[0] - p[0])[0];
-    // Der Löffel zeigt von der Hand zu seinem Ziel: in den Brei oder an den Mund
-    const hebt = isst ? haus(Math.min(t < 12 ? t / 12 : t < 16 ? 1 : 1 - (t - 16) / 8, 1)) : 0, voll = isst && t < 15;
-    const zx = mische(hx - 52, -4, hebt), zy = mische(-gh * s + 2, -112, hebt), lang = Math.hypot(zx - hx, zy - hy), dreh = Math.atan2(zy - hy, zx - hx) * 180 / Math.PI;
-    const loeffel = isst ? `<g transform="translate(${r1(hx)} ${r1(hy)}) rotate(${r1(dreh)})"><path d="M-34,0H${r1(lang - 14)}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M-34,0H${r1(lang - 14)}" stroke="${WEISS}" stroke-width="${AUSSEN}" stroke-linecap="round"/></g><g transform="translate(${r1(zx)} ${r1(zy)}) rotate(${r1(dreh + 180)})"><ellipse rx="19" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/></g>${voll ? `<path d="M${r1(zx - 17)},${r1(zy)}q3,-17 17,-17t17,17z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>` : ""}` : "";
-    const zurueck = 0.9 * weg(f, 30, 34);
-    setze(this.gast, figur("p32-gast", n, i) + loeffel); const [gx, gy] = ipw(6.4 + zurueck, 6.0 - zurueck * 0.4, 0, s);
-    schiebe(this.gast, gx, gy);
-    setze(this.vornP, (gh > 2 ? kragen(gx, gy, gh * s, 62) : "") + this.vornbrei);
-    this.gastclip[0].setAttribute("points", gh > 0.6 ? ecken([[-400, -2000], [400, -2000], [400, -gh * s], [-400, -gh * s]]) : ALLES);
+    const da2 = (x, l) => Math.min(Math.max((R * 0.76 - Math.hypot(x - tuer[0], l - tuer[1])) / 3, 0), 1);
+    const vorn = t => t < .4 ? [3.02 + 5.98 * t / .4, 8] : [9, 8 - (8 - T) * (t - .4) / .6];
+    if (!this.tv2) this.tv2 = tropfen(1100, 57, 62, 18, 128);
+    if (da) v = gussbild(guss(t => ipw(...vorn(t), Z, s), (q, t) => { const a = da2(...vorn(t)); return a > 0 ? Z * s + a * 14 + a * this.tv2(q, weg(f, 58, 74)) : 0; }, 420));
+    // Gast: lehnt sich zurück, zuckt mit den Schultern, holt den Löffel heraus
+    const [gx, gy] = ipw(7.2, 5.7, 0, s), g3 = 1.95, gh = hoehe([6.85, 5.35, 0, 0.7, 0.7]) * s, oben = gy - gh, bl = 270 + 90 * weich(f, 90, 14);
+    let q = { wer: "bommel", g: g3, x: gx, y: gy, blick: bl, strich: AUSSEN, beine: MENSCH.stand(gx, gy, bl, g3), lid: MENSCH.lid(f, 9), huefte: [0, 0], lehne: 0, kopf: {}, arme: [{}, {}], mund: "laecheln" };
+    for (const [ab, n, h] of [[24, 8, { arme: [{ winkel: [52, 92], hand: "offen" }, { winkel: [62, 84], hand: "offen" }], lehne: -9, augen: "gross", brauen: "hoch", mund: "o" }], [82, 9, { arme: [{}, {}], lehne: 0, augen: "gross", brauen: "sorge", mund: "klein" }], [98, 8, { arme: [{ winkel: [30, 114], hand: "offen" }, { winkel: [30, 114], hand: "offen" }], lehne: 0, augen: "punkt", brauen: "hoch", mund: "gerade" }], [110, 8, { arme: [{}, {}], lehne: 0, augen: "punkt", brauen: "keine", mund: "klein" }]]) if (f >= ab) q = MENSCH.misch(q, { ...q, ...h }, weich(f, ab, n));
+    let loeffel = "";
+    if (f >= 116) {
+      // Der Löffel taucht ein, geht zum Mund und wieder hinab
+      const t = f < 124 ? 0 : (f - 124) % 34, hebt = f < 124 ? 0 : MENSCH.weich(t / 12) * (1 - MENSCH.weich((t - 17) / 9)), ein = weich(f, 116, 7), am = hebt > .9;
+      const st = MENSCH.stelle(q), i = st.schulter[0][0] > st.schulter[1][0] ? 0 : 1, my = st.kopf[1] + 6.5 * g3, spitze = [mische(gx + 74, gx + 4, hebt), mische(oben + 6, my, hebt) - 10 * Math.sin(Math.PI * hebt)];
+      const H = [mische(gx + 46, gx + 42, hebt), mische(oben - 26, my + 20, hebt)], dx = spitze[0] - H[0], dy = spitze[1] - H[1], L = Math.hypot(dx, dy) || 1, e = [dx / L, dy / L], S = [H[0] + e[0] * 42, H[1] + e[1] * 42], dreh = r1(Math.atan2(dy, dx) * 180 / Math.PI);
+      const stiel = pf([[H[0] - e[0] * 16, H[1] - e[1] * 16], S]), voll = t > 0 && t < 13;
+      loeffel = strich(stiel, 10) + strich(stiel, 3, WEISS) + `<g transform="translate(${r1(S[0])} ${r1(S[1])}) rotate(${dreh})"><ellipse rx="14" ry="9" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}"/></g>` + (voll ? `<path d="M${r1(S[0] - 13)},${r1(S[1] - 1)}q2,-15 13,-15t13,15z" fill="${WEISS}" stroke="${INK}" stroke-width="${AUSSEN}" stroke-linejoin="round"/>` : "");
+      const arme = [{}, {}]; arme[i] = { zu: H, hand: "greift", haelt: true };
+      q = { ...MENSCH.misch(q, { ...q, arme }, ein), ...(am ? { augen: "zu", mund: "o" } : f >= 124 && t >= 17 ? { augen: "froh", mund: Math.floor(t / 5) % 2 ? "gepresst" : "laecheln" } : {}) }; if (ein >= 1) q.arme = arme;
+      if (ein < 1) loeffel = "";
+    }
+    setze(this.gast, MENSCH.zeichne({ ...q, ding: loeffel }));
+    setze(this.vornP, (gh > 2 ? kragen(gx, oben, 46) : "") + v);
+    this.gastclip[0].setAttribute("points", gh > 2 ? ueber(gx, oben, 46) : ALLES);
   }
 };
 

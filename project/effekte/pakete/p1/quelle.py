@@ -8,7 +8,7 @@ z, m, spur = {}, {}, {}
 z["p1platz"] = sz("p1platz", {"ort": "rathausplatz", "ohne": ["bank"], "figuren": [{"id": "a", "ort": [5.0, 6.6], "theta": 0, "geste": "winken"}], "kamera": K()}, 1.3); m["p1platz"] = mass("p1platz", 1.3)
 z["p1leer"] = sz("p1leer", {"ort": "rathausplatz", "ohne": ["rathaus", "fahne", "baum", "bank", "laterne"],
     "dinge": [{"id": "tisch", "ding": "tisch", "ort": [1.6, 3.0, 0]}, {"id": "laptop", "ding": "laptop", "ort": [1.9, 3.1, 24]}, {"id": "karton", "ding": "karton", "ort": [0.6, 1.0, 0]}, {"id": "papierkorb", "ding": "papierkorb", "ort": [3.0, 6.6, 0]}],
-    "figuren": [{"id": "a", "ort": [1.4, 5.7], "theta": 45, "mimik": "staunen"}], "kamera": K()}, 1.3)
+    "figuren": [], "kamera": K()}, 1.3)  # die Person zeichnet effekte.js mit MENSCH
 z["p1vor"] = sz("p1vor", {"ort": "vorplatz", "figuren": [], "kamera": K()}, 1.5)
 # Über den Rand: langer Steg, rechts wartet etwas, das am Anfang noch außerhalb des Bildes liegt
 steg = {"buehne": {"platte": [15, 5], "hoehe": 12}, "bilder": 160,
