@@ -1,0 +1,150 @@
+[
+ {
+  "id": "flug-mit-dem-antrag",
+  "js": "p64flug",
+  "nr": 616,
+  "name": "Flug mit dem Antrag",
+  "kategorie": "themenbilder",
+  "text": "Die Kamera hängt sich an einen Papierflieger aus einem Antrag. Er fliegt durch den Briefschlitz, das Treppenhaus hinauf, über Schreibtische, bekommt im Flug einen Stempel und landet im eigenen Briefkasten. Es passt zum Weg eines Antrags.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 267,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weg eines Antrags"
+  }
+ },
+ {
+  "id": "immer-weiter-hinaus",
+  "js": "p64hinaus",
+  "nr": 617,
+  "name": "Immer weiter hinaus",
+  "kategorie": "themenbilder",
+  "text": "Die Kamera fährt rückwärts aus dem Bildschirm, aus dem Zimmer, aus dem Haus und über die Stadt. Die Stadt steht als Modell auf einem Tisch, und dieses Bild ist das auf dem Bildschirm. Es passt dazu, dass alles an allem hängt.",
+  "film": {
+   "lauf": "schleife",
+   "zweck": "Zusammenhang, alles hängt an allem",
+   "gruen": true
+  }
+ },
+ {
+  "id": "nur-von-hier-ein-haus",
+  "js": "p64haus",
+  "nr": 618,
+  "name": "Nur von hier ein Haus",
+  "kategorie": "themenbilder",
+  "text": "Flächen und Splitter schweben ungeordnet im Raum. Die Kamera kreist, und nur an einem einzigen Punkt fügen sie sich zu einem Haus. Dort steht schon ein Stuhl. Es passt dazu, dass Daten vom Standpunkt abhängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Standpunkt, Daten deuten"
+  }
+ },
+ {
+  "id": "flug-ueber-die-platine",
+  "js": "p64platine",
+  "nr": 619,
+  "name": "Flug über die Platine",
+  "kategorie": "themenbilder",
+  "text": "Die Platine liegt da wie eine Stadt bei Nacht. Die Kamera fliegt zwischen den Bauteilen einem Impuls hinterher, bis er an einer Klingel ankommt und die Tür aufgeht. Es passt dazu, was Technik im Kleinsten tut.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Was Technik im Kleinsten tut"
+  }
+ },
+ {
+  "id": "tabelle-wird-stadt",
+  "js": "p64tabelle",
+  "nr": 620,
+  "name": "Tabelle wird Stadt",
+  "kategorie": "themenbilder",
+  "text": "Von oben liegt eine flache Tabelle da. Die Kamera kippt, jede Zahl wächst zu einem Haus, so hoch wie ihr Wert. Die Figur geht durch die Straße und hält vor dem Feld, in dem nichts steht. Es passt zu Datenlücken.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten anschaulich, Datenlücke"
+  }
+ },
+ {
+  "id": "murmelbahn-durchs-amt",
+  "js": "p64murmel",
+  "nr": 621,
+  "name": "Murmelbahn durchs Amt",
+  "kategorie": "themenbilder",
+  "text": "Eine Murmel rollt durch eine Bahn aus Linealen, Ordnern und Schubladen, die Kamera fährt mit. Vor dem letzten Bogen fehlt ein Stück, eine Hand hält ein Lineal hin. Es passt zu Abläufen mit einem Bruch.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ablauf mit einem Bruch"
+  }
+ },
+ {
+  "id": "aktenturm-hinauf",
+  "js": "p64turm",
+  "nr": 622,
+  "name": "Den Aktenturm hinauf",
+  "kategorie": "themenbilder",
+  "text": "Die Kamera steigt in einer Spirale um einen Turm aus Akten, vorbei an Basislager, Seilschaft und Wolken. Oben sitzt jemand mit einem Stift und wundert sich über den Besuch. Es passt zum langen Weg bis zur Unterschrift.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Langer Weg bis zur Unterschrift"
+  }
+ },
+ {
+  "id": "fahrt-durchs-ohr",
+  "js": "p64ohr",
+  "nr": 623,
+  "name": "Fahrt durchs Ohr",
+  "kategorie": "themenbilder",
+  "text": "Die Kamera fährt durch das Ohr in den Kopf. Drinnen ist ein kleines Archiv, eine winzige Figur sucht auf der Leiter den Namen, der gerade nicht einfällt. Sie findet ihn, und draußen leuchtet das Gesicht auf. Es passt zu Erfahrungswissen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 261,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erfahrungswissen, Erinnern"
+  }
+ },
+ {
+  "id": "wuerfel-mit-sechs-zimmern",
+  "js": "p64wuerfel",
+  "nr": 624,
+  "name": "Würfel mit sechs Zimmern",
+  "kategorie": "themenbilder",
+  "text": "Auf jeder Seite eines Würfels liegt ein anderes Amtszimmer mit eigener Schwerkraft. Die Figur geht über die Kanten von Zimmer zu Zimmer und kommt am Anfang wieder an. Es passt zu einem Anliegen mit sechs Stellen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 255,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ein Anliegen, sechs Stellen"
+  }
+ },
+ {
+  "id": "auf-dem-kassenband",
+  "js": "p64kasse",
+  "nr": 625,
+  "name": "Auf dem Kassenband",
+  "kategorie": "themenbilder",
+  "text": "Wir liegen auf dem Band und fahren auf den Scanner zu. Vor uns piept es bei Milch, Buch und Schuh. Dann beugt sich ein Gesicht über uns, und auf dem Bildschirm steht ein Fragezeichen. Es passt zu Menschen als Datensatz.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Menschen als Datensatz, Scoring"
+  }
+ }
+]

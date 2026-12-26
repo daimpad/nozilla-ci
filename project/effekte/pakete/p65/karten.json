@@ -1,0 +1,167 @@
+[
+ {
+  "id": "kitzliges-formular",
+  "js": "p65Formular",
+  "nr": 626,
+  "name": "Kitzliges Formular",
+  "text": "Ein Stift tippt ein Feld an, das Papier zuckt, kichert und rollt sich zusammen. Dabei fallen Felder heraus, bis nur drei übrig sind. Es passt zu vereinfachten Formularen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": "Häkchen im ersten Feld",
+   "zweck": "Formular vereinfachen"
+  }
+ },
+ {
+  "id": "stempel-mit-hoehenangst",
+  "js": "p65Stempel",
+  "nr": 627,
+  "name": "Stempel mit Höhenangst",
+  "text": "Der Stempel hängt über dem Papier, sieht nach unten in den Abgrund und klammert sich an die Hand. Dann springt er doch, und das Lineal zeigt: Es war ein Zentimeter. Es passt zum Mut zur Entscheidung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": "Abdruck des Stempels",
+   "zweck": "Mut zur Entscheidung"
+  }
+ },
+ {
+  "id": "der-neue-im-regal",
+  "js": "p65Regal",
+  "nr": 628,
+  "name": "Der Neue im Regal",
+  "text": "Zwischen breiten Aktenordnern steht ein kleiner Datenstick und will dazugehören. Die Ordner schauen von oben, rücken dann zusammen und machen ihm Platz. Es passt zur digitalen Akte und zur Umstellung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": "Lämpchen am Datenstick",
+   "zweck": "digitale Akte, Umstellung"
+  }
+ },
+ {
+  "id": "beleidigter-drucker",
+  "js": "p65Drucker",
+  "nr": 629,
+  "name": "Beleidigter Drucker",
+  "text": "Der Drucker dreht sich weg und streckt ein Blatt wie eine Zunge heraus. Die Figur redet ihm gut zu und legt Papier nach, da druckt er alles auf einmal. Es passt zur Pflege der Technik.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 276,
+   "danach": "steht",
+   "gruen": "Häkchen auf dem letzten Blatt",
+   "zweck": "Pflege der Technik"
+  }
+ },
+ {
+  "id": "stecker-beim-rendezvous",
+  "js": "p65Stecker",
+  "nr": 630,
+  "name": "Stecker beim Rendezvous",
+  "text": "Zwei Stecker sitzen bei Kerzenlicht, stoßen beim Kuss zusammen und passen nicht. Der Kellner ist ein Adapter, gibt beiden die Hand, und das Licht geht an. Es passt zu Schnittstellen und Standards.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": "Birne der Lampe",
+   "zweck": "Schnittstellen, Standards"
+  }
+ },
+ {
+  "id": "balken-im-chor",
+  "js": "p65Chor",
+  "nr": 631,
+  "name": "Balken im Chor",
+  "text": "Die Balken eines Diagramms singen, jeder in seiner Höhe. Der kleinste schiebt sich heimlich Kisten unter, bis die Kamera nach unten fährt. Es passt zu geschönten Diagrammen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": "Kisten unter dem kleinsten Balken",
+   "zweck": "geschönte Diagramme"
+  }
+ },
+ {
+  "id": "offene-tabs-auf-dem-sofa",
+  "js": "p65Tabs",
+  "nr": 632,
+  "name": "Offene Tabs auf dem Sofa",
+  "text": "Zwanzig Browserfenster drängeln sich auf einem Sofa, reden, gähnen, eines singt. Die Figur bringt sie ins Bett, bis eines übrig ist und sie es ansehen kann. Es passt zu Überlastung und Aufmerksamkeit.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 300,
+   "danach": "steht",
+   "gruen": "Kästchen am letzten Fenster",
+   "zweck": "Überlastung, Aufmerksamkeit"
+  }
+ },
+ {
+  "id": "server-mit-fieber",
+  "js": "p65Server",
+  "nr": 633,
+  "name": "Server mit Fieber",
+  "text": "Der Serverschrank hat ein Thermometer im Mund und einen Wickel um den Kopf. Die Figur öffnet das Fenster, fächelt und zieht unnötige Kabel ab, da atmet er auf. Es passt zu Wartung, Energie und Kühlung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 284,
+   "danach": "steht",
+   "gruen": "Lämpchen am Serverschrank",
+   "zweck": "Wartung, Energie, Kühlung"
+  }
+ },
+ {
+  "id": "postkarte-zieht-sich-an",
+  "js": "p65Post",
+  "nr": 634,
+  "name": "Postkarte zieht sich an",
+  "text": "Eine Postkarte merkt, dass unterwegs alle mitlesen, und wird verlegen. Sie schlüpft in einen Umschlag, zieht die Lasche zu und geht aufrecht weiter. Es passt zur Verschlüsselung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 288,
+   "danach": "steht",
+   "gruen": "Siegel auf dem Umschlag",
+   "zweck": "Verschlüsselung"
+  }
+ },
+ {
+  "id": "geraete-im-ruhestand",
+  "js": "p65Bank",
+  "nr": 635,
+  "name": "Geräte im Ruhestand",
+  "text": "Tastentelefon, Röhrenbildschirm und Kassettengerät zeigen sich auf der Parkbank Fotos. Ein fast neues Handy setzt sich dazu, sein Glas ist voller Falten, sein Kalender fast leer. Es passt zu kurzer Nutzungsdauer.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 286,
+   "danach": "steht",
+   "gruen": "der heutige Tag im Kalender",
+   "zweck": "kurze Nutzungsdauer"
+  }
+ },
+ {
+  "id": "kekse-an-der-haustuer",
+  "js": "p65Kekse",
+  "nr": 636,
+  "name": "Kekse an der Haustür",
+  "text": "Vor der Tür stehen Kekse mit sehr freundlichen Gesichtern und wollen nur kurz hinein. Einer stellt den Fuß in die Tür, hinten warten Hunderte, die Figur lässt genau einen herein. Es passt zu Cookies und Einwilligung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 282,
+   "danach": "steht",
+   "gruen": "Häkchen am eingelassenen Keks",
+   "zweck": "Cookies, Einwilligung"
+  }
+ }
+]
