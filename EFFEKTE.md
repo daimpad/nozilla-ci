@@ -91,6 +91,8 @@ Angaben stehen am Anfang der Dateien.
 | `variante` | eine der Fassungen, sonst die erste |
 | `ende` | einer der Schlüsse, sonst der erste |
 | `takt` | `false`: nicht auf den Takt legen; eine Zahl: dieses Bild des Motivs ist der Höhepunkt (unten, Auf dem Takt) |
+| `klang` | `true`: der Klang, den die Klangbibliothek dem Motiv zuordnet; ein Name: dieser; eine Zahl: Bilder bis zum Ausklang (unten, Klang) |
+| `geraeusch` | `true` oder ein Name wie oben, sonst `[vor, nach]`: Bilder vor und nach der lautesten Stelle |
 
 - **Szene** im Katalog: Der Effekt liegt auf der Szene des Films. Er hält sie an, danach geht sie weiter („zurück“) oder sein letztes Bild bleibt stehen.
 - **eigen** im Katalog: Er bringt seine Bühne mit. Die Szene hat dann keinen Ort, keine Figuren und keine Dinge, nur Stimme und Einblendungen.
@@ -112,6 +114,21 @@ von selbst auf ein Viertel: der Moment, in dem etwas aufschlägt, einrastet, abb
 - Ein harter Höhepunkt bekommt einen Akzent im Schlagzeug, seine Wucht (0.5 bis 1) folgt der bewegten Fläche. Ein weicher (Nebel, Wasser, ein
   Schweben) und eine Schleife bekommen keinen. Ein mit `takt` genannter Höhepunkt gilt als hart. Abwählen lässt er sich in der Szenenliste (Spalte `musik`, `akzent: still`).
 - Nach einer Änderung an einem Paket: `python3 scripts/build-takt.py`. Ein Motiv, dessen Länge nicht mehr zur Messung passt, läuft ungelegt.
+
+## Klang
+
+Ein Motiv klingt nur, wenn die Szene es sagt. `klang` ist die Bedeutung (ein kurzes Motiv aus Tönen), `geraeusch` die Nachahmung (Klappern, Knarren,
+Rascheln, Tropfen, Ratsche). Welcher Klang zu welchem Motiv passt, steht in der Klangbibliothek der Serien; hier zählt nur, wann er erklingt.
+
+- Klang und Geräusch erklingen nur in Sprechpausen ([`VIDEO.md`](./VIDEO.md) §6). Der nächste Satz wartet, bis sie ausgeklungen sind.
+- Ein Geräusch liegt mit seiner lautesten Stelle auf dem Höhepunkt. Das Motiv beginnt dafür so viel später, dass der Höhepunkt in die Pause nach dem Satz
+  seines Stichworts fällt. Das Geräusch ersetzt den Akzent des Schlagzeugs: Beides zugleich gibt es nicht.
+- Ein Klang folgt einem harten Höhepunkt frühestens nach zwei Vierteln (0,7 s), so lange steht das Bild für sich. Einem weichen Höhepunkt und einer
+  Schleife darf er gleich folgen. Nach einem Geräusch kommt er, wenn es ausgeklungen ist.
+- Er nimmt die nächste Sprechpause. Der folgende Satz wartet höchstens vier Viertel (1,4 s) auf den Einsatz; käme der Klang mehr als 2,5 s zu spät, ist das
+  ein Fehler: das Stichwort näher an das Satzende legen oder den Klang streichen.
+- Steht nur `true` oder ein Name da, rechnet `build-kamera.py` mit 36 Bildern für den Klang und `[3, 21]` für das Geräusch. Die Serien setzen die gemessenen
+  Längen ein.
 
 ## Bauweise
 

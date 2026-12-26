@@ -36,10 +36,17 @@ import tempfile
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
 TAKT = os.path.join(CI, "project", "effekte", "takt.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch")
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
 SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist sie nur ein Zucken
 
+# Klang und Geräusch eines Motivs (EFFEKTE.md, Klang). Welcher es ist, weiß die Klangbibliothek der Serien; hier zählen nur
+# Bilder. Steht in der Szene nur true oder ein Name, rechnet der Plan mit diesen Längen, die Serien setzen die gemessenen ein.
+KLANG_VORGABE = 36              # Bilder, bis ein Klang ausgeklungen ist
+GERAEUSCH_VORGABE = (3, 21)     # Bilder vor und nach seiner lautesten Stelle
+KLANG_NACH_AKZENT = 22          # zwei Viertel: So lange hat ein harter Höhepunkt den Schlag für sich
+KLANG_WARTE = 43                # vier Viertel: So lange wartet der nächste Satz höchstens auf den Einsatz
+KLANG_SPAET = 75                # später nach seinem frühesten Bild gehört ein Klang nicht mehr zum Motiv
 RUECKEN = 5             # so viele Bilder rückt ein Effekt höchstens vor sein Stichwort (ein halbes Viertel)
 
 _register = _treffer = None
@@ -140,7 +147,7 @@ def vorbereiten(sz):
     if x is None:
         return None
     if not isinstance(x, dict) or "art" not in x or set(x) - set(FELDER):
-        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?} (EFFEKTE.md)")
+        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?, klang?, geraeusch?} (EFFEKTE.md)")
     if x["art"] not in register():
         raise ValueError(f"effekt: „{x['art']}“ gibt es nicht (KATALOG-EFFEKTE.md)")
     if sz.teil is not None or sz.karte is not None:
@@ -195,7 +202,91 @@ def vorbereiten(sz):
         raise ValueError(f"effekt: takt ist false oder das Bild des Höhepunkts, 1 bis {e['bilder'] - 1}")
     if e["lauf"] == "einmal":
         x["_ende"], x["_danach"] = enden[x.get("ende", next(iter(enden)))] if enden else (e["ende"], e["danach"])
+    if "klang" in x:
+        k = x["klang"]
+        if not (k is True or type(k) is int and k > 0 or isinstance(k, str) and k):
+            raise ValueError("effekt: klang ist true, ein Name der Klangbibliothek oder die Zahl der Bilder bis zum Ausklang")
+        x["_klang"] = k if type(k) is int else KLANG_VORGABE
+    if "geraeusch" in x:
+        g = x["geraeusch"]
+        if not (g is True or isinstance(g, str) and g
+                or isinstance(g, (list, tuple)) and len(g) == 2 and all(type(n) is int for n in g) and g[0] >= 0 and g[1] > 0):
+            raise ValueError("effekt: geraeusch ist true, ein Name der Klangbibliothek oder [Bilder vor, Bilder nach] seiner lautesten Stelle")
+        x["_geraeusch"] = tuple(GERAEUSCH_VORGABE if isinstance(g, (bool, str)) else g)
+    x["_hoch"] = _hoch(x)
     return x
+
+
+def _hoch(x):
+    """(Bild des Effekts mit dem Höhepunkt, hart?), vor dem Legen auf den Takt; ohne Messung sein letztes Bild."""
+    e, schleife = x["_e"], x["_e"]["lauf"] == "schleife"
+    if type(x.get("takt")) is int:
+        return x["takt"], not schleife
+    t = treffer().get(x["art"])
+    if t is None or t["bilder"] != e["bilder"]:
+        return (EINSATZ if schleife else x["_ende"] - 1), False
+    kurz = "" if schleife else str(x["_ende"])
+    liste = [y for y in t.get("enden", {}).get(kurz, t["treffer"]) if schleife or y[0] < x["_ende"]]
+    if not liste:
+        return (EINSATZ if schleife else x["_ende"] - 1), False
+    return max(liste, key=lambda y: y[1])[0], not schleife and bool(t.get("wucht_enden", {}).get(kurz, t.get("wucht", 0)))
+
+
+def hoehepunkt(x):
+    """Bild der Szene, in dem der Höhepunkt steht."""
+    f = x["_hoch"][0]
+    return x["ab"] + (x["_plan"].index(f) if "_plan" in x and f in x["_plan"] else f + x.get("_warte", 0))
+
+
+def setze(x, start, frei, ende, auf):
+    """Beginn eines Effekts mit Stichwort: bei start, mit auf auf dem Takt der Musik. Mit einem Geräusch beginnt er so viel
+    später, dass es in die Pause nach dem Satz fällt, der in Bild ende aufhört: Über einem Wort klingt nichts."""
+    stand = dict(x)
+    while True:
+        x.clear()
+        x.update(stand, ab=start)
+        if auf is not None:
+            lege(x, frei, auf)
+        fehlt = ende - (hoehepunkt(x) - x["_geraeusch"][0]) if "_geraeusch" in x else 0
+        if fehlt <= 0:
+            return x["ab"]
+        start += fehlt
+
+
+def pause(x, ende, naechster, stille, schlag, letzte=False):
+    """Klang und Geräusch des Effekts in der Pause, die in Bild ende beginnt; liefert, wann der nächste Satz beginnt.
+
+    Das Geräusch liegt mit seiner lautesten Stelle auf dem Höhepunkt und ersetzt den Akzent des Schlagzeugs. Der Klang
+    kommt nach einem harten Höhepunkt frühestens zwei Viertel später, nach einem weichen mit ihm, und nie vor dem Ende des
+    Geräuschs. Er nimmt die erste Pause, die dann offen ist; der nächste Satz wartet, bis er ausgeklungen ist."""
+    if x is None or "ab" not in x or not ("_klang" in x or "_geraeusch" in x):
+        return naechster
+    hoch, frueh = hoehepunkt(x), 0
+    offen = lambda bild: letzte or bild <= max(naechster, ende + KLANG_WARTE)
+    if "_geraeusch" in x:
+        vor, nach = x["_geraeusch"]
+        x["_geraeusch_ab"], frueh = hoch - vor, hoch + nach
+        x.pop("_akzent", None)
+        if hoch - vor >= ende and offen(hoch - vor):
+            naechster = max(naechster, hoch + nach + stille)
+            ende = hoch + nach                  # ein Klang danach gehört in dieselbe Pause
+    if "_klang" in x and "_klang_ab" not in x:
+        x["_klang_frueh"] = schlag(max(frueh, hoch + (KLANG_NACH_AKZENT if x["_hoch"][1] else 0)))
+        ab = schlag(max(x["_klang_frueh"], ende))
+        if offen(ab):
+            x["_klang_ab"] = ab
+            naechster = max(naechster, ab + x["_klang"] + stille)
+    return naechster
+
+
+def toene(x):
+    """Was am Effekt klingt: [(„Geräusch“ oder „Klang“, erstes Bild, Bild danach)]."""
+    aus = []
+    if x is not None and "_geraeusch_ab" in x:
+        aus.append(("Geräusch", x["_geraeusch_ab"], x["_geraeusch_ab"] + sum(x["_geraeusch"])))
+    if x is not None and "_klang_ab" in x:
+        aus.append(("Klang", x["_klang_ab"], x["_klang_ab"] + x["_klang"]))
+    return aus
 
 
 def dauer(x):
