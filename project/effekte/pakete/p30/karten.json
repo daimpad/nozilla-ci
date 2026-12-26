@@ -1,6 +1,6 @@
 [
   {
-    "id": "schilder",
+    "id": "schilder", "nr": 252,
     "js": "p30Schilder",
     "name": "Schilderwald",
     "kategorie": "themenbilder",
@@ -13,7 +13,7 @@
     }
   },
   {
-    "id": "kreis",
+    "id": "kreis", "nr": 253,
     "js": "p30Kreis",
     "name": "Kreisverkehr",
     "kategorie": "themenbilder",
@@ -24,7 +24,7 @@
     }
   },
   {
-    "id": "birne",
+    "id": "birne", "nr": 254,
     "js": "p30Birne",
     "name": "Abrissbirne",
     "kategorie": "themenbilder",
@@ -37,7 +37,7 @@
     }
   },
   {
-    "id": "kran",
+    "id": "kran", "nr": 255,
     "js": "p30Kran",
     "name": "Kran setzt um",
     "kategorie": "themenbilder",
@@ -50,7 +50,7 @@
     }
   },
   {
-    "id": "weiche",
+    "id": "weiche", "nr": 256,
     "js": "p30Weiche",
     "name": "Weiche",
     "kategorie": "themenbilder",
@@ -64,7 +64,7 @@
     }
   },
   {
-    "id": "umleitung",
+    "id": "umleitung", "nr": 257,
     "js": "p30Umleitung",
     "name": "Umleitung",
     "kategorie": "themenbilder",
@@ -77,7 +77,7 @@
     }
   },
   {
-    "id": "hoehle",
+    "id": "hoehle", "nr": 266,
     "js": "p30Hoehle",
     "name": "Höhlenmalerei",
     "kategorie": "themenbilder",
@@ -91,7 +91,7 @@
     }
   },
   {
-    "id": "wandteppich",
+    "id": "wandteppich", "nr": 267,
     "js": "p30Teppich",
     "name": "Wandteppich",
     "kategorie": "themenbilder",
@@ -103,7 +103,7 @@
     }
   },
   {
-    "id": "mosaik",
+    "id": "mosaik", "nr": 268,
     "js": "p30Mosaik",
     "name": "Mosaik",
     "kategorie": "themenbilder",
@@ -116,7 +116,7 @@
     }
   },
   {
-    "id": "rahmen",
+    "id": "rahmen", "nr": 269,
     "js": "p30Rahmen",
     "name": "Rahmen gesprengt",
     "kategorie": "themenbilder",

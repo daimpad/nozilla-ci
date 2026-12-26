@@ -1,6 +1,6 @@
 [
   {
-    "id": "stuetzen",
+    "id": "stuetzen", "nr": 71,
     "js": "p10Stuetzen",
     "name": "Unsichtbare Stützen",
     "kategorie": "themenbilder",
@@ -13,7 +13,7 @@
     }
   },
   {
-    "id": "kuchen",
+    "id": "kuchen", "nr": 72,
     "js": "p10Kuchen",
     "name": "Wachsender Kuchen",
     "kategorie": "themenbilder",
@@ -26,7 +26,7 @@
     }
   },
   {
-    "id": "huerden",
+    "id": "huerden", "nr": 73,
     "js": "p10Huerden",
     "name": "Förderantrag als Hürdenlauf",
     "kategorie": "themenbilder",
@@ -40,7 +40,7 @@
     }
   },
   {
-    "id": "stab",
+    "id": "stab", "nr": 102,
     "js": "p10Stab",
     "name": "Staffelstab ohne Hand",
     "kategorie": "themenbilder",
@@ -54,7 +54,7 @@
     }
   },
   {
-    "id": "brunnen",
+    "id": "brunnen", "nr": 103,
     "js": "p10Brunnen",
     "name": "Brunnen auf dem Platz",
     "kategorie": "themenbilder",
@@ -65,7 +65,7 @@
     }
   },
   {
-    "id": "flickenteppich",
+    "id": "flickenteppich", "nr": 104,
     "js": "p10Flicken",
     "name": "Flickenteppich",
     "kategorie": "themenbilder",
@@ -79,7 +79,7 @@
     }
   },
   {
-    "id": "sand",
+    "id": "sand", "nr": 126,
     "js": "p10Sand",
     "name": "Auf Sand gebaut",
     "kategorie": "themenbilder",
@@ -96,7 +96,7 @@
     }
   },
   {
-    "id": "markt",
+    "id": "markt", "nr": 141,
     "js": "p10Markt",
     "name": "Marktplatz aus dem Laptop",
     "kategorie": "themenbilder",

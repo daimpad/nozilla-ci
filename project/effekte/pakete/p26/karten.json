@@ -1,6 +1,6 @@
 [
  {
-  "id": "wetter",
+  "id": "wetter", "nr": 217,
   "js": "p26Wetter",
   "name": "Wetter im Zimmer",
   "kategorie": "themenbilder",
@@ -13,7 +13,7 @@
   }
  },
  {
-  "id": "jahr",
+  "id": "jahr", "nr": 220,
   "js": "p26Jahr",
   "name": "Jahreszeiten im Schnelldurchlauf",
   "kategorie": "themenbilder",
@@ -26,7 +26,7 @@
   }
  },
  {
-  "id": "vulkan",
+  "id": "vulkan", "nr": 221,
   "js": "p26Vulkan",
   "name": "Vulkan im Posteingang",
   "kategorie": "themenbilder",
@@ -39,7 +39,7 @@
   }
  },
  {
-  "id": "eisberg",
+  "id": "eisberg", "nr": 222,
   "js": "p26Eisberg",
   "name": "Eisberg",
   "kategorie": "themenbilder",
@@ -52,7 +52,7 @@
   }
  },
  {
-  "id": "ranke",
+  "id": "ranke", "nr": 260,
   "js": "p26Ranke",
   "name": "Bohnenranke",
   "kategorie": "themenbilder",
@@ -66,7 +66,7 @@
   }
  },
  {
-  "id": "tauchgang",
+  "id": "tauchgang", "nr": 271,
   "js": "p26Tauchgang",
   "name": "Tauchgang",
   "kategorie": "themenbilder",
@@ -80,7 +80,7 @@
   }
  },
  {
-  "id": "flaschenpost",
+  "id": "flaschenpost", "nr": 272,
   "js": "p26Post",
   "name": "Flaschenpost",
   "kategorie": "themenbilder",
@@ -94,7 +94,7 @@
   }
  },
  {
-  "id": "anker",
+  "id": "anker", "nr": 273,
   "js": "p26Anker",
   "name": "Anker",
   "kategorie": "themenbilder",
@@ -105,7 +105,7 @@
   }
  },
  {
-  "id": "abfluss",
+  "id": "abfluss", "nr": 274,
   "js": "p26Abfluss",
   "name": "Sog am Abfluss",
   "kategorie": "themenbilder",
@@ -119,7 +119,7 @@
   }
  },
  {
-  "id": "periskop",
+  "id": "periskop", "nr": 275,
   "js": "p26Periskop",
   "name": "Periskop",
   "kategorie": "themenbilder",

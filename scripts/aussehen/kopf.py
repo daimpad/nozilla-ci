@@ -37,19 +37,36 @@ def bart(lang, r0=R + 0.5, fuell=INK, strich=0.6, weit=96, spitz_=2.0, oben=bart
     )
 
 
-z("Vollbart", bart(21.6))
-lb = bart(38, fuell=WEISS, strich=2.5, spitz_=1.5, vorn=9)
-z(
-    "Langer Bart",
-    lb,
-    Rille(
-        [(-26, 15), (-20, 23), (-10, 31)],
-        [(26, 15), (20, 23), (10, 31)],
-        [(0, 15), (0, 21), (0, 28)],
-        r=lb.r,
-        mitte=lb.mi,
-    ),
-)
+# Vollbart und langer Bart (Auftraggeber, 26. 12. 2026: „weniger rund, nicht wie eine Maske“): Von schmalen Koteletten
+# läuft der Rand über die freie Wange zum Schnauzbart, unten enden wenige kräftige Haarspitzen. Der Mund liegt darunter
+# verborgen und zeigt sich nur beim Staunen oder vor Aufregung, als schwarze Öffnung (mund_haar, bartmund())
+wange = stufe((0, 4.4), (12, 2.2), (29, 5.6), (45, 8.6), (58, 6.8), (70, 3.4), (80, 0.6), (90, -1.6))
+
+
+def haarbart(lang, hub, voll, vorn, spitzen=38):
+    """lang: Höhe der Spitze am Kinn; hub: wie weit die Haarspitzen vorstehen, spitzen: ihr Abstand in Grad."""
+
+    def r(y):
+        u = min(1, max(0, y - 8) / (lang - 8))
+        return R + 0.5 - (R + 0.5) * voll * u**1.8
+
+    unten = stufe((0, lang - hub), (30, lang - hub - 0.1 * (lang - 14)), (58, 18 + 0.16 * (lang - 24)), (78, 13), (90, 7))
+
+    def saum(a):
+        q = abs(a)
+        return unten(a) + hub * (1 - abs(math.sin(math.pi * a / spitzen))) ** 1.25 * min(1, max(0, 88 - q) / 30) if q <= 90 else -40
+
+    return Schale(r, saum, fuell=WEISS, strich=2.5, ab=wange, weich=0.2, mitte=lambda y: vorn * min(1, max(0, y - 5) / (lang - 5)))
+
+
+def straehnen(b, *l):
+    return Rille(*[[(a * q, y) for a, y in z] for z in l for q in (1, -1)], r=b.r, mitte=b.mi, w=2, sicht=60)
+
+
+vb = haarbart(25.6, 4.6, 0.34, 2.4)
+z("Vollbart", vb, straehnen(vb, [(16, 13), (18, 15.4), (18, 18)], [(46, 13), (46, 14.6), (44, 16.4)]), mund_haar=True)
+lb = haarbart(38, 6.4, 0.6, 5)
+z("Langer Bart", lb, straehnen(lb, [(17, 14), (20, 20), (20, 26)], [(47, 14), (46, 17.6), (44, 21)]), mund_haar=True)
 z("Kinnbart", Strang([(0, 12.4, 11.6), (0, 14.6, 13), (0, 17.4, 13.4)], r=(4, 2.8)))
 z("Ziegenbart", Strang([(0, 12, 12), (0.6, 17, 13.4), (-1, 26, 13.6)], r=(3.4, 0.4)))
 # Schnauzbärte sind Volumen vor der Oberlippe, keine Zeichnung auf dem Kopfrund: Im Profil sitzen sie unter der

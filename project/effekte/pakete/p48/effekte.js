@@ -93,7 +93,7 @@ const lage = (x, y, mehr = "") => `translate(${r1(x)} ${r1(y)})${mehr}`;
    const wer = person({ wer, g, x, y, blick, saat, wege: [{ ab, geh: x2, lauf, takt, schritt, blick }, { ab, dreh: 90, n: 12 }],
                         haltung: [[ab, dauer, {…}], [ab, dauer, (f, p) => ({…})], …] });   wer(f) → Angaben für MENSCH
    Eine Haltung ergänzt die vorige; arme: [a, b] mit null = wie im Gang, undefined = wie zuvor. */
-const steh = (x, y, blick, g) => { const st = Math.sin(blick * Math.PI / 180), ct = Math.cos(blick * Math.PI / 180); return [0, 1].map(i => { const s = i ? 1 : -1, nah = s * st < 0; return { fuss: [x + s * 7.5 * ct * g, y - (nah ? 0 : 3 * Math.abs(st) * g)], winkel: 0 }; }); };
+const steh = MENSCH.stand;
 const gangdauer = (weite, { g = 3, lauf = false, takt = lauf ? 8 : 13, schritt = lauf ? 30 : 17 } = {}) => (Math.max(1, Math.round(Math.abs(weite) / (schritt * g))) + 1) * takt;
 function person({ wer = "", g = 3, x: X0, y: Y0, blick = 0, saat = 1, wege = [], haltung = [], strich = 5 }) {
   return f => {
