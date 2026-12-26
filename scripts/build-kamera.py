@@ -187,12 +187,13 @@ Schema einer Szene:
                 Hälfte. Die zweite Szene steht (keine Stimme, Spur, Fahrt,
                 Einblendung), Stimme, Bewegungen und Einblendungen gehören
                 dieser Szene.
-    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?}, optional:
+    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?, takt?}, optional:
                 ein Spezialeffekt (EFFEKTE.md, KATALOG-EFFEKTE.md; geprüft von
                 scripts/effekte.py). Er liegt auf dieser Szene oder bringt seine
                 Bühne mit, dann hat sie keine. Solange er läuft, bewegt sich sonst
                 nichts. „zu“ nennt die Datei der nächsten Szene, wenn der Effekt in
-                sie hineinführt. Seine Bilder setzt scripts/effekt-bilder.mjs ein.
+                sie hineinführt. Seine Bilder setzt scripts/effekt-bilder.mjs ein. Mit
+                stimme.raster fällt sein Höhepunkt auf ein Viertel der Musik.
     stimme      {ab, saetze: [{text, woerter: [bilder, …], pause?}]}, optional:
                 der Sprechertext mit der Dauer jedes Worts in Bildern (aus der
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
@@ -2084,6 +2085,9 @@ class Szene:
         if self.karte is not None and self.karte["art"] == "zusammenfassung":
             # Das Blatt öffnet sich mit dem Schnitt; die erste Zeile wartet, bis es steht
             frei = WECHSEL_BILDER + RAHMEN_PAUSE
+        auf = lambda bild: auf_schlag(bild) == bild
+        if raster and self.effekt is not None and "ab" in self.effekt:
+            EF.lege(self.effekt, 0, auf)
         for s, satz in enumerate(st["saetze"]):
             woerter = satz["text"].split()
             if len(woerter) != len(satz["woerter"]):
@@ -2114,6 +2118,9 @@ class Szene:
                         start = gegangen.setdefault(tuple(e["wort"]), start)
                 e["bild" if art == "kamera" else "ab"] = start
                 e["_wort"] = zeiten[e["wort"][1]][0]
+                if raster and art == "effekt":
+                    EF.lege(e, frei, auf)
+                    start = e["ab"]
                 # Auf der Rahmenkarte steht zwischen zwei Bewegungen eine Pause, sonst liest die
                 # Prüfung fertiger Videos zwei Zeilen als eine Bewegung; ebenso nach dem Öffnen der
                 # zweiten Hälfte eines geteilten Bildes, in der gleich darauf etwas erscheint
@@ -5830,10 +5837,23 @@ def selbsttest():
             "-schleife": (110, 240, 240, 240, 130, [110, 0, 0], [239, 57, 1.0], ["film"])}
     if plan != soll:
         falsch.append(f"Zeitplan der Effekte: {plan}")
+    # Auf dem Raster der Hintergrundmusik fällt der Höhepunkt auf ein Viertel, und er zeigt noch dasselbe Bild des Effekts
+    for name, d0 in (("", e1), ("-eigen", e3), ("-schleife", e4)):
+        for takt in (None, 40):
+            sz = szene(lambda d: (d["stimme"].update(raster=True), takt and d["effekt"].update(takt=takt)), dict(d0, bilder="auto") if name != "-schleife" else d0)
+            x, da = bilder_json(sz)["effekt"], EF.treffer()[d0["effekt"]["art"]]["treffer"]
+            hoch = takt or max(da, key=lambda t: t[1])[0]
+            liegt = [b for b, _ in x["schlaege"]]
+            zeigt = {i: b for i, b, _ in x["folge"]}
+            if any(auf_schlag(b) != b for b in liegt) or hoch not in [zeigt[b] for b in liegt] or abs(x["ab"] - plan[name][0]) > 60:
+                falsch.append(f"effekt{name}.json auf dem Takt: Höhepunkt {hoch}, auf dem Schlag {[(b, zeigt[b]) for b in liegt]}")
+    if "schlaege" in bilder_json(szene(lambda d: (d["stimme"].update(raster=True), d["effekt"].update(takt=False)), e1))["effekt"]:
+        falsch.append("takt: false legt den Effekt trotzdem auf den Takt")
     ef = lambda **f: lambda d: d["effekt"].update(f)
     erwarte("Effekt unbekannt", ef(art="feuerwerk"), "„feuerwerk“ gibt es nicht", e1)
     erwarte("Effekt: Feld unbekannt", ef(laut=True), "effekt: {art, ab | wort", e1)
     erwarte("Effekt: Bild und Stichwort", ef(ab=40), "entweder ab oder wort", e1)
+    erwarte("Effekt: Höhepunkt", ef(takt=9999), "takt ist false oder das Bild", e1)
     erwarte("Effekt: Fassung", ef(variante="blau"), "hat keine Fassung „blau“", e1)
     erwarte("Effekt: Schluss", ef(ende="weg"), "hat keinen Schluss „weg“", e1)
     erwarte("Effekt: Motiv überflüssig", ef(motiv="tisch"), "kennt kein „motiv“", e1)

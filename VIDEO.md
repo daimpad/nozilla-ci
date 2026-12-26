@@ -324,7 +324,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   ein Swing auf dem Becken eines Jazz-Drumsets, 168 Viertel je Minute wie das
   Intro. Er gibt den Takt vor: Jeder Schnitt und jeder Satzanfang liegt auf
   einem Viertel (7 Viertel sind 75 Bilder); dafür wird eine Pause gedehnt, nie
-  gekürzt (`"raster": true` im Block `stimme`). Lautheit gegen die Stimme:
+  gekürzt (`"raster": true` im Block `stimme`). Auch der Höhepunkt eines
+  Motivs fällt auf ein Viertel ([`EFFEKTE.md`](EFFEKTE.md), Auf dem Takt).
+  Lautheit gegen die Stimme:
   allein −7 LU, unter der Stimme −17, unter einem Zitat −12,5, weit weg −20,
   unter einer Frage −22 und nur Hi-Hat und Bassdrum, im Abspann −5. Mindestens
   einmal je Film schweigt sie ganz, vor der wichtigsten Pointe; die Stelle legt
