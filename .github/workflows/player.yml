@@ -29,7 +29,10 @@ jobs:
           node scripts/pruefe-player-safari.mjs --bilder bilder
       - name: Safari im iPhone-Simulator
         if: ${{ !cancelled() }}
-        run: node scripts/pruefe-player-safari.mjs --iphone --bilder bilder
+        run: |
+          geraet=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$geraet" -b
+          node scripts/pruefe-player-safari.mjs --iphone --bilder bilder
       - name: Bilder zum Ansehen
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

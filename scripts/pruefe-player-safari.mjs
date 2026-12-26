@@ -56,7 +56,8 @@ const text = () => js(`return document.querySelector(".nz-player__caption p").te
 const modi = () => js("return [...v.textTracks].map((t) => t.mode).join()");
 
 try {
-  await warte(1500);
+  // Der Treiber braucht unterschiedlich lange, bis er antwortet.
+  for (let i = 0; i < 60; i++) { if (await ruf("GET", "/status").then(() => true, () => false)) break; await warte(500); }
   const neu = await ruf("POST", "/session", { capabilities: { alwaysMatch: iphone
     ? { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone" }
     : { browserName: "safari" } } });
@@ -110,7 +111,7 @@ try {
     pruefe("Knopf beendet das Vollbild", await bis("!document.fullscreenElement"));
   }
 } catch (e) {
-  pruefe("Ablauf ohne Abbruch", false, e.message);
+  pruefe("Ablauf ohne Abbruch", false, [e.message, e.cause?.message]);
 } finally {
   if (sitzung) await ruf("DELETE", sitzung).catch(() => {});
   treiber.kill();
