@@ -31,6 +31,7 @@ Core rules that always hold:
 - Creatures and animals only with a purpose, at most one creature per picture, one to two per film; never as decoration
 - Everyday life frames, fantasy explains (VIDEO.md §7, Regie): about one third of the scenes shows an everyday place, never two interiors in a row; for every scene look for a motif in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) first, one metaphor returns changed two or three times
 - Only keywords and numbers in the picture; subtitles never burned in, the lower fifth (216 px) stays free; text appears on the house curve in 500 ms, numbers never count up
+- Every film has background music (VIDEO.md §6, decided 26.12.2026): always the swing on the ride cymbal at 168 quarters per minute, never another music or a loop, set anew for each film. It gives the beat (every sentence start and every cut on a quarter), recedes under questions, comes closer under quotes and falls silent at least once per film, before the most important punchline; intro and outro keep their own sound
 - A scene draws nothing new: every name comes from [`KATALOG.md`](./KATALOG.md); a missing part is reported as a gap
 - Places, organisations and people are invented and come from the name pool
 - Templates and KATALOG.md are generated: change the build scripts in `scripts/`, not the SVG files or the catalogue
