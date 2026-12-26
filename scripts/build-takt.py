@@ -9,6 +9,8 @@ einmal im Browser (scripts/effekt-bilder.mjs, "messen"), je Bild steht fest, wie
               schlagartig beginnt; mit Stärke von 0 bis 1. Der stärkste ist der Höhepunkt.
     Ruhe      Bilder, in denen sich so gut wie nichts ändert. Dort darf scripts/effekte.py ein Bild
               länger halten oder überspringen, ohne dass es jemand sieht.
+    Wucht     wie hart der Höhepunkt trifft, 0.5 bis 1 nach der bewegten Fläche; 0, wenn er weich ist
+              (Nebel, Wasser, ein Schweben). Danach richtet sich der Akzent im Schlagzeug.
 
 Ergebnis: project/effekte/takt.json. effekte.py legt damit die Treffer auf die Viertel, wenn die Szene
 auf dem Raster der Musik liegt (stimme.raster).
@@ -23,6 +25,7 @@ auf dem Raster der Musik liegt (stimme.raster).
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -38,6 +41,8 @@ RUHE = 250
 ABSTAND = 8             # Bilder zwischen zwei Treffern; näher beieinander sind sie einer
 SCHWACH = 0.3           # schwächere Treffer zählen nicht
 HOECHSTENS = 10         # Treffer je Effekt
+HART = 0.6              # ab dieser Stärke (vor dem Teilen durch die größte) gilt der Höhepunkt als Schlag
+FLAECHE = (5000, 30000) # Millionstel, die sich beim Höhepunkt ändern: bis hier halbe, ab hier volle Wucht
 # Angesehen und berichtigt: Hier sitzt der Höhepunkt woanders als die größte gemessene Änderung
 HAND = {
     "kulisse": 78,        # die Wand schlägt auf; gemessen war das Ende ihres Wackelns
@@ -60,11 +65,11 @@ def stand(paket):
 
 # ── Auswertung ─────────────────────────────────────────────────────────────
 def treffer(werte):
-    """[[Bild, Stärke], …] aus der Änderung je Bild, der stärkste zuerst genannte Höhepunkt trägt 1."""
+    """([[Bild, Stärke], …], Härte) aus der Änderung je Bild; der Höhepunkt trägt die Stärke 1, seine Härte steht daneben."""
     n = len(werte)
     lebhaft = sorted(w for w in werte if w > RUHE)
     if not lebhaft:
-        return []
+        return [], 0
     voll = max(lebhaft[int(0.9 * (len(lebhaft) - 1))], 2000)
     v = [min(w / voll, 2.0) for w in werte]
     mittel = lambda a, b: statistics.fmean(v[max(a, 0):b]) if max(a, 0) < b and v[max(a, 0):b] else 0.0
@@ -84,16 +89,26 @@ def treffer(werte):
     groesste = aus[0][1] if aus else 0
     if groesste < SCHWACH / 2:      # gleichmäßige Bewegung ohne Schlag: Der Höhepunkt ist ihre schnellste Stelle
         glatt = [mittel(f - 3, f + 4) for f in range(n)]
-        return [[max(range(n), key=lambda f: glatt[f]), 1.0]]
-    return sorted([f, round(s / groesste, 2)] for f, s in aus if s / groesste >= SCHWACH)
+        return [[max(range(n), key=lambda f: glatt[f]), 1.0]], 0
+    return sorted([f, round(s / groesste, 2)] for f, s in aus if s / groesste >= SCHWACH), groesste
 
 
-def mit_hand(kennung, liste):
-    """Treffer mit dem Höhepunkt, den HAND für diesen Effekt nennt."""
+def wucht(werte, liste, haerte):
+    """0, wenn der Höhepunkt weich ist, sonst 0.5 bis 1 nach der Fläche, die sich dabei bewegt."""
+    if not liste or haerte < HART:
+        return 0
+    f = max(liste, key=lambda x: x[1])[0]
+    klein, gross = FLAECHE
+    anteil = math.log(max(max(werte[max(f - 2, 0):f + 3]), 1) / klein) / math.log(gross / klein)
+    return round(0.5 + 0.5 * min(max(anteil, 0), 1), 2)
+
+
+def mit_hand(kennung, liste, haerte):
+    """Treffer und Härte mit dem Höhepunkt, den HAND für diesen Effekt nennt; er ist angesehen und zählt als Schlag."""
     if kennung not in HAND:
-        return liste
+        return liste, haerte
     f = HAND[kennung]
-    return sorted([[f, 1.0], *([g, round(s * 0.9, 2)] for g, s in liste if abs(g - f) >= ABSTAND)])
+    return sorted([[f, 1.0], *([g, round(s * 0.9, 2)] for g, s in liste if abs(g - f) >= ABSTAND)]), max(haerte, HART)
 
 
 def ruhe(werte):
@@ -117,10 +132,13 @@ def auswertung(kennung, e, werte):
     """Eintrag in takt.json. Endet der Effekt auf Wunsch früher, stehen die Treffer bis dahin eigens unter „enden“:
     Dort ist oft ein anderer der stärkste."""
     film = werte[:laenge(e)]
-    aus = {"bilder": len(werte), "treffer": mit_hand(kennung, treffer(film)), "ruhe": ruhe(film)}
+    liste, haerte = mit_hand(kennung, *treffer(film))
+    aus = {"bilder": len(werte), "treffer": liste, "wucht": wucht(film, liste, haerte) if e["lauf"] == "einmal" else 0, "ruhe": ruhe(film)}
     frueher = {b for b, _ in e.get("enden", {}).values() if b < len(film)}
     if frueher:
-        aus["enden"] = {str(b): treffer(werte[:b]) for b in sorted(frueher)}
+        kurz = {b: treffer(werte[:b]) for b in sorted(frueher)}
+        aus["enden"] = {str(b): liste for b, (liste, _) in kurz.items()}
+        aus["wucht_enden"] = {str(b): wucht(werte[:b], *x) for b, x in kurz.items()}
     return aus
 
 
@@ -149,7 +167,7 @@ def lies():
 def schreibe(alle):
     j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     kopf = ("Erzeugt von scripts/build-takt.py: je Effekt die Treffer [Bild, Stärke] und die ruhigen Strecken "
-            "[erstes, letztes Bild]; stand ist die Prüfsumme seines Pakets")
+            "[erstes, letztes Bild]; wucht 0 heißt weicher Höhepunkt; stand ist die Prüfsumme seines Pakets")
     with open(TAKT + ".partial", "w", encoding="utf-8", newline="\n") as fh:
         fh.write('{"erklaerung": ' + j(kopf) + ',\n "effekte": {\n'
                  + ",\n".join(f"  {j(k)}: {j(alle[k])}" for k in sorted(alle)) + "}}\n")
@@ -157,7 +175,8 @@ def schreibe(alle):
 
 
 def veraltet(register, da, staende):
-    return [k for k, e in register.items() if k not in da or da[k]["stand"] != staende[e["paket"]] or da[k]["bilder"] != e["bilder"]]
+    return [k for k, e in register.items() if k not in da or da[k]["stand"] != staende[e["paket"]] or da[k]["bilder"] != e["bilder"]
+            or "wucht" not in da[k]]
 
 
 def selbsttest():
@@ -169,12 +188,15 @@ def selbsttest():
             falsch.append(f"{name}: {ist} statt {soll}")
 
     fall = [0] * 10 + [800 * i for i in range(1, 21)] + [0] * 30                 # wird schneller und schlägt in Bild 29 auf
-    gleich("Aufschlag", treffer(fall), [[29, 1.0]])
+    gleich("Aufschlag", treffer(fall)[0], [[29, 1.0]])
     gleich("Ruhe", ruhe(fall), [[1, 9], [30, 59]])
     schnitt = [0] * 40 + [90000] + [0] * 40                                       # das Bild springt einmal um
-    gleich("Sprung", treffer(schnitt), [[40, 1.0]])
-    gleich("steht nur", treffer([0] * 50), [])
-    gleich("gleichmäßig", len(treffer([0] + [5000 + i % 2 for i in range(60)] + [4000, 3000, 2000, 1200, 600, 300] + [0] * 9)) >= 1, True)
+    gleich("Sprung", treffer(schnitt)[0], [[40, 1.0]])
+    gleich("steht nur", treffer([0] * 50), ([], 0))
+    gleich("gleichmäßig", len(treffer([0] + [5000 + i % 2 for i in range(60)] + [4000, 3000, 2000, 1200, 600, 300] + [0] * 9)[0]) >= 1, True)
+
+    weich = [round(9000 * math.sin(math.pi * i / 60) ** 2) for i in range(61)]     # schwillt an und ab, nichts schlägt auf
+    gleich("Wucht: großer Schlag, kleiner Schlag, kein Schlag", [wucht(w, *treffer(w)) for w in (schnitt, [w / 40 for w in schnitt], weich)], [1.0, 0.5, 0])
 
     viertel = {round(k * 75 / 7) for k in range(200)}
     t = {"treffer": [[20, 0.5], [47, 1.0], [70, 0.6]], "ruhe": [[25, 40], [52, 65]]}

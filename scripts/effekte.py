@@ -103,16 +103,19 @@ def auf_takt(t, ende, ab, frueh, spaet, auf):
 
 def lege(x, frei, auf):
     """Rückt den Effekt x, dessen Beginn („ab“) feststeht, auf den Takt der Musik; frei ist das erste Bild, ab dem er
-    beginnen darf. Setzt „ab“, „_plan“ und „_schlaege“; eine Schleife rückt nur mit ihrem Beginn."""
+    beginnen darf. Setzt „ab“, „_plan“, „_schlaege“ und, wenn der Höhepunkt hart ist und auf dem Schlag liegt, „_akzent“
+    (Bild der Szene, Wucht) für das Schlagzeug; eine Schleife rückt nur mit ihrem Beginn."""
     e, wunsch = x["_e"], x.get("takt")
     t = treffer().get(x["art"])
     if t is not None and t["bilder"] != e["bilder"]:        # seit der Messung geändert
         t = None
     elif t is not None and e["lauf"] == "einmal":
-        t = dict(t, treffer=t.get("enden", {}).get(str(x["_ende"]), t["treffer"]))
+        kurz = str(x["_ende"])
+        t = dict(t, treffer=t.get("enden", {}).get(kurz, t["treffer"]), wucht=t.get("wucht_enden", {}).get(kurz, t.get("wucht", 0)))
     if wunsch is not None and wunsch is not False:
         rest = [[f, s * 0.9] for f, s in t["treffer"] if abs(f - wunsch) > 7] if t else []
-        t = {"treffer": sorted([[wunsch, 1.0], *rest]), "ruhe": t["ruhe"] if t else []}
+        # Wer den Höhepunkt nennt, meint einen Schlag, auch wo die Messung keinen fand
+        t = {"treffer": sorted([[wunsch, 1.0], *rest]), "ruhe": t["ruhe"] if t else [], "wucht": t and t.get("wucht") or 0.75}
     if t is None or wunsch is False:
         return
     schleife = e["lauf"] == "schleife"
@@ -121,6 +124,9 @@ def lege(x, frei, auf):
     frueh = max(0, min(RUECKEN, x["ab"] - frei))
     ab, plan, x["_schlaege"] = auf_takt(t, e["bilder"] if schleife else x["_ende"], x["ab"], frueh, 2 * RUECKEN - frueh, auf)
     x["ab"] = ab
+    hoch = max(x["_schlaege"], key=lambda y: y[1], default=None)
+    if not schleife and t.get("wucht") and hoch and hoch[1] == max(s for _, s in t["treffer"]):
+        x["_akzent"] = [hoch[0], t["wucht"]]
     if schleife:
         x["_warte"] = len(plan) - e["bilder"]
     else:
@@ -276,7 +282,8 @@ def aus(sz, kurve):
     return {"art": x["art"], "name": e["name"], "paket": e["paket"], "variante": x.get("variante") or next(iter(e.get("varianten", {})), ""),
             "ab": x["ab"], "ende": schluss(sz), "bis": bis(sz), "schleife": e["lauf"] == "schleife",
             "vorlage": o, "szenen": szenen, "folge": folge(sz, kurve),
-            **({"schlaege": x["_schlaege"]} if "_schlaege" in x else {})}
+            **({"schlaege": x["_schlaege"]} if "_schlaege" in x else {}),
+            **({"akzent": x["_akzent"]} if "_akzent" in x else {})}
 
 
 def zeichne(auftraege):
