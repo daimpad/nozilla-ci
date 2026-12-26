@@ -87,7 +87,10 @@ und [`FIGUR.md`](FIGUR.md).
 * Keine schwarzen Massen: linke Seitenflächen über 12 px im Bild tragen das
   Punktraster (Abstand 6 px, Punkt 1,3 px, nicht verdoppelt), Dünnes wird
   Linie, Stapel zeigen höchstens drei Lagen, Tinte als Fläche höchstens 8 %
-  des Bildes ([`DINGE.md`](DINGE.md)).
+  des Bildes ([`DINGE.md`](DINGE.md)). Darunter ist Schwarz erwünscht
+  (entschieden am 26. 12. 2026): Maschinen, Werkzeuge und das Ding, um das es
+  geht, sind öfter ganz in Tinte, wenn es natürlich aussieht, und eine offene
+  Tür, hinter der nichts zu sehen ist, ist schwarz.
 * In einer Kamerafahrt wächst das Punktraster mit der Fläche, damit es nicht
   über sie gleitet; sein Abstand liegt dabei zwischen 6 und 12 px, beim
   lichten Raster des Teppichs doppelt so weit. Beim

@@ -46,7 +46,7 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
 
 1. **Figuren** kommen aus `MENSCH` (`kern/mensch.js`): dieselbe Hausfigur, in jedem Bild aus Gelenken gerechnet. Die Hand bekommt den Punkt,
    den sie greift, der Fuß den Punkt, auf dem er steht. Gehen, Bücken, Springen, Hängen und Klettern sind fertig (`gang`, `beuge`, `sprung`,
-   `haengt`, `leiter`, `freude`, `lid`), Übergänge macht `misch`. Regeln für Körper und Schwerkraft: [`FIGUR.md`](./FIGUR.md), „Bewegung“.
+   `haengt`, `leiter`, `freude`, `lid`, `weg`, `stand`), Übergänge macht `misch`. Regeln für Körper und Schwerkraft: [`FIGUR.md`](./FIGUR.md), „Bewegung“.
 2. **Große Hände** kommen aus `kern/hand.js` ([`HAND.md`](./HAND.md)), **Tiere** aus `kern/tiere.js`; beide werden nicht neu gezeichnet. Tiere schließen und öffnen die Augen.
 3. **Wolken, Wasser, Leitern und Standflächen** kommen aus `NATUR` (`kern/natur.js`): runde Wolken, Wasser mit wanderndem Moiré, Leitern mit
    Abschluss, eine Platte statt der Horizontlinie.
@@ -62,6 +62,14 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
     Anfang von `pakete/p65/effekte.js`.
 11. **Collage:** `legetrick` in `pakete/p63/effekte.js` legt gerasterte Fotografien und Stiche mit sichtbarer Schnittkante ins gezeichnete Bild, alle
     drei Bilder eine neue Lage. Nur gemeinfreie oder eigene Vorlagen ohne erkennbare Person (Statuen sind erlaubt); die Herkunft steht in `quelle.py`.
+12. **Schwarze Flächen als Kontrast** (entschieden am 26. 12. 2026): Maschinen, Werkzeuge und das Ding, um das es geht, sind öfter schwarz, wenn es
+    natürlich aussieht, vor allem zwischen vielen weißen Flächen und Linien. Zurückhaltend: Schwarz trägt ein oder zwei Dinge, nie das ganze Bild; Linien
+    darauf sind weiß.
+13. **Offene Türen, Klappen und Schächte**, hinter denen nichts zu sehen ist, sind schwarz, mindestens Moiré, nie weiß oder Papier.
+14. **Eine Richtungsänderung ist eine Wendung.** `MENSCH.weg` führt eine Figur in einem Zug über mehrere Punkte; niemand hält an, dreht sich und geht los.
+15. **Fahrrad:** Die Stange ist zwischen den Beinen, ein Bein und sein Fuß liegen dahinter.
+16. **Weiches grünes Licht und Strahlen** (`gluehen`, `strahlen`) kehren als Zeichen wieder: Was hilft, leuchtet, wo es passt, auch in anderen Motiven.
+17. **Jedes Motiv hat eine Nummer** (`nr` in `karten.json`). Sie steht in Katalog und Übersicht, wird nie neu vergeben und bleibt, wenn das Motiv neu gezeichnet wird.
 
 Ein Merkmal bekommt die Figur aus `KOPF`: `quelle.py` des Pakets ruft `koepfe(HIER, {"dutt": ("dutt",)})` aus `kern/koepfe.py` auf. Alle
 Angaben stehen am Anfang der Dateien.

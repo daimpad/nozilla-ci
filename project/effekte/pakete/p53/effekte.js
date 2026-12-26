@@ -36,7 +36,7 @@ const wechsel = (a, b, t) => {
 };
 /* Eine Rolle aus Einträgen [ab, dauer, { was sich ändert }] und [ab, "geh", x, { takt, schritt, lauf, y, arme }]: Was nicht genannt ist, bleibt.
    Füße stehen, wo sie zuletzt aufgesetzt haben; beim Drehen setzen sie um. */
-const fussstand = p => { const a = (p.blick || 0) * Math.PI / 180, st = Math.sin(a), ct = Math.cos(a), g = p.g || 3; return [-1, 1].map(s => ({ fuss: [p.x + s * 7.5 * ct * g, p.y - (s * st < 0 ? 0 : 3 * Math.abs(st) * g)] })); };
+const fussstand = p => MENSCH.stand(p.x, p.y, p.blick, p.g || 3);
 function spielt(f, start, liste) {
   let P = { g: 3, blick: 0, arme: [{}, {}], ...start }; P.beine ||= fussstand(P);
   for (const [ab, n, q, mehr = {}] of liste) {

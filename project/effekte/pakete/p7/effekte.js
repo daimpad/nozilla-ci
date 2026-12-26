@@ -6,7 +6,7 @@ const K = "p7";
 /* ---- Bewegung der Figuren (gleich in allen nachgebesserten Paketen) ----
    spiel(f, start, [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt, lauf, y }], …]) → Angaben für MENSCH.stelle().
    Jeder Eintrag ändert nur, was er nennt; der Rest bleibt. Gegangen wird in Blickrichtung, beim Drehen setzt die Figur die Füße um. */
-const fussstand = (x, y, g, blick) => { const a = blick * Math.PI / 180, st = Math.sin(a), ct = Math.cos(a); return [-1, 1].map(s => ({ fuss: [x + s * 7.5 * ct * g, y - (s * st < 0 ? 0 : 3 * Math.abs(st) * g)] })); };
+const fussstand = (x, y, g, blick) => MENSCH.stand(x, y, blick, g);
 function spiel(f, start, liste) {
   let P = { g: 3, blick: 0, arme: [{}, {}], ...start };
   for (const [ab, n, q, mehr = {}] of liste) {

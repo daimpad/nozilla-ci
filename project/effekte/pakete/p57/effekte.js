@@ -19,7 +19,7 @@ const strahlen = (x, y, r0, r2, a0, a1, n, w = 6) => { let d = ""; for (let i = 
 const fragezeichen = (x, y, g, w = 11) => um(x, y, g, li("M-17,-22a18,18 0 1 1 26,17q-9,5 -9,17", w / g) + `<circle cx="0" cy="${30}" r="${r1(w / g * 0.68)}"/>`);
 /* Figur: Haltungen, Drehen mit umgesetzten Füßen und Gehen aneinandergereiht (wie in p7).
    spiel(f, start, [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt }], …]) */
-const fussstand = (x, y, g, blick) => { const a = blick * RUND, st = Math.sin(a), ct = Math.cos(a); return [-1, 1].map(s => ({ fuss: [x + s * 7.5 * ct * g, y - (s * st < 0 ? 0 : 3 * Math.abs(st) * g)] })); };
+const fussstand = (x, y, g, blick) => MENSCH.stand(x, y, blick, g);
 function spiel(f, start, liste) {
   let P = { g: 3.3, blick: 0, y: B, arme: [{}, {}], mund: "froh", ...start };
   for (const [ab, n, q, mehr = {}] of liste) {

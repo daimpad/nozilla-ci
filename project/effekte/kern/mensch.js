@@ -12,7 +12,8 @@
    nah und [1] fern; blickt sie nach links, umgekehrt.
 
    arme   je Seite  { zu: [X, Y] }           Handfläche an diesen Punkt des Bilds, der Ellbogen findet sich selbst
-                    { winkel: [a, b] }       a Oberarm (0 hängt, 90 waagerecht nach vorn oder außen, 180 hoch), b Beugung
+                    { winkel: [a, b] }       a Oberarm (0 hängt, 90 waagerecht nach vorn oder außen, 180 hoch), b Beugung;
+                                             quer: [a, b] gilt daneben, solange die Figur von vorn oder hinten zu sehen ist
                     { von: …, nach: …, t }   Übergang zwischen zwei Armen auf einem Weg, den ein Arm gehen kann
           dazu      hand: locker, offen, zeigen, faust, daumen; handwinkel; ellbogen (−1 bis 1); lage: hinten, zwischen,
                     vorn, kreuzt; haelt: die Hand schließt sich über `ding`
@@ -26,6 +27,8 @@
 
    Bewegungen geben Teile dieser Angaben zurück, sie werden mit { ...a, ...b } zusammengesetzt:
      gang(f, { von, bis, y, ab, g, takt, schritt, lauf })   Gehen Fuß vor Fuß; kein Fuß rutscht, Anfang und Ende stehen
+     weg(f, { punkte: [[x, y], …], blicke, … })             dasselbe über mehrere Punkte; an einer Umkehr eine Wendung ohne Halt
+     stand(x, y, blick, g)   stehende Füße, als beine; im Profil einer vor dem anderen
      beuge(u, tief)          bücken: erst Kopf, dann Oberkörper, dann Becken; die Füße bleiben stehen
      sprung(u, hoch, …)      in die Knie, Absprung, Flug mit gelösten Beinen, Landung; nie ein Hüpfen aus dem Stand
      haengt(griffe, f, …)    hängt an den Händen; Rumpf, Beine und Füße schwingen nacheinander
@@ -108,10 +111,11 @@ const MENSCH = (() => {
     const w = winkelVon(S, T, seite);          // 0 unten, 90 außen, ±180 oben, negativ innen
     return seite * (w < -100 ? 1 : w < 20 ? -1 : w < 62 ? -1 + 2 * weich((w - 20) / 42) : 1);
   }
-  function arm(a, S, seite, st, f, welt) {
+  /* seite: zu welcher Seite des Bilds „außen“ liegt. Von hinten gesehen sind die Seiten vertauscht, die Arme hängen auch dort neben dem Körper */
+  function arm(a, S, seite, st, f, welt, nah) {
     const vorn = Math.abs(st) > .5 ? f : seite;
     if (a.von) {
-      const p = arm(a.von, S, seite, st, f, welt), q = arm(a.nach, S, seite, st, f, welt), t = a.t, m = (x, y) => x + (y - x) * t;
+      const p = arm(a.von, S, seite, st, f, welt, nah), q = arm(a.nach, S, seite, st, f, welt, nah), t = a.t, m = (x, y) => x + (y - x) * t;
       return { ...form(S, m(p.a, q.a), m(p.b, q.b), vorn, m(p.l1, q.l1), m(p.l2, q.l2)), hand: a.hand || (t < .5 ? p : q).hand, hw: m(p.hw, q.hw), fehlt: 0, wie: { ...(t < .5 ? a.von : a.nach), ...a } };
     }
     let r;
@@ -123,13 +127,13 @@ const MENSCH = (() => {
       let b = u - o; b = ((b + 180) % 360 + 360) % 360 - 180;
       r = { ...form(S, o, b, vorn, l1, l2), fehlt: k.fehlt };
     } else if (vorneAnteil(st) > 0 && vorneAnteil(st) < 1) {
-      const t = vorneAnteil(st), p = arm(a, S, seite, 0, f, welt), q = arm(a, S, seite, .8 * f, f, welt), L = OBERARM * (a.kurz || 1), l = UNTERARM * (a.kurz || 1), T = mischp(p.M, q.M, t);
+      const t = vorneAnteil(st), p = arm(a, S, seite, 0, f, welt, nah), q = arm(a, S, seite, .8 * f, f, welt, nah), L = OBERARM * (a.kurz || 1), l = UNTERARM * (a.kurz || 1), T = mischp(p.M, q.M, t);
       const k = knochen(S, T, L, l + HANDTIEFE, mische(Math.sign(p.b) * seite, Math.sign(q.b) * f, t)), o = winkelVon(S, k.E, vorn), b = ((winkelVon(k.E, k.T, vorn) - o + 180) % 360 + 360) % 360 - 180;
       r = { ...form(S, o, b, vorn, L, l), fehlt: 0 };
     } else {
-      let [o, b] = a.winkel || (Math.abs(st) > .9 ? [-4, 18] : Math.abs(st) > .5 ? (seite * st < 0 ? [-13, 15] : [9, 8]) : [10, -8]);
+      let [o, b, lang = 1] = Math.abs(st) <= .5 && a.quer || a.winkel || (Math.abs(st) > .9 ? [-4, 18] : Math.abs(st) > .5 ? (nah ? [-13, 15] : [9, 8]) : [12, -8]);
       if (Math.abs(st) > .5) b = klemme(b, 0, 155);
-      r = { ...form(S, o, b, vorn, OBERARM * (a.kurz || 1), UNTERARM * (a.kurz || 1)), fehlt: 0 };
+      lang *= a.kurz || 1; r = { ...form(S, o, b, vorn, OBERARM * lang, UNTERARM * lang), fehlt: 0 };
     }
     return { ...r, hand: a.hand || "locker", hw: a.handwinkel || 0, wie: a };
   }
@@ -196,6 +200,12 @@ const MENSCH = (() => {
     else if (mund === "gepresst") s += `<rect x="${z1(mx - B(.28))}" y="${z1(Y(.34))}" width="${z1(2 * B(.28))}" height="${z1(.2 * R)}" rx="${z1(.06 * R)}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(wm)}"/>` + linie(mx - B(.28), Y(.44), mx + B(.28), Y(.44));
     return s;
   }
+  /* Unter einem vollen Bart ist kein Mund zu sehen; nur wer staunt, warnt oder lacht, öffnet ihn: ein kleines oder großes schwarzes Rund */
+  function bartmund(p, th) {
+    const m = { o: [2.2, 2.6], warnen: [2.9, 2.3], staunen: [3.3, 4.1], lachen: [4.1, 3.4] }[p.mund], c = Math.cos(th * RAD); if (!m || c < -.05) return "";
+    const [dx, dy] = versatz(p, th), [x, y] = wandert(.72 * R * Math.sin(th * RAD), 8.6, dx, dy);
+    return `<ellipse cx="${z1(x)}" cy="${z1(y)}" rx="${z1(m[0] * Math.max(c, .5))}" ry="${z1(m[1])}" fill="${INK}"/>`;
+  }
   /* Haar, Bart, Hut: aus quelle.py für die nächste gespeicherte Richtung, [hinter dem Kopf, davor] */
   const teile = new Map();
   /* Dreht seh das Gesicht, dreht das Haar mit: Was auf dem Kopf liegt, wandert wie auf einer Kugel, der Umriss bleibt.
@@ -236,7 +246,7 @@ const MENSCH = (() => {
 
   /* ---- Die ganze Figur ---- */
   function stelle(p) {
-    const g = p.g || 3, w = (p.strich || 5) / g, th = ((p.blick || 0) % 360 + 360) % 360, st = Math.sin(th * RAD), ct = Math.cos(th * RAD), seitlich = Math.abs(st), f = st < -.01 ? -1 : 1, nah = st < 0 ? 1 : 0;
+    const g = p.g || 3, w = (p.strich || 5) / g, th = ((p.blick || 0) % 360 + 360) % 360, st = Math.sin(th * RAD), ct = Math.cos(th * RAD), um = ct < -.001 ? -1 : 1, seitlich = Math.abs(st), f = st < -.01 ? -1 : 1, nah = st < 0 ? 1 : 0;
     const sohle = 5.6 + 1.1 * ct * Math.abs(ct), h0 = [0, 0], welt = q => [(q[0] - p.x) / g, (q[1] - p.y) / g], bild = q => [p.x + q[0] * g, p.y + q[1] * g];
     let H = plus([0, -(HUEFTE - 2 + sohle)], p.huefte || h0);
     if (p.sitz) H = plus(welt(p.sitz), [0, -8]);
@@ -261,20 +271,20 @@ const MENSCH = (() => {
     const kp = p.kopf || {}, kw = neigung(67) + (kp.neig || 0) * kipp * RAD, hals = auf(67.5), K = plus(plus(hals, [Math.sin(kw), -Math.cos(kw)], 13.9 * (1 - .3 * vor)), [(kp.dx || 0) * kipp + 1.6 * st, kp.dy || 0]);
     /* Arme */
     const schulter = [-1, 1].map(s => { const nahe = seitlich < .1 ? 0 : s * st < 0 ? 1 : -1; return quer(56.5 - 1.6 * nahe * seitlich, s * (14 + (seitlich > .1 && seitlich < .95 ? 2 : 0)) * ct); });
-    const A = [0, 1].map(i => arm((p.arme || [])[i] || {}, schulter[i], i ? 1 : -1, st, f, welt));
+    const A = [0, 1].map(i => arm((p.arme || [])[i] || {}, schulter[i], (i ? 1 : -1) * um, st, f, welt, (i ? 1 : -1) * st < 0));
     /* Beine */
     const S0 = [-1, 1].map(s => { const nahe = s * st < 0 ? 1 : -1; return quer(HUEFTE - .8 * nahe * seitlich, s * 8.5 * ct); });
     const sk = SCHUH[[0, 45, 90, 135, 180][Math.round((th > 180 ? 360 - th : th) / 45)]], sp = th > 180 ? -1 : 1;
     const B = [0, 1].map(i => {
-      const b = (p.beine || [])[i] || {}, s = i ? 1 : -1, nahe = s * st < 0 ? 1 : -1, c = seitlich > .5 ? -f : s * -.6;
+      const b = (p.beine || [])[i] || {}, s = i ? 1 : -1, nahe = s * st < 0 ? 1 : -1, c = seitlich > .5 ? -f : s * um * -.6;
       let A0, wk = (b.fusswinkel ?? (Array.isArray(b.winkel) ? 0 : b.winkel)) || 0, k;
       if (Array.isArray(b.winkel)) {
-        const v = seitlich > .5 ? f : s, o = plus(S0[i], richtung(b.winkel[0], v), BEIN); A0 = plus(o, richtung(b.winkel[0] - b.winkel[1], v), BEIN); k = { E: o, T: A0, fehlt: 0 };
+        const v = seitlich > .5 ? f : s * um, o = plus(S0[i], richtung(b.winkel[0], v), BEIN); A0 = plus(o, richtung(b.winkel[0] - b.winkel[1], v), BEIN); k = { E: o, T: A0, fehlt: 0 };
         wk = b.fusswinkel ?? b.winkel[1] - b.winkel[0];
       } else {
-        const steht = [H[0] * (p.huefte ? 0 : 1) + (seitlich > .9 ? nahe * 3.4 * f : s * 8.5 * ct + (seitlich > .1 ? nahe * -2 * f * seitlich : 0)), nahe < 0 ? -3 * seitlich : 0], F = b.fuss ? welt(b.fuss) : steht;
-        const um = wk > 0 ? [7 * f * seitlich, 0] : [-3 * f * seitlich, 0], a = wk * f * RAD * (seitlich > .3 ? 1 : 0), e = dreh([-um[0], -sohle], a);
-        A0 = plus(plus(F, um), e); k = knochen(S0[i], A0, BEIN, BEIN, c, 5); A0 = k.T;
+        const steht = plus([H[0] * (p.huefte ? 0 : 1), 0], standfuss(s, th)), F = b.fuss ? welt(b.fuss) : steht;
+        const rolle = wk > 0 ? [7 * f * seitlich, 0] : [-3 * f * seitlich, 0], a = wk * f * RAD * (seitlich > .3 ? 1 : 0), e = dreh([-rolle[0], -sohle], a);
+        A0 = plus(plus(F, rolle), e); k = knochen(S0[i], A0, BEIN, BEIN, c, 5); A0 = k.T;
       }
       const aw = wk * f * RAD * (seitlich > .3 ? 1 : 0), schuh = [];
       for (let j = 0; j < sk.length; j += 2) schuh.push(plus(A0, dreh([sk[j] * sp, sk[j + 1] * (1 - .3 * Math.max(ct, 0) ** 2)], aw)));
@@ -282,10 +292,10 @@ const MENSCH = (() => {
     });
     function teil(d, fuell = WEISS) { return `<path d="${d}" fill="${fuell}" stroke="${INK}" stroke-width="${z1(w)}" stroke-linejoin="round"/>`; }
     const hand = (a, i) => {
-      const [fi, da, r] = HAND[a.hand] || HAND.locker, wl = Math.atan2(a.v[1], a.v[0]) + a.hw * RAD * (seitlich > .5 ? f : i ? 1 : -1), steil = Math.abs(Math.sin(wl)) > .75;
+      const [fi, da, r] = HAND[a.hand] || HAND.locker, wl = Math.atan2(a.v[1], a.v[0]) + a.hw * RAD * (seitlich > .5 ? f : (i ? 1 : -1) * um), steil = Math.abs(Math.sin(wl)) > .75;
       /* Die Hand hat ein Vorn und Hinten: waagerecht liegt der Daumen oben, am hängenden Arm vorn, an der erhobenen Hand
          zum Kopf. Von der Seite heißt das hinten, nur bei einer Hand hinter dem Kopf vorn */
-      let q = a.wie.daumen; if (!q) q = !steil ? (Math.cos(wl) > 0 ? -1 : 1) : seitlich > .5 ? (Math.sin(wl) < 0 && (a.H[0] - K[0]) * f < -6 ? f : -f) : (Math.sin(wl) > 0 ? 1 : -1) * (i ? 1 : -1);
+      let q = a.wie.daumen; if (!q) q = !steil ? (Math.cos(wl) > 0 ? -1 : 1) : seitlich > .5 ? (Math.sin(wl) < 0 && (a.H[0] - K[0]) * f < -6 ? f : -f) : (Math.sin(wl) > 0 ? 1 : -1) * (i ? 1 : -1) * um;
       const z = l => { const o = []; for (let j = 0; j < l.length; j += 2) o.push(plus(a.H, dreh([l[j], l[j + 1] * q], wl))); return o; }, zug = (l, b, c) => `<path d="${offen(l)}" fill="none" stroke="${c}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, F = z(fi), D = z(da);
       return zug(F, 2 * r + w, INK) + zug(D, 4.4 + w, INK) + zug(F, 2 * r - w, WEISS) + zug(D, 4.4 - w, WEISS);
     };
@@ -318,7 +328,7 @@ const MENSCH = (() => {
       else { lagen[lage] += teil(rohr(l, ARM_R)); lagen[a.wie.haelt && lage !== "vorn" ? "haelt" : lage] += h; }
     }
     const [haarH, haarV] = aussehen(p, th, w), kopfgruppe = s => s && `<g transform="translate(${P(K)}) rotate(${z1(kw / RAD)})">${s}</g>`, haar = s => s && `<g transform="scale(${1 / 3})">${s}</g>`;
-    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + (KOPF[p.wer]?.glas ? haar(haarV) : "") + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + (KOPF[p.wer]?.glas ? "" : haar(haarV)));
+    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + (KOPF[p.wer]?.glas ? haar(haarV) : "") + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + (KOPF[p.wer]?.glas ? "" : haar(haarV)) + (KOPF[p.wer]?.bart ? bartmund(p, th) : ""));
     const beine = [...B].sort((a, b) => a.nahe - b.nahe).map(b => b.svg).join(""), einheiten = s => `<g transform="translate(${r1(p.x)} ${r1(p.y)}) scale(${g})">${s}</g>`;
     const koerper = p.beineVorn ? teil(rumpf) + beine : beine + teil(rumpf);
     const svg = (p.hinten || "") + einheiten(kopfgruppe(haar(haarH)) + lagen.hinten + koerper + (vor > .3 && ct < 0 ? "" : lagen.zwischen + kopf)) + (p.ding || "") + einheiten(lagen.haelt + lagen.vorn) + (p.vorn || "");
@@ -327,29 +337,71 @@ const MENSCH = (() => {
 
   /* ---- Bewegungen ---- */
   const stuetz = (t, l) => { if (t <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (t < l[i][0]) return l[i - 1][1] + (l[i][1] - l[i - 1][1]) * weich((t - l[i - 1][0]) / (l[i][0] - l[i - 1][0])); return l[l.length - 1][1]; };
-  function gang(f, { von, bis, y = 0, ab = 0, g = 3, lauf = false, takt = lauf ? 8 : 13, schritt = lauf ? 30 : 17, blick, erster = 0 }) {
-    const A0 = Array.isArray(von) ? von : [von, y], A1 = Array.isArray(bis) ? bis : [bis, y], weite = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]), n = Math.max(1, Math.round(weite / (schritt * g))), h = weite / n, N = n + 1, dauer = N * takt;
-    const r = [(A1[0] - A0[0]) / (weite || 1), (A1[1] - A0[1]) / (weite || 1)], fr = r[0] < 0 ? -1 : 1, th = blick ?? (fr > 0 ? 90 : 270), t = klemme((f - ab) / takt, 0, N), k = Math.min(Math.floor(t), N - 1), u = t - k, vorlauf = lauf ? .72 : .5;
-    const K = i => i <= 0 ? 0 : i >= N ? n * h : (i - vorlauf) * h, V = i => i <= 0 || i >= N ? 0 : h, a = K(k), b = K(k + 1), u2 = u * u, u3 = u2 * u;
-    const s = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * V(k) + (3 * u2 - 2 * u3) * b + (u3 - u2) * V(k + 1), huelle = Math.min(1, t, N - t), punkt = d => [A0[0] + r[0] * d, A0[1] + r[1] * d];
-    const st = Math.sin(th * RAD), ct = Math.cos(th * RAD), flug = lauf ? .5 : 0;
+  /* Stand: im Profil ein Fuß eine halbe Schuhlänge vor dem anderen, sonst nebeneinander; Abstand vom Punkt unter der Körpermitte in Einheiten */
+  function standfuss(s, th) {
+    const st = Math.sin(th * RAD), ct = Math.cos(th * RAD), a = Math.abs(st), nahe = s * st < 0 ? 1 : -1;
+    return [s * 8 * ct + nahe * (st < 0 ? -1 : 1) * mische(-2 * a, 3.4, weich((a - .74) / .24)), nahe < 0 ? -3 * a : 0];
+  }
+  const stand = (x, y, blick = 0, g = 3) => [-1, 1].map(s => { const [a, b] = standfuss(s, blick); return { fuss: [x + a * g, y + b * g], winkel: 0 }; });
+  /* Gehen: In jedem Augenblick steht ein Bein vor und eines hinter dem Körper, das Gewicht liegt dazwischen. Die Schritte sind lang und
+     gestreckt; schritt und takt bestellen nur Weg und Dauer, bei kurzen Schritten macht die Figur in derselben Zeit weniger, größere.
+     Kein Schritt gleicht dem anderen genau: Tempo und Länge schwanken ein wenig, wie bei Menschen */
+  const gang = (f, { von, bis, y = 0, blick, erster = 0, ...o }) => weg(f, { ...o, erster, punkte: [von, bis].map(p => Array.isArray(p) ? p : [p, y]), blicke: blick === undefined ? undefined : [blick] });
+  /* Weg über mehrere Punkte in einem Zug. An einer Ecke geht die Figur weiter. Kehrt sie um, bremst sie auf dem vorderen Fuß, dreht sich
+     mit beiden Füßen am Ort zum Betrachter hin um und geht aus der Drehung heraus zurück: eine Wendung ohne Halt */
+  function weg(f, { punkte, blicke, ab = 0, g = 3, lauf = false, takt = lauf ? 8 : 13, schritt = lauf ? 30 : 17, erster }) {
+    const saat = Math.round(punkte[0][0] + punkte[1][0] * 3 + punkte[0][1]) % 97, zuf = i => zufall(saat + i * 7.31) * 2 - 1;
+    /* Aufsetzpunkte F, Körper K und seine Geschwindigkeit V beim Aufsetzen, Blick T, Schrittlänge L */
+    const F = [punkte[0]], K = [punkte[0]], V = [[0, 0]], T = [], L = [0], kehren = []; let dauer = takt;
+    for (let q = 1; q < punkte.length; q++) {
+      const A = punkte[q - 1], Z = punkte[q], weite = Math.hypot(Z[0] - A[0], Z[1] - A[1]), r = [(Z[0] - A[0]) / (weite || 1), (Z[1] - A[1]) / (weite || 1)], schraeg = Math.abs(r[1]) > .22 && Math.abs(r[0]) > .22;
+      const th = blicke?.[q - 1] ?? (schraeg ? (r[0] > 0 ? (r[1] > 0 ? 45 : 135) : r[1] > 0 ? 315 : 225) : r[0] < 0 ? 270 : 90), prof = Math.abs(Math.sin(th * RAD)), rueck = r[0] * Math.sin(th * RAD) < 0 && prof > .3 ? -1 : 1;
+      const bestellt = Math.max(1, Math.round(weite / (schritt * g))), gross = Math.max(schritt, Math.min(schritt * (1 + (lauf ? .25 : .36) * prof), (lauf ? 42 : 28) * (rueck < 0 ? .75 : 1)));
+      let n = Math.max(1, Math.round(weite / (gross * g))); if (n < bestellt && weite / n / g > gross * 1.12) n++;
+      const h = weite / n, vor = rueck * Math.min(3.8 * g, .16 * h) * prof, m = F.length - 1, um = m > 0 && r[0] * V[m][0] + r[1] * V[m][1] < -.3 * Math.hypot(...V[m]);
+      dauer += bestellt * takt;
+      if (m > 0) { if (um) { kehren.push(m); V[m] = V[m].map(v => v * .55); } else V[m] = plus(V[m], r, h).map(v => v / 2); }
+      if (!T.length) T.push(th);
+      for (let i = 1; i <= n; i++) {
+        const d = (i + (i < n ? .045 * zuf(m + i) : 0)) * h, k = lauf ? (i === 1 && !m || i === n ? .42 : .24) * h : .5 * h - vor, v = um && i === 1 ? .6 : i === n && q === punkte.length - 1 ? .72 : 1;
+        F.push([A[0] + r[0] * d, A[1] + r[1] * d]); K.push([A[0] + r[0] * (i * h - k), A[1] + r[1] * (i * h - k)]); V.push([r[0] * h * v, r[1] * h * v]); T.push(th); L.push(h);
+      }
+    }
+    const n = F.length - 1, N = n + 1; F.push(F[n]); K.push(F[n]); V.push([0, 0]); T.push(T[n]); L.push(L[n]);
+    const takte = dauer / N, s0 = klemme((f - ab) / takte, 0, N), hu = Math.min(1, s0, N - s0), t = klemme(s0 + (lauf ? .03 : .075) * weich(Math.min(s0, N - s0) / 1.3) * Math.sin(1.75 * s0 + saat), 0, N), k = Math.min(Math.floor(t), N - 1), u = t - k, u2 = u * u, u3 = u2 * u;
+    const mitte = [0, 1].map(c => (2 * u3 - 3 * u2 + 1) * K[k][c] + (u3 - 2 * u2 + u) * V[k][c] + (3 * u2 - 2 * u3) * K[k + 1][c] + (u3 - u2) * V[k + 1][c]), huelle = weich(hu * .8 + .2 * hu), h = mische(L[k] || L[1], L[k + 1], u), kurz = Math.min(1, h / g / 24);
+    /* Der Blick folgt dem Weg. Eine Kehre führt über die Ansicht von vorn, wenn die Beine dabei nicht kreuzen, sonst über die von hinten;
+       ohne Angabe beginnt der Fuß, mit dem die erste Kehre nach vorn geht */
+    const rechts = q => V[q][0] > 0 ? 1 : 0; erster ??= kehren.length ? (kehren[0] + rechts(kehren[0])) % 2 : 0;
+    const dreht = (a, b, q) => { let d = ((b - a + 540) % 360 + 360) % 360 - 180; if (Math.abs(d) > 170) d = (a % 360 < 180 ? -180 : 180) * ((q + erster) % 2 === rechts(q) ? 1 : -1); return d; };
+    const th = (T[k] + dreht(T[k], T[k + 1], k) * weich((u - .02) / .9) + 360) % 360, st = Math.sin(th * RAD), ct = Math.cos(th * RAD), prof = Math.abs(st), vorn = st < -.01 ? -1 : 1, rueck = V[Math.min(k + (u > .5 ? 1 : 0), n)][0] * vorn < 0 && prof > .3 && !kehren.some(q => Math.abs(t - q - .5) < 1) ? -1 : 1;
+    const glocke = v => Math.abs(v) >= 1 ? 0 : (1 - v * v) ** 2, wendung = Math.min(1, kehren.reduce((s, q) => s + glocke((t - q - .5) / 1.1), 0));
+    const beide = lauf ? -.42 : .15;          // so lange stehen nach dem Aufsetzen beide Füße; beim Laufen fliegt die Figur
     const beine = [0, 1].map(i => {
-      /* der Fuß i setzt mit den Schritten auf, deren Nummer zu ihm passt */
-      const mein = q => q >= 1 && (q + erster) % 2 === i; let j = Math.min(Math.floor(t + flug) + 1, N); while (j >= 1 && !mein(j)) j--;
-      const ort = q => q < 1 ? 0 : Math.min(q, n) * h, naechster = j + 2 <= N ? j + 2 : 0;
-      let d = ort(j), hoch = 0, wk = 0;
-      const start = j < 1 ? 0 : Math.max(0, j - 1 - flug), lang = j < 1 ? 1 : j - start, v = j >= 1 ? (t - start) / lang : 2,   // der erste Schritt beginnt im Stand, auch beim Laufen
-        klein = j >= N ? .5 : 1;
-      if (v < 1 && v >= 0) { const e = klemme((v - .03) / .92, 0, 1); d = mischp([ort(j - 2)], [ort(j)], e - Math.sin(PI2 * e) / PI2 * .75)[0]; hoch = (lauf ? 7.5 : 3.2) * klein * Math.sin(Math.PI * Math.min(e ** .85, 1)); }
-      if (v < 1.2) wk = klein * (lauf ? stuetz(v, [[0, 30], [.3, 62], [.7, 6], [.95, -12], [1.15, 0]]) : stuetz(v, [[0, j <= 2 && j === 1 ? 8 : 20], [.2, 28], [.55, 2], [.88, -13], [1.14, 0]]));
-      const naechst = naechster ? naechster - 1 - flug : (j < 1 ? (mein(1) ? 0 : 1) - flug : 99);   // Beginn des nächsten Schwungs: die Ferse hebt sich vorher
-      if (v >= 1 && naechst - t < .34 && naechst > 0) wk += (lauf ? 30 : naechst === 1 && j < 1 ? 20 : 20) * weich(1 - (naechst - t) / .34);
-      const seite = i ? 1 : -1, nahe = seite * st < 0 ? 1 : -1, quer = [seite * 7.5 * ct * g, nahe > 0 ? 0 : -3 * Math.abs(st) * g], q = punkt(d);
-      return { fuss: [q[0] + quer[0], q[1] + quer[1] - hoch * g], winkel: wk };
+      /* der Fuß i setzt mit den Schritten auf, deren Nummer zu ihm passt; Schritt N stellt ihn neben den anderen */
+      const mein = q => q >= 1 && (q + erster) % 2 === i, los = q => q <= 1 ? 0 : Math.max(0, q - 1 + beide), seite = i ? 1 : -1, nahe = seite * st < 0 ? 1 : -1;
+      let j = 1; while (j <= N && (!mein(j) || j <= t)) j++;            // der nächste Schritt dieses Fußes
+      const ort = q => { const p = F[klemme(q, 0, N)], v = q < 1 || q >= n ? standfuss(seite, th) : [seite * 6.5 * ct * (1 - .75 * wendung), nahe < 0 ? -3 * prof : 0]; return [p[0] + v[0] * g, p[1] + v[1] * g]; };
+      const vorher = Math.max(j - 2, 0), alt = ort(vorher), klein = kurz * (j >= N ? .6 : 1), hub = (lauf ? 40 : 35) * klein;
+      if (j <= N && t >= los(j)) {                                     // schwingt nach vorn
+        const v = (t - los(j)) / (j - los(j)), neu = ort(j), e = v - Math.sin(PI2 * v) / PI2 * .8, p = mischp(alt, neu, e), hoch = (lauf ? 7.5 : 2.6) * klein * Math.sin(Math.PI * v ** .8);
+        return { fuss: [p[0], p[1] - hoch * g], winkel: klein * stuetz(v, lauf ? [[0, j === 1 ? 10 : 40], [.32, 68], [.72, 8], [.95, -8], [1, -8]] : [[0, j === 1 ? 6 : 35], [.16, 42], [.56, 6], [.9, -15], [1, -15]]) };
+      }
+      let wk = 0; const war = t - vorher;                              // steht: rollt ab, dann hebt sich die Ferse
+      if (vorher >= 1 && war < .18) wk = -(lauf ? 8 : 15) * kurz * (vorher >= N ? .6 : 1) * (1 - weich(war / .18));
+      if (j <= N && j > 1) { const bis1 = los(j) - t, l = lauf ? .3 : .52; if (bis1 < l) wk += hub * weich(1 - bis1 / l); }
+      return { fuss: alt, winkel: wk };
     });
-    const c = Math.cos(Math.PI * t), halb = .5 * h / g * Math.min(1, huelle * 2), tief = lauf ? 1.6 + 2.2 * Math.cos(PI2 * t) - 1.2 : 24 - Math.sqrt(Math.max(24 * 24 - (halb * Math.abs(c)) ** 2, 300)) + .35, m = punkt(s), weit = (lauf ? 48 : 25) * huelle;
-    const arme = [0, 1].map(i => { const w = (i === (1 + erster) % 2 ? 1 : -1) * c * weit; return { winkel: [w - 3, lauf ? 78 * huelle + 14 + w * .25 : 15 + Math.max(w, 0) * .55], hand: lauf ? "faust" : "locker" }; });
-    return { x: m[0], y: m[1], blick: th, huefte: [0, tief * huelle], beine, arme, lehne: (lauf ? 11 : 3) * huelle, unterwegs: t > 0 && t < N, dauer };
+    /* Die Hüfte steht so hoch, wie die gestreckten Beine reichen; so wippt die Figur von selbst */
+    const sohle = 5.6 + 1.1 * ct * Math.abs(ct), reicht = beine.map((b, i) => { const a = b.winkel * vorn * RAD * (prof > .3 ? 1 : 0), um = (b.winkel > 0 ? 7 : -3) * vorn * prof, e = dreh([-um, -sohle], a), x = (b.fuss[0] - mitte[0]) / g + um + e[0] - (i ? 1 : -1) * 8.5 * ct, y1 = (b.fuss[1] - mitte[1]) / g + e[1], l = Math.sqrt(Math.max(576 - x * x, 225)); return y1 - l + 24 + sohle; });
+    const grund = lauf ? 1.4 + 1.9 * Math.cos(PI2 * (t - .22)) : .55, tief = klemme(Math.log([...reicht, grund].reduce((s, v) => s + Math.exp(2.2 * v), 0)) / 2.2 - .2, -1, 7);
+    /* Beim Bremsen lehnt sich der Körper schon in die neue Richtung */
+    const brems = kehren.reduce((s, q) => s - 8 * glocke((t - q - .1) / .75) + 5 * glocke((t - q - 1.15) / .8), 0) * (lauf ? 1.6 : 1);
+    const weit = (lauf ? 46 : 27 * (.55 + .45 * kurz)) * huelle * (1 - .5 * wendung), arme = [0, 1].map(i => {
+      const z = i === (1 + erster) % 2 ? rueck : -rueck, w = z * Math.cos(Math.PI * (t - .04)) * weit * (1 + .1 * zuf(i + 40)), nach = z * Math.cos(Math.PI * (t - .2)) * weit;   // der Unterarm schwingt dem Oberarm nach
+      return { winkel: [w - 3, lauf ? 14 + 78 * huelle + Math.max(w, 0) * .35 : 15 + 5 * huelle + nach * .42], quer: lauf ? [20, 60 * huelle] : [14 + .1 * w, -8, 1 - .1 * Math.max(w, 0) / 27], hand: lauf ? "faust" : "locker" };
+    });
+    return { x: mitte[0], y: mitte[1], blick: th, huefte: [0, tief * huelle], beine, arme, lehne: ((lauf ? 13 : 3.2) * rueck * (1 - wendung) + (lauf ? 1.5 : 1.1) * Math.sin(PI2 * t + .6) + brems) * huelle * weich((prof - .25) / .5), kopf: { neig: (lauf ? 1.5 : 1.2) * Math.sin(PI2 * t - .9) * huelle }, unterwegs: t > 0 && t < N, dauer };
   }
   function beuge(u, tief = 1) {
     const k = weich(u / .5), b = weich((u - .14) / .6), h = weich((u - .34) / .66);
@@ -421,5 +473,5 @@ const MENSCH = (() => {
     return m;
   }
 
-  return { gang, antritt, wendet, beuge, sprung, haengt, leiter, freude, lid, misch, wechsel, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
+  return { gang, weg, stand, antritt, wendet, beuge, sprung, haengt, leiter, freude, lid, misch, wechsel, stelle, zeichne: p => stelle(p).svg, knochen, rohr, rund, offen, gebogen, weich, klemme, HUEFTE, BEIN };
 })();

@@ -38,8 +38,8 @@ for (const kat of document.querySelectorAll("[data-kategorie]")) for (const [k, 
   const s = document.createElement("article");
   s.className = "se-karte"; s.id = k;
   s.innerHTML = `<div class="se-bild"></div><div class="se-leiste"><button type="button"></button><input type="range" min="0" max="${e.bilder - 1}" value="0" aria-label="Bild in ${esc(e.name)}"></div>` +
-    `<div class="se-text"><b>${esc(e.name)}</b> <code>${esc(k)}</code><p>${esc(e.text)}</p><p class="nz-muted"><strong>${esc(e.zweck)}</strong><br>${esc(angaben(e))}</p></div>`;
-  s.dataset.suche = [k, e.name, e.text, e.zweck].join(" ").toLowerCase();
+    `<div class="se-text"><b>${e.nr} ${esc(e.name)}</b> <code>${esc(k)}</code><p>${esc(e.text)}</p><p class="nz-muted"><strong>${esc(e.zweck)}</strong><br>${esc(angaben(e))}</p></div>`;
+  s.dataset.suche = [e.nr, k, e.name, e.text, e.zweck].join(" ").toLowerCase();
   kat.append(s);
   const b = s.querySelector(".se-bild"), knopf = s.querySelector("button"), regler = s.querySelector("input");
   const p = { e: null, f: 0, v: Object.keys(e.varianten || {})[0] || "", an: !ruhig, sichtbar: false, fertig: false, regler, gang: 0 };

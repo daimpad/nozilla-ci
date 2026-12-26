@@ -137,7 +137,9 @@ def eintrag(paket, k, js, fehler):
         neu(f"film: lauf ist {' oder '.join(LAEUFE)}")
     if not str(f.get("zweck", "")).strip() or len(f["zweck"]) > 60:
         neu("film: zweck in höchstens 60 Zeichen")
-    aus = {"paket": paket, "js": k.get("js", k["id"]), "name": k["name"], "kategorie": k.get("kategorie"), "zweck": f.get("zweck"),
+    if type(k.get("nr")) is not int or k["nr"] < 1:
+        neu("Feld nr fehlt: Jedes Motiv hat eine feste Nummer")
+    aus = {"nr": k.get("nr"), "paket": paket, "js": k.get("js", k["id"]), "name": k["name"], "kategorie": k.get("kategorie"), "zweck": f.get("zweck"),
            "bilder": n, "lauf": f.get("lauf")}
     if f.get("lauf") == "einmal":
         # Kehrt der Effekt zur Szene zurück, geht sie danach weiter; sonst bleibt sein letztes Bild
@@ -194,7 +196,7 @@ def eintrag(paket, k, js, fehler):
 def register():
     """(Register, Fehler) aus allen Paketen."""
     namen = pakete()
-    js, fehler, eintraege = aus_quelltext(namen), [], {}
+    js, fehler, eintraege, nummern = aus_quelltext(namen), [], {}, {}
     kategorien = lies(os.path.join(ORT, "kategorien.json"))
     for p in namen:
         karten = lies(os.path.join(ORT, "pakete", p, "karten.json"))
@@ -204,6 +206,8 @@ def register():
                 continue
             if k["id"] in eintraege:
                 fehler.append(f"{p}/{k['id']}: Die Kennung steht schon in {eintraege[k['id']]['paket']}")
+            if nummern.setdefault(e["nr"], k["id"]) != k["id"]:
+                fehler.append(f"{p}/{k['id']}: Die Nummer {e['nr']} trägt schon „{nummern[e['nr']]}“, frei ist {max(filter(None, nummern)) + 1}")
             if e["kategorie"] not in kategorien:
                 fehler.append(f"{p}/{k['id']}: Kategorie „{e['kategorie']}“ gibt es nicht")
             eintraege[k["id"]] = dict(e, text=k["text"])
@@ -222,7 +226,7 @@ def katalog_text(r):
          "Erzeugt von `scripts/build-effekte.py`: geändert werden die Karten der Pakete, nicht diese Datei.",
          "Wann ein Motiv in den Film gehört und wie eine Szene es aufruft: [`EFFEKTE.md`](./EFFEKTE.md). Ansehen:",
          "[Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html).", "",
-         "Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:", "",
+         "Je Zeile: Nummer (fest, für Absprachen), Kennung für `art`, Name, wofür er steht. Dahinter:", "",
          "- **Szene**: liegt auf der Szene des Films; `motiv` und `zu` nennt sie, wo sie dabeistehen.",
          "  **eigen**: bringt seine Bühne mit, die Szene hat keine.",
          "- Dauer in Sekunden bis zu seinem Schluss oder **Schleife** (läuft bis zum Schnitt).",
@@ -253,7 +257,7 @@ def katalog_text(r):
                 teile.append("`variante`: " + ", ".join(f"`{x}`" for x in e["varianten"]))
             if e.get("gruen"):
                 teile.append("grün")
-            z.append(f"- `{k}` {e['name']}: {e['zweck']} ({'; '.join(teile)})")
+            z.append(f"- {e['nr']} `{k}` {e['name']}: {e['zweck']} ({'; '.join(teile)})")
         z.append("")
     return "\n".join(z)
 
@@ -274,7 +278,7 @@ def seite(r):
                      for k, n in da.items())
     daten = {"effekte": ef, "kern": bausteine(), "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
     body = (f'<div class="cat-bar"><div class="se-suche"><input id="effekteSuche" type="search" '
-            f'placeholder="Effekte filtern: Name, Zweck, Kennung" aria-label="Spezialeffekte filtern"/>'
+            f'placeholder="Effekte filtern: Nummer, Name, Zweck" aria-label="Spezialeffekte filtern"/>'
             f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'
             f'<nav class="cat-chips" aria-label="Kategorien">{marken}</nav></div>'
             '<p class="lede">Im Film sind es normale Szenen: so viele, wie die Aussage tragen. Regel: '

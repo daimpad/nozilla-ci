@@ -1,6 +1,6 @@
 [
   {
-    "id": "wand",
+    "id": "wand", "nr": 276,
     "js": "p31Wand",
     "name": "Wand der Hinweise",
     "kategorie": "themenbilder",
@@ -14,7 +14,7 @@
     }
   },
   {
-    "id": "umriss",
+    "id": "umriss", "nr": 277,
     "js": "p31Umriss",
     "name": "Umriss am Boden",
     "kategorie": "themenbilder",
@@ -32,7 +32,7 @@
     }
   },
   {
-    "id": "verhoer",
+    "id": "verhoer", "nr": 278,
     "js": "p31Verhoer",
     "name": "Verhörlampe",
     "kategorie": "themenbilder",
@@ -46,7 +46,7 @@
     }
   },
   {
-    "id": "spuren",
+    "id": "spuren", "nr": 279,
     "js": "p31Spuren",
     "name": "Fußspuren",
     "kategorie": "themenbilder",
@@ -64,7 +64,7 @@
     }
   },
   {
-    "id": "reihe",
+    "id": "reihe", "nr": 280,
     "js": "p31Reihe",
     "name": "Gegenüberstellung",
     "kategorie": "themenbilder",
@@ -78,7 +78,7 @@
     }
   },
   {
-    "id": "faehrte",
+    "id": "faehrte", "nr": 281,
     "js": "p31Faehrte",
     "name": "Falsche Fährte",
     "kategorie": "themenbilder",
@@ -92,7 +92,7 @@
     }
   },
   {
-    "id": "besprechung",
+    "id": "besprechung", "nr": 282,
     "js": "p31Besprechung",
     "name": "Besprechung ohne Ende",
     "kategorie": "themenbilder",
@@ -105,7 +105,7 @@
     }
   },
   {
-    "id": "reise",
+    "id": "reise", "nr": 284,
     "js": "p31Reise",
     "name": "Unterschriftenreise",
     "kategorie": "themenbilder",
@@ -123,7 +123,7 @@
     }
   },
   {
-    "id": "zettel",
+    "id": "zettel", "nr": 285,
     "js": "p31Zettel",
     "name": "Zettel am Bildschirm",
     "kategorie": "themenbilder",
@@ -141,7 +141,7 @@
     }
   },
   {
-    "id": "aufzug",
+    "id": "aufzug", "nr": 287,
     "js": "p31Aufzug",
     "name": "Aufzug der Hierarchie",
     "kategorie": "themenbilder",
@@ -155,7 +155,7 @@
     }
   },
   {
-    "id": "rolltreppe",
+    "id": "rolltreppe", "nr": 288,
     "js": "p31Rolltreppe",
     "name": "Rolltreppe rückwärts",
     "kategorie": "themenbilder",

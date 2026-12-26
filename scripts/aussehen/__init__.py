@@ -108,10 +108,19 @@ def hat_brille(namen):
 def mund(namen, mund):
     """Der Mund zum Aussehen: Ein Bart kann ihn verdecken, eine Zahnlücke zeigt sich im Lachen."""
     teile = _ordnung(tuple(namen))
-    if any(t.get("mund_zu") for t in teile):
+    if any(t.get("mund_zu") or t.get("mund_haar") for t in teile):
         return "keiner"
     ersatz = {m: t["mund"] for t in teile if "mund" in t for m in ("laecheln", "froh", "lachen")}
     return ersatz.get(mund, mund)
+
+
+# Unter einem vollen Bart öffnet sich der Mund nur beim Staunen, Warnen und Lachen: eine schwarze Öffnung, klein oder groß
+BARTMUND = {"o": (2.2, 2.6), "warnen": (2.9, 2.3), "staunen": (3.3, 4.1), "lachen": (4.1, 3.4)}
+
+
+def bartmund(namen, mund):
+    """Halbe Breite und Höhe der Mundöffnung im Bart, sonst None."""
+    return BARTMUND.get(mund) if any(t.get("mund_haar") for t in _ordnung(tuple(namen))) else None
 
 
 def _masse(namen):
@@ -217,7 +226,7 @@ def _schichten(schl, namen):
     )
 
 
-# Große Frisuren und der Vollbart sind hell (FIGUR.md, „Aussehen“, entschieden am 23. 12. 2026): eine
+# Große Frisuren sind hell (FIGUR.md, „Aussehen“, entschieden am 23. 12. 2026): eine
 # weiße Fläche mit Umriss statt einer Fläche aus Tinte, so groß wie der Kopf. Kleine Frisuren bleiben Tinte.
 HELL = {
     "afro",
@@ -228,7 +237,6 @@ HELL = {
     "halb-offen",
     "vokuhila",
     "lockenmaehne",
-    "vollbart",
 }
 
 

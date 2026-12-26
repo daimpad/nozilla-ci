@@ -480,6 +480,17 @@ Figur bewegt, auch in Metaphern):
 
 * **Füße rutschen nicht.** Ein aufgesetzter Fuß bleibt auf seinem Punkt, bis er sich
   hebt; die Schritte haben Anfang und Ende. Ausgenommen ist nur Glattes wie Eis.
+* **Beim Gehen steht immer ein Bein hinter dem Körper** (entschieden am 26. 12. 2026).
+  Die Schritte sind lang, die Beine gestreckt, das Gewicht liegt zwischen den Füßen;
+  der Oberkörper steht nie hinter beiden. Tempo und Schrittlänge schwanken ein wenig,
+  die Arme schwingen locker nach. Auch beim Laufen setzt der Fuß dicht unter dem Körper
+  auf und drückt hinten ab.
+* **Umkehren ist eine Wendung:** Die Figur bremst auf dem vorderen Fuß, lehnt sich schon
+  zurück, dreht sich am Ort und geht aus der Drehung weiter, ohne Halt.
+* **Im Stand steht ein Fuß vor dem anderen,** im Profil um eine halbe Schuhlänge.
+* **Arme setzen an der Schulter an** und knicken nach außen oder nach hinten, nie nach
+  innen oder hinter den Rücken. Von hinten gesehen und im Weggehen hängen sie neben dem
+  Körper, nicht davor und nicht gekreuzt.
 * **Bücken läuft durch den ganzen Körper:** erst der Kopf, dann der Oberkörper mit
   rundem Rücken, dann das Becken, das ein wenig nach hinten ausweicht. Die Füße bleiben
   stehen. Ein Körper, der als steifer Strich kippt, ist ein Fehler.
@@ -661,12 +672,17 @@ Die 122 Namen stehen nach Gruppen in
   Nahaufnahme wirken feinere Linien dünn neben dem Umriss.
 * **Keine große Fläche aus Tinte** (nachgebessert am 23. 12. 2026). Große
   Frisuren (Afro, Bob, langes Haar, Pferdeschwanz, halb offen, Vokuhila,
-  Lockenmähne) und der Vollbart sind weiß mit Umriss, eine Fläche je Frisur
+  Lockenmähne), Vollbart und langer Bart sind weiß mit Umriss, eine Fläche je Frisur
   (`HELL` in `scripts/aussehen/__init__.py`); kurze Frisuren und kleine Bärte
   bleiben Tinte. Hosen sind nie Tinte, sondern weiß oder im feinen Raster,
   damit zwei Beine im Gehen und Sitzen zwei Beine bleiben. Schuhe sind hell
   mit einer Sohle in Tinte. Was an Tinte bleibt, zählt zur Tinte im Bild, die
   im Standbild unter 8 % bleibt ([`VIDEO.md`](VIDEO.md)).
+* **Ein voller Bart ist Haar, keine Maske** (entschieden am 26. 12. 2026): schmale
+  Koteletten, freie Wangen, ein Schnauzbart, unten wenige kräftige Haarspitzen und
+  einzelne Strähnen. Er dreht sich mit Kopf und Blick. Ein Mund ist nicht zu sehen; nur
+  wer staunt, warnt oder lacht, öffnet ihn als kleines oder großes schwarzes Rund
+  (`BARTMUND` in `scripts/aussehen/__init__.py`).
 * **Ein Kind trägt höchstens ein Merkmal im Gesicht.** Zahnlücke und
   Sommersprossen zusammen lesen sich im kleinen Maß als Fratze.
 * **Linien halten Abstand oder fallen zusammen** (nachgebessert am

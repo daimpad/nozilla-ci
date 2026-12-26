@@ -670,7 +670,8 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
                 augen, augen_r = "punkt", BRILLE_AUGE
         with AU.masse(aussehen):
             return _figur(k * AU.skala(aussehen), theta, augen, brauen, AU.mund(aussehen, mund), blick, blick_y, neigung,
-                          kopf_dz, arme, beine, lehne, zeichen_, merkmal, augen_r, gruen_haken, aussehen)
+                          kopf_dz, arme, beine, lehne, zeichen_, merkmal, augen_r, gruen_haken, aussehen,
+                          bartmund=AU.bartmund(aussehen, mund))
     return _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme, beine, lehne, zeichen_, merkmal,
                   augen_r, gruen_haken)
 
@@ -690,7 +691,7 @@ def kopf_lage(k=1.0, theta=0, neigung=0.0, kopf_dz=0.0, arme=("haengend", "haeng
 
 
 def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme, beine, lehne, zeichen_, merkmal,
-           augen_r, gruen_haken, aussehen=(), _nur_lage=False):
+           augen_r, gruen_haken, aussehen=(), _nur_lage=False, bartmund=None):
     t = math.radians(round(theta / 45) * 45)
     frei = isinstance(beine, dict)          # Beine als Punkte (Bewegungen)
     hebung = beine["hebung"] if frei else BEINE[beine][2]
@@ -710,6 +711,10 @@ def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme
     m_h, m_k, m_kopf = B.merkmal(merkmal, k, theta, form) if merkmal else ("", "", "")
     kopfteil = gesicht(hx, hy, hr, augen, brauen, mund, blick, blick_y, theta, gross=k >= 0.9,
                        augen_r=augen_r) + m_kopf
+    if bartmund and math.cos(t) > -0.05:      # im vollen Bart ein schwarzes Rund statt eines gezeichneten Munds
+        e = hr / 15.5
+        kopfteil += (f'<ellipse cx="{f(hx + 0.72 * hr * math.sin(t))}" cy="{f(hy + 8.6 * e)}" '
+                     f'rx="{f(bartmund[0] * e * max(math.cos(t), 0.5))}" ry="{f(bartmund[1] * e)}" fill="{INK}"/>')
     if neigung:
         kopfteil = f'<g transform="rotate({f(neigung)} {f(hx)} {f(hy + hr * 0.95)})">{kopfteil}</g>'
     if hebung and merkmal:                # Merkmale am Körper heben und senken sich mit ihm
