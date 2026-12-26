@@ -251,7 +251,7 @@ const p39schnee = {
     const klatscht = f => { const w = 9 * Math.sin(f * .62); return { arme: [{ winkel: [48, 52 + w], hand: "offen" }, { winkel: [48, 52 - w], hand: "offen" }], mund: "froh", augen: "froh" }; };
     this.B = person({ wer: "bob", g: G, x: 1440, y: Y, blick: 315, saat: 7, haltung: [[0, 0, klatscht(0)], [0, 1, klatscht], [92, 12, { arme: [{ winkel: [4, 12] }, { winkel: [2, 14] }], ...STAUNT, seh: [-.4, -.3] }], [150, 11, { arme: [{ winkel: [34, 62], hand: "offen" }, { winkel: [-30, 40], hand: "offen" }], augen: "punkt", brauen: "sorge", mund: "schief", kopf: { neig: -5, dy: .5 } }], [204, 16, { arme: [{ winkel: [4, 8] }, { winkel: [2, 10] }], kopf: { neig: 13 }, kruemme: 10, seh: [-.3, .7], augen: "halb", mund: "runter" }]] });
   },
-  hutbild: () => `<path d="M-48,0L-43,-96Q0,-108 43,-96L48,0Z" fill="${WEISS}"${st(5)}/><path d="M-48,0L-46,-30H46L48,0Z" fill="${GRUEN}"${st(5)}/><path d="M-84,0Q0,-16 84,0Q86,16 0,18T-84,0Z" fill="${WEISS}"${st(5)}/>`,
+  hutbild: () => `<path d="M-48,0L-43,-96Q0,-108 43,-96L48,0Z" fill="${INK}"${st(5)}/><path d="M-30,-88L-33,-42" fill="none" stroke="${WEISS}" stroke-width="3.5" stroke-linecap="round"/><path d="M-48,0L-46,-30H46L48,0Z" fill="${GRUEN}"${st(5)}/><path d="M-84,0Q0,-16 84,0Q86,16 0,18T-84,0Z" fill="${INK}"${st(5)}/><path d="M-66,5Q0,17 66,5" fill="none" stroke="${WEISS}" stroke-width="3" stroke-linecap="round"/>`,
   zeige(f) {
     const { Y, G, X, HOCH } = this, u = sanft((f - 100) / 112), hoch = 1 - u;
     // Wolke zieht ab, die Sonne kommt groß heraus
@@ -263,12 +263,17 @@ const p39schnee = {
     const stufe = (x, b, h, i) => { const v = Math.max(hoch * 1.1 - 0.1 - 0.04 * i, 0), hh = h * Math.pow(v, 0.8), r = Math.min(6 + 80 * u, hh * 0.9, b / 2), a = 22 * u; return hh < 6 ? "" : `<path d="M${r1(x - a)},${Y}L${r1(x)},${r1(Y - hh + r)}Q${r1(x)},${r1(Y - hh)} ${r1(x + r)},${r1(Y - hh)}H${r1(x + b - r)}Q${r1(x + b)},${r1(Y - hh)} ${r1(x + b)},${r1(Y - hh + r)}L${r1(x + b + a)},${Y}Z" fill="${WEISS}"${st(5)}/>` + [...Array(Math.max(Math.round(hh / 48) - 1, 0))].map((_, j) => strich(`M${r1(x)},${r1(Y - 48 * (j + 1))}h${b}`, 3)).join(""); };
     for (let i = 4; i >= 0; i--) s += stufe(...this.stufen[i], i);
     const K = [[122, 112], [90, 288], [66, 420]].map(([r, h], i) => { const v = Math.max(1 - u * (1.02 + 0.05 * i), 0); return { r: r * (0.32 + 0.68 * v) * (v > 0.03 ? 1 : 0), y: Y - h * Math.pow(v, 1.05) * (v < 0.3 ? 0.9 : 1), x: X + (i * 10) * Math.sin(u * 5), q: 1 - 0.42 * u }; });
-    for (const [i, k] of K.entries()) if (k.r > 0) s += `<ellipse cx="${r1(k.x)}" cy="${r1(Math.min(k.y, Y - k.r * k.q * 0.75))}" rx="${r1(k.r * (1 + 0.22 * u))}" ry="${r1(k.r * k.q)}" fill="${WEISS}"${st(5)}/>` + (i < 2 ? strich(`M${r1(k.x - k.r * 0.7)},${r1(k.y + k.r * 0.4 * k.q)}q${r1(k.r * 0.1)},${r1(k.r * 0.2)} ${r1(k.r * 0.24)},${r1(k.r * 0.28)}`, 3, rund) : "");
+    // Schatten der Kugel: Sichel aus Raster unten rechts, auf derselben Kante wie der Umriss
+    const sichel = k => { const cx = k.x, cy = Math.min(k.y, Y - k.r * k.q * .75), a = k.r * (1 + .22 * u) - 2.5, b = k.r * k.q - 2.5, p = w => `${r1(cx + a * Math.cos(w))},${r1(cy + b * Math.sin(w))}`; return `M${p(-.35)}A${r1(a)},${r1(b)} 0 0 1 ${p(2)}A${r1(a * 1.25)},${r1(b * 1.25)} 0 0 0 ${p(-.35)}Z`; };
+    let schal = "";
+    for (const [i, k] of K.entries()) if (k.r > 0) s += `<ellipse cx="${r1(k.x)}" cy="${r1(Math.min(k.y, Y - k.r * k.q * 0.75))}" rx="${r1(k.r * (1 + 0.22 * u))}" ry="${r1(k.r * k.q)}" fill="${WEISS}"${st(5)}/>` + `<path d="${sichel(k)}" fill="url(#p39m-r)"/>`;
+    // Schal: liegt zwischen Kopf und Rumpf, sinkt mit und gleitet zuletzt in die Pfütze
+    if (K[1].r > 0 && K[2].r > 0) { const h = K[2], w = h.r * .82 * (1 + .22 * u), y = Math.min(Math.min(h.y, Y - h.r * h.q * .75) + h.r * h.q * .8, Y - 12), t = 1 - .5 * u; schal = `<path d="M${r1(h.x - w * .62)},${r1(y + 6)}l${r1(-16 * t)},${r1(88 * t)}l${r1(35 * t)},${r1(8 * t)}L${r1(h.x - w * .22)},${r1(y + 10)}Z" fill="${WEISS}"${st(5)}/>${strich(`M${r1(h.x - w * .62 - 12.5 * t)},${r1(y + 6 + 69 * t)}l${r1(35 * t)},${r1(8 * t)}M${r1(h.x - w * .62 - 10 * t)},${r1(y + 6 + 55 * t)}l${r1(35 * t)},${r1(8 * t)}`, 3)}<path d="M${r1(h.x - w)},${r1(y - 12)}Q${r1(h.x)},${r1(y + 14)} ${r1(h.x + w)},${r1(y - 12)}L${r1(h.x + w + 3)},${r1(y + 12)}Q${r1(h.x)},${r1(y + 42)} ${r1(h.x - w - 3)},${r1(y + 12)}Z" fill="${WEISS}"${st(5)}/>${strich([-.62, -.31, 0, .31, .62].map(q => `M${r1(h.x + w * q)},${r1(y - 1 + 6 * (1 - q * q))}l3,22`).join(""), 3)}`; }
     const kopf = K[2], rumpf = K[1], ky = Math.min(kopf.y, Y - 34), ab = (t, n = 14) => { const v = Math.max((f - t) / n, 0); return Math.min(v * v, 1); };
     // Besen und Astarm, Knöpfe, Rübe, Kohlen: fallen nacheinander
     const teile = [], faellt = (x, y, z, t, d, bild) => { const v = ab(t, 12), yy = mische(y, z, v); teile.push(`<g transform="translate(${r1(x)} ${r1(yy)}) rotate(${r1(d[0] + (d[1] - d[0]) * v)})">${bild}</g>`); };
-    const bes = ab(150, 16); s += `<g transform="translate(${r1(rumpf.x + 142 + 80 * bes)} ${Y + 4}) rotate(${r1(6 - 86 * bes)})">${viereck(-6, -350, 12, 344, WEISS, 5)}${vieleck([[-15, -340], [15, -340], [40, -440], [-40, -440]], WEISS, 5)}${strich("M-11,-358L-22,-434M0,-358V-436M11,-358L22,-434M-18,-346H18", 3)}</g>`;
-    const am = ab(138, 14), ast = (d) => strich(d, 14, rund) + `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="5" stroke-linecap="round"/>`;
+    const bes = ab(150, 16); s += `<g transform="translate(${r1(rumpf.x + 142 + 80 * bes)} ${Y + 4}) rotate(${r1(6 - 86 * bes)})">${viereck(-4, -350, 8, 344, INK, 5)}${vieleck([[-15, -340], [15, -340], [27, -376], [44, -446], [22, -438], [0, -448], [-22, -438], [-44, -446], [-27, -376]], WEISS, 5)}${strich("M-9,-372L-22,-428M0,-372V-436M9,-372L22,-428", 3)}${viereck(-20, -372, 40, 30, INK, 5)}<path d="M-14,-362H14M-14,-352H14" stroke="${WEISS}" stroke-width="3"/></g>`;
+    const am = ab(138, 14), ast = d => strich(d, 11, rund);
     s += `<g transform="translate(${r1(rumpf.x - 78 * hoch - 60 * am)} ${r1(mische(rumpf.y - 12, Y + 20, am))}) rotate(${r1(-22 + 18 * am)})">${ast("M0,0L-108,-12M-70,-8l-20,-28M-84,-9l-26,20")}</g>`;
     if (rumpf.r > 0) s += ast(`M${r1(rumpf.x + rumpf.r * 0.8)},${r1(rumpf.y - 8)}L${r1(rumpf.x + 140 + 26 * bes)},${r1(mische(rumpf.y - 30, Y - 10, bes))}`);
     [[0, -36], [0, 0], [0, 36]].forEach(([, dy], i) => faellt(rumpf.x + 22 + i * 40 * ab(156 + i * 7), rumpf.y + dy * hoch, Y + 14 + i * 4, 156 + i * 7, [0, 200], kreis(0, 0, 8, INK, 0)));
@@ -276,7 +281,7 @@ const p39schnee = {
     faellt(kopf.x + 14 + 70 * ab(162), ky + 7, Y + 10, 162, [mische(0, 40, u), 172], `<path d="M0,-12L74,0L0,12Q-9,0 0,-12Z" fill="${WEISS}"${st(5)}/>${strich("M20,-7v8M36,-3v7", 3)}`);
     if (f < 176) s += strich(`M${r1(kopf.x - 10)},${r1(ky + mische(30, 36, u))}q26,${r1(mische(18, -20, sanft((f - 100) / 40)))} 50,-6`, 5, rund);
     if (f > 102 && f < 210) for (let i = 0; i < 9; i++) { const T = 16, t = ((f + i * 5) % T) / T, x = X - 150 + 38 * i, y0 = Y - (i < 2 || i > 6 ? 60 : 270) * hoch; const y = mische(y0, Y, t * t); if (y0 < Y - 20) s += tropfen(x + 10 * Math.sin(i * 4), y, 8, WEISS, 3); }
-    this.bau.innerHTML = s + teile.join("");
+    this.bau.innerHTML = s + schal + teile.join("");
     // Erbauerin: setzt den Hut auf, dreht sich um, geht die Stufen hinab
     const T1 = 30, takt = 9, dauer = 6 * takt, oben = this.orte[5], hut = [X + 4, ky - 50 * (0.25 + 0.75 * hoch)], heb = weg(f, 2, 14), H0 = [944, Y - HOCH - 236], ort = [mische(H0[0], hut[0], heb), mische(H0[1], hut[1], heb) - 24 * Math.sin(Math.PI * heb)];
     let p;
@@ -364,7 +369,10 @@ const p39tuch = {
     const { Y, G } = this; this.svg = svg; this.X = [210, 530, 850, 1170];
     svg.innerHTML = grundflaeche("p39h-r") + `<defs>${NACHTLINIEN("p39h-n", 2)}</defs>`; this.himmel = neu(svg, ""); this.meer = neu(svg, ""); neu(svg, sand(44, 1876, Y)); neu(svg, `<path d="M1440,945q18,-32 36,0q18,-32 36,0q-8,24 -36,24t-36,-24Z" fill="${WEISS}"${st(3.5)}/>`);
     this.leute = neu(svg, "");
-    neu(svg, this.X.map(x => `<g transform="translate(${x} 0)">${[[40, 86, 40], [212, 86, 212], [262, 120, 286]].map(([a, h, b]) => `<path d="M${a - 6},${Y - h}L${b - 6},${Y + 22}h12L${a + 6},${Y - h}Z" fill="${WEISS}"${st(5)}/>`).join("")}${vieleck([[0, Y - 90], [236, Y - 90], [316, Y - 206], [336, Y - 192], [250, Y - 66], [0, Y - 66]], WEISS, 5)}${strich(`M56,${Y - 90}v24M112,${Y - 90}v24M168,${Y - 90}v24M262,${Y - 127}l19,15M288,${Y - 166}l19,15`, 3)}</g>`).join(""));
+    // Liege: schwarzes Gestell mit Kufe, Lehne mit Stütze, Nackenrolle; Kanten und Latten weiß
+    const hell = (d, w = 3.5) => `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, balken = (d, w = 15) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const lx = t => [mische(246, 318, t), mische(Y - 84, Y - 206, t)], quer = [.2, .42, .64].map(t => { const [a, b] = lx(t); return `M${r1(a - 6)},${r1(b - 4)}l13,8`; }).join("");
+    neu(svg, this.X.map(x => `<g transform="translate(${x} 0)">${balken(`M34,${Y - 80}V${Y + 14}M206,${Y - 80}V${Y + 14}M296,${Y - 168}L262,${Y + 14}`, 11)}${balken(`M22,${Y + 16}H276`, 13)}${balken(`M6,${Y - 78}H246L318,${Y - 206}`, 26)}${hell(`M16,${Y - 78}H240`, 3)}${hell([52, 88, 124, 160, 196].map(a => `M${a},${Y - 87}v18`).join("") + quer, 3)}<rect x="-26" y="-13" width="52" height="26" fill="${WEISS}"${st(5)} transform="translate(308 ${Y - 206}) rotate(-61)"/></g>`).join(""));
     this.tuecher = neu(svg, ""); this.vorn = neu(svg, "");
     const lauf = { lauf: true, takt: 6, schritt: 21 }, zug = { takt: 6, schritt: 25 }, T = this.T = { a: 0, b: 155 }; T.stutzt = T.b + gangdauer(500, { g: G, ...zug }); T.sucht = T.stutzt + 26; T.da = T.sucht + gangdauer(1210, { g: G, takt: 5, schritt: 25 }); T.sitzt = T.da + 14;
     this.A = person({ wer: "bob", g: G, x: -130, y: Y - 40, blick: 90, saat: 1, wege: [{ ab: T.a, geh: 2050, ...lauf }], haltung: [[0, 0, { mund: "schmunzeln", augen: "halb" }]] });
@@ -414,10 +422,17 @@ const p39schipp = {
   n: 272, Y: 850, G: 3, XA: 470, XB: 1450, LA: 730, LB: 1190,
   baue(svg) {
     const { Y, G, XA, XB } = this; svg.innerHTML = grundflaeche("p39n-r") + NATUR.wolke(960, 250, 360, { form: 0 }) + NATUR.platte(110, 1810, Y, { tiefe: 220, dicke: 22, schraeg: .4 });
-    const U = Y - 60, hausbild = (x, s) => `<g transform="translate(${x} ${U - 770}) scale(${s} 1)">${viereck(-150, 350, 300, 420, WEISS, 5)}${viereck(60, 190, 46, 130, WEISS, 5)}<path d="M-196,350L-64,188H92L196,350Q170,376 146,352T84,350T24,352T-40,350T-104,352T-196,350Z" fill="${WEISS}"${st(5)}/>${viereck(-116, 424, 96, 100, WEISS, 5)}${strich("M-68,424V524M-116,474H-20", 3)}<path d="M-124,424q18,-20 52,-14t60,14Z" fill="${WEISS}"${st(3.5)}/>${viereck(20, 480, 104, 290, WEISS, 5)}${viereck(38, 500, 68, 80, "url(#p39n-r)", 3)}${kreis(38, 640, 7, WEISS, 3)}</g>`;
+    // Haus: Satteldach mit gleichem Überstand auf beiden Seiten, schwarze Ziegel unter der Schneedecke, der Schornstein steht auf dem First
+    const kappe = (l, r, y, h) => `<path d="M${l},${y}Q${l + 2},${y - h} ${l + 18},${y - h}H${r - 18}Q${r - 2},${y - h} ${r},${y}Z" fill="${WEISS}"${st(3.5)}/>`;
+    const ziegel = [[-153, 316], [-101, 316], [-49, 316], [3, 316], [55, 316], [107, 316], [159, 316]].map(([a, b]) => `M${a},${b}V340`).join("");
+    const U = Y - 60, hausbild = (x, s) => `<g transform="translate(${x} ${U - 770}) scale(${s} 1)">${viereck(-150, 340, 300, 430, WEISS, 5)}<rect x="-147.5" y="344" width="295" height="26" fill="url(#p39n-r)"/>${strich("M-150,371H150", 3)}` +
+      `${viereck(52, 120, 46, 80, INK, 5)}<path d="M56,150H94M56,168H94M75,150V168" stroke="${WEISS}" stroke-width="3"/>${kappe(44, 106, 124, 26)}` +
+      `<path d="M-128,184H128L186,344H-186Z" fill="${INK}"${st(5)}/><path d="${ziegel}M-172,328H172" fill="none" stroke="${WEISS}" stroke-width="3"/>` +
+      `<path d="M-128,184Q-122,170 -106,170H106Q122,170 128,184L174,311Q150,330 124,308T72,310T18,308T-38,310T-92,308T-144,311Q-162,322 -174,311Z" fill="${WEISS}"${st(5)}/>${strich("M-92,214h34M20,240h44M-50,262h22M84,204h16", 3, rund)}` +
+      `${viereck(-116, 424, 96, 100, WEISS, 5)}${strich("M-68,424V524M-116,474H-20", 3)}${viereck(-126, 524, 116, 12, WEISS, 5)}${kappe(-126, -10, 524, 13)}${viereck(20, 480, 104, 290, WEISS, 5)}${viereck(38, 500, 68, 80, "url(#p39n-r)", 3)}${viereck(38, 604, 68, 140, WEISS, 3)}${kreis(38, 592, 7, INK, 0)}</g>`;
     const platten = (x0, x1) => { let s = ""; const n = 6; for (let i = 0; i < n; i++) { const a = mische(x0, x1, i / n), b = mische(x0, x1, (i + 0.86) / n); s += vieleck([[a, Y - 22], [b, Y - 22], [b - 14, Y + 24], [a - 14, Y + 24]], "url(#p39n-r)", 3); } return s; };
     neu(svg, hausbild(300, 1) + hausbild(1620, -1) + platten(360, 890) + platten(1040, 1570)); this.haufen = neu(svg, "");
-    const latte = x => vieleck([[x, Y + 18], [x, Y - 120], [x + 15, Y - 142], [x + 30, Y - 120], [x + 30, Y + 18]], WEISS, 5) + `<path d="M${x - 5},${Y - 118}q2,-32 20,-34t20,34Z" fill="${WEISS}"${st(3.5)}/>`;
+    const latte = x => vieleck([[x, Y + 18], [x, Y - 120], [x + 15, Y - 142], [x + 30, Y - 120], [x + 30, Y + 18]], WEISS, 5) + `<path d="M${x - 5},${Y - 118}q2,-32 20,-34t20,34Z" fill="${WEISS}"${st(5)}/>`;
     neu(svg, viereck(896, Y - 94, 128, 16, WEISS, 5) + viereck(896, Y - 34, 128, 16, WEISS, 5) + [902, 945, 988].map(latte).join("")); this.leute = neu(svg, ""); this.vorn = neu(svg, "");
     // Schaufelschläge: [Beginn, Dauer, wer]
     this.T = [[12, 24, 0], [36, 24, 0], [60, 24, 0], [106, 20, 1], [126, 20, 1], [146, 18, 1], [147, 18, 0], [166, 17, 1], [165, 17, 0], [184, 16, 1], [184, 16, 0]]; this.W = this.T.map(([t, d, wer]) => ({ ab: t + d * .53, wer }));
@@ -426,7 +441,7 @@ const p39schipp = {
     this.B = person({ wer: "bart", g: G, x: XB, y: Y, blick: 315, saat: 5, wege: [{ ab: 94, dreh: 270, n: 11 }, { ab: 204, dreh: 315, n: 11 }], haltung: [[0, 0, { augen: "froh" }], [38, 8, { augen: "gross", brauen: "hoch", seh: [-.5, .2] }], [74, 12, { augen: "punkt", brauen: "aerger", seh: [-.6, 0] }], [206, 14, matt]] });
   },
   // Schippe: Griffende bei (0, 0), Stiel nach rechts, Blatt am Ende; die Hände liegen bei 26 und 92
-  schippe: last => `${viereck(12, -5.5, 142, 11, WEISS, 5)}${viereck(-4, -21, 14, 42, WEISS, 5)}<path d="M146,-30Q140,0 146,30Q200,34 232,24Q238,0 232,-24Q200,-34 146,-30Z" fill="${WEISS}"${st(5)}/>${strich("M160,-13H214M160,13H214", 3)}` + (last ? `<path d="M154,-12q-8,-34 20,-42t38,4q24,6 20,38Q206,2 154,-12Z" fill="${WEISS}"${st(5)}/>` : ""),
+  schippe: last => `${viereck(12, -5.5, 142, 11, WEISS, 5)}${viereck(-4, -21, 14, 42, WEISS, 5)}<path d="M146,-30Q140,0 146,30Q200,34 232,24Q238,0 232,-24Q200,-34 146,-30Z" fill="${INK}"${st(5)}/><path d="M160,-13H214M160,13H214" stroke="${WEISS}" stroke-width="3" stroke-linecap="round"/>` + (last ? `<path d="M154,-12q-8,-34 20,-42t38,4q24,6 20,38Q206,2 154,-12Z" fill="${WEISS}"${st(5)}/>` : ""),
   // Haltung der Schippe zur Person: Griffende (nach vorn, Höhe), Winkel (0 waagerecht nach vorn, positiv nach unten), Lehne
   lage(f, wer) {
     const steht = [66, 236, 90, 0], K = [[0, [-8, 128, 27, 17]], [.2, [-2, 122, 30, 19]], [.4, [2, 132, -16, 3]], [.56, [18, 150, -52, -7]], [.76, [6, 138, -14, 2]], [1, [-8, 128, 27, 17]]], mi = (a, b, t) => a.map((v, i) => mische(v, b[i], t)), sticht = u => { let i = 1; while (i < K.length - 1 && u > K[i][0]) i++; return mi(K[i - 1][1], K[i][1], weichU((u - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); };
@@ -502,7 +517,7 @@ const p39eis = {
     if (r > 0) { const risse = [[0, 210], [0.7, 150], [1.5, 60], [2.4, 150], [3.2, 200], [4, 100], [4.9, 50], [5.6, 130]].map(([w, n]) => { const p = [[X, Y]]; for (let j = 1; j <= 3; j++) p.push([X + n * j / 3 * Math.cos(w + (j % 2 ? 0.16 : -0.12)), Y + n * 0.42 * j / 3 * Math.sin(w + (j % 2 ? 0.16 : -0.12))]); return zugteil(p, r); }); d += strich(risse.join(""), 3.5, rund); }
     if (o > 0) {
       const rand = []; for (let i = 0; i < 12; i++) { const w = i * PI2 / 12, k = (i % 2 ? 1 : 0.8) * o; rand.push([X + 140 * k * Math.cos(w), Y + 50 * k * Math.sin(w)]); }
-      d += NATUR.moire("p39e-w", f, { tinte: 1.35 }) + vieleck(rand, "url(#p39e-w)", 5) + [[-62, -8, 46, 12], [30, 14, 54, -9], [66, -16, 32, 16]].map(([x, y, b, k], i) => { const sw = 3 * Math.sin(f / 9 + i * 2); return `<g transform="translate(${r1(X + x * o)} ${r1(Y + y * o + sw)}) rotate(${r1(k * (0.4 + 0.6 * o) + sw)})">${vieleck([[-b, 0], [-b * 0.4, -13], [b * 0.7, -11], [b, 3], [b * 0.2, 15]], WEISS, 5)}</g>`; }).join("");
+      d += vieleck(rand, INK, 5) + [[-62, -8, 46, 12], [30, 14, 54, -9], [66, -16, 32, 16]].map(([x, y, b, k], i) => { const sw = 3 * Math.sin(f / 9 + i * 2); return `<g transform="translate(${r1(X + x * o)} ${r1(Y + y * o + sw)}) rotate(${r1(k * (0.4 + 0.6 * o) + sw)})">${vieleck([[-b, 0], [-b * 0.4, -13], [b * 0.7, -11], [b, 3], [b * 0.2, 15]], WEISS, 5)}</g>`; }).join("");
       for (let i = 0; i < 7; i++) { const t = (f - bruch - 5 - (i % 3)) / 18; if (t > 0 && t < 1) d += tropfen(X + (i - 3) * 34 * (0.5 + t), Y - 20 - (170 + 60 * zufall(i)) * 4 * t * (1 - t) * 0.7, 9, WEISS, 3); }
     }
     this.loch.innerHTML = d;
@@ -542,7 +557,7 @@ const p39burg = {
     const u = i => 0.76 * sanft((f - 128 - i * 5) / 30), flach = sanft((f - 132) / 40); let s = "";
     s += this.turm(X, Y - 8, 92, 330, u(2)) + this.turm(X - 84, Y - 4, 80, 250, u(1)) + this.turm(X + 84, Y - 4, 80, 262, u(3));
     const mh = 128 * (1 - 0.6 * flach), mb = 330 + 90 * flach; s += f < 132 ? `<path d="M${X - 165},${Y + 8}V${Y - 128}h28v18h32v-18h28v18h32v-18h30v18h30v-18h30v18h32v-18h28v18h32v-18h28V${Y + 8}Z" fill="${WEISS}"${st(5)}/>` : haufen(X, Y + 8, mb, mh, 12, WEISS, 5);
-    if (f < 136) s += `<path d="M${X - 34},${Y + 8}v-52a34,34 0 0 1 68,0v52Z" fill="url(#p39b-r)"${st(5)}/>` + strich(`M${X - 120},${Y - 70}h22M${X - 90},${Y - 46}h22M${X + 80},${Y - 74}h22M${X + 108},${Y - 44}h22`, 3.5, rund);
+    if (f < 136) s += `<path d="M${X - 34},${Y + 8}v-52a34,34 0 0 1 68,0v52Z" fill="${INK}"${st(5)}/>` + strich(`M${X - 120},${Y - 70}h22M${X - 90},${Y - 46}h22M${X + 80},${Y - 74}h22M${X + 108},${Y - 44}h22`, 3.5, rund);
     s += this.turm(X - 180, Y + 12, 88, 190, u(0)) + this.turm(X + 180, Y + 12, 88, 196, u(4));
     // Fahne: wird aufgesteckt, kippt am Ende um
     const a = this.A(f), auf = weg(f, 5, 12), ks = [X - 180, mische(Y + 12 - 190, Y - 20, u(0) / 0.76)], kip = sanft((f - 134) / 22), fuss = [mische(a.x + 98, ks[0], auf), mische(Y - 232, ks[1] + 6, auf) - 18 * Math.sin(Math.PI * auf)], fw = mische(12, 0, auf) - 66 * kip, laesst = weich(f, 18, 9);
@@ -556,7 +571,7 @@ const p39burg = {
     // gräbt gebückt, bis der Kreis geschlossen ist
     const b = this.B(f), tief = 1 - weich(f, 64, 14), hub = Math.sin(f * PI2 / 20), sch = [b.x - 74 + 8 * hub, Y - 44 - 15 * hub]; let v = "";
     if (tief > 0) { b.huefte = [mische(0, 5, tief), mische(0, 9, tief)]; b.lehne = 46 * tief + 3 * hub * tief; b.kruemme = 20 * tief; b.kopf = { neig: -10 * tief }; b.arme = [0, 1].map(i => ueber({ winkel: [4, 14] }, { zu: [sch[0] + (i ? 4 : 0), sch[1] - (i ? 14 : 0)], hand: "faust", haelt: true, lage: i ? "zwischen" : "hinten" }, tief)); }
-    const spaten = `<g transform="translate(${r1(sch[0])} ${r1(sch[1])}) rotate(${r1(24 + 9 * hub)})">${viereck(-5.5, -30, 11, 44, WEISS, 5)}<path d="M-18,12H18L15,46Q0,62 -15,46Z" fill="${WEISS}"${st(5)}/></g>`; setze(this.b, mal(b, () => ({ ding: f < 72 ? spaten : "" })) + (f >= 72 ? "" : ""));
+    const spaten = `<g transform="translate(${r1(sch[0])} ${r1(sch[1])}) rotate(${r1(24 + 9 * hub)})">${viereck(-5.5, -30, 11, 44, WEISS, 5)}<path d="M-18,12H18L15,46Q0,62 -15,46Z" fill="${INK}"${st(5)}/><path d="M0,20V42" stroke="${WEISS}" stroke-width="3" stroke-linecap="round"/></g>`; setze(this.b, mal(b, () => ({ ding: f < 72 ? spaten : "" })) + (f >= 72 ? "" : ""));
     if (f < 66) for (let i = 0; i < 5; i++) { const T = 20, t = ((f + i * 4) % T) / T; v += kreis(sch[0] - 6 - (40 + 12 * i) * t, Y + 10 - 130 * t * (1 - t) * 2, 5.5, WEISS, 3); }
     // Wasser: Blatt über dem Sand, vorn ein Schaumrand
     if (f >= 100 && f < 222 && xf > 90) {

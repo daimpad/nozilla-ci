@@ -107,7 +107,7 @@ const p45zielscheibe = {
     for (const [r, a, b] of [...RINGE].reverse()) { const u = klemme((f - a) / (b - a)); if (u > 0) o += linie(ring(r, sanft(u)), 25); }
     const tupf = klemme((f - 226) / 5); if (tupf > 0) o += `<path d="${D(ring(36 * tupf, 1))}Z" fill="${GRUEN}" stroke="${INK}" stroke-width="6"/>`;
     const pfeil = (x, y, w = 0, steckt = 0) => setz(x, y, linie(`M${steckt ? -4 : 0},0H${-L}`, 9) + (steckt ? "" : form("M22,0L-16,-13V13Z", INK, 3)) + setz(188 - L, 0, form("M-188,0L-206,-17H-240L-226,0L-240,17H-206Z", WEISS, 4.5) + linie("M-188,0H-226", 4)), w);
-    const eimer = setz(900, 886, form("M-34,-62L-26,0H26L34,-62Z", WEISS) + form("M-36,-68H36V-54H-36Z", INK, 3) + linie("M-34,-62Q0,-128 34,-62", 4));
+    const eimer = setz(900, 886, form("M-34,-62L-26,0H26L34,-62Z", INK) + linie("M-29,-44H29", 3.5, WEISS) + linie("M-34,-62Q0,-128 34,-62", 4));
     /* Pinsel an der Hand h, Spitze weit vor der Hand, w: Richtung zur Spitze */
     const pinsel = (h, w, weit) => setz(h[0], h[1], setz(weit - 186, 0, linie("M-120,0H118", 15) + linie("M-116,0H114", 6, WEISS) + form("M116,-13H140V13H116Z", "url(#p45z-r)", 4) + form("M140,-13Q170,-12 186,0Q170,12 140,13Z", INK, 4)), w), STEHT = [912, 706], imEimer = [STEHT, 94, 172];
     // Bogen: Die ferne Hand hält ihn, die nahe zieht die Sehne bis an die Wange
@@ -234,7 +234,7 @@ const p45laterne = {
     for (const [x, y] of [[60, 480], [240, 410], [310, 410], [240, 540], [980, 460], [1070, 460], [1200, 370], [1280, 370], [1200, 500], [1280, 500], [1450, 500], [1690, 420], [1800, 420], [1690, 560], [1800, 560]]) h += `<path d="M${x},${y}h44v66h-44zM${x + 22},${y}v66" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
     const licht = "M560,236L666,236L1010,900Q613,990 216,900Z";
     this.g = buehne(svg, "p45l-r", `<rect width="${W}" height="${H}" fill="url(#p45l-r)"/>` + h + steg(40, 1880, 800, 1000, 70) + `<polygon points="40,800 1880,800 1950,1000 -30,1000" fill="url(#p45l-r)"/>` + linie("M1130,970h120M1540,860h170M1660,970h150M60,970h120", 4) + `<path d="${licht}" fill="${PAPIER}"/><path d="M216,900Q613,810 1010,900Q613,990 216,900Z" fill="${WEISS}"/>` + linie("M560,236L216,900M666,236L1010,900", 4, INK, 'stroke-dasharray="2 20"') +
-      form("M600,868V250H626V868Z") + form("M574,868H652V900H574Z") + eck(590, 560, 46, 16) + form("M540,236L572,150H654L686,236Z") + form("M590,150L613,112L636,150Z", INK) + form("M560,236H666L650,262H576Z", WEISS, 4));
+      form("M602,868V250H624V868Z", INK) + form("M574,868H652V900H574Z", INK) + eck(592, 560, 42, 16) + form("M540,236L572,150H654L686,236Z", INK) + form("M590,150L613,112L636,150Z", INK) + form("M560,236H666L650,262H576Z", WEISS, 4));
   },
   zeige(f) {
     const g = 4.5, Y = 906, KX = 1310, KY = 930, gr = f >= 168, tastet = (x, r, t) => ({ ...MENSCH.beuge(1, .95), seh: [0, .8], arme: r > 0 ? [{ zu: [x + (34 + 5 * Math.sin((f - t) * .42)) * g, Y - 7 * g], hand: "offen" }, { winkel: [30, 20] }] : [{ winkel: [30, 20] }, { zu: [x - (34 + 5 * Math.sin((f - t) * .42)) * g, Y - 7 * g], hand: "offen" }] }), auf_ = { ...MENSCH.beuge(0), kopf: { neig: 12 }, arme: HAENGT };
@@ -405,7 +405,7 @@ const p45karte = {
     const hf = klemme((c + ph) / 7.3), haufen = (x, b, h) => form(kurve([[x - b, OB + 2], [x - b * .55, OB - h * .55], [x - b * .1, OB - h], [x + b * .4, OB - h * .66], [x + b, OB + 2]]), "url(#p45k-r)", 5); o += haufen(156, 56 + 74 * hf, 26 + 130 * hf);
     // Figur mit Spaten: die nahe Hand am Knauf, die ferne tief am Stiel, das Blatt fährt in die Erde
     const x = 575, Y = S + 4, graben = f < ENDE, G = 3.4, e = ph < .32 ? 0 : ph < .56 ? sanft((ph - .32) / .24) : ph < .7 ? 1 : 1 - sanft((ph - .7) / .3), stich = ph < .32 ? Math.sin(Math.PI * ph / .32) : 0;
-    const spaten = (h, w, voll) => setz(h[0], h[1], linie("M-76,0H78", 14) + linie("M-72,0H74", 5, WEISS) + linie("M-78,-15V15", 13) + form("M70,-24H112Q144,-18 152,0Q144,18 112,24H70Z", "url(#p45k-r)", 5) + (voll ? form(kurve([[78, 26], [96, 52], [128, 46], [142, 20]]), WEISS, 5) : ""), w);
+    const spaten = (h, w, voll) => setz(h[0], h[1], linie("M-76,0H78", 14) + linie("M-72,0H74", 5, WEISS) + linie("M-78,-15V15", 13) + form("M70,-24H112Q144,-18 152,0Q144,18 112,24H70Z", INK, 5) + (voll ? form(kurve([[78, 26], [96, 52], [128, 46], [142, 20]]), WEISS, 5) : ""), w);
     const wi = mische(118, 192, e), ri = [Math.cos(wi * Math.PI / 180), Math.sin(wi * Math.PI / 180)], B = [x - mische(20, 23, e) * G, Y - mische(33 - 6 * stich, 45, e) * G], A = [B[0] - 66 * ri[0], B[1] - 66 * ri[1]];
     const gr0 = { wer: "bauhelm", x, y: Y, g: G, blick: 270, ...MIENE.muehe, lehne: mische(13, -5, e), kruemme: mische(16, 0, e), kopf: { neig: mische(8, 0, e) }, seh: [0, mische(.6, -.2, e)], arme: [{ zu: B, hand: "faust", haelt: true }, { zu: A, hand: "faust" }], lid: 0 };
     if (graben) {
@@ -441,16 +441,16 @@ const p45daumen = {
     const T = 158, kipp = f < T + 4 ? .4 * Math.sin(f * .16) * Math.exp(-f / 40) : 13 * (1 - Math.exp(-(f - T - 4) / 9) * Math.cos((f - T - 4) * .36)), k = -kipp * Math.PI / 180;
     const BAL = 520, ARM = 410, ende = s => [s * ARM * Math.cos(k), BAL + s * ARM * Math.sin(k) * -1], sl = ende(-1), sr = ende(1);
     // Bodenplatte unter Tisch und Stellwand
-    const by = -364, e4 = [[-860, -330], [980, -330], [980, 640], [-860, 640]]; let o = "";
+    const by = -364, HOCH = 278, PX = 590, PZ = 620, e4 = [[-860, -330], [980, -330], [980, 760], [-860, 760]]; let o = "";
     const ek = e4.map(([x, z]) => P(x, by, z)), kante = (a, b) => form([a, b, [b[0], b[1] + 24], [a[0], a[1] + 24]]); o += kante(ek[0], ek[1]) + (S > .01 ? kante(ek[1], ek[2]) : "") + form(ek);
-    // Person hinter der Stellwand: von vorn ganz verdeckt, ihr Arm geht durch die Luke
-    const g = 4.8, fuss = P(mische(590, 740, sanft(klemme((f - 126) / 14))), by, 470), person = spiel(f, { wer: "monokel", x: fuss[0], y: fuss[1], g, blick: 315, ...MIENE.ruhig, mund: "schmunzeln", seh: [-.6, 0], arme: [{ winkel: [82, 4] }, {}] }, [[128, 7, { blick: 0, ...MIENE.staunt, seh: [0, 0] }], [T, 14, { arme: HAENGT }], [186, 10, { ...MIENE.sorge, augen: "punkt", seh: [.8, 0], arme: [{}, { zu: [fuss[0] + 15 * g, fuss[1] - 93 * g], hand: "offen" }] }]]);
-    if (S > .05) o += stelle(person).svg;
+    // Person hinter der Stellwand auf einem Podest, ihre Schulter liegt auf Höhe der Luke: von vorn ganz verdeckt, ihr Arm geht durch die Luke
+    const g = 4.8, fuss = P(PX, by + HOCH, PZ), person = spiel(f, { wer: "monokel", x: fuss[0], y: fuss[1], g, blick: 315, ...MIENE.ruhig, mund: "schmunzeln", seh: [-.6, 0], arme: [{ winkel: [82, 4] }, {}] }, [[128, 7, { blick: 0, ...MIENE.staunt, seh: [0, 0] }], [T, 14, { arme: HAENGT }], [186, 10, { ...MIENE.sorge, augen: "punkt", seh: [.8, 0], arme: [{}, { zu: [fuss[0] + 15 * g, fuss[1] - 93 * g], hand: "offen" }] }]]);
+    if (S > .05) o += quader(PX - 120, by, PZ - 120, 210, 138, 240, "url(#p45w-r)", INK) + quader(PX - 90, by + 138, PZ - 90, 180, HOCH - 138, 180, "url(#p45w-r)", INK) + stelle(person).svg;
     // Stellwand mit Luke
     const wx = -640, wb = 1330, wz = 300, wh = 660, loch = [338, 140, 136, 170];
     if (S > .01) o += form([P(wx + wb, by, wz), P(wx + wb, by, wz + 40), P(wx + wb, wh, wz + 40), P(wx + wb, wh, wz)], "url(#p45w-r)");
     const rand = [P(wx, by, wz), P(wx + wb, by, wz), P(wx + wb, wh, wz), P(wx, wh, wz)], lo = [P(loch[0], loch[1], wz), P(loch[0], loch[1] + loch[3], wz), P(loch[0] + loch[2], loch[1] + loch[3], wz), P(loch[0] + loch[2], loch[1], wz)];
-    o += form(rand, PAPIER) + form(lo, "url(#p45w-r)") + [-197, 247].map(x => linie([P(x, by, wz), P(x, wh, wz)], 4)).join("");
+    o += form(rand, PAPIER) + form(lo, INK) + [-197, 247].map(x => linie([P(x, by, wz), P(x, wh, wz)], 4)).join("");
     // Tisch
     o += [[-600, -230], [560, -230], [560, 190], [-600, 190]].map(([x, z]) => quader(x, -330, z, 34, 300, 34)).reverse().join("") + quader(-650, -34, -260, 1300, 34, 500);
     // Waage: Fuß, Säule
@@ -490,9 +490,9 @@ const p45ofen = {
   baue(svg) {
     // Kachelofen mit Rohr, Holzkorb und Feuerklappe; das Thermometer hängt gleich daneben
     let o = steg(40, 1850, 800, 985, 50);
-    o += form("M196,236V-20H264V236Z", WEISS) + linie("M196,60H264M196,150H264", 5) + eck(66, 232, 330, 34, WEISS, 6) + eck(90, 266, 282, 560, WEISS, 6) + eck(66, 822, 330, 66, "url(#p45o-r)", 6);
-    for (let y = 266, k = 0; y < 560; y += 98, k++) for (let x = 0; x < 3; x++) o += eck(90 + x * 94, y, 94, 98, (x + k) % 2 ? "url(#p45o-r)" : WEISS, 4) + ((x + k) % 2 ? "" : linie(`M${137 + x * 94},${y + 26}l22,23l-22,23l-22,-23Z`, 3.5));
-    o += eck(122, 590, 218, 190, WEISS, 7) + eck(146, 614, 170, 142, PAPIER, 5);
+    o += form("M196,236V-20H264V236Z", WEISS) + linie("M196,60H264M196,150H264", 5) + eck(66, 232, 330, 34, WEISS, 6) + eck(90, 266, 282, 560, WEISS, 6) + eck(66, 822, 330, 66, INK, 6);
+    for (let y = 266, k = 0; y < 560; y += 98, k++) for (let x = 0; x < 3; x++) o += eck(90 + x * 94, y, 94, 98, (x + k) % 2 ? INK : WEISS, 4) + ((x + k) % 2 ? "" : linie(`M${137 + x * 94},${y + 26}l22,23l-22,23l-22,-23Z`, 3.5));
+    o += eck(122, 590, 218, 190, WEISS, 7) + eck(146, 614, 170, 142, INK, 5);
     // Thermometer mit Skala
     o += linie("M560,128V170", 5) + eck(468, 168, 184, 540, WEISS, 7);
     const zahl = (t, y) => `<text x="616" y="${y + 13}" font-family="Space Mono" font-weight="700" font-size="38" text-anchor="middle">${t}</text>`;
@@ -559,24 +559,26 @@ const p45gruppe = {
         // Zeichen am Boden: hier stand jemand
     const kreuz = (farbe, w = 13) => linie("M-46,-17L46,17M46,-17L-46,17", w + 9) + linie("M-46,-17L46,17M46,-17L-46,17", w, farbe);
     o += setz(XC, 912, kreuz(WEISS, 11));
-    const G = 4.5, winkt = [{}, { winkel: [128, 34 + 14 * Math.sin(f * .3)], hand: "offen" }], links = (x, y, g) => [{ zu: [x - 15.5 * g, y - 36 * g], ellbogen: -1, hand: "faust" }, {}], froh = { ...MIENE.ruhig, mund: "froh" };
-    o += stelle(spiel(f, { wer: "vollbart", x: XA, y: Y - 6, g: 4.7, ...froh, augen: "froh", arme: links(XA, Y - 6, 4.7), saat: 2 }, [[34, 9, { blick: 45, arme: HAENGT, ...MIENE.ruhig }], [84, 9, { blick: 45, arme: links(XA, Y - 6, 4.7), ...froh }]])).svg;
+    const G = 4.5, winkt = [{}, { winkel: [128, 34 + 14 * Math.sin(f * .3)], hand: "offen" }], froh = { ...MIENE.ruhig, mund: "froh" };
+    o += stelle(spiel(f, { wer: "vollbart", x: XA, y: Y - 6, g: 4.7, ...froh, augen: "froh", arme: HAENGT, saat: 2 }, [[34, 9, { blick: 45, arme: HAENGT, ...MIENE.ruhig }], [84, 9, { blick: 45, ...froh, arme: [{}, { winkel: [124, 30 + 12 * Math.sin(f * .3)], hand: "offen" }] }]])).svg;
     const B = stelle(spiel(f, { wer: "afro", x: XB, y: Y, g: G, ...froh, arme: winkt, saat: 3 }, [[38, 9, { blick: 45, arme: HAENGT, ...MIENE.ruhig }], [88, 9, { ...froh, arme: winkt }]])).svg;
     const FX = 1485, foto = spiel(f, { wer: "schirmmuetze", x: XC, y: Y, g: G, ...froh, arme: HAENGT }, [[14, 9, { blick: 45, mund: "o", brauen: "hoch", arme: [{}, { winkel: [140, 20], hand: "zeigen" }] }], [27, 5, { arme: HAENGT, mund: "froh", brauen: undefined }], [32, "geh", FX, { dauer: 58, schritt: 24 }], [90, 9, { blick: 270 }],
-      [100, 8, { lehne: 9, mund: "gepresst", arme: [{}, { zu: [KX + 88, 446], hand: "zeigen" }] }], [120, 9, { lehne: 0, mund: "froh", arme: HAENGT }], [150, 9, { ...MIENE.staunt, arme: [{}, { zu: [FX - 13 * G, Y - 68 * G], hand: "faust" }] }], [186, 9, { blick: 315, ...MIENE.sorge, mund: "runter", arme: [{}, { zu: [FX + 2 * G, Y - 46 * G], hand: "offen", lage: "vorn" }] }]]);
+      [100, 8, { lehne: 3, mund: "gepresst", seh: [.3, .8], kopf: { neig: 6 }, arme: [{}, { zu: [KX + 62, 690 + (f >= KLICK && f < KLICK + 5 ? 7 : 0)], hand: "faust", haelt: true }] }], [120, 9, { lehne: 0, mund: "froh", seh: [0, 0], kopf: { neig: 0 }, arme: HAENGT }], [150, 9, { ...MIENE.staunt, arme: [{}, { zu: [FX - 13 * G, Y - 68 * G], hand: "faust" }] }], [186, 9, { blick: 315, ...MIENE.sorge, mund: "runter", kopf: { neig: 7 }, arme: HAENGT }]]);
     const x = foto.x, ph = stelle(foto).svg;
     // Kamera auf dem Stativ, von der Seite, Blick nach links
-    const druck = f >= KLICK && f < KLICK + 5 ? 5 : 0, kam = (dx, dy) => setz(KX + dx, 520 + dy, linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 15) + linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 5, WEISS) + eck(-26, 50, 52, 30, INK) + eck(-70, -66, 140, 122, WEISS, 6) + eck(-70, -30, 140, 50, "url(#p45g-r)", 4) + eck(-112, -44, 44, 78, WEISS, 6) + eck(-134, -52, 24, 94, INK, 3) + eck(-34, -108, 68, 42, WEISS, 5) + eck(28, -82 + druck, 26, 16 - druck, INK, 2) + eck(70, -34, 18, 40, WEISS, 5));
+    const druck = f >= KLICK && f < KLICK + 5 ? 5 : 0, kam = (dx, dy) => setz(KX + dx, 520 + dy, linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 15) + linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 5, WEISS) + eck(-26, 50, 52, 30, INK) + eck(-70, -66, 140, 122, INK, 6) + linie("M-58,-30H58M-58,20H58", 3.5, WEISS) + eck(-112, -44, 44, 78, WEISS, 6) + eck(-134, -52, 24, 94, INK, 3) + eck(-34, -108, 68, 42, INK, 5) + eck(-22, -98, 44, 22, WEISS, 3) + eck(28, -82 + druck, 26, 16 - druck, INK, 2) + eck(70, -34, 18, 40, WEISS, 5));
     const ruettelt = klingt(f, KLICK, 5, 4, 1.6);
+    // Drahtauslöser: hängt an der Kamera, die Person drückt ihn in der Hand
+    const draht = linie(`M${KX + 24},566Q${KX + 22},640 ${KX + 58},${r1(682 + druck)}`, 5) + setz(KX + 60, 692 + druck, eck(-8, -17, 16, 34, INK, 3), -30);
     // Reihenfolge: hinter der Kamera geht die Person vorbei
-    o += B + (f < 88 && x > KX - 120 ? ph + kam(0, 0) : f < 88 ? ph + kam(0, 0) : kam(ruettelt, 0) + ph);
+    o += B + (f < 88 && x > KX - 120 ? ph + kam(0, 0) + draht : f < 88 ? ph + kam(0, 0) + draht : kam(ruettelt, 0) + (f >= 100 && f < 124 ? stelle({ ...foto, ding: draht }).svg : draht + ph));
     // Blitz: Strahlen vom Aufsatz, kein Aufhellen des Bildes
     const b = f - KLICK; if (b >= 0 && b < 12) { let d = ""; for (let j = 0; j < 13; j++) { const a = Math.PI * (.52 + .96 * j / 12) , q = 70 + b * 24, l = (j % 2 ? 90 : 170) * (1 - b / 12); d += D([[KX - 20 + q * Math.cos(a), 430 + q * Math.sin(a)], [KX - 20 + (q + l) * Math.cos(a), 430 + (q + l) * Math.sin(a)]]); } vorn += linie(d, 9) + (b < 7 ? setz(KX - 34, 432, form(Array.from({ length: 16 }, (_, j) => { const r = (j % 2 ? 32 : 78) * (1 - b / 9), a = j * PI2 / 16; return [r * Math.cos(a), r * Math.sin(a)]; }), WEISS, 6)) : ""); }
     // Foto: kommt vorn aus der Kamera, wächst, dreht sich um
     if (f >= 122) {
       const u = sanft(klemme((f - 122) / 26)), dreh = klemme((f - 132) / 18), cos = Math.cos(Math.PI * (1 - sanft(dreh))), gr = mische(.12, 1, u), px = mische(KX - 150, 640, u), py = mische(540, 492, u) - 60 * Math.sin(Math.PI * u), win = mische(-30, -3, u), wackel = klingt(f, 148, 2.2, 6, .7);
       const innen = cos < 0 ? eck(-560, -400, 1120, 800, WEISS, 7) + eck(-500, -340, 1000, 680, "url(#p45g-r)", 4) :
-        eck(-560, -400, 1120, 800, WEISS, 7) + `<clipPath id="p45g-c"><rect x="-512" y="-352" width="1024" height="610"/></clipPath><g clip-path="url(#p45g-c)"><rect x="-512" y="-352" width="1024" height="610" fill="${PAPIER}"/><g transform="translate(-592 -654) scale(1.03)">${steg(40, 1880, 750, 1000, 60)}${this.hinten}<g transform="translate(575 846) scale(1.5)">${kreuz(GRUEN)}</g>${stelle({ wer: "vollbart", x: XA - 16, y: 850, g: 4.85, ...froh, augen: "froh", arme: links(XA - 16, 850, 4.85) }).svg}${stelle({ wer: "afro", x: XB + 16, y: 850, g: 4.7, ...froh, arme: [{}, { winkel: [128, 34], hand: "offen" }] }).svg}</g></g>` + eck(-512, -352, 1024, 610, "none", 5);
+        eck(-560, -400, 1120, 800, WEISS, 7) + `<clipPath id="p45g-c"><rect x="-512" y="-352" width="1024" height="610"/></clipPath><g clip-path="url(#p45g-c)"><rect x="-512" y="-352" width="1024" height="610" fill="${PAPIER}"/><g transform="translate(-592 -654) scale(1.03)">${steg(40, 1880, 750, 1000, 60)}${this.hinten}<g transform="translate(575 846) scale(1.5)">${kreuz(GRUEN)}</g>${stelle({ wer: "vollbart", x: XA - 16, y: 850, g: 4.85, ...froh, augen: "froh", arme: HAENGT }).svg}${stelle({ wer: "afro", x: XB + 16, y: 850, g: 4.7, ...froh, arme: [{}, { winkel: [128, 34], hand: "offen" }] }).svg}</g></g>` + eck(-512, -352, 1024, 610, "none", 5);
       vorn += `<g transform="translate(${r1(px)} ${r1(py)}) rotate(${r1(win + wackel)}) scale(${Math.round(gr * Math.max(.03, Math.abs(cos)) * 1000) / 1000} ${Math.round(gr * 1000) / 1000})">${innen}</g>`;
     }
     this.g.innerHTML = o + vorn;

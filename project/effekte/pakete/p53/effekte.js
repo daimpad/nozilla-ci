@@ -236,30 +236,31 @@ const p53Limbo = {
 const p53Training = {
   n: 300,
   baue(svg) {
-    const fest = eck(706, 640, 18, 176) + eck(916, 640, 18, 176) + eck(690, 806, 50, 14) + eck(900, 806, 50, 14) + vieleck([[1490, 700], [1530, 700], [1470, 858], [1430, 858]], "url(#p53t)");
-    Object.assign(this, buehne(svg, "p53t", 110, 1810, fest, "tlah"));
+    const fest = vieleck([[1490, 700], [1530, 700], [1470, 858], [1430, 858]], "url(#p53t)");
+    Object.assign(this, buehne(svg, "p53t", 110, 1810, fest, "aht"));
   },
   zeige(f) {
     const Y = 800, X1 = 820, X2 = 1130, G = 4, AN = 194, ruh = [{ ab: [12, 8] }, { ab: [12, 8] }];
     // Hantel aus zwei Stempeln: aus dem Ständer zweimal über den Kopf
-    const hoch = spanne(f, 64, 16, 88, 11) + spanne(f, 106, 14, 126, 12), HY = 632 - 232 * hoch + (f > 70 && f < 90 ? 4 * Math.sin(f * 2.2) : 0), griff = spanne(f, 52, 10, 140, 8), stempel = q => eck(q > 0 ? 100 : -150, -50, 50, 100) + eck(q > 0 ? 150 : -168, -34, 18, 68, "url(#p53t)");
-    const hantel = an(X1, HY, eck(-104, -8, 208, 16) + stempel(-1) + stempel(1));
+    const hoch = spanne(f, 64, 16, 88, 11) + spanne(f, 106, 14, 126, 12), HY = 632 - 232 * hoch + (f > 70 && f < 90 ? 4 * Math.sin(f * 2.2) : 0), griff = spanne(f, 52, 10, 140, 8), stempel = q => eck(q > 0 ? 100 : -150, -50, 50, 100, INK) + eck(q > 0 ? 150 : -168, -34, 18, 68);
+    // Ständer und Hantel stehen immer vor dem Blatt
+    const hantel = eck(706, 640, 18, 184) + eck(916, 640, 18, 184) + eck(690, 816, 50, 14) + eck(900, 816, 50, 14) + an(X1, HY, eck(-104, -8, 208, 16) + stempel(-1) + stempel(1));
     // Zerknittert am Start; mit jeder Übung wird das Blatt glatter
     const glatt = .3 * weich((f - 64) / 40) + .35 * weich((f - 106) / 30) + .35 * weich((f - 206) / 20), halt = { an: [16, 190], lage: "vorn" };
     const s = wspiel(f, { x: 270, y: Y, b: 178, h: 246, L: 92, stand: 40, ecke: 34, gesicht: 66, auge: 64, saat: 3, armlang: 88, biege: 15, miene: { mund: "gerade", brau: -1, seh: [.6, 0] } }, [
       [4, "geh", X1, { lauf: true, takt: 7, schritt: 28, miene: { augen: "punkt", mund: "o" } }], [54, 10, { arme: [-1, 1].map(q => ({ zu: [X1 + q * 62, 632], hand: "faust", lage: "vorn" })), miene: { augen: "kneifen", mund: "gepresst", brau: 1 } }],
-      [142, 10, { arme: ruh, biege: 5, miene: { augen: "punkt", mund: "froh", brau: null } }], [154, "geh", X2, {}], [AN - 8, 10, { arme: [{}, { zu: [1262, 560], hand: "offen", lage: "vorn" }] }], [AN + 8, 12, { arme: [{}, halt], biege: 0, miene: { seh: [.2, .8] } }],
+      [142, 10, { arme: ruh, biege: 5, miene: { augen: "punkt", mund: "froh", brau: null } }], [154, "geh", X2, {}], [AN - 8, 10, { arme: [{}, { zu: [1268, 636], hand: "offen", lage: "vorn" }] }], [AN + 8, 12, { arme: [{}, halt], biege: 0, miene: { seh: [.2, .8] } }],
       [AN + 26, "geh", 1640, { lauf: true, takt: 7, schritt: 28, arme: [undefined, halt], miene: { seh: [.6, 0], mund: "froh" } }], [272, 14, { arme: [{ ab: [130, 22], hand: "offen" }, { ab: [130, 22], hand: "offen" }], miene: { augen: "froh", mund: "lachen", seh: [0, 0] } }]]);
     if (griff > 0) s.arme = s.arme.map((a, i) => f >= 64 && f < 142 ? { zu: [X1 + (i ? 62 : -62), HY], hand: "faust", lage: "vorn" } : a);
     s.knitter = 11 * (1 - glatt); s.hub = [s.hub?.[0] || 0, (s.hub?.[1] || 0) + 14 * spanne(f, 58, 8, 76, 8) + 12 * spanne(f, 100, 6, 112, 8)];
     const anlage = (g = 1) => eck(-34, -44, 68, 88) + linie("M-18,-20h36M-18,-4h36", 3.5) + eck(-14, 8, 28, 26, GRUEN, 3.5) + eck(-9, -56, 18, 24), klebt = f >= AN + 20;
     s.inhalt = (P, w) => [124, 146, 168].map((v, i) => zeile(P, -56, [44, 56, 10][i], v, 6)).join("") + (glatt < .9 ? linie([[-70, 20, -30, 60], [-30, 60, -66, 110], [60, 100, 20, 140], [20, 140, 70, 200], [-40, 236, -10, 196]].map(q => `M${P(q[0], q[1]).map(r1)}L${P(q[2], q[3]).map(r1)}`).join(""), 3) : "") + (klebt ? an(...P(28, 190), anlage(), w(190)) : "");
     let w = blattwesen(s); if (f >= AN + 2 && !klebt) { const q = w.haende[1], z = w.P(28, 190), u = weich((f - AN - 8) / 12); s.ding = an(mische(q[0] + 18, z[0], u), mische(q[1] - 20, z[1], u), anlage()); w = blattwesen(s); }
-    const vorHantel = f >= 54 && f < 148; setze(this.l, vorHantel ? "" : hantel); setze(this.h, "");
+    const vorHantel = f >= 54 && f < 148; setze(this.h, vorHantel ? "" : hantel);
     if (vorHantel) { s.ding = hantel; w = blattwesen(s); } setze(this.a, w.svg);
     // Der Trainer mit Trillerpfeife gibt die fehlende Anlage weiter
-    const gibt = spanne(f, 170, 12, AN + 2, 12), p = spielt(f, { x: 1360, y: 748, g: G, blick: 270, wer: "brille", saat: 6, mund: "ruhig", arme: [{}, { winkel: [16, 66] }] }, [[20, 10, { augen: "gross", brauen: "tief", mund: "o" }], [132, 10, { augen: "punkt", brauen: "keine", mund: "froh" }], [AN + 24, 14, { blick: 360 }], [AN + 40, 14, { blick: 400, arme: [{}, {}] }], [262, 14, { arme: [{ winkel: [18, 60] }, { winkel: [138, 26], hand: "offen" }], augen: "froh", mund: "lachen" }]]);
-    if (f < AN + 24) { const tr = [1276, 548], r0 = MENSCH.stelle({ ...p, ding: "@@" }).haende[1]; p.arme = [p.arme[0], { von: { zu: r0, lage: "vorn" }, nach: { zu: tr, hand: "offen", lage: "vorn" }, t: gibt }]; const h = MENSCH.stelle({ ...p, ding: "@@" }).haende[1]; if (f < AN + 2) p.ding = an(h[0] - 14, h[1] - 14, anlage()); }
+    const gibt = spanne(f, 170, 12, AN + 2, 12), p = spielt(f, { x: 1386, y: 830, g: G, blick: 270, wer: "brille", saat: 6, mund: "ruhig", arme: [{}, { winkel: [16, 66] }] }, [[20, 10, { augen: "gross", brauen: "tief", mund: "o" }], [132, 10, { augen: "punkt", brauen: "keine", mund: "froh" }], [AN + 24, 14, { blick: 360 }], [AN + 40, 14, { blick: 400, arme: [{}, {}] }], [262, 14, { arme: [{ winkel: [18, 60] }, { winkel: [138, 26], hand: "offen" }], augen: "froh", mund: "lachen" }]]);
+    if (f < AN + 24) { const tr = [1296, 624], r0 = MENSCH.stelle({ ...p, ding: "@@" }).haende[1]; p.arme = [p.arme[0], { von: { zu: r0, lage: "vorn" }, nach: { zu: tr, hand: "offen", lage: "vorn" }, t: gibt }]; const h = MENSCH.stelle({ ...p, ding: "@@" }).haende[1]; if (f < AN + 2) p.ding = an(h[0] - 14, h[1] - 14, anlage()); }
     setze(this.t, mensch(p));
   }
 };
@@ -268,7 +269,7 @@ const p53Training = {
 const p53Friseur = {
   n: 290,
   baue(svg) {
-    const fest = eck(690, 356, 300, 330, "url(#p53f)") + eck(806, 700, 68, 92) + eck(740, 784, 200, 20) + eck(660, 660, 360, 44) + eck(640, 560, 44, 144) + eck(996, 560, 44, 144);
+    const fest = eck(690, 356, 300, 330, INK) + eck(806, 700, 68, 92) + eck(740, 784, 200, 20) + eck(660, 660, 360, 44) + eck(640, 560, 44, 144) + eck(996, 560, 44, 144);
     Object.assign(this, buehne(svg, "p53f", 330, 1590, fest, "ashpv"));
   },
   zeige(f) {
@@ -337,7 +338,7 @@ const p53Hantel = {
     const gr = Math.min(breit / 2 - 26, 150), rechts = hand(mische(gr, 0, fein));
     s.arme = [{ von: { zu: hand(-gr), hand: "faust", lage: "vorn" }, nach: { an: [-breit / 2 - 6, 118], hand: "faust" }, t: fein }, { zu: [rechts[0], rechts[1] + 20 * fein], hand: fein > .5 ? "zeigen" : "faust", lage: "vorn" }];
     s.inhalt = P => { const n = zahl, br = breit - 40, da = br / Math.max(n, 5); return feld(P, -br / 2, 84, br, 54, f >= 214 ? GRUEN : PAPIER, 5) + ZE.slice(0, n).map((z, i) => { const q = P((i - (n - 1) / 2) * Math.min(da, 34), 111); return z === "•" ? `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="8"/>` : `<text x="${r1(q[0])}" y="${r1(q[1] + 12)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="36">${z}</text>`; }).join(""); };
-    const platte = q => eck(q > 0 ? 300 : -344, -92, 44, 184) + eck(q > 0 ? 344 : -376, -64, 32, 128, "url(#p53h)");
+    const platte = q => eck(q > 0 ? 300 : -344, -92, 44, 184, INK) + eck(q > 0 ? 344 : -376, -64, 32, 128);
     s.ding = an(CX, by + zitt, eck(-404, -8, 808, 16) + platte(-1) + platte(1), kippt);
     // Der Finger trägt die Hantel von unten: Arm hinter der Stange
     if (fein > .5) { s.hinten = s.ding; s.ding = ""; }
@@ -367,7 +368,7 @@ const p53Treppe = {
     L2.push([HOCH + 5 * ST, 12, { hub: [0, 0], kipp: 0, arme: [{ ab: [120, 20], hand: "offen" }, { ab: [110, 30], hand: "faust", lage: "vorn" }], miene: { augen: "froh", mund: "lachen" } }]);
     // Schrankkoffer: jeder Ruck eine Stufe
     let K = ort(-1), dreh = 0; for (let i = 0; i < ZUG; i++) { const u = klemme((f - T0 - i * T - 9) / 12, 0, 1); if (u <= 0) break; const a = ort(i - 1), b = ort(i), v = weich(u); K = [mische(a[0], b[0], weich(u * 1.3 - .3)), mische(a[1], b[1], weich(u * 1.6)) - (i < 5 ? 10 : 0) * Math.sin(Math.PI * v)]; dreh = 9 * Math.sin(Math.PI * u) * (u < .8 ? 1 : -.4); }
-    const koffer = eck(-92, -172, 184, 172) + feld((u, v) => [u, v], -92, -118, 184, 16, "url(#p53x)", 5) + eck(-70, -172, 18, 172, "url(#p53x)") + eck(52, -172, 18, 172, "url(#p53x)") + eck(-18, -128, 36, 36) + eck(-5, -116, 10, 14, INK, 2) + linie("M-34,-172v-18h68v18", 9);
+    const koffer = eck(-92, -172, 184, 172, INK) + feld((u, v) => [u, v], -92, -118, 184, 16, WEISS, 5) + eck(-70, -172, 18, 172) + eck(52, -172, 18, 172) + eck(-18, -128, 36, 36) + eck(-5, -116, 10, 14, INK, 2) + linie("M-34,-172v-18h68v18", 9);
     setze(this.k, an(K[0], K[1], koffer, dreh));
     let s = zwei ? wspiel(f, { x: -90, y: 806, ...basis, miene: { mund: "froh", seh: [.5, 0] }, arme: traegt }, L2) : wspiel(f, { x: ort(0)[0] + 0, y: ort(0)[1], ...basis, miene: { mund: "gerade", seh: [-.6, .2] }, arme: [{ an: [-30, 52], lage: "vorn", hand: "faust" }, { an: [-2, 60], lage: "vorn", hand: "faust" }] }, L1.slice(0));
     if (!zwei && f < T0 + 9 + 0) s = { ...s };
@@ -411,7 +412,7 @@ const p53Bericht = {
   n: 294,
   baue(svg) {
     const wand = `<path d="M560,206H1760V734H560ZM700,330V734H892V330ZM1050,330V604H1640V330Z" fill="${WEISS}" fill-rule="evenodd"${st(5)}/>`;
-    const innen = eck(690, 320, 212, 414, PAPIER, 5) + eck(1040, 320, 610, 300, PAPIER, 5);
+    const innen = eck(690, 320, 212, 414, INK, 5) + eck(1040, 320, 610, 300, PAPIER, 5);
     const g = buehne(svg, "p53b", 130, 1810, innen, "irtwa"); Object.assign(this, g);
     g.w.innerHTML = wand + eck(1034, 604, 622, 20) + eck(684, 314, 224, 16) + eck(684, 330, 16, 404) + eck(892, 330, 16, 404);
   },

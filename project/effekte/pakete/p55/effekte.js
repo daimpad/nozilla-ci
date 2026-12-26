@@ -30,14 +30,12 @@ let JETZT = 0;
 const Arm = (a, b, hand = "locker") => ({ winkel: [a, b], hand });
 const HAENGT = Arm(-4, 18), HOCH = Arm(150, 12, "offen"), ZUCKT = Arm(16, 98, "offen");
 const FROH = { augen: "froh", mund: "lachen" }, STAUNT = { augen: "gross", brauen: "hoch", mund: "staunen" }, SORGE = { augen: "gross", brauen: "sorge", mund: "welle" }, MUEHE = { augen: "kneifen", brauen: "tief", mund: "gepresst" };
-/* Gehen aus dem zurückgelegten Weg: ein Fuß am Boden bleibt stehen, während der Körper weiterzieht. u: Doppelschritte */
+/* Gehen aus dem zurückgelegten Weg: Füße, Hüfte und Arme aus MENSCH.gang, gesucht zum Ort des Körpers. Ein Fuß am Boden bleibt stehen,
+   während der Körper weiterzieht; ein Bein ist immer hinten. u: Doppelschritte */
 function schreiten(u, laenge = 34, laeuft = false) {
-  const steht = laeuft ? 0.34 : 0.58, a = laenge * steht / 2, sanft = t => t * t * (3 - 2 * t), c = Math.cos(u * PI2);
-  const fuesse = [0, 1].map(i => {
-    const p = ((u + i * 0.5) % 1 + 1) % 1; if (p < steht) { const q = p / steht; return { fuss: [a - 2 * a * q, 0], winkel: q < 0.2 ? -14 * (1 - q / 0.2) : q > 0.6 ? (laeuft ? 34 : 26) * sanft((q - 0.6) / 0.4) : 0 }; }
-    const q = (p - steht) / (1 - steht), hoch = Math.sin(Math.PI * q); return { fuss: [-a + 2 * a * sanft(q), -(laeuft ? 11 : 4.5) * hoch], winkel: mische(laeuft ? 34 : 26, -14, sanft(q)) + (laeuft ? 34 : 10) * hoch };
-  });
-  return { fuesse, huefte: [0, laeuft ? 1.2 + 1.4 * Math.cos(u * 2 * PI2) : 1.5 + 0.7 * Math.cos(u * 2 * PI2)], h: [-1, 1].map(s => ({ winkel: [s * c * (laeuft ? 36 : 20) - 4, laeuft ? 78 : 16 + Math.max(s * c, 0) * 10], hand: laeuft ? "faust" : "locker" })) };
+  const N = 120, o = { von: 0, bis: N * laenge, y: 0, g: 1, blick: 90, lauf: laeuft, takt: 10, schritt: laenge / 2 }, dauer = MENSCH.gang(0, o).dauer, ziel = u * laenge;
+  let f = u / N * dauer, s; for (let i = 0; i < 4; i++) { s = MENSCH.gang(f, o); f += (ziel - s.x) / (N * laenge) * dauer; }
+  return { fuesse: s.beine.map(e => ({ fuss: [e.fuss[0] - s.x, e.fuss[1]], winkel: e.winkel })), huefte: s.huefte, h: s.arme };
 }
 /* Gang mit eigener Haltung der Arme: null schwingt mit */
 const gang = (mehr = {}, laenge = 34, laeuft = false) => i => { const s = schreiten(i, laenge, laeuft); return { ...s, ...mehr, h: s.h.map((a, j) => mehr.h && mehr.h[j] || a) }; };
@@ -72,11 +70,6 @@ const zeichne = (q, mehr) => MENSCH.zeichne(mehr ? { ...q, ...mehr } : q);
 const haende = (q, sp = 1) => { const h = MENSCH.stelle({ ...q, ding: "@@" }).haende; return sp < 0 ? [h[1], h[0]] : h; };
 
 const einstellen = f => { JETZT = f; };
-/* Gehen im isometrischen Raum: Füße entlang der Laufrichtung n auf dem Boden. weit: zurückgelegter Weg im Bild, m: Bildpunkte je Einheit */
-function isoGang(x, y, m, n, blick, weit, laenge = 27, mehr = {}) {
-  const s = schreiten((weit + 3000) / (laenge * m), laenge);
-  return { x, y, g: m, blick, huefte: [0, s.huefte[1]], arme: s.h, beine: s.fuesse.map(e => ({ fuss: [x + n[0] * e.fuss[0] * m, y + n[1] * e.fuss[0] * m + e.fuss[1] * m], winkel: e.winkel })), ...mehr };
-}
 /* Haltung zu Bild f aus lage(f); an den Bildern in wechsel geht die alte in n Bildern in die neue über */
 function ueber(f, lage, wechsel, n = 7) {
   const q = lage(f);
@@ -115,46 +108,44 @@ function bockkopf({ miene: m = TIERMIENEN.offen, blick = [0, 0], zu = 0, ohren =
 /* ---- 515 Paragrafenreiter ------------------------------------------------ */
 const PARAGRAF = "M30,-44C26,-66 -28,-68 -28,-38C-28,-6 36,-10 36,24C36,46 10,50 -4,44M-30,44C-26,66 28,68 28,38C28,6 -36,10 -36,-24C-36,-46 -10,-50 4,-44";
 const reiter = {
-  n: 270,
+  n: 276,
   baue(svg) {
-    const S = this.S = 2.6, o = [830, 236], P = this.P = (r, l, z = 0) => { const p = ipw(r, l, z, S); return [p[0] + o[0], p[1] + o[1]]; };
+    const S = this.S = 2.6, o = [850, 206], P = this.P = (r, l, z = 0) => { const p = ipw(r, l, z, S); return [p[0] + o[0], p[1] + o[1]]; };
     const k = (...a) => an(kasten(...a), ...o);
-    svg.innerHTML = grund("p55a-r", k(0, 0, -14, 15, 6, 14, S, "url(#p55a-r)", PAPIER, WEISS, 4) + "<g></g>");
+    svg.innerHTML = grund("p55a-r", k(0, 0, -14, 15, 7.6, 14, S, "url(#p55a-r)", PAPIER, WEISS, 5) + "<g></g>");
     this.g = svg.lastElementChild; this.k = k; this.SCHR = [5.4, 11];
   },
   schranke(i, w) {                                                // Baum quer über den Weg, dreht am Pfosten bei l = 0,6
     const { P, S, k } = this, r = this.SCHR[i], a = w * Math.PI / 180, L = 3.5, q = t => P(r + 0.2, 0.7 + t * Math.cos(a), 40 + t * 27 * Math.sin(a)), z = p => ecken([p]);
     const baum = `M${z(q(0))}L${z(q(L))}`;
-    return { hinten: k(r, 0.4, 0, 0.42, 0.42, 48, S, "url(#p55a-r)", WEISS, WEISS, 4), baum: linie(baum, 23) + linie(baum, 14, ` style="stroke:${WEISS}"`) + [0.6, 1.5, 2.4, 3.3].map(t => `<path d="M${z(q(t - 0.18))}L${z(q(t + 0.18))}" stroke="${INK}" stroke-width="14"/>`).join(""), vorn: k(r + 0.02, 4.25, 0, 0.3, 0.3, 34, S, "url(#p55a-r)", WEISS, WEISS, 4), q };
+    return { hinten: k(r, 0.4, 0, 0.42, 0.42, 48, S, "url(#p55a-r)", WEISS, WEISS, 5), baum: linie(baum, 24) + linie(baum, 14, ` style="stroke:${WEISS}"`) + [0.6, 1.5, 2.4, 3.3].map(t => `<path d="M${z(q(t - 0.18))}L${z(q(t + 0.18))}" stroke="${INK}" stroke-width="14"/>`).join(""), vorn: k(r + 0.02, 4.25, 0, 0.3, 0.3, 34, S, "url(#p55a-r)", WEISS, WEISS, 5) };
   },
   zeige(f) {
     einstellen(f);
-    const { P, S } = this, M = 2.9, L = 2.4, je = 26.83 * S;
-    // Weg: anreiten, öffnen, hindurch, wenden, schließen, wenden, weiter
-    const T = [[0, 1.4], [6, 4.6, 34], [66, 7.0, 32], [134, 10.2, 34], [192, 12.6, 32]];      // [ab, Ziel, Dauer], gleichmäßig geritten
-    let r = T[0][1], reitet = false, weit = 0; for (const [ab, z, n] of T.slice(1)) if (f >= ab) { const u = klemme((f - ab) / n), a = r; r = mische(a, z, u); reitet = u < 1; } weit = (r - 1.4) * je;
-    const wende = lauf(f, [[0, 0], [98, 180, 12], [126, 360, 9], [224, 540, 12]]) , t = wende * Math.PI / 180;
-    const auf = [lauf(f, [[0, 0], [46, 72, 14], [112, 0, 12]]), lauf(f, [[0, 0], [174, 72, 14], [238, 0, 12]])];
-    const blick = 46 - wende, d = [Math.cos(t), Math.sin(t)], ri = [24 * (d[0] - d[1]) / 26.83, 12 * (d[0] + d[1]) / 26.83], [x, y] = P(r, L);
+    const { P } = this, M = 2.9, L = 2.1;
+    // Der Paragraf öffnet: er stupst den Baum an, der geht auf; hindurch, wenden, wieder anstupsen, wenden, weiter
+    const geht = (t, a, z, l, ab, o) => MENSCH.weg(t, { punkte: [P(a, l), P(z, l)], blicke: [46], ab, g: M, takt: 9, schritt: 20, ...o });
+    const W = [[0, 1.2, 3.85], [58, 3.85, 7.15], [138, 7.15, 9.45], [194, 9.45, 12.75]], stups = [36, 112, 174, 252];
+    let i = 0; while (i < 3 && f >= W[i + 1][0]) i++;
+    const s = geht(f, W[i][1], W[i][2], L, W[i][0]), wende = lauf(f, [[0, 0], [98, 180, 12], [128, 360, 10], [234, 540, 14]]), t = wende * Math.PI / 180, { x, y } = s;
+    const auf = [lauf(f, [[0, 0], [40, 84, 14], [116, 0, 12]]), lauf(f, [[0, 0], [178, 84, 14], [256, 0, 12]])];
+    const d = [Math.cos(t), Math.sin(t)], ri = [24 * (d[0] - d[1]) / 26.83, 12 * (d[0] + d[1]) / 26.83], nick = stups.reduce((u, a) => u + sanft((f - a) / 5) * (1 - sanft((f - a - 7) / 7)), 0);
     // Steckenpferd: Stange zwischen den Beinen, vorn das Paragrafenzeichen, hinten ein Rad
-    const wipp = reitet ? 2.5 * Math.sin(weit / 26) : 0, st = u => [x + ri[0] * u * M, y + ri[1] * u * M - (33 + u * 0.62) * M + wipp], h = st(37), e = st(-40), schmal = Math.max(Math.abs(ri[0]), 0.45);
-    const pferd = rohr(`M${ecken([e])}L${ecken([h])}`, 9, 4.5) + kreis(e[0], e[1] + 6, 15, WEISS, 5) + kreis(e[0], e[1] + 6, 3, INK, 1) + an(rohr(PARAGRAF, 15, 5.5), h[0], h[1] - 44, 0.95, 0, 0.95 * schmal);
-    const griffe = [0, 1].map(i => { const p = st(15 + i * 5); return { zu: [p[0], p[1] - 4], hand: "faust" }; });
-    // Hand am Schlagbaum, solange er sich bewegt
-    const s = [0, 1].map(i => this.schranke(i, auf[i])), fasst = f >= 42 && f < 62 ? [0, 1] : f >= 110 && f < 126 ? [0, 0] : f >= 170 && f < 190 ? [1, 1] : f >= 236 && f < 252 ? [1, 0] : null;
-    let q = reitet ? isoGang(x, y, M, [0.894, 0.447], 46, weit, 24, {}) : { x, y, g: M, blick };
-    q = { ...q, wer: "brille", strich: 5, lid: MENSCH.lid(f, 2), brauen: "tief", mund: "gepresst", lehne: reitet ? 4 : 0, arme: griffe };
-    const p = [44, 112, 172, 238].map((ab, i) => sanft((f - ab + 5) / 5) * (1 - sanft((f - ab - 13) / 5))), i = p.findIndex(v => v > 0);
-    if (i >= 0) { const ab = g => Math.hypot(g[0] - x, g[1] - y + 56 * M), b = Array.from({ length: 16 }, (_, k) => s[i >> 1].q(0.6 + k * 0.14)).sort((a, c) => ab(a) - ab(c))[0], a = { zu: [b[0], b[1]], hand: "faust" }; const nah = i % 2 ? 1 : 0; q.arme = q.arme.map((g, j) => j === nah ? { zu: zwei(g.zu, a.zu, p[i]), hand: "faust" } : g); }
-    const vorn = ri[1] > 0.55 && wende % 360 > 20;
-    const wer = MENSCH.zeichne({ ...q, hinten: vorn ? "" : pferd, vorn: vorn ? pferd : "" });
+    const st = u => [x + ri[0] * u * M, y + ri[1] * u * M - (30 + u * (0.5 + 0.28 * nick)) * M], h = st(31), e = st(-33), schmal = Math.max(Math.abs(ri[0]), 0.45), mitte = st(2);
+    const stange = (a, b) => rohr(`M${ecken([a])}L${ecken([b])}`, 9, 5), rad = kreis(e[0], e[1] + 6, 15, WEISS, 5) + kreis(e[0], e[1] + 6, 4, INK, 1), kopf = an(rohr(PARAGRAF, 15, 5.5), h[0], h[1] - 40, 0.95, 6 * nick * Math.sign(ri[0] || 1), 0.95 * schmal);
+    const nachVorn = ri[1] > -0.05, vorderteil = stange(mitte, h) + kopf, hinterteil = stange(e, mitte) + rad;
+    const griffe = [0, 1].map(j => { const p = st(13 + j * 5); return { zu: [p[0], p[1] - 3], hand: "faust" }; });
+    const q = { ...s, g: M, blick: 46 - wende, wer: "brille", strich: 5, lid: MENSCH.lid(f, 2), brauen: "tief", mund: "gepresst", arme: griffe };
+    const wer = MENSCH.zeichne({ ...q, hinten: nachVorn ? hinterteil : vorderteil, vorn: nachVorn ? vorderteil : hinterteil });
     // Wer nicht reitet, geht einfach außen herum
-    const r2 = mische(0.8, 12.1, klemme((f - 14) / 132)), [x2, y2] = P(r2, 5.35), w2 = (r2 - 0.8) * je;
-    const lage = g => g < 14 ? { x: x2, y: y2, g: M, blick: 46, arme: [HAENGT, HAENGT] } : g < 146 ? { ...isoGang(x2, y2, M, [0.894, 0.447], 46, w2, 26), blick: 46, mund: "laecheln" } : g < 200 ? { x: x2, y: y2, g: M, blick: 84, arme: [HAENGT, HAENGT] } : { x: x2, y: y2, g: M, blick: 18, brauen: "hoch", mund: "schief", kopf: { neig: 5 }, arme: [ZUCKT, ZUCKT] };
-    const geher = MENSCH.zeichne({ wer: "", strich: 5, lid: MENSCH.lid(f, 9), ...ueber(f, g => ueber(g, lage, [14, 146], 8), [200], 18) });
-    // von hinten nach vorn: Pfosten, was hinter dem Baum ist, Baum, was davor ist
-    let g = s[0].hinten + s[1].hinten; const teile = [[r + L, wer], ...s.map((b, i) => [this.SCHR[i] + 0.3 + L, b.baum])].sort((a, b) => a[0] - b[0]).map(e => e[1]).join("");
-    this.g.innerHTML = g + teile + s[0].vorn + s[1].vorn + geher;
+    const B = 6.75, s2 = geht(f, 0.6, 12.6, B, 10, { takt: 8, schritt: 17 }), an2 = 10 + s2.dauer, steht = { x: P(12.6, B)[0], y: P(12.6, B)[1], g: M, wer: "" }, dreh = sanft((f - an2 + 4) / 22), achsel = sanft((f - 246) / 9);
+    let g2 = { ...s2, g: M, wer: "", mund: "laecheln" };
+    if (f >= an2 - 4) g2 = MENSCH.wechsel(g2, { ...steht, blick: 100, mund: "ruhig", arme: [HAENGT, HAENGT] }, dreh);
+    if (f >= 240) g2 = MENSCH.wechsel(g2, { ...steht, blick: 18, brauen: "hoch", mund: "schief", kopf: { neig: 5 }, arme: [ZUCKT, ZUCKT] }, achsel);
+    const geher = MENSCH.zeichne({ ...g2, strich: 5, lid: MENSCH.lid(f, 9) });
+    // Ein offener Baum steht hinten am Pfosten, ein geschlossener liegt quer über dem Weg
+    const b = [0, 1].map(j => this.schranke(j, auf[j])), r = W[i][1] + (x - P(W[i][1], L)[0]) / (P(1, L)[0] - P(0, L)[0]), vor = j => auf[j] < 55 && r < this.SCHR[j];
+    this.g.innerHTML = b[0].hinten + b[1].hinten + [0, 1].map(j => vor(j) ? "" : b[j].baum).join("") + wer + [0, 1].map(j => vor(j) ? b[j].baum : "").join("") + b[0].vorn + b[1].vorn + geher;
   }
 };
 
@@ -337,7 +328,7 @@ const eilschnecke = {
     // Haarkranz und Bart im Raster (grau), der Bart läuft über die Knie bis auf den Boden
     const haar = form(`M${r1(kx + R * 0.35)},${r1(ky - R * 0.9)}C${r1(kx + R * 1.25)},${r1(ky - R * 0.8)} ${r1(kx + R * 1.5)},${r1(ky + R * 0.2)} ${r1(kx + R * 1.2)},${r1(ky + R * 0.95)}C${r1(kx + R * 0.95)},${r1(ky + R * 0.5)} ${r1(kx + R * 0.75)},${r1(ky)} ${r1(kx + R * 0.35)},${r1(ky - R * 0.9)}Z`, "url(#p55d-r)", 4.5);
     const bart = form(`M${r1(kx - R * 0.98)},${r1(ky + R * 0.12)}C${r1(kx - R * 0.8)},${r1(ky + R * 0.62)} ${r1(kx - R * 0.1)},${r1(ky + R * 0.62)} ${r1(kx + R * 0.62)},${r1(ky + R * 0.3)}C${r1(kx + R * 0.7)},${r1(ky + R * 1.2)} ${r1(kx + 24 + wa)},${r1(ky + R * 2.4)} ${r1(X - 26)},762C${r1(X - 44 + wa)},800 ${r1(X - 60)},838 ${r1(X - 92)},846C${r1(X - 130)},850 ${r1(X - 150)},838 ${r1(X - 146)},832C${r1(X - 108)},826 ${r1(X - 92 + wa)},790 ${r1(X - 92)},752C${r1(kx - R * 1.1 + wa)},${r1(ky + R * 2.2)} ${r1(kx - R * 1.2)},${r1(ky + R * 1.1)} ${r1(kx - R * 0.98)},${r1(ky + R * 0.12)}Z`, "url(#p55d-r)", 4.5) + linie(`M${r1(kx - R * 0.4)},${r1(ky + R * 1.1)}Q${r1(kx - R * 0.3 + wa)},${r1(ky + R * 2)} ${r1(X - 74)},770M${r1(kx + R * 0.1)},${r1(ky + R)}Q${r1(kx + R * 0.2 + wa)},${r1(ky + R * 1.8)} ${r1(X - 50)},752`, 3);
-    this.emp.innerHTML = MENSCH.zeichne({ ...q, ding: haar + bart });
+    this.emp.innerHTML = MENSCH.zeichne({ ...q, mund: "keiner", ding: haar + bart });
   }
 };
 
@@ -427,22 +418,22 @@ const teller = {
     const kr = an(kroete({ miene: m, blick: [f > land ? 0.5 : gx, f < steht ? -0.25 : -0.7], zu: Math.max(tierblinzeln(f, 300, 96), tierblinzeln(f, 300, 134), tierblinzeln(f, 300, 236)), blase: 0.5 + 0.5 * Math.sin(f * 0.16), streck: Math.sin(Math.PI * n) }), kx, ky, mische(0.98, 0.84, n) * (1 - 0.2 * hockt) * mische(0.78, 1, sanft((heb - 0.1) / 0.4)), 0, mische(0.98, 0.84, n) * (1 + 0.08 * hockt));      // unter der Haube macht sie sich klein
     const tellerbild = form(`M${TX - 190},${T - 34}Q${TX - 170},${T - 14} ${TX - 90},${T - 13}H${TX + 90}Q${TX + 170},${T - 14} ${TX + 190},${T - 34}Z`, WEISS, 5);
     // Besteck: in den Fäusten, später auf dem Tisch
-    const gabel = linie("M0,-60V-128M-14,-160V-134Q-14,-126 0,-126Q14,-126 14,-134V-160M0,-160V-126", 5) + rohr("M0,20V-56", 7, 4), messer = form("M-7,-60V-150Q10,-140 10,-110V-60Z", WEISS, 4) + rohr("M0,20V-56", 7, 4), legt = 138, liegt = f >= legt + 10;
+    const gabel = linie("M0,-50V-128M-14,-160V-134Q-14,-126 0,-126Q14,-126 14,-134V-160M0,-160V-126", 5) + rohr("M0,20V-56", 7, 4), messer = form("M-7,-60V-150Q10,-140 10,-110V-60Z", WEISS, 4) + rohr("M0,20V-56", 7, 4), legt = 138, liegt = f >= legt + 10;
     this.auf.innerHTML = tellerbild + (liegt ? an(gabel, 700, T - 22, 0.72, 90) + an(messer, 1160, T - 22, 0.72, 90) : "") + (n < 1 && f >= 20 ? kr : f < 20 ? kr : "");
     // Die Person sitzt, sieht, legt weg, steht auf, geht hinter dem Tisch herum und rückt den Stuhl heran
     const px = f < ab ? 500 : mische(512, 1700, klemme((f - ab) / (an_ - ab))), zx = SX + 200, x = f < an_ ? px : zx, b = { y: Y - 6, g: M, wer: "", strich: 5, lid: Math.max(MENSCH.lid(f + 40, 3), 0) };
     const lage = g => {
-      if (g < steht) { const o = g < legt ? 0 : 1, r = 3 * Math.sin(g * 0.2) * (g < 18 ? 1 : 0); return { ...b, x: 500, blick: 82, sitz: [500, 742], beine: [{ fuss: [560, Y - 6] }, { fuss: [574, Y - 10] }], ...(g < 18 ? { mund: "laecheln" } : g < 50 ? STAUNT : g < 90 ? { augen: "gross", brauen: "sorge", mund: "schief" } : g < 126 ? { brauen: "tief", mund: "gepresst", lehne: 7 } : { brauen: "hoch", mund: "klein" }), arme: o ? [{ zu: [636, T - 26], hand: "offen" }, { zu: [650, T - 30], hand: "offen" }] : [{ zu: [596, T - 50 + r], hand: "faust" }, { zu: [642, T - 54 - r], hand: "faust" }] }; }
+      if (g < steht) { const o = g < legt ? 0 : 1, r = 3 * Math.sin(g * 0.2) * (g < 18 ? 1 : 0); return { ...b, x: 500, blick: 82, sitz: [500, 742], beine: [{ fuss: [560, Y - 6] }, { fuss: [574, Y - 10] }], ...(g < 18 ? { mund: "laecheln" } : g < 50 ? STAUNT : g < 90 ? { augen: "gross", brauen: "sorge", mund: "schief" } : g < 126 ? { brauen: "tief", mund: "gepresst", lehne: 7 } : { brauen: "hoch", mund: "klein" }), arme: o ? [{ zu: [636, T - 26], hand: "offen" }, { zu: [650, T - 30], hand: "offen" }] : [{ zu: [598, T - 46 + r], hand: "faust", haelt: true }, { zu: [651, T - 55 - r], hand: "faust", haelt: true }] }; }
       if (g < ab) return { ...b, x: 512, blick: 60, mund: "ruhig", arme: [HAENGT, HAENGT] };
-      if (g < an_) { const s = schreiten((px + 4000) / (36 * M), 36); return { ...b, x: px, blick: 90, mund: "laecheln", huefte: [0, s.huefte[1]], arme: s.h, beine: s.fuesse.map(e => ({ fuss: [px + e.fuss[0] * M, Y - 6 + e.fuss[1] * M], winkel: e.winkel })) }; }
+      if (g < an_) { const s = schreiten((px + 4000) / (36 * M), 36), hy = Y - 6 - 34 * sanft((px - 512) / 120) * (1 - sanft((px - 1330) / 160)); return { ...b, x: px, y: hy, blick: 90, mund: "laecheln", huefte: [0, s.huefte[1]], arme: s.h, beine: s.fuesse.map(e => ({ fuss: [px + e.fuss[0] * M, hy + e.fuss[1] * M], winkel: e.winkel })) }; }
       const s = schreiten((3000 - zx) / (26 * M), 26), griff = [{ zu: [SX + 70, 584], hand: "faust" }, { zu: [SX + 64, 578], hand: "faust" }];
       if (g < 261) return { ...b, x, blick: 270, mund: "laecheln", arme: [HAENGT, HAENGT] };
       if (g < da) return { ...b, x, blick: 270, mund: "laecheln", lehne: g > zieht ? 8 : 0, arme: griff, ...(g > zieht ? { huefte: [0, s.huefte[1]], beine: s.fuesse.map(e => ({ fuss: [x - e.fuss[0] * M, Y - 6 + e.fuss[1] * M], winkel: e.winkel })).reverse() } : {}) };
       return { ...b, x, blick: 296, augen: g > land ? "froh" : "punkt", mund: "laecheln", arme: g < land + 4 ? [griff[0], Arm(58, 30, "offen")] : [griff[0], HAENGT] };
     };
     const q = ueber(f, lage, [18, 50, 90, 126, legt, steht, ab, an_, 261, zieht, da, land + 4], 8), hd = MENSCH.stelle({ ...q, ding: "@@" }).haende;
-    if (!liegt) { q.ding = an(messer, hd[1][0], hd[1][1], 0.8, 6) ; q.vorn = ""; q.hinten = ""; }
-    let bild = MENSCH.zeichne(q); if (!liegt) bild = an(gabel, hd[0][0], hd[0][1], 0.8, -5) + bild;
+    if (!liegt) q.ding = an(messer, hd[1][0], hd[1][1], 0.8, 8) + an(gabel, hd[0][0], hd[0][1], 0.8, 4);       // beide Griffe liegen in den Fäusten
+    const bild = MENSCH.zeichne(q);
     const vor = f >= ab && px > 1330; this.hint.innerHTML = vor ? "" : bild; this.st2.innerHTML = (vor && f < zieht ? "" : "") + this.stuhl(SX, -1);
     this.vorn.innerHTML = (vor ? bild : "") + (n >= 1 ? kr : "");
   }
@@ -519,7 +510,7 @@ const haarspalter = {
     const X = this.X = 880, T = this.T = 640;
     // Amboss auf Holzklotz, rechts die Lupe am Ständer
     const klotz = eck(X - 100, 752, 200, 104) + linie(`M${X - 60},770v70M${X - 14},764v80M${X + 30},772v66M${X + 66},766v76`, 3) + eck(X - 106, 778, 212, 16, WEISS, 4);
-    const amboss = form(`M${X - 150},${T}H${X + 110}L${X + 206},${T + 12}Q${X + 160},${T + 44} ${X + 80},${T + 46}Q${X + 48},${T + 60} ${X + 56},${T + 82}L${X + 96},${T + 112}H${X - 96}L${X - 56},${T + 82}Q${X - 48},${T + 60} ${X - 84},${T + 44}H${X - 150}Z`) + linie(`M${X - 150},${T + 16}H${X + 116}`, 3.5);
+    const amboss = form(`M${X - 150},${T}H${X + 110}L${X + 206},${T + 12}Q${X + 160},${T + 44} ${X + 80},${T + 46}Q${X + 48},${T + 60} ${X + 56},${T + 82}L${X + 96},${T + 112}H${X - 96}L${X - 56},${T + 82}Q${X - 48},${T + 60} ${X - 84},${T + 44}H${X - 150}Z`, INK) + linie(`M${X - 138},${T + 14}H${X + 112}M${X - 70},${T + 100}H${X + 70}`, 4, ` style="stroke:${WEISS}"`);
     this.L = [1330, 430, 226]; const [lx, ly, lr] = this.L;
     const staender = eck(lx - 90, 836, 180, 20) + rohr(`M${lx},832V${ly + lr + 18}`, 14, 5);
     svg.innerHTML = grund("p55h-r", `<clipPath id="p55h-l"><circle cx="${lx}" cy="${ly}" r="${lr}"/></clipPath>` + NATUR.platte(330, 1660, 862, { tiefe: 70 }) + klotz + amboss + staender + "<g></g><g></g><g></g>"); [this.h, this.l, this.a] = [...svg.children].slice(-3);
@@ -554,7 +545,7 @@ const haarspalter = {
     };
     const q = ueber(f, lage, [60, 144, 266], 9), h = MENSCH.stelle({ ...q, ding: "@@" }).haende[1];
     // winziges Beil in der Faust, liegt beim Messen und nach dem Hieb auf dem Amboss
-    const beil = rohr("M0,14V-34", 5, 3.5) + form("M-3,-40Q14,-44 24,-52Q30,-36 24,-20Q14,-26 -3,-26Z", WEISS, 4), hat = f >= 62 && f < 148 || f >= 270;
+    const beil = rohr("M0,14V-34", 5, 3.5) + form("M-3,-40Q14,-44 24,-52Q30,-36 24,-20Q14,-26 -3,-26Z", INK, 4), hat = f >= 62 && f < 148 || f >= 270;
     if (hat) q.ding = an(beil, h[0], h[1], 1.15, f >= 270 ? 10 : 174 - hebt);
     this.a.innerHTML = (hat ? "" : an(beil, X - 76, T - 9, 1.15, 92)) + MENSCH.zeichne(q);
   }
@@ -621,9 +612,9 @@ const erbsen = {
     const lage = n => {
       if (n < 70) return { ...b, x: X0, blick: 62, y: my, mund: "ruhig", brauen: "tief", lehne: 10, ...sieht, arme: [HAENGT, { zu: [hx, TY - 20], hand: "offen" }] };
       if (n < los) return { ...b, x: X0, blick: 78, y: my, ...STAUNT, lehne: 8, ...sieht, arme: [HAENGT, Arm(74, 20, "offen")] };
-      if (n < tA) { const s = schreiten((x + 840) / (52 * M), 52, true); return { ...b, y: my, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(74, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, my + q.fuss[1] * M], winkel: q.winkel })) }; }
+      if (n < tA) { const s = schreiten((x + 840) / (52 * M), 52, true); return { ...b, y: my, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [Arm(s.h[0].winkel[0] * 0.7 - 24, 62, "faust"), Arm(74, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, my + q.fuss[1] * M], winkel: q.winkel })) }; }
       if (n < tE) return { ...b, y: sy + 120, blick: 90, sitz: [x, sy], lehne: -10, ...sieht, augen: "gross", mund: "lachen", arme: [Arm(-38, 14), Arm(90, 8, "offen")], beine: [{ fuss: [x + 100, sy + 74], winkel: 10 }, { fuss: [x + 112, sy + 62], winkel: 10 }] };
-      if (n < FANG) { const s = schreiten((x + 840) / (44 * M), 44, true); return { ...b, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [s.h[0], Arm(56, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, b.y + q.fuss[1] * M], winkel: q.winkel })) }; }
+      if (n < FANG) { const s = schreiten((x + 840) / (44 * M), 44, true); return { ...b, blick: 90, mund: "o", brauen: "hoch", lehne: 14, ...sieht, huefte: [0, s.huefte[1]], arme: [Arm(s.h[0].winkel[0] * 0.7 - 24, 62, "faust"), Arm(56, 10, "offen")], beine: s.fuesse.map(q => ({ fuss: [x + q.fuss[0] * M, b.y + q.fuss[1] * M], winkel: q.winkel })) }; }
       if (n < 286) return { ...b, x: XF, blick: 88, ...MENSCH.beuge(1, 1), arme: [Arm(-10, 20), { zu: [ende[0] - 6, B1 - 20], hand: "faust" }] };
       return { ...b, x: XF, blick: 62, augen: "gross", mund: "lachen", seh: [1, -0.7], kopf: { neig: -8 }, arme: [HAENGT, Arm(140, 14, "faust")] };
     };

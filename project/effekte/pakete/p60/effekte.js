@@ -47,7 +47,7 @@ const MIENE = {
   sorge: { augen: "gross", brauen: "sorge", mund: "welle" }, muehe: { augen: "punkt", brauen: "tief", mund: "gepresst" }, ratlos: { augen: "punkt", brauen: "hoch", mund: "schief" }, ruft: { augen: "punkt", brauen: "tief", mund: "lachen" }, schwindel: { augen: "kneifen", brauen: undefined, mund: "welle" } };
 /* Haltungen der Arme: zuckt, breit, Hände in den Hüften, am Kopf */
 const ZUCKT = [{ winkel: [32, 74], hand: "offen" }, { winkel: [32, 74], hand: "offen" }], BREIT = [{ winkel: [74, 8], hand: "offen" }, { winkel: [74, 8], hand: "offen" }], HAENGT = [{}, {}];
-const hueften = (x, y, g) => [[-15.5, -1], [15.5, 1]].map(([d, e]) => ({ zu: [x + d * g, y - 36 * g], ellbogen: e, hand: "faust" }));
+const hueften = (x, y, g) => [[-16.5, 1], [16.5, -1]].map(([d, e]) => ({ zu: [x + d * g, y - 36 * g], ellbogen: e, hand: "faust" }));
 const anKopf = (x, y, g, blick = 0) => { const s = Math.sin(blick * Math.PI / 180); return (Math.abs(s) > 0.5 ? (s > 0 ? [[-13, 87], [9, 97]] : [[-9, 97], [13, 87]]) : [[-17, 86], [17, 86]]).map(([d, h]) => ({ zu: [x + d * g, y - h * g], hand: "offen" })); };
 const punkt = (a, b, t) => [mische(a[0], b[0], t), mische(a[1], b[1], t)];
 const stelle = p => MENSCH.stelle({ strich: 5, ...p });
@@ -106,12 +106,12 @@ const tiefgang = (K, f, { ab, dauer, von, bis, x = 0, x2 = x, schritt = 22, blic
   const mitte = o(Math.min(u, N)), g = K.g(mitte[2]) * m, [X, Y] = K.p(mitte), th = blick ?? (L > 0 ? 180 : 0), c = Math.cos(th * Math.PI / 180), geht = u > 0 && u < N + 1, an = Math.min(u, N + 1 - u, 1);
   const beine = [0, 1].map(i => { const s = i ? 1 : -1, schwingt = k % 2 === i && geht, st_ = schwingt ? mische(Math.max(k - 1, 0), Math.min(k + 1, N), r) : (k % 2 === i ? Math.max(k - 1, 0) : k), w = o(geht ? st_ : u <= 0 ? 0 : N), q = K.p([w[0] + s * c * 7.5 * m, 0, w[2]]); return { fuss: [q[0], q[1] - (schwingt ? 5.5 * eile * Math.sin(Math.PI * r) * g : 0)] }; });
   const P = { x: X, y: Y, g, blick: th, beine, huefte: [0, geht ? 2.4 + 1.6 * Math.cos(PI2 * (u - k)) : 0], lehne: 0 }, w = Math.cos(Math.PI * u) * an;
-  P.arme = [0, 1].map(i => ({ zu: koerperpunkt(P, (i ? 1 : -1) * 19.5, (i ? 1 : -1) * w * 13 * eile, 30 + 4 * Math.abs(w) * eile), hand: eile > 1.2 ? "faust" : "locker" }));
+  /* Die Arme hängen neben dem Körper und schwingen in die Tiefe: Wer nach vorn schwingt, wird kürzer und hebt die Hand, der Ellbogen bleibt außen */
+  P.arme = [0, 1].map(i => { const v = (i ? 1 : -1) * w, vor = Math.max(v, 0), zurueck = Math.max(-v, 0), q = [13 + 5 * vor * eile + 2 * zurueck, -10 - 4 * vor, 1 - 0.2 * vor * Math.min(eile, 1.4) - 0.04 * zurueck]; return { winkel: q, quer: q }; });
+  /* Das Gewicht liegt über dem Fuß, der steht */
+  P.x += (geht ? (k % 2 ? 1 : -1) * c * 1.3 * Math.sin(Math.PI * (u - k)) * an : 0) * g; P.kopf = { neig: geht ? (k % 2 ? -1 : 1) * 1.6 * Math.sin(Math.PI * (u - k)) * an : 0 };
   return { ...P, tief: mitte[2] };
 };
-/* nur der Kopf einer Figur, Mitte bei (x, y), um w Grad gedreht */
-let kopfNr = 0;
-const nurKopf = (id, x, y, g, w, p) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})"><clipPath id="${id}"><path d="M${r1(-60 * g)},${r1(-60 * g)}H${r1(60 * g)}V${r1(4 * g)}H${r1(17 * g)}Q${r1(12 * g)},${r1(16.4 * g)} 0,${r1(16.4 * g)}Q${r1(-12 * g)},${r1(16.4 * g)} ${r1(-17 * g)},${r1(4 * g)}H${r1(-60 * g)}Z"/></clipPath><g clip-path="url(#${id})">${stelle({ ...p, x: 0, y: 81.4 * g, g, arme: [{}, {}] }).svg}</g></g>`;
 /* Figur senkrecht von oben, Blick in Richtung w (Grad, 0 nach rechts), Schritt u: Füße, Arme, Schultern, Kopf mit Dutt */
 const vonOben = (x, y, g, w, { u = 0, weit = 1, arme, strich = 4 } = {}) => {
   const s = Math.sin(u * PI2) * weit, glied = (p, d) => zug(p, d * g + 2 * strich, INK) + zug(p, d * g, WEISS), hand = i => arme && arme[i] ? arme[i] : [i ? -14 * s : 14 * s, i ? 21 : -21];
@@ -229,14 +229,20 @@ const p60regal = (() => {
 const p60tueren = (() => {
   const id = "p60c", B = 150, HOCH = 250, AB = 190, T0 = 250, NT = 7, TB = 74, TH = 150, ENDE = T0 + AB * NT - 40;
   const VON = 190, BIS = ENDE - 130;
-  /* Arm aus der Tür: Schulter hinter dem Rahmen, Ellbogen, Hand; r = 1 zeigt in die Tiefe, -1 zu uns zurück */
+  /* Arm aus der dunklen Tür, die Hand wie aus dem Grab: Zeigefinger krumm ausgestreckt, die übrigen Finger halb zur Kralle.
+     r = 1 zeigt in die Tiefe, -1 zu uns zurück; der Rahmen verdeckt, was noch in der Tür steckt */
+  const KRALLE = { f: [[10, 20, 14, 5], [44, 46, 30, 2], [56, 52, 34, -7], [46, 44, 30, -20]], d: [[46, 24], [24, 16], [4, 8]], h: [0, 0] }, KRAMPF = { f: [[24, 34, 26, 12], [30, 40, 30, 2], [34, 42, 32, -9], [36, 44, 34, -24]], d: [[54, 22], [30, 14], [8, 6]], h: [0, 0] };
   const arm = (K, x, seite, z, aus, r, f, i) => {
     if (aus <= 0 || !K.vorn(z - 60)) return "";
-    const wipp = 2.5 * Math.sin(f * 0.3 + i), sch = [x + seite * 12, -58, z], el = [x - seite * 18 * aus, -52, z + 4 * r], ha = [x - seite * 30 * aus, -60 + wipp, z + r * 34 * aus], sp = [x - seite * 33 * aus, -61 + wipp, z + r * 56 * aus], g = K.g(z), w = K.dick(z, 5.5), P = [sch, el, ha].map(K.p), q = K.p(ha), e = K.p(sp);
-    const lang = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, dx = (e[0] - q[0]) / lang, dy = (e[1] - q[1]) / lang, spitze = [q[0] + dx * Math.max(lang, 13 * g), q[1] + dy * Math.max(lang, 13 * g)], daumen = [q[0] - seite * 2 * g + dx * 3 * g, q[1] - 9.5 * g];
-    const weichP = [P[0], punkt(P[0], P[1], 0.7), punkt(punkt(P[0], P[1], 0.9), punkt(P[1], P[2], 0.1), 0.5), punkt(P[1], P[2], 0.3), P[2]];
-    const teil = (l, b) => [l, b], alle = [teil(weichP, 9.6 * g), teil([q, spitze], 7.4 * g), teil([q, daumen], 6.4 * g), teil([q, [q[0] + 0.1, q[1]]], 13 * g)];
-    return alle.map(([l, b]) => zug(l, r1(b + 2 * w), INK)).join("") + alle.map(([l, b]) => zug(l, r1(b), WEISS)).join("");
+    const zuckt = Math.max(0, Math.sin(f * 0.21 + i * 2.1)) ** 6, wipp = 2.5 * Math.sin(f * 0.13 + i) - 3 * zuckt, sch = [x + seite * 40, -66, z], el = [x - seite * (4 + 22 * aus) + seite * 26 * (1 - aus), -58 + wipp * 0.4, z + 4 * r], ha = [x - seite * (mische(34, 52, (1 + r) / 2) * aus - 26 * (1 - aus)), mische(-104, -74, (1 + r) / 2) + wipp, z + r * 20 * aus];
+    const g = K.g(z), w = K.dick(z, 5.5), P = [sch, el, ha].map(K.p), gh = 0.05 * g, [q1, q0] = [P[2], P[1]], dr = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]) * 180 / Math.PI + 90;
+    /* Zeigt der Arm zurück, hebt er sich, und die Hand kippt am Gelenk zu uns herum */
+    const H_ = handZeichnen({ x: q1[0], y: q1[1], g: gh, haltung: handMischen(KRALLE, KRAMPF, zuckt * (r > 0.9 ? 0.8 : 0.2)), ansicht: "ruecken", an: "gelenk", dreh: mische(dr - seite * 8, seite * 112, (1 - r) / 2), links: seite > 0, arm: 40, strich: r1(w) });
+    const breit = 172 * gh, l = weichZug(P), n = `${id}a${Math.round(i * 10)}`, kante = K.p([x, 0, z - TB / 2])[0];
+    /* Naht am Unterarm, nur wo man sie sieht */
+    const m = punkt(q0, q1, 0.45), d = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), lang = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), nx = Math.cos(d), ny = Math.sin(d), S = (a, b) => `${r1(m[0] + nx * a * breit - ny * b * breit)},${r1(m[1] + ny * a * breit + nx * b * breit)}`;
+    const naht = g > 1.6 && lang > breit * 1.3 && aus > 0.9 ? linie(`M${S(-0.45, -0.12)}L${S(0.45, 0.16)}` + [-0.28, 0.02, 0.32].map(a => `M${S(a - 0.05, -0.2 + a * 0.3)}L${S(a + 0.05, 0.24 + a * 0.3)}`).join(""), r1(w * 0.62)) : "";
+    return `<clipPath id="${n}"><rect x="${r1(seite < 0 ? kante : -900)}" y="-400" width="${r1(seite < 0 ? 3000 : kante + 900)}" height="2200"/></clipPath><g clip-path="url(#${n})">${zug(l, r1(breit + 2 * w), INK).replace('linecap="round"', 'linecap="butt"')}${H_.ganz}${zug(r > 0.9 ? [...l, [q1[0] + (q1[0] - q0[0]) * 0.06, q1[1] + (q1[1] - q0[1]) * 0.06]] : l, r1(breit), WEISS).replace('linecap="round"', r > 0.9 ? 'linecap="butt"' : 'linecap="round"')}${naht}</g>`;
   };
   return {
     n: 260,
@@ -248,14 +254,15 @@ const p60tueren = (() => {
       // Stirnwand mit der letzten Tür
       s += K.fl([[-B, 0, ENDE], [B, 0, ENDE], [B, -HOCH, ENDE], [-B, -HOCH, ENDE]], WEISS, 5) + K.fl([[-44, 0, ENDE], [44, 0, ENDE], [44, -TH - 6, ENDE], [-44, -TH - 6, ENDE]], WEISS, 5);
       const letzte = weg(f, 166, 12), LT = [[-37, 0, ENDE], [37, 0, ENDE], [37, -TH, ENDE], [-37, -TH, ENDE]];
-      s += K.fl(LT, letzte > 0 ? `url(#${id}2)` : GRUEN, 5) + (letzte > 0 ? K.fl([[-37, 0, ENDE], [-37 + 74 * (1 - letzte) * 0.96 - 4, 0, ENDE - 62 * Math.sin(letzte * 1.45)], [-37 + 74 * (1 - letzte) * 0.96 - 4, -TH, ENDE - 62 * Math.sin(letzte * 1.45)], [-37, -TH, ENDE]], GRUEN, 5) : (() => { const [a, b] = K.p([28, -72, ENDE]); return kreis(a, b, 3.4 * K.g(ENDE), WEISS, K.dick(ENDE, 5)); })());
+      s += K.fl(LT, letzte > 0 ? INK : GRUEN, 5) + (letzte > 0 ? K.fl([[-37, 0, ENDE], [-37 + 74 * (1 - letzte) * 0.96 - 4, 0, ENDE - 62 * Math.sin(letzte * 1.45)], [-37 + 74 * (1 - letzte) * 0.96 - 4, -TH, ENDE - 62 * Math.sin(letzte * 1.45)], [-37, -TH, ENDE]], GRUEN, 5) : (() => { const [a, b] = K.p([28, -72, ENDE]); return kreis(a, b, 3.4 * K.g(ENDE), WEISS, K.dick(ENDE, 5)); })());
       let vorneArme = "";
       for (let i = NT - 1; i >= 0; i--) for (const seite of [-1, 1]) {
         const x = seite * B, z = T0 + i * AB + (seite > 0 ? 60 : 0) - 60; if (!K.vorn(z + TB)) continue;
         s += seite < 0 || true ? K.fl([[x, 0, z - AB + TB], [x, 0, z + TB], [x, -HOCH, z + TB], [x, -HOCH, z - AB + TB]], WEISS, 0) : "";
         const tief = z - cam, an = 34 + 130 * (z - VON - 60) / (BIS - VON), auf = i === 0 ? Math.max(weg(f, 10, 9), weg(f, an, 9)) : weg(f, an - 14, 9);
-        s += K.fl([[x, 0, z - 7], [x, 0, z + TB + 7], [x, -TH - 8, z + TB + 7], [x, -TH - 8, z - 7]], WEISS, 5) + K.fl([[x, 0, z], [x, 0, z + TB], [x, -TH, z + TB], [x, -TH, z]], auf > 0 ? `url(#${id}2)` : PAPIER, 4.5);
-        if (auf > 0) { const w = 1.25 * auf, xb = x + seite * TB * Math.sin(w) * 0.55, zb = z + TB - TB * Math.cos(w); s += K.fl([[x, 0, z + TB], [xb, 0, zb], [xb, -TH, zb], [x, -TH, z + TB]], PAPIER, 4.5); }
+        s += K.fl([[x, 0, z - 7], [x, 0, z + TB + 7], [x, -TH - 8, z + TB + 7], [x, -TH - 8, z - 7]], WEISS, 5) + K.fl([[x, 0, z], [x, 0, z + TB], [x, -TH, z + TB], [x, -TH, z]], auf > 0 ? INK : PAPIER, 4.5);
+        /* Die Tür schwingt in den Flur und bis an die Wand: Die Öffnung bleibt frei und schwarz */
+        if (auf > 0) { const w = 2.82 * auf, xb = x - seite * TB * Math.sin(w), zb = z + TB * Math.cos(w); s += K.fl([[x, 0, z], [xb, 0, zb], [xb, -TH, zb], [x, -TH, z]], PAPIER, 4.5); }
         else { const [a, b] = K.p([x, -72, z + 12]); if (K.vorn(z)) s += kreis(a, b, 3.2 * K.g(z), WEISS, K.dick(z, 4)); }
         s += K.fl([[x, -TH - 30, z + 14], [x, -TH - 30, z + TB - 14], [x, -TH - 58, z + TB - 14], [x, -TH - 58, z + 14]], WEISS, 4);
         const aus = (i === 0 ? Math.max(weg(f, 16, 9), 0) : weg(f, an - 7, 9)), r = mische(1, -1, weg(f, 206 + (NT - i) * 1.6, 9)), a = arm(K, x, seite, z + TB / 2, aus * (1 - 0.35 * Math.sin(Math.PI * weg(f, 206 + (NT - i) * 1.6, 9))), r, f, i + (seite > 0 ? 0.6 : 0));
@@ -264,13 +271,13 @@ const p60tueren = (() => {
       for (const seite of [-1, 1]) s += K.li([seite * B, 0, cam], [seite * B, 0, ENDE], 5) + K.li([seite * B, -HOCH, cam], [seite * B, -HOCH, ENDE], 5);
       // Lampen an der Decke
       for (let i = NT; i >= 0; i--) { const z = T0 + i * AB - 80; if (K.vorn(z)) s += K.fl([[-30, -HOCH, z], [30, -HOCH, z], [30, -HOCH, z + 60], [-30, -HOCH, z + 60]], WEISS, 4); }
-      // der letzte Arm zeigt zu uns zurück: von vorn gesehen eine Hand mit Finger auf die Kamera
-      const la = weg(f, 176, 10); if (la > 0) { const g = K.g(ENDE - 40), w = K.dick(ENDE, 6), sch = K.p([30, -84, ENDE]), ha = [mische(sch[0], K.p([4, -118, ENDE])[0], la), mische(sch[1], K.p([4, -118, ENDE])[1], la) + 3 * Math.sin(f * 0.3)], el = [ha[0] + 20 * g, ha[1] + 17 * g], alle = [[[sch, el, ha], 10.5 * g], [[ha, [ha[0] - 1 * g, ha[1] - 11 * g]], 7 * g], [[ha, [ha[0] + 0.1, ha[1]]], 16.5 * g]]; s += alle.map(([l, b]) => zug(l, r1(b + 2 * w), INK)).join("") + alle.map(([l, b]) => zug(l, r1(b), WEISS)).join("") + kreis(ha[0] - 1.5 * g, ha[1] + 1.5 * g, 4.4 * g, WEISS, w) + linie(`M${r1(ha[0] + 4 * g)},${r1(ha[1] + 1 * g)}q${r1(3 * g)},${r1(2 * g)} ${r1(1.5 * g)},${r1(5 * g)}`, r1(w * 0.7)); }
+      // der letzte Arm langt über dem Kopf aus dem Dunkel und weist nach unten, zu uns zurück
+      const la = weg(f, 176, 10); if (la > 0) { const g = K.g(ENDE - 30), q = K.p([13, mische(-196, -147, la) + 1.6 * Math.sin(f * 0.17), ENDE]), a = K.p([-37, -TH, ENDE]), b = K.p([37, 0, ENDE]); s += `<clipPath id="${id}la"><path d="M${r1(a[0])},${r1(a[1])}H${r1(b[0])}V${r1(b[1])}H${r1(a[0])}Z"/></clipPath><g clip-path="url(#${id}la)">${handZeichnen({ x: q[0], y: q[1], g: 0.06 * g, haltung: KRALLE, ansicht: "ruecken", an: "gelenk", dreh: 197, links: true, arm: 1400, strich: r1(K.dick(ENDE, 6)) }).ganz}</g>`; }
       // die Figur
       let P;
       if (f < 34) { const q = tiefgang(K, 0, { ...G_, ab: 1 }); P = spiel(f, { ...q, beine: undefined, wer: "pferdeschwanz", blick: 180, ...MIENE.ruhig, arme: HAENGT }, [[4, 8, { blick: 150 }], [20, 8, { blick: 180 }]]); }
       else if (f < 165) P = { ...tiefgang(K, f, G_), wer: "pferdeschwanz", ...MIENE.ruhig, seh: [0, 0] };
-      else { const q = tiefgang(K, 300, G_); P = spiel(f, { ...q, beine: undefined, wer: "pferdeschwanz", ...MIENE.ruhig, arme: HAENGT }, [[177, 8, { kopf: { neig: -5 }, arme: [{ winkel: [26, 30], hand: "offen" }, { winkel: [26, 30], hand: "offen" }] }], [198, 14, { blick: 0, ...MIENE.staunt, kopf: { neig: 0 }, arme: HAENGT }], [220, 10, { arme: ZUCKT, ...MIENE.ratlos }]]); P = { ...P, x: q.x, y: q.y, g: q.g }; if (f < 198) P.beine = q.beine; }
+      else { const q = tiefgang(K, 300, G_); P = spiel(f, { ...q, beine: undefined, wer: "pferdeschwanz", ...MIENE.ruhig, arme: HAENGT }, [[175, 8, { kopf: { neig: -5 }, arme: [{ winkel: [26, 30], hand: "offen" }, { winkel: [26, 30], hand: "offen" }] }], [190, 8, { arme: HAENGT }], [198, 14, { blick: 0, ...MIENE.staunt, kopf: { neig: 0 } }], [220, 10, { arme: ZUCKT, ...MIENE.ratlos }]]); P = { ...P, x: q.x, y: q.y, g: q.g }; if (f < 198) P.beine = q.beine; }
       s += stelle({ ...P, strich: r1(klemm(K.dick(zf, 6), 2.4, 6)) }).svg + vorneArme;
       this.g.innerHTML = s;
     }
@@ -475,8 +482,8 @@ const p60server = (() => {
       // die Person mit dem Staubwedel
       const zp = 262, q = K.p([B - 30, 0, zp]), g = K.g(zp), wisch = f >= 100 && f < 154 ? Math.sin((f - 100) * 0.42) * Math.min(1, (f - 100) / 5, (154 - f) / 5) : 0, FU = [q[0], q[1]];
       const HAND = [lx - 30 * g + 3 * g * wisch, ly + 10 * g - 6 * g * wisch], RUH = [FU[0] + 21 * g, FU[1] - 44 * g];
-      const P = spiel(f, { wer: "ein-zopf-vorn", x: FU[0], y: FU[1], g, blick: 90, saat: 2, ...MIENE.ruhig, arme: [{ zu: RUH, hand: "faust", haelt: true }, {}] }, [[60, 8, { ...MIENE.sorge, kopf: { neig: -3 } }], [76, 8, { ...MIENE.staunt, arme: [{ zu: RUH, hand: "faust", haelt: true }, { winkel: [30, 70], hand: "offen" }] }], [92, 9, { arme: [{ zu: [lx - 30 * g, ly + 10 * g], hand: "faust", haelt: true, lage: "hinten" }, {}], ...MIENE.muehe, lehne: 5 }], [154, 5, MIENE.staunt], [170, 10, { arme: [{ zu: RUH, hand: "faust", haelt: true }, {}], ...MIENE.froh, lehne: 0, kopf: { neig: 4 } }], [190, 12, { blick: 35, augen: "punkt", kopf: { neig: 0 } }]]);
-      if (f >= 101 && f < 154) P.arme[0] = { zu: HAND, hand: "faust", haelt: true, lage: "hinten" };
+      const P = spiel(f, { wer: "ein-zopf-vorn", x: FU[0], y: FU[1], g, blick: 90, saat: 2, ...MIENE.ruhig, arme: [{ zu: RUH, hand: "faust", haelt: true }, {}] }, [[60, 8, { ...MIENE.sorge, kopf: { neig: -3 } }], [76, 8, { ...MIENE.staunt, arme: [{ zu: RUH, hand: "faust", haelt: true }, { winkel: [30, 70], hand: "offen" }] }], [92, 9, { arme: [{ zu: [lx - 30 * g, ly + 10 * g], hand: "faust", haelt: true, lage: "vorn" }, {}], ...MIENE.muehe, lehne: 5 }], [154, 5, MIENE.staunt], [170, 10, { arme: [{ zu: RUH, hand: "faust", haelt: true }, {}], ...MIENE.froh, lehne: 0, kopf: { neig: 4 } }], [190, 12, { blick: 35, augen: "punkt", kopf: { neig: 0 } }]]);
+      if (f >= 101 && f < 154) P.arme[0] = { zu: HAND, hand: "faust", haelt: true, lage: "vorn" };
       const wedel = h => { const [x, y] = h[0], w = 70 + 16 * wisch + (f < 92 ? -46 : f > 170 ? -46 * anteil(f, 170, 10) : -46 * (1 - anteil(f, 92, 9))), fl = weich(Array.from({ length: 14 }, (_, i) => { const a = PI2 * i / 14, r = (i % 2 ? 1 : 0.76); return [0 + 9.5 * g * r * Math.cos(a) + 2 * wisch, -32 * g + 14 * g * r * Math.sin(a)]; })); return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${eck(-1.7 * g, -22 * g, 3.4 * g, 30 * g, WEISS, 4.5)}${flaeche(fl, WEISS, 5)}${linie(`M0,${r1(-24 * g)}V${r1(-38 * g)}M${r1(-4 * g)},${r1(-27 * g)}L${r1(-5 * g)},${r1(-36 * g)}M${r1(4 * g)},${r1(-27 * g)}L${r1(5 * g)},${r1(-36 * g)}`, 3)}</g>`; };
       s += mit({ ...P, strich: 5.5 }, wedel).svg;
       // Staubflocken rund und klein
@@ -583,7 +590,7 @@ const p60tore = (() => {
         let t = wagen(0) + wagen(1);
         if (f < 146) {
           const auf = weg(f, 138, 8), [X, Y] = K.p([-4, mische(-20 + rattert, 0, auf) - 10 * Math.sin(Math.PI * auf), mische(z + 16, zA, auf)]), g = K.g(mische(z + 16, zA, auf)), hl = weg(f, 104, 10);
-          const an = zieht * (1 - los), arme = [{ winkel: [bremst ? 60 : 24, 14], hand: "offen" }, an > 0 ? { von: { winkel: [24, 14] }, nach: { zu: [this.griff[0] - 2 * g, this.griff[1]], hand: "faust" }, t: an, hand: "faust" } : { winkel: [24, 14] }];
+          const an = zieht * (1 - los), arme = [{ winkel: [bremst ? 60 : 24, 14], hand: "offen" }, an > 0 ? { von: { winkel: [24, 14] }, nach: { zu: [this.griff[0] - 2 * g, this.griff[1]], hand: "faust" }, t: an, hand: "faust" } : { winkel: [24, 14] }].reverse();   // von hinten liegt [0] rechts, beim Hebel
           t += stelle({ wer: "dutt", x: X, y: Y, g, blick: 180, beine: fussstand(X, Y, g, 180), lehne: 0, vor: bremst ? 0 : 0.12 * Math.min(1, v / 20), huefte: [0, (v > 1 ? 1.5 + 0.8 * Math.sin(f * 1.05) : 0) + (bremst ? 4 : 0) + 4 * Math.sin(Math.PI * los)], arme, kopf: { neig: kippt }, strich: 5 }).svg;
         }
         t += wagen(2);
@@ -591,12 +598,12 @@ const p60tore = (() => {
         return t;
       }]);
       if (f >= 146) dinge.push([zf, () => {
-        const g = P.g, an = f < 176 ? 0 : anteil(f, 176, 8) * (1 - anteil(f, 230, 8)), hand = [0, 1].map(i => ({ zu: [P.x + (i ? 1 : -1) * 21 * g, P.y - 66 * g], hand: "offen", lage: "hinten" }));
+        const g = P.g, an = f < 176 ? 0 : anteil(f, 176, 8) * (1 - anteil(f, 220, 9)), hand = [0, 1].map(i => ({ zu: [P.x + (i ? -1 : 1) * 25 * g, P.y - 72 * g], hand: "offen", lage: "hinten" }));
         let Q = { ...P, wer: "dutt", strich: r1(K.dick(zf, 6)) };
         if (f < 156) Q.arme = P.arme.map(q => ({ von: { winkel: [24, 14] }, nach: q, t: MENSCH.weich(anteil(f, 145, 10)) }));
         if (an > 0) Q.arme = f < 230 ? hand.map((h, i) => greif(h.zu, an, { hand: "offen", lage: "hinten" }, P.arme[i])) : Q.arme;
         if (f >= 184 && f < 230) Q = { ...Q, vor: 0.08, huefte: [Q.huefte[0], Q.huefte[1] + 3] };
-        if (f >= 230) { const X = P.x, Y = P.y; Q = { ...spiel(f, { wer: "dutt", x: X, y: Y, g, blick: 180, ...MIENE.froh, arme: hand }, [[230, 12, { blick: 20, augen: "punkt", arme: [{ winkel: [20, 10] }, { winkel: [20, 10] }] }], [243, 9, { ...MIENE.froh, arme: hueften(X, Y, g) }]]), strich: r1(K.dick(zf, 6)) }; }
+        if (f >= 230) { const X = P.x, Y = P.y; Q = { ...spiel(f, { wer: "dutt", x: X, y: Y, g, blick: 180, ...MIENE.froh, arme: HAENGT }, [[230, 12, { blick: 20, augen: "punkt" }], [243, 9, { ...MIENE.froh, arme: hueften(X, Y, g) }]]), strich: r1(K.dick(zf, 6)) }; }
         return stelle(Q).svg;
       }]);
       dinge.sort((a, b) => b[0] - a[0]); for (const [, b] of dinge) s += b();
@@ -623,18 +630,18 @@ const p60gully = (() => {
       for (const m of [[13, INK], [0, WEISS]]) { for (const q of [-52, 52]) for (let i = 0; i < 10; i++) { const a = 1.04 + i * 0.36, b = a + 0.36; s += zug([S(a, q), S(b, q)], r1(7 * a + m[0]), m[1]); } for (let i = 0; i < 9; i++) { const k = 1.04 * 1.17 ** i; s += zug([S(k, -52), S(k, 52)], r1(7 * k + m[0]), m[1]); } }
       // Öffnung: Himmel, runde Wolke, Köpfe, Deckel
       s += kreis(X, Y, R0, PAPIER, 0); let o = NATUR.wolke(X - 150 + f * 0.7, Y - 60, 300, { strich: 4 });
+      // die Lampe in der Hand der mittleren Person: Griff in der Faust, der Schirm darüber
+      const lx = 1 - weg(f, 92, 12) + weg(f, SCHREI, 6), LP = [X + 158 + 20 * lx, Y + 122 + 260 * lx];
+      const lampenbild = (a, b) => eck(a - 15, b + 26, 30, 76, INK, 5) + kreis(a, b, 46, INK, 5) + kreis(a, b, 32, lampe ? PAPIER : `url(#${id}2)`, 0) + kreis(a, b, 11, WEISS, 4) + (lampe ? funken(a, b, 58, 86, 0.52, 0.98, 7, 6) : "");
       const kopf = (nr, wer, w, ab, tief, wieder) => {
         const rein = weg(f, ab, 14), weg_ = f >= SCHREI ? weg(f, SCHREI + nr * 2, 6) : 0, zur = weg(f, wieder, 14), d = mische(640, tief, f < SCHREI ? rein : f < wieder ? 1 - weg_ : zur) ;
-        const a = w * Math.PI / 180, g = 6.6, x = X - Math.sin(a) * d, y = Y + Math.cos(a) * d;
+        const a = w * Math.PI / 180, g = 5.7, x = X - Math.sin(a) * d, y = Y + Math.cos(a) * d;
         let M = f < 108 ? MIENE.ruhig : f < SCHREI - 2 ? { ...MIENE.ratlos } : f < wieder ? MIENE.staunt : f < wieder + 20 ? MIENE.staunt : MIENE.froh; const nick = f < SCHREI ? 4 * Math.sin((f - ab) * 0.07 + nr) : f > wieder + 20 ? 5 * Math.sin((f - wieder) * 0.24) : 0;
-        // Schultern hinter dem Kopf, vom Rand des Lochs abgeschnitten
-        return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${w})">${flaeche(`M${-13 * g},${46 * g}V${24 * g}Q${-13 * g},${13 * g} 0,${13 * g}Q${13 * g},${13 * g} ${13 * g},${24 * g}V${46 * g}Z`, WEISS, 6)}</g>` + nurKopf(id + "k" + nr, x, y, g, w + nick, { wer, blick: 0, ...M, lid: MENSCH.lid(f, nr * 5), strich: 6 });
+        /* Die ganze Figur beugt sich über das Loch, der Rand schneidet sie ab: Kopf, Schultern und Arme gehören zusammen */
+        const arme = nr ? [{ winkel: [18, -6] }, { winkel: [18, -6] }] : [{ winkel: [18, -6] }, lx < 1 ? { zu: [LP[0] - x, LP[1] + 44 - y], hand: "faust", lage: "hinten", haelt: true } : { winkel: [18, -6] }];
+        return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${w})">${stelle({ wer, blick: 0, ...M, x: 0, y: 81.4 * g, g, arme, kopf: { neig: nick }, lid: MENSCH.lid(f, nr * 5), strich: 6, ding: nr || lx >= 1 ? "" : lampenbild(LP[0] - x, LP[1] - y) }).svg}</g>`;
       };
-      o += kopf(1, "vollbart", 112, 64, 205, 206) + kopf(2, "pferdeschwanz", -112, 80, 205, 214);
-      // die Lampe in der Hand der mittleren Person
-      const lx = 1 - (f < SCHREI ? weg(f, 92, 12) - weg(f, SCHREI, 6) : 0), LP = [X + 150 + 40 * lx, Y + 128 + 330 * lx];
-      o += kopf(0, "halbglatze", 0, 48, 190, 194);
-      if (lx < 1) o += zug([[X + 120 + 40 * lx, Y + 420 + 200 * lx], [LP[0], LP[1] + 40]], 58, INK) + zug([[X + 120 + 40 * lx, Y + 420 + 200 * lx], [LP[0], LP[1] + 40]], 46, WEISS) + kreis(LP[0], LP[1], 54, WEISS, 6) + kreis(LP[0], LP[1], 38, lampe ? PAPIER : `url(#${id}2)`, 5) + kreis(LP[0], LP[1], 14, WEISS, 4) + flaeche(`M${LP[0] - 44},${LP[1] + 50}q-14,-34 12,-36q10,2 12,18l0,26ZM${LP[0] + 6},${LP[1] + 56}q8,-22 24,-18q20,6 6,30Z`, WEISS, 5) + (lampe ? funken(LP[0], LP[1], 66, 96, 0.52, 0.98, 7, 6) : "");
+      o += kopf(1, "vollbart", 112, 64, 172, 206) + kopf(2, "pferdeschwanz", -112, 80, 172, 214) + kopf(0, "halbglatze", 0, 48, 150, 194);
       if (auf < 0.99) { const dx = X + 700 * auf, dy = Y - 60 * auf; o += kreis(dx, dy, R0 + 14, `url(#${id}4)`, 7) + kreis(dx, dy, R0 * 0.82, `url(#${id}3)`, 5) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = PI2 * i / 8; return kreis(dx + R0 * 0.56 * Math.cos(a), dy + R0 * 0.56 * Math.sin(a), 24, PAPIER, 5); }).join("") + kreis(dx, dy, 30, PAPIER, 5); }
       s += `<g clip-path="url(#${id}o)">${o}</g>` + kreis(X, Y, R0, "none", 7);
       // unsere Lampe: Hand von unten rechts, der grüne Ring leuchtet
@@ -664,7 +671,7 @@ const p60zebra = (() => {
       const dinge = [];
       // Verkehrsinsel mit Ampel und Bank
       dinge.push([AMPEL + 60, () => { const z0 = BANK - 60, z1 = AMPEL + 60; return K.fl([[-180, -7, z0], [180, -7, z0], [180, -7, z1], [-180, -7, z1]], PAPIER, 6) + K.fl([[-180, 0, z0], [180, 0, z0], [180, -7, z0], [-180, -7, z0]], WEISS, 5); }]);
-      dinge.push([AMPEL, () => { const x = 104, e_ = (a, b, c, d, fill, w = 6) => K.fl([[a, b, AMPEL], [a + c, b, AMPEL], [a + c, b + d, AMPEL], [a, b + d, AMPEL]], fill, w), g = K.g(AMPEL), [cx, cy] = K.p([x, -178, AMPEL]), w = r1(K.dick(AMPEL, 5)); let q = e_(x - 4, -150, 8, 144, WEISS) + e_(x - 11, -14, 22, 8, WEISS) + e_(x - 24, -232, 48, 84, WEISS);
+      dinge.push([AMPEL, () => { const x = 104, e_ = (a, b, c, d, fill, w = 6) => K.fl([[a, b, AMPEL], [a + c, b, AMPEL], [a + c, b + d, AMPEL], [a, b + d, AMPEL]], fill, w), g = K.g(AMPEL), [cx, cy] = K.p([x, -178, AMPEL]), w = r1(K.dick(AMPEL, 5)); let q = e_(x - 4, -150, 8, 144, WEISS) + e_(x - 11, -14, 22, 8, WEISS) + e_(x - 24, -232, 48, 84, INK);
         q += kreis(cx, K.p([x, -211, AMPEL])[1], 15 * g, gruen ? WEISS : `url(#${id}3)`, w) + kreis(cx, K.p([x, -171, AMPEL])[1], 15 * g, gruen ? GRUEN : WEISS, w); if (gruen) q += funken(cx, K.p([x, -171, AMPEL])[1], 29 * g, 38 * g, -0.2, 0.2, 4, w) ; return q; }]);
       dinge.push([BANK + 1, () => { const e_ = (z, a, b, c, d, w = 6) => K.fl([[a, b, z], [a + c, b, z], [a + c, b + d, z], [a, b + d, z]], WEISS, w); return e_(BANK + 24, -96, -62, 6, 56) + e_(BANK + 24, 54, -62, 6, 56) + e_(BANK + 24, -104, -64, 172, 11) + e_(BANK + 24, -104, -48, 172, 11); }]);
       dinge.push([BANK, () => { const e_ = (z, a, b, c, d, w = 6) => K.fl([[a, b, z], [a + c, b, z], [a + c, b + d, z], [a, b + d, z]], WEISS, w); return e_(BANK - 12, -94, -28, 7, 21) + e_(BANK - 12, 52, -28, 7, 21) + K.fl([[-104, -30, BANK - 12], [68, -30, BANK - 12], [68, -30, BANK + 22], [-104, -30, BANK + 22]], WEISS, 6) + e_(BANK - 12, -104, -30, 172, 6); }]);
@@ -708,10 +715,10 @@ const p60seiten = (() => {
       // Figur geht zum Spalt und drückt beide Seiten auf
       let P = { ...tiefgang(K, f, A), wer: "pferdeschwanz" }; const zf = P.tief, g = P.g;
       if (f >= 118) {
-        const an = MENSCH.weich(anteil(f, 118, 10)), los = MENSCH.weich(anteil(f, 156, 12)), uF = klemm((zf + 8 - NAH) / (LANG * Math.cos(a)), 0, 1), hand = [-1, 1].map(i => { const q = K.p(wand(i)(uF, -62)); return { zu: [P.x + i * klemm(Math.abs(q[0] - P.x) + 1 * g, 25 * g, 37 * g), P.y - 60 * g], hand: "offen", lage: "vorn" }; });
+        const an = MENSCH.weich(anteil(f, 118, 10)), los = MENSCH.weich(anteil(f, 156, 12)), uF = klemm((zf + 8 - NAH) / (LANG * Math.cos(a)), 0, 1), hand = [1, -1].map(i => { const q = K.p(wand(i)(uF, -62)); return { zu: [P.x + i * klemm(Math.abs(q[0] - P.x) + 1 * g, 25 * g, 37 * g), P.y - 60 * g], hand: "offen", lage: "vorn" }; });
         P.arme = hand.map((h, i) => los > 0 ? { von: h, nach: { winkel: [70, 14], hand: "offen" }, t: los, hand: "offen" } : greif(h.zu, an, { hand: "offen", lage: "vorn" }, P.arme[i]));
         if (f < 156) P.huefte = [0, 3 * an + 2 * (Math.sin(Math.PI * anteil(f, 128, 14)) + Math.sin(Math.PI * anteil(f, 142, 14)))];
-        if (f >= 200) { const R = spiel(f, { wer: "pferdeschwanz", x: P.x, y: P.y, g, blick: 180, ...MIENE.froh, arme: [{ winkel: [70, 14], hand: "offen" }, { winkel: [70, 14], hand: "offen" }] }, [[204, 14, { blick: 30, augen: "punkt", arme: [{ winkel: [40, 10], hand: "offen" }, { winkel: [118, 10], hand: "offen" }] }], [226, 8, MIENE.froh]]); P = { ...P, ...R, beine: undefined }; }
+        if (f >= 198) { const R = spiel(f, { wer: "pferdeschwanz", x: P.x, y: P.y, g, blick: 180, ...MIENE.froh, arme: [{ winkel: [70, 14], hand: "offen" }, { winkel: [70, 14], hand: "offen" }] }, [[198, 8, { arme: HAENGT }], [206, 14, { blick: 30, augen: "punkt" }], [219, 9, { arme: [{ winkel: [40, 10], hand: "offen" }, { winkel: [118, 10], hand: "offen" }] }], [226, 8, MIENE.froh]]); P = { ...P, ...R, beine: undefined }; }
       }
       const figur = stelle({ ...P, strich: r1(klemm(K.dick(zf, 6), 2.4, 6)) }).svg;
       // die beiden Seitenwände mit Zeilen und Bildern

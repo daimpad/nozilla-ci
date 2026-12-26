@@ -72,7 +72,7 @@ const tropfen = (K, p, r, fuell = WEISS, w = 5) => { if (K.tief(p) < K.nah + r) 
 function mensch(K, ort, q) {
   if (K.tief(ort) < 34) return ""; const [x, y, g] = K.p(ort), um = p => p && p.length > 2 ? K.p(p).slice(0, 2) : p, glied = a => a && ({ ...a, ...(a.zu ? { zu: um(a.zu) } : {}), ...(a.fuss ? { fuss: um(a.fuss) } : {}) });
   const a = { ...q, x, y, g, blick: (((q.blick || 0) + K.dreh) % 360 + 360) % 360, strich: K.w(g), arme: (q.arme || [{}, {}]).map(glied) };
-  if (q.beine) a.beine = q.beine.map(glied); else a.beine = [-1, 1].map(s => { const w = (q.blick || 0) * Math.PI / 180, e = K.p([ort[0] + s * 7.5 * Math.cos(w), ort[1], ort[2] + s * 7.5 * Math.sin(w)]); return { fuss: [e[0], e[1]] }; });
+  if (q.beine) a.beine = q.beine.map(glied); else a.beine = [-1, 1].map(s => { const w = (q.blick || 0) * Math.PI / 180, v = -4 * s, e = K.p([ort[0] + s * 7.5 * Math.cos(w) + v * Math.sin(w), ort[1], ort[2] + s * 7.5 * Math.sin(w) - v * Math.cos(w)]); return { fuss: [e[0], e[1]] }; });
   if (typeof q.ding === "function") a.ding = q.ding(MENSCH.stelle({ ...a, ding: "" }), g);
   if (typeof q.vorn === "function") a.vorn = q.vorn(MENSCH.stelle(a), g);
   return MENSCH.zeichne(a);
@@ -100,19 +100,21 @@ const p50kaffee = {
     // Sicherungslaufwerk, eingesteckt am Rechner
     l.push([[560, 0, 720], () => kabel(K, glatt([[560, 26, 640], [470, 22, 600], [380, 6, 640], [352, 20, 720], [350, 70, 760]]), WEISS, 13) + quader(K, [500, 660], [0, 56], [640, 760], { v: GRUEN, s: GRUEN, o: GRUEN }) + K.flaeche([[520, 20, 639], [548, 20, 639], [548, 36, 639], [520, 36, 639]], WEISS, 3.5)]);
     l.push([[330, 0, 830], quader(K, [250, 440], [0, 440], [760, 1000], { s: R }) + K.linie([[285, 390, 759], [405, 390, 759]], 4) + K.linie([[285, 350, 759], [405, 350, 759]], 4) + kugel(K, [345, 270, 758], 16, WEISS, 4) + K.flaeche([[335, 56, 759], [365, 56, 759], [365, 84, 759], [335, 84, 759]], WEISS, 4)]);
+    // Schwarze Tropfen; dicht vor der Kamera bleiben sie klein, sonst füllen sie das Bild
+    const perle = (p, r) => kugel(K, p, Math.min(r, 34 / Math.max(K.p(p)[2], .01)), INK, 5);
     // Der Becher kippt, der Kaffee steht als Bogen
     const B = [mische(560, 470, t), mische(120, 500, t) - 420 * fall, 60], w = (mische(100, 196, t) - 30 * fall) * Math.PI / 180, a = [Math.cos(w), Math.sin(w), 0], unten = plus(B, a, -95), oben = plus(B, a, 95), quer = [-a[1], a[0], 0];
     const becher = () => schlauch(K, glatt([[-52, 84, 9], [-46, 138, 9], [30, 138, 9], [42, 84, 9]].map(([u, v, r]) => [...plus(plus(B, a, u), quer, -v), r])), WEISS) + walze(K, unten, oben, 76, 88, WEISS, INK);
     l.push([[470, 0, 62], becher]);
     if (ende < 1) {
-      const bogen = glatt([[0, 0, 58], [-120, 76, 74], [-280, 104, 66], [-450, 30, 58], [-560, -120, 50], [-600, -250, 30]].map(([x, y, r], i) => { const u = Math.min(t * 6 / (i + 1), 1); return [oben[0] + x * t * u, Math.max(oben[1] + y * t - 560 * fall * (.4 + i * .16), 30), 60, r * (.4 + .6 * t)]; }), 5);
-      l.push([[0, 0, 58], () => schlauch(K, bogen, R, 6)]);
-      l.push([[0, 0, 55], [[-190, 300, 30, 26], [-90, 640, 10, 20], [-250, 420, 90, 17], [150, 690, 40, 15], [-40, 130, 0, 14], [-215, 210, 60, 12], [300, 400, -40, 18], [60, 420, 90, 13]].map(([x, y, z, r]) => t > .8 ? kugel(K, [x, Math.max(y * t - 700 * fall, 40), z], r, R, 5) : "").join("")]);
+      const bogen = glatt([[0, 0, 58], [-120, 76, 74], [-280, 104, 66], [-450, 30, 58], [-560, -120, 50], [-600, -250, 30]].map(([x, y, r], i) => { const u = Math.min(t * 6 / (i + 1), 1); return [oben[0] + x * t * u, Math.max(oben[1] + y * t - 560 * fall * (.4 + i * .16), 30), 60, .72 * r * (.4 + .6 * t)]; }), 5);
+      l.push([[0, 0, 58], () => schlauch(K, bogen, INK, 6) + K.linie(bogen.slice(5, -5).map(([x, y, z, r]) => [x + r * .1, y + r * .5, z]), 5, WEISS)]);
+      l.push([[0, 0, 55], [[-190, 300, 30, 26], [-90, 640, 10, 20], [-250, 420, 90, 17], [150, 690, 40, 15], [-40, 130, 0, 14], [-215, 210, 60, 12], [300, 400, -40, 18], [60, 420, 90, 13]].map(([x, y, z, r]) => t > .8 ? perle([x, Math.max(y * t - 700 * fall, 40), z], r) : "").join("")]);
     }
     // Die Hand kommt zu spät
     l.push([[-420, 0, -190], () => hand(K, [mische(-700, -250, t) + 40 * ende, 470 - 60 * ende, -190], .8, { haltung: "offen", ansicht: [-14, 150, 0], dreh: 82, an: "mittelfinger" })]);
     // Ein Schlag weiter: Es spritzt, das Laufwerk bleibt trocken
-    const s = anteil(f, 204, 22); if (s > 0) [[455, 610, 9], [430, 700, 12], [560, 560, 7], [690, 600, 10], [480, 560, 6], [720, 720, 7]].forEach(([x, z, r], i) => { const u = Math.min(s * (1.1 + .12 * i), 1), h = 4 * 190 * u * (1 - u), p = [mische(250, x, u), h, mische(330, z, u)]; l.push([p, u < 1 ? kugel(K, [p[0], p[1] + r, p[2]], r, R, 5) : K.flaeche(ring([p[0], 1, p[2]], [0, 1, 0], r * 2, 20), R, 4)]); });
+    const s = anteil(f, 204, 22); if (s > 0) [[455, 610, 9], [430, 700, 12], [560, 560, 7], [690, 600, 10], [480, 560, 6], [720, 720, 7]].forEach(([x, z, r], i) => { const u = Math.min(s * (1.1 + .12 * i), 1), h = 4 * 190 * u * (1 - u), p = [mische(250, x, u), h, mische(330, z, u)]; l.push([p, u < 1 ? perle([p[0], p[1] + r, p[2]], r) : K.flaeche(ring([p[0], 1, p[2]], [0, 1, 0], r * 2, 20), INK, 4)]); });
     setze(this.g, malen(K, l));
   }
 };
@@ -134,7 +136,7 @@ const p50gully = {
     const l = [], X = 330, Y = 250, S = 1000, T = 2150;
     // Schacht: vier Wände, unten die Schlüssel
     const w = (a, b) => K.flaeche([[...a, S + 30], [...b, S + 30], [...b, T], [...a, T]], WEISS);
-    let innen = K.flaeche([[-X, -Y, T], [X, -Y, T], [X, Y, T], [-X, Y, T]], R) + w([-X, -Y], [X, -Y]) + w([X, -Y], [X, Y]) + w([X, Y], [-X, Y]) + w([-X, Y], [-X, -Y]);
+    let innen = K.flaeche([[-X, -Y, T], [X, -Y, T], [X, Y, T], [-X, Y, T]], INK) + w([-X, -Y], [X, -Y]) + w([X, -Y], [X, Y]) + w([X, Y], [-X, Y]) + w([-X, Y], [-X, -Y]);
     for (let k = 1; k < 8; k++) { const z = mische(S + 30, T, k / 8); innen += K.linie([[-X, -Y, z], [X, -Y, z], [X, Y, z], [-X, Y, z], [-X, -Y, z]], 3.5); for (let i = 0; i < 4; i++) { const u = (i + (k % 2 ? .5 : 0)) / 4, z2 = mische(S + 30, T, (k + 1) / 8); for (const s of [-1, 1]) innen += K.linie([[mische(-X, X, u), s * Y, z], [mische(-X, X, u), s * Y, z2]], 3.5) + K.linie([[s * X, mische(-Y, Y, u), z], [s * X, mische(-Y, Y, u), z2]], 3.5); } }
     for (let i = 0; i < 34; i++) { const u = Math.sqrt(zufall(i * 3 + 1)), q = PI2 * zufall(i * 7 + 2); innen += schluessel(K, [250 * u * Math.cos(q), 185 * u * Math.sin(q), T - 12 - i * 6], PI2 * zufall(i * 5 + 4), .82 + .3 * zufall(i), { art: i % 3 }); }
     l.push([T, innen]);
@@ -282,21 +284,21 @@ const p50funke = {
     const kab = (a, b) => K.linie([[a, 1.4, -34], [b, 1.4, -34]], 13) + K.linie([[a, 1.4, -34], [b, 1.4, -34]], 4.7, WEISS);
     l.push([[B, 0, -42], kab(B - 12, 2 * B + 6) + K.flaeche([[B - 4, 0, -41], [B + 4, 0, -41], [B + 4, 6, -41], [B - 4, 6, -41]], WEISS, 3.5)]); l.push([[2 * B, 0, -43], kab(2 * B - 6, 2 * B + 132) + K.flaeche([[2 * B - 4, 0, -41], [2 * B + 4, 0, -41], [2 * B + 4, 6, -41], [2 * B - 4, 6, -41]], WEISS, 3.5)]);
     // Dose, Stecker, Funke
-    l.push([[6, 0, -30], quader(K, [4, 7], [17, 35], [-39, -21]) + K.linie([[7, 29, -30], [s0, 29, -30]], 7) + K.linie([[7, 23, -30], [s0, 23, -30]], 7) + quader(K, [s0, s0 + 13], [20, 32], [-36, -24], { s: R })]);
+    l.push([[6, 0, -30], quader(K, [4, 7], [17, 35], [-39, -21]) + K.linie([[7, 29, -30], [s0, 29, -30]], 7) + K.linie([[7, 23, -30], [s0, 23, -30]], 7) + quader(K, [s0, s0 + 13], [20, 32], [-36, -24], { v: INK, s: INK, o: INK })]);
     const fk = K.p([7 + raus / 2, 27, -34]); if (f > 8 && f < 220) { let d = []; for (let i = 0; i < 18; i++) { const a = i * PI2 / 18, r = (i % 2 ? 3.4 : 7.5 + 4 * zufall(i + (f < 24 ? f >> 1 : 12))) * fk[2] * Math.min((f - 8) / 6, 1); d.push([fk[0] + r * Math.cos(a), fk[1] + r * Math.sin(a)]); } l.push([[8, 0, -39], `<polygon points="${ecken(d)}" fill="${WEISS}"${stift(K.w(fk[2]))}/>`]); }
     // Wer zieht, steht gebückt und schaut auf den Funken
     const o = [62, 0, -14]; l.push([o, () => mensch(K, o, { blick: 270, ...MENSCH.beuge(.75, .62), wer: "runde-brille", mund: "o", augen: "gross", brauen: "hoch", arme: [{ winkel: [20, 30] }, { zu: [s0 + 8, 27, -36], hand: "faust" }] })]);
     // Raum 2: Server und Arbeitsplatz
-    const q = B; l.push([[q + 46, 0, 40], quader(K, [q + 20, q + 66], [0, 96], [20, 60], { s: R }) + [0, 1, 2, 3, 4].map(i => K.flaeche([[q + 25, 14 + i * 16, 19], [q + 61, 14 + i * 16, 19], [q + 61, 26 + i * 16, 19], [q + 25, 26 + i * 16, 19]], WEISS, 3.5) + K.linie([[q + 30, 20 + i * 16, 18], [q + 44, 20 + i * 16, 18]], 3.5) + kugel(K, [q + 55, 20 + i * 16, 18], 1.6, INK, 2)).join("") + kabel(K, glatt([[q + 40, 6, 20], [q + 40, 3, 0], [q + 44, 1.4, -34]]), WEISS, 11)]);
+    const q = B; l.push([[q + 46, 0, 40], quader(K, [q + 20, q + 66], [0, 96], [20, 60], { v: INK, s: R }) + [0, 1, 2, 3, 4].map(i => K.flaeche([[q + 25, 14 + i * 16, 19], [q + 61, 14 + i * 16, 19], [q + 61, 26 + i * 16, 19], [q + 25, 26 + i * 16, 19]], WEISS, 3.5) + K.linie([[q + 30, 20 + i * 16, 18], [q + 44, 20 + i * 16, 18]], 3.5) + kugel(K, [q + 55, 20 + i * 16, 18], 1.6, INK, 2)).join("") + kabel(K, glatt([[q + 40, 6, 20], [q + 40, 3, 0], [q + 44, 1.4, -34]]), WEISS, 11)]);
     l.push([[q + 160, 0, 20], quader(K, [q + 124, q + 196], [36, 40], [0, 44], { s: R }) + [[127, 2], [193, 2]].map(([x, z]) => K.linie([[q + x, 36, z], [q + x, 0, z]], 6)).join("") + quader(K, [q + 168, q + 174], [44, 76], [4, 40], { s: WEISS }) + quader(K, [q + 164, q + 180], [40, 44], [14, 30])]);
     const p = [q + 112, 0, 10]; l.push([p, () => mensch(K, p, { blick: 90, wer: "lockenmaehne", mund: "laecheln", lid: MENSCH.lid(f, 3), arme: [{ zu: [q + 138, 43, 6], hand: "locker" }, { zu: [q + 136, 43, 26], hand: "locker" }] })]);
     // Raum 3: Jemand liest im Licht der Lampe
     const z = 2 * B, L = [z + 128, 104, 10];
     l.push([[z + 128, 0, 30], kabel(K, glatt([[z + 128, 1.4, -34], [z + 131, 1.4, -10], [z + 132, 2, 8]]), WEISS, 11) + quader(K, [z + 120, z + 144], [0, 4], [0, 24]) + K.linie([[z + 132, 4, 12], [z + 132, 100, 12]], 9) + K.linie([[z + 132, 4, 12], [z + 132, 100, 12]], 3, WEISS)]);
     if (!aus) l.push([[z + 128, 0, 32], K.flaeche([[z + 116, 98, 12], [z + 148, 98, 12], [z + 172, 0, 12], [z + 62, 0, 12]], PAPIER, 0) + [[116, 62], [148, 172]].map(([a, b]) => K.linie([[z + a, 98, 12], [z + b, 0, 12]], 3.5)).join("")]);
-    l.push([[z + 128, 0, 9], () => K.flaeche([[z + 122, 118, 12], [z + 142, 118, 12], [z + 152, 97, 12], [z + 112, 97, 12]], aus ? R : GRUEN)]);
-    l.push([[z + 82, 0, 26], quader(K, [z + 58, z + 106], [0, 24], [6, 46], { s: R }) + quader(K, [z + 48, z + 60], [0, 62], [6, 46], { s: R })]);
-    const e = [z + 82, 0, 4]; l.push([e, () => { const [sx, sy, g] = K.p([z + 80, 24, 4]), schreck = aus ? MENSCH.weich(anteil(f, 220, 10)) : 0; return mensch(K, e, { blick: 90, wer: "dutt", sitz: [sx, sy], beine: [{ fuss: [z + 112, 0, 0] }, { fuss: [z + 110, 0, 10] }], kopf: { neig: 14 - 22 * schreck }, mund: schreck > .4 ? "o" : "laecheln", augen: schreck > .4 ? "gross" : "sanft", brauen: schreck > .4 ? "hoch" : undefined, arme: [{ zu: [z + 104, 46, 0], hand: "locker", haelt: true }, { zu: [z + 105, 46, 12], hand: "locker" }], ding: () => K.flaeche([[z + 100, 44, 2], [z + 116, 40, 2], [z + 122, 60, 2], [z + 106, 64, 2]], WEISS) }); }]);
+    l.push([[z + 128, 0, 9], () => K.flaeche([[z + 122, 118, 12], [z + 142, 118, 12], [z + 152, 97, 12], [z + 112, 97, 12]], aus ? INK : GRUEN)]);
+    l.push([[z + 82, 0, 26], quader(K, [z + 58, z + 98], [0, 15], [6, 46], { s: R }) + quader(K, [z + 48, z + 60], [0, 62], [6, 46], { s: R })]);
+    const e = [z + 82, 0, 4]; l.push([e, () => { const [sx, sy, g] = K.p([z + 80, 15, 4]), schreck = aus ? MENSCH.weich(anteil(f, 220, 10)) : 0; return mensch(K, e, { blick: 90, wer: "dutt", sitz: [sx, sy], beine: [{ fuss: [z + 107, 0, 0] }, { fuss: [z + 101, 0, -4] }], kopf: { neig: 14 - 22 * schreck }, mund: schreck > .4 ? "o" : "laecheln", augen: schreck > .4 ? "gross" : "sanft", brauen: schreck > .4 ? "hoch" : undefined, arme: [{ zu: [z + 104, 37, 0], hand: "locker", haelt: true }, { zu: [z + 105, 37, 12], hand: "locker" }], ding: () => K.flaeche([[z + 100, 35, 2], [z + 116, 31, 2], [z + 122, 51, 2], [z + 106, 55, 2]], WEISS) }); }]);
     setze(this.g, malen(K, l));
   }
 };
@@ -339,7 +341,7 @@ const p50torte = {
     // Kabel zwischen Dose und Lampe, grün: die Ursache. Es spannt sich über dem Fuß
     const Z = -8, sp = [-41, 11, Z], kab = glatt([[-196, 14, 20], [-180, 4, 14], [-140, 1.5, 0], [-85, 4, Z], sp, [-8, 3, Z - 4], [40, 1.4, -26], [96, 1.4, -30], [132, 5, -30]], 5);
     l.push([[-200, 0, 21], quader(K, [-224, -196], [0, 60], [14, 28], { s: R }) + K.flaeche([[-218, 6, 13], [-202, 6, 13], [-202, 24, 13], [-218, 24, 13]], WEISS, 3.5)]);
-    l.push([[0, 0, Z - 14], K.linie(kab, 14) + K.linie(kab, 7, GRUEN) + quader(K, [130, 172], [0, 10], [-40, -22], { s: R }) + [140, 150, 160].map(x => kugel(K, [x, 5, -41], 2, INK, 1)).join("")]);
+    l.push([[0, 0, Z - 14], K.linie(kab, 14) + K.linie(kab, 7, GRUEN) + quader(K, [130, 172], [0, 10], [-40, -22], { v: INK, s: INK }) + [140, 150, 160].map(x => kugel(K, [x, 5, -41], 2.2, WEISS, 1)).join("")]);
     // Wer stolpert: Der hintere Fuß hängt im Kabel, der Rumpf fällt nach vorn, das Tablett kippt
     const kipp = mische(4, 34, t) + 6 * sinkt, o = [-18, 0, 0], g0 = [mische(4, 35, t), 56 - 12 * t - 6 * sinkt, 0], w = -mische(0, 34, t) * Math.PI / 180, T = (a, b, c = 0) => [g0[0] + a * Math.cos(w) - b * Math.sin(w), g0[1] + a * Math.sin(w) + b * Math.cos(w), c];
     l.push([o, () => mensch(K, o, { blick: 90, wer: "", lehne: kipp, kopf: { neig: -10 * t }, mund: t > .4 ? "staunen" : "laecheln", augen: t > .4 ? "gross" : "punkt", brauen: "hoch", arme: [{ zu: g0, hand: "offen" }, { zu: plus(g0, [2, 0, 8]), hand: "offen" }], beine: [{ fuss: [mische(-34, -44, t), 6 * t, -5], winkel: 30 * t }, { fuss: [mische(-14, 8, t), 3 * (1 - t), 6], winkel: -8 * (1 - t) }], vorn: () => walze(K, T(6, 1), T(6, 4), 24, 25, WEISS, WEISS) })]);
