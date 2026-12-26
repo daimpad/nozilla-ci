@@ -65,7 +65,8 @@
     "vorlauf_bilder": 4,
     "satzpause_bilder": 9,
     "stimme_ab_bilder": 18,
-    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist. Die Stimme beginnt frühestens mit Bild stimme_ab_bilder; nach dem letzten Wort, Klang oder Ereignis steht die Szene grenzen.standbild_am_ende_bilder lang. Zwischen zwei Szenen ist es so 1,7 s still (entschieden am 17. 12. 2026)."
+    "raster": {"viertel": 7, "bilder": 75},
+    "erklaerung": "Eine Bewegung beginnt vorlauf_bilder vor ihrem Stichwort und wartet, bis die vorige steht. Sätze folgen mit der Pause aus der Vertonung (Feld „pause“ je Satz), ohne sie mit satzpause_bilder. Ein Wechsel mit Klang steht mit dem Satzende, der nächste Satz wartet, bis der Klang 30 dB leiser ist. Die Stimme beginnt frühestens mit Bild stimme_ab_bilder; nach dem letzten Wort, Klang oder Ereignis steht die Szene grenzen.standbild_am_ende_bilder lang. Zwischen zwei Szenen schweigt die Stimme so 1,7 s (entschieden am 17. 12. 2026). raster: Die Hintergrundmusik schlägt 168 Viertel je Minute, 7 Viertel sind 75 Bilder; mit stimme.raster beginnt jeder Satz auf einem Viertel, und die Szene endet auf einem (entschieden am 26. 12. 2026)."
   },
   "einblendungen": {
     "arten": {

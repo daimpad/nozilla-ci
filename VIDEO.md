@@ -320,10 +320,22 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Aufnahme in der Mitte der Satzpause geteilt und die Pause gedehnt; gekürzt
   wird eine Pause nie. Welcher Klang zu welchem Ereignis gehört, legt die
   Klangbibliothek der Serien fest.
+* Hintergrundmusik (entschieden am 26. 12. 2026): Unter dem ganzen Film läuft
+  ein Swing auf dem Becken eines Jazz-Drumsets, 168 Viertel je Minute wie das
+  Intro. Er gibt den Takt vor: Jeder Schnitt und jeder Satzanfang liegt auf
+  einem Viertel (7 Viertel sind 75 Bilder); dafür wird eine Pause gedehnt, nie
+  gekürzt (`"raster": true` im Block `stimme`). Lautheit gegen die Stimme:
+  allein −7 LU, unter der Stimme −17, unter einem Zitat −12,5, weit weg −20,
+  unter einer Frage −22 und nur Hi-Hat und Bassdrum, im Abspann −5. Vor einer
+  Pointe darf sie ganz schweigen, das legt die Regie fest. In Intro und Outro
+  schweigt sie, unter einem Klang der Bibliothek sinkt sie um 6 dB. Die Regel
+  „Klänge nur in Sprechpausen“ gilt weiter für die Klänge der Bibliothek. Die
+  Musik setzt das Werkzeug der Serien für jeden Film neu.
 * Stille zwischen Szenen (entschieden am 17. 12. 2026): Nach dem letzten
   Wort, Klang oder Ereignis steht die Szene 33 Bilder (1,1 s) als Standbild.
   Die Stimme der nächsten Szene beginnt frühestens mit Bild 18 (0,6 s).
-  Zwischen zwei Szenen ist es so 1,7 s still.
+  Zwischen zwei Szenen ist es so 1,7 s still. Gemeint ist die Stimme, die
+  Hintergrundmusik läuft weiter.
 * Kapitelkarte (entschieden am 17. 12. 2026): Schrittzahl und Zwischentitel
   stehen links an der Satzkante in einer Zeile, mittig über den Untertiteln.
   Die Schrittzahl öffnet sich von oben. Nach 9 Bildern Stand wie auf den
