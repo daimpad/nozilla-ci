@@ -1,0 +1,94 @@
+{
+  "id": "kamera.szene.frist",
+  "name": "Die Frist läuft ab",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für das Kalenderblatt (DINGE.md). Im Büro lösen sich zwei Blätter von der Wand und bleiben auf dem Boden liegen, der Stichtag wird markiert, dann fällt auch er.",
+  "bilder": 190,
+  "ort": "buero",
+  "ohne": [
+    "pinnwand",
+    "tisch",
+    "bildschirm",
+    "akten",
+    "stuhl"
+  ],
+  "dinge": [
+    {
+      "id": "kalender",
+      "ding": "kalenderblatt",
+      "ort": [
+        0.27,
+        3.1,
+        36
+      ],
+      "zustand": "zwei-tage",
+      "spur": [
+        {
+          "zustand": "ein-tag",
+          "ab": 30
+        },
+        {
+          "zustand": "stichtag",
+          "ab": 60
+        },
+        {
+          "zustand": "markiert",
+          "ab": 90
+        },
+        {
+          "zustand": "abgelaufen",
+          "ab": 140
+        }
+      ]
+    },
+    {
+      "id": "tisch2",
+      "ding": "tisch",
+      "ort": [
+        4.6,
+        2.6,
+        0
+      ]
+    },
+    {
+      "id": "schirm2",
+      "ding": "bildschirm",
+      "ort": [
+        4.8,
+        2.7,
+        24
+      ],
+      "blick": "links"
+    },
+    {
+      "id": "akten2",
+      "ding": "akten",
+      "ort": [
+        5.8,
+        2.75,
+        24
+      ]
+    },
+    {
+      "id": "stuhl2",
+      "ding": "stuhl-hinten",
+      "ort": [
+        4.9,
+        3.9,
+        0
+      ],
+      "blick": "links"
+    }
+  ],
+  "figuren": [],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "kalender"
+      ]
+    }
+  ]
+}
