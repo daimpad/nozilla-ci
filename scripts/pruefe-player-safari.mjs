@@ -26,14 +26,14 @@ const treiber = spawn("safaridriver", ["-p", String(PORT)], { stdio: "inherit" }
 treiber.on("exit", (code, signal) => console.log(`safaridriver beendet (Code ${code}, Signal ${signal})`));
 let sitzung = "";
 async function ruf(art, weg, daten) {
-  const a = await fetch(`http://127.0.0.1:${PORT}${weg}`, { method: art, signal: AbortSignal.timeout(weg === "/session" ? 420000 : 60000),
+  const a = await fetch(`http://127.0.0.1:${PORT}${weg}`, { method: art, signal: AbortSignal.timeout(weg === "/session" ? 420000 : 120000),
     ...(daten ? { body: JSON.stringify(daten), headers: { "Content-Type": "application/json" } } : {}) });
   const { value } = await a.json();
   if (!a.ok) throw new Error(`${art} ${weg}: ${value?.error} ${value?.message}`);
   return value;
 }
 const js = (code) => ruf("POST", `${sitzung}/execute/sync`, { script: `const v = document.querySelector(".nz-player video"); ${code}`, args: [] });
-const bis = async (code, ms = 10000) => {
+const bis = async (code, ms = iphone ? 60000 : 10000) => {
   for (const ende = Date.now() + ms; Date.now() < ende; await warte(150)) if (await js(`return !!(${code})`)) return true;
   return false;
 };
@@ -58,7 +58,10 @@ const modi = () => js("return [...v.textTracks].map((t) => t.mode).join()");
 
 try {
   // Der Treiber braucht unterschiedlich lange, bis er antwortet.
-  for (let i = 0; i < 60; i++) { if (await ruf("GET", "/status").then(() => true, () => false)) break; await warte(500); }
+  // Neben einem frisch gestarteten Simulator sind es mehr als 30 Sekunden.
+  const beginn = Date.now();
+  while (Date.now() < beginn + 240000 && !(await ruf("GET", "/status").then(() => true, () => false))) await warte(500);
+  console.log(`safaridriver antwortet nach ${Math.round((Date.now() - beginn) / 1000)} s`);
   const neu = await ruf("POST", "/session", { capabilities: { alwaysMatch: iphone
     ? { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone" }
     : { browserName: "safari" } } });
