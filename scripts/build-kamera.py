@@ -198,7 +198,10 @@ Schema einer Szene:
                 Vertonung). Das erste Wort beginnt bei „ab“. „pause“ nennt die
                 Bilder vom Ende des Satzes bis zum ersten Wort des nächsten,
                 wie gesprochen; ohne sie gilt die Satzpause aus regeln.json.
-                Ein Klang dehnt eine Pause, gekürzt wird sie nie; was ein Satz
+                Mit "raster": true beginnt jeder Satz auf einem Schlag der
+                Hintergrundmusik (regeln.json, takt.raster: 7 Viertel sind 75
+                Bilder), und mit „bilder“: „auto“ endet auch die Szene auf einem.
+                Ein Klang oder das Raster dehnt eine Pause, gekürzt wird sie nie; was ein Satz
                 länger wartet, steht unter „saetze“ als „gedehnt“ (Bilder).
                 Dann darf ein Eintrag einer Spur
                 oder der Kamera statt „ab“ oder „bild“ ein Stichwort nennen:
@@ -488,6 +491,7 @@ TAKT = REGELN["takt"]
 VORLAUF = TAKT["vorlauf_bilder"]
 SATZPAUSE = TAKT["satzpause_bilder"]
 STIMME_AB = TAKT["stimme_ab_bilder"]
+RASTER_VIERTEL, RASTER_BILDER = TAKT["raster"]["viertel"], TAKT["raster"]["bilder"]
 STANDBILD = REGELN["grenzen"]["standbild_am_ende_bilder"]
 EINBLENDUNG = REGELN["einblendungen"]
 EINBLENDUNGEN = EINBLENDUNG["arten"]
@@ -1197,6 +1201,14 @@ SCHRITT_TEILE = {"tabelle": ("kopf", "spalte", "zeile", "zelle"), "balken": ("ba
                  "stapelbalken": ("abschnitt", "wechsel"), "liniendiagramm": ("linie",), **F.SCHRITT_TEILE}
 
 
+def auf_schlag(bild):
+    """Das erste Bild ab „bild“, auf dem ein Viertel der Hintergrundmusik liegt, gezählt ab Beginn der Szene."""
+    k = max(0, bild * RASTER_VIERTEL // RASTER_BILDER - 1)
+    while round(k * RASTER_BILDER / RASTER_VIERTEL) < bild:
+        k += 1
+    return round(k * RASTER_BILDER / RASTER_VIERTEL)
+
+
 class Szene:
     def __init__(self, pfad, haelfte=None, ziel=False):
         """haelfte: (Seite, Bilder) für die zweite Szene eines geteilten Bildes. ziel: Die Szene steht
@@ -1295,6 +1307,8 @@ class Szene:
         self._pruefe_folge()
         if self.d["bilder"] == "auto":
             self.n = self._ende() + STANDBILD
+            if self.d.get("stimme", {}).get("raster"):
+                self.n = auf_schlag(self.n)
         self._pruefe_licht()
         self._pruefe_leben()
         ks = sorted(self.d["kamera"], key=lambda k: k["bild"])
@@ -2062,7 +2076,10 @@ class Szene:
             if "klang" in e and art not in ("ding", "licht"):
                 raise ValueError(f"{ref or 'kamera'}: einen Klang tragen nur Wechsel von Dingen und des Lichts")
             cues.append((art, ref, e))
-        frei, t = 0, st["ab"]
+        raster = st.get("raster", False)
+        if type(raster) is not bool:
+            raise ValueError("stimme.raster: true oder false")
+        frei, t = 0, auf_schlag(st["ab"]) if raster else st["ab"]
         gegangen = {}
         if self.karte is not None and self.karte["art"] == "zusammenfassung":
             # Das Blatt öffnet sich mit dem Schnitt; die erste Zeile wartet, bis es steht
@@ -2101,6 +2118,8 @@ class Szene:
                 # Prüfung fertiger Videos zwei Zeilen als eine Bewegung; ebenso nach dem Öffnen der
                 # zweiten Hälfte eines geteilten Bildes, in der gleich darauf etwas erscheint
                 frei = start + self._dauer(art, e) + (RAHMEN_PAUSE if art in ("kartenzeile", "teilung") else 0)
+            if raster and s + 1 < len(st["saetze"]):
+                naechster = auf_schlag(naechster)
             self.saetze.append({"satz": s, "ab": zeiten[0][0], "bis": ende, "pause": pause,
                                 "gedehnt": naechster - ende - pause})
             t = naechster
@@ -4605,6 +4624,18 @@ def selbsttest():
     if s[1]["gedehnt"] != 17 + SATZPAUSE - 5 or s[2]["ab"] != s[1]["bis"] + 17 + SATZPAUSE:
         falsch.append(f"Klang länger als die Pause hat nicht gedehnt: {s[1:]}")
     erwarte("Pause negativ", pause(0, -1), "Pause muss eine ganze Zahl")
+
+    # Raster der Hintergrundmusik: Sätze und Szenenende auf einem Viertel, Pausen nur gedehnt
+    def auf_raster(d):
+        d["stimme"]["raster"] = True
+    mit, viertel = szene(auf_raster), {round(k * RASTER_BILDER / RASTER_VIERTEL) for k in range(400)}
+    if not all(s["ab"] in viertel and 0 <= s["gedehnt"] for s in mit.saetze) or mit.n not in viertel:
+        falsch.append(f"Raster: Sätze {[s['ab'] for s in mit.saetze]}, Ende {mit.n} nicht auf dem Schlag")
+    if any(m["ab"] < o["ab"] for m, o in zip(mit.saetze, sz.saetze)) or mit.saetze[0]["ab"] - sz.saetze[0]["ab"] > 10:
+        falsch.append(f"Raster kürzt oder dehnt um mehr als ein Viertel: {mit.saetze}")
+    if [auf_schlag(x) for x in (0, 1, 11, 12, 75, 76)] != [0, 11, 11, 21, 75, 86]:
+        falsch.append(f"auf_schlag rechnet falsch: {[auf_schlag(x) for x in (0, 1, 11, 12, 75, 76)]}")
+    erwarte("Raster kein Wahrheitswert", lambda d: d["stimme"].update(raster=1), "true oder false")
 
     # Zwischen zwei Szenen 1,7 s still: 0,6 s Vorlauf der Stimme, 1,1 s Standbild am Ende
     if sz.n - sz._ende() != 33:
