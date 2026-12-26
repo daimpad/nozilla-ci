@@ -101,6 +101,8 @@ von selbst auf ein Viertel: der Moment, in dem etwas aufschlägt, einrastet, abb
 - Eine Schleife rückt nur mit ihrem Beginn.
 - Treffer und Ruhe sind gemessen (`scripts/build-takt.py`, `project/effekte/takt.json`). Das Maß ist, wie viel der Bildfläche sich je Bild ändert; es
   kennt den Witz nicht. Sitzt die Pointe woanders, nennt die Szene ihr Bild: `"takt": 96`.
+- Ein harter Höhepunkt bekommt einen Akzent im Schlagzeug, seine Wucht (0.5 bis 1) folgt der bewegten Fläche. Ein weicher (Nebel, Wasser, ein
+  Schweben) und eine Schleife bekommen keinen. Ein mit `takt` genannter Höhepunkt gilt als hart. Abwählen lässt er sich in der Szenenliste (Spalte `musik`, `akzent: still`).
 - Nach einer Änderung an einem Paket: `python3 scripts/build-takt.py`. Ein Motiv, dessen Länge nicht mehr zur Messung passt, läuft ungelegt.
 
 ## Bauweise

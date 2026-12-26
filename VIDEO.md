@@ -326,6 +326,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   einem Viertel (7 Viertel sind 75 Bilder); dafür wird eine Pause gedehnt, nie
   gekürzt (`"raster": true` im Block `stimme`). Auch der Höhepunkt eines
   Motivs fällt auf ein Viertel ([`EFFEKTE.md`](EFFEKTE.md), Auf dem Takt).
+  Schlägt dort etwas auf, fällt ein einzelner Schlag des Drumsets dazu, ohne
+  Wirbel und ohne Tusch; unter der Stimme bleibt er zurück.
   Lautheit gegen die Stimme:
   allein −7 LU, unter der Stimme −17, unter einem Zitat −12,5, weit weg −20,
   unter einer Frage −22 und nur Hi-Hat und Bassdrum, im Abspann −5. Mindestens

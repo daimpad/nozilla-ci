@@ -5847,6 +5847,11 @@ def selbsttest():
             zeigt = {i: b for i, b, _ in x["folge"]}
             if any(auf_schlag(b) != b for b in liegt) or hoch not in [zeigt[b] for b in liegt] or abs(x["ab"] - plan[name][0]) > 60:
                 falsch.append(f"effekt{name}.json auf dem Takt: Höhepunkt {hoch}, auf dem Schlag {[(b, zeigt[b]) for b in liegt]}")
+            # Der Akzent im Schlagzeug sitzt auf dem Höhepunkt; ein genannter gilt immer als Schlag, eine Schleife hat keinen
+            akzent = x.get("akzent")
+            if (akzent and (zeigt[akzent[0]] != hoch or not 0.5 <= akzent[1] <= 1)) or (name == "-schleife") > (akzent is None) \
+                    or (takt and name != "-schleife" and not akzent):
+                falsch.append(f"effekt{name}.json: Akzent {akzent} zum Höhepunkt {hoch}")
     if "schlaege" in bilder_json(szene(lambda d: (d["stimme"].update(raster=True), d["effekt"].update(takt=False)), e1))["effekt"]:
         falsch.append("takt: false legt den Effekt trotzdem auf den Takt")
     ef = lambda **f: lambda d: d["effekt"].update(f)
