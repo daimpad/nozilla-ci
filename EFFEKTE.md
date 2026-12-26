@@ -82,12 +82,26 @@ Angaben stehen am Anfang der Dateien.
 | `weg` | nur `zeitlinie`: Dinge, die im früheren Bild noch fehlen, wenn es keine eigene Szene dafür gibt |
 | `variante` | eine der Fassungen, sonst die erste |
 | `ende` | einer der Schlüsse, sonst der erste |
+| `takt` | `false`: nicht auf den Takt legen; eine Zahl: dieses Bild des Motivs ist der Höhepunkt (unten, Auf dem Takt) |
 
 - **Szene** im Katalog: Der Effekt liegt auf der Szene des Films. Er hält sie an, danach geht sie weiter („zurück“) oder sein letztes Bild bleibt stehen.
 - **eigen** im Katalog: Er bringt seine Bühne mit. Die Szene hat dann keinen Ort, keine Figuren und keine Dinge, nur Stimme und Einblendungen.
 - Eine **Schleife** wächst in 15 Bildern an und läuft bis zum Schnitt, mindestens 60 Bilder.
 - Während ein Effekt läuft, bewegt sich sonst nichts, auch keine Einblendung. Bleibt sein Bild stehen, darf danach eine Einblendung kommen, aber nichts auf der Bühne.
 - `scripts/build-kamera.py` prüft das. Beispiele: `effekt.json`, `effekt-wechsel.json`, `effekt-eigen.json`, `effekt-schleife.json` in `project/kamera/`.
+
+## Auf dem Takt
+
+Die Hintergrundmusik gibt den Takt vor ([`VIDEO.md`](./VIDEO.md) §6). Mit `"raster": true` im Block `stimme` fällt der Höhepunkt eines Motivs
+von selbst auf ein Viertel: der Moment, in dem etwas aufschlägt, einrastet, abbricht oder umspringt.
+
+- Der Beginn rückt dafür um höchstens 5 Bilder (0,17 s) vor oder hinter sein Stichwort. Beginnt das Motiv mit der Szene, steht sein erstes Bild bis zu 10 Bilder länger.
+- Die übrigen Treffer folgen, wo dazwischen Ruhe ist: Dort steht ein Bild doppelt oder entfällt. In einer laufenden Bewegung wird nichts
+  gedehnt; reicht die Ruhe nicht, bleibt ein schwächerer Treffer neben dem Schlag.
+- Eine Schleife rückt nur mit ihrem Beginn.
+- Treffer und Ruhe sind gemessen (`scripts/build-takt.py`, `project/effekte/takt.json`). Das Maß ist, wie viel der Bildfläche sich je Bild ändert; es
+  kennt den Witz nicht. Sitzt die Pointe woanders, nennt die Szene ihr Bild: `"takt": 96`.
+- Nach einer Änderung an einem Paket: `python3 scripts/build-takt.py`. Ein Motiv, dessen Länge nicht mehr zur Messung passt, läuft ungelegt.
 
 ## Bauweise
 
@@ -102,6 +116,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |
+| `scripts/build-takt.py` | misst Treffer und Ruhe jedes Effekts, schreibt `takt.json` |
 | `scripts/effekt-bilder.mjs` | zeichnet die Bilder eines Effekts für den Film (Playwright) |
 
 Nach einer Änderung: `python3 scripts/build-effekte.py`, dann `python3 scripts/build-effekte.py --probe`; das zeichnet jeden Effekt einmal und meldet Fehler.

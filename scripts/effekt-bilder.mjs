@@ -6,6 +6,7 @@
    Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "bilder": [[f, staerke], …]}]}
              ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu jedes Bild einmal auf Abbrüche und die Prüfung,
              ob dasselbe Bild gleich bleibt
+             mit "messen": true statt der Bilder je Bild, wie viel sich gegen das vorige ändert (scripts/build-takt.py)
    Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
 
    Effekte auf einer Zeichenfläche werden zu einem <image> mit verlustfreiem WebP. effekte.py ruft das Skript auf.
@@ -39,6 +40,25 @@ async function zeichne({ auftrag, schriften }) {
   if (!e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   document.body.replaceChildren(el);
   await e.baue(el, auftrag.variante || "", { ...(auftrag.vorlage || e.vorlage) });
+  if (auftrag.messen) {
+    /* Anteil der Bildfläche, der sich gegen das vorige Bild ändert (in Millionstel), klein gezeichnet: So sieht es das Auge */
+    const w = 240, h = 135, klein = Object.assign(document.createElement("canvas"), { width: w, height: h }), c = klein.getContext("2d", { willReadFrequently: true });
+    const werte = [];
+    let vorher = null;
+    SCHRIFTEN = "";
+    for (let f = 0; f < e.n; f++) {
+      e.zeige(f, 1);
+      let quelle = el;
+      if (!e.leinwand) { quelle = svgBild(serie.serializeToString(el).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")); await quelle.decode(); }
+      c.fillStyle = PAPIER; c.fillRect(0, 0, w, h); c.drawImage(quelle, 0, 0, w, h);
+      const jetzt = c.getImageData(0, 0, w, h).data;
+      let summe = 0;
+      if (vorher) for (let i = 0; i < jetzt.length; i += 4) summe += Math.abs(jetzt[i] - vorher[i]) + Math.abs(jetzt[i + 1] - vorher[i + 1]) + Math.abs(jetzt[i + 2] - vorher[i + 2]);
+      werte.push(Math.round(summe / (w * h * 765) * 1e6));
+      vorher = jetzt;
+    }
+    return werte;
+  }
   const probe = !auftrag.bilder, aus = [], fertig = new Map();
   const inhalt = () => [...el.childNodes].map(x => serie.serializeToString(x)).join("").replaceAll(` xmlns="${NS}"`, "");
   for (const [f, an] of auftrag.bilder || [0, 0.3, 0.65, 1].map(t => [Math.min(Math.round(e.n * t), e.n - 1), 1])) {

@@ -194,6 +194,11 @@ jobs:
       - name: Angaben geprüft, Register und Katalog aktuell
         run: python3 scripts/build-effekte.py --check
 
+      - name: Treffer der Effekte — Erkennung und Legen auf den Takt, Datei passt zum Register
+        run: |
+          python3 scripts/build-takt.py --selbsttest
+          python3 scripts/build-takt.py --check
+
       # Bricht ab, wenn ein Effekt nicht lädt, ungültige Werte zeichnet oder nicht allein aus dem Bild gerechnet ist.
       - name: Jeder Effekt zeichnet und zeichnet zweimal dasselbe
         env:

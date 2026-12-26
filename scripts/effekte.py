@@ -18,6 +18,11 @@ scripts/effekt-bilder.mjs setzt die Bilder danach ein.
     weg        Dinge, die im früheren Bild noch fehlen (zeitlinie ohne `zu`, freiwillig)
     variante   eine der Fassungen, sonst die erste
     ende       einer der Schlüsse, sonst der erste
+    takt       false: nicht auf den Takt legen; eine Zahl: dieses Bild des Effekts ist der Höhepunkt
+
+Liegt die Szene auf dem Raster der Hintergrundmusik (stimme.raster), rückt der Effekt so, dass sein
+Höhepunkt auf ein Viertel fällt, und die übrigen Treffer, wo es geht (auf_takt). Wann etwas aufschlägt,
+steht in project/effekte/takt.json (scripts/build-takt.py).
 
 build-kamera.py lädt dieses Modul.
 """
@@ -30,11 +35,14 @@ import tempfile
 
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende")
+TAKT = os.path.join(CI, "project", "effekte", "takt.json")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt")
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
 SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist sie nur ein Zucken
 
-_register = None
+RUECKEN = 5             # so viele Bilder rückt ein Effekt höchstens vor sein Stichwort (ein halbes Viertel)
+
+_register = _treffer = None
 
 
 def register():
@@ -46,6 +54,79 @@ def register():
     return _register
 
 
+def treffer():
+    """{kennung: {treffer, ruhe, …}} aus takt.json (build-takt.py); leer, solange nichts gemessen ist."""
+    global _treffer
+    if _treffer is None:
+        _treffer = {}
+        if os.path.isfile(TAKT):
+            with open(TAKT, encoding="utf-8") as fh:
+                _treffer = json.load(fh)["effekte"]
+    return _treffer
+
+
+def auf_takt(t, ende, ab, frueh, spaet, auf):
+    """Legt die Treffer eines Effekts auf den Schlag: (Beginn, Folge seiner Bilder, [(Bild der Szene, Stärke)] auf dem Schlag).
+
+    t nennt „treffer“ und „ruhe“ (takt.json), ende die Zahl seiner Bilder, auf(bild) sagt, ob dort ein Viertel liegt.
+    Der Beginn darf um frueh Bilder vor und um spaet Bilder zurück; steht er am Anfang der Szene, wartet stattdessen
+    das erste Bild. Dazwischen wird nur in der Ruhe gedehnt und gekürzt: Ein Bild, in dem nichts geschieht, steht
+    doppelt oder entfällt. Der Höhepunkt geht vor, die übrigen Treffer folgen nach ihrer Stärke, wo die Ruhe reicht."""
+    ziele = [(f, s) for f, s in t["treffer"] if f < ende]
+    if not ziele:
+        return ab, list(range(ende)), []
+    haupt = max(s for _, s in ziele)
+    # Zustand: Versatz nach dem Treffer → (Wert, Schritte je Strecke); die erste Strecke enthält das Rücken des Beginns
+    lage, vor, ruhig = {d: (-0.01 * abs(d), [d]) for d in range(-frueh, spaet + 1)}, 0, []
+    for f, s in ziele:
+        hier = [b for a, z in t["ruhe"] for b in range(max(a, vor + 1), min(z, f - 1) + 1)]
+        ruhig.append(hier)
+        neu = {}
+        for o, (wert, schritte) in lage.items():
+            for c in range(-min(len(hier) // 2, 6), min(len(hier), 6) + 1):
+                w = wert - 0.01 * abs(c) + ((100 if s == haupt else s) if auf(ab + f + o + c) else 0)
+                if o + c not in neu or w > neu[o + c][0]:
+                    neu[o + c] = (w, schritte + [c])
+        lage, vor = neu, f
+    versatz, (_, (rueck, *schritte)) = max(lage.items(), key=lambda x: (x[1][0], -abs(x[0]), x[0]))
+    doppelt, fort = set(), set()
+    for hier, c in zip(ruhig, schritte):
+        gewaehlt = [hier[(2 * i + 1) * len(hier) // (2 * abs(c))] for i in range(abs(c))]
+        (doppelt if c > 0 else fort).update(gewaehlt)
+    plan = [b for b in range(ende) if b not in fort for _ in range(2 if b in doppelt else 1)]
+    if ab == 0:
+        plan = [0] * rueck + plan
+    else:
+        ab += rueck
+    return ab, plan, [(ab + plan.index(f), s) for f, s in ziele if auf(ab + plan.index(f))]
+
+
+def lege(x, frei, auf):
+    """Rückt den Effekt x, dessen Beginn („ab“) feststeht, auf den Takt der Musik; frei ist das erste Bild, ab dem er
+    beginnen darf. Setzt „ab“, „_plan“ und „_schlaege“; eine Schleife rückt nur mit ihrem Beginn."""
+    e, wunsch = x["_e"], x.get("takt")
+    t = treffer().get(x["art"])
+    if t is not None and t["bilder"] != e["bilder"]:        # seit der Messung geändert
+        t = None
+    elif t is not None and e["lauf"] == "einmal":
+        t = dict(t, treffer=t.get("enden", {}).get(str(x["_ende"]), t["treffer"]))
+    if wunsch is not None and wunsch is not False:
+        rest = [[f, s * 0.9] for f, s in t["treffer"] if abs(f - wunsch) > 7] if t else []
+        t = {"treffer": sorted([[wunsch, 1.0], *rest]), "ruhe": t["ruhe"] if t else []}
+    if t is None or wunsch is False:
+        return
+    schleife = e["lauf"] == "schleife"
+    if schleife:
+        t = {"treffer": [max(t["treffer"], key=lambda y: y[1])] if t["treffer"] else [], "ruhe": []}
+    frueh = max(0, min(RUECKEN, x["ab"] - frei))
+    ab, plan, x["_schlaege"] = auf_takt(t, e["bilder"] if schleife else x["_ende"], x["ab"], frueh, 2 * RUECKEN - frueh, auf)
+    x["ab"] = ab
+    if schleife:
+        x["_warte"] = len(plan) - e["bilder"]
+    else:
+        x["_plan"], x["_ende"] = plan, len(plan)
+
+
 def vorbereiten(sz):
     """Das Feld `effekt` einer Szene, geprüft; `_e` ist sein Eintrag im Register, `_ende` und
     `_danach` der gewählte Schluss. None ohne Effekt."""
@@ -53,7 +134,7 @@ def vorbereiten(sz):
     if x is None:
         return None
     if not isinstance(x, dict) or "art" not in x or set(x) - set(FELDER):
-        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?} (EFFEKTE.md)")
+        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?} (EFFEKTE.md)")
     if x["art"] not in register():
         raise ValueError(f"effekt: „{x['art']}“ gibt es nicht (KATALOG-EFFEKTE.md)")
     if sz.teil is not None or sz.karte is not None:
@@ -104,6 +185,8 @@ def vorbereiten(sz):
     enden = e.get("enden", {})
     if "ende" in x and x["ende"] not in enden:
         raise ValueError(f"effekt: {x['art']} hat keinen Schluss „{x['ende']}“" + (f" ({', '.join(enden)})" if enden else ""))
+    if "takt" in x and x["takt"] is not False and not (type(x["takt"]) is int and 0 < x["takt"] < e["bilder"]):
+        raise ValueError(f"effekt: takt ist false oder das Bild des Höhepunkts, 1 bis {e['bilder'] - 1}")
     if e["lauf"] == "einmal":
         x["_ende"], x["_danach"] = enden[x.get("ende", next(iter(enden)))] if enden else (e["ende"], e["danach"])
     return x
@@ -140,9 +223,10 @@ def folge(sz, kurve):
         t = max(i - ab, 0)
         if e["lauf"] == "schleife":
             staerke = round(kurve(min((i - ab) / EINSATZ, 1)), 4) if e.get("vorlage") and i > ab else 0 if e.get("vorlage") else 1
-            aus.append([i, t % e["bilder"], staerke])
+            aus.append([i, max(t - x.get("_warte", 0), 0) % e["bilder"], staerke])
         else:
-            aus.append([i, min(t, x["_ende"] - 1), 1])
+            b = min(t, x["_ende"] - 1)
+            aus.append([i, x["_plan"][b] if "_plan" in x else b, 1])
     return aus
 
 
@@ -191,7 +275,8 @@ def aus(sz, kurve):
         o["zu"], szenen["danach"] = "danach", grund(sz.zu, 0, "danach")
     return {"art": x["art"], "name": e["name"], "paket": e["paket"], "variante": x.get("variante") or next(iter(e.get("varianten", {})), ""),
             "ab": x["ab"], "ende": schluss(sz), "bis": bis(sz), "schleife": e["lauf"] == "schleife",
-            "vorlage": o, "szenen": szenen, "folge": folge(sz, kurve)}
+            "vorlage": o, "szenen": szenen, "folge": folge(sz, kurve),
+            **({"schlaege": x["_schlaege"]} if "_schlaege" in x else {})}
 
 
 def zeichne(auftraege):
