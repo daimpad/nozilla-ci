@@ -149,4 +149,4 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `scripts/effekt-bilder.mjs` | zeichnet die Bilder eines Effekts für den Film (Playwright) |
 
 Nach einer Änderung: `python3 scripts/build-effekte.py`, dann `python3 scripts/build-effekte.py --probe`; das zeichnet jeden Effekt einmal und meldet Fehler.
-In einem fertigen Video spart `scripts/pruefe-video.py` die Zeit des Effekts aus. Sie wird angesehen, nicht gemessen.
+In einem fertigen Video spart `scripts/pruefe-video.py` die Zeit des Effekts aus. Sie wird angesehen, nicht gemessen; nur auf großflächiges Blitzen prüft das Skript auch sie.

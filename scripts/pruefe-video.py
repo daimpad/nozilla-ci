@@ -19,10 +19,14 @@ Fehler (verstößt sicher gegen VIDEO.md):
   gruen        mehr als eine grüne Stelle im Bild (3); was nur ein Strich trennt, etwa ein Zeichen
                auf dem Marker, ist eine Stelle
   klang        ein Klang samt Ausklang reicht in ein Wort (6; braucht --woerter und --klaenge)
+  blitz        ein Viertel des Bildes oder mehr blitzt öfter als dreimal in der Sekunde (EFFEKTE.md): Das kann Anfälle
+               auslösen. Ein Blitz ist hin und zurück; gemessen wird die relative Leuchtdichte, auch in Spezialeffekten
   untertitel   Untertitel im Bild: Sie liegen als Datei neben dem Film (2, entschieden am 18. 12. 2026);
                erkannt wird ein weißer Kasten mit Schrift, mittig in der Untertitelzone, ohne Kante
 
 Hinweise (bitte ansehen, kann mit einer Entscheidung der Serie bestehen):
+  blitz        ein Viertel des Bildes oder mehr wechselt öfter als dreimal in der Sekunde zwischen Hell und Dunkel
+               (EFFEKTE.md), blitzt aber noch nicht über der Grenze des Fehlers
   dauer        Bewegung kürzer als 400 oder länger als 600 ms, Fahrt nicht 1000 ms (6);
                die Hausfigur darf länger (Posenfolgen)
   nacheinander die nächste Bewegung beginnt, bevor die vorige steht (6)
@@ -47,7 +51,8 @@ Beilagen (JSON, Zeiten in Sekunden des fertigen Videos):
              bewegt, misst sie dann nicht. Auch die Bilddatei einer Szene von build-kamera.py
              (<szene>.bilder.json, Feld „regung“ in Bildern ab ihrem Beginn) geht.
              Ein Eintrag mit "art": "effekt" ist ein Spezialeffekt (EFFEKTE.md), der die Bildregeln mit
-             Absicht bricht: In dieser Zeit zählt nichts, was im Bild steht oder sich bewegt.
+             Absicht bricht: In dieser Zeit zählt nichts, was im Bild steht oder sich bewegt. Nur auf Blitze
+             wird auch darin geprüft.
 
 Gemessen wird auf halber Auflösung mit nächstem Nachbarn, damit keine
 Mischfarben entstehen. Das Ende der Hauskurve bewegt weniger als einen
@@ -114,6 +119,13 @@ KANTE_WAAGERECHT = 50        # Bildpunkte Tinte in einer Zeile, ab denen sie die
                              # der Orte kennt keine waagerechten Linien
 RUHE_AENDERUNG = 64          # Unterschied je Kanal, ab dem sich etwas regt: Der Kodierer bessert an ruhigen Kanten darunter nach
 RUHE_HOECHSTENS = ABLAUF["ruheHoechstensS"]   # s ohne Änderung im Bild (VIDEO.md, Abschnitt 6)
+BLITZ_FELD = 4               # Feld (halbe Auflösung), über das die Leuchtdichte gemittelt wird: Feine Muster zählen nicht als Blitz
+BLITZ_FLAECHE = 0.25         # Anteil des Bildes, ab dem ein Wechsel zählt (wie in den Grenzwerten des Fernsehens, ITU-R BT.1702)
+BLITZ_HUB = 0.1              # Unterschied der relativen Leuchtdichte, ab dem ein Feld wechselt …
+BLITZ_DUNKEL = 0.8           # … und so hell ist sein dunklerer Zustand höchstens (beides WCAG 2.3.1)
+BLITZ_BILDER = 5             # so viele Bilder darf ein Wechsel dauern; länger ist ein Übergang und kein Blitz
+BLITZ_WECHSEL = 3            # so oft darf das Bild in einer Sekunde wechseln (EFFEKTE.md), darüber ein Hinweis
+BLITZE = 3                   # so oft darf es blitzen (hin und zurück, WCAG 2.3.1), darüber ein Fehler
 MINDEST_BILDER = 3           # so lange muss ein Zustand bestehen, damit er zählt (Tinte, Rand: 15)
 
 FARBEN = [(255, 254, 229), (255, 255, 255), (0, 0, 0), (0, 255, 156)]   # Papier, Weiß, Tinte, Grün
@@ -337,18 +349,72 @@ def effekt_zeiten(regung) -> list[tuple[int, int]]:
             for x in regung if x.get("art") == "effekt"]
 
 
+def leuchtdichte_tafel():
+    """Relative Leuchtdichte je Kanalwert (sRGB, WCAG), Zeilen für Rot, Grün und Blau."""
+    import numpy as np
+
+    c = np.arange(256) / 255
+    linear = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return (np.array([[0.2126], [0.7152], [0.0722]]) * linear).astype(np.float32)
+
+
+def leuchtdichte(f, tafel):
+    """Relative Leuchtdichte eines Bildes, gemittelt über Felder von BLITZ_FELD Bildpunkten."""
+    y = tafel[0][f[..., 0]] + tafel[1][f[..., 1]] + tafel[2][f[..., 2]]
+    h, w = y.shape[0] // BLITZ_FELD, y.shape[1] // BLITZ_FELD
+    return y[:h * BLITZ_FELD, :w * BLITZ_FELD].reshape(h, BLITZ_FELD, w, BLITZ_FELD).mean((1, 3))
+
+
+def helligkeitswechsel(letzte, jetzt) -> int:
+    """1, wenn ein großer Teil des Bildes gegenüber einem der letzten Bilder heller ist, −1, wenn dunkler, sonst 0. Was sich
+    nur verschiebt, hellt so viel auf, wie es abdunkelt, und zählt nicht."""
+    import numpy as np
+
+    for davor in reversed(letzte):
+        hub = jetzt - davor
+        zaehlt = np.minimum(jetzt, davor) < BLITZ_DUNKEL
+        hell, dunkel = float(((hub >= BLITZ_HUB) & zaehlt).mean()), float(((hub <= -BLITZ_HUB) & zaehlt).mean())
+        if max(hell, dunkel) >= BLITZ_FLAECHE and max(hell, dunkel) >= 2 * min(hell, dunkel):
+            return 1 if hell > dunkel else -1
+    return 0
+
+
+def blitze(richtungen) -> list[tuple[int, int, int]]:
+    """Stellen, an denen das Bild öfter als BLITZ_WECHSEL-mal in einer Sekunde zwischen Hell und Dunkel wechselt, als
+    (erstes Bild, letztes Bild, höchste Zahl der Wechsel in einer Sekunde)."""
+    wechsel, zuletzt = [], 0
+    for j, x in enumerate(richtungen):
+        if x and x != zuletzt:
+            wechsel.append(j)
+            zuletzt = x
+    aus = []
+    for i, a in enumerate(wechsel):
+        drin = [b for b in wechsel[i:] if b - a < FPS]
+        if len(drin) <= BLITZ_WECHSEL:
+            continue
+        if aus and a <= aus[-1][1]:
+            aus[-1] = (aus[-1][0], max(aus[-1][1], drin[-1]), max(aus[-1][2], len(drin)))
+        else:
+            aus.append((a, drin[-1], len(drin)))
+    return aus
+
+
 def messen(video: Path, regung=None) -> dict:
     """Messreihen je Bild; Kästen der Regung im Stand (regung_masken) zählen nicht als Änderung,
-    ein Spezialeffekt (effekt_zeiten) zählt gar nicht."""
+    ein Spezialeffekt (effekt_zeiten) zählt nur für die Blitze."""
     import numpy as np
 
     masken, effekte = regung_masken(regung), effekt_zeiten(regung)
     tafel = farbtafel()
     reihen = {k: [] for k in ("geaendert", "geaendert_dick", "geaendert_zone", "misch", "fremd", "gruen_stellen",
-                              "tinte", "zone_inhalt", "untertitel", "rand", "regt_sich")}
+                              "tinte", "zone_inhalt", "untertitel", "rand", "regt_sich", "blitz")}
     zellen, dick, inhalt, zellen_zone = [], [], [], []
     vorher = None
+    hell_tafel, letzte = leuchtdichte_tafel(), deque(maxlen=BLITZ_BILDER)
     for j, f in enumerate(einzelbilder(video)):
+        hell = leuchtdichte(f, hell_tafel)
+        reihen["blitz"].append(helligkeitswechsel(letzte, hell))
+        letzte.append(hell)
         q = f >> 3
         k = tafel[(q[..., 0].astype(np.int32) << 10) | (q[..., 1].astype(np.int32) << 5) | q[..., 2]]
         haupt, zone = k[:ZONE], k[ZONE:]
@@ -611,6 +677,10 @@ def auswerten(video: Path, woerter: list[dict] | None = None, klaenge: list[dict
     zustand(r["zone_inhalt"], ZONE_AB, "Hinweis", "freizone",
             lambda v, d: f"Bildinhalt in der Untertitelzone ({anteil(v)}) für {s(d)} s")
     zustand(r["rand"], RAND_AB, "Hinweis", "rand", lambda v, d: f"Bildinhalt im Sicherheitsrand ({anteil(v)}) für {s(d)} s", mindest=15)
+    for a, b, n in blitze(r["blitz"]):
+        zuviel = n > 2 * BLITZE
+        neu("Fehler" if zuviel else "Hinweis", "blitz", a, f"Das Bild wechselt bis {s(b / FPS)} s bis zu {n}-mal in einer Sekunde "
+            f"zwischen Hell und Dunkel (höchstens {BLITZ_WECHSEL}-mal)" + (": Blitzen kann Anfälle auslösen" if zuviel else ""))
     if im_bild := [(a, b) for a, b in laeufe(r["untertitel"], 0) if b - a >= MINDEST_BILDER]:
         dauer = sum(b - a for a, b in im_bild) / FPS
         neu("Fehler", "untertitel", im_bild[0][0], f"Untertitel im Bild ({len(im_bild)}-mal, zusammen {s(dauer)} s): "
@@ -664,7 +734,7 @@ def bericht(e: dict) -> str:
         z.append(f"- Regung im Stand und Leben im Hintergrund: {e['regung']} Kästen in der Bewegungsmessung ausgespart")
     if e.get("effekte"):
         z.append("- Spezialeffekt: " + ", ".join(f"{zahl(a / FPS)} bis {zahl((b - REGUNG_NACHLAUF) / FPS)} s" for a, b in e["effekte"])
-                 + " ausgespart, bitte ansehen (EFFEKTE.md)")
+                 + " ausgespart bis auf die Prüfung auf Blitze, bitte ansehen (EFFEKTE.md)")
     if e["takt"] and e["takt"]["versatz"]:
         v = e["takt"]["versatz"]
         z.append(f"- Takt: {sum(0 <= x <= 2 * ABLAUF['vorlaufBilder'] for x in v)} von {len(v)} Bewegungen beginnen "
@@ -890,6 +960,27 @@ def _spezialeffekt(im, i):
     return im
 
 
+def _blitzt(bilder: int):
+    """Das halbe Bild wechselt ab Bild 30 alle „bilder“ Bilder zwischen Papier und Tinte, zwei Sekunden lang."""
+    from PIL import ImageDraw
+
+    def zeichne(im, i):
+        if 30 <= i < 90 and (i - 30) // bilder % 2 == 0:
+            ImageDraw.Draw(im).rectangle([0, 0, 960, 1080], fill=FARBEN[2])
+        return im
+    return zeichne
+
+
+def _muster_faehrt(im, i):
+    """Breite Streifen fahren über das ganze Bild: Jede Stelle wechselt oft, das Bild im Ganzen blitzt nicht."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(im)
+    for x in range(-240, 1920, 240):
+        d.rectangle([x + i * 30 % 240, 0, x + i * 30 % 240 + 119, 1080], fill=FARBEN[2])
+    return im
+
+
 def _blatt_oeffnet(im, i):
     """Ein großes Blatt mit Balken öffnet sich von oben (Bild 15 bis 30) und steht: eine Bewegung, keine Fahrt."""
     from PIL import Image, ImageDraw
@@ -1022,6 +1113,11 @@ def selbsttest() -> int:
         _probevideo(o / "geteilt.mp4", 3, _geteiltes_bild, None)
         _probevideo(o / "blase.mp4", 2, _waechst_aus_punkt, None)
         _probevideo(o / "effekt.mp4", 3.5, _spezialeffekt, None)
+        ganz = [{"start": 0, "ende": 4, "kasten": [0, 0, 1920, 1080], "art": "effekt"}]
+        blitz = {}
+        for name, zeichne in (("4", _blitzt(4)), ("5", _blitzt(5)), ("10", _blitzt(10)), ("muster", _muster_faehrt)):
+            _probevideo(o / f"blitz-{name}.mp4", 4, zeichne, None)
+            blitz[name] = [(x.art, x.bild) for x in auswerten(o / f"blitz-{name}.mp4", regung=ganz)["befunde"] if x.pruefung == "blitz"]
         f = auswerten(o / "fehler.mp4")
         s = auswerten(o / "sauber.mp4")
         b = auswerten(o / "blatt.mp4")
@@ -1037,6 +1133,9 @@ def selbsttest() -> int:
         ef_ohne = auswerten(o / "effekt.mp4")
         still = bericht(b)
         zeitleiste(f, o / "zeitleiste.png")
+    # Alle 4 Bilder ein Wechsel sind 3,75 Blitze in der Sekunde, alle 5 Bilder genau 3, alle 10 Bilder 3 Wechsel
+    if blitz != {"4": [("Fehler", 30)], "5": [("Hinweis", 30)], "10": [], "muster": []}:
+        fehler.append(f"Blitze, auch im Spezialeffekt: {blitz}")
     erwartet = [("Fehler", "lautheit", None), ("Fehler", "deckkraft", 1.0), ("Fehler", "gruen", 2.0),
                 ("Hinweis", "nacheinander", 3.2), ("Hinweis", "dauer", 4.0), ("Fehler", "zwischenton", 5.0),
                 ("Fehler", "farbe", 5.0), ("Hinweis", "freizone", 6.0), ("Fehler", "untertitel", 7.0),
@@ -1109,7 +1208,7 @@ def selbsttest() -> int:
     print(f"✓ Selbsttest: Fehlerprobe {len(f['befunde'])} Befunde wie erwartet, saubere Probe ohne Befund "
           f"(Hauskurve 500 ms misst {sorted(set(s['dauern']))} Bilder), großes Blatt keine Fahrt, Ort bis zum Bildrand, geteiltes Bild bis in "
           "die Untertitelzone, Blase aus ihrer Spitze, Fahrt ohne das Nachbessern des Kodierers, Ruhe, Regung im Stand "
-          "ausgespart, stiller Ton, Format und Klang wie erwartet")
+          "ausgespart, Blitze, stiller Ton, Format und Klang wie erwartet")
     return 0
 
 

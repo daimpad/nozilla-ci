@@ -636,4 +636,11 @@ Zwischentöne, Überblendung, Grün und Klang sind Fehler, alles andere Hinweise
 (entschieden am 17. 12. 2026); dazu kommen Untertitel im Bild als Fehler
 (entschieden am 18. 12. 2026). Das Skript sieht, dass sich etwas bewegt, nicht
 was: Posenfolgen der Hausfigur dürfen länger als 600 ms dauern. Die Zeit eines
-Spezialeffekts spart es aus (`--regung`), sie wird angesehen.
+Spezialeffekts spart es aus (`--regung`), sie wird angesehen. Nur auf Blitze
+prüft es den ganzen Film, auch die Spezialeffekte: Wechselt ein Viertel des
+Bildes oder mehr öfter als dreimal in der Sekunde zwischen Hell und Dunkel
+(EFFEKTE.md), ist das ein Hinweis; blitzt es öfter als dreimal in der Sekunde
+(hin und zurück), ist es ein Fehler, denn das kann Anfälle auslösen. Hub und
+Häufigkeit folgen WCAG 2.3.1, die Fläche den Grenzwerten des Fernsehens
+(ITU-R BT.1702). WCAG rechnet bei großer Darstellung schon mit kleineren
+Flächen; kleine blinkende Stellen misst das Skript nicht, sie werden angesehen.
