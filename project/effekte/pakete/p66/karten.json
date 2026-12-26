@@ -1,0 +1,47 @@
+[
+ {
+  "id": "wand-rumpelt",
+  "js": "p66rumpelt",
+  "nr": 674,
+  "name": "Es rumpelt hinter der Wand",
+  "kategorie": "themenbilder",
+  "text": "Zwei reden zugleich, einer sicher, einer unsicher. Hinter der Tapete läuft etwas quer durch die Wand, danach hängt das Bild schief. Keiner dreht sich um, nur das Porträt schaut hinterher. Es passt zu Vorgängen, die alle spüren könnten und niemand bemerkt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 214,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "unbemerkter Vorgang im eigenen Haus"
+  }
+ },
+ {
+  "id": "loch-hinter-dem-bild",
+  "js": "p66loch",
+  "nr": 675,
+  "name": "Das Loch hinter dem Bild",
+  "kategorie": "themenbilder",
+  "text": "Wo das schiefe Bild hing, ist die Wand offen, dahinter läuft ein Rohr mit einem leeren Schild. Die Figur nickt zufrieden. Dann saust die grüne Kapsel hindurch, und am anderen Ende der Wand hängt das nächste Bild schief. Es passt zu einer gelösten Frage, die die nächste aufwirft. Das Schild trägt auf Wunsch eine Bezeichnung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 224,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Weg ist gefunden, der nächste rumpelt schon"
+  }
+ },
+ {
+  "id": "aus-der-liste-geschuettelt",
+  "js": "p66karte",
+  "nr": 676,
+  "name": "Aus der Liste geschüttelt",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur schüttelt eine lange Liste aus wie ein Tischtuch. Die achtundzwanzig Zeilen fliegen davon und werden Pfeile zwischen zwölf Punkten, am Ende ist das Blatt leer und die Karte fertig. Es passt zu einer Liste, die zur Karte wird, und zu Beziehungen, die erst im Bild sichtbar sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 206,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Liste wird Karte"
+  }
+ }
+]
