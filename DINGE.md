@@ -28,7 +28,12 @@ Regeln verhindern das (Auftraggeber, 14. Dezember 2026). Vorher und nachher:
    hellen rechten Seite, beim Spiegelbild auf der hellen linken.
 
 Grenze für ein ganzes Bild: Tinte als Fläche bedeckt höchstens 8 % des
-Bildes außerhalb von Text (Prüfung folgt im Prüfskript).
+Bildes außerhalb von Text (`scripts/pruefe-video.py`, Punkt `tinte`).
+
+Diese Regeln gelten für die Dinge dieser Bibliothek. In einem Motiv
+([`EFFEKTE.md`](EFFEKTE.md), Zeichnen 12 und 13) dürfen ein oder zwei Dinge schwarz
+sein und offene Türen und Schächte sind es, nie das ganze Bild; die Zeit eines
+Motivs spart die Prüfung aus.
 
 ## Keine Doppellinien
 
@@ -84,7 +89,8 @@ Grundfläche eines gespiegelten Dings ist (b, a) statt (a, b).
 
 ## Zustände
 
-Die Figur hält nichts (G-09). Sie zeigt auf ein Ding, und das Ding wechselt
+Die Figur aus dem Baukasten hält nichts (G-09; in Motiven greift sie,
+[`FIGUR.md`](FIGUR.md), Haltungen). Sie zeigt auf ein Ding, und das Ding wechselt
 seinen Zustand: Zeilen werden geschrieben, eine Zeile markiert, Karten steigen
 aus dem Kasten, ein Stapel wächst, ein Bildschirm bestätigt. Zustände sind
 Werte der Zeichnung (Zeilen, Marker, Karten, Lagen, Häkchen); ihre Vorgaben
@@ -208,7 +214,8 @@ Lupe, Glühbirne, Schlüssel, Schloss, Umschlag, Münzen und Glocke aus dem
 Inventar sind Zeichen (`zeichen` in einer Szene) und keine Dinge; ein
 Stempelabdruck ist eine Einblendung.
 Vorgeschlagen am 21. Dezember 2026 für Vorspann und Abspann der Erklärfilme
-(erklaervideos, `_gemeinsam/vorspann-abspann/`), zur Freigabe: Filmklappe (die
+(erklaervideos, `_gemeinsam/vorspann-abspann/`), nicht freigegeben und seit dem
+25. Dezember 2026 dafür nicht mehr nötig, weil Intro und Outro fertige Filme sind: Filmklappe (die
 obere Leiste hebt sich gerade als Zustand, sie dreht nicht), Vorhang (ein
 Bühnenportal, die Bahnen schieben sich als Zustand zur Seite; wer dahinter
 steht, steht in r vor der Mitte des Dings) und Bauklötze (vier Klötze wachsen

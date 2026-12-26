@@ -3,7 +3,8 @@
 **Gute digitale Dienste.**
 
 Diese Datei überträgt das Erscheinungsbild auf Erklärvideos. Ein Video-Chat
-lädt nur sie. Was hier nicht steht, gilt aus [`HAUSREGELN.md`](HAUSREGELN.md)
+lädt zuerst sie; wer eine Szene schreibt, liest dazu [`KATALOG.md`](KATALOG.md) und
+[`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md). Was hier nicht steht, gilt aus [`HAUSREGELN.md`](HAUSREGELN.md)
 und [`FIGUR.md`](FIGUR.md).
 
 ## 1 Geltung
@@ -60,7 +61,8 @@ und [`FIGUR.md`](FIGUR.md).
 * Schwarz als Fläche nur in Blende, Vorhang, Wischen und Schieben, solange
   der Übergang läuft (Abschnitt 6, entschieden am 18. 12. 2026).
 * Ausgeschlossen: andere Farben, Grau, Verläufe, Unschärfe, Transparenz als
-  Gestaltungsmittel, Rundungen außer an der Hausfigur. Allein ein Spezialeffekt
+  Gestaltungsmittel, Rundungen außer an Lebendigem und dem, was
+  [`DINGE.md`](DINGE.md) unter „Was rund ist“ nennt. Allein ein Spezialeffekt
   darf davon abweichen ([`EFFEKTE.md`](EFFEKTE.md)).
 
 ## 4 Linie und Schatten
@@ -261,7 +263,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Prüfungen in [`project/kamera/regeln.json`](project/kamera/regeln.json),
   `scripts/build-kamera.py` zeichnet jedes Bild und prüft. Stand:
   experimentell.
-* Dinge reagieren, die Figur hält nichts: Ein Ding wechselt seinen Zustand
+* Dinge reagieren, die Figur aus dem Baukasten hält nichts (in Motiven greift
+  sie, [`FIGUR.md`](FIGUR.md), Haltungen): Ein Ding wechselt seinen Zustand
   auf der Hauskurve in 500 ms. Ein Wechsel ist eine Bewegung wie jede andere
   ([`DINGE.md`](DINGE.md), Abschnitt Zustände). Stand: experimentell.
 * Text und Grafik erscheinen auf der Hauskurve in 500 ms, eins nach dem
@@ -382,7 +385,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   der Abspann bleibt ebenfalls ohne Klang (geändert am 25. 12. 2026, vorher
   mit Outro-Klang), weil danach das Outro läuft. Der Titel nennt Reihe und Teil als Bezeichnung und das
   Thema als Titel mit Satzpunkt. Der Abspann zeigt mittig bis zu drei
-  Bezeichnungen (Adresse, nächster Teil) in 40 px, ohne Grün, und entfällt ohne
+  Bezeichnungen (Adresse, nächster Teil, bei veränderlichen Zahlen ihr Stand) in 40 px, ohne Grün, und entfällt ohne
   Zeilen. Nur ein Film ohne Outro trägt darüber die Wortmarke aus
   [`project/assets/nozilla-logo.svg`](project/assets/nozilla-logo.svg) mit
   „Gute digitale Dienste.“ Leitfrage und Zusammenfassung
@@ -479,7 +482,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Ein Wesen verkörpert eine Situation, ein Gefühl oder eine Eigenschaft von
   Menschen, um die es gerade geht, fein dosiert und nie als Schmuck
   (entschieden am 17. 12. 2026). Ein Film zeigt ein bis zwei Wesen, keines,
-  wenn keine Stelle eines trägt (entschieden am 17. 12. 2026).
+  wenn keine Stelle eines trägt (entschieden am 17. 12. 2026). Ein Motiv, in dem
+  ein Tier oder Wesen die Hauptsache ist ([`EFFEKTE.md`](EFFEKTE.md)), zählt mit.
 * Regie (entschieden am 25. 12. 2026): Der Alltag rahmt, die Fantasie
   erklärt. Ein Film beginnt bei einem Menschen mit einem konkreten Problem,
   kippt ins Übersteigerte und kehrt verändert in den Alltag zurück, wenn die
@@ -495,7 +499,7 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   * Leitbild: Eine Metapher kehrt im Film zwei- bis dreimal wieder und hat
     sich jedes Mal verändert, etwa erst das Problem, dann die Wendung, dann
     die Lösung. Dazu kommen einzelne Motive, wo sie passen. Bei jeder Szene
-    steht zuerst die Frage nach der Metapher, dann nach dem Ort; über 300
+    steht zuerst die Frage nach der Metapher, dann nach dem Ort; die
     Motive stehen in [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md). Ein Motiv
     trägt den Satz, sonst bleibt es weg.
   * Das Surreale bricht öfter in den vertrauten Raum ein, statt nur daneben
