@@ -274,6 +274,17 @@ Dach auf zwei Pfosten, offen nach rechts vorn), Haltestellenschild (Mast mit
 Tafel, das H aus drei geraden Strichen wie die Ziffern der Aufrufanzeige),
 Schule (Bau im Maß der Figur mit zwei Geschossen, flachem Dach und Vordach)
 und Tischtennisplatte. Sie tragen keinen Zustand.
+Seit 26. Dezember 2026 zwei Dinge für Frist und Gebiet (freigegeben nach Musterbogen):
+Kalenderblatt, ein Abreißkalender an der linken Wand (r 0,27, z = 36, damit die Blätter
+auf dem Boden landen): Je Zustand fällt ein Blatt und bleibt liegen (12, 13, 14), der
+Stichtag wird markiert, grün als Motiv, und am Ende fällt auch er. Davor bleiben etwa
+drei Einheiten Boden frei. Die Zahlen sind fest; ein bestimmtes Datum ist eine
+Einblendung. Regionkarte, eine Platte mit fünf Gemeinden, die auf dem Boden liegt und
+um die Figuren stehen: drei Orte, ein Weg, eine Gemeinde steigt heraus (grün als Motiv)
+oder fehlt (ein schwarzes Loch). Sie liegt in der Isometrie, eine Draufsicht gibt es
+nicht. Für eine Karte an der Wand bleibt die Wandkarte. Proben:
+[`project/kamera/frist.json`](project/kamera/frist.json) und
+[`project/kamera/region.json`](project/kamera/region.json).
 Alle als `ding-<name>.svg`, im Szenenmaß neben
 der Hausfigur 0,72: [`dinge-uebersicht.svg`](project/assets/dinge/dinge-uebersicht.svg),
 die Bauten in [`dinge-bauten.svg`](project/assets/dinge/dinge-bauten.svg).

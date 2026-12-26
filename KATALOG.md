@@ -223,6 +223,8 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `haltestellenschild` Haltestellenschild
 - `schule` Schule
 - `tischtennisplatte` Tischtennisplatte
+- `kalenderblatt` Kalenderblatt: `zwei-tage`, `ein-tag`, `stichtag`, `markiert`, `abgelaufen` (grün: marker)
+- `regionkarte` Regionkarte: `leer`, `orte`, `verbunden`, `gehoben`, `luecke` (grün: gehoben)
 
 ## Figur (`figuren`, FIGUR.md)
 

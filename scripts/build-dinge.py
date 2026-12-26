@@ -2214,6 +2214,182 @@ def tischtennisplatte(regel=True):
     return s, (a, b), 30
 
 
+# ── Kalenderblatt und Regionkarte (26. 12. 2026): Frist und Gebiet, die beiden Lücken, die
+#    nach dem Ausbau der Bibliothek blieben.
+
+
+def _ziffern(pt, zahl, x0, y0, w, h, abstand, dick):
+    """Eine zweistellige Zahl aus geraden Strichen wie auf der Aufrufanzeige. pt(x, y) legt
+    einen Punkt der Fläche (x nach rechts, y nach oben) in den Raum."""
+    s = ""
+    for n, z in enumerate(f"{zahl:02d}"):
+        links_ = x0 + n * (w + abstand) - (0.4 * w if z == "1" else 0)     # die 1 ist nur ein Strich
+        q = lambda u, v: pt(links_ + u * w, y0 + v * h / 2)
+        seg = {"a": ((0, 2), (1, 2)), "b": ((1, 2), (1, 1)), "c": ((1, 1), (1, 0)), "d": ((0, 0), (1, 0)),
+               "e": ((0, 1), (0, 0)), "f": ((0, 2), (0, 1)), "g": ((0, 1), (1, 1))}
+        for k in SEGMENTE[z]:
+            s += stab(q(*seg[k][0]), q(*seg[k][1]), dick)
+    return s
+
+
+KALENDER_Z = 36      # so hoch hängt das Kalenderblatt; so tief fallen seine Blätter
+
+
+def kalenderblatt(regel=True, abgerissen=0.0, marker=0.0, gruen=False):
+    """Abreißkalender an der Wand (z = 36), das Bild für eine Frist: Kopf in Tinte, darunter
+    das Blatt des Tages mit seiner Zahl. abgerissen: 0 bis 3, je Schritt löst sich ein Blatt
+    unten von der Wand, fällt und bleibt auf dem Boden liegen; darunter steht der nächste Tag
+    (12, 13, 14), am Ende die leere Rückwand. marker: 0 bis 1, die 14 ist der Stichtag, sie
+    wird markiert, grün als Motiv, auch wenn sie schon am Boden liegt."""
+    b, hoch, kopf = 1.3, 52, 10
+    bh = hoch - kopf                         # Höhe eines Blatts in Bildpunkten
+
+    def tagesblatt(i, e):
+        """Blatt i beim Fortschritt e: 0 hängt es, 1 liegt es auf dem Boden."""
+        phi = math.pi / 2 * min(1.0, e * 1.15) ** 1.5        # von der Wand in die Waagerechte
+        ziel_r, ziel_l = (0.4, 1.35, 1.1)[i], (0.3, -0.5, 1.35)[i]
+        fall = e * e
+        rm = ziel_r * e + math.sin(phi) * bh / UNIT_Z / 2
+        zm = bh / 2 * (1 - fall) - KALENDER_Z * fall
+        lm = ziel_l * e + 0.22 * math.sin(2 * math.pi * e)
+        unten = math.cos(phi) * bh / 2                       # nie unter den Boden
+        zm = max(zm, unten - KALENDER_Z)
+
+        def pt(x, y):
+            v = y - bh / 2
+            return (rm - math.sin(phi) * v / UNIT_Z, lm + sl(b - x, 0, b), zm + math.cos(phi) * v)
+        t = vieleck([pt(0, 0), pt(b, 0), pt(b, bh), pt(0, bh)], FL, KANTE)
+        if i == 2 and marker > 0.005:
+            m1 = 0.16 + (b - 0.32) * marker
+            t += _feld([ip(*pt(x, y)) for x, y in ((0.16, 11), (m1, 11), (m1, 36), (0.16, 36))], gruen)
+        t += _ziffern(pt, 12 + i, 0.17, 15.5, 0.3, 16, 0.18, KANTE)
+        return t + strecke([pt(0.4, 5.5), pt(b - 0.4, 5.5)], FEIN)
+
+    s = brett(0, 0, 0, b, hoch)
+    n = int(min(3, abgerissen) + 1e-6)
+    rest = min(3, abgerissen) - n
+    liegt = "".join(tagesblatt(i, 1.0) for i in range(n))
+    if rest > 0.005:
+        s += tagesblatt(n + 1, 0.0) if n < 2 else ""
+    elif n < 3:
+        s += tagesblatt(n, 0.0)
+    s += punkt_r(0, 0, bh, b, kopf)
+    for l in (0.36, b - 0.36):
+        loch = [ip(0, l + dl, bh + dz) for dl, dz in ((-0.05, 3.8), (0.05, 3.8), (0.05, 6.2), (-0.05, 6.2))]
+        s += f'<polygon points="{P(loch)}" fill="{FL}"/>'
+    s += liegt
+    if rest > 0.005:
+        s += tagesblatt(n, rest)
+    return s, (0.02, b), hoch
+
+
+REGION = {           # Gemeinden der Regionkarte: Ecken (r, l), gemeinsame Grenzen teilen ihre Ecken
+    "nord": [(0.5, 0.0), (1.9, 0.25), (1.8, 1.5), (0.3, 1.2)],
+    "ost": [(1.9, 0.25), (3.3, 0.0), (4.4, 0.9), (3.0, 1.7), (1.8, 1.5)],
+    "sued": [(4.4, 0.9), (4.1, 2.1), (4.4, 3.0), (3.0, 3.6), (3.0, 1.7)],
+    "mitte": [(1.8, 1.5), (3.0, 1.7), (3.0, 3.6), (1.7, 3.3)],
+    "west": [(0.3, 1.2), (1.8, 1.5), (1.7, 3.3), (0.6, 3.6), (0.0, 2.3)],
+}
+REGION_RAND = [(0.5, 0.0), (1.9, 0.25), (3.3, 0.0), (4.4, 0.9), (4.1, 2.1), (4.4, 3.0), (3.0, 3.6),
+               (1.7, 3.3), (0.6, 3.6), (0.0, 2.3), (0.3, 1.2)]
+
+
+def _waende(ecken, z, h, regel):
+    """Die sichtbaren Seiten eines Prismas über einem Umriss: zur rechten Seite hell, zur
+    linken wie bei jedem Ding dunkel. Der Umriss läuft von oben gesehen r nach l."""
+    s = ""
+    for (r0, l0), (r1, l1) in zip(ecken, ecken[1:] + ecken[:1]):
+        nr, nl = l1 - l0, r0 - r1            # Normale nach außen
+        if nr + nl <= 1e-6:
+            continue
+        s += vieleck([(r0, l0, z), (r1, l1, z), (r1, l1, z + h), (r0, l0, z + h)],
+                     FL if nr > nl else links_fuellung(h, regel))
+    return s
+
+
+def _schnitt(poly, fenster_):
+    """Schnitt zweier konvexer Vielecke im Bild (Sutherland und Hodgman)."""
+    mx = sum(x for x, _ in fenster_) / len(fenster_)
+    my = sum(y for _, y in fenster_) / len(fenster_)
+    for (ax, ay), (bx, by) in zip(fenster_, fenster_[1:] + fenster_[:1]):
+        d = lambda p: (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)
+        sinn = 1 if d((mx, my)) > 0 else -1
+        neu = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            dp, dq = d(p) * sinn, d(q) * sinn
+            if dp >= 0:
+                neu.append(p)
+            if dp * dq < 0:
+                t = dp / (dp - dq)
+                neu.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        poly = neu
+        if not poly:
+            break
+    return poly
+
+
+def _haeuschen(r, l, z, e):
+    """Ein Ort auf der Regionkarte: ein kleines Haus, wächst mit e aus seinem Grund."""
+    a, b, h, first = 0.42 * e, 0.5 * e, 8 * e, 7 * e
+    r, l, m = r - a / 2, l - b / 2, a / 2
+    p = lambda dr, dl, dz: (r + dr, l + dl, z + dz)
+    s = vieleck([p(0, b, 0), p(a, b, 0), p(a, b, h), p(m, b, h + first), p(0, b, h)], "url(#nz-raster)", FEIN)
+    s += vieleck([p(a, 0, 0), p(a, b, 0), p(a, b, h), p(a, 0, h)], FL, FEIN)
+    return s + vieleck([p(m, 0, h + first), p(a, 0, h), p(a, b, h), p(m, b, h + first)], FL, FEIN)
+
+
+def regionkarte(regel=True, orte=3.0, weg=0.0, gehoben=0.0, luecke=0.0, gruen=False):
+    """Eine Region als Platte auf dem Boden, um die Figuren stehen: fünf Gemeinden mit ihren
+    Grenzen, ein See mit Abfluss. Sie liegt in der Isometrie wie jedes Ding, eine Draufsicht
+    gibt es nicht. orte: 0 bis 3 Häuser; weg: 0 bis 1, die Verbindung über die Orte; gehoben:
+    0 bis 1, eine Gemeinde steigt aus der Platte, grün als Motiv; luecke: 0 bis 1, eine
+    Gemeinde fehlt, an ihrer Stelle ist ein Loch."""
+    h, steig = 8, 13 * gehoben
+    s = _waende(REGION_RAND, 0, h, regel) + vieleck([(r, l, h) for r, l in REGION_RAND])
+    see = [(0.45, 1.75), (0.95, 1.6), (1.3, 1.95), (1.05, 2.4), (0.5, 2.35)]
+    fluss = [(1.05, 2.4), (0.8, 2.38), (0.95, 2.85), (0.86, 3.529), (1.08, 3.469), (1.17, 2.9)]
+    s += vieleck([(r, l, h) for r, l in see[:4] + fluss[1:2] + see[4:]], "url(#nz-raster)", FEIN)
+    s += f'<polygon points="{P([ip(r, l, h) for r, l in fluss])}" fill="url(#nz-raster)"/>'
+    for ufer in (fluss[1:4], [fluss[0], fluss[5], fluss[4]]):
+        s += strecke([(r, l, h) for r, l in ufer], FEIN)
+    for g in ([(1.9, 0.25), (1.8, 1.5), (0.3, 1.2)], [(4.4, 0.9), (3.0, 1.7), (1.8, 1.5), (1.7, 3.3)],
+              [(3.0, 1.7), (3.0, 3.6)]):
+        s += strecke([(r, l, h) for r, l in g], FEIN)
+    if luecke > 0.005:
+        rand = [ip(r, l, h) for r, l in REGION["ost"]]
+        grund = _schnitt([ip(r, l, h * (1 - luecke)) for r, l in REGION["ost"]], rand)
+        s += f'<polygon points="{P(rand)}" fill="{FL}"/>'
+        s += f'<polygon points="{P(grund)}" fill="{INK if luecke > 0.3 else FL}"/>'
+        s += f'<polygon points="{P(rand)}" fill="none" stroke="{INK}" stroke-width="{KANTE}" stroke-linejoin="miter"/>'
+    punkte = [(1.1, 0.72), (3.72, 2.35), (2.35, 2.5)]
+    # der Weg: bis zur Grenze der mittleren Gemeinde, auf ihr, dann an ihrer Wand hinab und weiter
+    lauf = [(1.1, 0.72, h), (1.42, 1.9, h), (1.76, 2.14, h), (1.76, 2.14, h + steig), (2.35, 2.5, h + steig),
+            (3.0, 2.44, h + steig), (3.0, 2.44, h), (3.72, 2.35, h)]
+    teil = [math.dist((a[0], a[1], a[2] / UNIT_Z), (c[0], c[1], c[2] / UNIT_Z)) for a, c in zip(lauf, lauf[1:])]
+
+    def strasse(von, bis):
+        """Der Weg vom Punkt von zum Punkt bis, so weit er gezogen ist."""
+        rest, pts = sum(teil) * weg - sum(teil[:von]), [lauf[von]]
+        for a, c, lang in zip(lauf[von:bis], lauf[von + 1:bis + 1], teil[von:bis]):
+            if rest <= 1e-9:
+                break
+            e = min(1.0, rest / lang) if lang > 1e-9 else 1.0
+            pts.append(tuple(x + (y - x) * e for x, y in zip(a, c)))
+            rest -= lang
+        return strecke(pts, KANTE) if len(pts) > 1 else ""
+
+    s += strasse(0, 2)
+    if gehoben > 0.005:
+        s += _waende(REGION["mitte"], h, steig, regel)
+        s += vieleck([(r, l, h + steig) for r, l in REGION["mitte"]], SIG if gruen else FL)
+    s += strasse(3, 7)
+    for i in (0, 2, 1):                      # von hinten nach vorn
+        e = anteil(orte, i)
+        if e > 0.005:
+            s += _haeuschen(*punkte[i], h + (steig if i == 2 else 0), e)
+    return s, (4.4, 3.6), h + 17
+
+
 DINGE = [
     ("tisch", "Tisch", tisch),
     ("stuhl", "Stuhl", stuhl),
@@ -2319,6 +2495,8 @@ DINGE = [
     ("haltestellenschild", "Haltestellenschild", haltestellenschild),
     ("schule", "Schule", schule),
     ("tischtennisplatte", "Tischtennisplatte", tischtennisplatte),
+    ("kalenderblatt", "Kalenderblatt", kalenderblatt),
+    ("regionkarte", "Regionkarte", regionkarte),
 ]
 
 

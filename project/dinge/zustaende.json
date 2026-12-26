@@ -12,7 +12,8 @@
     "17.12.2026 entschieden: Die Figur ist nie grün. Das Grün trägt das Ding, das Motiv der Einstellung ist; ersetzt Grün nach Bildgröße.",
     "21.12.2026 vorgeschlagen: Filmklappe, Vorhang und Bauklötze für Vorspann und Abspann der Erklärfilme; der Bildschirm bekommt einen Ladebalken (balken). Zur Freigabe.",
     "23.12.2026 entschieden: Blatt, Aushang, Wandkarte, Truhe, Tresor, Türschild, Ortsschild, Wegweiser und Kartenstapel; Deckel und Tür drehen sich um ihre Kante.",
-    "24.12.2026 ergänzt (Rest der Lückenliste, Damian „Weiter“): Stempel mit Kissen, Haftnotizen, Briefumschlag, Kaffeemaschine, Eingangstür."
+    "24.12.2026 ergänzt (Rest der Lückenliste, Damian „Weiter“): Stempel mit Kissen, Haftnotizen, Briefumschlag, Kaffeemaschine, Eingangstür.",
+    "26.12.2026 entschieden: Kalenderblatt (Blätter fallen und bleiben liegen) und Regionkarte (eine Gemeinde steigt heraus oder fehlt)."
   ],
   "wechsel": {
     "kurve": "haus",
@@ -182,6 +183,30 @@
         "liste": {"zeilen": 3, "haken": 0, "marker": 0},
         "markiert": {"zeilen": 3, "haken": 0, "marker": 1},
         "abgehakt": {"zeilen": 3, "haken": 3, "marker": 0}
+      }
+    },
+    "kalenderblatt": {
+      "werte": {"abgerissen": [0, 3], "marker": [0, 1]},
+      "gruen": "marker",
+      "grund": "zwei-tage",
+      "zustaende": {
+        "zwei-tage": {"abgerissen": 0, "marker": 0},
+        "ein-tag": {"abgerissen": 1, "marker": 0},
+        "stichtag": {"abgerissen": 2, "marker": 0},
+        "markiert": {"abgerissen": 2, "marker": 1},
+        "abgelaufen": {"abgerissen": 3, "marker": 1}
+      }
+    },
+    "regionkarte": {
+      "werte": {"orte": [0, 3], "weg": [0, 1], "gehoben": [0, 1], "luecke": [0, 1]},
+      "gruen": "gehoben",
+      "grund": "orte",
+      "zustaende": {
+        "leer": {"orte": 0, "weg": 0, "gehoben": 0, "luecke": 0},
+        "orte": {"orte": 3, "weg": 0, "gehoben": 0, "luecke": 0},
+        "verbunden": {"orte": 3, "weg": 1, "gehoben": 0, "luecke": 0},
+        "gehoben": {"orte": 3, "weg": 0, "gehoben": 1, "luecke": 0},
+        "luecke": {"orte": 3, "weg": 0, "gehoben": 0, "luecke": 1}
       }
     },
     "wandkarte": {

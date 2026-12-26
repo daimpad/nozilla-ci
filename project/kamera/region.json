@@ -1,0 +1,79 @@
+{
+  "id": "kamera.szene.region",
+  "name": "Region mit Lücke",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für die Regionkarte (DINGE.md). Zwei Personen stehen an der Platte: Ein Weg verbindet drei Orte, eine Gemeinde steigt grün heraus, dann fehlt eine andere.",
+  "bilder": 220,
+  "buehne": {
+    "platte": [
+      9,
+      8
+    ],
+    "hoehe": 12
+  },
+  "dinge": [
+    {
+      "id": "karte",
+      "ding": "regionkarte",
+      "ort": [
+        2.3,
+        2.2,
+        0
+      ],
+      "zustand": "leer",
+      "spur": [
+        {
+          "zustand": "orte",
+          "ab": 20
+        },
+        {
+          "zustand": "verbunden",
+          "ab": 60
+        },
+        {
+          "zustand": "gehoben",
+          "ab": 110
+        },
+        {
+          "zustand": "luecke",
+          "ab": 165
+        }
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        1.55,
+        4.4
+      ],
+      "theta": 45,
+      "aussehen": [
+        "dutt"
+      ],
+      "spur": []
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.0,
+        1.5
+      ],
+      "theta": 315,
+      "spur": []
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "karte",
+        "a",
+        "b"
+      ]
+    }
+  ]
+}
