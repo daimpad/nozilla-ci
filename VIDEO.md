@@ -553,7 +553,9 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“ nur
   dort, wo die Stimme einordnet; die Fallgeschichte steht in der dritten
   Person.
-* Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern.
+* Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern. In Untertiteln und
+  Transkript stehen Jahreszahlen und Tage vor einem Monat als Ziffern
+  („2. Februar 2025“), alle übrigen Zahlen als Wort.
 * Geschlechtergerecht mit neutralen Formen und Paarformen, ohne Sonderzeichen.
   Das gilt für Sprechertext, Untertitel und Text im Bild. Begleittexte auf der
   Webseite (Titel, Kurztext, Kapitel) gendern mit Sternchen, wie die Webseite
