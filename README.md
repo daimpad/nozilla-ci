@@ -65,6 +65,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Bewegliche Figur | `project/mensch/` | Die Hausfigur aus Gelenken für Metaphern: Gehen, Laufen, Bücken, Springen, Hängen, Klettern, Freude, Hände greifen auf den Punkt. Zeichnung: `project/effekte/kern/mensch.js`, Quelle der Bildfolgen: `scripts/build-mensch.mjs` |
 | Spezialeffekte | [`EFFEKTE.md`](./EFFEKTE.md) | Motive, die eine Aussage als Metapher zeigen und den Stil brechen dürfen; im Film normale Szenen. Namen: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), Quelle: `scripts/build-effekte.py` |
 | Große Hand | [`HAND.md`](./HAND.md) | Hand in Nahaufnahme aus Gelenken: neun Haltungen, fünf Ansichten, jede Größe. Vorlagen: `project/hand/`, Quelle: `scripts/build-hand.mjs` |
+| CI-Profil | [`PROFIL.md`](./PROFIL.md) | Farben, Schriften, Karten, Wortmarke und Claim eines anderen Erscheinungsbilds in einer Datei; die Zeichnungen bleiben. Vorlage: `profil/beispiel/`, Quelle: `scripts/profil.py` |
 | Bibliothek | [Bibliotheksseite](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html) | Alle Bausteine gerendert und abspielbar; entsteht bei jedem Deploy neu (`scripts/build-bibliothek.py`, lokal nach `_site/`) |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 

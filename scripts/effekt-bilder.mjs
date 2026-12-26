@@ -10,6 +10,8 @@
    Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
 
    Effekte auf einer Zeichenfläche werden zu einem <image> mit verlustfreiem WebP. effekte.py ruft das Skript auf.
+   Für ein anderes CI nennt EFFEKTE_PROFIL eine Datei aus scripts/profil.py: {"schriften": [[Name, Gewicht, Datei]],
+   "farben": je Kanal [r, g, b, fest]}. Rasterbilder bekommen die Farben hier, alles übrige färbt profil.py um.
    Playwright kommt aus dem Projekt oder aus der globalen Installation (npm install -g playwright). */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,7 +20,9 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const CI = path.dirname(path.dirname(fileURLToPath(import.meta.url))), ORT = path.join(CI, "project", "effekte");
-const SCHRIFTEN = [["Space Mono", 700, "SpaceMono-Bold"], ["Zilla Slab", 700, "ZillaSlab-Bold"], ["Inter", 400, "Inter-Regular"], ["Inter", 600, "Inter-SemiBold"]];
+const SCHRIFTEN = [["Space Mono", 700, "SpaceMono-Bold"], ["Zilla Slab", 700, "ZillaSlab-Bold"], ["Inter", 400, "Inter-Regular"], ["Inter", 600, "Inter-SemiBold"]]
+  .map(([name, g, datei]) => [name, g, path.join(CI, "project", "fonts", datei + ".ttf")]);
+const PROFIL = process.env.EFFEKTE_PROFIL ? JSON.parse(fs.readFileSync(process.env.EFFEKTE_PROFIL, "utf8")) : null;
 
 function playwright() {
   const orte = [CI, process.cwd()];
@@ -28,6 +32,27 @@ function playwright() {
     for (const name of ["playwright", "@playwright/test", "playwright-core"]) try { return lade(name); } catch { /* weiter */ }
   }
   throw new Error("Playwright fehlt: npm install -g playwright && npx playwright install chromium");
+}
+
+/* läuft in der Seite: Rasterbilder in den Farben eines anderen CI. In Masken bleiben sie, dort sind Schwarz und Weiß ein Maß. */
+async function umfaerben({ bild, farben }) {
+  let aus = "", ab = 0;
+  for (const m of bild.matchAll(/<mask\b[\s\S]*?<\/mask>|data:image\/[^"']+/g)) {
+    aus += bild.slice(ab, m.index);
+    ab = m.index + m[0].length;
+    if (m[0].startsWith("<mask")) { aus += m[0]; continue; }
+    const b = await createImageBitmap(await (await fetch(m[0])).blob());
+    const l = Object.assign(document.createElement("canvas"), { width: b.width, height: b.height }), c = l.getContext("2d", { willReadFrequently: true });
+    c.drawImage(b, 0, 0);
+    const p = c.getImageData(0, 0, b.width, b.height), d = p.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], v = d[i + 2];
+      for (let k = 0; k < 3; k++) d[i + k] = Math.round(farben[k][0] * r + farben[k][1] * g + farben[k][2] * v + farben[k][3]);
+    }
+    c.putImageData(p, 0, 0);
+    aus += l.toDataURL("image/webp", 1);
+  }
+  return aus + bild.slice(ab);
 }
 
 /* läuft in der Seite */
@@ -90,7 +115,7 @@ const BAUSTEINE = fs.readdirSync(path.join(ORT, "kern")).filter(d => d.endsWith(
 const [von, nach] = process.argv.slice(2);
 if (!nach) { console.error("Aufruf: node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>"); process.exit(2); }
 const { effekte } = JSON.parse(fs.readFileSync(von, "utf8"));
-const schriften = SCHRIFTEN.map(([name, g, datei]) => `@font-face{font-family:"${name}";font-weight:${g};src:url(data:font/ttf;base64,${fs.readFileSync(path.join(CI, "project", "fonts", datei + ".ttf")).toString("base64")})}`).join("");
+const schriften = (PROFIL?.schriften || SCHRIFTEN).map(([name, g, datei]) => `@font-face{font-family:"${name}";font-weight:${g};src:url(data:font/ttf;base64,${fs.readFileSync(datei).toString("base64")})}`).join("");
 const { chromium } = playwright();
 const kanal = process.env.EFFEKTE_BROWSER;      // z. B. „chrome“: der installierte Browser statt des mitgelieferten
 const browser = await chromium.launch(kanal ? { channel: kanal } : {});
@@ -109,6 +134,12 @@ const arbeite = async () => {
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });
+      if (PROFIL && !auftrag.messen) {
+        // Bilder ohne Bewegung kommen mehrfach vor: jedes nur einmal, und nur, wenn ein Rasterbild darin steckt
+        const neu = new Map();
+        for (const bild of new Set(ergebnis[nr])) neu.set(bild, bild.includes("data:image/") ? await seite.evaluate(umfaerben, { bild, farben: PROFIL.farben }) : bild);
+        ergebnis[nr] = ergebnis[nr].map(b => neu.get(b));
+      }
     } catch (x) {
       fehler.push(x.message);
     }
