@@ -37,7 +37,29 @@ const bis = async (code, ms = iphone ? 60000 : 10000) => {
   for (const ende = Date.now() + ms; Date.now() < ende; await warte(150)) if (await js(`return !!(${code})`)) return true;
   return false;
 };
+// Im Simulator zeigt Safari 26 die Seite bis unter die Statusleiste, und die Tipps des Treibers landen versetzt. Ein erster
+// Tipp neben den Player misst den Versatz, alle weiteren gleichen ihn aus. Es bleiben echte Tipps, kein element.click().
+let versatz = null;
+const tippe = async (x, y) => {
+  await js("window.__tipp = null; if (!window.__horcht) { window.__horcht = true; addEventListener('pointerdown', (e) => { window.__tipp = [e.clientX, e.clientY]; }, true); }");
+  await ruf("POST", `${sitzung}/actions`, { actions: [{ type: "pointer", id: "finger", parameters: { pointerType: "touch" }, actions: [
+    { type: "pointerMove", duration: 0, x: Math.round(x), y: Math.round(y) }, { type: "pointerDown", button: 0 }, { type: "pause", duration: 60 }, { type: "pointerUp", button: 0 }] }] });
+  await warte(400);
+  return js("return window.__tipp");
+};
 const klick = async (wahl) => {
+  if (iphone) {
+    const [x, y] = await js(`const r = document.querySelector(${JSON.stringify(wahl)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]`);
+    if (!versatz) {
+      const [px, py] = await js(`const r = document.querySelector(".nz-player").getBoundingClientRect(); return [innerWidth / 2, r.bottom + 60]`);
+      const an = await tippe(px, py);
+      console.log(`Probetipp auf ${Math.round(px)}, ${Math.round(py)} kommt an bei ${JSON.stringify(an)}`);
+      versatz = an ? [px - an[0], py - an[1]] : [0, 0];
+    }
+    const an = await tippe(x + versatz[0], y + versatz[1]);
+    if (!an || Math.hypot(an[0] - x, an[1] - y) > 12) console.log(`Tipp auf ${wahl}: Ziel ${Math.round(x)}, ${Math.round(y)}, angekommen ${JSON.stringify(an)}`);
+    return;
+  }
   const e = await ruf("POST", `${sitzung}/element`, { using: "css selector", value: wahl });
   await ruf("POST", `${sitzung}/element/${e[ELEMENT]}/click`, {});
 };
