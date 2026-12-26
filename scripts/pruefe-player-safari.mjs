@@ -90,7 +90,13 @@ try {
   await klick(".nz-player__stage");
   pruefe("Klick auf das Bild spielt ab", await bis("!v.paused && v.currentTime > 1"), await js("return [v.paused, v.currentTime, v.readyState, v.error && v.error.message]"));
   pruefe("Startzeichen ist weg", await js(`return !document.querySelector(".nz-player__cover")`));
-  pruefe("Untertitel laufen mit", (await text()).startsWith("Die Beraterin"), await text());
+  // Zwischen zwei Untertiteln ist das Feld kurz leer, und der Simulator antwortet manchmal erst nach Sekunden:
+  // Gewartet wird, bis der Satz dasteht, der an der laufenden Stelle gesprochen wird.
+  pruefe("Untertitel laufen mit", await bis(`(() => {
+    const satz = { "Die Beraterin": [0.6, 2.8], "Sie erklärt": [3, 5.6], "Ihr Gegenüber": [5.7, 9] };
+    const da = document.querySelector(".nz-player__caption").textContent.trim();
+    return Object.entries(satz).some(([an, [von, bis]]) => da.startsWith(an) && v.currentTime >= von && v.currentTime <= bis);
+  })()`), await text());
   await klick(".nz-player__stage");
   pruefe("Zweiter Klick hält an", await bis("v.paused"));
 
