@@ -561,8 +561,8 @@ const p30Mosaik = {
   },
   /* ein Stein: ungleiches Viereck; nah heran trägt er ein kleines Zeichen, eine einzelne Angabe */
   zeige(f) {
-    const c = this.c, T = this.T, u = weg(f, 34, 96) - weg(f, 224, 30), Z = Math.pow(11, 1 - u), blick = f >= 158 && f < 163 ? "zu" : f >= 168 && f < 186 ? "links" : f >= 186 && f < 204 ? "rechts" : f >= 210 && f < 215 ? "zu" : "auf", F = this.F[blick];
-    const fahrt = 60 * Math.sin(anteil(f, 0, 44) * Math.PI / 2), mx = mische(730 + fahrt * 0.9 * (1 - 0), 960, u), my = mische(520, 540, u);
+    const c = this.c, T = this.T, sacht = t => t * t * (3 - 2 * t), u = sacht(anteil(f, 26, 112)) - sacht(anteil(f, 222, 34)), Z = Math.pow(11, 1 - u), blick = f >= 158 && f < 163 ? "zu" : f >= 168 && f < 186 ? "links" : f >= 186 && f < 204 ? "rechts" : f >= 210 && f < 215 ? "zu" : "auf", F = this.F[blick];
+    const fahrt = 14 * Math.sin(anteil(f, 0, 44) * Math.PI / 2), mx = mische(730 + fahrt * 0.9 * (1 - 0), 960, u), my = mische(520, 540, u);
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = PAPIER; c.fillRect(0, 0, W, H);
     const X = x => (x - mx) * Z + 960, Y = y => (y - my) * Z + 540, i0 = Math.max(Math.floor((mx - 960 / Z) / T), 0), i1 = Math.min(Math.ceil((mx + 960 / Z) / T), this.nx), j0 = Math.max(Math.floor((my - 540 / Z) / T), 0), j1 = Math.min(Math.ceil((my + 540 / Z) / T), this.ny), t = T * Z;
     const pfad_ = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], z = new Path2D(), hell = new Path2D(), punkte = new Path2D();
@@ -573,9 +573,9 @@ const p30Mosaik = {
       if (tone === 2 && t > 26) { const n = 4; for (let a = 1; a < n; a++) for (let b = 1; b < n; b++) { const r = t * 0.045; punkte.moveTo(x0 + t * a / n + r, y0 + t * b / n); punkte.arc(x0 + t * a / n, y0 + t * b / n, r, 0, PI2); } }
       else if (t > 70) { const g = v === 3 ? hell : z, m = x0 + t / 2, n = y0 + t / 2, e = t * 0.17; zeichen_[k * 13 % zeichen_.length](g, m, n, e); }
     }
-    c.lineJoin = "round"; c.lineWidth = Math.min(Math.max(0.9, t * 0.022), 6); c.strokeStyle = INK;
-    c.fillStyle = PAPIER; c.fill(pfad_[0]); c.stroke(pfad_[0]); c.fillStyle = WEISS; c.fill(pfad_[1]); c.stroke(pfad_[1]); c.fillStyle = t > 26 ? WEISS : "#d9d9d9"; c.fill(pfad_[2]); c.stroke(pfad_[2]); c.fillStyle = INK; c.fill(pfad_[3]); c.fill(punkte);
-    c.lineWidth = t * 0.032; c.stroke(z); c.strokeStyle = WEISS; c.stroke(hell);
+    c.lineJoin = "round"; const fein = feinInFahrt(f, [[34, 124]], 0.14); c.lineWidth = Math.min(Math.max(0.5 * fein, t * 0.022 * fein), 6); c.strokeStyle = INK;
+    c.fillStyle = PAPIER; c.fill(pfad_[0]); c.stroke(pfad_[0]); c.fillStyle = WEISS; c.fill(pfad_[1]); c.stroke(pfad_[1]); c.fillStyle = t > 26 ? WEISS : "#e8e8e8"; c.fill(pfad_[2]); c.stroke(pfad_[2]); c.fillStyle = INK; c.fill(pfad_[3]); c.fill(punkte);
+    c.lineWidth = t * 0.032 * fein; c.stroke(z); c.strokeStyle = WEISS; c.stroke(hell);
   }
 };
 /* kleine Angaben auf den Steinen: Ort, Uhr, Brief, Wagen, Herzschlag, Haus, Münze, Telefon, Haken */

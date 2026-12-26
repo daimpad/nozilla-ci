@@ -12,11 +12,12 @@ const stift = (w, farbe = INK) => ` stroke="${farbe}" stroke-width="${r1(w)}" st
 const zahl = v => r1(klemm(v, -9e4, 9e4)), pfad = l => { let d = ""; for (let i = 0; i < l.length; i++) d += (i ? "L" : "M") + zahl(l[i][0]) + "," + zahl(l[i][1]); return d; };
 
 /* ---- Kamera ---- F Brennweite in Bildpunkten, mass: Bildpunkte je Einheit, bei denen ein Umriss 5 dick ist */
-function auge({ ort, dreh = 0, neig = 0, roll = 0, ziel, oben = [0, 1, 0] }, { F = 1300, mass = 4, nah = 6, mx = 960, my = 540 } = {}) {
+/* fein unter 1: Linien auf den Flächen werden dünner (feinInFahrt) */
+function auge({ ort, dreh = 0, neig = 0, roll = 0, ziel, oben = [0, 1, 0] }, { F = 1300, mass = 4, nah = 6, mx = 960, my = 540, fein = 1 } = {}) {
   const sy = Math.sin(dreh * RAD), cy = Math.cos(dreh * RAD), sp = Math.sin(neig * RAD), cp = Math.cos(neig * RAD), cr = Math.cos(roll * RAD), sr = Math.sin(roll * RAD);
   const t = ziel ? eins(plus(ziel, ort, -1)) : [sy * cp, sp, cy * cp], r0 = ziel ? eins(kreuz(oben, t)) : [cy, 0, -sy], u0 = ziel ? kreuz(t, r0) : [-sy * sp, cp, -cy * sp], r = [0, 1, 2].map(i => r0[i] * cr + u0[i] * sr), u = [0, 1, 2].map(i => u0[i] * cr - r0[i] * sr);
   const v = p => { const d = [p[0] - ort[0], p[1] - ort[1], p[2] - ort[2]]; return [mal(d, r), mal(d, u), mal(d, t)]; }, q = e => { const m = F / e[2]; return [mx + e[0] * m, my - e[1] * m, m]; };
-  return { ort, t, r, u, F, nah, v, q, p: p => q(v(p)), tief: p => v(p)[2], w: (m, w = 5) => w * klemm((m / mass) ** .4, .3, 1.5),
+  return { ort, t, r, u, F, nah, v, q, fein, p: p => q(v(p)), tief: p => v(p)[2], w: (m, w = 5) => w * klemm((m / mass) ** .4, .3, 1.5),
     linie(l, w = 5, farbe = INK) { let d = "", m = 0, an = false; const a = l.map(v); for (let i = 1; i < a.length; i++) { let A = a[i - 1], C = a[i], weg = false, neuA = false, neuC = false;
       for (const [x, y, z, e] of [[0, 0, 1, nah], [1, 0, 4, 0], [-1, 0, 4, 0], [0, 1, 4, 0], [0, -1, 4, 0]]) { const g = A[0] * x + A[1] * y + A[2] * z - e, h = C[0] * x + C[1] * y + C[2] * z - e; if (g <= 0 && h <= 0) { weg = true; break; } if (g <= 0) { A = mix(A, C, g / (g - h)); neuA = true; } else if (h <= 0) { C = mix(A, C, g / (g - h)); neuC = true; } }
       if (weg) { an = false; continue; } const P = this.q(A), Q = this.q(C); m = Math.max(m, Math.min(P[2], 40), Math.min(Q[2], 40)); d += (an && !neuA ? "" : `M${zahl(P[0])},${zahl(P[1])}`) + `L${zahl(Q[0])},${zahl(Q[1])}`; an = !neuC; } return d ? `<path d="${d}" fill="none"${stift(this.w(m, w), farbe)}/>` : ""; } };
@@ -105,7 +106,7 @@ function zeichneFlaeche(K, e, vorn, seite) {
     return (fuell === "none" ? "" : `<path d="${d}" fill="${fuell}"/>` + (naht ? `<path d="${naht}" fill="none" stroke="${fuell}" stroke-width="1.6"/>` : "")) + g + (s ? `<path d="${s}" fill="none"${stift(b)}/>` : "");
   };
   let g = zug(e.p, e.k, true, !vorn && e.rueck || e.fuell, e.w); if (!g && e.fuell !== "none" || !vorn && e.rueck) return g;
-  for (const z of e.deko) g += z.zu ? zug(z.p, z.k, true, z.fuell || "none", z.w) : K.linie(z.p, z.w, z.farbe || INK);
+  for (const z of e.deko) g += z.zu ? zug(z.p, z.k, true, z.fuell || "none", z.w * K.fein) : K.linie(z.p, z.w * K.fein, z.farbe || INK);
   return g;
 }
 /* zwei Raster als Grau: hell und dunkel; R(id) heller Ton, D(id) dunkler */
@@ -150,7 +151,7 @@ function flieger(W1, ort, vor, hoch, l, siegel = 0) {
 }
 
 /* ---- 616 Flug mit dem Antrag ---- */
-const p64flug = film("p64fl", 270, function (f, R, D, S) {
+const p64flug = imTempo(film("p64fl", 270, function (f, R, D, S) {
   const w = fest(S, "w", w => {
     /* Straße vor dem Amt, Fassade mit Tür, Briefschlitz und offenem Fenster */
     const wand = (a, b, c, d, k, deko = []) => w.flaeche([[a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]], { kanten: k, deko: deko.map(e => ({ ...e, p: e.p.map(q => [q[0], q[1], 0]) })) }), fe = (x, y) => [feld(x, y, 74, 92, R, 4), lin([[x + 37, y], [x + 37, y + 92]], 3)], N = [false, false, false, false], S0 = [46, 70, 90], F0 = [728, 866, 240, 350];
@@ -159,7 +160,7 @@ const p64flug = film("p64fl", 270, function (f, R, D, S) {
     /* Weg, Straße, Bäume und die Häuser gegenüber */
     w.flaeche([[-420, 0, -470], [1080, 0, -470], [1080, 0, -2], [-420, 0, -2]], { innen: [0, -9, 0], rang: -1, w: 4, deko: [...Array.from({ length: 14 }, (_, k) => ({ p: [[-320 + k * 100, 0, -470], [-320 + k * 100, 0, -2]], w: 1.8 })), ...[1, 2, 3].map(k => ({ p: [[-420, 0, -470 + k * 117], [1080, 0, -470 + k * 117]], w: 1.8 }))] });
     w.flaeche([[-420, -8, -640], [1080, -8, -640], [1080, -8, -474], [-420, -8, -474]], { innen: [0, -99, 0], w: 4, fuell: R, deko: Array.from({ length: 11 }, (_, k) => ({ p: [[-380 + k * 136, -8, -562], [-310 + k * 136, -8, -562], [-310 + k * 136, -8, -552], [-380 + k * 136, -8, -552]], zu: true, fuell: WEISS, w: 2.5 })) });
-    [[-380, 190, 300], [-150, 210, 230], [110, 240, 330], [390, 200, 260], [640, 230, 350], [910, 170, 280]].forEach(([x, b, h], i) => { w.quader([x, x + b], [-8, h], [-820, -650], { seite: { r: R, l: R }, deko: { h: Array.from({ length: 6 }, (_, k) => feld(b * (.12 + .29 * (k % 3)), 60 + Math.floor(k / 3) * 100, b * .17, 58, zufall(k + i * 7) > .5 ? D : WEISS, 3)) } }); const I = [x + b / 2, h + 10, -735], q = h + 84; w.flaeche([[x - 10, h, -640], [x + b + 10, h, -640], [x + b + 10, q, -735], [x - 10, q, -735]], { innen: I, fuell: D }).flaeche([[x - 10, h, -830], [x + b + 10, h, -830], [x + b + 10, q, -735], [x - 10, q, -735]], { innen: I, fuell: D }).flaeche([[x + b + 10, h, -640], [x + b + 10, h, -830], [x + b + 10, q, -735]], { innen: I, fuell: R }).flaeche([[x - 10, h, -640], [x - 10, h, -830], [x - 10, q, -735]], { innen: I, fuell: R }); });
+    [[-380, 190, 300], [-150, 210, 230], [110, 240, 330], [390, 200, 260], [640, 230, 350], [910, 170, 280]].forEach(([x, b, h], i) => { w.quader([x, x + b], [-8, h], [-820, -650], { seite: { r: R, l: R }, deko: { h: Array.from({ length: 6 }, (_, k) => feld(b * (.12 + .29 * (k % 3)), 60 + Math.floor(k / 3) * 100, b * .17, 58, zufall(k + i * 7) > .8 ? R : WEISS, 3)) } }); const I = [x + b / 2, h + 10, -735], q = h + 84; w.flaeche([[x - 10, h, -640], [x + b + 10, h, -640], [x + b + 10, q, -735], [x - 10, q, -735]], { innen: I, fuell: R }).flaeche([[x - 10, h, -830], [x + b + 10, h, -830], [x + b + 10, q, -735], [x - 10, q, -735]], { innen: I, fuell: R }).flaeche([[x + b + 10, h, -640], [x + b + 10, h, -830], [x + b + 10, q, -735]], { innen: I, fuell: R }).flaeche([[x - 10, h, -640], [x - 10, h, -830], [x - 10, q, -735]], { innen: I, fuell: R }); });
     for (const [x, z] of [[300, -420], [560, -425], [820, -420], [-330, -200]]) w.ding([x, 100, z], K => { if (K.tief([x, 100, z]) < 40) return ""; const [a, b] = K.p([x, 0, z]), [c, d, m] = K.p([x, 128, z]); return `<path d="M${zahl(a)},${zahl(b)}L${zahl(c)},${zahl(d)}"${stift(11 * m)}/><path d="M${zahl(a)},${zahl(b)}L${zahl(c)},${zahl(d)}" fill="none"${stift(Math.max(11 * m - 2 * K.w(m), .1), WEISS)}/>` + [[-26, 6, 30], [24, 10, 32], [0, -22, 34]].map(([u, v, r]) => `<circle cx="${zahl(c + u * m)}" cy="${zahl(d + v * m)}" r="${zahl(r * m)}" fill="#fff"${stift(K.w(m) * 2)}/>`).join("") + [[-26, 6, 30], [24, 10, 32], [0, -22, 34], [0, 4, 22]].map(([u, v, r]) => `<circle cx="${zahl(c + u * m)}" cy="${zahl(d + v * m)}" r="${zahl(r * m)}" fill="#fff"/>`).join(""); });
     /* Türblatt mit Schlitz */
     wand(-60, 60, 0, S0[1], [true, true, false, true], [feld(-42, 10, 36, 50), feld(6, 10, 36, 50)]); wand(-60, 60, S0[2], 176, [false, true, true, true], [feld(-42, 104, 84, 58), { p: bogen(50, 96, 3.6, 3.6, 0, 360, 8), zu: true, fuell: INK, w: 1 }]); wand(-60, -S0[0], S0[1], S0[2], [false, true, false, true]); wand(S0[0], 60, S0[1], S0[2], [false, true, false, true]);
@@ -203,8 +204,8 @@ const p64flug = film("p64fl", 270, function (f, R, D, S) {
   const kf = bahn(f, [[26, 14], [44, 35], [60, 51], [90, 81], [165, 157], [206, 197], [236, 212], [252, 213]]), start = 1 - weich((f - 6) / 34), auf = bahn(f, [[30, 16], [47, 3], [56, 1], [66, 12], [90, 18], [156, 15], [168, 4], [180, 6], [196, 24], [232, 34]]);
   let o = plus(ort(Math.max(kf, 14)), [0, auf, 0]), z = plus(ort(bahn(f, [[14, 20], [60, 64], [165, 170], [210, 216], [232, 230]])), [0, 4, 0]); o = mix(o, [28, 124, -600], start); z = mix(z, [-14, 92, -120], start); const e = weich((f - 206) / 34); z = mix(z, [-122, 66, -345], e); o = mix(o, [40, 128, -432], e);
   let welt1 = w; if (f >= 222) { welt1 = new Welt(); flieger(welt1, plus(P, [0, -innen * 2, 0]), V, hoch, 38, 1); welt1.l = w.l.concat(welt1.l); welt1.punkte = w.punkte; }
-  return welt1.malen(auge({ ort: o, ziel: z, roll: -nk * 16 * (1 - e) * (f < 40 ? 0 : 1) }, { F: 1000, mass: 3.4, nah: 3 }), mehr);
-});
+  return welt1.malen(auge({ ort: o, ziel: z, roll: -nk * 16 * (1 - e) * (f < 40 ? 0 : 1) }, { F: 1000, mass: 3.4, nah: 3, fein: feinInFahrt(f, [[28, 224]], .2) }), mehr);
+}), [[156, 216, .5], [240, 268, 1.4]]);
 
 /* ---- 617 Immer weiter hinaus ---- */
 const p64hinaus = film("p64hi", 240, function (f, R, D, S) {
@@ -333,7 +334,7 @@ const bogen = (x, y, rx, ry, a, b, n = 9) => Array.from({ length: n + 1 }, (_, i
 const ZIFFER = [[bogen(0, 0, .5, .8, 90, 450, 18)], [[[-.35, .45], [.1, .8], [.1, -.8]]], [[...bogen(0, .35, .48, .45, 170, -35, 9), [-.5, -.8], [.5, -.8]]], [[...bogen(-.03, .4, .45, .4, 150, -90, 9), ...bogen(-.03, -.4, .5, .4, 90, -150, 9)]], [[[.2, -.8], [.2, .8], [-.5, -.3], [.5, -.3]]],
   [[[.42, .8], [-.36, .8], [-.42, .1], ...bogen(0, -.28, .48, .52, 125, -140, 10)]], [[[.3, .8], [-.3, .15], ...bogen(0, -.32, .48, .48, 150, -210, 14)]], [[[-.5, .8], [.5, .8], [-.12, -.8]]], [bogen(0, .4, .4, .4, -90, 270, 14), bogen(0, -.4, .5, .4, 90, 450, 14)], [[[-.3, -.8], [.3, -.15], ...bogen(0, .32, .48, .48, -30, 330, 14)]]];
 const ziffer = (z, x, y, h, w = 6) => ZIFFER[z].map(l => lin(l.map(p => [x + p[0] * h / 1.6, y + p[1] * h / 1.6]), w));
-const p64tabelle = film("p64ta", 237, function (f, R, D) {
+const p64tabelle = imTempo(film("p64ta", 237, function (f, R, D) {
   const B = 230, G = [[3, 7, 2, 5, 8], [6, 4, 9, 3, 6], [2, 8, 7, 6, 4], [5, 3, null, 8, 2]], sp = 5, ze = 4, X = i => (i - 2.5) * B, Z = j => (j - 2) * B, rand = 34, w = new Welt();
   /* Das Blatt mit den Zellen; die Kopfzeile bleibt flach */
   const zellen = []; for (let j = 0; j <= ze; j++) zellen.push(lin([[0, j * B], [sp * B, j * B]], 4)); for (let i = 0; i <= sp; i++) zellen.push(lin([[i * B, 0], [i * B, ze * B + 90]], 4));
@@ -354,9 +355,9 @@ const p64tabelle = film("p64ta", 237, function (f, R, D) {
   w.person(S.ort, { ...q, wer: "dutt", lid: MENSCH.lid(f, 3), kopf: { neig: 7 * weich((f - da - 10) / 12) }, augen: wohin ? "gross" : "punkt", brauen: wohin ? "hoch" : "keine", mund: f > da + 20 ? "schief" : "ruhig" });
   /* Kamera: senkrecht darüber, dann kippt sie und fährt vor der ersten Reihe mit, bis die Lücke kommt */
   const hx = bahn(f, [[70, X(1) + 20], [da, 0]]), t1 = weich((f - 22) / 66), hin = [hx * .9, 62 - 26 * weich((f - 84) / 90), Z(1) - 30], r = mische(1375, bahn(f, [[86, 760], [da + 6, 590], [da + 40, 455]]), t1), nw = mische(90, bahn(f, [[86, 30], [da, 14], [da + 40, 15]]), t1), dr = bahn(f, [[22, 0], [88, 26], [da, -10], [da + 40, -12]]);
-  const z0 = [0, 0, 45], ziel = mix(z0, hin, t1), c = Math.cos(nw * RAD), K = auge({ ort: [ziel[0] - Math.sin(dr * RAD) * c * r, ziel[1] + Math.sin(nw * RAD) * r, ziel[2] - Math.cos(dr * RAD) * c * r], dreh: dr, neig: -nw }, { F: 1300, mass: 2.4 });
+  const z0 = [0, 0, 45], ziel = mix(z0, hin, t1), c = Math.cos(nw * RAD), K = auge({ ort: [ziel[0] - Math.sin(dr * RAD) * c * r, ziel[1] + Math.sin(nw * RAD) * r, ziel[2] - Math.cos(dr * RAD) * c * r], dreh: dr, neig: -nw }, { F: 1300, mass: 2.4, fein: feinInFahrt(f, [[48, 176]], .24) });
   return w.malen(K);
-});
+}), [[40, 82, .7], [90, 178, .8]]);
 
 /* ---- 621 Murmelbahn durchs Amt ---- */
 const p64murmel = film("p64mu", 273, function (f, R, D, S) {
@@ -452,7 +453,7 @@ const p64turm = film("p64tu", 246, function (f, R, D, S) {
 });
 
 /* ---- 623 Fahrt durchs Ohr ---- */
-const p64ohr = film("p64oh", 264, function (f, R, D, S) {
+const p64ohr = imTempo(film("p64oh", 264, function (f, R, D, S) {
   const OHR = [-3, 80, 0], REIN = 62, RAUS = 172;
   /* Die Fahrt läuft gleichmäßig im Maßstab: u wächst beim Hineinfahren und nimmt beim Hinausfahren wieder ab; bei u = 0 füllt der Gehörgang das Bild */
   const u = f < 118 ? bahn(f, [[0, -1], [16, -1], [REIN, 0], [92, .72], [116, 1]]) : bahn(f, [[132, 1], [152, .72], [RAUS, 0], [204, -.86], [222, -.9]]), drin = u > 0;
@@ -460,7 +461,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   const innen = (v, k1) => {
     const w = fest(S, "w", w => {
       const ring = (z, r, i) => Array.from({ length: 14 }, (_, k) => { const a = k * PI2 / 14; return [Math.cos(a) * r + 26 * Math.sin(z / 95), 100 + Math.sin(a) * r * .92 + 12 * Math.sin(z / 70), z]; });
-      for (let i = 0; i < 9; i++) { const z0 = -20 + i * 50, z1 = z0 + 50, a = ring(z0, i ? 88 - i * 1.5 : 96), b = ring(z1, 88 - (i + 1) * 1.5); for (let k = 0; k < 14; k++) { const j = (k + 1) % 14; w.flaeche([a[k], a[j], b[j], b[k]], { fuell: i % 2 ? R : D, w: 4, kanten: [true, false, true, false] }); } }
+      for (let i = 0; i < 9; i++) { const z0 = -20 + i * 50, z1 = z0 + 50, a = ring(z0, i ? 88 - i * 1.5 : 96), b = ring(z1, 88 - (i + 1) * 1.5); for (let k = 0; k < 14; k++) { const j = (k + 1) % 14; w.flaeche([a[k], a[j], b[j], b[k]], { fuell: R, w: 4, kanten: [i % 3 === 0, false, false, false] }); } }
       /* rundes Archiv: zwölf Regale im Bogen, Fächer mit Kästen */
       const Q = 300, m = [0, 720], NN = 14; const ecke = i => { const a = mische(-128, 128, i / NN) * RAD; return [m[0] + Math.sin(a) * Q, m[1] + Math.cos(a) * Q]; };
       w.flaeche(Array.from({ length: 20 }, (_, i) => [m[0] + Q * 1.04 * Math.cos(i * PI2 / 20), 0, m[1] + Q * 1.04 * Math.sin(i * PI2 / 20)]), { innen: [0, -9, 720], w: 4, rang: -1, deko: [60, 120, 180, 240].map(r => ({ p: Array.from({ length: 21 }, (_, i) => [m[0] + r * Math.cos(i * PI2 / 20), 0, m[1] + r * Math.sin(i * PI2 / 20)]), w: 2 })) });
@@ -474,7 +475,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
     const zeigt = plus(o, [-2, 37, -30]), karte = f < 100 ? null : mix([30, 200, 960], zeigt, weich((f - 104) / 18)), dk = -Math.cos(Math.PI * weich((f - 106) / 14));
     mehr.push([plus(o, [0, 14, 0]), K => mensch(K, o, { mass: .92, blick: mische(180, 366, dre), wer: "dutt", lid: MENSCH.lid(f, 7), augen: "gross", mund: "froh", kopf: { neig: 0 }, arme: karte ? [-1, 1].map(k => ({ zu: mix(k < 0 ? hd : plus(hd, [4, -8, 0]), plus(karte, [k * dk * 14, -5, 0]), weich((f - 100) / 5)), hand: "faust" })) : [{ zu: hd }, { winkel: [10, 30] }] })]);
     if (karte) mehr.push([plus(karte, [0, 0, -6]), K => { const [x, y, g] = K.p(karte), t = klemm((f - 104) / 16, 0, 1), b = 30 * g * mische(.55, 1.1, t) * Math.max(.12, Math.abs(Math.cos(Math.PI * weich((f - 106) / 14)))), h = 40 * g * mische(.55, 1.1, t), s = b / (30 * g); return `<g transform="translate(${zahl(x)} ${zahl(y)}) scale(${r1(g * 100) / 100})"><g transform="scale(${Math.round(s * 1000) / 1000} ${Math.round(h / g / 40 * 1000) / 1000})"><path d="M-15,-20H15V20H-15Z" fill="${GRUEN}"${stift(K.w(g) / g)}/>${f > 112 ? `<circle cx="0" cy="3" r="10.5" fill="#fff"${stift(1)}/><path d="M-10.6,-1C-10,-14 10,-14 10.6,-1Z" fill="#fff"${stift(1)}/><circle cx="0" cy="-13.4" r="3" fill="#fff"${stift(1)}/><circle cx="-3.4" cy="4" r="1.3"/><circle cx="3.4" cy="4" r="1.3"/><path d="M-3.6,8.4Q0,11 3.6,8.4" fill="none"${stift(1)}/>` : ""}</g></g>`; }]);
-    const cz = bahn(v, [[0, -92], [.35, 150], [.72, 420], [1, 640]]), K = auge({ ort: [26 * Math.sin(cz / 95) * (1 - weich((v - .5) * 3)) + 60 * weich((v - .6) / .4), 100 + bahn(v, [[0, 0], [.5, 10], [1, 62]]), cz], ziel: [mische(20 * Math.sin((cz + 120) / 95), 64, weich((v - .3) / .5)), bahn(v, [[0, 100], [.6, 130], [1, 166]]), cz + 300] }, { F: 1150, mass: 3 });
+    const cz = bahn(v, [[0, -92], [.35, 150], [.72, 420], [1, 640]]), K = auge({ ort: [26 * Math.sin(cz / 95) * (1 - weich((v - .5) * 3)) + 60 * weich((v - .6) / .4), 100 + bahn(v, [[0, 0], [.5, 10], [1, 62]]), cz], ziel: [mische(20 * Math.sin((cz + 120) / 95), 64, weich((v - .3) / .5)), bahn(v, [[0, 100], [.6, 130], [1, 166]]), cz + 300] }, { F: 1150, mass: 3, fein: feinInFahrt(f, [[60, 104], [138, 176]], .2) });
     return w.malen(k1 ? k1(K) : K, mehr);
   };
   if (drin) return innen(u);
@@ -487,11 +488,11 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   /* das Ohr: Muschel mit zwei Bögen, in der Mitte der Gehörgang; dreht sich mit dem Kopf */
   const [x, y, g] = K.p([OHR[0], OHR[1], -15]), c = Math.cos(dr * RAD), q = (a, b) => `${zahl(x + a * g * c)},${zahl(y - b * g)}`, lw = K.w(g, 5), rho = 1.55 * g;
   let ohr = `<path d="M${q(2.8, 1.2)}C${q(3.6, 5.6)} ${q(-1, 7.6)} ${q(-3.6, 5)}C${q(-6, 2.4)} ${q(-4.2, -1.4)} ${q(-2.4, -3.4)}C${q(-1, -5)} ${q(1.4, -5.6)} ${q(2, -3.4)}C${q(2.3, -2.2)} ${q(1.4, -1.6)} ${q(2.6, -.9)}Z" fill="#fff"${stift(lw)}/><path d="M${q(1.6, 3.2)}C${q(.6, 5.4)} ${q(-2.8, 4.8)} ${q(-3.2, 2)}C${q(-3.4, .2)} ${q(-2.2, -1.2)} ${q(-1.5, -2.6)}" fill="none"${stift(lw * .8)}/>`;
-  ohr += `<clipPath id="p64oh-g"><ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}"/></clipPath><ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}" fill="${D}"/>`;
+  ohr += `<clipPath id="p64oh-g"><ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}"/></clipPath><ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}" fill="${R}"/>`;
   if (rho > 40) { const s = rho / 1110; ohr += `<g clip-path="url(#p64oh-g)">${innen(0, E => { const N = { ...E, q: e => { const [a, b, m] = E.q(e); return [x + (a - 960) * s * c, y + (b - 540) * s, m * s]; }, w: (m, b = 5) => E.w(m / s, b) * s }; N.p = p => N.q(N.v(p)); return N; })}</g>`; }
   ohr += `<ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}" fill="none"${stift(lw * .8)}/>`;
   return BB + A + ohr;
-});
+}), [[60, 112, .75], [134, 176, .62], [222, 262, 1.8]]);
 
 /* ---- 624 Würfel mit sechs Zimmern ---- */
 const p64wuerfel = film("p64wu", 258, function (f, R, D, S) {

@@ -138,6 +138,7 @@ const p50gully = {
     const w = (a, b) => K.flaeche([[...a, S + 30], [...b, S + 30], [...b, T], [...a, T]], WEISS);
     let innen = K.flaeche([[-X, -Y, T], [X, -Y, T], [X, Y, T], [-X, Y, T]], INK) + w([-X, -Y], [X, -Y]) + w([X, -Y], [X, Y]) + w([X, Y], [-X, Y]) + w([-X, Y], [-X, -Y]);
     for (let k = 1; k < 8; k++) { const z = mische(S + 30, T, k / 8); innen += K.linie([[-X, -Y, z], [X, -Y, z], [X, Y, z], [-X, Y, z], [-X, -Y, z]], 3.5); for (let i = 0; i < 4; i++) { const u = (i + (k % 2 ? .5 : 0)) / 4, z2 = mische(S + 30, T, (k + 1) / 8); for (const s of [-1, 1]) innen += K.linie([[mische(-X, X, u), s * Y, z], [mische(-X, X, u), s * Y, z2]], 3.5) + K.linie([[s * X, mische(-Y, Y, u), z], [s * X, mische(-Y, Y, u), z2]], 3.5); } }
+    const fein = feinInFahrt(f, [[44, 160]], .24), still = s => duenner(s, fein, 9); innen = still(innen);   // die Schlüssel behalten ihren Strich
     for (let i = 0; i < 34; i++) { const u = Math.sqrt(zufall(i * 3 + 1)), q = PI2 * zufall(i * 7 + 2); innen += schluessel(K, [250 * u * Math.cos(q), 185 * u * Math.sin(q), T - 12 - i * 6], PI2 * zufall(i * 5 + 4), .82 + .3 * zufall(i), { art: i % 3 }); }
     l.push([T, innen]);
     // Pflaster mit Öffnung, Rahmen und Stäbe
@@ -147,11 +148,11 @@ const p50gully = {
       pf = st.map(([a, b, c, d]) => K.flaeche([[a, b, S], [c, b, S], [c, d, S], [a, d, S]], PAPIER, 0)).join("");
       for (let j = -5; j < 5; j++) { const y = j * 155; for (let i = -6; i < 6; i++) { const x = i * 262 + (j % 2 ? 131 : 0), frei = (a, b) => a >= X + 60 || b <= -X - 60, drin = y > -Y - 60 && y < Y + 60, drin2 = y + 155 > -Y - 60 && y < Y + 60; if (!drin || frei(x, x + 262)) pf += K.linie([[x, y, S], [x + 262, y, S]], 3.5); if (!drin2 || frei(x, x)) pf += K.linie([[x, y, S], [x, y + 155, S]], 3.5); } }
     }
-    l.push([S + 1, pf]);
+    l.push([S + 1, still(pf)]);
     const stab = ([a, b, c, d]) => { let g = ""; const u = S + 34, e = [[a, b], [c, b], [c, d], [a, d]]; if (K.x < a) g += K.flaeche([[a, b, S], [a, d, S], [a, d, u], [a, b, u]], R); if (K.x > c) g += K.flaeche([[c, b, S], [c, d, S], [c, d, u], [c, b, u]], R); if (K.y < b) g += K.flaeche([[a, b, S], [c, b, S], [c, b, u], [a, b, u]], R); if (K.y > d) g += K.flaeche([[a, d, S], [c, d, S], [c, d, u], [a, d, u]], R); return g + (K.z < S ? K.flaeche(e.map(p => [...p, S])) : ""); };
     let g = ""; for (let i = 0; i < 7; i++) { const x = -X + i * 112 - 27; if (i && i < 6) g += stab([x + 5, -Y, x + 49, Y]); }
     g += stab([-X, -20, X, 20]); for (const q of [[-X - 60, -Y - 60, X + 60, -Y], [-X - 60, Y, X + 60, Y + 60], [-X - 60, -Y, -X, Y], [X, -Y, X + 60, Y]]) g += stab(q);
-    if (K.z < S + 20) l.push([S, g]);
+    if (K.z < S + 20) l.push([S, still(g)]);
     // Der Schlüssel steht eine Handbreit über dem Gitter; einen Schlag später fällt er an der Kamera vorbei
     const zs = mische(560, 760, los * los) + (1700 - 0) * ende * ende * .74 * 1.03; const zz = Math.min(zs, T - 230);
     l.push([zz, () => schluessel(K, [mische(150, 70, ende), mische(60, -30, ende), zz], -.7 + 2.2 * ende + .5 * los, 1.35, { anhaenger: GRUEN })]);

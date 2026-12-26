@@ -288,7 +288,7 @@ const p35leuchtturm = {
 const p35steuermann = {
   n: 270,
   baue(svg) {
-    weisserHut("zylinder"); svg.innerHTML = blatt0("p35e", "<g></g><g></g>"); const [a, b] = [svg.children[2], svg.children[3]]; this.a = a; this.b = b;
+    weisserHut("zylinder"); svg.innerHTML = blatt0("p35e", "<g></g><g></g>"); const [a, b] = [svg.children[2], svg.children[3]]; this.a = a; this.b = b; this.muster = [...svg.querySelectorAll("pattern")];
     this.kueste = neu(a, ""); this.schiff = neu(a, ""); this.see = neu(a, "");
     this.aussicht = neu(b, ""); this.haus = neu(b, ""); this.rad = neu(b, "");
   },
@@ -303,8 +303,10 @@ const p35steuermann = {
   },
   zeige(f) {
     const CUT = 136, innen = f >= CUT, dreh = 0.55 * Math.sin(f * 0.035) + 0.9 * Math.sin(f * 0.021 + 1); zeig(this.a, !innen); zeig(this.b, innen);
+    if (innen) rasterFest(this.muster, 0, 0, 1);
     if (!innen) {
-      const z = 1 + 5.2 * sanft(f, 88, 46), k = [1345, 352], u = sanft(f, 88, 46); this.a.setAttribute("transform", `translate(${r1(mische(k[0], 960, u) - k[0] * z)} ${r1(mische(k[1], 560, u) - k[1] * z)}) scale(${r1(z * 1000) / 1000})`); this.a.style.setProperty("--k", r1(100 / Math.pow(z, 0.8)) / 100);
+      const u = sanft(f, 48, 86), z = Math.pow(6.2, u), k = [1345, 352], bx = mische(k[0], 960, u) - k[0] * z, by = mische(k[1], 560, u) - k[1] * z; this.a.setAttribute("transform", `translate(${r1(bx)} ${r1(by)}) scale(${r1(z * 1000) / 1000})`); this.a.style.setProperty("--k", (feinInFahrt(f, [[66, 118]], 0.5) / Math.pow(z, 0.8)).toFixed(3));
+      rasterFest(this.muster, bx, by, z);
       let h = ""; const off = f * 2.2; for (let i = 0; i < 9; i++) { const x = ((i * 330 - off) % 2970 + 2970) % 2970 - 400, hh = 60 + 90 * zufall(i); h += vieleck(`M${r1(x - 230)},560Q${r1(x - 60)},${r1(560 - hh * 2)} ${r1(x + 230)},560V840H${r1(x - 230)}Z`, WEISS, 4) + (i % 3 === 0 ? vieleck(`M${r1(x - 20)},${r1(562 - hh)}v-44l22,-20l22,20v44Z`, "url(#p35e)", 4) : ""); }
       setze(this.kueste, dehnbar(wolke(1500 - f * 0.8, 130, 300) + wolke(500 - f * 0.8, 90, 220) + h));
       const wi = 0.7 * Math.sin(f * 0.08), hy = 5 * Math.sin(f * 0.08 + 1), fig = ["a", "b", "c"].map((q, i) => { return this.gast(q, f, i, 560 + i * 190, 606); }).join("");

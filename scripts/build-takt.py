@@ -66,6 +66,12 @@ HAND = {
     "seil-durchs-nadeloehr": 53,    # das Seil stößt an die Nadel
     "sofa-im-treppenhaus": 111,     # das Sofa steckt fest
     "solo": 196,                    # die Lücke im Notenblatt schließt sich
+    # Beruhigte Kamerafahrten (EFFEKTE.md, Zeichnen 18): Gemessen war, wo die Innenlinien wieder kräftig werden
+    "kalendertore": 134,            # der Karren steht
+    "mondlandung": 137,            # die Fahne steckt
+    "regalschlucht": 174,           # das grüne Buch ist heraus
+    "tasten": 153,                  # die Taste ist gedrückt
+    "tauchgang": 230,               # die Schublade ist offen
 }
 
 

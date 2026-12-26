@@ -94,8 +94,9 @@ const RUHT = [{}, {}], SCHWER = { brauen: "tief", mund: "gepresst" };
    Zwei Szenen des Films als Vorrat, gezeichnet wird alles aus f: wechsel("p62x", n, zeichne) → bild("a" | "b", Lage) */
 const wechsel = (k, n, zeichne, vorlage = { bild: "buero", zu: "quartier" }) => ({
   n, vorlage,
-  baue(svg, v, o) { weisserHut("zylinder", "barett", "beanie"); svg.innerHTML = `<defs>${RASTER("p62-r")}<g id="${k}-a">${szene(o.bild, k + "a")}</g>${o.zu ? `<g id="${k}-b">${szene(o.zu, k + "b")}</g>` : ""}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; },
-  zeige(f) { setze(this.g, zeichne(f, (q, lage = "") => `<use href="#${k}-${q}"${lage ? ` transform="${lage}"` : ""}/>`)); }
+  baue(svg, v, o) { weisserHut("zylinder", "barett", "beanie"); svg.innerHTML = `<defs>${RASTER("p62-r")}<g id="${k}-a">${(this.teil = { a: szene(o.bild, k + "a"), b: o.zu ? szene(o.zu, k + "b") : "" }).a}</g>${o.zu ? `<g id="${k}-b">${this.teil.b}</g>` : ""}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; this.fein = {}; },
+  /* fein unter 1: Linien der Szene während einer schnellen Fahrt dünner */
+  zeige(f) { setze(this.g, zeichne(f, (q, lage = "", fein = 1) => { if ((this.fein[q] || 1) !== fein) { this.fein[q] = fein; this.g.ownerSVGElement.getElementById(`${k}-${q}`).innerHTML = duenner(this.teil[q], fein, 6); } return `<use href="#${k}-${q}"${lage ? ` transform="${lage}"` : ""}/>`; })); }
 });
 const r5 = x => Math.round(x * 1e5) / 1e5;                          // genau genug, damit das erste und das letzte Bild die Szene selbst sind
 const lage = (x, y, s = 1) => `translate(${r5(x)} ${r5(y)}) scale(${r5(s)})`;
@@ -209,7 +210,7 @@ const p62umhang = wechsel("p62um", 262, (f, bild) => {
 /* ==== 598 Ein Stockwerk tiefer ===========================================
    Zwischen den beiden Szenen liegt die Zwischendecke: Estrich, Beton, Lüftung, Rohre, Kabel, eine vergessene Tasse und einer, der sie sucht. */
 const p62stock = wechsel("p62st", 186, (f, bild) => {
-  const O = H, T = 1000, y0 = lauf(f, [[4, 0], [44, O - 40], [96, O - 40], [146, O + T]])[0], ruck = 6 * feder(f, 44, 10);
+  const O = H, T = 1000, y0 = (O - 40) * M.weich((f - 2) / 44) + (T + 40) * M.weich((f - 88) / 60), ruck = 6 * feder(f, 44, 10);
   let zw = R(-20, O, W + 40, 28) + S([...Array(9)].map((_, i) => `M${120 + i * 215},${O}v28`).join(""), 3.5) + R(-20, O + 28, W + 40, 34) + R(-20, O + 62, W + 40, 128, RP);
   zw += [...Array(16)].map((_, i) => V(brocken(11 + 9 * zufall(i + 4), i * 3 + 2).map(([a, b]) => [40 + i * 122 + 50 * zufall(i) + a, O + 98 + 56 * zufall(i * 7) + b]), WEISS, 3.5)).join("") + [...Array(8)].map((_, i) => K(130 + i * 240, O + 164, 9, INK, 0)).join("");
   const U = O + T, D0 = U - 62;                                  // abgehängte Decke
@@ -234,8 +235,8 @@ const p62stock = wechsel("p62st", 186, (f, bild) => {
   const fig = M.zeichne(spiel(f, { x: X, y: Y, g, blick: 90, wer: "beanie", saat: 5, arme: paar(90, { zu: [X + 38, Y - 392], hand: "offen", lage: "vorn" }, { winkel: [14, 30] }), brauen: "skeptisch", mund: "schief", seh: [.8, 0] }, [
     [34, 9, { seh: [.4, -.4], kopf: { neig: 8 } }], [48, 9, { arme: [{ winkel: [14, 20] }, { winkel: [14, 20] }], kopf: { neig: 0 } }], [54, 11, { blick: 0, ...STAUNT, seh: [0, 0] }],
     [74, 9, { arme: [{ winkel: [38, 96], hand: "offen" }, { winkel: [38, 96], hand: "offen" }], kopf: { neig: 9 }, brauen: "sorge", augen: "punkt", mund: "schief" }], [102, 20, { seh: [0, -.8] }]]));
-  const rest = (y0 < H ? bild("a") : "") + (y0 > O + T - H ? bild("b", lage(0, U)) : "");
-  return `<g transform="translate(0 ${r1(-y0 - ruck)})">${rest}${y0 > 0 && y0 < U ? zw + tasse + fig : ""}</g>`;
+  const fein = feinInFahrt(f, [[14, 34], [100, 134]], 0.2), rest = (y0 < H ? bild("a", "", fein) : "") + (y0 > O + T - H ? bild("b", lage(0, U), fein) : "");
+  return `<g transform="translate(0 ${r1(-y0 - ruck)})">${rest}${y0 > 0 && y0 < U ? duenner(zw, fein, 5) + tasse + duenner(fig, Math.max(fein, 0.5), 6) : ""}</g>`;
 });
 
 /* ==== 599 Tapetenwechsel =================================================
@@ -304,11 +305,12 @@ const p62leine = wechsel("p62le", 196, (f, bild) => {
 const p62kamera = wechsel("p62ka", 170, (f, bild) => {
   const E = 1080, BX = 2760, X1 = 2040, X2 = 2500, Y = E + 26, FALL = 38, HEBT = 92;
   const cx = lauf(f, [[4, 960], [14, 1010], [22, 1130], [FALL, 2262], [HEBT, 2262], [HEBT + 40, BX + 960]])[0], cy = lauf(f, [[14, 540], [22, 500], [FALL, 800], [HEBT, 800], [HEBT + 40, 540]])[0] + 9 * feder(f, FALL, 8);
-  let w = f < 14 ? -2.5 * M.weich((f - 6) / 8) : f < 22 ? mische(-2.5, 7, M.weich((f - 14) / 8)) : f < FALL ? 7 + 77 * ((f - 22) / (FALL - 22)) ** 2 : f < HEBT ? 84 - 11 * Math.abs(feder(f, FALL, 16)) * 1.4 : mische(84, 0, weg(f, HEBT, 30)) - 5 * Math.sin(Math.PI * anteil(f, HEBT + 18, 20));
+  let w = f < 14 ? -2.5 * M.weich((f - 6) / 8) : f < 22 ? mische(-2.5, 7, M.weich((f - 14) / 8)) : f < FALL ? 7 + 77 * ((f - 22) / (FALL - 22)) ** 2 : f < HEBT ? 84 - 11 * Math.abs(feder(f, FALL, 16)) * 1.4 : mische(84, 0, M.weich(anteil(f, HEBT, 38))) - 5 * Math.sin(Math.PI * anteil(f, HEBT + 18, 20));
   const z = lauf(f, [[14, 1], [FALL, 1.12], [HEBT, 1.12], [HEBT + 36, 1]])[0]; if (f <= 4) w = 0;
   // Kulisse: bemalte Wand mit Kante, hinten eine Stütze
-  const wand = (q, x, sd) => { const k = sd > 0 ? x + W : x; return V([[k, 420], [k + sd * 210, E], [k + sd * 176, E], [k, 500]]) + stange([k, 900], [k + sd * 172, 900], 14) + R(sd > 0 ? k + 2.5 : k - 24.5, -120, 22, E + 120) + bild(q, lage(x, 0)) + S(`M${x - 2.5},-120V${E}M${x + W + 2.5},-120V${E}M${x},-2.5H${x + W}`, 5) + R(sd > 0 ? k + 130 : k - 214, E - 34, 84, 34); };
-  const studio = `<rect x="-900" y="-900" width="6600" height="3200" fill="${PAPIER}"/>` + V([[-900, E], [5700, E], [5700, 1640], [-900, 1640]]) + S(`M-900,1120H5700`, 3.5) + S([...Array(20)].map((_, i) => `M${1000 + i * 150},1120V1640`).join(""), 3.5);
+  const fein = feinInFahrt(f, [[16, 36], [HEBT + 6, HEBT + 30]], 0.22, 8);
+  const wand = (q, x, sd) => { const k = sd > 0 ? x + W : x; return V([[k, 420], [k + sd * 210, E], [k + sd * 176, E], [k, 500]]) + stange([k, 900], [k + sd * 172, 900], 14) + R(sd > 0 ? k + 2.5 : k - 24.5, -120, 22, E + 120) + bild(q, lage(x, 0), fein) + S(`M${x - 2.5},-120V${E}M${x + W + 2.5},-120V${E}M${x},-2.5H${x + W}`, 5) + R(sd > 0 ? k + 130 : k - 214, E - 34, 84, 34); };
+  const studio = `<rect x="-900" y="-900" width="6600" height="3200" fill="${PAPIER}"/>` + V([[-900, E], [5700, E], [5700, 1640], [-900, 1640]]) + S(`M-900,1120H5700`, 3.5) + S([...Array(20)].map((_, i) => `M${1000 + i * 150},1120V1640`).join(""), 3.5 * fein);
   // Scheinwerfer auf Stativ, sein Kabel liegt quer über dem Weg
   const SX = 2610, licht = stange([SX, 420], [SX, 1000], 16) + stange([SX, 980], [SX - 92, 1110], 12) + stange([SX, 980], [SX + 74, 1110], 12) + stange([SX, 980], [SX, 1126], 12) + G(SX, 380, V([[-60, -58], [66, -74], [66, 74], [-60, 58]], INK) + S("M-28,-44V44M4,-48V48", 5, WEISS) + R(-104, -40, 44, 80, INK) + S("M66,-74L104,-112M66,74L104,112", 5) + V([[66, -74], [104, -112], [104, 112], [66, 74]], RP), 168);
   const zug = f < 14 ? 0 : 1 - Math.exp(-(f - 14) / 10), kabel = d => `M${SX},1126C${SX - 90},1230 ${X2 + 60},1250 ${X2 - 60},1196S${X1 + 150},${r1(1150 - 40 * zug)} ${X1 + 60},${r1(1176 - 30 * zug)}S${X1 - 120},1250 ${X1 - 300},1210S1500,1300 1200,1240`, strippe = `<path d="${kabel(0)}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;

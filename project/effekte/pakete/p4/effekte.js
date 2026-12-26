@@ -164,21 +164,22 @@ const p4tasten = {
     // Fenster hängen an der Dachkante, beim Drücken versinken die unteren im Gehäuse
     for (let y = 0; y < 3; y++) { const z = h - 7.4 - y * 7.2, zo = z + 4.2; if (z < 0.5 || H0 < 26) continue; for (let x = 0; x < 3; x++) { const u = 0.2 + x * 0.47; d += linie(p(u, q.b, z), p(u + 0.27, q.b, z), p(u + 0.27, q.b, zo), p(u, q.b, zo)) + "Z" + linie(p(q.a, u, z), p(q.a, u + 0.27, z), p(q.a, u + 0.27, zo), p(q.a, u, zo)) + "Z"; } }
     const m = p(q.a / 2, q.b / 2, h), g = 24 * s;
-    return dehnbar(kasten(q.r, q.l, 0, q.a, q.b, h, s, "url(#p4t)", q.gruen ? GRUEN : WEISS, WEISS, 3.4) + `<path d="${d}" fill="${PAPIER}" stroke="${INK}" stroke-width="1.4"/>`) +
+    return dehnbar(kasten(q.r, q.l, 0, q.a, q.b, h, s, "url(#p4t)", q.gruen ? GRUEN : WEISS, WEISS, 3.4) + `<path d="${d}" fill="${PAPIER}" stroke="${INK}" stroke-width="${this.fein}"/>`) +
       (q.z && buch > 0.01 ? `<text transform="matrix(${g} ${g / 2} ${-g} ${g / 2} ${r1(m[0])} ${r1(m[1])}) scale(${(0.021 * buch).toFixed(4)})" text-anchor="middle" y="17" font-family="Space Mono, monospace" font-weight="700" font-size="50">${q.z}</text>` : "");
   },
   zeige(f) {
     // Kamera: erst mitten in der Straße, dann zurück, bis die Tastatur ins Bild passt, zuletzt wieder hinein
-    const s = this.s, u = sanft(f, 48, 66) - sanft(f, 212, 34), Z = Math.exp(Math.log(5.4) * (1 - u)), ziel = this.t[this.ziel];
+    const s = this.s, u = sanft(f, 30, 100) - sanft(f, 212, 34), Z = Math.exp(Math.log(5.4) * (1 - u)), ziel = this.t[this.ziel];
     const q = u > 0.999 ? 1 : (1 / 5.4 - 1 / Z) / (1 / 5.4 - 1), nah = ipw(7.8, this.fo[1], 30, s), fern = ipw(11.05, 5.7, 0, s);
     const cx = mische(nah[0], fern[0], q), cy = mische(nah[1], fern[1], q);
     this.k.setAttribute("transform", `translate(960 ${r1(mische(690, 500, u))}) scale(${Z.toFixed(4)}) translate(${r1(-cx)} ${r1(-cy)})`);
-    this.k.style.setProperty("--k", (Math.pow(Z, -0.82)).toFixed(3));
-    this.muster.forEach(m => m.setAttribute("patternTransform", `scale(${Math.pow(Z, -0.7).toFixed(3)})`));
+    this.k.style.setProperty("--k", (Math.pow(Z, -0.82) * feinInFahrt(f, [[50, 110]], 0.28)).toFixed(3));
+    rasterFest(this.muster, 960 - cx * Z, mische(690, 500, u) - cy * Z, Z);
+    this.fein = r1(14 * feinInFahrt(f, [[50, 110]], 0.28)) / 10;
     const druck = weg(f, 146, 7) - weg(f, 176, 12);
     this.t.forEach((t, i) => {
       const h = (t.j === undefined ? 20 : 26) - (i === this.ziel ? 17 * druck : 0); t.gruen = i === this.ziel && druck > 0.5;
-      setze(t.e, this.taste(t, h, weg(f, 56 + (i % 10) * 3 + 2 * (t.j || 0), 16) - weg(f, 214, 16)));
+      setze(t.e, this.taste(t, h, weg(f, 96 + (i % 10) * 2 + 2 * (t.j || 0), 14) - weg(f, 214, 16)));
     });
     // Die Person geht ein Stück über das Dach, hebt die Arme, sobald der Finger kommt, und bleibt stehen
     const o = ipw(this.fo[0], this.fo[1], 26, s), D0 = -190, basis = { g: 1.65, blick: 45, saat: 2 };

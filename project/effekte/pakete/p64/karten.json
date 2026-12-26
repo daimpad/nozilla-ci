@@ -8,7 +8,7 @@
   "text": "Die Kamera hängt sich an einen Papierflieger aus einem Antrag. Er fliegt durch den Briefschlitz, das Treppenhaus hinauf, über Schreibtische, bekommt im Flug einen Stempel und landet im eigenen Briefkasten. Es passt zum Weg eines Antrags.",
   "film": {
    "lauf": "einmal",
-   "ende": 267,
+   "ende": 323,
    "danach": "steht",
    "gruen": true,
    "zweck": "Weg eines Antrags"
@@ -66,7 +66,7 @@
   "text": "Von oben liegt eine flache Tabelle da. Die Kamera kippt, jede Zahl wächst zu einem Haus, so hoch wie ihr Wert. Die Figur geht durch die Straße und hält vor dem Feld, in dem nichts steht. Es passt zu Datenlücken.",
   "film": {
    "lauf": "einmal",
-   "ende": 234,
+   "ende": 278,
    "danach": "steht",
    "gruen": true,
    "zweck": "Daten anschaulich, Datenlücke"
@@ -111,7 +111,7 @@
   "text": "Die Kamera fährt durch das Ohr in den Kopf. Drinnen ist ein kleines Archiv, eine winzige Figur sucht auf der Leiter den Namen, der gerade nicht einfällt. Sie findet ihn, und draußen leuchtet das Gesicht auf. Es passt zu Erfahrungswissen.",
   "film": {
    "lauf": "einmal",
-   "ende": 261,
+   "ende": 290,
    "danach": "steht",
    "gruen": true,
    "zweck": "Erfahrungswissen, Erinnern"

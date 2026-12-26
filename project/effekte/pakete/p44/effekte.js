@@ -178,7 +178,7 @@ const p44Riesenrad = (() => {
 const p44Zaubertrick = (() => {
   const R = "url(#p44e-r)";
   return effekt(258, blatt0("p44e-r", ""), f => {
-    const phi = -Math.PI * weg(f, 122, 58), c = Math.cos(phi), s = Math.sin(phi), grad = phi * 180 / Math.PI;
+    const phi = -Math.PI * MENSCH.weich(anteil(f, 116, 66)), c = Math.cos(phi), s = Math.sin(phi), grad = phi * 180 / Math.PI;
     const P = (X, Y, Z) => [960 + X * c + Z * s, 812 + (-X * s + Z * c) * 0.32 - Y], tiefe = (X, Z) => -X * s + Z * c;
     // Quader in der Manege: vier Seiten, sichtbar ist, was zur Kamera zeigt
     const quader = (X, Z, b, t, y, h, { oben = true, seite = () => WEISS, auf = () => "", w = 6 } = {}) => {
@@ -228,7 +228,7 @@ const p44Zaubertrick = (() => {
     if (zg > 0) Z2.arme = hueften(Z2.x, Z2.y, G).map((q, i) => greif(q.zu, zg, { hand: "faust", ellbogen: q.ellbogen }));
     teile.push([tiefe(-262, 76), stelle(Z).svg], [tiefe(-610, 250), stelle(Z1).svg], [tiefe(540, 262), stelle(Z2).svg]);
     teile.sort((a, b) => a[0] - b[0]);
-    const v = (-phi * 640) % 124, falten = bahnstoff(-260 + v, 2230 + v, -40, 640, 40, R, { tief: 12, w: 4 });
+    const v = (-phi * 150) % 124, falten = bahnstoff(-260 + v, 2230 + v, -40, 640, 40, R, { tief: 12, w: 4 * feinInFahrt(f, [[122, 176]], .12) });
     return falten + `<ellipse cx="960" cy="812" rx="1120" ry="330" fill="${WEISS}"${st(7)}/><ellipse cx="960" cy="812" rx="1040" ry="296" fill="${PAPIER}"${st(4)}/>` + teile.map(t => t[1]).join("");
   });
 })();

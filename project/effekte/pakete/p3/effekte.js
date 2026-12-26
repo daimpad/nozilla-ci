@@ -312,12 +312,12 @@ const daumen = {
   },
   zeige(f) {
     // Zoom als gleichmäßige Fahrt (Exponent), dabei kippt die Fläche in die Schräge der Orte
-    const sanft = t => t * t * (3 - 2 * t), u = sanft(anteil(f, 22, 92)), z = 1.08 * Math.pow(8.6 / 1.08, u), k = sanft(anteil(f, 62, 56)), q = 0.7071;
+    const sanft = t => t * t * (3 - 2 * t), u = sanft(anteil(f, 40, 80)), z = 1.08 * Math.pow(8.6 / 1.08, u), k = sanft(anteil(f, 62, 56)), q = 0.7071;
     const A = [mische(1, q, k) * z, mische(0, q / 2, k) * z, mische(0, -q, k) * z, mische(1, q / 2, k) * z], m = Math.min(u * 1.6, 1), c = [this.Z[0] * m, this.Z[1] * m];
     const M = p => [960 + A[0] * (p[0] - c[0]) + A[2] * (p[1] - c[1]), 470 + A[1] * (p[0] - c[0]) + A[3] * (p[1] - c[1])];
     const o = M([0, 0]);
     this.w.setAttribute("transform", `matrix(${A.map(x => x.toFixed(4)).join(" ")} ${r1(o[0])} ${r1(o[1])})`);
-    this.i.setAttribute("stroke-width", (9.1 * sanft(anteil(f, 66, 44))).toFixed(2));
+    this.i.setAttribute("stroke-width", ((10 - 0.9 * feinInFahrt(f, [[62, 104]], 0.42, 14)) * sanft(anteil(f, 24, 40))).toFixed(2));
     this.karte.setAttribute("stroke-width", (5 / z).toFixed(2));
     const reihe = [];
     this.d.forEach((x, i) => {

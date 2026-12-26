@@ -171,7 +171,7 @@ const p60regal = (() => {
     zeige(f) {
       /* Fahrt der Leiter: Anstoß, Schuss in die Tiefe, bremst; die Kamera folgt später */
       const u = anteil(f, 30, 76), zF = 330 + (ZIEL - 330) * (u < 0.2 ? 0.9 * u * u / 0.4 * 1.0 : 0), s01 = t => { const a = 0.22, b = 0.72; const v = 1 / (1 - a / 2 - (1 - b) / 2); return t < a ? v * t * t / (2 * a) : t < b ? v * (t - a / 2) : 1 - v * (1 - t) * (1 - t) / (2 * (1 - b)); };
-      const L = 330 + (ZIEL - 330) * s01(u), tempo = u > 0 && u < 1 ? Math.min(u / 0.22, (1 - u) / 0.28, 1) : 0, cam = (ZIEL - 330) * weg(f, 74, 62), K = kamera({ y: -205, z: cam, F: 900, vy: 400, x: 0 });
+      const L = 330 + (ZIEL - 330) * s01(u), tempo = u > 0 && u < 1 ? Math.min(u / 0.22, (1 - u) / 0.28, 1) : 0, cam = (ZIEL - 330) * MENSCH.weich(anteil(f, 58, 92)), K = kamera({ y: -205, z: cam, F: 900, vy: 400, x: 0 });
       let s = "";
       // Boden mit Dielen, hinten ein heller Spalt
       s += K.fl([[-B, 0, cam], [B, 0, cam], [B, 0, FERN + cam], [-B, 0, FERN + cam]], WEISS, 0);
@@ -181,8 +181,8 @@ const p60regal = (() => {
       const k0 = Math.floor((cam + 24) / SCHR), k1 = k0 + 20, GR = [Math.floor(ZIEL / SCHR), 2];
       let gruen = "", offenB = "";
       for (let k = k1; k >= k0; k--) for (const seite of [-1, 1]) {
-        const x = seite * B, z = k * SCHR, tief = z - cam, t = tief < 500 ? 0 : tief < 1000 ? 1 : 2, fuell = t ? `url(#${id}${t})` : WEISS;
-        s += K.fl([[x, 0, z], [x, 0, z + SCHR], [x, -FACH * REIHEN - 24, z + SCHR], [x, -FACH * REIHEN - 24, z]], `url(#${id}${tief < 760 ? 3 : 2})`, tief < 1300 ? 5 : 0);
+        const x = seite * B, z = k * SCHR, tief = z - cam, t = tief < 500 ? 0 : 1, fuell = t ? `url(#${id}${t})` : WEISS;
+        s += K.fl([[x, 0, z], [x, 0, z + SCHR], [x, -FACH * REIHEN - 24, z + SCHR], [x, -FACH * REIHEN - 24, z]], `url(#${id}1)`, tief < 1300 ? 5 : 0);
         for (let r = 0; r < REIHEN; r++) {
           const y = -12 - r * FACH;
           if (tief >= 760) { s += K.fl([[x, y, z], [x, y, z + SCHR], [x, y - 40, z + SCHR], [x, y - 40, z]], `url(#${id}1)`, 0); if (tief < 1600) s += [0.3, 0.62].map(q => K.li([x, y, z + SCHR * q], [x, y - 40, z + SCHR * q], 2.2)).join(""); }
@@ -201,6 +201,7 @@ const p60regal = (() => {
         s += K.fl([[x, 0, z], [x, 0, z + 9], [x, -FACH * REIHEN - 24, z + 9], [x, -FACH * REIHEN - 24, z]], WEISS, tief < 1700 ? 5 : 0);
       }
       for (const seite of [-1, 1]) s += K.fl([[seite * B, -FACH * REIHEN - 24, cam], [seite * B, -FACH * REIHEN - 24, k1 * SCHR], [seite * (B + 26), -FACH * REIHEN - 40, k1 * SCHR], [seite * (B + 26), -FACH * REIHEN - 40, cam]], WEISS, 5);
+      s = duenner(s, feinInFahrt(f, [[70, 142]], 0.11), 9);
       // Laufschiene der Leiter an der rechten Wand
       s += K.li([B - 6, -300, cam], [B - 6, -300, k1 * SCHR], 12) + offenB;
       // Leiter lehnt an der Schiene, unten auf Rollen; Sprossen in die Tiefe
@@ -547,7 +548,7 @@ const p60rohr = (() => {
 const p60tore = (() => {
   const id = "p60i", B = 215, HO = 420, OB = 92, OH = 215, HALT = 3600, TOR = HALT + 250;
   /* Tore: anfangs weit, dann immer dichter */
-  const TORE = [760, 1360, 1880, 2330, 2710, 3030, 3300, 3530];
+  const TORE = [1360, 1900, 2380, 2800, 3170, 3500];
   const tor = (K, z, voll, x0 = 0, nr = 0) => {
     if (!K.vorn(z)) return ""; const g = K.g(z), P = (x, y) => K.p([x0 + x, y, z]), w = K.dick(z, 6), e = (a, b, c, d, fill, q = 4) => K.fl([[x0 + a, b, z], [x0 + a + c, b, z], [x0 + a + c, b + d, z], [x0 + a, b + d, z]], fill, q);
     let s = "";
@@ -562,7 +563,7 @@ const p60tore = (() => {
     let d = ""; const f0 = (x, y, k) => { const a = P(x, y), b = P(x + 44, y + 34); d += `M${ecken([a])}H${r1(b[0])}V${r1(b[1])}H${r1(a[0])}Z`; };
     for (let r = 0; r < (voll ? 6 : 3); r++) for (let c = 0; c < 7; c++) { const x = -196 + c * 57.5, y = -340 + r * 52; if (!voll && y + 34 > -OH - 8) continue; if (voll && r === 2 && c === 3) continue; f0(x, y); }
     if (!voll) for (let r = 0; r < 4; r++) for (const x of [-196, 152]) f0(x, -OH + 26 + r * 48 - 8);
-    s += linie(d, r1(K.dick(z, 3.4)));
+    s += linie(d, r1(K.dick(z, 3.4) * (K.fein || 1)));
     if (voll) { const a = P(-196 + 3 * 57.5 - 6, -340 + 104 - 6), b = P(-196 + 3 * 57.5 + 50, -340 + 104 + 40); s += eck(a[0], a[1], b[0] - a[0], b[1] - a[1], GRUEN, r1(w)); }
     return s;
   };
@@ -570,8 +571,8 @@ const p60tore = (() => {
     n: 264,
     baue(svg) { svg.innerHTML = `<defs>${ton(id + "1", 0.8)}${ton(id + "2", 1.2)}${ton(id + "3", 1.8)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; },
     zeige(f) {
-      const STOP = 134, BR = 104, V = 34, ort = t => { t = klemm(t, 0, STOP); const a = 6 * t + (V - 6) * t * t / (2 * BR), sb = 6 * BR + (V - 6) * BR / 2; if (t <= BR) return a; const u = t - BR, T = STOP - BR; return sb + V * u - V * u * u / (2 * T); }, weg0 = ort(STOP), z = HALT - weg0 + ort(f), v = f < BR ? 6 + (V - 6) * f / BR : f < STOP ? V * (1 - (f - BR) / (STOP - BR)) : 0;
-      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + 420 * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP;
+      const STOP = 134, BR = 104, V = 28, ort = t => { t = klemm(t, 0, STOP); const a = 6 * t + (V - 6) * t * t / (2 * BR), sb = 6 * BR + (V - 6) * BR / 2; if (t <= BR) return a; const u = t - BR, T = STOP - BR; return sb + V * u - V * u * u / (2 * T); }, weg0 = ort(STOP), z = HALT - weg0 + ort(f), v = f < BR ? 6 + (V - 6) * f / BR : f < STOP ? V * (1 - (f - BR) / (STOP - BR)) : 0;
+      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + 420 * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP; K.fein = 1 - 0.7 * klemm((v - 6) / 10, 0, 1);
       let s = "";
       s += K.fl([[-120, 0, cam], [120, 0, cam], [120, 0, FERN], [-120, 0, FERN]], `url(#${id}1)`, 0) + K.li([-120, 0, cam], [-120, 0, FERN], 5) + K.li([120, 0, cam], [120, 0, FERN], 5);
       for (let i = Math.floor(cam / 120); i * 120 < cam + 2600; i++) { const a = i * 120; if (a + 60 - cam > 26) s += K.fl([[-5, 0, a], [5, 0, a], [5, 0, a + 60], [-5, 0, a + 60]], WEISS, a - cam < 900 ? 3 : 0); }

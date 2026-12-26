@@ -253,9 +253,9 @@ const kaleidoskop = {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(this.b, 0, 0, W, H); if (an <= 0) return;
     // Quelle: ein Dreieck wandert über die Szene
-    const w = (f - 40) * 0.016, da = anteil(f, 60, 30) * (1 - anteil(f, 160, 34)), q = [this.m[0] - S / 2 + 230 * Math.sin(w * 1.5) * da, this.m[1] - h / 3 + 120 * Math.sin(w * 2.3) * da], dreh = 0.9 * w * da, Q = [[0, 0], [S, 0], [S / 2, h]].map(p => { const x = p[0] - S / 2, y = p[1] - h / 3; return [q[0] + S / 2 + x * Math.cos(dreh) - y * Math.sin(dreh), q[1] + h / 3 + x * Math.sin(dreh) + y * Math.cos(dreh)]; });
+    const w = (f - 40) * 0.006, da = MENSCH.weich(anteil(f, 56, 50)) * (1 - MENSCH.weich(anteil(f, 122, 74))), q = [this.m[0] - S / 2 + 70 * Math.sin(w * 1.5) * da, this.m[1] - h / 3 + 36 * Math.sin(w * 2.3) * da], dreh = 0.34 * w * da, Q = [[0, 0], [S, 0], [S / 2, h]].map(p => { const x = p[0] - S / 2, y = p[1] - h / 3; return [q[0] + S / 2 + x * Math.cos(dreh) - y * Math.sin(dreh), q[1] + h / 3 + x * Math.sin(dreh) + y * Math.cos(dreh)]; });
     // Bühne: das Muster dreht sich um die Mitte
-    const plan = 0.55 * w * da, C = Math.cos(plan), N = Math.sin(plan), mitte = [mische(q[0], 960, weg(f, 40, 30) - weg(f, 170, 26)), mische(q[1], 520, weg(f, 40, 30) - weg(f, 170, 26))];
+    const plan = 0.22 * w * da, C = Math.cos(plan), N = Math.sin(plan), mitte = [mische(q[0], 960, weg(f, 40, 30) - weg(f, 188, 26)), mische(q[1], 520, weg(f, 40, 30) - weg(f, 188, 26))];
     const P = p => [mitte[0] + p[0] * C - p[1] * N, mitte[1] + p[0] * N + p[1] * C];
     const lage = (z, rand) => {
       const [a, b, d] = z.map(P), [A, B, D] = Q, n = (B[0] - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (B[1] - A[1]);
@@ -269,9 +269,9 @@ const kaleidoskop = {
     };
     for (const d of this.d) {
       const t = d.tiefe ? Math.min(Math.max(auf - d.tiefe + 1, 0), 1) : 1; if (t <= 0) continue;
-      if (t >= 1 || !d.alt) { lage(d.e, 3.5); continue; }
+      if (t >= 1 || !d.alt) { lage(d.e, 2.5); continue; }
       // klappt über die gemeinsame Kante um
-      const [A, B, C0] = d.alt, k = haus(t), n = d.e.map(p => p === A || p === B ? p : [mische(C0[0], p[0], k), mische(C0[1], p[1], k)]); lage(n, 6);
+      const [A, B, C0] = d.alt, k = haus(t), n = d.e.map(p => p === A || p === B ? p : [mische(C0[0], p[0], k), mische(C0[1], p[1], k)]); lage(n, 3.5);
     }
     const [a, b, d] = [[0, 0], [S, 0], [S / 2, h]].map(P); if (auf < 1.2) linie(c, [a, b, d], 11 * an, INK, true);
   }

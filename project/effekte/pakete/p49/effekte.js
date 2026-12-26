@@ -408,8 +408,10 @@ const p49mond = {
   zeige(f) {
     const G = 872, SAND = 838, g = 3;
     // Kamera: erst dicht am Sand, dann zurück in den Garten; die Linien bleiben im Bild etwa gleich dick
-    const u = sanft(anteil(f, 136, 46)), s = Math.pow(2.36, 1 - u), cx = mische(944, 960, u), cy = mische(632, 540, u), dick = Math.pow(s, -0.8), w = 5 * dick, fein = 3.5 * dick;
+    const u = sanft(anteil(f, 126, 66)), s = Math.pow(2.36, 1 - u), cx = mische(944, 960, u), cy = mische(632, 540, u), dick = Math.pow(s, -0.8) * feinInFahrt(f, [[140, 178]], 0.6), w = 5 * dick, fein = 3.5 * dick;
     this.kamera.setAttribute("transform", `translate(960 540) scale(${r1(s * 1000) / 1000}) translate(${r1(-cx)} ${r1(-cy)})`);
+    // Das Raster steht im Bild still, sonst werden aus dem Himmel große Punkte, die beim Zurückfahren flimmern
+    this.muster = this.muster || [...this.kamera.ownerSVGElement.querySelectorAll("pattern")]; rasterFest(this.muster, 960 - cx * s, 540 - cy * s, s);
     // Garten: Haus, Zaun, Wäschepfähle, Rasen als Fläche mit Rand
     let zaun = strich(`M440,${G - 112}H1880M440,${G - 48}H1880`, w); for (let x = 456; x < 1880; x += 74) zaun += flaeche(`M${x},${G - 14}V${G - 150}l19,-24l19,24V${G - 14}Z`, WEISS, fein);
     this.garten.innerHTML = NATUR.platte(-60, 1980, G + 6, { tiefe: 70, dicke: 22, strich: w, fuell: PAPIER }) + zaun

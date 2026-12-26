@@ -423,21 +423,21 @@ const p26Tauchgang = {
   n: 262,
   baue(svg) {
     // Welt: Schubladenwand 1920 breit und 2700 hoch, oben links eine Empore mit Schreibtisch
-    const B = 192, HB = 132; this.z = [7 * B, 15 * HB];              // die gesuchte Schublade
+    const B = 192, HB = 132; this.z = [7 * B, 10 * HB];              // die gesuchte Schublade
     let wand = "", griffe = ""; for (let j = -1; j < 21; j++) for (let i = 0; i < 10; i++) { const x = i * B, y = j * HB; wand += `M${x + 8},${y + 8}h${B - 16}v${HB - 16}h${16 - B}Z`; griffe += `M${x + 62},${y + 40}h${B - 124}v26h${124 - B}ZM${x + 78},${y + 90}h${B - 156}`; }
-    svg.innerHTML = grund("p26t-r") + `<g class="mo"></g><g class="w"><rect y="-140" width="1920" height="2920" fill="${WEISS}"/>${strich(wand, 3.5)}${strich(griffe, 3)}<g class="fach"></g>
+    svg.innerHTML = grund("p26t-r") + `<g class="mo"></g><g class="w"><rect y="-140" width="1920" height="2920" fill="${WEISS}"/><g class="fugen">${strich(wand, 3.5)}${strich(griffe, 3)}</g><g class="fach"></g>
       <g class="empore">${viereck(-20, -200, 800, 960, PAPIER)}${viereck(-20, 740, 820, 40)}${viereck(90, 110, 210, 210)}${strich("M195,110V320M90,215H300", 3.5)}${viereck(74, 320, 242, 16)}
         ${viereck(100, 582, 22, 158)}${viereck(368, 582, 22, 158)}${viereck(80, 560, 330, 22)}</g><g class="treibt"></g><g class="see"></g><g class="blasen"></g><g class="fig"></g></g>`;
-    for (const k of ["mo", "w", "fach", "treibt", "see", "blasen", "fig"]) this[k] = svg.querySelector("." + k);
+    for (const k of ["mo", "w", "fugen", "fach", "treibt", "see", "blasen", "fig"]) this[k] = svg.querySelector("." + k);
     this.treibt.innerHTML = `<g>${viereck(-60, -78, 120, 74)}${strich("M-36,-54h50M-36,-36h70", 3.5)}${vieleck([[-76, -4], [76, -4], [66, 8], [-66, 8]])}</g><g>${viereck(-15, -34, 30, 34)}${strich("M15,-27h13v18h-13")}</g>`;
   },
   zeige(f) {
     const g = 3.8, C = 46 * g, AB = 92, AN = 200, B = 192, HB = 132, [zx, zy] = this.z, X0 = 610, Y0 = 744;
     // Wasser steigt bis über den Kopf, dann stößt sich die Person ab und taucht: im Bogen von der Empore, steil hinab, unten wieder waagerecht zur Schublade
     const wasser = f < 14 ? 1150 : mische(1150, -110, sanft((f - 14) / 62)), t = sanft((f - AB) / (AN - AB)), A = [X0, Y0 - C], E = [zx - 74, zy + 60];
-    const P = u => { const q = 1 - u; return [0, 1].map(k => q * q * q * A[k] + 3 * q * q * u * [1130, 330][k] + 3 * q * u * u * [930, 1720][k] + u * u * u * E[k]); };
+    const P = u => { const q = 1 - u; return [0, 1].map(k => q * q * q * A[k] + 3 * q * q * u * [1130, 330][k] + 3 * q * u * u * [930, 1120][k] + u * u * u * E[k]); };
     const p = P(t), v0 = P(Math.max(t - 0.02, 0)), v1 = P(Math.min(t + 0.02, 1)), rich = Math.atan2(v1[1] - v0[1], v1[0] - v0[0]) * 180 / Math.PI, cam = Math.max(0, mische(0, zy - 500, sanft((f - AB - 14) / 92)));
-    this.w.setAttribute("transform", ort(0, -cam));
+    this.w.setAttribute("transform", ort(0, -cam)); const fein = feinInFahrt(f, [[AB + 26, AB + 94]], 0.2); [3.5, 3].forEach((b, i) => this.fugen.children[i].setAttribute("stroke-width", r1(b * fein * 100) / 100));
     // Dinge auf dem Tisch schwimmen auf, sobald das Wasser sie erreicht
     const heb = Math.min(Math.max(0, 540 - wasser), 600), wo = Math.sin(f * 0.13);
     [[215, 0.5], [350, 0.8]].forEach(([x, q], i) => { const h = heb; this.treibt.children[i].setAttribute("transform", ort(x + (h ? 14 * wo * q + h * 0.12 * (i ? 1 : -0.4) : 0), 552 - h + (h ? 6 * Math.sin(f * 0.2 + i * 2) : 0), ` rotate(${r1(h ? 9 * Math.sin(f * 0.11 + i) : 0)})`)); });

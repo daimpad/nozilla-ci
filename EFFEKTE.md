@@ -72,6 +72,10 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
 15. **Fahrrad:** Die Stange ist zwischen den Beinen, ein Bein und sein Fuß liegen dahinter.
 16. **Weiches grünes Licht und Strahlen** (`gluehen`, `strahlen`) kehren als Zeichen wieder: Was hilft, leuchtet, wo es passt, auch in anderen Motiven.
 17. **Jedes Motiv hat eine Nummer** (`nr` in `karten.json`). Sie steht in Katalog und Übersicht, wird nie neu vergeben und bleibt, wenn das Motiv neu gezeichnet wird.
+18. **Ruhige Kamerafahrt** (seit dem 26. 12. 2026): Fächer, Fenster, Fugen und Raster flimmern, wenn die Kamera schnell an ihnen vorbeifährt. Weich an-
+    und auslaufen (`MENSCH.weich` statt `haus` oder `weg`), Innenlinien während der Fahrt dünner (`feinInFahrt`, `duenner`), Raster ans Bild heften
+    (`rasterFest`), sonst langsamer (`imTempo`); alle vier in `kern/kern.js`. Figur und Hauptding behalten ihren Strich. Richtwert: In keinem Augenblick
+    wechselt mehr als ein Drittel der Fläche öfter als dreimal je Sekunde zwischen Hell und Dunkel.
 
 Ein Merkmal bekommt die Figur aus `KOPF`: `quelle.py` des Pakets ruft `koepfe(HIER, {"dutt": ("dutt",)})` aus `kern/koepfe.py` auf. Alle
 Angaben stehen am Anfang der Dateien.

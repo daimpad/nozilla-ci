@@ -103,6 +103,20 @@ const umgekehrt = (svg, papier = "#000000") => svg.replaceAll("#000000", "@T").r
 const DICHT = id => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6"/><circle cx="3" cy="3" r="1.75" fill="${PAPIER}"/></pattern>`;
 /* Ein Motiv kürzen: ohne nennt ruhige Strecken [von, bis], dort entfällt jedes zweite Bild; Bewegungen bleiben, wie sie sind */
 const gestrafft = (e, ohne) => { const plan = []; for (let f = 0; f < e.n; f++) if (!ohne.some(([a, b]) => f >= a && f <= b && (f - a) % 2 === 0)) plan.push(f); return { ...e, n: plan.length, zeige(f, ...r) { return e.zeige.call(this, plan[Math.min(Math.floor(f), plan.length - 1)], ...r); } }; };
+/* Tempo ändern, ohne das Motiv neu zu schreiben: l nennt Strecken [ab, bis, Tempo] in alten Bildern, 0.7 läuft langsamer, 1.5 schneller;
+   die Übergänge sind weich. n folgt daraus, `ende` in karten.json ist mitzuziehen. */
+const imTempo = (e, l) => {
+  const plan = [0], rand = 5, an = t => { const u = Math.min(Math.max(t, 0), 1); return u * u * (3 - 2 * u); };
+  for (let x = 0; x < e.n - 1;) { x += l.reduce((v, [a, b, k]) => v + (k - 1) * an((x - a) / rand + 1) * an((b - x) / rand + 1), 1); plan.push(Math.min(Math.round(x * 1000) / 1000, e.n - 1)); }
+  return { ...e, n: plan.length, plan, zeige(f, ...r) { return e.zeige.call(this, plan[Math.min(Math.floor(f), plan.length - 1)], ...r); } };
+};
+/* Ruhige Fahrt: Solange die Kamera schnell ist, werden die Innenlinien dünn, sonst flimmert ein Muster aus Fächern, Fenstern oder Fugen.
+   l nennt die schnellen Strecken [ab, bis]; Ergebnis 1 in Ruhe, sonst klein. Umrisse bleiben, wie sie sind. */
+const feinInFahrt = (f, l, klein = 0.3, rand = 13) => l.reduce((v, [a, b]) => { const t = Math.min(Math.max(Math.min((f - a) / rand + 1, (b - f) / rand + 1), 0), 1); return Math.min(v, 1 - (1 - klein) * t * t * (3 - 2 * t)); }, 1);
+/* dasselbe für fertig gezeichnetes SVG: Linien bis zur Stärke `bis` werden um k dünner */
+const duenner = (s, k, bis = 4.5) => k > 0.99 ? s : s.replace(/stroke-width="([\d.]+)"/g, (a, w) => +w > bis ? a : `stroke-width="${Math.round(w * k * 100) / 100}"`);
+/* Raster einer gezoomten Gruppe `translate(x y) scale(z)` ans Bild heften: Die Punkte bleiben gleich fein und stehen still, nur die Formen fahren */
+const rasterFest = (muster, x, y, z) => muster.forEach(m => m.setAttribute("patternTransform", `scale(${(1 / z).toFixed(5)}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`));
 /* Ein loses Blatt, frei im Raum gedreht (a, b in rad), Mitte (0, 0) */
 function blatt(a, b, g = 1) {
   const p = (x, y) => [g * (x * Math.cos(a) - y * Math.sin(a) * Math.cos(b)), g * (x * Math.sin(a) + y * Math.cos(a) * Math.cos(b)) * 0.8];
