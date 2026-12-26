@@ -19,8 +19,8 @@ satz("p32-wand", 1.6, ("runde-brille",), haelt=[haelt], blinzelt=[dict(haelt, au
 # 263 Süßer Brei: erst die Küche, dann der Platz vor dem Haus
 szenerie("p32-kueche", 1.86, ort="teekueche", ohne=["stuhl", "gegenueber", "stirnseite"])
 szenerie("p32-platz", 1.32, ort="vorplatz", ohne=["laterne", "baum"])
-satz("p32-koch", 1.86, ("kochmuetze",), steht=[pose(270)], staunt=folge(pose(270), pose(270, aus="ueberraschung"), 5), stopp=folge(pose(270, aus="ueberraschung"), pose(270, "stopp", "stopp", augen="gross", brauen="sorge", mund="welle"), 5), ratlos=folge(pose(0), pose(0, aus="schulterzucken", brauen="sorge"), 5),
-     ruft=folge(pose(0, aus="schulterzucken", brauen="sorge"), pose(0, "hoch", "hoch", **gross), 5))
-satz("p32-gast", 1.32, ("bommelmuetze",), steht=[pose(270)], weicht=folge(pose(270), pose(270, "abwehr", "abwehr", **gross), 5), ratlos=folge(pose(0), pose(0, aus="schulterzucken", brauen="hoch"), 5),
-     loeffel=folge(pose(0, "haengend", "gestik_tief", mund="ruhig"), pose(0, "haengend", "haende_brust", augen="zu", mund="o"), 8), kaut=[pose(0, "haengend", "gestik_tief", augen="froh", mund="gepresst"), pose(0, "haengend", "gestik_tief", augen="froh", mund="laecheln")])
 ablegen(HIER, z, m)
+
+# Köpfe der Figuren aus MENSCH (263)
+from koepfe import koepfe
+koepfe(HIER, {"kochmuetze": ("kochmuetze",), "bommel": ("bommelmuetze",)})

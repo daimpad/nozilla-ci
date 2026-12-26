@@ -54,4 +54,4 @@ B.ding("tuer-offen", "eingangstuer", s=4, zustand="offen")
 B.fertig(*sys.argv[1:2])
 
 # Köpfe der Figuren aus MENSCH (277, 282, 285, 288)
-koepfe(HIER, {"fedora": ("fedora",), "tolle": ("tolle",), "knoten": ("zwei-knoten",), "kappe": ("schirmmuetze",), "schwanz": ("pferdeschwanz",)})
+koepfe(HIER, {"fedora": ("fedora",), "tolle": ("tolle",), "knoten": ("zwei-knoten",), "kappe": ("schirmmuetze",), "schwanz": ("pferdeschwanz",), "afro": ("afro",), "rbrille": ("runde-brille",), "zopf": ("ein-zopf-vorn",), "schnauzer": ("schnauzer",)})
