@@ -1,0 +1,13 @@
+{
+  "id": "nozilla",
+  "name": "nozilla",
+  "farben": {"grund": "#FFFEE5", "flaeche": "#FFFFFF", "tinte": "#000000", "akzent": "#00FF9C", "gedaempft": "#000000A8"},
+  "schriften": {
+    "titel": {"familie": "Zilla Slab", "datei": "../../project/fonts/ZillaSlab-Bold.ttf"},
+    "text": {"familie": "Inter", "datei": "../../project/fonts/Inter-Regular.ttf", "dateiFett": "../../project/fonts/Inter-SemiBold.ttf"},
+    "bezeichnung": {"familie": "Space Mono", "datei": "../../project/fonts/SpaceMono-Bold.ttf", "sperrungEm": 0.12}
+  },
+  "karten": {"schatten": 12, "radius": 0},
+  "wortmarke": "../../project/assets/nozilla-logo.svg",
+  "claim": "Gute digitale Dienste."
+}

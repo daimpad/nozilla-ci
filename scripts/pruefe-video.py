@@ -3,12 +3,12 @@
 
 Aufruf:
     python3 scripts/pruefe-video.py <video.mp4> [--woerter w.json] [--klaenge k.json] [--regung r.json]
-                                    [--bericht bericht.md] [--zeitleiste bild.png]
+                                    [--bericht bericht.md] [--zeitleiste bild.png] [--profil profil.json]
     python3 scripts/pruefe-video.py --selbsttest
 
 Gemessen wird am fertigen Video (MP4) selbst. Gelesen wird nur; geschrieben
 werden allein Bericht und Zeitleiste, wenn sie verlangt sind. Der Rückgabewert
-ist 1, wenn es Fehler gibt. Braucht ffmpeg und ffprobe, numpy und Pillow.
+ist 1, wenn es Fehler gibt. Mit --profil gelten die vier Farben eines anderen CI. Braucht ffmpeg und ffprobe, numpy und Pillow.
 
 Fehler (verstößt sicher gegen VIDEO.md):
   format       1920 × 1080, 30 fps, H.264 und AAC (Abschnitt 2)
@@ -1220,12 +1220,21 @@ def main() -> int:
     ap.add_argument("--regung", type=Path, help="Regung im Stand als JSON (Liste oder <szene>.bilder.json)")
     ap.add_argument("--bericht", type=Path, help="Bericht als Markdown in diese Datei")
     ap.add_argument("--zeitleiste", type=Path, help="Zeitleiste als PNG in diese Datei")
+    ap.add_argument("--profil", type=Path, help="profil.json eines anderen CI (PROFIL.md): Seine Farben gelten statt der von nozilla")
     ap.add_argument("--selbsttest", action="store_true")
     a = ap.parse_args()
     if a.selbsttest:
         return selbsttest()
     if not a.video:
         ap.error("Video oder --selbsttest angeben")
+    if a.profil:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import profil
+        try:
+            farben = profil.lade(a.profil)["farben"]
+        except profil.Fehler as e:
+            sys.exit(f"✗ {e}")
+        FARBEN[:] = [profil.rgb(farben[k]) for k in ("grund", "flaeche", "tinte", "akzent")]
     lies = lambda p: json.loads(p.read_text(encoding="utf-8")) if p else None
     woerter, klaenge, regung = lies(a.woerter), lies(a.klaenge), lies(a.regung)
     e = auswerten(a.video, woerter, klaenge, regung)

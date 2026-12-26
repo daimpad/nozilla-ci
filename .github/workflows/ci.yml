@@ -55,6 +55,11 @@ jobs:
       - name: Rechenbibliothek der Hausfigur (shapely, feste Version)
         run: pip install --quiet -r scripts/requirements.txt
 
+      - name: CI-Profil — nozilla wie VIDEO.json, Beispiel gültig, Umfärben
+        run: |
+          python3 scripts/profil.py --check
+          python3 scripts/profil.py profil/beispiel/profil.json
+
       - name: Hausfigur — Vorlagen aktuell
         run: python3 scripts/build-figur.py --check
 

@@ -1,0 +1,13 @@
+{
+  "id": "beispiel",
+  "name": "Stadtbibliothek Schieferwiek",
+  "farben": {"grund": "#EAF1F6", "flaeche": "#FFFFFF", "tinte": "#14284B", "akzent": "#FFB02E", "gedaempft": "#14284BB8"},
+  "schriften": {
+    "titel": {"familie": "Sora", "datei": "schriften/Sora-Bold.ttf"},
+    "text": {"familie": "Source Sans 3", "datei": "schriften/SourceSans3-Regular.ttf", "dateiFett": "schriften/SourceSans3-Bold.ttf"},
+    "bezeichnung": {"familie": "Barlow", "datei": "schriften/Barlow-Bold.ttf", "sperrungEm": 0.06}
+  },
+  "karten": {"schatten": 6, "radius": 16},
+  "wortmarke": "wortmarke.svg",
+  "claim": "Offen für alle."
+}

@@ -52,6 +52,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |
 | Material for download | [`MATERIAL.md`](./MATERIAL.md) | Material for download |
+| Film in the CI of a client | [`PROFIL.md`](./PROFIL.md) | Other CI |
 
 **Green Marker Element**
 - Use `<mark class="g">keyword</mark>` for 1–3 key terms per paragraph

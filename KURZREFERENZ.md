@@ -116,6 +116,12 @@ Ausgelagert aus [CLAUDE.md](./CLAUDE.md): die verdichteten Regeln und Entscheidu
 - `scripts/pruefe-serie.py <series folder>` reads code, text and stills; `scripts/pruefe-video.py <video.mp4>` measures the rendered film
 - Errors in a finished video: format, loudness, foreign colours, grey or gradient areas, fades, more than one green spot, a sound reaching into a word (needs `--woerter` and `--klaenge`), subtitles in the picture, flashing (a quarter of the picture or more, over three flashes per second; measured inside effects too, over three light/dark changes per second is a hint); everything else is a hint
 
+**Other CI** ([`PROFIL.md`](./PROFIL.md), decided 26.12.2026)
+- A film can appear in the CI of a client: one file `profil.json` names colours, fonts, card shadow and radius, wordmark and claim; every step takes it with `--profil`, without it nozilla applies
+- The drawing style stays (line widths, dot screens, shadows inside drawings, house figure); only light grounds; no nozilla intro, outro or signet, the film ends with the wordmark of the profile
+- Everything is drawn in the four nozilla colours and recoloured at the end by `scripts/profil.py`; so a new motif uses only these four colours. Scene files carry id and state of the profile, the VideoStudio refuses to mix them
+- A client's profile does not belong in this public repository; `profil/beispiel/` is an invented one
+
 **Names** ([`NAMEN.md`](./NAMEN.md), decided 18.12.2026)
 - Places, organisations and people are invented and come from the pool `project/namen/namen.json`; real is only the thing a film explains (with source). If that thing itself shows real places (e.g. a council portal), the series lists them with an E-number in `namen-ausnahmen.txt`
 - First names 45 % female, 45 % male, 10 % open; about 70 % long common in Germany, 30 % international; every name belongs to one series (`belegt`); series may use roles instead of names
