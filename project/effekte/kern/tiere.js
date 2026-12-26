@@ -101,17 +101,15 @@ function elefant(o = {}) {
   s += beide(q => tierflaeche(tierkurve(sp([[34, -150], [36, -60], [30, -14], [38, -6], [84, -6], [96, -20], [96, -150]], q)), w));
   // Leib
   s += tierflaeche(tierkurve([[-140, -420], [-206, -350], [-246, -250], [-244, -160], [-196, -96], [-100, -76], [0, -72], [100, -76], [196, -96], [244, -160], [246, -250], [206, -350], [140, -420]], true), w);
-  // Vorderbeine wachsen ohne Naht aus dem Leib: oben offen, Knie mit Falten, vier Nägel
+  // Vorderbeine wachsen ohne Naht aus dem Leib: oben offen, Knie mit Falten, drei Nägel
   s += beide(q => tierflaeche(tierkurve(sp([[96, -214], [92, -150], [98, -96], [90, -44], [82, -14], [92, -2], [150, 1], [208, -2], [217, -14], [210, -48], [214, -100], [224, -152], [222, -214]], q)), w)
-    + tierlinie(`M${q * 118},-104Q${q * 150},-93 ${q * 186},-106M${q * 126},-88Q${q * 152},-79 ${q * 178},-90M${q * 112},-196Q${q * 126},-188 ${q * 146},-190`, zart)
-    + [100, 128, 157, 186].map((x, i) => tierlinie(`M${q * (x - 10)},-3C${q * (x - 11)},${[-20, -25, -25, -20][i]} ${q * (x + 11)},${[-20, -25, -25, -20][i]} ${q * (x + 12)},-3`, fein)).join(""));
+    + tierlinie(`M${q * 122},-98Q${q * 152},-87 ${q * 182},-100`, zart)
+    + [110, 146, 182].map((x, i) => tierlinie(`M${q * (x - 13)},-3C${q * (x - 14)},${[-24, -28, -24][i]} ${q * (x + 14)},${[-24, -28, -24][i]} ${q * (x + 15)},-3`, fein)).join(""));
   // Ohren: große Lappen mit gewelltem Rand, oben umgeschlagen
   s += beide(q => { const a = ohr * (q < 0 ? 1 : 0.8), P = [[70, -486], [122, -548 - a * 0.6], [196, -572 - a], [272, -556 - a], [318 + a * 0.6, -500 - a * 0.7], [322 + a, -430 - a * 0.4], [300 + a, -378], [304 + a * 0.8, -334], [268 + a * 0.6, -290], [236 + a * 0.4, -286], [212, -256], [168, -272], [126, -318], [84, -372]];
     return tierflaeche(tierkurve(sp(P, q), true), w)
-      + tierlinie(tierkurve(sp([[136, -520 - a * 0.5], [198, -530 - a * 0.8], [252 + a * 0.4, -508 - a * 0.7], [284 + a * 0.6, -462 - a * 0.5]], q)), fein)
-      + tierlinie(tierkurve(sp([[266 + a * 0.6, -398], [244 + a * 0.5, -350], [216 + a * 0.3, -318]], q)) + tierkurve(sp([[206 + a * 0.3, -420], [200 + a * 0.3, -386], [180, -352]], q)), zart); });
+      + tierlinie(tierkurve(sp([[136, -520 - a * 0.5], [198, -530 - a * 0.8], [252 + a * 0.4, -508 - a * 0.7], [284 + a * 0.6, -462 - a * 0.5]], q)), fein); });
   // Kopf: zwei Höcker, eingezogene Schläfen, Backen, die in den Rüssel laufen
-  s += tierlinie(`M${ecken([[kx - 16, -590 + ky]])}q-8,-14 -4,-26M${ecken([[kx, -586 + ky]])}q0,-18 8,-30M${ecken([[kx + 15, -590 + ky]])}q5,-12 16,-18`, fein);
   s += tierflaeche(tierkurve([[0, -580], [-44, -598], [-92, -576], [-120, -524], [-116, -470], [-130, -420], [-118, -362], [-84, -322], [-40, -300], [0, -296], [40, -300], [84, -322], [118, -362], [130, -420], [116, -470], [120, -524], [92, -576], [44, -598]].map(([x, y]) => [x + kx, y + ky]), true), w);
   // Maul unter dem Rüssel, sichtbar, wenn der Rüssel zur Seite geht
   if (ruessel > 0.3) s += m.auf > 0.3 ? `<ellipse cx="${r1(kx - 4)}" cy="${r1(-318 + ky)}" rx="20" ry="${r1(13 * m.auf)}"/>` : tierlinie(`M${r1(kx - 32)},${r1(-322 + ky)}q28,${r1(16 * m.mund + 4)} 56,0`, fein);
@@ -128,11 +126,11 @@ function elefant(o = {}) {
   const li = rand(1), re = rand(-1), n = T.length - 1, e = T[n], vor = [e[0] - T[n - 1][0], e[1] - T[n - 1][1]], vl = Math.hypot(...vor), sch = [e[0] + vor[0] / vl * 13, e[1] + vor[1] / vl * 13];
   s += tierflaeche(tierkurve([...li.slice(4), sch, ...re.slice(4).reverse()]), w);
   // Falten: abwechselnd von beiden Seiten, folgen der Rundung
-  let falten = ""; for (let i = 7; i < n - 3; i += 2) { const [a, b] = i % 4 === 3 ? [li[i], re[i]] : [re[i], li[i]], u = i % 4 === 3 ? 0.62 : 0.5, v = T[Math.min(i + 1, n)], z = [v[0] - T[i][0], v[1] - T[i][1]], p = t => [mische(a[0], b[0], t), mische(a[1], b[1], t)], c = p(u / 2); falten += `M${ecken([p(0.05)])}Q${ecken([[c[0] + z[0] * 0.75, c[1] + z[1] * 0.75], p(u)])}`; }
+  let falten = ""; for (let i = 7; i < n - 3; i += 4) { const [a, b] = i % 8 === 7 ? [li[i], re[i]] : [re[i], li[i]], u = i % 8 === 7 ? 0.62 : 0.5, v = T[Math.min(i + 1, n)], z = [v[0] - T[i][0], v[1] - T[i][1]], p = t => [mische(a[0], b[0], t), mische(a[1], b[1], t)], c = p(u / 2); falten += `M${ecken([p(0.05)])}Q${ecken([[c[0] + z[0] * 0.75, c[1] + z[1] * 0.75], p(u)])}`; }
   s += tierlinie(falten, zart);
   // Nüstern an der Spitze
   { const c = [e[0] + vor[0] / vl * 3, e[1] + vor[1] / vl * 3], x = [-vor[1] / vl, vor[0] / vl]; s += [-1, 1].map(q => `<circle cx="${r1(c[0] + q * x[0] * 9)}" cy="${r1(c[1] + q * x[1] * 9)}" r="3.6"/>`).join(""); }
   // Augen klein und seitlich, Falte darunter, Brauen
-  s += beide(q => tierauge(q * 78 + kx * 1.3, -432 + ky * 1.3, 18, m, blick, zu, fein) + tierlinie(`M${ecken([[q * 60 + kx * 1.3, -404 + ky * 1.3]])}q${q * 18},10 ${q * 36},-2`, zart) + tierbraue(q * 78 + kx * 1.2, -464 + ky, 22, m, q, fein * 1.3));
+  s += beide(q => tierauge(q * 78 + kx * 1.3, -432 + ky * 1.3, 18, m, blick, zu, fein) + tierbraue(q * 78 + kx * 1.2, -464 + ky, 22, m, q, fein * 1.3));
   return s;
 }

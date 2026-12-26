@@ -16,7 +16,7 @@ szenerie("lager", {"ort": "keller", "ohne": ["akten", "werkzeugkiste", "karton3"
     "dinge": [{"id": "truhe", "ding": "truhe", "ort": [4.9, 3.2, 0], "zustand": "zu"}], "figuren": [], "kamera": nah("schrank", "truhe", "karton2")}, 1, 2)
 # Riesenstempel
 szenerie("platz", {"buehne": buehne(8, 8), "dinge": [
-    {"id": "d1", "ding": "pflanze", "ort": [1, 5.6, 0]}, {"id": "d2", "ding": "karton", "ort": [5.8, 0.8, 0]}, {"id": "d3", "ding": "server", "ort": [0.8, 2.2, 0]},
+    {"id": "d1", "ding": "pflanze", "ort": [0.5, 6.9, 0]}, {"id": "d2", "ding": "karton", "ort": [5.8, 0.8, 0]}, {"id": "d3", "ding": "server", "ort": [0.8, 2.2, 0]},
     {"id": "d4", "ding": "papierkorb", "ort": [6.4, 3.4, 0]}, {"id": "d5", "ding": "tisch", "ort": [2.6, 0.6, 0]}, {"id": "d6", "ding": "laptop", "ort": [2.9, 0.7, 24]}],
     "figuren": [{"id": "a", "ort": [3.2, 6.9], "theta": 45, "mimik": "staunen"}], "kamera": T}, 1.5)
 # Falltür, die Figur einmal erstaunt und einmal ruhig

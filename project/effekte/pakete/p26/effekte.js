@@ -51,10 +51,7 @@ const feder = (f, ab, weite, takt = 0.8, dauer = 14) => f < ab ? 0 : weite * Mat
 
 /* ---- Figuren ---- */
 /* Füße im ruhigen Stand, je Blickrichtung */
-function fuesse(x, y, blick, g) {
-  const a = blick * Math.PI / 180, s1 = Math.sin(a), c1 = Math.cos(a), q = Math.abs(s1), v = s1 < -0.01 ? -1 : 1;
-  return [0, 1].map(i => { const s = i ? 1 : -1, nah = s * s1 < 0 ? 1 : -1; return { fuss: [x + (q > 0.9 ? 0 : s * 8.5 * c1 + (q > 0.1 ? nah * -2 * v * q : 0)) * g, y - (nah < 0 ? 3 * q * g : 0)], winkel: 0 }; });
-}
+const fuesse = (x, y, blick, g) => MENSCH.stand(x, y, blick, g);
 /* Drehbuch einer Figur. akte, der Reihe nach:
      ["geh", ab, zielX, { lauf, y, mit }]    gehen; mit(s): was dabei anders ist als beim leeren Gang (tragen)
      ["dreh", ab, blick, n]                  umdrehen, ein Fuß nach dem anderen
@@ -321,10 +318,25 @@ const p26Eisberg = {
   baue(svg) {
     svg.innerHTML = `<defs>${RASTER("p26e-r")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g class="see"></g><g class="w"><g class="eis"></g><g class="dinge"></g></g><g class="wolken"></g><g class="linie"></g>`;
     for (const k of ["see", "w", "eis", "dinge", "wolken", "linie"]) this[k] = svg.querySelector("." + k);
-    // eingefroren: was den kleinen Auftritt oben trägt
-    const kabel = [[[-560, 1040], [-300, 1180], [-60, 1040]], [[90, 1010], [300, 1170], [560, 960]], [[-420, 1560], [-120, 1660], [160, 1560]], [[-620, 1060], [-660, 1300], [-560, 1440]], [[640, 1000], [700, 1240], [560, 1420]], [[0, 1080], [40, 1300], [20, 1440]]];
-    neu(this.dinge, strich(kabel.map(k => kurve(k)).join(""), 9, rund));
-    for (const [n, x, y, h] of [["p26-regal", -640, 1090, 470], ["p26-server", -140, 1080, 440], ["p26-server", 120, 1130, 440], ["p26-karteikasten", 640, 1060, 330], ["p26-schrank", 520, 1560, 380], ["akten", 50, 1590, 260], ["p26-tresor", -470, 1610, 370], ["telefon", 380, 800, 270]]) ding26(this.dinge, n, "p26e-r", x, y, h);
+    // eingefroren: was den kleinen Auftritt oben trägt. Jedes Kabel steckt mit beiden Enden in einer Buchse
+    for (const [n, x, y, h] of [["p26-regal", -690, 1090, 450], ["p26-karteikasten", 690, 1060, 320], ["p26-schrank", 520, 1600, 400], ["akten", 280, 1700, 190], ["p26-tresor", -490, 1610, 370], ["telefon", 400, 800, 270]]) ding26(this.dinge, n, "p26e-r", x, y, h);
+    const S = this.S = [[-270, 1090], [0, 1130], [270, 1090], [0, 1640]], vorn = (i, u, v) => [S[i][0] + u, S[i][1] - u / 2 - v], oben = i => [S[i][0], S[i][1] - 418 + 58];
+    neu(this.dinge, S.map(s => bei(...s, this.schrank())).join(""));
+    const stecker = ([x, y], hoch) => viereck(x - 9, hoch ? y - 30 : y - 4, 18, 34, WEISS, 5), kabel = (a, b, tief, bOben) => { const A = [a[0], a[1] + 30], B = [b[0], b[1] + (bOben ? -30 : 30)]; return [`M${ecken([A])}C${ecken([[A[0], A[1] + tief], bOben ? [B[0], B[1] - tief * 0.9] : [B[0], B[1] + tief], B])}`, stecker(a) + stecker(b, bOben)]; };
+    const z = [kabel(vorn(0, 84, 34), vorn(1, 34, 34), 110), kabel(vorn(1, 84, 34), vorn(2, 34, 34), 110), kabel(vorn(0, 34, 34), [-474, 1286], 150, 1), kabel(vorn(2, 84, 34), [752, 1006], 170), kabel(vorn(1, 59, 34), oben(3), 60, 1), kabel(vorn(3, 34, 34), [-430, 1500], 150), kabel(vorn(3, 84, 34), [522, 1562], 190), kabel([428, 700], oben(2), 40, 1)];
+    neu(this.dinge, strich(z.map(k => k[0]).join(""), 9, rund) + z.map(k => k[1]).join(""));
+    // Mauseloch unten im Aktenschrank; wer darin wohnt, schaut heraus
+    this.lampen = neu(this.dinge, "<g></g>"); this.maus = neu(this.dinge, "<g></g>");
+  },
+  /* Serverschrank, schwarz mit weißen Kanten: vordere untere Ecke bei 0/0, Vorderseite rechts */
+  schrank() {
+    const q = 118, h = 300, V = (u, v) => [u, -u / 2 - v], feld = (u, v, b, k) => vieleck([V(u, v), V(u + b, v), V(u + b, v + k), V(u, v + k)], INK, 3.5).replaceAll(`stroke="${INK}"`, `stroke="${WEISS}"`);
+    return vieleck([[0, 0], [q, -q / 2], [q, -q / 2 - h], [0, -q - h], [-q, -q / 2 - h], [-q, -q / 2]], INK, 5) + strich(`M${-q + 5},${-q / 2 - h + 1}L0,${-h}L${q - 5},${-q / 2 - h + 1}M0,${-h}V-6`, 3.5).replaceAll(INK, WEISS) + [80, 152, 224].map(v => feld(18, v, 82, 50) + strich(`M${ecken([V(54, v + 25)])}L${ecken([V(88, v + 25)])}`, 3.5).replaceAll(INK, WEISS)).join("") + strich([90, 120, 150, 180].map(v => `M-96,${-48 - v}L-24,${-12 - v}`).join(""), 3).replaceAll(INK, WEISS);
+  },
+  /* Maus im Loch: kommt mit u von 0 bis 1 hervor */
+  mausImLoch(f, u) {
+    const lid = f % 70 > 64 ? 1 : 0, nase = 1.6 * Math.sin(f * 0.9), x = mische(70, 0, u);
+    return `${flaeche("M-38,19V-40Q-38,-84 0,-103Q38,-122 38,-78V-19Z", INK, 5)}<clipPath id="p26e-l"><path d="M-160,80V-160H38V-19L-38,19V80Z"/></clipPath><g clip-path="url(#p26e-l)">${bei(x - 22, -14, `${kreis(-4, -44, 17, WEISS, 4)}${kreis(26, -46, 17, WEISS, 4)}${flaeche("M42,-22Q40,12 8,14Q-24,14 -44,2Q-28,-34 6,-40Q38,-42 42,-22Z", WEISS, 4)}${lid ? strich("M-10,-14q6,5 12,0", 4, rund) : kreis(-3, -15, 5, INK, 0)}${kreis(-43, 1 + nase * 0.5, 6, INK, 0)}${strich(`M-26,4L-58,${r1(-8 + nase)}M-26,8L-56,${r1(14 + nase)}`, 3, rund)}`)}</g>`;
   },
   zeige(f) {
     // Kamera: erst nah an der Spitze, dann hinab, zuletzt so weit zurück, dass beides im Bild ist
@@ -338,6 +350,8 @@ const p26Eisberg = {
     const g = 1.62, winkt = f < 10 ? 0 : 1, sw = 16 * Math.sin((f - 10) * 0.34), p = { x: 4, y: -178, g, wer: "bommel", blick: 0, lid: MENSCH.lid(f, 4), strich: w * mische(0.95, 0.6, b), beine: fuesse(4, -178, 0, g), mund: "froh", augen: f > 14 ? "froh" : "punkt", kopf: { neig: winkt * 3 * Math.sin((f - 10) * 0.17) } };
     const u = gleit(f, 6, 12), arme = [{ winkel: [8, 10] }, { winkel: [mische(8, 128, u), mische(10, 34 + sw, u)], hand: "offen" }];
     this.eis.innerHTML = vieleck(berg, WEISS, w) + strich("M-60,-190L-20,-96L-46,14M-20,-96L104,-120M-96,-96L-20,-96M-190,14L-300,330L-610,380M-300,330L-60,470L214,14M-60,470L520,220M-60,470L-300,330M-46,14L-60,470M-1010,620L-760,760M1060,800L820,900L720,520M-1010,1420L-800,1330M-330,2010L-240,1840L-640,1700M-240,1840L90,2120M-240,1840L160,1800L420,1900M160,1800L90,2120M860,1640L800,1500", w3) + MENSCH.zeichne({ ...p, arme });
+    this.lampen.innerHTML = this.S.map(([x, y], i) => [80, 152, 224].map((v, j) => zufall(Math.floor((f + i * 7 + j * 11) / 16) * 5 + i * 13 + j * 3) > 0.4 ? bei(x + 34, y - 17 - v - 25, kreis(0, 0, 7, WEISS, 0)) : "").join("")).join("");
+    this.maus.innerHTML = bei(588, 1532, this.mausImLoch(f, gleit(f, 112, 12) - gleit(f, 134, 6) + gleit(f, 146, 14)));
     // Wasserlinie auch vor dem Eis, damit die Spitze im Wasser steckt
     let d = ""; const l = ort(-200, 0)[0], r = ort(226, 0)[0]; for (let x = Math.floor(l / 15) * 15; x <= r + 15; x += 15) d += `${d ? "L" : "M"}${x},${r1(NATUR.wellenhoehe(f, x + 5, see))}`;
     this.linie.innerHTML = see.oben > -20 ? strich(d, 5, rund) : "";
@@ -393,7 +407,7 @@ const p26Ranke = {
     const wackel = 3 * Math.sin((f - 14) * 0.9) * (f > 14 && f < 44 ? 1 : 0);
     this.fig.innerHTML = bei(952, G - 136, `<g>${this.karte(1, GRUEN)}</g>`, wackel) + this.topf.innerHTML;
     // Person schläft auf dem Hocker, der Kopf sinkt; am Morgen steht sie auf, staunt und zeigt hinauf
-    const g = 3.9, X = 716, S = [X, G - 74], WACH = 168, atem = Math.sin(f / 26 * Math.PI), sitzt = { x: X, y: G, blick: 90, g, wer: "dutt", sitz: S, beine: fuesse(X + 11 * g, G, 90, g), augen: f < WACH - 4 ? "zu" : "gross", brauen: f < WACH - 4 ? "keine" : "hoch", mund: f < WACH - 4 ? "klein" : "staunen", kruemme: 11 + 1.5 * atem, lehne: 4, kopf: { neig: 20 + 3 * atem }, arme: [{ zu: [X + 12 * g, G - 74 - 9 * g] }, { zu: [X + 14 * g, G - 74 - 8 * g] }] };
+    const g = 3.9, X = 640, S = [X, G - 74], WACH = 168, atem = Math.sin(f / 26 * Math.PI), sitzt = { x: X, y: G, blick: 90, g, wer: "dutt", sitz: S, beine: fuesse(X + 11 * g, G, 90, g), augen: f < WACH - 4 ? "zu" : "gross", brauen: f < WACH - 4 ? "keine" : "hoch", mund: f < WACH - 4 ? "klein" : "staunen", kruemme: 11 + 1.5 * atem, lehne: 4, kopf: { neig: 20 + 3 * atem }, arme: [{ zu: [X + 12 * g, G - 74 - 9 * g] }, { zu: [X + 14 * g, G - 74 - 8 * g] }] };
     const wach = gleit(f, WACH - 8, 12), auf = gleit(f, WACH + 8, 14), oben = gleit(f, WACH + 26, 12), H0 = MENSCH.stelle(sitzt).huefte, sx = X + 11 * g;
     const sitz2 = { ...sitzt, kruemme: mische(sitzt.kruemme, 0, wach), lehne: mische(4, -6, wach), kopf: { neig: mische(20 + 3 * atem, -20, wach) }, seh: [0.2, -0.9 * wach] };
     const steht = { x: sx, y: G, blick: 90, g, wer: "dutt", beine: fuesse(sx, G, 90, g), augen: "gross", brauen: "hoch", mund: "froh", lehne: -5, kopf: { neig: -20 }, seh: [0.2, -0.9], lid: MENSCH.lid(f, 3), arme: [{ von: { winkel: [8, 12] }, nach: { winkel: [138, 8], hand: "zeigen" }, t: oben }, { winkel: [8, 14] }] };
@@ -545,8 +559,10 @@ const p26Anker = {
     const danach = t >= 66 ? { kopf: { neig: 9 * Math.sin(Math.PI * Math.min((t - 66) / 34, 1)) }, brauen: t < 92 ? "sorge" : "keine", mund: t < 92 ? "welle" : "gepresst" } : {};
     const fig = MENSCH.zeichne(dazu({ ...p0, ...danach }, schreck, hebt));
     const rad2 = strich(`M${FX + 44 * g * 0.9},${FY - 40}L${rx + 8},${ry + 4}`, 12) + strich(`M${FX + 44 * g * 0.9},${FY - 40}L${rx + 8},${ry + 4}`, 4, ' style="stroke:#fff"') + bei(rx, ry, `<ellipse rx="11" ry="46" fill="${WEISS}"${st(5)}/><ellipse rx="4" ry="36" fill="${PAPIER}"${st(3)}/>`, 12);
-    const haus2 = viereck(-268, -186, 220, 150) + viereck(-240, -154, 62, 54, PAPIER, 3.5) + viereck(-138, -154, 62, 54, PAPIER, 3.5) + viereck(-290, -206, 264, 22) + viereck(-226, -292, 50, 88) + viereck(-226, -272, 50, 22, "url(#p26a-r)", 3.5) + viereck(-234, -304, 66, 16);
-    const rumpf = flaeche("M-380,-62H-20V-40H226V-74Q330,-78 392,-92Q366,30 270,76H-318Q-372,30 -380,-62Z") + strich("M-376,-26H-20M-20,-6H372", 3.5) + kreis(-250, 14, 15, PAPIER, 3.5) + kreis(-150, 14, 15, PAPIER, 3.5) + viereck(-366, -98, 24, 38) + strich("M-336,52h-52m0,-28v56", 7, rund);
+    const haus2 = viereck(-268, -186, 220, 150) + viereck(-240, -154, 62, 54, PAPIER, 3.5) + viereck(-138, -154, 62, 54, PAPIER, 3.5) + viereck(-290, -206, 264, 22) + viereck(-226, -292, 50, 88) + viereck(-226, -274, 50, 24, INK, 5) + viereck(-234, -304, 66, 16);
+    // Rumpf in einem Zug, schwarz: Die Bordkante läuft vom Heck bis zum Bug durch, die weiße Linie darunter folgt ihr und endet innen
+    const rumpf = viereck(-364, -100, 26, 50) + strich("M-330,52h-58m0,-28v56", 7, rund) + flaeche("M-384,-66Q-180,-40 60,-42Q270,-46 398,-98Q374,28 272,76H-316Q-372,34 -384,-66Z", INK)
+      + strich("M-360,-32Q-170,-10 60,-12Q250,-16 364,-52", 3.5, rund).replaceAll(INK, WEISS) + kreis(-250, 26, 16, PAPIER, 0) + kreis(-150, 28, 16, PAPIER, 0) + kreis(-50, 28, 16, PAPIER, 0);
     this.boot.innerHTML = `<g transform="translate(${r1(X)} ${r1(by)}) rotate(${r1(kippt)})">${haus2}${rad2}${fig}${rumpf}</g>`;
     // Rechner auf dem Grund: der Zug kippt ihn an, dann setzt er sich wieder
     const hops = halt ? Math.sin(Math.PI * Math.min((t - 46) / 14, 1)) : 0, ax = 400, ay = G, kw = 6 * hops;

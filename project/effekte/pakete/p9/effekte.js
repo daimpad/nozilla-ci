@@ -156,7 +156,7 @@ const megafon = {
     const K = MENSCH.stelle(p).kopf, mx = K[0] + 14.5 * g, my = K[1] + 6 * g, L = 330, c = Math.cos(Math.PI * u), r0 = 22, r2 = 100, cx = mx + mische(L / 2 + 8, L / 2 + 14, u) - 84 * kipp + 10 * kipp, zit = 5 * Math.sin(f * 1.7) * druck, my2 = my + 26 * kipp + zit;
     const P = (x, y) => [cx + (x - L / 2) * c, my2 + y], q = 24 * Math.abs(Math.sin(Math.PI * u));
     const mund = (x, r, w) => `<ellipse cx="${r1(P(x, 0)[0])}" cy="${r1(my2)}" rx="${r1(Math.max(q * r / 60, 8))}" ry="${r}" fill="${x > 100 ? "url(#p9m-r)" : WEISS}" stroke="${INK}" stroke-width="${w}"/>`;
-    const griff = P(78, 0)[0], m = rechteck(griff - 11, my2 + 20, 22, 78, WEISS, 5) + (c > 0 ? "" : mund(L - 8, r2, 5)) + flaeche([P(14, -r0), P(L - 8, -r2), P(L - 8, r2), P(14, r0)], WEISS, 5) + rechteck(P(0, 0)[0] - 10, my2 - 32, 20, 64, WEISS, 5) + strich(`M${ecken([P(130, -48)])}V${r1(my2 + 48)}M${ecken([P(156, -54)])}V${r1(my2 + 54)}`, 3.5) + (c > 0 ? mund(L - 8, r2, 5) : "");
+    const griff = P(78, 0)[0], m = rechteck(griff - 11, my2 + 20, 22, 78, WEISS, 5) + (c > 0 ? "" : mund(L - 8, r2, 5)) + flaeche([P(14, -r0), P(L - 8, -r2), P(L - 8, r2), P(14, r0)], INK, 5) + rechteck(P(0, 0)[0] - 10, my2 - 32, 20, 64, WEISS, 5) + strich(`M${ecken([P(130, -48)])}V${r1(my2 + 48)}M${ecken([P(156, -54)])}V${r1(my2 + 54)}`, 4).replace(INK, WEISS) + (c > 0 ? mund(L - 8, r2, 5) : "");
     // Die nahe Hand hält den Griff, nach dem Drehen den Trichter von der Seite; die ferne stützt von unten
     const hA = [mx + 78, my2 + 62], hB = [mx + 74, my2 + 40];
     p.ding = m; p.arme = [{ zu: [mische(hA[0], hB[0], u), mische(hA[1], hB[1], u)], hand: "faust", haelt: true }, { zu: [mische(mx + 104, mx + 92, u), my2 + mische(60, 74, u)], hand: "offen", lage: "hinten" }];
@@ -317,10 +317,10 @@ const protokollSchlaeft = {
     // Lade: offen, zuziehen in drei Rucken, atmet danach
     const auf = weg(f, 8, 18), zu = weg(f, 172, 9) * 0.36 + weg(f, 184, 9) * 0.34 + weg(f, 196, 9) * 0.3, atem = f > 212 ? 0.09 * (1 - Math.cos((f - 212) * PI2 / 26)) : 0, d = 3.1 * (auf - zu) + atem;
     const front = (z, h, l) => flaeche(P([0.25, l, z], [A - 0.25, l, z], [A - 0.25, l, z + h], [0.25, l, z + h]), WEISS, 6) + `<g transform="${ebene("r", 0, l, z + h, s)}">${rechteck(24 * s * A / 2 - 62, 10 * s * 0.4, 124, 40, PAPIER, 5)}${strich(`M${24 * s * A / 2 - 40},${h * s - 40}v16h80v-16`, 8)}</g>`;
-    let g = kasten(-1.2, -1.2, -7, A + 2.4 + 1.2, L + 7.6, 7, s, R, PAPIER);
-    g += kasten(0, 0, 0, A, L, H2, s, WEISS, WEISS, R) + front(3, 20, L) + front(66, 23, L);
+    let g = kasten(-1.2, -1.2, -7, A + 2.4 + 1.2, L + 7.6, 7, s, R, PAPIER, WEISS, 5);
+    g += kasten(0, 0, 0, A, L, H2, s, WEISS, WEISS, R, 5) + front(3, 20, L) + front(66, 23, L);
     // Öffnung der offenen Lade
-    g += flaeche(P([0.25, L, z0], [A - 0.25, L, z0], [A - 0.25, L, z0 + zh + 13], [0.25, L, z0 + zh + 13]), d > 0.02 ? R : WEISS, 6);
+    g += flaeche(P([0.25, L, z0], [A - 0.25, L, z0], [A - 0.25, L, z0 + zh + 13], [0.25, L, z0 + zh + 13]), d > 0.02 ? INK : WEISS, 6);
     const l1 = L + d, li = 0.5, re = A - 0.5; let lade = "";
     lade += flaeche(P([li, L, z0 + 2], [re, L, z0 + 2], [re, l1, z0 + 2], [li, l1, z0 + 2]), WEISS, 5);          // Boden
     lade += flaeche(P([li, L, z0 + 2], [li, l1, z0 + 2], [li, l1, z0 + zh], [li, L, z0 + zh]), PAPIER, 5);        // Innenseite links
@@ -372,14 +372,16 @@ const durchsRaster = {
     setze(this.boden, b);
     // Zwei gehen auf ihr Kästchen, es passt
     const zA = this.mitte(12), zB = this.mitte(3), a0 = this.ort(7.95, -4.6), b0 = this.ort(-6.4, 7.95), zufrieden = { arme: [{ winkel: [38, 100], hand: "faust" }, { winkel: [38, 100], hand: "faust" }], mund: "lachen", augen: "froh" };
-    const A = spiel(f, { x: a0[0], y: a0[1], g, blick: 315, wer: "dutt", mund: "laecheln", saat: 2 }, [[0, "geh", zA[0], { y: zA[1], blick: 315, schritt: 20, takt: 9 }], [98, 8, { blick: 0 }], [107, 10, zufrieden]]);
-    const B = spiel(f, { x: b0[0], y: b0[1], g, blick: 45, wer: "schirmmuetze", mund: "laecheln", saat: 3 }, [[4, "geh", zB[0], { y: zB[1], blick: 45, schritt: 20, takt: 9 }], [118, 8, { blick: 0 }], [127, 10, zufrieden]]);
+    // Der Gang ist zu Ende, wenn das Nächste beginnt: Beginn rückwärts aus der Ankunft an gerechnet
+    const kommt = (von, z, blick, takt, an) => [an - MENSCH.gang(0, { von, bis: z, g, ab: 0, blick, schritt: 20, takt }).dauer, "geh", z[0], { y: z[1], blick, schritt: 20, takt }];
+    const A = spiel(f, { x: a0[0], y: a0[1], g, blick: 315, wer: "dutt", mund: "laecheln", saat: 2 }, [kommt(a0, zA, 315, 9, 98), [98, 8, { blick: 0 }], [107, 10, zufrieden]]);
+    const B = spiel(f, { x: b0[0], y: b0[1], g, blick: 45, wer: "schirmmuetze", mund: "laecheln", saat: 3 }, [kommt(b0, zB, 45, 9, 118), [118, 8, { blick: 0 }], [127, 10, zufrieden]]);
     const fertigA = 12, w = f > 178 ? 1 : 0; for (const p of [A, B]) if (w) { const u = MENSCH.weich(anteil(f, 178, 10)); p.arme = [0, 1].map(i => ({ von: zufrieden.arme[i], nach: { winkel: [60, 112], hand: "offen" }, t: u })); Object.assign(p, { augen: "gross", brauen: "hoch", mund: "o" }); }
     setze(this.a, MENSCH.zeichne(A)); setze(this.b, MENSCH.zeichne(B));
     // Die dritte Person geht auf das erste Kästchen, springt weiter nach vorn, passt nirgends und fällt durch
     const c0 = this.ort(-6.6, 5.75), k2 = this.mitte(2), k6 = this.mitte(6), k10 = this.mitte(10); let C;
     const zuckt = { arme: [{ winkel: [36, 88], hand: "offen" }, { winkel: [36, 88], hand: "offen" }], mund: "schief", brauen: "skeptisch", kopf: { neig: 6 } };
-    if (f < 84) C = spiel(f, { x: c0[0], y: c0[1], g, blick: 45, mund: "laecheln", saat: 5 }, [[16, "geh", k2[0], { y: k2[1], blick: 45, schritt: 20, takt: 8 }]]);
+    if (f < 84) C = spiel(f, { x: c0[0], y: c0[1], g, blick: 45, mund: "laecheln", saat: 5 }, [kommt(c0, k2, 45, 8, 84)]);
     else {
       const steht = (z, t, n) => { const u = MENSCH.weich(anteil(f, t, 8)) * (1 - MENSCH.weich(anteil(f, t + n - 7, 7))); return { x: z[0], y: z[1], g, blick: 45, beine: fussstand(z[0], z[1], g, 45), arme: [0, 1].map(i => ({ von: {}, nach: zuckt.arme[i], t: u })), kopf: { neig: 6 * u }, mund: u > .5 ? "schief" : "laecheln", brauen: u > .5 ? "skeptisch" : undefined }; };
       C = f < 104 ? steht(k2, 84, 20) : f < 126 ? { ...springt((f - 104) / 22, 13, k2, k6, g, 45), mund: "froh" } : f < 144 ? steht(k6, 126, 18) : f < 166 ? { ...springt((f - 144) / 22, 13, k6, k10, g, 45), mund: "froh" } : null;
@@ -422,9 +424,9 @@ const steinRollt = {
     setze(this.st, g);
     // Figur geht in die Hocke, stupst mit dem Finger, sieht nach, läuft hinterher und freut sich mit Armen und Kopf
     const X0 = 356, Z = 2470, tief = MENSCH.weich(anteil(f, 8, 22)) - MENSCH.weich(anteil(f, 52, 18)), stups = MENSCH.weich(anteil(f, 34, 6)) - MENSCH.weich(anteil(f, 46, 8));
-    let p = spiel(f, { x: X0, y: FY, g: G, blick: 90, mund: "laecheln", saat: 7 }, [[72, 8, { mund: "staunen", augen: "gross", brauen: "hoch" }], [98, "geh", Z, { lauf: true, takt: 8, schritt: 28 }], [250, 8, { mund: "froh", augen: "froh", brauen: "gerade" }]]);
+    let p = spiel(f, { x: X0, y: FY, g: G, blick: 90, mund: "laecheln", saat: 7 }, [[72, 8, { mund: "staunen", augen: "gross", brauen: "hoch" }], [105, "geh", Z, { lauf: true, takt: 8, schritt: 28 }], [257, 8, { mund: "froh", augen: "froh", brauen: "gerade" }]]);
     if (f < 72) { const zeh = [X0 + (18 + 5.2 * stups) * G, FY - (17 - 1 * tief) * G]; p = { ...p, ...MENSCH.beuge(tief, .9), huefte: [-5 * tief, 9 * tief], arme: [{ von: {}, nach: { zu: zeh, hand: "zeigen" }, t: tief }, { von: {}, nach: { winkel: [-26, 50] }, t: tief }], augen: "punkt" }; }
-    if (f >= 252) { const F = MENSCH.freude(f - 252, { blick: 90 }), u = MENSCH.weich(anteil(f, 252, 10)); p = { ...p, kopf: F.kopf, huefte: F.huefte, mund: "froh", augen: "froh", arme: F.arme.map(a => ({ von: {}, nach: a, t: u })) }; }
+    if (f >= 257) { const F = MENSCH.freude(f - 257, { blick: 90 }), u = MENSCH.weich(anteil(f, 257, 10)); p = { ...p, kopf: F.kopf, huefte: F.huefte, mund: "froh", augen: "froh", arme: F.arme.map(a => ({ von: {}, nach: a, t: u })) }; }
     setze(this.f, MENSCH.zeichne(p));
     schiebe(this.welt, -1790 * haus(anteil(f, 134, 114)), 0);
   }

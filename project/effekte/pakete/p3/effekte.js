@@ -229,7 +229,7 @@ const magnet = {
     this.zug = neu(w, `<path fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`).firstChild;
     // Hufeisen, Pole unten bei (±88, 0)
     const U = `M-128,0V-150A128,128 0 0 1 128,-150V0H48V-150A48,48 0 0 0 -48,-150V0Z`;
-    this.m = neu(w, `<g><path d="${U}" transform="translate(16 -9)" fill="url(#p3m-r)"${strich(6)}/><path d="${U}" fill="${WEISS}"${strich(6)}/><path d="M-128,-52H-48V0H-128ZM48,-52H128V0H48Z" fill="${INK}"${strich(6)}/></g>`);
+    this.m = neu(w, `<g><path d="${U}" transform="translate(16 -9)" fill="url(#p3m-r)"${strich(6)}/><path d="${U}" fill="${INK}"${strich(6)}/><path d="M-128,-52H-48V0H-128ZM48,-52H128V0H48Z" fill="${WEISS}"${strich(6)}/><path d="M-106,-76V-150A106,106 0 0 1 -62,-236" fill="none" stroke="${WEISS}" stroke-width="5" stroke-linecap="round"/></g>`);
     this.schicht.parentNode.insertBefore(this.m, this.zug.parentNode);
   },
   zeige(f) {

@@ -350,23 +350,48 @@ const stempel = {
     this.abdruck = neu(w, `<polygon points="${ecken([e(-1.35, -1.35), e(1.35, -1.35), e(1.35, 1.35), e(-1.35, 1.35)])}" fill="none" stroke="${INK}" stroke-width="12"/><polyline points="${ecken([e(-0.62, 0.3), e(0.1, 0.52), e(0.35, -0.85)])}" fill="none" stroke="${GRUEN}" stroke-width="34"/>`, alle[0]);
     const g = (r, a, z, h, f) => kasten(4.1 - r, 4.1 - r, z, 2 * r, 2 * r, h, s, f), k = ipw(4.1, 4.1, 0, s);
     // Was näher an der Kamera steht als der Stempel, bleibt vor ihm
-    const vorn = alle.filter(d => ["a", "d4"].includes(d.dataset.id))[0];
+    const vorn = alle.filter(d => ["a", "d4"].includes(d.dataset.id))[0], wer = alle.find(d => d.dataset.id === "a"), bw = wer.getBBox();
+    // Die Person rechnet das Bild selbst: Sie duckt sich, fliegt beim Stoß hoch, federt ab und tritt zurück
+    this.a = wer; this.fuss = [bw.x + bw.width / 2 - 4, bw.y + bw.height - 5]; this.g = bw.height / 98; wer.innerHTML = "";
+    // Blätter der Pflanze: jedes schwingt um seinen Fuß
+    const topf = alle.find(d => d.dataset.id === "d1");
+    this.blatt = [...topf.querySelectorAll("ellipse")].map(e => { const p = e.nextElementSibling, [x, y] = p.getAttribute("d").match(/-?[\d.]+/g).map(Number); return [e, p, x, y]; });
     this.st = neu(w, g(1.55, 0, 0, 12, INK) + g(1.4, 0, 12, 30, "url(#ste-raster)") +
-      `<path d="M${k[0] - 40},${k[1] - 128} C${k[0] - 34},${k[1] - 210} ${k[0] - 78},${k[1] - 250} ${k[0] - 78},${k[1] - 306} A78,66 0 0 1 ${k[0] + 78},${k[1] - 306} C${k[0] + 78},${k[1] - 250} ${k[0] + 34},${k[1] - 210} ${k[0] + 40},${k[1] - 128} A40,18 0 0 1 ${k[0] - 40},${k[1] - 128}Z" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`, vorn);
+      `<path d="M${k[0] - 40},${k[1] - 128} C${k[0] - 34},${k[1] - 210} ${k[0] - 78},${k[1] - 250} ${k[0] - 78},${k[1] - 306} A78,66 0 0 1 ${k[0] + 78},${k[1] - 306} C${k[0] + 78},${k[1] - 250} ${k[0] + 34},${k[1] - 210} ${k[0] + 40},${k[1] - 128} A40,18 0 0 1 ${k[0] - 40},${k[1] - 128}Z" fill="${INK}" stroke="${INK}" stroke-width="6"/><path d="M${k[0] - 52},${k[1] - 300}C${k[0] - 54},${k[1] - 326} ${k[0] - 36},${k[1] - 342} ${k[0] - 14},${k[1] - 346}M${k[0] - 24},${k[1] - 214}V${k[1] - 150}" fill="none" stroke="${WEISS}" stroke-width="7" stroke-linecap="round"/>`, vorn);
   },
   zeige(f) {
     const T = 34, i = f - (T - 8), fall = i < 0 ? -1200 : Math.min(-1200 + 1200 * Math.pow(i / 8, 2), 0), hoch = weg(f, T + 22, 26);
     this.st.setAttribute("transform", `translate(0 ${r1(f < T ? fall : -1200 * hoch)})`);
     this.st.style.display = i < 0 || hoch >= 1 ? "none" : "";
     this.abdruck.style.display = f >= T ? "" : "none";
+    const stoss = weit => { const t = f - T - weit / 90, h = 105 * Math.exp(-weit / 900); return t > 0 && t < 16 ? h * Math.sin(Math.PI * t / 16) : t >= 16 && t < 24 ? h * 0.22 * Math.sin(Math.PI * (t - 16) / 8) : 0; };
     for (const [d, weit] of this.d) {
-      const t = f - T - weit / 90, h = 105 * Math.exp(-weit / 900);
-      let y = 0;
-      if (t > 0 && t < 16) y = h * Math.sin(Math.PI * t / 16); else if (t >= 16 && t < 24) y = h * 0.22 * Math.sin(Math.PI * (t - 16) / 8);
-      d.setAttribute("transform", `translate(0 ${r1(-y)})`);
+      if (d === this.a) { this.person(f, T + weit / 90, stoss(weit) * 1.25); continue; }
+      d.setAttribute("transform", `translate(0 ${r1(-stoss(weit))})`);
     }
+    // Im Flug hängen die Blätter nach, nach der Landung wedeln sie aus
+    const n = f - T - 19; this.blatt.forEach(([e, p, x, y], i) => { const flug = f > T && n < 0 ? [-1, 1, 0][i] * 10 * Math.sin(Math.PI * (f - T) / 19) : 0, w = n < 0 ? flug : 17 * Math.exp(-n / 15) * Math.sin(n * .55 + i * .5); for (const q of [e, p]) q.setAttribute("transform", `rotate(${r1(w)} ${x} ${y})`); });
     const st = f >= T ? 20 * Math.exp(-(f - T) / 5) : 0;
     this.bild.setAttribute("transform", `translate(0 ${r1(st * Math.cos((f - T) * 1.7))})`);
+  },
+  person(f, T, hoch) {
+    const g = this.g, [x, y] = this.fuss, zurueck = [x - 15 * g, y + 5 * g], steht = (q, blick) => ({ x: q[0], y: q[1], blick, beine: MENSCH.stand(q[0], q[1], blick, g) });
+    const ruhig = { g, ...steht([x, y], 45), arme: [{ winkel: [8, 10] }, { winkel: [8, 10] }], kopf: { neig: 0 }, lehne: 0, mund: "ruhig", brauen: "keine", augen: "punkt", seh: [0, 0] };
+    const schaut = { ...ruhig, kopf: { neig: -12 }, lehne: -4, seh: [.2, -.9], augen: "gross", brauen: "hoch", mund: "o" };
+    const duckt = { ...schaut, huefte: [-1, 7], lehne: 12, kopf: { neig: 8, dy: 2 }, arme: [{ zu: [x + 6 * g, y - 88 * g], hand: "offen", lage: "vorn" }, { zu: [x + 17 * g, y - 84 * g], hand: "offen" }], augen: "zu", mund: "gepresst", brauen: "sorge" };
+    const n = f - T; let a = MENSCH.misch(ruhig, schaut, haus((f - 10) / 8)); a = MENSCH.misch(a, duckt, haus((f - 25) / 7));
+    if (n >= 0) {
+      // Flug: Arme und Beine lösen sich, Landung in die Knie, dann ein Schritt zurück und ein Blick auf den Abdruck
+      const fliegt = { ...ruhig, y: y - hoch, huefte: [0, 0], lehne: -14, beine: [{ winkel: [38, 46], fusswinkel: 24 }, { winkel: [-6, 40], fusswinkel: 30 }], arme: [{ winkel: [128, 24], hand: "offen" }, { winkel: [138, 20], hand: "offen" }], kopf: { neig: -14 }, augen: "gross", brauen: "hoch", mund: "warnen", seh: [.2, .4] };
+      const federt = { ...ruhig, huefte: [-2, 9], lehne: 16, arme: [{ winkel: [62, 20], hand: "offen" }, { winkel: [74, 18], hand: "offen" }], kopf: { neig: 4, dy: 1 }, augen: "gross", brauen: "hoch", mund: "staunen", seh: [.2, .5] };
+      a = n < 16 ? { ...MENSCH.misch({ ...duckt, beine: fliegt.beine }, fliegt, haus(n / 5)), y: y - hoch, beine: fliegt.beine } : federt;
+      if (n >= 16) {
+        const halt = { ...ruhig, ...steht(zurueck, 45), huefte: [0, 0], lehne: -5, arme: [{ winkel: [30, 60], hand: "offen" }, { winkel: [44, 58], hand: "offen" }], kopf: { neig: 6 }, augen: "gross", brauen: "hoch", mund: "o", seh: [.3, .7] };
+        const kopf = { ...halt, lehne: 0, arme: [{ winkel: [10, 12] }, { zu: [zurueck[0] + 9 * g, zurueck[1] - 92 * g], hand: "offen", lage: "hinten" }], kopf: { neig: 7 }, augen: "punkt", brauen: "skeptisch", mund: "schief" };
+        a = MENSCH.wechsel(federt, halt, (n - 21) / 13); if (n > 44) a = MENSCH.wechsel(halt, kopf, (n - 44) / 13);
+      }
+    }
+    this.a.innerHTML = MENSCH.zeichne({ ...a, g, strich: 4.5, lid: MENSCH.lid(f, 3) });
   }
 };
 
@@ -474,8 +499,8 @@ const stecker = {
     this.v.innerHTML = k(links, 40, INK) + k(links, 26, WEISS) + k(rechts, 40, INK) + k(rechts, 26, WEISS) +
       // Stifte vor der Buchse zeichnen, die Buchse deckt sie zu, solange der Stecker steckt
       `<g transform="translate(${r1(x)} ${r1(y)})"><rect x="1070" y="${by - 48}" width="130" height="24" fill="${WEISS}"${rand}/><rect x="1070" y="${by + 24}" width="130" height="24" fill="${WEISS}"${rand}/></g>
-       <path d="M690,${by - 34}L740,${by - 34}L790,${by - 92}H1060V${by + 92}H790L740,${by + 34}H690Z" fill="${WEISS}"${rand}/><rect x="1022" y="${by - 92}" width="38" height="184"${rand}/><path d="M830,${by - 58}V${by + 58}M868,${by - 58}V${by + 58}M906,${by - 58}V${by + 58}"${rand}/>
-       <g transform="translate(${r1(x)} ${r1(y)})"><path d="M1350,${by - 34}H1310L1270,${by - 92}H1100V${by + 92}H1270L1310,${by + 34}H1350Z" fill="${WEISS}"${rand}/><rect x="1064" y="${by - 104}" width="40" height="208" fill="url(#stk-r)"${rand}/><path d="M1150,${by - 58}V${by + 58}M1188,${by - 58}V${by + 58}M1226,${by - 58}V${by + 58}"${rand}/></g>` +
+       <path d="M690,${by - 34}L740,${by - 34}L790,${by - 92}H1060V${by + 92}H790L740,${by + 34}H690Z"${rand}/><rect x="1022" y="${by - 92}" width="38" height="184" fill="${WEISS}"${rand}/><path d="M830,${by - 58}V${by + 58}M868,${by - 58}V${by + 58}M906,${by - 58}V${by + 58}" stroke="${WEISS}" stroke-width="7"/>
+       <g transform="translate(${r1(x)} ${r1(y)})"><path d="M1350,${by - 34}H1310L1270,${by - 92}H1100V${by + 92}H1270L1310,${by + 34}H1350Z"${rand}/><rect x="1064" y="${by - 104}" width="40" height="208" fill="url(#stk-r)"${rand}/><path d="M1150,${by - 58}V${by + 58}M1188,${by - 58}V${by + 58}M1226,${by - 58}V${by + 58}" stroke="${WEISS}" stroke-width="7"/></g>` +
       (f >= 66 && f < 76 ? `<path d="M1085,${by - 130}l14,-62M1130,${by - 126}l52,-46M1040,${by - 126}l-30,-52M1085,${by + 126}l10,46" stroke="${INK}" stroke-width="11"/>` : "");
   }
 };
@@ -503,7 +528,7 @@ const handy = {
               : `<rect x=".6" y=".65" width="1.4" height="1.4" fill="${GRUEN}" stroke="${INK}" stroke-width="0.044"/><path d="M.88,1.5L1.36,1.68L1.55,.8" fill="none" stroke="${INK}" stroke-width="0.089"/><path d="M2.4,.9H4.3M2.4,1.4H3.8M.6,2.6H4.2" stroke="${INK}" stroke-width="0.072"/>`) + "</g>";
       }
     }
-    this.g.innerHTML = `<g transform="translate(${ox} ${oy})">${kasten(0, 0, 0, 5.7, 10.3, 12, s, "url(#han-r)", WEISS, WEISS, 5)}</g><g transform="${m}"><rect width="5" height="9" fill="${PAPIER}" stroke="${INK}" stroke-width="0.044"/><g clip-path="url(#han-s)">${c}</g><path d="M1.9,9.4H3.1" stroke="${INK}" stroke-width="0.072"/></g>`;
+    this.g.innerHTML = `<g transform="translate(${ox} ${oy})">${kasten(0, 0, 0, 5.7, 10.3, 12, s, "url(#han-r)", INK, WEISS, 5)}</g><g transform="${m}"><rect width="5" height="9" fill="${PAPIER}" stroke="${INK}" stroke-width="0.044"/><g clip-path="url(#han-s)">${c}</g><path d="M1.9,9.4H3.1" stroke="${WEISS}" stroke-width="0.072"/></g>`;
     // Der Finger setzt auf, wischt vom Körper weg, hebt ab und kommt zurück
     const auf = i < 5 ? haus(i / 5) : i < 20 ? 1 : i < 34 ? 1 - haus((i - 20) / 8) : 0, l = 6.9 - KARTE * 0.95 * (wisch - weg(i, 24, 16)), p = ip(2.9, l, 14 + 16 * (1 - auf));
     this.hand.innerHTML = handZeichnen({ x: p[0], y: p[1], g: 0.74, haltung: handMischen("zeigt", "tippt", 0.35 + 0.65 * auf), ansicht: [8 * auf, 180, 0], dreh: 46 - 5 * wisch * auf, arm: 1900, an: "zeigefinger" }).ganz;

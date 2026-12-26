@@ -7,9 +7,7 @@ b = Bau("p30")
 b.zeichen("!?0")
 haelt = ("haende_bauch", "haende_bauch")
 
-# 252 Schilderwald
-steht = pose(45); ratlos = pose(0, ("kopf", "kopf"), augen="gross", brauen="sorge", mund="welle")
-b.figur("wald", 1.65, ("seitenscheitel",), 1.45, geht=gang(45, 2), steht=[steht], links=[pose(315, brauen="hoch", mund="klein")], rechts=[pose(45, brauen="hoch", mund="klein")], ratlos=folge(pose(0), ratlos, 5))
+# 252 Schilderwald, 266 Höhlenmalerei, 269 Rahmen gesprengt: Die Personen kommen aus MENSCH
 
 # 253 Kreisverkehr
 b.ding("postfach", s=3.4)
@@ -34,9 +32,6 @@ for n in ("tisch", "laptop", "stuhl", "pflanze"):
 # 257 Umleitung: das Haus am Ende der Straße; die Person kommt aus MENSCH
 b.ding("ziel", "haus-gross", s=1.9)
 
-# 266 Höhlenmalerei: wer davor steht
-b.figur("hoehle", 2.3, ("locken-kurz",), 1.8, steht=[pose(180)], rechts=[pose(135)], links=[pose(225)], staunt=folge(pose(180), pose(180, ("kopf", "kopf")), 5), dreht=[pose(90), pose(45)], zeigt=folge(pose(45), pose(45, aus="schulterzucken"), 5))
-
 # 267 Wandteppich: Vorlagen für den Kreuzstich, hier noch als Bild
 dick = 2.6
 for n, p, wer in (("idee", pose(0, ("haengend", "melden"), augen="froh", mund="lachen"), ("dutt",)), ("rede", pose(90, ("haengend", "gestik"), mund="sprechen"), ()), ("hoert", pose(270, ("haengend", "kinn")), ("vollbart",)),
@@ -48,9 +43,5 @@ b.ding("rathaus", s=2); b.ding("akten", s=3)
 for n, k in (("auf", {}), ("zu", dict(augen="zu")), ("links", dict(blick=-1.6)), ("rechts", dict(blick=1.6))):
     b.figur("mosaik-" + n, 6.4, ("afro",), 5.2, bild=[pose(0, **k)])
 
-# 269 Rahmen gesprengt
-zieht = dict(arm_l="zeigen_vorn", arm_r="ruecken")
-b.figur("rahmen", 2.1, ("lang-mittelscheitel",), 1.7, geht=gang(90, 2), zieht=gang(90, 2, arm_l="ruecken", arm_r="ruecken", lehne=12, mund="gepresst"), vorn=folge(pose(45), pose(45, ("willkommen", "willkommen"), augen="froh", mund="lachen"), 6), steht=[pose(45)])
-b.figur("gast", 2.1, ("grosse-brille",), 1.7, schaut=[pose(270)], staunt=folge(pose(315), pose(315, aus="ueberraschung"), 5), froh=folge(pose(315), pose(315, ("haende_brust", "haende_brust"), augen="froh", mund="lachen"), 5))
 b.fertig(sys.argv[1] if len(sys.argv) > 1 else None)
-koepfe(HIER, {"halbglatze": ("halbglatze",), "strohhut": ("strohhut",)})
+koepfe(HIER, {k: (k,) for k in ("halbglatze", "strohhut", "seitenscheitel", "locken-kurz", "lang-mittelscheitel", "grosse-brille")})
