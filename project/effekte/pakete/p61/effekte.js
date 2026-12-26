@@ -171,6 +171,8 @@ const p61pueree = (() => {
     let q = spiel(f, { x: X, y: 936, g, blick: 0, wer: "koch", saat: 2, seh: [.8, .4], arme: [{ winkel: [20, 60] }, { winkel: [20, 60] }], mund: "gerade" }, [[10, 8, { seh: [0, .8], augen: "punkt", brauen: "tief", mund: "gepresst" }], [FERTIG - 4, 8, { arme: [{ winkel: [20, 60] }, { winkel: [96, 74] }], brauen: "hoch", mund: "laecheln" }], [ZEIGT - 8, 12, { arme: stolz, ...FROH, brauen: "keine", seh: [0, 0], kopf: { neig: 0, dy: -1.5 } }], [BEBT + 4, 8, { ...SORGE, seh: [0, .9], arme: [{ winkel: [30, 60], hand: "offen" }, { winkel: [30, 60], hand: "offen" }], kopf: { dy: 1 } }], [PLATSCH + 4, 8, { augen: "gross", brauen: "hoch", mund: "klein" }], [PLATSCH + 20, 12, { augen: "halb", brauen: "keine", mund: "gerade", arme: [{ winkel: [8, 30] }, { winkel: [8, 30] }], kopf: { neig: 0, dy: 3 }, seh: [0, .6] }]]);
     if (f < FERTIG + 2) q.arme = auf.map((a, i) => i && f > FERTIG - 6 ? { von: a, nach: { winkel: [96, 74] }, t: M.weich((f - FERTIG + 6) / 7) } : f < 14 ? { von: { winkel: [20, 60] }, nach: a, t: M.weich((f - 4) / 10) } : a);
     if (f >= SACKT - 6 && f < PLATSCH + 10) { const t = M.weich((f - SACKT + 6) / 7) * (1 - M.weich((f - PLATSCH) / 9)); q.arme = q.arme.map((a, i) => { const k = kante(i ? 1 : -1); return { von: a, nach: { zu: [k[0] + (i ? 14 : -14), k[1] - 10], hand: "offen", lage: "vorn" }, t }; }); }
+    // Wer hinter dem Tisch steht, hat die Arme hinter dem Teig: Er liegt vor beiden Händen
+    q.arme = q.arme.map(a => ({ ...a, lage: "zwischen" }));
     q.hinten = leiste; q.ding = schrank + topf + vorbild + G(X, TY, form(p) + augen) + blatt + dampf;
     const klecks = f >= PLATSCH + 6 ? D(rundweg([[X + 40, 392], [X + 66, 380], [X + 84, 398], [X + 74, 424], [X + 48, 420]]), WEISS, 5) : "";
     return M.zeichne(q) + klecks + (f >= ZEIGT && f < BEBT ? strahlen(X, TY - 130, 230 + (f - ZEIGT), 276 + (f - ZEIGT) * 1.4, 7, -Math.PI * .92, -Math.PI * .08) : "") + spreu(f, PLATSCH + 7, X - 200, TY - 30, 4, TY, 5, 9, 14, 12, false) + spreu(f, PLATSCH + 7, X + 200, TY - 30, 4, TY, 8, 9, 14, 12, false);
@@ -283,7 +285,7 @@ const ducken = (q, d) => ({ ...q, lehne: (q.lehne || 0) + 25 * d, kruemme: 30 * 
 const p61balken = { n: 258, ...eigen(f => {
   const Y = 890, g = 4.4, BX = 1010, BU = Y - 90 * g, STOSS = 137;
   let s = boden(-60, 1980, Y);
-  const tuer = x => R(x, Y - 560, 232, 560) + R(x + 16, Y - 544, 200, 544) + R(x + 46, Y - 500, 140, 130, RP, 3.5) + K(x + 192, Y - 262, 11);
+  const TB = Y - 68, tuer = x => R(x, TB - 520, 232, 520) + R(x + 16, TB - 504, 200, 504) + R(x + 46, TB - 460, 140, 130, RP, 3.5) + K(x + 192, TB - 232, 11); // TB: Kante zwischen Wand und Boden
   s += tuer(200) + tuer(1530) + R(560, 330, 230, 170) + S("M560,500L640,410L690,456L724,424L790,500", 3.5) + K(742, 376, 16, WEISS, 3.5) + R(1236, 330, 150, 200) + S("M1262,372h98M1262,404h98M1262,436h60", 3.5);
   const bogen = x => { const d = Math.abs(x + 12 - (BX - 60)) / 175; return d >= 1 ? 0 : M.weich(1 - d) ** .7; };
   // Zwei Eingeweihte, die Bewegung sitzt
@@ -348,7 +350,7 @@ const p61liste = (() => {
 /* ---- 588 Organigramm läuft über ------------------------------------------
    Kästchen für Kästchen wächst die Zeichnung vom Blatt auf die Wand, über die Decke zurück und endet auf der eigenen Nase. */
 const p61organigramm = (() => {
-  const g = 4.6, Y = 900, FX = 640, NASE = [FX, Y - 83 * g];
+  const g = 4.6, Y = 900, FX = 570, NASE = [FX, Y - 83 * g];
   // [x, y, hängt an]: 0 bis 5 auf dem Blatt, dann über den Rand
   const K_ = [[930, 330], [800, 460, 0], [1060, 460, 0], [800, 590, 1], [960, 590, 1], [1130, 590, 2], [1330, 500, 5], [1330, 660, 5], [1530, 420, 6], [1530, 560, 6], [1530, 700, 7], [1740, 340, 8], [1740, 480, 8], [1740, 630, 10], [1700, 190, 11], [1500, 270, 14], [1480, 120, 14], [1270, 200, 16], [1270, 80, 16], [1050, 130, 17], [830, 90, 19], [830, 200, 19], [620, 130, 20], [400, 90, 22], [400, 210, 22], [220, 150, 23], [190, 300, 24], [190, 450, 26]];
   const AB = K_.map((_, i) => i < 3 ? 6 + i * 17 : Math.round(40 + 13 + 128 * (1 - (1 - (i - 3) / 25) ** 1.5) * .92)), ENDE = Math.max(...AB) + 12, bk = 118, bh = 64;

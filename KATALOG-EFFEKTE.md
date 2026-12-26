@@ -579,6 +579,7 @@ Je Zeile: Kennung für `art`, Name, wofür er steht. Dahinter:
 - `sonnenuhr-bei-nacht` Sonnenuhr bei Nacht: Fragen, die die Antwort vorgeben (eigen; 8,7 s)
 - `souffle` Zu früh geöffnet: Geduld im Pilotbetrieb (eigen; 9,7 s; grün)
 - `sphinx` Sphinx am Eingang: Mensch-Prüfung (Captcha) (eigen; 8,5 s)
+- `sphinx-collage` Sphinx als Collage: Mensch-Prüfung (Captcha), als Collage (eigen; 9,5 s)
 - `spiegel-widerspricht` Spiegel an der Wand: ehrliche Bestandsaufnahme (eigen; 7,9 s)
 - `spieldose` Stadt aus der Spieldose: offene Daten hörbar machen (eigen; 9,1 s; grün)
 - `sprint-auf-langstrecke` Sprint auf der Langstrecke: nach dem Hackathon beginnt die Arbeit (eigen; 7,0 s; grün)

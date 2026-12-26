@@ -60,8 +60,7 @@ INK, PAPIER = SP.INK, SP.PAPIER
 
 # verfeinert-vergleich (Bestand | verfeinert): Häkchen nur an verfeinerten Fassungen
 VERGLEICH = ["ideenvogel", "schnecke", "eule", "datenhamster", "goldfisch", "papagei", "strauss", "faultier",
-             "schatzdrache", "hydra", "chamaeleon", "biber", "pfau", "angsthase", "kugelfisch", "bedenkentraeger",
-             "sturer-bock"]
+             "schatzdrache", "hydra", "chamaeleon", "biber", "pfau", "angsthase", "kugelfisch", "bedenkentraeger"]
 # stil-richtungen (9 Stile auf weißer Bühnenplatte)
 RICHTUNGEN = [("gorilla", "invertiert"), ("yeti", "bestand"), ("yeti", "umriss"), ("yeti", "flaechig"),
               ("eule", "bestand"), ("ideenvogel", "umriss"), ("ideenvogel", "flaechig"),
@@ -72,7 +71,7 @@ RICHTUNGEN = [("gorilla", "invertiert"), ("yeti", "bestand"), ("yeti", "umriss")
 SPALTE = {"bestand": "Bestand", "umriss": "Umriss allein", "flaechig": "Scherenschnitt", "invertiert": "Invertiert"}
 # stil-flaechig-schwarz
 FLAECHIG = ["gorilla", "yeti", "ideenvogel", "eule", "datenhamster", "krake", "papagei", "schatzdrache", "hydra",
-            "chamaeleon", "lemminge", "angsthase", "kugelfisch", "bedenkentraeger", "erdmaennchen", "sturer-bock",
+            "chamaeleon", "lemminge", "angsthase", "kugelfisch", "bedenkentraeger", "erdmaennchen",
             "tier:taube", "tier:spatz", "tier:hund", "tier:katze", "tier:igel", "tier:fisch", "tier:biene",
             "tier:kiebitz", "tier:kiebitz-bruetend"]
 # stil-invertiert
@@ -83,7 +82,7 @@ STILE = [("bestand", "BESTAND"), ("verfeinert", "VERFEINERT"), ("umriss", "UMRIS
 
 # ── Anmerkungen des Auftraggebers, 18.12.2026 (Zeit UTC, heraus, dazu) ─────────────────────
 ANMERKUNGEN = [
-    ("09:31", [("bedenkentraeger", "invertiert"), ("sturer-bock", "flaechig")],
+    ("09:31", [("bedenkentraeger", "invertiert")],
               [("erdmaennchen", "bestand"), ("krake", "bestand"), ("hydra", "verfeinert-flaechig")]),
     # Kommentare an der Übersicht, 09:41 bis 09:46
     ("09:41", [("yeti", "bestand"), ("gorilla", "invertiert"), ("datenhamster", "bestand"), ("schatzdrache", "bestand"),
@@ -155,8 +154,6 @@ GEAENDERT = {
     ("chamaeleon", "verfeinert"): (VN["chamaeleon"], "ohne Striche auf dem Bauch; ohne den Strich am Helmkopf"),
     ("bedenkentraeger", "verfeinert"): (VN["bedenkentraeger"], "ohne Kreise auf dem Bauch und an den Wangen; ohne linken Arm; "
                                                                "Zeigefinger größer"),
-    ("sturer-bock", "verfeinert"): (VN["sturer_bock"], "neu als Widder auf vier Beinen, mit übertrieben großen Hörnern, "
-                                                       "großen Augen mit zornigen Brauen und freundlichem Mund"),
     ("pfau", "verfeinert"): (VN["pfau"], "ohne Krönchen und ohne Kiele in den Federn; Augen vereinfacht"),
     ("ideenvogel", "umriss"): (B["ideenvogel"], "ohne Blitz"),
     ("tier:hund", "flaechig"): (TN["hund"], "Ohr mit weißem Umriss"),

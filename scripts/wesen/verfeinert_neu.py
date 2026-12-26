@@ -178,48 +178,6 @@ def bedenkentraeger(gruen=False):
     return s, (-34, -104, 36, 2)
 
 
-def sturer_bock(gruen=False):
-    """Sturheit. Anmerkung 16:18: ein Widder auf vier Beinen (von vorn: Vorderbeine vor dem Wollkörper,
-    Hinterbeine weiter außen dahinter; im Modell ist der Körper lang, im Profil steht er wie ein Widder),
-    übertrieben große Schneckenhörner, große Augen mit zornigen Brauen, ein freundlicher Mund."""
-    s = ""
-    # Hinterbeine (weiter außen, hinter dem Körper) und Vorderbeine, je mit gespaltenem Huf
-    for x in (-14.5, 14.5, -6, 6):
-        bein = glied([(x, -17), (x * 1.02, -9), (x * 1.04, -3.5)], 5.2, 4.4)
-        s += F(bein)
-        s += F([(x - 3.2, 0, "e"), (x - 3, -3.6), (x + 3, -3.6), (x + 3.2, 0, "e"), (x + 0.6, 0, "e"), (x, -2.2, "e"), (x - 0.6, 0, "e")],
-               INK if False else FL, 2.0)
-        if abs(x) > 10:
-            koerper_hinten = s
-    hinten, s = s[:len(koerper_hinten)], s[len(koerper_hinten):]
-    wolle = F(zotteln(oval(0, -28, 19, 12.5, 16), 2.3, lehne=0.3, seed=121, varianz=0.22), SIG if gruen else FL)
-    koerper = hinten + wolle + s
-    k = ""
-    # übertrieben große Schneckenhörner, die sich um die Ohren legen
-    for sx in (-1, 1):
-        horn = kurve([((sx * 5, -62), (sx * 12, -73), (sx * 30, -74), (sx * 35, -60)),
-                      ((sx * 35, -60), (sx * 38, -47), (sx * 27, -38), (sx * 20, -45)),
-                      ((sx * 20, -45), (sx * 15, -51), (sx * 22, -58), (sx * 26, -52))], 8)
-        k += F(glied(horn, 9.5, 3.2))
-    # Ohren waagerecht unter den Hörnern
-    for sx in (-1, 1):
-        k += F([(sx * 10, -52.5, "e"), (sx * 16, -55), (sx * 21, -52.5, "e"), (sx * 16, -49.5), (sx * 10.5, -49.5, "e")][::sx])
-    # Kopf: lang, unten schmaler zur Schnauze
-    k += F([(0, -64), (8.5, -62), (12.5, -55), (12.5, -48), (9.5, -40.5), (7.5, -35), (4, -31.5), (0, -31), (-4, -31.5),
-            (-7.5, -35), (-9.5, -40.5), (-12.5, -48), (-12.5, -55), (-8.5, -62)])
-    # Stirnlocke aus drei Wollbögen zwischen den Hörnern
-    k += L([(-6, -62.5, "e"), (-4, -65.5), (-1.5, -62.8, "e")], 1.6) + L([(-1.5, -63.2, "e"), (0.5, -66.2), (2.5, -63.2, "e")], 1.6) \
-        + L([(2.5, -62.8, "e"), (4.5, -65.5), (6.5, -62.5, "e")], 1.6)
-    # große Augen, Brauen zornig zur Mitte gesenkt (im Wechsel; davor gerade)
-    k += glubsch(-5.6, -51.5, 5.6, 0.15, 0.2, 0.52) + glubsch(5.6, -51.5, 5.6, -0.15, 0.2, 0.52)
-    k += wechsel(L([(-11.5, -60.5, "e"), (-6, -59), (-1.5, -56.8, "e")], 2.2) + L([(1.5, -56.8, "e"), (6, -59), (11.5, -60.5, "e")], 2.2),
-                 L([(-10.5, -59.5, "e"), (-5.5, -60.5), (-1.5, -59.5, "e")], 2.0) + L([(1.5, -59.5, "e"), (5.5, -60.5), (10.5, -59.5, "e")], 2.0))
-    # Nüstern und ein kleines, freundliches Lächeln
-    k += L([(-3.6, -40), (-2.2, -38.2)], 1.6) + L([(3.6, -40), (2.2, -38.2)], 1.6)
-    k += wechsel(L([(-4.2, -35.2, "e"), (0, -33.4), (4.2, -35.2, "e")], 1.8), ruhig(0, -34.6, 4))
-    return koerper + regt("kopf", k, schieben=(0, 4)), (-40, -78, 40, 2)
-
-
 def _groesser(svg, cx, cy, k):
     """Teil um (cx, cy) um k vergrößern; Strichstärken bleiben, wie sie gezeichnet sind."""
     svg = re.sub(r'stroke-width="([\d.]+)"', lambda m: f'stroke-width="{f(float(m.group(1)) / k)}"', svg)

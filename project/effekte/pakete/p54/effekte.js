@@ -365,7 +365,7 @@ const p54Entlassung = {
     const hebt = weich(f, AUF, 16) - weich(f, 222, 14), GY = -440 * hebt + (f > 236 ? 4 * feder(f, 236, 0.8, 4) : 0);
     setze(this.gitter, eck(WX, 96, 60, 344, `url(#p54f-r)`, 5) + an(0, 0, `<clipPath id="p54f-k"><rect x="${WX - 20}" y="440" width="100" height="600"/></clipPath><g clip-path="url(#p54f-k)">${an(0, GY, eck(WX + 16, 420, 28, BODEN - 442, WEISS, 5) + linie([0, 1, 2, 3, 4, 5, 6].map(i => `M${WX + 16},${470 + i * 62}h28`).join(""), 3.5) + vieleck([[WX + 16, BODEN - 22], [WX + 44, BODEN - 22], [WX + 30, BODEN + 4]]))}</g>`));
     // Die Tabelle steht beisammen; die rechte Spalte zeigt die Papiere vor
-    const zeigt = weich(f, 14, 12) * (1 - weich(f, 88, 10)), V = 9.6, start = k => [0, 134, 120, 106][k], ziel = k => [0, 1500, 1640, 1780][k]; let q = "";
+    const zeigt = weich(f, 14, 12) * (1 - weich(f, 46, 10)), V = 9.6, start = k => [0, 134, 120, 106][k], ziel = k => [0, 1500, 1640, 1780][k]; let q = "";
     for (const k of [0, 1, 2, 3]) {
       const x0 = X0 + k * B; if (k === 0) continue; const weit = ziel(k) - x0, n = weit / V, u = anteil(f, start(k), n), e = u < 0.08 ? u * u / 0.16 : u > 0.92 ? 1 - (1 - u) ** 2 / 0.16 - 0 : u - 0.04, ee = Math.min(Math.max(e / 0.92, 0), 1), x = x0 + weit * ee, geht = u > 0 && u < 1 ? Math.min(1, u * 14, (1 - u) * 14) : 0, da = u >= 1, wk = 9 * Math.sin(f * 0.33 + k), dreht = da ? weich(f, start(k) + n + 2, 8) : 0;
       const arme = k === 3 && u <= 0 ? [null, [mische(B / 2 + 14, B / 2 + 96, zeigt), mische(-HH * 0.45 + 46, -HH * 0.62, zeigt)]] : da ? [[mische(-B / 2 - 14, -B / 2 - 40 + wk, dreht), mische(-HH * 0.45 + 46, -HH * 0.95, dreht)], null] : geht > 0 ? [[-B / 2 - 12 + 22 * Math.sin(x / 62 * Math.PI) * geht, -HH * 0.45 + 44], [B / 2 + 12 + 22 * Math.sin(x / 62 * Math.PI) * geht, -HH * 0.45 + 44]] : [null, null];
@@ -376,18 +376,14 @@ const p54Entlassung = {
     q = wesen({ x: X0, y: BODEN + 14, b: B, h: HH, bein: 52, koerper: spalte(0, w0 > 0.3 ? "froh" : "ruhig", { bx: 0.7, zu: blinzelt(f, 6), vorne: schloss }), arme: [null, [mische(B / 2 + 14, B / 2 + 74 + wi, w0), mische(-HH * 0.45 + 46, -HH + 34, w0)]].map((a, i) => i && f < 128 ? null : a) }) + q;
     setze(this.spalten, q);
     // Papier: wird hingehalten, geprüft, bekommt das Häkchen und bleibt beim Wächter
-    const g = 4.3, gibt = weich(f, 32, 12), nimmt = weich(f, 90, 14), xs = X0 + 3 * B; let p = this.waechter(f); const rand = [xs + B / 2 + 96, BODEN + 14 - 52 - HH * 0.62], A = [mische(rand[0], 830, gibt), mische(rand[1], 640, gibt)];
-    const Pp = [mische(mische(xs + 70, A[0], weich(f, 14, 12)), 905, nimmt), mische(mische(BODEN - 240, A[1], weich(f, 14, 12)), 690, nimmt)], stempel = f >= 56 && f < 78 ? Math.sin(Math.PI * (f - 56) / 22) : 0;
-    const h1 = [Pp[0] + 74, Pp[1] + 40], arme = [{ winkel: [4, 14] }, p.arme[1]], greift = weich(f, 30, 10);
-    const s0 = MENSCH.stelle(p), frei = s0.haende, nahI = 1, nh = i => frei[i];
-    arme[nahI] = greift > 0 ? { zu: [mische(nh(nahI)[0], h1[0], greift), mische(nh(nahI)[1], h1[1], greift)], hand: "faust", lage: "vorn", haelt: true } : p.arme[nahI];
-    const hak = f < 50 ? 0 : weich(f, 50, 8) * (1 - weich(f, 78, 10)), ha = [Pp[0] + 28, Pp[1] + 12 - 26 * stempel]; arme[0] = hak > 0 ? { zu: [mische(nh(0)[0], ha[0], hak), mische(nh(0)[1], ha[1], hak)], hand: "faust", lage: "vorn" } : p.arme[0];
-    p = { ...p, arme };
-    const blatt = an(Pp[0], Pp[1], eck(-66, -86, 132, 172, WEISS, 5) + linie("M-42,-58h60M-42,-34h84M-42,-10h70", 5) + (f >= 66 ? an(16, 42, eck(-34, -26, 68, 52, GRUEN, 4) + linie("M-16,0l12,12l22,-24", 7), 0, 1 + 0.25 * (1 - weich(f, 66, 6))) : linie("M-16,16h64v52h-64Z", 3.5)), -4 + 3 * nimmt);
-    // die Finger des Wächters liegen über dem Rand des Blatts
-    const mitFinger = `<clipPath id="p54f-f"><rect x="${r1(Pp[0] + 42)}" y="${r1(Pp[1] - 40)}" width="150" height="190"/></clipPath>`;
-    const papier_ = f < 13 ? "" : blatt + (greift > 0.95 ? `${mitFinger}<g clip-path="url(#p54f-f)">${MENSCH.zeichne(p)}</g>` : ""), hinter = f >= 104;
-    setze(this.wache, MENSCH.zeichne(p) + (hinter ? papier_ : "")); setze(this.papier, hinter ? "" : papier_);
+    const gibt = weich(f, 32, 10), zu = weich(f, 46, 12), nimmt = weich(f, 90, 14), xs = X0 + 3 * B, haelt = [xs + B / 2 + 96 + (830 - xs - B / 2 - 96) * gibt, mische(BODEN + 14 - 52 - HH * 0.62, 640, gibt)]; let p = this.waechter(f);
+    const Pp = [mische(mische(mische(xs + 70, haelt[0], weich(f, 14, 12)), 884, zu), 900, nimmt), mische(mische(mische(BODEN - 240, haelt[1], weich(f, 14, 12)), 652, zu), 690, nimmt)];
+    // Die abgewandte Hand hält das Blatt von hinten, die andere setzt davor das Häkchen
+    const frei = MENSCH.stelle(p).haende, zur = (i, z, t) => [mische(frei[i][0], z[0], t), mische(frei[i][1], z[1], t)], greift = weich(f, 30, 10), hak = weich(f, 52, 9) * (1 - weich(f, 74, 11)), druck = weich(f, 61, 4) * (1 - weich(f, 68, 6));
+    const blatt = an(Pp[0], Pp[1], eck(-66, -86, 132, 172, WEISS, 5) + linie("M-42,-58h60M-42,-34h84M-42,-10h70", 5) + (f >= 65 ? an(16, 42, eck(-34, -26, 68, 52, GRUEN, 4) + linie("M-16,0l12,12l22,-24", 7), 0, 1 + 0.25 * (1 - weich(f, 66, 6))) : linie("M-16,16h64v52h-64Z", 3.5)), -4 + 3 * nimmt);
+    p = { ...p, ding: f < 13 ? "" : blatt, arme: [greift > 0 ? { zu: zur(0, [Pp[0] + 65, Pp[1] + 28], greift), hand: "faust", lage: "hinten" } : p.arme[0], hak > 0 ? { zu: zur(1, [Pp[0] + 36, Pp[1] + 46 - 30 * (1 - druck)], hak), hand: "zeigen", lage: "vorn" } : p.arme[1]] };
+    // Bis zum Abmarsch liegt das Blatt vor der Tabelle, danach gehen die Spalten davor vorbei
+    const hinter = f >= 104, W_ = MENSCH.zeichne(p); setze(this.wache, hinter ? W_ : ""); setze(this.papier, hinter ? "" : W_);
   }
 };
 
@@ -469,8 +465,8 @@ const p54Schublade = {
     const s = weich(f, AUF, 26), wi = s * 2.0, br = Math.cos(wi), tief = Math.sin(wi), rx = x + b * br * (br < 0 ? 0.62 : 1), e = 46 * tief, P = [[x, y], [rx, y - e], [rx, y + h + e * 0.8], [x, y + h]], inn = (u, v) => [mische(x, rx, u), mische(mische(y, y - e, u), mische(y + h, y + h + e * 0.8, u), v)];
     const griff = inn(0.965, 0.72), ab = Math.max(Math.abs(br), 0.12); setze(this.fluegel, `<path fill-rule="evenodd" d="M${P.map(q => ecken([q])).join("L")}ZM${[[0.06, 0.06], [0.94, 0.06], [0.94, 0.94], [0.06, 0.94]].map(q => ecken([inn(...q)])).join("L")}Z"${strichArt(5, WEISS)}/>` + linie(`M${ecken([inn(0.06, 0.5)])}L${ecken([inn(0.94, 0.5)])}M${ecken([inn(0.5, 0.06)])}L${ecken([inn(0.5, 0.94)])}`, 9) + linie(`M${ecken([inn(0.2, 0.3)])}L${ecken([inn(0.36, 0.16)])}`, 3.5) + (br > 0 || true ? an(griff[0], griff[1], eck(-6, -8, 12, 44, WEISS, 4), 90 * weich(f, AUF - 8, 8) * (1 - s)) : "")); void ab; void zu;
     // Person: staunt, geht ans Fenster, dreht den Griff, stößt den Flügel auf, winkt nach
-    let p = this.person(f); const st = MENSCH.stelle(p), fasst = weich(f, this.DA - 2, 10) * (1 - weich(f, AUF + 6, 12)), wink = weich(f, AUF + 40, 12), wk = 9 * Math.sin((f - AUF - 40) * 0.32), hg = [griff[0] + 4, griff[1] + 14], sch = st.schulter[1], rw = Math.min(31 * G / Math.hypot(hg[0] - sch[0], hg[1] - sch[1]), 1), hf = [mische(sch[0], hg[0], rw), mische(sch[1], hg[1], rw)], nah = 1, H0 = st.haende[nah];
-    if (fasst > 0 || wink > 0) { const ziel = fasst > 0 ? hf : [st.schulter[1][0] - 17 * G + wk, st.schulter[1][1] - 25 * G], m = Math.max(fasst, wink), arme = [...p.arme]; arme[nah] = { zu: [mische(H0[0], ziel[0], m), mische(H0[1], ziel[1], m)], hand: fasst > 0.5 && f < AUF + 6 ? "faust" : "offen", lage: "vorn" }; p = { ...p, arme }; }
+    let p = this.person(f); const st = MENSCH.stelle(p), fasst = weich(f, this.DA - 2, 10) * (1 - weich(f, AUF + 6, 12)), wink = weich(f, AUF + 40, 12), wk = 0.17 * Math.sin((f - AUF - 40) * 0.32), hg = [griff[0] + 4, griff[1] + 14], sch = st.schulter[1], rw = Math.min(31 * G / Math.hypot(hg[0] - sch[0], hg[1] - sch[1]), 1), hf = [mische(sch[0], hg[0], rw), mische(sch[1], hg[1], rw)], nah = 1, H0 = st.haende[nah];
+    if (fasst > 0 || wink > 0) { const w = Math.PI * 0.79 + wk, ziel = fasst > 0 ? hf : [st.schulter[1][0] + 33 * G * Math.cos(w), st.schulter[1][1] - 33 * G * Math.sin(w)], m = Math.max(fasst, wink), arme = [...p.arme]; arme[nah] = { zu: [mische(H0[0], ziel[0], m), mische(H0[1], ziel[1], m)], hand: fasst > 0.5 && f < AUF + 6 ? "faust" : "offen", lage: "vorn" }; p = { ...p, arme }; }
     setze(this.wer, mal(p));
   }
 };

@@ -275,7 +275,7 @@ const tuer = {
     const [x, y] = W(-0.42), t = weg(f, 106, 14) - weg(f, 172, 14), winkt = weg(f, 122, 8) - weg(f, 160, 8), s = Math.sin(PI2 * (f - 122) / 15), ruhe = { x, y, blick, arme: [{ winkel: [-3, 15] }, { winkel: [-3, 15] }] };
     const zu = [x + dort[0] * 31 * g + (art ? 6 : 2) * g, y + dort[1] * 26 * g - 52 * g], hand = [zu[0] + 6 * g * s * winkt - 4 * g * winkt, zu[1] - (art ? 3 : 13) * g * winkt - 2 * g * Math.abs(s) * winkt];
     const A = MENSCH.stelle({ ...ruhe, g, ding: "@@" }).haende[1];
-    return { ...ruhe, lehne: 5 * t, arme: [{ winkel: [-3, 15] }, t > 0 ? { zu: [mische(A[0], hand[0], t), mische(A[1], hand[1], t) + 16 * g * Math.sin(Math.PI * t)], hand: "offen" } : { winkel: [-3, 15] }], kopf: { neig: 3 * t }, augen: winkt > 0.5 ? "gross" : "offen", brauen: winkt > 0.5 ? "hoch" : undefined, mund: winkt > 0.5 ? "o" : "froh" };
+    return { ...ruhe, lehne: 5 * t, arme: [{ winkel: [-3, 15] }, t > 0 ? { zu: [mische(A[0], hand[0], t), mische(A[1], hand[1], t) + 16 * g * Math.sin(Math.PI * t)], hand: "offen" } : { winkel: [-3, 15] }], kopf: { neig: 3 * t }, augen: winkt > 0.5 ? "gross" : "punkt", brauen: winkt > 0.5 ? "hoch" : undefined, mund: winkt > 0.5 ? "o" : "froh" };
   },
   zeige(f) {
     // Weg ab der Tür: vor 104 Anlauf, danach hindurch. Dieselbe Person steht vor der rechten und hinter der linken Tür
@@ -371,7 +371,7 @@ const lochTragen = {
     const rein = weich((t - 9) / 7) * (1 - weich((t - 19) / 6)), haengt = 1 - weich((t - 14) / 10), luft = t < T1, k = luft ? 0 : Math.sin(Math.PI * klemme((t - T1) / 16)) ** 0.8, s = Math.sin(t / 3.1), arm = luft ? mische(150, 96, weich((t - 14) / 10)) : mische(96, 8, weich((t - T1) / 16));
     return { x, y, blick: 0, drin: t < 9.4, huefte: [0, luft ? -1.5 * haengt : 7 * k], lehne: 0, kopf: { neig: 0, dy: k },
       beine: [0, 1].map(i => { const m = i ? 1 : -1; return { fuss: luft ? [x + (m * (8.5 + 3 * rein) + 5 * (1 - q) * Math.sin(Math.PI * q)) * g, y + (2.2 * haengt - (i ? 9 : 5.5) * rein + m * 2.2 * s * haengt) * g] : [nach[0] + m * 8.5 * g, nach[1]], winkel: luft ? 30 * haengt + 10 * rein : 0 }; }),
-      arme: [0, 1].map(i => ({ winkel: [Math.max(arm - (i ? 0 : 7 * haengt), 8), luft ? 20 : 12], hand: luft ? "offen" : "locker" })), augen: luft || t < 40 ? "froh" : "offen", mund: "froh" };
+      arme: [0, 1].map(i => ({ winkel: [Math.max(arm - (i ? 0 : 7 * haengt), 8), luft ? 20 : 12], hand: luft ? "offen" : "locker" })), augen: luft || t < 40 ? "froh" : "punkt", mund: "froh" };
   }
 };
 

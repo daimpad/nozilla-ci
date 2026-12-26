@@ -189,5 +189,19 @@
    "danach": "steht",
    "zweck": "Von KI erfundene Inhalte"
   }
+ },
+ {
+  "id": "sphinx-collage",
+  "js": "p51sphinx",
+  "nr": 605,
+  "name": "Sphinx als Collage",
+  "kategorie": "themenbilder",
+  "text": "Die Sphinx ist aus einer alten Fotografie und Papier geschnitten. Ihr Kiefer klappt, dann spuckt sie den Bogen mit den Ampeln aus. Während die Figur grübelt, kippt die Sphinx wie ein Pappschild hoch und lässt eine Taube darunter durch. Es passt zu Prüfungen, die Menschen aufhalten und anderes durchlassen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 285,
+   "danach": "steht",
+   "zweck": "Mensch-Prüfung (Captcha), als Collage"
+  }
  }
 ]

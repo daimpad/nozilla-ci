@@ -304,7 +304,7 @@ def schreibe_seite(r, ziel):
 
 
 def probe(r, namen):
-    """Zeichnet jeden Effekt in jeder Fassung an vier Bildern (scripts/effekt-bilder.mjs)."""
+    """Zeichnet jeden Effekt in jeder Fassung, jedes Bild einmal (scripts/effekt-bilder.mjs)."""
     auftraege = [{"js": e["js"], "paket": e["paket"], "variante": v} for e in r["effekte"].values() if e["paket"] in namen
                  for v in (e.get("varianten") or {"": 1})]
     with tempfile.TemporaryDirectory(prefix="effekte-") as o:

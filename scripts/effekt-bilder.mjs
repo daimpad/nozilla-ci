@@ -4,7 +4,8 @@
      node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>
 
    Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "bilder": [[f, staerke], …]}]}
-             ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu die Prüfung, ob dasselbe Bild gleich bleibt
+             ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu jedes Bild einmal auf Abbrüche und die Prüfung,
+             ob dasselbe Bild gleich bleibt
    Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
 
    Effekte auf einer Zeichenfläche werden zu einem <image> mit verlustfreiem WebP. effekte.py ruft das Skript auf.
@@ -50,6 +51,9 @@ async function zeichne({ auftrag, schriften }) {
     aus.push(fertig.get(k));
   }
   if (probe) {
+    /* Bild für Bild: Ein Abbruch in einem einzigen Bild hält im Film und im Musterbogen alles an */
+    const kaputt = new Map(); for (let f = 0; f < e.n; f++) try { e.zeige(f, 1); } catch (x) { kaputt.set(x.message, [...(kaputt.get(x.message) || []), f]); }
+    if (kaputt.size) throw new Error([...kaputt].map(([m, l]) => `Bild ${l[0]}${l.length > 1 ? ` bis ${l[l.length - 1]}` : ""}: ${m}`).join("\n  "));
     /* erst nach einem Durchlauf vergleichen: Der erste setzt Attribute, die am Bild nichts ändern */
     const lauf = () => { for (const f of [Math.floor(e.n / 2), e.n - 1, 0]) e.zeige(f, 1); return e.leinwand ? el.toDataURL() : inhalt(); };
     if (lauf() !== lauf()) throw new Error("Bild 0 sieht beim zweiten Aufruf anders aus");

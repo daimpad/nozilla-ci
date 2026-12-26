@@ -78,7 +78,6 @@ ATEM = {
     "kugelfisch": [("flosse_l", 0.35, True, 0.0), ("flosse_r", 0.35, True, 0.0)],
     "bedenkentraeger": [],
     "erdmaennchen": [("l_pfoten", 1.0, False, 0.0)],
-    "sturer-bock": [("l_ohr_l", 1.0, False, 0.0), ("l_ohr_r", 1.0, False, 0.5)],
     "taube": [("koerper", 0.15, False, 0.0)],
     "spatz": [("ganz", 0.15, False, 0.0)],
     "hund": [("schwanz", 0.25, True, 0.0)],
@@ -150,10 +149,6 @@ def einrichten(W):
     elif n == "erdmaennchen":
         pf = W.wahl(-11, -44, 11, -31, art=G.Platte)
         innen(W, pf, ("l_pfoten", "s", W.raum(0, -1.0)))
-    elif n == "sturer-bock":
-        for s, k in ((-1, "l_ohr_l"), (1, "l_ohr_r")):
-            ohr = W.wahl(*((-24, -56, -8, -47) if s < 0 else (8, -56, 24, -47)), art=G.Platte)
-            innen_dreh(W, ohr, k, s * 10, -52, "bild", -s * 7)
     elif n == "bedenkentraeger":
         arm = W.gl("arm")
         hand = [i for i in arm if W.lage[i][1] < -50]       # Faust und Finger

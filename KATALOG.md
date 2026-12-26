@@ -300,11 +300,14 @@ Höchstens ein Wesen je Bild, ein bis zwei je Film.
 - `kugelfisch` Kugelfisch: Wichtigtuerei
 - `bedenkentraeger` Bedenkenträger: Bedenken
 - `erdmaennchen` Erdmännchen: Neugier
-- `sturer-bock` Sturer Bock: Sturheit
+- `suendenbock` Sündenbock: Schuldzuweisung
 - `gluehwuermchen` Glühwürmchen: Lichtblick (kann von oben kommen)
+- `kroete` Kröte auf dem Teller: schwer verdaulicher Kompromiss
+- `archiveule` Archiveule: Erfahrungswissen
+- `strohmann` Strohmann: verdeckte Interessen
 
 Mit `fassung` stehen diese Wesen und Tiere auf ihrem Gerüst und können sich drehen und gehen:
-`angsthase`, `bedenkentraeger`, `biber`, `chamaeleon`, `datenhamster`, `erdmaennchen`, `eule`, `faultier`, `goldfisch`, `gorilla`, `hydra`, `ideenvogel`, `krake`, `kugelfisch`, `lemminge`, `papagei`, `pfau`, `schatzdrache`, `schnecke`, `strauss`, `sturer-bock`, `tier:biene`, `tier:fisch`, `tier:hund`, `tier:igel`, `tier:katze`, `tier:kiebitz`, `tier:kiebitz-bruetend`, `tier:spatz`, `tier:taube`, `yeti`.
+`angsthase`, `bedenkentraeger`, `biber`, `chamaeleon`, `datenhamster`, `erdmaennchen`, `eule`, `faultier`, `goldfisch`, `gorilla`, `hydra`, `ideenvogel`, `krake`, `kugelfisch`, `lemminge`, `papagei`, `pfau`, `schatzdrache`, `schnecke`, `strauss`, `tier:biene`, `tier:fisch`, `tier:hund`, `tier:igel`, `tier:katze`, `tier:kiebitz`, `tier:kiebitz-bruetend`, `tier:spatz`, `tier:taube`, `yeti`.
 
 ## Einblendungen (`einblendungen`, VIDEO.md Abschnitte 5 und 6)
 

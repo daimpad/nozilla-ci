@@ -473,5 +473,78 @@ const p51haelfte = legetrick("p51m", 249, { bild: ["fotolinks", "fotorechts"] },
   }
   return s + echt;
 });
-Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte });
+/* ---- 605 Sphinx als Collage ---- */
+/* Haltungen und Gehen aneinandergereiht: [[ab, dauer, { … }], [ab, "geh", x, { takt, schritt }], …], wie in p56 */
+const spiel = (f, start, liste) => {
+  let P = { arme: [{}, {}], ...start };
+  const steht = q => { const a = q.blick * Math.PI / 180; return [-1, 1].map(s => ({ fuss: [q.x + s * 7.5 * Math.cos(a) * q.g, q.y - (s * Math.sin(a) < 0 ? 0 : 3 * Math.abs(Math.sin(a)) * q.g)] })); };
+  for (const [ab, n, q, mehr = {}] of liste) {
+    if (f < ab) break;
+    if (n === "geh") {
+      const s = MENSCH.gang(f, { von: [P.x, P.y], bis: [q, P.y], g: P.g, ab, ...mehr }), d = f - ab;
+      if (d < s.dauer) return MENSCH.antritt(P, { ...s, arme: [0, 1].map(i => ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(Math.min(d / 8, (s.dauer - d) / 8, 1)) })) }, d);
+      P = { ...P, x: q, blick: s.blick };
+    } else P = MENSCH.misch(P, { ...P, ...q }, MENSCH.weich((f - ab) / n));
+  }
+  return { ...P, beine: steht(P) };
+};
+/* Bilder der neun Felder, je um (0, 0), rund 60 hoch: 0 Ampel, 1 nur ihr Mast, 2 Baum, 3 Haus, 4 Wolke, 5 Bus, 6 Laterne */
+const FELD = [() => zug("M0,14V31", 5) + kasten(-12, -30, 24, 45, WEISS, 3.6) + [-20, -7, 6].map(y => kreis(0, y, 4.6, WEISS, 2.8)).join(""), () => zug("M-20,-31V31M-20,-25H6", 5.5) + kasten(-35, -31, 11, 22, WEISS, 3.4), () => lage(baumZ(24, 3.6), { y: 31 }), () => lage(hausZ(42, 32, { w: 3.6 }), { y: 30 }), () => NATUR.wolke(0, 14, 56, { strich: 3.6 }), () => kasten(-28, -18, 56, 36, WEISS, 3.6) + zug("M-28,0H28M-10,-18V0M10,-18V0", 3) + kreis(-14, 20, 6.5, WEISS, 3.6) + kreis(14, 20, 6.5, WEISS, 3.6), () => zug("M0,-20V31M0,-20H18", 4.5) + form("M8,-20h20l-4,12h-12Z", WEISS, 3.4)];
+const p51sphinx = legetrick("p51n", 288, { bild: ["sphinxleib", "sphinxkopf", "sphinxkiefer"], papier: ["karte", "pack", "zeitung", "rechnung", "linien", "punkte"] }, (f, id) => {
+  // Fußpunkt der Sphinx, ihr Drehpunkt rechts unten; der Kopf ist größer abgezogen als der Leib (MK statt .5, siehe quelle.py)
+  const Y = 784, X0 = 966, DX = X0 + 800, MK = .78, L = B("sphinxleib"), K = B("sphinxkopf"), J = B("sphinxkiefer"), kp = (x, y) => [x * MK - K.x, y * MK - K.y];
+  const taubeX = q => q < 72 ? 380 : q < 144 ? 380 + (q - 72) * 6.7 : q < 177 ? 862 : 862 + (q - 177) * 10.4, tx = taubeX(f);
+  let s = NATUR.platte(60, 1860, Y, { tiefe: 130, dicke: 20 });
+  // Pyramiden aus Papier
+  s += lage(schnipsel(id, "rechnung", [[-150, 0], [150, 0], [4, -206]]), { x: 250, y: Y - 112, dreh: -.6 }) + lage(schnipsel(id, "linien", [[-96, 0], [100, 0], [-4, -132]]), { x: 430, y: Y - 104, dreh: .8 });
+  s += lage(schnipsel(id, "punkte", rund(0, 0, 58, 58, 14, 3)), { x: 600, y: 170, ...(({ x, y, dreh }) => ({ x: 600 + x, y: 170 + y, dreh }))(wackel(f, 5)) });
+
+  // Sphinx: Kiefer klappt beim Reden, der Kopf nickt dazu; für die Taube kippt sie wie ein Pappschild hoch
+  const redet = f < 15 ? 0 : f < 48 ? reihe(f, 15, [14, 34, 10, 38, 22, 44, 8, 30, 40, 12, 0]) : f < 72 ? reihe(f, 48, [30, 62, 74, 74, 40, 0]) : reihe(f, 231, [16, 40, 12, 34, 44, 10, 0]) * (f >= 231 ? 1 : 0);
+  const nickt = f < 15 ? 0 : f < 48 ? reihe(f, 15, [-1, 1.6, -2.2, 1, -1.6, 2, -1, 1.4, -1.8, .6, 0]) : f < 75 ? reihe(f, 48, [-3, -7, -9, 5, 3, -1, .6, 0]) : f >= 231 ? reihe(f, 231, [1.6, -2, 1, -1.8, 1.4, -.8, 0]) : wackel(f, 2, .5).dreh;
+  const kippt = f < 207 ? (f < 159 ? 0 : reihe(f, 159, [2, 6, 10.5, 9.5, 10])) : reihe(f, 207, [8.5, 4, 0, 1.4, 0, .5, 0]);
+  const mild = f >= 153 && f < 213, streng = f >= 72 && !mild, zu = MENSCH.lid(f, 9) > .5;
+  const leib = lage(schnipsel(id, "karte", [[372, 0], [360, -120], [430, -190], [560, -238], [676, -230], [768, -168], [800, -60], [796, 0]]), {})
+    + lage(schnipsel(id, "pack", [[0, 0], [-14, -40], [40, -72], [78, -150], [64, -214], [92, -236], [122, -210], [116, -120], [70, -42], [34, 4]], { rand: 6 }), { x: 768, y: -34, dreh: reihe(f % 72, 0, [0, 3, 7, 10, 7, 3, 0, -3, -5, -3]) })
+    + `<use href="#${id}-sphinxleib" x="0" y="${r1(-L.h - 2)}"/>`
+    + schnipsel(id, "zeitung", [[486, 0], [478, -86], [530, -168], [620, -186], [700, -140], [716, -60], [690, 0]]) + schnipsel(id, "pack", [[420, 2], [414, -30], [446, -50], [610, -46], [636, 2]], { rand: 6 })
+    + schnipsel(id, "pack", [[96, 4], [92, -34], [122, -58], [300, -52], [330, 4]], { rand: 6 }) + schnipsel(id, "karte", [[-74, 6], [-80, -34], [-46, -62], [180, -56], [206, 6]], { rand: 6 }) + zug("M-54,-6V-30M-30,-6V-32M112,-6V-28M136,-6V-30M436,-8V-26M458,-8V-28", 4);
+  // Augen aus Papier, sie sehen zu dem, um den es geht
+  const auge = (kx, ky, r, saat) => {
+    const [x, y] = kp(kx, ky), ziel = f >= 150 && f < 264 ? [tx, Y - 40] : [f < 78 ? 440 : 570, 520], a = Math.atan2(ziel[1] - 300, ziel[0] - (X0 + x)), px = x + Math.cos(a) * r * .44, py = y + Math.sin(a) * r * .44, h = zu ? 1 : streng ? .52 : mild ? 0 : .26;
+    const kreisr = rund(x, y, r, r, 13, saat), lid = h > 0 ? `<clipPath id="${id}-l${saat}"><rect x="${r1(x - r - 4)}" y="${r1(y - r - 4)}" width="${r1(2 * r + 8)}" height="${r1(4 + 2 * r * h + (h === 1 ? 4 : 0))}"/></clipPath><g clip-path="url(#${id}-l${saat})">${vieleck(kreisr, WEISS, 4)}<polygon points="${ecken(rein(kreisr, 4))}" fill="url(#${id})"/></g>` + (h < 1 ? zug(`M${r1(x - r * Math.sqrt(1 - (1 - 2 * h) ** 2))},${r1(y - r + 2 * r * h)}H${r1(x + r * Math.sqrt(1 - (1 - 2 * h) ** 2))}`, 5) : "") : "";
+    return vieleck(kreisr, WEISS, 4) + kreis(px, py, r * .42, INK, 0) + lid;
+  };
+  const braue = (kx, ky, dreh, l) => { const [x, y] = kp(kx, ky); return lage(vieleck([[-l, 5], [-l * .6, -7], [l, -5], [l * .9, 6]], INK, 2), { x, y: y + (mild ? -13 : streng ? 3 : -4), dreh: dreh * (mild ? -.6 : streng ? 1 : .2) }); };
+  // Mund: hinter dem Schnitt dunkel, oben eine Reihe Zähne, davor der Kiefer
+  const kante = [[318, 384], [380, 382], [440, 380], [494, 376]].map(q => kp(...q)), kj = [J.x - K.x, J.y - K.y], kontur = J.s.map(([x, y]) => [x + kj[0], y + kj[1]]);
+  const mund = vieleck(kontur, INK, 2.5) + (redet > 6 ? [0, 1, 2, 3, 4, 5].map(i => { const t = (i + .5) / 6, k = kante, q = k[Math.min(Math.floor(t * 3), 2)], w = k[Math.min(Math.floor(t * 3), 2) + 1], u = t * 3 - Math.min(Math.floor(t * 3), 2); return kasten(mische(q[0], w[0], u) - 9, mische(q[1], w[1], u) + 3, 18, Math.min(16, redet - 4), WEISS, 2.5); }).join("") : "") + `<use href="#${id}-sphinxkiefer" x="${r1(kj[0] - redet * .12)}" y="${r1(kj[1] + redet)}"/>`;
+  const KX = -16, KY = -L.h - K.h + 52, kopf = lage(`<use href="#${id}-sphinxkopf"/>` + mund + auge(352, 206, 25, 2) + auge(462, 202, 29, 6) + braue(346, 160, 14, 26) + braue(468, 152, -14, 31), { x: KX + K.b / 2, y: KY + K.h - 20, dreh: nickt, um: [K.b / 2, K.h - 20] });
+  const sphinx = `<g transform="rotate(${r1(kippt)} ${DX} ${Y})">` + lage(leib + kopf, { x: X0, y: Y }) + "</g>";
+
+  // Bogen mit neun Feldern: kommt aus dem Mund geflogen und steckt mit seinem Stiel im Boden
+  const FL = 54, AN = 69, TX = 752, TY = Y - 226, z = 74, saetze = [[0, 2, 3, 0, 5, 4, 3, 1, 6], [6, 0, 3, 5, 2, 0, 0, 1, 4]], gewaehlt = f >= 231 ? [] : [[0, 117], [3, 129]].filter(q => f >= q[1]).map(q => q[0]);
+  let tafel = "";
+  if (f >= FL) {
+    const t = Math.min((f - FL) / (AN - FL), 1), M = [X0 + KX + kante[1][0], Y + KY + kante[1][1] + 30], w = t < 1 ? { x: 0, y: 0, dreh: 0 } : wackel(f, 3, .7);
+    const bild = schnipsel(id, "linien", [[-10, 100], [12, 100], [10, 244], [0, 262], [-9, 244]], { rand: 5 }) + schnipsel(id, "", [[-127, -124], [124, -128], [128, 123], [-123, 127]], { w: 5 }) + saetze[0].map((_, i) => {
+      const x = (i % 3 - 1) * z, y = (Math.floor(i / 3) - 1) * z, d = f < 225 ? 0 : Math.min((f - 225 - (i % 3) * 3) / 9, 1), dreht = Math.max(d, 0), k = saetze[dreht > .5 ? 1 : 0][i], an = gewaehlt.includes(i);
+      return lage(kasten(-z / 2 + 4, -z / 2 + 4, z - 8, z - 8, WEISS, an ? 7 : 3) + lage(FELD[k](), { mass: .84 }) + (an ? kasten(4, 4, 28, 28, WEISS, 3.4) + zug("M10,18l6,7l11,-14", 5) : ""), { x, y, mass: [Math.max(Math.abs(Math.cos(Math.PI * dreht)), .06), 1] });
+    }).join("");
+    tafel = lage(bild, { x: mische(M[0], TX, t) + w.x, y: mische(M[1], TY, t) - 190 * 4 * t * (1 - t) * .6 + w.y, dreh: (1 - t) * 330 + reihe(f, AN, [-5, 4, -2, 1, 0]) * (t >= 1 ? 1 : 0) + w.dreh, mass: (.14 + .86 * t) * (t < 1 ? 1 : reihe(f, AN, AUFSCHLAG)) });
+  }
+
+  // Figur: staunt, geht zum Bogen, tippt die Ampeln an, zögert beim Mast, sieht der Taube nach
+  const ort = i => [TX + (i % 3 - 1) * z - (i === 7 ? 24 : 8), TY + (Math.floor(i / 3) - 1) * z + 8], tipp = i => ({ arme: [{}, { zu: ort(i), hand: "zeigen" }] });
+  const p = spiel(f, { x: 440, y: Y + 8, blick: 90, g: 3.4, strich: 5.2, mund: "klein", kopf: { neig: -7 } }, [[15, 8, { augen: "gross", mund: "o" }], [54, 6, { lehne: -12, brauen: "hoch", mund: "warnen", arme: [{ winkel: [50, 80], hand: "offen" }, { winkel: [60, 84], hand: "offen" }] }], [69, 9, { lehne: 0, mund: "klein", kopf: { neig: 0 }, arme: [{}, {}] }], [78, "geh", 570, { takt: 8, schritt: 22 }], [108, 9, tipp(0)], [123, 6, tipp(3)], [135, 9, { ...tipp(7), brauen: "skeptisch", mund: "schief", lehne: 14, augen: "punkt" }], [147, 6, tipp(6)], [156, 6, tipp(7)], [171, 9, { lehne: 4, arme: [{}, { winkel: [34, 74], hand: "locker" }] }], [183, 9, { augen: "gross", mund: "o", brauen: "hoch", arme: [{}, {}], lehne: 0, seh: [1, .5] }], [234, 9, { brauen: "sorge", mund: "welle", augen: "punkt", kruemme: 12, kopf: { neig: 8 }, seh: [0, 0] }]]);
+  p.lid = MENSCH.lid(f, 2);
+
+  // Taube aus Zeitungspapier: pickt, geht vorbei, wartet, geht unter der gekippten Sphinx durch und fliegt davon
+  const geht = f >= 72 && f < 144 || f >= 177, pickt = f < 72 && Math.floor(f / 6) % 3 === 0 ? 1 : 0, hin = MENSCH.weich((tx - 824) / 170), fliegt = Math.max(tx - 1736, 0) / 224, ty = mische(Y + 52, Y - 14, hin) - 470 * fliegt ** 1.25, tg = mische(1.5, 1.2, hin), schritt = Math.floor(f / 3) % 2, nk = [30 + (geht && schritt ? 8 : 0) + pickt * 16, -78 + pickt * 46];
+  const taube = tx > 1960 ? "" : lage(zug(fliegt ? "M-3,-22L-26,-8M6,-22L-16,-6" : geht && schritt ? "M-3,-22L-16,-2h9M6,-22L18,-2h9" : "M-3,-22L-5,-2h10M6,-22L8,-2h10", 4)
+    + schnipsel(id, "zeitung", [[nk[0] - 12, nk[1] + 6], [-6, -58], [-34, -44], [-72, -34], [-66, -20], [-30, -20], [-8, -12], [18, -16], [34, -34], [nk[0] + 12, nk[1] + 8]], { rand: 4, w: 3.4 }) + vieleck([[nk[0] + 10, nk[1] - 5], [nk[0] + 30, nk[1] + 3 + pickt * 10], [nk[0] + 9, nk[1] + 7]], WEISS, 3) + vieleck(rund(nk[0], nk[1], 14, 14, 9, 4), WEISS, 3.4) + kreis(nk[0] + 4, nk[1] - 2, 3, INK, 0) + lage(schnipsel(id, "linien", [[-46, 2], [-8, -12], [16, 0], [0, 12], [-30, 14]], { rand: 3, w: 3 }), { x: 0, y: -38, um: [10, 0], dreh: fliegt ? (schritt ? 62 : -46) : 0, mass: fliegt ? 1.5 : 1 }), { x: tx, y: ty, mass: tg, dreh: fliegt ? -24 : 0 });
+  const hinten = f >= 177;
+  return s + (hinten ? taube : "") + sphinx + tafel + mensch(p) + (hinten ? "" : taube);
+});
+Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte, p51sphinx });
 }
