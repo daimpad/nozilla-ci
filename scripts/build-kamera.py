@@ -4369,7 +4369,7 @@ def pruefe(sz):
                     fehler.append(f"{was} von {name} ab Bild {ab} und {wer_} klingen zugleich")
         if "_klang_ab" in x and x["_klang_ab"] - x["_klang_soll"] > EF.KLANG_SPAET:
             fehler.append(f"Klang von {name}: Die nächste Sprechpause kommt {(x['_klang_ab'] - x['_klang_soll']) / FPS:.1f} s".replace(".", ",")
-                          + " zu spät. Den Satz nach dem Höhepunkt enden lassen, oder „klang“ streichen")
+                          + f" zu spät. Den Satz nach dem Höhepunkt enden lassen, oder „{'klang“ oder „geraeusch' if '_geraeusch' in x else 'klang'}“ streichen")
 
     # 8 Endet auf einem Standbild; die Regung von Wesen und Tieren im Stand und das Leben im
     # Hintergrund laufen weiter und zählen nicht (VIDEO.md Abschnitt 6, WESEN.md Abschnitt
@@ -5891,24 +5891,34 @@ def selbsttest():
     frei = lambda sz, von, bis_: not any(w["ab"] < bis_ and w["bis"] > von for w in sz.stimme)
     for name, d0 in (("", e1), ("-eigen", e3), ("-schleife", e4)):
         for raster in (False, True):
-            for felder in ({"klang": 30}, {"geraeusch": [4, 20]}, {"klang": "ein_name", "geraeusch": True}):
+            for felder in ({"klang": 30}, {"geraeusch": [4, 20]}, {"klang": "ein_name", "geraeusch": True},
+                           {"klang": 30, "geraeusch": [0, 20, -20]}, {"klang": 30, "geraeusch": [4, 20, 15]}):
+                g = felder.get("geraeusch")
+                if isinstance(g, list) and len(g) == 3:         # eigenes Bild, vor und nach dem Höhepunkt
+                    if name == "-schleife":
+                        continue
+                    felder = dict(felder, geraeusch=[*g[:2], max(0, g[2] + max(EF.treffer()[d0["effekt"]["art"]]["treffer"], key=lambda t: t[1])[0])])
                 wo = f"effekt{name}.json mit {felder}{' auf dem Raster' if raster else ''}"
                 sz = szene(lambda d: (d["stimme"].update(raster=raster), d["effekt"].update(felder)), dict(d0, bilder="auto"))
                 x, toene, hoch = sz.effekt, dict((t[0], t[1:]) for t in EF.toene(sz.effekt)), EF.hoehepunkt(sz.effekt)
                 if pruefe(sz)[0] or len(toene) != len(felder) or not all(frei(sz, *t) for t in toene.values()):
                     falsch.append(f"{wo}: {toene}, {pruefe(sz)[0]}")
                     continue
-                if "Geräusch" in toene and (toene["Geräusch"][0] + x["_geraeusch"][0] != hoch or "_akzent" in x):
+                laut = EF.geraeusch_auf(x) if "Geräusch" in toene else None
+                folgt = laut is not None and abs(laut - hoch) < 10
+                if "Geräusch" in toene and (toene["Geräusch"][0] + x["_geraeusch"][0] != laut or "_akzent" in x
+                                            or len(x["_geraeusch"]) == 2 and laut != hoch):
                     falsch.append(f"{wo}: Geräusch ab {toene['Geräusch'][0]}, Höhepunkt {hoch}, Akzent {x.get('_akzent')}")
-                if "Klang" in toene and (toene["Klang"][0] - hoch not in ((10, 11) if "Geräusch" in toene else (0,)) or "_akzent" in x):
+                if "Klang" in toene and (toene["Klang"][0] - (laut if folgt else hoch) not in ((10, 11) if folgt else (0,)) or "_akzent" in x):
                     falsch.append(f"{wo}: Klang ab {toene['Klang'][0]}, Höhepunkt {hoch}, Geräusch {toene.get('Geräusch')}")
                 if sz.n - max(t[1] for t in toene.values()) < STANDBILD or \
                         [(e["bild"], e["name"]) for e in bilder_json(sz)["ereignisse"] if e["name"].startswith("effekt-")] != \
-                        [(t[0], "effekt-geraeusch" if k == "Geräusch" else "effekt-klang") for k, t in toene.items()]:
+                        sorted((t[0], "effekt-geraeusch" if k == "Geräusch" else "effekt-klang") for k, t in toene.items()):
                     falsch.append(f"{wo}: Szenenende {sz.n} oder Ereignisse")
     ef = lambda **f: lambda d: d["effekt"].update(f)
     erwarte("Effekt: Klang", ef(klang=0), "klang ist true, ein Name", e1)
     erwarte("Effekt: Geräusch", ef(geraeusch=5), "geraeusch ist true, ein Name", e1)
+    erwarte("Effekt: Bild des Geräuschs", ef(geraeusch=[4, 20, 9999]), "Das Geräusch liegt auf Bild 9999", e1)
     erwarte("Effekt: Geräusch über einem Wort", lambda d: (d["effekt"].pop("wort", None), d["effekt"].update(ab=0, takt=60, geraeusch=[4, 20]),
                                                          d.pop("einblendungen", None)), "liegt über dem Wort", e1)
     erwarte("Effekt: Klang zu spät", lambda d: (d["effekt"].pop("wort", None), d["effekt"].update(ab=0, takt=60, klang=30),
