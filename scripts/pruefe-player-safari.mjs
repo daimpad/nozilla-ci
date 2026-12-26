@@ -85,6 +85,8 @@ try {
   pruefe("Untertitel sind anfangs an", await js(`return document.querySelector(".nz-player__btn--cc").getAttribute("aria-pressed")`) === "true");
   await foto("1-start");
 
+  // Ohne echten Finger spielt iOS nur stumme Filme ab.
+  if (iphone) await js("v.muted = true");
   await klick(".nz-player__stage");
   pruefe("Klick auf das Bild spielt ab", await bis("!v.paused && v.currentTime > 1"), await js("return [v.paused, v.currentTime, v.readyState, v.error && v.error.message]"));
   pruefe("Startzeichen ist weg", await js(`return !document.querySelector(".nz-player__cover")`));
