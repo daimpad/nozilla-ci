@@ -84,9 +84,18 @@ try {
   const beginn = Date.now();
   while (Date.now() < beginn + 240000 && !(await ruf("GET", "/status").then(() => true, () => false))) await warte(500);
   console.log(`safaridriver antwortet nach ${Math.round((Date.now() - beginn) / 1000)} s`);
-  const neu = await ruf("POST", "/session", { capabilities: { alwaysMatch: iphone
+  // Der erste Start von Safari im Simulator dauert oft länger, als der Treiber wartet; danach liegt es im Speicher.
+  const wunsch = { capabilities: { alwaysMatch: iphone
     ? { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone" }
-    : { browserName: "safari" } } });
+    : { browserName: "safari" } } };
+  let neu;
+  for (let versuch = 1; !neu; versuch++) {
+    neu = await ruf("POST", "/session", wunsch).catch((e) => {
+      if (!iphone || versuch === 5) throw e;
+      console.log(`Safari startet noch nicht (Versuch ${versuch}): ${e.message.slice(0, 120)}`);
+    });
+    if (!neu) await warte(10000);
+  }
   sitzung = `/session/${neu.sessionId}`;
   console.log(`Safari ${neu.capabilities.browserVersion} auf ${neu.capabilities.platformName}`);
   await ruf("POST", `${sitzung}/url`, { url: `http://127.0.0.1:${server.address().port}/components.html` });
