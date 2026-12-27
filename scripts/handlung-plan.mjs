@@ -14,9 +14,13 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const KERN = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "project", "effekte", "kern");
+const stamm = {}, doppelt = [];
 const c = vm.createContext({ document: {}, Image: function () {}, console });
-for (const d of ["kern.js", ...fs.readdirSync(KERN).filter(d => d.endsWith(".js") && !["kern.js", "lies.js", "szenen.js"].includes(d)).sort()])
+for (const d of ["kern.js", ...fs.readdirSync(KERN).filter(d => d.endsWith(".js") && !["kern.js", "lies.js", "szenen.js"].includes(d)).sort()]) {
   vm.runInContext(fs.readFileSync(path.join(KERN, d), "utf8"), c, { filename: d });
+  /* Alle Requisiten teilen sich einen Namensraum; ohne diese Prüfung gewönne still die zuletzt geladene Datei */
+  if (d.startsWith("requisiten-")) for (const [n, r] of Object.entries(vm.runInContext("REQUISIT", c))) { if (stamm[n] && stamm[n][0] !== r) doppelt.push(`${n}: steht in ${stamm[n][1]} und in ${d}`); if (stamm[n]?.[0] !== r) stamm[n] = [r, d]; }
+}
 c.probe = ({ stueck, zeiten }) => {
   /* Der Kopf ändert am Plan nichts; ein leerer genügt */
   const wer = [...new Set((stueck.figuren || []).map(f => f.aussehen ? f.aussehen.join("+") : f.wer || "").filter(Boolean))];
@@ -35,7 +39,7 @@ c.probe = ({ stueck, zeiten }) => {
 };
 if (process.argv[2] === "--requisiten") {
   const R = vm.runInContext("REQUISIT", c), aus = {};
-  const stift = vm.runInContext("requisitStift", c), fehler = [];
+  const stift = vm.runInContext("requisitStift", c), fehler = [...doppelt];
   /* Jedes Ding zur Probe mit den Grenzen seiner Werte: Was zeigt Text, Rückseite und Grün? */
   for (const [name, r] of Object.entries(R)) {
     const zeichne = (o, gruen) => { const s = [].concat(r.zeichne(stift(1.3, { nah: false, gruen, name, melde: () => 0 }), { ...r.werte, f: 0, gruen, ...o })).join(""); if (/NaN|undefined/.test(s)) fehler.push(`${name}: ${s.match(/.{0,50}(NaN|undefined).{0,20}/)[0]}`); return s; };

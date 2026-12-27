@@ -1,0 +1,156 @@
+[
+ {
+  "id": "wege-auf-der-karte",
+  "js": "p82wege",
+  "nr": 974,
+  "name": "Immer an der Kämmerei vorbei",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur läuft die Wege einer Karte ab, erst den langen, dann den kurzen. Jeder führt am schwarzen Punkt vorbei, beim dritten Mal grüßt sie. Es passt zu Stellen, über die alles läuft.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 329,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Stelle, an der jeder Weg vorbeiführt"
+  }
+ },
+ {
+  "id": "tuer-zwei-klinken",
+  "js": "p82klinken",
+  "nr": 975,
+  "name": "Tür mit zwei Klinken",
+  "kategorie": "themenbilder",
+  "text": "An einer Tür mit zwei Klinken steht auf jeder Seite eine Person. Jede lässt der anderen den Vortritt, bis die Tür von selbst aufgeht. Es passt zu geteilter Zuständigkeit und Vertretung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 299,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Vertretung, zwei Zugänge zur selben Sache"
+  }
+ },
+ {
+  "id": "saeulenland",
+  "js": "p82berg",
+  "nr": 976,
+  "name": "Berg im Säulenland",
+  "kategorie": "themenbilder",
+  "text": "Flaches Land aus niedrigen Säulen, mittendrin eine einzelne sehr hohe. Eine Person legt den Kopf in den Nacken, eine zweite prüft, ob der Berg in ihre Mappe passt. Es passt zu Ausreißern in Messreihen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 259,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ausreißer in einer Messreihe"
+  }
+ },
+ {
+  "id": "saeulenland-aufstieg",
+  "js": "p82aufstieg",
+  "nr": 977,
+  "name": "Aufstieg auf den Ausreißer",
+  "kategorie": "themenbilder",
+  "text": "Eine Person steigt den Berg aus Säulen hinauf und hält auf jeder Stufe für eine Frage an. Oben sieht sie, dass daneben ein zweiter Berg steht. Es passt zur Prüfung auffälliger Werte.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 329,
+   "danach": "steht",
+   "gruen": true,
+   "enden": {
+    "zweiter-berg": 329,
+    "stufen": 246
+   },
+   "zweck": "auffälligen Wert Schritt für Schritt prüfen"
+  }
+ },
+ {
+  "id": "kabel-durch-drei-raeume",
+  "js": "p82kabel",
+  "nr": 978,
+  "name": "Kabel durch drei Räume",
+  "kategorie": "themenbilder",
+  "text": "Jemand zieht im ersten Raum einen Stecker. Die Welle läuft durch das Kabel, und im dritten Raum geht das Leselicht aus. Es passt zu Folgen, die niemand vorhergesehen hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 229,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unbekannte Abhängigkeit zwischen Abteilungen"
+  }
+ },
+ {
+  "id": "stadtplan-acht-felder",
+  "js": "p82plan",
+  "nr": 979,
+  "name": "Das eigene Feld klappt auf",
+  "kategorie": "themenbilder",
+  "text": "Acht Felder liegen nebeneinander wie auf einem Stadtplan. Eine große Hand sucht und tippt auf eines. Es klappt auf, darin steht ein kleines Rathaus, und am Fenster winkt die Person selbst. Es passt dazu, den eigenen Platz in einer Übersicht zu finden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "den eigenen Typ in einer Übersicht finden"
+  }
+ },
+ {
+  "id": "blatt-verdoppelt-sich",
+  "js": "p82blatt",
+  "nr": 980,
+  "name": "Ein Blatt, zwei, vier, acht",
+  "kategorie": "themenbilder",
+  "text": "Eine Person lässt ein Blatt los. Es fällt nicht, es wird zu zwei, vier und acht Blättern und zieht aus dem Bild. Es passt zu Veröffentlichungen, die sich nicht zurückholen lassen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 219,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "veröffentlicht ist nicht rückholbar"
+  }
+ },
+ {
+  "id": "etiketten-verhaken-sich",
+  "js": "p82haken",
+  "nr": 981,
+  "name": "Etiketten verhaken sich",
+  "kategorie": "themenbilder",
+  "text": "Etiketten in allen Formen und Größen fliegen auf ein leeres Regal zu und verhaken sich davor. Ein letztes kleines prallt ab. Es passt zu Beschreibungen ohne gemeinsamen Standard.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 229,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beschreibungen ohne gemeinsamen Standard"
+  }
+ },
+ {
+  "id": "umbau-um-den-topf",
+  "js": "p82umbau",
+  "nr": 982,
+  "name": "Umbau um den Topf",
+  "kategorie": "themenbilder",
+  "text": "Wände fahren fort, neue kommen, zweimal nacheinander. Der Topf mit seinem Schild bleibt auf seinem Platz. Es passt zu Adressen, die einen Umzug der Website überstehen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "feste Adresse trotz Umbau"
+  }
+ },
+ {
+  "id": "zahl-angespuelt",
+  "js": "p82zahl",
+  "nr": 983,
+  "name": "Der Bach liefert eine Zahl",
+  "kategorie": "themenbilder",
+  "text": "Eine Person hockt am Ufer. Eine Welle schiebt ihr eine Zahl vor die Füße, sonst nichts. In einer zweiten Fassung zieht sie mit einem Stock eine Linie in den Sand und bleibt auf ihrer Seite. Es passt zu Messwerten ohne Deutung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 329,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Messwert ohne Deutung, Grenze der Aussage"
+  }
+ }
+]

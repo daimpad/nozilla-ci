@@ -1,0 +1,152 @@
+[
+ {
+  "id": "drei-tore-schrumpfen",
+  "js": "p83tore",
+  "nr": 984,
+  "name": "Drei Tore, jedes kleiner",
+  "kategorie": "themenbilder",
+  "text": "Ein Zettel geht durch drei Tore. Am zweiten stockt er, für das dritte faltet er sich zusammen. Dahinter hängt an einem Haken ein Kalender. Es passt zu Regeln, die mehrere Prüffragen bestehen müssen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "zweck": "eine Regel besteht drei Prüffragen",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "drei-felder",
+  "js": "p83felder",
+  "nr": 985,
+  "name": "Muss, Soll, Kann",
+  "kategorie": "themenbilder",
+  "text": "Aufgaben laufen herein und drängeln sich alle auf dem ersten von drei Feldern. Eine große Hand schiebt zwei weiter. Es passt zum Priorisieren.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 219,
+   "zweck": "Aufgaben nach Muss, Soll, Kann ordnen",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "ruecken-an-ruecken",
+  "js": "p83stand",
+  "nr": 986,
+  "name": "Rücken an Rücken an zwei Ständen",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen sitzen Rücken an Rücken und arbeiten fleißig an derselben Datei. Über ihnen laufen die Nummern der Stände auseinander. In der zweiten Fassung rückt die höchste Nummer nach vorn und bekommt den Haken.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 269,
+   "zweck": "zwei Stände derselben Datei",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "briefkasten-ueberfuellt",
+  "js": "p83kasten",
+  "nr": 987,
+  "name": "Papier ragt aus dem Briefkasten",
+  "kategorie": "themenbilder",
+  "text": "Aus einem Briefkasten ragt an allen Seiten Papier. Eine Person zieht vorsichtig an einem Blatt, und auf der anderen Seite verschwindet dafür ein anderes. Es passt zu unsortierter Ablage.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 239,
+   "zweck": "alles hängt mit allem zusammen",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "schwere-kiste",
+  "js": "p83kiste",
+  "nr": 988,
+  "name": "Die schwere Kiste zieht um",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen schieben eine schwere Kiste in vier Rucken von einem Schild zum anderen. Leichter wird sie nicht, sie steht nur besser. Es passt zu Aufwand, der sich verlagert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 259,
+   "zweck": "Aufwand verschiebt sich, verschwindet nicht",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "blatt-im-kreis",
+  "js": "p83hoeflich",
+  "nr": 989,
+  "name": "Blatt wandert höflich im Kreis",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen sitzen vor einem leeren Blatt und schieben es einander höflich zu, bis es wieder in der Mitte liegt. Es passt zu ungeklärter Zuständigkeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "zweck": "niemand fühlt sich zuständig",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "riesenstift-zu-dritt",
+  "js": "p83stift",
+  "nr": 990,
+  "name": "Ein Stift für drei",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen halten gemeinsam einen Riesenstift und schreiben eine Linie. Sie beginnt zittrig und wird ruhiger. Es passt zu Regeln, die viele gemeinsam schreiben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "zweck": "gemeinsam schreiben, langsam, aber es geht",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "drei-haende-ein-stift",
+  "js": "p83haende",
+  "nr": 991,
+  "name": "Drei Hände, ein Stift",
+  "kategorie": "themenbilder",
+  "text": "Ein Stift liegt in der Mitte. Drei große Hände strecken sich aus und ziehen sich höflich zurück, dreimal. Der Stift bleibt liegen. Es passt zur Frage, wer etwas festlegt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 239,
+   "zweck": "wer legt fest?",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "kacheln",
+  "js": "p83kacheln",
+  "nr": 992,
+  "name": "Kacheln von oben",
+  "kategorie": "themenbilder",
+  "text": "Kacheln mit Vogel, Traktor, Grenze und Wolke in elf Anordnungen: verstreut, Kante an Kante mit dem Nest, mit Spalt, mit Raster, mit Umriss. Es passt zu Daten verschiedener Stellen, die zusammengehören.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 129,
+   "zweck": "Daten mehrerer Stellen fügen sich",
+   "danach": "steht",
+   "gruen": true
+  }
+ },
+ {
+  "id": "mosaik-am-boden",
+  "js": "p83mosaik",
+  "nr": 993,
+  "name": "Mosaik am Boden",
+  "kategorie": "themenbilder",
+  "text": "Vier Kacheln liegen als Mosaik auf dem Boden, drei Personen stehen darum herum und legen den Kopf schief, jede anders. Weitere Fassungen: alle sehen dasselbe, oder eine Person geht um eine einzelne Kachel.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 239,
+   "zweck": "jede Stelle sieht es anders",
+   "danach": "steht",
+   "gruen": true
+  }
+ }
+]

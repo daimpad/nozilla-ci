@@ -1,0 +1,178 @@
+[
+ {
+  "id": "geige-und-bogen",
+  "js": "p70Geige",
+  "nr": 732,
+  "name": "Geige und Bogen",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand überreicht Geige und Bogen. Die Person bedankt sich und klemmt die Geige unter das Kinn. Den Bogen dreht sie um, sieht ihn fragend an und kratzt sich damit am Kopf. Es passt zu einem Werkzeug, das ohne Einführung übergeben wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Übergabe ohne Einführung"
+  }
+ },
+ {
+  "id": "faden-wird-laenger",
+  "js": "p70Faden",
+  "nr": 733,
+  "name": "Der Faden wird länger",
+  "kategorie": "themenbilder",
+  "text": "Die Person läuft mit dem neuen Rechner los, der alte klebt noch am Schuh. Je schneller sie läuft, desto länger wird der Faden. Es passt zu Altlasten, die ein Tempo nicht abschüttelt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 168,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Altlasten, die mitkommen"
+  }
+ },
+ {
+  "id": "kaugummi-geloest",
+  "js": "p70Loest",
+  "nr": 734,
+  "name": "Kaugummi in Ruhe gelöst",
+  "kategorie": "themenbilder",
+  "text": "Die Person setzt sich auf den alten Rechner und zieht den Kaugummi in Ruhe von der Sohle. Vor ihr liegen sechs Trittsteine. Es passt zu einem Umstieg, der mit dem Loslösen beginnt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Altlasten lösen, dann losgehen"
+  }
+ },
+ {
+  "id": "saubere-sohle",
+  "js": "p70Sohle",
+  "nr": 735,
+  "name": "Saubere Sohle",
+  "kategorie": "themenbilder",
+  "text": "Auf dem ersten von sechs Trittsteinen hebt die Person den Fuß und sieht unter den Schuh. Er ist sauber. Es passt zum Anfang ohne Altlasten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 150,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Anfang ohne Altlasten"
+  }
+ },
+ {
+  "id": "zielband-weicht",
+  "js": "p70Zielband",
+  "nr": 736,
+  "name": "Das Zielband weicht",
+  "kategorie": "themenbilder",
+  "text": "Eine Person läuft auf das Zielband zu. Die beiden, die es halten, gehen im selben Tempo rückwärts. Als sie nicht mehr kann, gehen die beiden noch einen Schritt. Es passt zu Zielen, die sich verschieben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ziel verschiebt sich"
+  }
+ },
+ {
+  "id": "zwei-hufe",
+  "js": "p70Hufe",
+  "nr": 737,
+  "name": "Zwei Hufe",
+  "kategorie": "themenbilder",
+  "text": "Zwei Hufe stemmen sich in den Boden und ziehen zwei Furchen. Mehr ist vom Bock nicht zu sehen. Es passt zu Widerstand, der sich nicht vorstellt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 180,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Widerstand"
+  }
+ },
+ {
+  "id": "spur-und-flut",
+  "js": "p70Spur",
+  "nr": 738,
+  "name": "Spur und Flut",
+  "kategorie": "themenbilder",
+  "text": "Eine Spur führt zu dem Stein, über den jemand gestolpert ist. Eine Person räumt ihn weg. Dann kommt die Flut und wischt die Spur aus. Es passt zu Protokolldaten, die nach der Fehlersuche gelöscht werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 300,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Protokoll löschen nach Fehlersuche"
+  }
+ },
+ {
+  "id": "umriss-aus-drei",
+  "js": "p70Umriss",
+  "nr": 739,
+  "name": "Umriss aus drei Angaben",
+  "kategorie": "themenbilder",
+  "text": "Ein Balken deckt den Namen ab. Drei Angaben bleiben stehen, und drei Linien führen zu demselben Umriss. Es passt zu Daten, die ohne Namen erkennbar bleiben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 210,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "ohne Namen erkennbar"
+  }
+ },
+ {
+  "id": "band-ohne-ende",
+  "js": "p70Band",
+  "nr": 740,
+  "name": "Das Band hört nicht auf",
+  "kategorie": "themenbilder",
+  "text": "Die Person trägt ein Paket die Straße entlang, und das Band der Schleife wickelt sich hinter ihr ab. Es hört nicht auf. Es passt zu Bindungen, die ein Geschenk mitbringt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bindung, die mitläuft"
+  }
+ },
+ {
+  "id": "hydra-am-fenster",
+  "js": "p70Hydra",
+  "nr": 741,
+  "name": "Hydra am Fenster",
+  "kategorie": "themenbilder",
+  "text": "Die Hydra sieht mit drei Köpfen herein. Eine große Hand streicht eine Frage durch, ein Kopf verschwindet, und sein Platz ist sofort wieder besetzt. Es passt zu Fragen, die nachwachsen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nachwachsende Fragen"
+  }
+ },
+ {
+  "id": "hydra-schlaeft",
+  "js": "p70Schlaf",
+  "nr": 742,
+  "name": "Hydra auf der Treppe",
+  "kategorie": "themenbilder",
+  "text": "Die Hydra liegt auf der Treppe. Auf jeder Stufe ruht ein Kopf und schläft. Es passt zu Aufgaben, die Stufe für Stufe erledigt sind.",
+  "film": {
+   "lauf": "schleife",
+   "gruen": false,
+   "zweck": "erledigt, Stufe für Stufe"
+  }
+ },
+ {
+  "id": "eimerkette-geschlossen",
+  "js": "p70Eimer",
+  "nr": 743,
+  "name": "Eimerkette ohne Lücke",
+  "kategorie": "themenbilder",
+  "text": "Hand reicht an Hand, kein Eimer fällt. Mit Aufschriften tragen vier Eimer dieselben Angaben weiter; ohne steht jemand dort, wo die Lücke war. Es passt zu Abläufen über mehrere Programme.",
+  "film": {
+   "lauf": "schleife",
+   "gruen": false,
+   "zweck": "Ablauf ohne Lücke"
+  }
+ }
+]

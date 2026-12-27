@@ -29,7 +29,7 @@ Die Szene hat keine `buehne`, keinen `ort` und keine Kamera, wohl aber `stimme` 
 | `buehne` | von der Seite `platte` (Vorgabe, dazu `von`, `bis`), `zimmer`, `draussen`, `frei`; aus der Nähe `frei` (Vorgabe), `tisch` (von oben), `kante` (Tischkante von vorn) |
 | `dinge` | `id`, `art`; `x`, `y` (aus der Nähe die Mitte) oder `auf` / `in` einem anderen Ding; `text`, `rueck` (Rückseite), `groesse`, `dreh`, `hinten: true` (liegt verkehrt herum), `werte`, `da: false` (kommt erst später), `haelt` (anderer Griff), `vorn: true` (vor den Figuren) |
 | `art` mit Vorsatz | `wesen:biber` oder `tier:hund` stellt ein Fabelwesen oder Tier hin (WESEN.md, TIERE.md; Zweck und Höchstzahl gelten), `spiegel: true` schaut nach links |
-| `figuren` | höchstens drei: `id`, `x`, `blick` (`vorn`, `rechts`, `links`, `hinten`), `aussehen` (Namen wie an jeder Figur, höchstens einer), `miene`, `haelt` (ein Ding), `hinter` (Tisch oder Tresen), `g` (Größe, Vorgabe 6) |
+| `figuren` | höchstens drei: `id`, `x`, `blick` (`vorn`, `rechts`, `links`, `hinten`), `aussehen` (Namen wie an jeder Figur, höchstens einer), `miene`, `haelt` (ein Ding), `hinter` (Tisch oder Tresen), `steht` (auf einem Ding: Podest, Trittstein, Treppe mit `stufe`; hebt es sich, fährt sie mit), `g` (Größe, Vorgabe 6) |
 | `tut` | die Handlungen der Reihe nach |
 | `gruen` | das Ding, das die eine grüne Stelle trägt; sonst `stift`, `haken` oder `strich`. Ohne Angabe trägt nichts Grün |
 
@@ -45,7 +45,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 
 | tut | Felder |
 |---|---|
-| kommt, geht | `x` (bei geht auch `links`, `rechts` aus dem Bild), `blick`, `lauf: true` |
+| kommt, geht | `x` (bei geht auch `links`, `rechts` aus dem Bild), `blick`, `lauf: true`; `durch: "<tür>"` durch eine offene Tür, dahinter ist sie weg (`von` und `nach`: links, rechts sagen, von oder nach welcher Seite) |
 | dreht | `nach`: `vorn`, `rechts`, `links`, `hinten` |
 | nimmt, legt, stellt, klebt, haengt_auf | `was`, Ziel |
 | reicht | `wem` |
@@ -60,7 +60,8 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | nickt, schuettelt, zuckt, winkt, freut, klatscht, stemmt, gruebelt, haengt | `dauer`; Gesten nur mit freien Armen |
 | wirft | Ziel, `hoch` |
 | giesst | `auf` (mit der Gießkanne in der Hand) |
-| setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel |
+| setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel; was in Reichweite liegt, nimmt, drückt oder schreibt sie im Sitzen |
+| steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe); ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
 | bueckt, schaut | `tief`; `auf`, `wem` oder `x`, `y` |
 
 ### Große Hand
@@ -82,7 +83,12 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 ### Ding
 
 erscheint, verschwindet, faellt, kommt und geht (`von`, `nach`: links, rechts, oben, unten), wandert, steigt, faehrt (`x`, `y`, `hoch`), rollt (`x`), kippt (`nach`, `weit`), dreht_um,
-aendert (`werte`), oeffnet, schliesst, waechst, wackelt, klingelt. Ein Ding bewegt sich nur von selbst, wenn das der Witz ist oder niemand im Bild ist.
+aendert (`werte`), oeffnet, schliesst, waechst, wackelt, klingelt. `kommt` und `geht` nehmen auch `durch` (Tür breiter als das Ding),
+`faellt` mit `liegt: true` nimmt ein Ding, das schon von Anfang an dasteht. Ein Ding bewegt sich nur von selbst, wenn das der Witz ist oder niemand im Bild ist.
+
+### Licht
+
+`wer: "licht"`, `tut: "aus"` oder `"an"`: Das Licht schaltet hart um, im Dunkeln steht Papier auf Tinte. Ist die erste Handlung „an“, beginnt die Szene im Dunkeln. Höchstens einmal aus und an je Szene ([`EFFEKTE.md`](./EFFEKTE.md), Was er darf).
 
 ## Regeln
 

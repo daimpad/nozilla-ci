@@ -47,7 +47,7 @@ const requisitStift = (() => {
   const schrift = (art, gr, farbe, anker) => `font-family="${art === "mono" ? "'Space Mono',monospace" : "'Zilla Slab',serif"}" font-weight="700" font-size="${r1(gr)}" fill="${farbe}" text-anchor="${anker}"`;
   return Object.assign((k = 1, { nah = false, gruen = false, melde = () => {}, name = "" } = {}) => {
     const A = nah ? 6 : 5, I = nah ? 4 : 3.5, q = v => r1(v * k), GR = gruen ? GRUEN : WEISS;
-    const pfad = d => d.replace(/-?\d*\.?\d+/g, v => q(+v));
+    const pfad = d => d.replace(/-?\d*\.?\d+(e-?\d+)?/g, v => q(+v));
     const rand = (fuell, w) => `fill="${fuell}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
     const z = {
       k, A, I, nah, q, RASTER: "url(#requisit-raster)", GRUEN: GR, satz,

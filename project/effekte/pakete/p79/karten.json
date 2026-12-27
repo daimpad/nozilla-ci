@@ -1,0 +1,152 @@
+[
+ {
+  "id": "schaufenster-samtkissen",
+  "js": "p79Fenster",
+  "nr": 897,
+  "name": "Schaufenster mit Samtkissen",
+  "kategorie": "themenbilder",
+  "text": "In einem Schaufenster liegt ein einzelnes Papier auf einem Samtkissen, zwei Lampen gehen an. Weitere Fassungen zeigen daneben eine Katze, die sich putzt, das leere Kissen und das Kissen mit dem Schild Reserviert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 225,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Papiere, die nur vorgezeigt werden"
+  }
+ },
+ {
+  "id": "haushalt-als-kacheln",
+  "js": "p79Kacheln",
+  "nr": 902,
+  "name": "Der Haushalt als Kachelfläche",
+  "kategorie": "themenbilder",
+  "text": "Große und kleine Kacheln zeigen, wie sich ein Haushalt verteilt. Eine Hand tippt auf eine Kachel, sie rückt nach vorn. In weiteren Fassungen teilt sie sich, und eine Taube landet erst im zweiten Anflug auf der kleinsten, oder eine Hand dreht die kleinste um.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Haushaltsdaten, Größenverhältnisse"
+  }
+ },
+ {
+  "id": "hund-und-drei-baelle",
+  "js": "p79Baelle",
+  "nr": 906,
+  "name": "Ein Hund, drei Bälle",
+  "kategorie": "themenbilder",
+  "text": "Drei Bälle fliegen nacheinander los. Der Hund rennt jedem nach und kommt ohne Ball zurück, sehr zufrieden. Es passt zu Vorhaben ohne Reihenfolge.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 295,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "alles auf einmal, fehlende Prioritäten"
+  }
+ },
+ {
+  "id": "hund-bringt-schild",
+  "js": "p79Schilder",
+  "nr": 907,
+  "name": "Der Hund bringt ein Schild",
+  "kategorie": "themenbilder",
+  "text": "Ein Hund bringt drei verschiedene Schilder und erwartet jedes Mal Lob. In der zweiten Fassung bringt er genau eines, und es ist das richtige. Es passt zu Feldern ohne Definition.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 314,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "mehrdeutige Felder, Definitionen"
+  }
+ },
+ {
+  "id": "biene-auf-jeder-bluete",
+  "js": "p79Biene",
+  "nr": 908,
+  "name": "Die Biene auf jeder Blüte",
+  "kategorie": "themenbilder",
+  "text": "Eine Biene landet auf jeder einzelnen Blüte und sitzt am Ende wieder auf der ersten. In der zweiten Fassung fliegt sie zielstrebig zu einer. Es passt zur Wahl eines Schwerpunkts.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 285,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Schwerpunkt statt Vollständigkeit"
+  }
+ },
+ {
+  "id": "spatz-im-grossen-nest",
+  "js": "p79Nest",
+  "nr": 909,
+  "name": "Der Spatz im großen Nest",
+  "kategorie": "themenbilder",
+  "text": "Ein Spatz sitzt in einem riesigen Nest, schaut nach links und nach rechts, der Rand ist weit weg. Es passt zu Strukturen, die für andere gebaut wurden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 215,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "kopierte Strukturen, falsche Größe"
+  }
+ },
+ {
+  "id": "brieftaube-vor-vier-tueren",
+  "js": "p79Brief",
+  "nr": 910,
+  "name": "Die Brieftaube vor vier Türen",
+  "kategorie": "themenbilder",
+  "text": "Eine Brieftaube liefert zweimal ab, die dritte Tür ist verschlossen, und sie setzt sich auf die Fußmatte. In der zweiten Fassung genügt ein Flug zum Profil, danach hat sie frei.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 295,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "mehrfache Datenpflege, eine Quelle"
+  }
+ },
+ {
+  "id": "fisch-bis-zur-quelle",
+  "js": "p79Fisch",
+  "nr": 911,
+  "name": "Der Fisch schwimmt bis zur Quelle",
+  "kategorie": "themenbilder",
+  "text": "Ein Fisch schwimmt stromaufwärts an drei Abzweigungen vorbei, bis er an der Quelle ist. Es passt zu Korrekturen, die an der Quelle erfolgen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 295,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datenquelle, Änderungen an der Quelle"
+  }
+ },
+ {
+  "id": "taube-landet",
+  "js": "p79Taube",
+  "nr": 912,
+  "name": "Die Taube landet",
+  "kategorie": "themenbilder",
+  "text": "Eine Taube landet auf den Strichen einer Fahrbahn und rollt aus wie ein Flugzeug. In weiteren Fassungen rückt sie vor einer Lupe zur Seite, sitzt auf der Schaukel oder dem Haltestellenschild oder schüttelt neben einer Nadel den Kopf.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 225,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ruhige Zwischenbilder, Beteiligung vor Ort"
+  }
+ },
+ {
+  "id": "igel-rollt-sich-ein",
+  "js": "p79Igel",
+  "nr": 913,
+  "name": "Der Igel rollt sich ein",
+  "kategorie": "themenbilder",
+  "text": "Vor einer Wand aus Pflichtfeldern rollt sich ein Igel ein. Die Wand schrumpft auf drei Felder, er rollt sich auf und geht los. In weiteren Fassungen liegt er neben einer Ankündigung oder entrollt sich auf einem Stuhl.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 305,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zu viele Pflichtfelder, Unruhe"
+  }
+ }
+]
