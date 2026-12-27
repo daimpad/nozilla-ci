@@ -582,9 +582,10 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * „…“ und ‚…‘, Halbgeviertstrich als Gedankenstrich und bei Spannen,
   geschütztes Leerzeichen vor Einheiten. Keine Emoji.
 * „nozilla“ klein. „Gute digitale Dienste.“ mit Punkt.
-* Stimme: locker, zügig, natürlich, nicht gehetzt und nicht abgehackt. Nicht
-  geduldig erklärend, nicht einfühlsam, ohne abgesenkten Vorleseton
-  (`SPRACHE.md` Abschnitt 4, entschieden am 25. 12. 2026). Das Tempo kommt zuerst aus dem Text:
+* Stimme: ruhig, gelassen, trocken, natürlich, nicht gehetzt und nicht
+  abgehackt. Nicht geduldig erklärend, nicht einfühlsam, ohne abgesenkten
+  Vorleseton (`SPRACHE.md` Abschnitt 4, entschieden am 27. 12. 2026, vorher
+  locker und zügig). Das Tempo kommt zuerst aus dem Text:
   ganze Sätze statt Satzfetzen, Kommas an Atemstellen, die Pausen zwischen den
   Sätzen werden nur gedehnt. Den Ton nie nachträglich strecken oder stauchen
   (entschieden am 17. 12. 2026).
@@ -594,12 +595,11 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 * Modell und Einstellung: ElevenLabs v4 (`eleven_v4`), Sprache de, Stability
   0,5. Der Text jeder Szene beginnt mit den Marken des Grundtons. Eine Frage
   oder ein Zitat kann eigene Marken bekommen, danach stehen wieder die des
-  Grundtons (entschieden nach Hörprobe am 25. 12. 2026, vorher
-  `[calm] [slowly]`):
+  Grundtons (entschieden nach Hörproben am 25. und 27. 12. 2026):
 
   | Modus | Wo | Marken |
   |---|---|---|
-  | locker | Grundton | `[deep voice] [laid back] [quick, snappy, talking to a friend]` |
+  | ruhig | Grundton | `[deep voice] [laid back] [calm, unhurried, dry, deadpan]` |
   | verdutzt | bei Fragen | `[deep voice] [puzzled] [casual, mildly baffled, deadpan]` |
   | plakativ | bei Zitaten | `[deep voice] [confident] [brisk, bold announcer delivery]` |
 
@@ -607,7 +607,7 @@ die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
   (entschieden am 25. 12. 2026). Die Lage schwankt je Aufnahme: Weicht eine
   Szene hörbar von den anderen ab, wird sie neu gesprochen, nicht
   umgerechnet. Das Modell hat keinen Regler für das Tempo, es ergibt etwa 160 Wörter pro
-  Minute. Die Marken stehen nur im Text für die Vertonung, nie im
+  Minute, Pausen eingerechnet. Die Marken stehen nur im Text für die Vertonung, nie im
   Sprechertext oder in den Untertiteln.
 * Eingeführte englische Wörter und Fachbegriffe sind erlaubt, Denglisch
   („geupdatet“, „Prozess-Owner“) nicht (`SPRACHE.md` Abschnitt 4,
