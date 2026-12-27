@@ -1250,6 +1250,58 @@
         {"id": "baum3", "ding": "baum-gross", "ort": [9.0, 0.5, 0]}
       ],
       "figur": [6.0, 4.7]
+    },
+    "innenhof": {
+      "name": "Innenhof",
+      "beschreibung": "Hof hinter dem Haus mit Wäscheleine, Bank, großem Baum und Tonnen, Häuser als Kulisse.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[7.4, 6.4, 1.0, 0.7]],
+      "dinge": [
+        {"id": "leine", "ding": "waescheleine", "ort": [3.4, 1.9, 0]},
+        {"id": "bank", "ding": "bank", "ort": [5.8, 0.5, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [4.2, 0.4, 0]},
+        {"id": "tonnen", "ding": "behaelter", "ort": [8.6, 0.5, 0]}
+      ],
+      "figur": [6.2, 4.6]
+    },
+    "dach": {
+      "name": "Auf dem Dach",
+      "beschreibung": "Flaches Dach mit einem First, Schornstein und Luke, die Dächer der Stadt als Kulisse.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "glatt",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.6, 6.2, 1.0, 0.7]],
+      "dinge": [
+        {"id": "first", "ding": "dachfirst", "ort": [0.5, 1.2, 0], "hinten": true},
+        {"id": "schornstein", "ding": "schornstein", "ort": [5.0, 0.5, 0]},
+        {"id": "luke", "ding": "dachluke", "ort": [7.8, 3.4, 0]}
+      ],
+      "figur": [5.4, 4.6]
+    },
+    "kellertreppe": {
+      "name": "Kellertreppe",
+      "beschreibung": "Kahler Kellergang mit einer Treppe hinauf zu einer Tür, Kartons und Werkzeugkiste, ein Aushang an der Wand.",
+      "art": "raum",
+      "platte": [8, 7],
+      "boden": "estrich",
+      "oeffnungen": [
+        {"art": "tuer", "wand": "links", "von": 5, "bis": 6.2, "oben": 80},
+        {"art": "fenster", "wand": "rechts", "von": 5.6, "bis": 7.0, "unten": 86, "oben": 104}
+      ],
+      "schalter": {"wand": "links", "von": 6.35, "unten": 36},
+      "wand_hoehe": 150,
+      "dinge": [
+        {"id": "treppe", "ding": "treppe", "ort": [0.25, 0.25, 0], "hinten": true},
+        {"id": "tuer", "ding": "zimmertuer", "ort": [0.55, 0.27, 54], "blick": "links"},
+        {"id": "karton1", "ding": "karton", "ort": [0.4, 3.0, 0]},
+        {"id": "karton2", "ding": "karton", "ort": [0.4, 3.0, 26]},
+        {"id": "werkzeugkiste", "ding": "werkzeugkiste", "ort": [6.2, 0.45, 0], "blick": "links"}
+      ],
+      "figur": [4.8, 3.8]
     }
   }
 }

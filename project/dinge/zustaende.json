@@ -544,6 +544,24 @@
         "unten-hell": {"hell": 4, "offen": 0},
         "dunkel": {"hell": 0, "offen": 0}
       }
+    },
+    "waescheleine": {
+      "werte": {"stuecke": [0, 5], "sortiert": [0, 1]},
+      "grund": "gemischt",
+      "zustaende": {
+        "gemischt": {"stuecke": 5, "sortiert": 0},
+        "sortiert": {"stuecke": 5, "sortiert": 1},
+        "drei": {"stuecke": 3, "sortiert": 0},
+        "leer": {"stuecke": 0, "sortiert": 0}
+      }
+    },
+    "dachluke": {
+      "werte": {"offen": [0, 1]},
+      "grund": "zu",
+      "zustaende": {
+        "zu": {"offen": 0},
+        "offen": {"offen": 1}
+      }
     }
   }
 }

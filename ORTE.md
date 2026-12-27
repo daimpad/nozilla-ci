@@ -284,6 +284,9 @@ die Fehlerfälle.
 | `freitreppe` | Freitreppe | 9 × 8 | Pflaster | Breite Treppe im Freien mit fünf Stufen, auf jeder hat ein Ding Platz, davor ein Platz mit Laterne und Bank |
 | `gaerten` | Zwei Gärten | 11 × 8 | Wiese | Zwei Gärten nebeneinander, dazwischen ein Lattenzaun, auf jeder Seite ein Beet, auf der einen ein Gartentisch mit Hockern |
 | `park` | Park mit Weg | 11 × 8 | Wiese | Zwei Wege kreuzen sich schräg zwischen Bäumen, zwei Bänke, Papierkorb und Laterne, Häuser als Kulisse |
+| `innenhof` | Innenhof | 10 × 8 | Pflaster | Hof hinter dem Haus mit Wäscheleine, Bank, großem Baum und Tonnen, Häuser als Kulisse |
+| `dach` | Auf dem Dach | 10 × 8 | glatt | Flaches Dach mit einem First, Schornstein und Luke, die Dächer der Stadt als Kulisse |
+| `kellertreppe` | Kellertreppe | 8 × 7 | Estrich | Kahler Kellergang mit einer Treppe hinauf zu einer Tür, Kartons und Werkzeugkiste, ein Aushang an der Wand |
 
 `vereinsraum`, `vorplatz`, `quartier`, `amt` und `rathausplatz` stehen seit
 23. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alle fünf“).
@@ -311,17 +314,19 @@ lässt ihn mit `ohne` weg. In der Werkstatt sitzen Figuren auf den Hockern
 ([`DINGE.md`](DINGE.md)). Vorlagen-Szenen: `fuehrung`, `ausleihe`, `reparatur`,
 `an-der-haltestelle`, `auf-dem-schulhof`.
 
-Seit 27. Dezember 2026 kommen 34 Orte dazu (Auftraggeber: „Alles zeichnen“, die
+Seit 27. Dezember 2026 kommen 37 Orte dazu (Auftraggeber: „Alles zeichnen“, die
 Lücken aus dem Abgleich der Szenentexte): `flur`, `treppenhaus`, `kueche`, `wanderweg`, `wiese`, `ufer`, `strand`, `garten`, `nachbarschaft`, `kreuzung`, `gabelung`, `markt`, `ladenzeile`, `festwiese`, `schlucht`, `klippe`, `berg`, `sportplatz`, `bahnsteig`, `wertstoffhof`, `baustelle`, `spielplatz`, `freibad`, `stallhof`, `sporthalle`, `museum`, `depot`, `archiv`, `jugendtreff`, `hoehle`,
-`hausfront`, `freitreppe`, `gaerten`, `park`.
+`hausfront`, `freitreppe`, `gaerten`, `park`,
+`innenhof`, `dach`, `kellertreppe`.
 Was sich in ihnen ändert, sind Zustände ihrer Dinge: Türen und Tor gehen auf
 (`zimmertuer`, `gartentor`, `stall`, `zug`), die Brücke hat eine Lücke, das
 obere Geschoss des Rohbaus schwebt am Kran, das Zielband reißt, Spuren
 erscheinen Schritt für Schritt. Im Ruderboot sitzt eine Figur
 (`"sitzt": "boot"`), über die Brücke geht sie wie auf dem Boden. Neu
-gezeichnet sind 43 Dinge ([`DINGE.md`](DINGE.md)), je Ort eine Vorlagen-Szene:
+gezeichnet sind 47 Dinge ([`DINGE.md`](DINGE.md)), je Ort eine Vorlagen-Szene:
 `im-flur`, `im-treppenhaus`, `in-der-kueche`, `unterwegs`, `auf-der-wiese`, `am-ufer`, `am-strand`, `am-gartentor`, `am-zaun`, `an-der-kreuzung`, `an-der-gabelung`, `auf-dem-markt`, `vor-dem-schaufenster`, `auf-der-festwiese`, `an-der-schlucht`, `auf-der-klippe`, `am-berg`, `am-start`, `am-bahnsteig`, `am-container`, `auf-der-baustelle`, `auf-dem-spielplatz`, `im-freibad`, `an-der-stalltuer`, `vor-der-sporthalle`, `vor-dem-museum`, `im-depot`, `im-archiv`, `im-jugendtreff`, `in-der-hoehle`,
-`vor-dem-haus`, `an-der-freitreppe`, `ueber-den-zaun`, `im-park`.
+`vor-dem-haus`, `an-der-freitreppe`, `ueber-den-zaun`, `im-park`,
+`im-innenhof`, `auf-dem-dach`, `an-der-kellertreppe`.
 
 ## Neuer Ort
 
@@ -333,7 +338,7 @@ und committen.
 ## Offen
 
 - Das Moiré in See und Becken steht still; in den Motiven wandert es.
-- Die Treppe im Treppenhaus und die Freitreppe sind ein Bau: Eine Figur steigt
+- Die Treppen (Treppenhaus, Keller, Freitreppe) sind ein Bau: Eine Figur steigt
   sie noch nicht, Dinge stehen auf den Stufen (Stufe k auf z = 9 · k).
 - Hinter den Fenstern des Hauses (`mehrhaus`) steht niemand: Sie sind hell oder
   dunkel, wer hineinsieht, steht davor.

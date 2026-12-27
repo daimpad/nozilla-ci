@@ -1,0 +1,30 @@
+{
+  "id": "motiv.an-der-kellertreppe",
+  "name": "An der Kellertreppe",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht unten vor der Kellertreppe, oben ist die Tür.",
+  "bilder": 90,
+  "ort": "kellertreppe",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.2,
+        2.9
+      ],
+      "theta": 225,
+      "ausdruck": "unsicherheit"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "treppe"
+      ]
+    }
+  ]
+}

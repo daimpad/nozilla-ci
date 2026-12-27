@@ -77,11 +77,13 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `an-der-freitreppe` An der Freitreppe: Ort `freitreppe`, 1 Figur. Eine Person steht vor den fünf Stufen, auf der ersten liegen Akten.
 - `an-der-gabelung` An der Weggabelung: Ort `gabelung`, 1 Figur. Eine Person steht dort, wo sich der Weg teilt, an jedem Ast ein Schild.
 - `an-der-haltestelle` An der Haltestelle: Ort `haltestelle`, 2 Figuren. Zwei Personen warten vor dem Wartehaus, eine blickt zur Straße, die andere fragt.
+- `an-der-kellertreppe` An der Kellertreppe: Ort `kellertreppe`, 1 Figur. Eine Person steht unten vor der Kellertreppe, oben ist die Tür.
 - `an-der-kreuzung` An der Kreuzung: Ort `kreuzung`, 1 Figur. Eine Person steht auf der Kreuzung und überlegt vor dem Wegweiser.
 - `an-der-schlucht` Vor der Lücke: Ort `schlucht`, 2 Figuren. Zwei Personen stehen an den Kanten einer Schlucht, in der Brücke dazwischen fehlt ein Stück.
 - `an-der-stalltuer` An der Stalltür: Ort `stallhof`, 1 Figur. Eine Person steht vor der offenen Stalltür und wartet, wer herausschaut.
 - `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
 - `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.
+- `auf-dem-dach` Auf dem Dach: Ort `dach`, 1 Figur. Eine Person steht neben der offenen Luke auf dem Dach und sieht zum First.
 - `auf-dem-markt` Auf dem Markt: Ort `markt`, 2 Figuren. Eine Person kauft am Stand ein, die andere geht schon weiter.
 - `auf-dem-schulhof` Auf dem Schulhof: Ort `schulhof`, 2 Figuren. Zwei Personen sprechen auf dem Hof vor der Schule.
 - `auf-dem-spielplatz` Auf dem Spielplatz: Ort `spielplatz`, 1 Figur. Eine Person steht am Sandkasten, die Schaukel schwingt leer.
@@ -97,6 +99,7 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `im-depot` Im Depot: Ort `depot`, 2 Figuren. Zwei Personen stehen im Depot an einer Truhe.
 - `im-flur` Drei Türen im Flur: Ort `flur`, 1 Figur. Eine Person steht im Flur vor drei Türen, die mittlere steht offen, der Aktenwagen wartet.
 - `im-freibad` Im Freibad: Ort `freibad`, 1 Figur. Eine Person steht am Beckenrand, hinter dem Becken steht eine leere Tafel.
+- `im-innenhof` Im Innenhof: Ort `innenhof`, 1 Figur. Eine Person sieht sich die Socken auf der Leine an, sie hängen nach Größe.
 - `im-jugendtreff` Am Kicker: Ort `jugendtreff`, 3 Figuren. Zwei Personen stehen am Kicker, eine sitzt auf dem Sofa.
 - `im-park` Im Park: Ort `park`, 2 Figuren. Zwei Personen begegnen sich auf dem Weg im Park.
 - `im-treppenhaus` Vor den Briefkästen: Ort `treppenhaus`, 1 Figur. Eine Person steht im Treppenhaus vor den Briefkästen, aus einem schaut ein Brief.
@@ -179,6 +182,9 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `freitreppe` Freitreppe (draußen): `treppe`, `laterne`, `bank`
 - `gaerten` Zwei Gärten (draußen): `zaun1`, `zaun2`, `zaun3`, `tisch`, `hocker1`, `hocker2`, `baum`
 - `park` Park mit Weg (draußen): `bank1`, `bank2`, `papierkorb`, `laterne`, `baum1`, `baum2`, `baum3`
+- `innenhof` Innenhof (draußen): `leine`, `bank`, `baum`, `tonnen`
+- `dach` Auf dem Dach (draußen): `first`, `schornstein`, `luke`
+- `kellertreppe` Kellertreppe (Raum): `treppe`, `tuer`, `karton1`, `karton2`, `werkzeugkiste`
 
 Stimmungen (`stimmung`): `tag`, `abend`, `regen`, `nacht`, `schnee`, `nebel`, `dunkel`. Nicht jede gilt für jeden Ort (ORTE.md).
 
@@ -336,6 +342,10 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `museum` Museum: `zu`, `offen`
 - `mehrhaus` Haus mit zwei Geschossen: `hell`, `offen`, `keller-hell`, `unten-hell`, `dunkel`
 - `freitreppe` Freitreppe
+- `waescheleine` Wäscheleine: `gemischt`, `sortiert`, `drei`, `leer`
+- `dachfirst` Dach mit First
+- `schornstein` Schornstein
+- `dachluke` Dachluke: `zu`, `offen`
 
 ## Figur (`figuren`, FIGUR.md)
 
