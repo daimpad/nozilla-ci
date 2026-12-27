@@ -1,0 +1,21 @@
+{
+  "id": "kamera.szene.handlung-seite",
+  "name": "Handlung von der Seite",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Handlung (HANDLUNG.md): Eine Person bringt ein Blatt an den Tresen, die andere nimmt es und zeigt es vor. Jede Handlung beginnt mit ihrem Stichwort.",
+  "bilder": "auto",
+  "effekt": {"art": "handlung", "stueck": {
+    "buehne": "zimmer",
+    "dinge": [{"id": "tresen", "art": "tresen", "x": 1150}, {"id": "blatt", "art": "blatt", "text": "ANTRAG", "groesse": 1.15}],
+    "figuren": [{"id": "amt", "x": 1150, "hinter": "tresen"}, {"id": "kundin", "x": 450, "haelt": "blatt", "blick": "rechts", "aussehen": ["dutt"]}],
+    "tut": [
+      {"wer": "kundin", "tut": "legt", "auf": "tresen", "x": 1020, "wort": [0, 2]},
+      {"wer": "amt", "tut": "nimmt", "was": "blatt", "wort": [1, 1]},
+      {"wer": "amt", "tut": "zeigt", "vor": true}
+    ]}},
+  "stimme": {"ab": 18, "saetze": [
+    {"text": "Sie bringt den Antrag selbst vorbei, auf Papier.", "woerter": [9, 12, 6, 15, 12, 18, 9, 18]},
+    {"text": "Jetzt liest ihn jemand.", "woerter": [15, 12, 9, 18]}
+  ]}
+}

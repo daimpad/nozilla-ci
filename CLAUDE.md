@@ -48,6 +48,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | Creatures and animals | [`WESEN.md`](./WESEN.md), [`TIERE.md`](./TIERE.md) | Fabelwesen, Tiere |
 | Things | [`DINGE.md`](./DINGE.md) | Dinge |
 | Metaphors and special effects (normal scenes, as often as they fit) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
+| Someone does something with a thing (carries, hands over, writes, stamps) | [`HANDLUNG.md`](./HANDLUNG.md), [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md) | Special effects |
 | Places and moods | [`ORTE.md`](./ORTE.md) | Orte |
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |

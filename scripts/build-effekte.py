@@ -11,7 +11,7 @@ Ein Paket liegt unter project/effekte/pakete/<name>/:
 szenen.js ist erzeugt und liegt nicht im Repository: Es entsteht, sobald jemand das Paket
 zeichnet, und neu, wenn sich die Bibliothek ändert.
 
-    python3 scripts/build-effekte.py                    register.json und KATALOG-EFFEKTE.md schreiben
+    python3 scripts/build-effekte.py                    register.json, KATALOG-EFFEKTE.md und KATALOG-REQUISITEN.md schreiben
     python3 scripts/build-effekte.py --check            prüfen, ob beide aktuell sind und jede Karte stimmt
     python3 scripts/build-effekte.py --szenen [paket …] Musterszenen bauen (ohne Namen: alle)
     python3 scripts/build-effekte.py --probe [paket …]  jeden Effekt im Browser zeichnen, Fehler melden (Playwright)
@@ -36,6 +36,7 @@ CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORT = os.path.join(CI, "project", "effekte")
 REGISTER = os.path.join(ORT, "register.json")
 KATALOG = os.path.join(CI, "KATALOG-EFFEKTE.md")
+REQUISITEN = os.path.join(CI, "KATALOG-REQUISITEN.md")
 FPS = 30
 LAEUFE = ("einmal", "schleife")
 DANACH = ("steht", "szene")
@@ -262,6 +263,38 @@ def katalog_text(r):
     return "\n".join(z)
 
 
+def requisiten_text():
+    """Katalog der Dinge für Handlungen (HANDLUNG.md); scripts/handlung-plan.mjs zeichnet dabei jedes zur Probe."""
+    r = subprocess.run(["node", os.path.join(CI, "scripts", "handlung-plan.mjs"), "--requisiten"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit("✗ Requisiten:\n" + r.stderr.strip()[-2000:])
+    gruppen = {"papier": "Papier", "schilder": "Schilder", "behaelter": "Behälter", "geraete": "Geräte und Werkzeug", "schnur": "Schnur",
+               "moebel": "Möbel und Raum", "draussen": "Draußen", "gross": "Über das ganze Bild", "essen": "Essen", "bild": "Bilder und Karten"}
+    griffe = {"vorn": "mit beiden Händen", "henkel": "am Henkel", "stiel": "in einer Hand", "hoch": "am Stiel hoch", "arm": "unter dem Arm", "fest": "steht fest"}
+    alle = json.loads(r.stdout)
+    fremd = sorted({x["gruppe"] for x in alle.values()} - set(gruppen)) + sorted({x["griff"] for x in alle.values()} - set(griffe))
+    if fremd:
+        sys.exit(f"✗ Requisiten: unbekannte Gruppe oder unbekannter Griff: {', '.join(fremd)}")
+    zahl = lambda v: json.dumps(v, ensure_ascii=False)
+    z = ["# Katalog der Requisiten", "",
+         "Erzeugt von `scripts/build-effekte.py`: geändert werden die Dateien `project/effekte/kern/requisiten-*.js`, nicht diese Datei.",
+         "Dinge, die eine Figur oder die große Hand in einer Handlung nimmt, trägt, öffnet, beschriftet: [`HANDLUNG.md`](./HANDLUNG.md).", "",
+         "Je Zeile: Name für `art`, was es ist. Dahinter Breite × Höhe (Bildpunkte; neben einer Figur mal 1,33, aus der Nähe mal 3,4), wie eine Figur es hält,",
+         "`werte` mit Vorgabe (ändern mit `aendert` oder `werte`), **Text** (Feld `text`), **Rückseite** (`rueck`), **innen** (nimmt etwas auf), **Sitz**, **grün** (kann die grüne Stelle tragen).", ""]
+    for g, name in gruppen.items():
+        hier = {k: x for k, x in alle.items() if x["gruppe"] == g}
+        if not hier:
+            continue
+        z += [f"## {name}", ""]
+        for k, x in sorted(hier.items()):
+            teile = [f"{x['b']} × {x['h']}", griffe[x["griff"]]]
+            teile += ["`werte`: " + ", ".join(f"`{w}` {zahl(v)}" for w, v in x["werte"].items())] if x["werte"] else []
+            teile += [wort for feld, wort in (("text", "Text"), ("rueck", "Rückseite"), ("in", "innen"), ("sitz", "Sitz"), ("gruen", "grün")) if x[feld]]
+            z.append(f"- `{k}` {x['zweck']} ({'; '.join(teile)})")
+        z.append("")
+    return "\n".join(z)
+
+
 # ── Portalseite und Probe ──────────────────────────────────────────────────
 def lade(datei, name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(CI, "scripts", datei))
@@ -341,7 +374,7 @@ def main():
         for f in fehler:
             print("  " + f)
         sys.exit(1)
-    dateien = {REGISTER: register_text(r), KATALOG: katalog_text(r)}
+    dateien = {REGISTER: register_text(r), KATALOG: katalog_text(r), REQUISITEN: requisiten_text()}
     if "--check" in sys.argv:
         for pfad, inhalt in dateien.items():
             if not os.path.isfile(pfad) or open(pfad, encoding="utf-8").read() != inhalt:

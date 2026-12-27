@@ -169,6 +169,7 @@ def text(k):
           "  in die rechte Hälfte (`seite: \"links\"` in die linke); die Motive beider rücken von selbst in ihre Hälfte.",
           "- Metapher oder Spezialeffekt, so oft im Film, wie es passt: `\"effekt\": {\"art\": …, \"wort\": [satz, wort]}`, Regel in",
           "  `EFFEKTE.md`, Namen mit ihrem Zweck in `KATALOG-EFFEKTE.md`. Zuerst dort suchen, dann einen Ort nehmen.",
+          "- Wer etwas trägt, reicht, beschriftet, stempelt oder aufhängt, steht in einer Handlung: `HANDLUNG.md`, Dinge dafür in `KATALOG-REQUISITEN.md`.",
           "- Leben: `regung: \"hoert\"` oder `\"spricht\"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`",
           "  (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.",
           "- Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`",

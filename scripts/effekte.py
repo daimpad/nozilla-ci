@@ -24,6 +24,10 @@ Liegt die Szene auf dem Raster der Hintergrundmusik (stimme.raster), rückt der 
 Höhepunkt auf ein Viertel fällt, und die übrigen Treffer, wo es geht (auf_takt). Wann etwas aufschlägt,
 steht in project/effekte/takt.json (scripts/build-takt.py).
 
+Die Art „handlung“ (HANDLUNG.md) ist kein fertiges Motiv: Die Szene sagt im Feld `stueck`, welche Dinge und
+Figuren da sind und wer was tut, und jede Handlung kann ihr eigenes Stichwort tragen (wort). Den Plan rechnet
+scripts/handlung-plan.mjs, wenn die Zeiten der Wörter feststehen (plane).
+
 build-kamera.py lädt dieses Modul.
 """
 
@@ -36,7 +40,9 @@ import tempfile
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
 TAKT = os.path.join(CI, "project", "effekte", "takt.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch", "stueck")
+STUECK = ("sicht", "buehne", "boden", "von", "bis", "hand", "g", "dinge", "figuren", "tut", "gruen", "kennung")
+VERSPAETET = 20         # so viele Bilder nach ihrem Stichwort beginnt eine Handlung höchstens
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
 SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist sie nur ein Zucken
 
@@ -112,6 +118,8 @@ def lege(x, frei, auf):
     """Rückt den Effekt x, dessen Beginn („ab“) feststeht, auf den Takt der Musik; frei ist das erste Bild, ab dem er
     beginnen darf. Setzt „ab“, „_plan“, „_schlaege“ und, wenn der Höhepunkt hart ist und auf dem Schlag liegt, „_akzent“
     (Bild der Szene, Wucht) für das Schlagzeug; eine Schleife rückt nur mit ihrem Beginn."""
+    if "stueck" in x:                       # legt sich selbst auf die Viertel (plane)
+        return
     e, wunsch = x["_e"], x.get("takt")
     t = treffer().get(x["art"])
     if t is not None and t["bilder"] != e["bilder"]:        # seit der Messung geändert
@@ -154,6 +162,10 @@ def vorbereiten(sz):
         raise ValueError(f"effekt: Eine Szene mit Effekt ist kein{' geteiltes Bild' if sz.teil is not None else 'e Rahmenkarte'}")
     e = register()[x["art"]]
     x = dict(x, _e=e)
+    if (x["art"] == "handlung") != ("stueck" in x):
+        raise ValueError("effekt: handlung braucht „stueck“ und nur handlung kennt es (HANDLUNG.md)")
+    if "stueck" in x:
+        return _stueck(sz, x)
     if "ab" in x and "wort" in x:
         raise ValueError("effekt: entweder ab oder wort")
     if "wort" not in x:
@@ -219,6 +231,53 @@ def vorbereiten(sz):
         x["_geraeusch"] = tuple(GERAEUSCH_VORGABE if isinstance(g, (bool, str)) else g)
     x["_hoch"] = _hoch(x)
     return x
+
+
+def _stueck(sz, x):
+    """Eine Handlung (HANDLUNG.md): prüft die Felder; Länge und Zeiten kommen mit plane."""
+    s = x["stueck"]
+    if set(x) - {"art", "stueck", "_e"}:
+        raise ValueError("effekt: handlung trägt nur „stueck“; Stichworte stehen an ihren Handlungen")
+    if "buehne" in sz.d:
+        raise ValueError("effekt: handlung bringt ihre Bühne mit (stueck.buehne); die Szene hat keine")
+    if not isinstance(s, dict) or set(s) - set(STUECK) or not isinstance(s.get("tut"), list) or not s["tut"]:
+        raise ValueError(f"effekt: stueck ist {{{', '.join(STUECK)}}}, „tut“ ist eine Liste (HANDLUNG.md)")
+    for i, a in enumerate(s["tut"]):
+        if not isinstance(a, dict) or not {"wer", "tut"} <= set(a) or "ab" in a and "wort" in a:
+            raise ValueError(f"effekt: Handlung {i + 1} ist {{wer, tut, …}} mit höchstens einem von ab und wort")
+        if "wort" in a and "stimme" not in sz.d:
+            raise ValueError(f"effekt: Handlung {i + 1}: Stichwort ohne Stimme")
+    for f in s.get("figuren", []):
+        grund = sz.aussehen_pruefen(f.get("aussehen", []))
+        if grund:
+            raise ValueError(f"effekt: {f.get('id')}: {grund}")
+    # ab 0, damit alles, was vor dem Plan nach dem Effekt fragt, eine Zahl findet
+    x.update(ab=0, _ende=1, _danach="steht", _hoch=(0, False), _e=dict(x["_e"], gruen="gruen" in s))
+    return x
+
+
+def plane(x, ab, viertel):
+    """Rechnet eine Handlung: ab nennt je Handlung ihr Bild oder None, viertel die Bilder auf dem Schlag."""
+    x["_zeiten"] = {"ab": ab, "viertel": viertel}
+    r = subprocess.run(["node", os.path.join(CI, "scripts", "handlung-plan.mjs")], capture_output=True, text=True, encoding="utf-8",
+                       input=json.dumps([{"stueck": x["stueck"], "zeiten": x["_zeiten"]}], ensure_ascii=False))
+    if r.returncode:
+        raise RuntimeError("Die Handlung lässt sich nicht planen\n" + r.stderr.strip()[-1500:])
+    p = json.loads(r.stdout)[0]
+    for t in p["tut"]:
+        soll, a = ab[t["i"]], x["stueck"]["tut"][t["i"]]
+        if soll is not None and t["ab"] > soll + VERSPAETET:
+            p["fehler"].append(f"Handlung {t['i'] + 1} ({a['wer']} {a['tut']}) beginnt {t['ab'] - soll} Bilder nach ihrem Stichwort: "
+                               "Vorher ist zu viel zu tun, oder der Weg ist zu weit")
+    if p["fehler"]:
+        raise ValueError("effekt: " + "\n  ".join(p["fehler"]))
+    for t in p["tut"]:                      # klingt nur, wenn die Szene es sagt, wie jedes Motiv („Klang“ in EFFEKTE.md)
+        name, soll = t.pop("klang", None), x["stueck"]["tut"][t["i"]].get("klang")
+        if soll is True and not name:
+            raise ValueError(f"effekt: Handlung {t['i'] + 1}: Dazu gibt es keinen Klang")
+        if soll:
+            t["klang"] = name if soll is True else soll
+    x["_ende"], x["_tut"], x["_wer"] = p["n"], p["tut"], p["wer"]
 
 
 def _hoch(x):
@@ -363,6 +422,16 @@ def pruefe(sz, standbild, wechsel):
     """Fehler einer Szene mit Effekt, die die Prüfung der Bewegungen nicht sieht."""
     x, fehler = sz.effekt, []
     e, ab, ende, name = x["_e"], x["ab"], schluss(sz), f"Der Effekt {x['art']}"
+    if "stueck" in x:
+        if ende + standbild > sz.n:
+            fehler.append(f"Die Handlung endet in Bild {ende}, danach fehlt das Standbild ({standbild} Bilder bis zum Schnitt)")
+        for eid, b in sz.einblendungen.items():
+            if e["gruen"] and sz.marker_start(b) is not None:
+                fehler.append(f"Einblendung {eid} trägt Grün, die Handlung auch; eine Stelle je Bild")
+        for t in x["_tut"]:
+            if "klang" in t and any(w["ab"] < t["treffer"] + KLANG_NACH_GERAEUSCH and w["bis"] > t["treffer"] for w in sz.stimme):
+                fehler.append(f"Handlung {t['i'] + 1} klingt in Bild {t['treffer']} über einem Wort; ein Klang gehört in eine Sprechpause")
+        return fehler
     schleife = e["lauf"] == "schleife"
     if schleife and sz.n - ab < SCHLEIFE_MIN:
         fehler.append(f"{name} läuft nur {sz.n - ab} Bilder; eine Schleife braucht mindestens {SCHLEIFE_MIN}")
@@ -397,6 +466,8 @@ def aus(sz, kurve):
     x = sz.effekt
     e = x["_e"]
     o, szenen = {}, {}
+    if "stueck" in x:
+        o = {"stueck": x["stueck"], "zeiten": x["_zeiten"]}
     if e.get("vorlage"):
         o = {"bild": "film", "ort": bool(sz.ort), **{k: x[k] for k in ("motiv", "motive", "unter", "weg") if k in x}}
         szenen["film"] = grund(sz, x["ab"], "film")
@@ -405,6 +476,7 @@ def aus(sz, kurve):
     return {"art": x["art"], "name": e["name"], "paket": e["paket"], "variante": x.get("variante") or next(iter(e.get("varianten", {})), ""),
             "ab": x["ab"], "ende": schluss(sz), "bis": bis(sz), "schleife": e["lauf"] == "schleife",
             "vorlage": o, "szenen": szenen, "folge": folge(sz, kurve),
+            **({"tut": x["_tut"], "koepfe": x["_wer"]} if "stueck" in x else {}),
             **({"schlaege": x["_schlaege"]} if "_schlaege" in x else {}),
             **({"akzent": x["_akzent"]} if "_akzent" in x else {})}
 
@@ -428,6 +500,22 @@ def zeichne(auftraege):
             return json.load(fh)
 
 
+def koepfe(namen):
+    """Köpfe der Figuren einer Handlung (project/effekte/kern/koepfe.py); ein Name reiht seine Teile mit „+“."""
+    if not namen:
+        return {}
+    r = subprocess.run([sys.executable, os.path.join(CI, "project", "effekte", "kern", "koepfe.py"), *namen],
+                       capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[-1500:])
+    return json.loads(r.stdout)
+
+
+def tut_bilder(sz):
+    """Bilder, in denen sich in einer Handlung etwas bewegt."""
+    return {b for t in sz.effekt["_tut"] for b in range(t["ab"] + 1, t["ende"])}
+
+
 def einsetzen(d):
     """Setzt die Bilder des Effekts in die Ausgabe von build-kamera.bilder_json ein (Feld „bilder“)."""
     x = d.get("effekt")
@@ -435,7 +523,7 @@ def einsetzen(d):
         return d
     e = register()[x["art"]]
     neu = zeichne([{"js": e["js"], "paket": e["paket"], "variante": x["variante"], "vorlage": x["vorlage"] or None,
-                    "szenen": x["szenen"], "bilder": [[f, an] for _, f, an in x["folge"]]}])[0]
+                    "szenen": x["szenen"], "koepfe": koepfe(x.get("koepfe", [])), "bilder": [[f, an] for _, f, an in x["folge"]]}])[0]
     for (i, _, _), bild in zip(x["folge"], neu):
         d["bilder"][i] = bild
     return d

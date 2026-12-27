@@ -1314,6 +1314,7 @@ class Szene:
                 if "wort" in e[2]:
                     raise ValueError(f"{e[1] or 'kamera'}: Stichwort ohne Stimme")
             EF.pause(self.effekt, 0, 0, 0, lambda bild: bild, letzte=True)
+        self._handlung()
         self._pruefe_folge()
         if self.d["bilder"] == "auto":
             self.n = self._ende() + STANDBILD
@@ -1550,6 +1551,26 @@ class Szene:
         return "dunkel" if aus else self.ort["stimmung"]
 
     # ── Takt ───────────────────────────────────────────────────────────────
+    @staticmethod
+    def aussehen_pruefen(teile):
+        return AU.pruefe(teile)
+
+    def _handlung(self):
+        """Eine Handlung (HANDLUNG.md) bekommt ihre Zeiten: je Stichwort VORLAUF Bilder vor dem Wort, dazu die Viertel."""
+        if self.effekt is None or "stueck" not in self.effekt:
+            return
+        zeit = {(w["satz"], w["wort"]): w["ab"] for w in self.stimme}
+        ab = []
+        for i, a in enumerate(self.effekt["stueck"]["tut"]):
+            if "wort" in a and tuple(a["wort"]) not in zeit:
+                raise ValueError(f"effekt: Handlung {i + 1}: Das Stichwort {a['wort']} gibt es nicht")
+            ab.append(max(0, zeit[tuple(a["wort"])] - VORLAUF) if "wort" in a else a.get("ab"))
+        viertel = []
+        if self.d.get("stimme", {}).get("raster"):
+            while len(viertel) < 400:
+                viertel.append(auf_schlag(viertel[-1] + 1 if viertel else 0))
+        EF.plane(self.effekt, ab, viertel)
+
     def _spuren(self):
         """Alle Einträge, die eine Bewegung beginnen: (art, kennung, eintrag)."""
         for fid, fig in self.figuren.items():
@@ -3997,7 +4018,7 @@ def pruefe(sz):
                            if not ab + WECHSEL_BILDER < i <= ab + TEILUNG_OEFFNET}
     effekt = object()   # der Spezialeffekt: Solange er läuft, bewegt sich sonst nichts (EFFEKTE.md)
     if sz.effekt is not None:
-        bewegt[effekt] = set(range(sz.effekt["ab"] + 1, EF.schluss(sz)))
+        bewegt[effekt] = EF.tut_bilder(sz) if "stueck" in sz.effekt else set(range(sz.effekt["ab"] + 1, EF.schluss(sz)))
         mess["effekt"] = sz.effekt["art"]
         fehler += EF.pruefe(sz, STANDBILD, WECHSEL_BILDER)
     kamera = {i for i in range(1, sz.n) if ans[i][2] or ans[i - 1][2]}
@@ -4437,6 +4458,7 @@ def zellen(sz):
     i_s = {0, sz.n - 1} | {e["ab"] for e in sz.d.get("licht", [])}
     if sz.effekt is not None:
         i_s |= {sz.effekt["ab"] - 1, sz.effekt["ab"], EF.schluss(sz) - 1, EF.bis(sz)}
+        i_s |= {t["treffer"] for t in sz.effekt.get("_tut", [])}
     if sz.d.get("leben"):
         plan = sz.leben_plan()
         for lauf, t in plan["dinge"].values():
@@ -4549,6 +4571,7 @@ def bilder_json(sz):
     if sz.effekt is not None:
         # Ein Effekt bricht die Regeln mit Absicht: Die Prüfung fertiger Videos spart ihn ganz aus
         ereig.append({"bild": sz.effekt["ab"], "name": "effekt", "effekt": sz.effekt["art"]})
+        ereig += [{"bild": t["treffer"], "name": "handlung", "klang": t["klang"]} for t in sz.effekt.get("_tut", []) if "klang" in t]
         for was, ab, bis_ in EF.toene(sz.effekt):
             ereig.append({"bild": ab, "name": "effekt-geraeusch" if was == "Geräusch" else "effekt-klang",
                           "effekt": sz.effekt["art"], "klang": bis_ - ab})
@@ -5972,13 +5995,41 @@ def selbsttest():
     erwarte("Effekt: Schleife zu kurz", lambda d: d.update(bilder=160), "eine Schleife braucht mindestens 60", e4)
     erwarte("Effekt: zweimal Grün", lambda d: d["dinge"][0].update(zustand="gehoben"), "trägt Grün, die Szene auch", e4)
 
+    # Handlungen (HANDLUNG.md): Zeiten aus den Stichworten, Klang, Meldungen aus dem Plan
+    h1, h2 = liest("handlung-seite"), liest("handlung-nah")
+    tu = lambda i, **k: (lambda d: d["effekt"]["stueck"]["tut"][i].update(k))
+    s = szene(lambda d: None, h1)
+    for t, a in zip(s.effekt["_tut"], h1["effekt"]["stueck"]["tut"]):
+        wort = next((w["ab"] for w in s.stimme if [w["satz"], w["wort"]] == a.get("wort")), None)
+        if wort is not None and not wort - VORLAUF <= t["ab"] <= wort + EF.VERSPAETET:
+            falsch.append(f"Handlung {t['i'] + 1} beginnt in Bild {t['ab']}, ihr Wort in Bild {wort}")
+    if (t := szene(lambda d: None, h2).effekt["_tut"][0]["treffer"]) != auf_schlag(t):
+        falsch.append(f"Die Handlung der großen Hand trifft in Bild {t}, neben dem Viertel")
+    s = szene(tu(2, tut="klopft", auf="tresen", klang=True), h1)
+    if [e["klang"] for e in bilder_json(s)["ereignisse"] if e["name"] == "handlung"] != ["klopfen"]:
+        falsch.append("Das Klopfen klingt nicht")
+    erwarte("Handlung: ohne stueck", lambda d: d["effekt"].pop("stueck"), "handlung braucht „stueck“", h1)
+    erwarte("Handlung: stueck an anderem Motiv", lambda d: d["effekt"].update(art="rueckgaengig"), "nur handlung kennt es", h1)
+    erwarte("Handlung: Bühne der Szene", lambda d: d.update(buehne={"platte": [6, 4], "hoehe": 20}), "bringt ihre Bühne mit", h1)
+    erwarte("Handlung: Stichwort fehlt", tu(0, wort=[7, 0]), "Das Stichwort [7, 0] gibt es nicht", h1)
+    erwarte("Handlung: Tun fehlt", tu(1, tut="kaut"), "„kaut“ gibt es hier nicht", h1)
+    erwarte("Handlung: Ding fehlt", tu(1, was="akte"), "„akte“", h1)
+    erwarte("Handlung: Requisit fehlt", lambda d: d["effekt"]["stueck"]["dinge"][1].update(art="kaugummi"), "gibt es nicht als Requisit", h1)
+    erwarte("Handlung: Feld fehlt", tu(1, wohin="tresen"), "Das Feld „wohin“ gibt es nicht", h1)
+    erwarte("Handlung: Aussehen fehlt", lambda d: d["effekt"]["stueck"]["figuren"][1].update(aussehen=["krone_aus_papier"]), "krone_aus_papier", h1)
+    erwarte("Handlung: Schrift zu klein", lambda d: d["effekt"]["stueck"]["dinge"][1].update(text="ANTRAG AUF VERLÄNGERUNG"), "statt mindestens 28", h1)
+    erwarte("Handlung: zu spät", tu(1, wort=[0, 3]), "nach ihrem Stichwort", h1)
+    erwarte("Handlung: Klang im Wort", tu(0, klang=True), "über einem Wort", h1)
+    erwarte("Handlung: Grün nirgends", lambda d: d["effekt"]["stueck"].update(gruen="tresen"), "zeigt nirgends Grün", h1)
+    erwarte("Handlung: kein Standbild", lambda d: d.update(bilder=219), "danach fehlt das Standbild", h1)
+
     if falsch:
         print("✗ Selbsttest Kamera:\n  " + "\n  ".join(falsch))
         sys.exit(1)
     print("✓ Selbsttest Kamera: Takt, Grün in der Fahrt, Pausen aus der Aufnahme, Stille zwischen Szenen, "
           f"Einblendungen, Tabelle, Balken, gestapelter Balken, Liniendiagramm, Blatt mit Formen, Karten für Begriff, Zitat und Zahl, Rahmenkarten, Fabelwesen, Tiere, Zeichen, "
           f"Fassungen mit Loop, Handlung und Gang, Orte, Dinge nach links vorn, Licht an und aus, Leben im "
-          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen, geteiltes Bild, Spezialeffekte und {len(faelle)} "
+          f"Hintergrund, Aussehen der Figuren, Haltung und Sitzen, Bildregeln, Blasen, geteiltes Bild, Spezialeffekte, Handlungen und {len(faelle)} "
           f"Fehlerfälle wie erwartet")
 
 
