@@ -3,6 +3,7 @@
 ============================================================================ */
 "use strict";
 {
+const r3 = v => Math.round(v * 1000) / 1000;
 /* Bild in eine Gruppe setzen, nur wenn es ein anderes ist */
 function setze(g, svg) { if (g.p2 !== svg) { g.p2 = svg; g.innerHTML = svg; } }
 const schiebe = (g, x, y, mehr = "") => g.setAttribute("transform", `translate(${r1(x)} ${r1(y)})${mehr}`);
@@ -74,8 +75,9 @@ const BACKEN = (g, s) => ({ arme: [-1, 1].map(i => ({ zu: [(i * 18 + 5 * s) * g,
 
 /* ---- 1 Rückgängig ------------------------------------------------------ */
 const rueckgaengig = {
-  n: 192,
-  baue(svg) {
+  n: 192, varianten: { tisch: "Am Tisch", hase: "Mit Hase daneben" },
+  baue(svg, v) {
+    this.hase = v === "hase";
     const s = this.s = MASS["p2-tisch"].s, E = 4.5;
     svg.innerHTML = `<defs>${RASTER("p2r-r")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(-190 70)">${szene("p2-tisch", "p2r")}</g><g></g><g></g>`;
     svg.querySelector("g[clip-path]").removeAttribute("clip-path");
@@ -83,11 +85,14 @@ const rueckgaengig = {
     const w = weltIn(svg);
     const teil = k => `<g><g transform="scale(${s / 4})">${TEILE[k].replaceAll("server-raster", "p2r-r")}</g></g>`;
     this.dinge = neu(w, teil("akten") + teil("akten") + teil("tasse"), ding(svg, "pflanze")).children;
+    // mit Hase: Er sitzt auf dem Hocker neben der Person und ist fort, sobald der Stapel fällt
+    if (this.hase) { const h = neu(w, `<g transform="scale(${s / 4})">${TEILE["p2-hocker"].replaceAll("server-raster", "p2r-r")}</g>`); schiebe(h, ...ipw(3.4, 5.3, 0, s)); }
     this.fig = neu(w, "");
-    this.wer = person({ g: 2.72, x: 0, y: 0, blick: HIN, saat: 3, haltung: [
+    this.wer = person({ wer: this.hase ? "brille" : undefined, g: 2.72, x: 0, y: 0, blick: HIN, saat: 3, haltung: [
       [4, 9, { arme: [undefined, { winkel: [62, -20], hand: "offen" }], mund: "lachen", augen: "froh", huefte: [-2, 0] }],
       [15, 9, { arme: [{ winkel: [26, 10] }, { winkel: [112, 12], hand: "offen" }], huefte: [2, 0], kopf: { neig: 8 } }],
       [34, 10, { ...BACKEN(2.72, 1), mund: "o", augen: "gross", brauen: "hoch", huefte: [0, 0], kopf: { neig: 0 } }]] });
+    if (this.hase) this.tier = neu(w, TEILE["p2-hase"]);
     this.blaetter = neu(w, "<g></g>".repeat(18)).children;
     const [x, y] = ipw(2.85, 1.35, 24, s);
     // Stapel auf dem Tisch: Ruheort, Landeort, Drehung
@@ -110,12 +115,21 @@ const rueckgaengig = {
       schiebe(g, mische(ax + 60, zx, v), mische(ay - 100, zy, u) - 4 * (130 + 130 * zufall(i + 3)) * v * (1 - v) + 14 * Math.sin(u * 9 + i) * (1 - u));
       setze(g, blatt(i + 2.5 * v, u < 1 ? (1 - u) * 7 + 0.9 : 0.9, 0.95));
     });
+    if (this.hase) this.flieht(f);
     // die Taste mit dem Pfeil zurück
     const druck = weg(f, 102, 5) - weg(f, 160, 8), E = this.E, h = 34 - 22 * druck, an = f >= 105 && f < 162, m = ipw(1.55, 1.55, h, E);
     setze(this.taste, `<g transform="translate(1530 640)">${kasten(-0.35, -0.35, -26, 3.8, 3.8, 24, E, INK, WEISS, WEISS, 6)}${kasten(0, 0, 0, 3.1, 3.1, h, E, "url(#p2r-r)", an ? GRUEN : WEISS, WEISS, 6)}
       <g transform="matrix(${E * 24} ${E * 12} ${-E * 24} ${E * 12} ${r1(m[0])} ${r1(m[1])})"><path d="M-.55,.75H.35A.55,.55 0 0 0 .35,-.35H-.8M-.3,-.85L-.8,-.35L-.3,.15" fill="none" stroke="${INK}" stroke-width=".15"/></g></g>`);
     const da = weg(f, 78, 22) - weg(f, 164, 22), p = [1530 + 40, 640 + m[1] + 40];
     this.hand.innerHTML = da > 0.005 ? handZeichnen({ haltung: "zeigt", ansicht: "ruecken", an: "zeigefinger", x: p[0] + 700 * (1 - da), y: p[1] + 620 * (1 - da) - 46 * (1 - weg(f, 100, 6) + weg(f, 160, 6)), dreh: -42, g: 0.62, strich: 6 }).ganz : "";
+  },
+  /* Der Hase erschrickt, wenn der Stapel rutscht, springt vom Hocker und mit dem zweiten Satz aus dem Bild. Er kommt nicht zurück */
+  flieht(f) {
+    const s = this.s, m = 1.75, sitz = ipw(3.82, 5.72, 14.5, s), land = [sitz[0] - 190, sitz[1] + 62], fort = [-1150, sitz[1] + 40], zuckt = f >= 22 && f < 30 ? 1 : 0;
+    zeig(this.tier, f < 74); if (f >= 74) return;
+    const a = anteil(f, 30, 13), b = anteil(f, 47, 20), stau = f < 30 ? weg(f, 25, 5) : f < 47 ? Math.max(1 - a * 6, 0) + weg(f, 42, 4) * (1 - anteil(f, 46, 2)) : 0;
+    const x = b > 0 ? mische(land[0], fort[0], b) : mische(sitz[0], land[0], a), y = (b > 0 ? mische(land[1], fort[1], b) - 4 * 250 * b * (1 - b) : mische(sitz[1], land[1], a) - 4 * 110 * a * (1 - a)) - 10 * zuckt * Math.abs(Math.sin(f * 1.6)), dreh = b > 0 ? -22 * Math.cos(b * 3.1) * (1 - b * .2) - 14 : a > 0 && a < 1 ? -16 : 0;
+    schiebe(this.tier, x, y, ` rotate(${r1(dreh)} 0 -60) scale(${r3(m * (1 + 0.12 * stau))} ${r3(m * (1 - 0.16 * stau) * (a > 0 && a < 1 || b > 0 && b < 1 ? 1.07 : 1))})`);
   }
 };
 

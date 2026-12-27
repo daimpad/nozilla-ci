@@ -224,24 +224,27 @@ const p42stein = (() => {
   const schal = [[[-190, 0], [-210, -170], [-120, -150], [-90, 0]], [[-210, -170], [-150, -270], [-130, -380], [-60, -363], [-70, -200], [-120, -150]], [[-60, -363], [10, -350], [60, -240], [20, -150], [-70, -200]], [[60, -240], [150, -190], [160, -90], [60, -80], [20, -150]], [[160, -90], [170, 0], [40, 0], [60, -80]], [[-90, 0], [-120, -150], [-70, -200], [20, -150], [60, -80], [40, 0]]];
   const stuhl = c => R(-86, -250, 28, 200, c) + R(-86, -52, 26, 52, c) + R(76, -52, 26, 52, c) + R(-86, -66, 204, 24, c);
   const hammer = (h, w, sp) => `<g transform="translate(${r1(h[0])} ${r1(h[1])}) scale(${sp} 1) rotate(${r1(w)})">` + stange([0, 26], [0, -76], 10) + R(-34, -112, 68, 42, INK) + hell("M-22,-102V-80M22,-102V-80") + "</g>", meissel = (h, sp) => G(h[0], h[1], V([[-34, -9], [54, -9], [80, 0], [54, 9], [-34, 9]], INK) + hell("M-22,0H50"), sp < 0 ? 180 : 0), STEIN = "url(#p42-s)";
-  const zeichne = f => {
+  const TEXTE = { stueck: "FAX" };
+  // Zweite Fassung: Auf dem Stück, das zuerst fällt, ist etwas eingemeißelt
+  const inschrift = (x, y) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="52" fill="${INK}" stroke="${WEISS}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${TEXTE.stueck}</text>`;
+  const zeichne = (f, fax) => {
     const n = schlag.filter(q => f >= q).length;
     let s = NATUR.moire("p42-s", 0, { tempo: 0, tinte: .8 }) + R(X - 330, Y, 660, 24), hinten = "", vorn = "";
     const block = p => V(p.map(q => [X + q[0], Y + q[1]]), STEIN) + S(`M${X + p[1][0] + 26},${Y + p[1][1] + 60}l30,18M${X - 40},${Y - 120}l40,16l-14,34M${X + 60},${Y - 60}l34,-10M${X - 130},${Y - 60}l24,20`, 3.5);
-    if (f < FERTIG) { s += block(form[Math.min(n, 6)]); if (f >= 236) s += S(schal.map(p => "M" + ecken(p.map(q => [X + q[0], Y + q[1]])).replace(/ /g, "L")).slice(0, Math.floor((f - 232) / 4)).join(""), 3.5); }
+    if (f < FERTIG) { s += block(form[Math.min(n, 6)]); if (fax && f < schlag[0]) s += inschrift(X - 194, Y - 566); if (f >= 236) s += S(schal.map(p => "M" + ecken(p.map(q => [X + q[0], Y + q[1]])).replace(/ /g, "L")).slice(0, Math.floor((f - 232) / 4)).join(""), 3.5); }
     else {
       s += G(X, Y, stuhl(f >= FERTIG + 6 ? GRUEN : WEISS)) + (f >= FERTIG + 6 && f < FERTIG + 26 ? strahlen(X + 10, Y - 150, 200, 250 + 2 * (f - FERTIG - 6), 9, -Math.PI, 0) : "");
       schal.forEach((p, i) => { const mx = p.reduce((a, q) => a + q[0], 0) / p.length, my = p.reduce((a, q) => a + q[1], 0) / p.length, q = flug(f, FERTIG, 0, my, mx / 11 + (mx > 0 ? 8 : -8), -4, 12); hinten += G(X + mx + q[0], Y + q[1], V(p.map(e => [e[0] - mx, e[1] - my]).map(e => q[3] ? [e[0] * .55, Math.min(e[1] * .3, 18)] : e), STEIN), q[3] ? 0 : q[2]); });
     }
     weg_.forEach((p, i) => { const ab = schlag[i]; if (f < ab) return; const mx = p.reduce((a, q) => a + q[0], 0) / p.length, my = p.reduce((a, q) => a + q[1], 0) / p.length, r = i < 3 && i !== 1 ? -1 : 1, q = flug(f, ab, 0, my, r * (10.5 + i * .4), -6, 6), auf = q[3] ? 1 : 0;
-      hinten += G(X + mx + q[0], Y + q[1] + (auf ? 6 : 0), V(p.map(e => [e[0] - mx, e[1] - my]).map(e => auf ? [e[0] * .5, Math.max(-16, Math.min(e[1] * .16, 12))] : e), STEIN), auf ? 0 : q[2]); });
+      hinten += G(X + mx + q[0], Y + q[1] + (auf ? 6 : 0), V(p.map(e => [e[0] - mx, e[1] - my]).map(e => auf ? [e[0] * .5, Math.max(-16, Math.min(e[1] * .16, 12))] : e), STEIN) + (fax && !i && !auf ? inschrift(-194 - mx, -566 - my) : ""), auf ? 0 : q[2]); });
     schlag.slice(0, 6).forEach((ab, i) => { vorn += spreu(f, ab, X + ort[i][0], Y + ort[i][1], 6, FY - 8, i + 3, 9, 12, 13); });
     // Die Person: erst links, dann um den Block herum nach rechts
     const xl = X - r250 - 182, xr = X + r250 + 182, m = i => [X + ort[i][0] + (i < 3 ? -70 : 70), Y + ort[i][1]], faust = { hand: "faust", haelt: true }, UM = 136, rechts = f >= UM + 6;
     const traeg = [{ winkel: [-6, 52], ...faust }, { winkel: [10, 60], ...faust }], an = i => i < 3 ? [0, 1] : [1, 0], x_ = i => i < 5 ? xr : i === 5 ? xr - 60 : xr - 94;
     const setz = (i, z) => { const c = m(i), a = [0, 0], sg = i < 3 ? 1 : -1, sx = i < 3 ? xl : x_(i), [hn, mn] = an(i); a[mn] = { zu: c, ...faust }; a[hn] = z ? { zu: [c[0] - sg * 66, c[1] + 92], ...faust } : { zu: [sx - sg * 74, FY - 78 * g], ...faust }; return a; };
     const hieb = i => [[schlag[i] - 15, 10, { arme: setz(i, 0), lehne: -6, brauen: "tief", mund: "gerade", seh: [.4, .3] }], [schlag[i] - 4, 4, { arme: setz(i, 1), lehne: 6 }]];
-    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: "schwarz-barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 5.5, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
+    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: fax ? "dutt" : "schwarz-barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 5.5, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
       [216, "geh", xr - 94, { takt: 5, schritt: 20, arme: [{ winkel: [10, 60], ...faust }, { winkel: [-6, 40], ...faust }] }], [227, 8, { arme: [{ winkel: [8, 30], ...faust }, { winkel: [30, 118], ...faust }], kopf: { neig: 7 }, brauen: "skeptisch", mund: "schief" }], ...hieb(6), [FERTIG, 7, { ...STAUNT, lehne: -6, kopf: { neig: -4 }, arme: [{ winkel: [6, 20], ...faust }, { winkel: [0, 20], ...faust }] }], [FERTIG + 22, 9, { lehne: 0, arme: RUHT, ...FROH }], [FERTIG + 32, "geh", X + 56, { takt: 7, schritt: 20, y: Y + 14 }], [FERTIG + 74, 12, { blick: 90 }], [FERTIG + 88, 16, { huefte: [-9.5, (-66) / g + 21.6], arme: [{ winkel: [34, 44] }, { winkel: [30, 48] }], lehne: 0 }], [FERTIG + 108, 10, { augen: "zu", kopf: { neig: -6 } }]].filter(q => q));
     if (f >= FERTIG + 86) p.beine = [{ fuss: [mische(X + 56, X + 70, weg(f, FERTIG + 88, 12)), Y + 14] }, { fuss: [mische(X + 56, X + 78, weg(f, FERTIG + 92, 12)), Y + 3] }];
     const st = M.stelle(p), hi = rechts ? 1 : 0, sg = rechts ? -1 : 1, LOS = FERTIG + 22; let w = -20;
@@ -252,7 +255,8 @@ const p42stein = (() => {
     schlag.forEach((q, i) => { vorn += treffer(f, q, X + ort[i][0], Y + ort[i][1], 14, 60, 6, i < 3 ? .9 : -2.2, i < 3 ? 5.3 : 2.2); });
     const zo = weg(f, FERTIG + 36, 44), gz = mische(1, 1.34, zo); return `<g transform="translate(960 ${r1(mische(930, 940, zo))}) scale(${Math.round(gz * 1000) / 1000}) translate(${r1(-mische(990, X + 10, zo))} -914)">` + boden(120, 1880, Y + 34, 120) + s + hinten + M.zeichne(p) + vorn + "</g>";
   };
-  return { n: 376, ...eigen(zeichne) };
+  return { n: 376, varianten: { block: "Ohne Aufschrift", fax: "Aufschrift FAX fällt zuerst" }, ...eigen(f => zeichne(f, false)),
+    zeige(f) { setze(this.g, zeichne(f, this.fax)); }, baue(svg, v) { this.fax = v === "fax"; eigen(zeichne).baue.call(this, svg); } };
 })();
 
 /* ---- 407 Hammer für alles ----------------------------------------------- */
