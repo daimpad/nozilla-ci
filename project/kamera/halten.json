@@ -1,0 +1,17 @@
+{
+  "id": "kamera.szene.halten",
+  "name": "Etwas in der Hand",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Probe für „haelt“ (FIGUR.md, „Etwas halten“): Eine Person kommt mit einem Karton über den Vorplatz und bleibt stehen. Eine zweite liest auf dem Klemmbrett, eine dritte hält eine Tasse und zeigt mit dem freien Arm. Was jemand hält, bleibt die ganze Szene in der Hand.",
+  "bilder": 150,
+  "ort": "vorplatz",
+  "ohne": ["laterne", "bank"],
+  "figuren": [
+    {"id": "a", "ort": [2.9, 7.2], "theta": 45, "haelt": "karton", "spur": [
+      {"bewegung": "losgehen", "ab": 10}, {"bewegung": "gehen", "ab": 20, "schleifen": 1}, {"bewegung": "anhalten", "ab": 44}]},
+    {"id": "b", "ort": [5.6, 4.9], "theta": 315, "haelt": "klemmbrett", "spur": [{"mimik": "froh", "ab": 70}]},
+    {"id": "c", "ort": [8.2, 5.9], "theta": 315, "haelt": "tasse", "spur": [{"geste": "winken", "ab": 95}]}
+  ],
+  "kamera": [{"bild": 0, "stufe": "halbtotale", "motive": ["a", "b", "c"]}]
+}
