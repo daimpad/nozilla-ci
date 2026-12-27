@@ -1,6 +1,8 @@
 /* Spezialeffekte, Paket 45: Messen, Suchen, Sehen (327, 354, 360, 368, 378, 381, 398, 403, 405, 421). Aufbau: EFFEKTE.md, Bauweise */
 "use strict";
 {
+/* Stichworte im Bild, an einer Stelle (G-107) */
+const TEXTE = { laterne: "KOSTEN" };
 /* ---- Figuren ------------------------------------------------------------
    spiel(f, start, [[ab, dauer, { … }], [ab, "geh", Weg, { … }], …]) → Angaben für MENSCH.stelle(). Jeder Eintrag ändert nur, was er nennt.
    Weg ist ein Ziel x, [x, y] oder eine Liste von Punkten; dauer legt fest, wie viele Bilder der Gang braucht. Kein Fuß rutscht:
@@ -50,6 +52,9 @@ const hueften = (x, y, g) => [[-15.5, -1], [15.5, 1]].map(([d, e]) => ({ zu: [x 
 const anKopf = (x, y, g, blick = 0) => { const s = Math.sin(blick * Math.PI / 180); return (Math.abs(s) > 0.5 ? (s > 0 ? [[-13, 87], [9, 97]] : [[-9, 97], [13, 87]]) : [[-17, 86], [17, 86]]).map(([d, h]) => ({ zu: [x + d * g, y - h * g], hand: "offen" })); };
 const punkt = (a, b, t) => [mische(a[0], b[0], t), mische(a[1], b[1], t)];
 const stelle = p => MENSCH.stelle({ strich: 5, ...p });
+
+/* Gruppe nur neu füllen, wenn sich etwas ändert */
+const setz_ = (g, s) => { if (g.stand !== s) { g.stand = s; g.innerHTML = s; } };
 
 /* ---- Kleine Helfer ------------------------------------------------------ */
 const klemme = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b), sanft = t => t * t * (3 - 2 * t);
@@ -145,6 +150,54 @@ const p45zielscheibe = {
   }
 };
 
+/* ---- 881 Erst die Scheibe, dann der Pfeil ---------------------------------
+   Gegenstück zu 327: Der Pfeil steckt schon, die Ringe entstehen darum. Dann kommt alles weg, und die Scheibe hängt zuerst. */
+const p45scheibe = {
+  n: 328,
+  baue(svg) { p45zielscheibe.baue.call(this, svg); },
+  zeige(f) {
+    const g = 4.8, Y = 868, { P } = this, [zu, zv] = [430, 262], M = P(zu, zv), X2 = 1040, L = 180, WEG = 104, WISCH = 140, FERTIG = 186, NIMMT = 230, HAENGT_ = 282;
+    const RINGE = [[62, 6, 20], [118, 24, 40], [176, 44, 62]], BRETT = 205;
+    const um = (r, a, m = null) => { const n = Math.max(2, Math.ceil(56 * a)); return [...Array(n + 1)].map((_, i) => { const t = -2.2 + PI2 * a * i / n; return m ? [m[0] + r * Math.cos(t) * .84, m[1] + r * Math.cos(t) * .26 + r * Math.sin(t)] : P(zu + r * Math.cos(t), zv + r * Math.sin(t)); }); };
+    // Wischen: Bahnen im Zickzack; was unter dem Schwamm lag, ist weg
+    const bahn = k => { const u = klemme(k) * 5, i = Math.min(Math.floor(u), 4), t = sanft(u - i), q = i % 2 ? 1 - t : t; return [zu - 205 + 410 * q, zv - 178 + 89 * (i + (i < 4 ? Math.max(t - .7, 0) / .3 : 0))]; };
+    const wu = (f - WISCH) / (FERTIG - WISCH), nass = wu <= 0 ? [] : [...Array(Math.ceil(klemme(wu) * 70) + 1)].map((_, i) => bahn(Math.min(i / 70, wu))), weg_ = (u, v) => nass.some(q => Math.abs(q[0] - u) < 60 && Math.abs(q[1] - v) < 54);
+    let wand = "";
+    if (f < FERTIG) for (const [r, a, b] of [[24, 64, 70], ...RINGE]) { const u = sanft(klemme((f - a) / (b - a))); if (!u) continue; if (r === 24) { if (!weg_(zu, zv)) wand += `<path d="${D(um(36 * u, 1))}Z" fill="${INK}"/>`; continue; }
+      if (!nass.length) { wand += linie(um(r, u), 25); continue; } let st = []; const los = () => { if (st.length > 1) wand += linie(st, 25); st = []; }; for (let i = 0; i <= 90; i++) { const t = -2.2 + PI2 * i / 90, q = [zu + r * Math.cos(t), zv + r * Math.sin(t)]; if (weg_(...q)) los(); else st.push(P(...q)); } los(); }
+    const pfeil = (x, y, w = 0, steckt = 0) => setz(x, y, linie(`M${steckt ? -4 : 0},0H${-L}`, 9) + (steckt ? "" : form("M22,0L-16,-13V13Z", INK, 3)) + setz(188 - L, 0, form("M-188,0L-206,-17H-240L-226,0L-240,17H-206Z", WEISS, 4.5) + linie("M-188,0H-226", 4)), w);
+    const eimer = setz(900, 886, form("M-34,-62L-26,0H26L34,-62Z", INK) + linie("M-29,-44H29", 3.5, WEISS) + linie("M-34,-62Q0,-128 34,-62", 4)), STEHT = [912, 706];
+    const stiel = (h, w, weit, kopf) => setz(h[0], h[1], setz(weit - 186, 0, linie("M-120,0H118", 15) + linie("M-116,0H114", 6, WEISS) + kopf), w), borste = form("M116,-13H140V13H116Z", "url(#p45z-r)", 4) + form("M140,-13Q170,-12 186,0Q170,12 140,13Z", INK, 4), schwamm = eck(126, -44, 44, 88, WEISS, 5) + linie("M140,-26v6M154,-6v6M140,12v6M156,26v4", 4);
+    // Brett mit Scheibe: Rückseite aus zwei Latten, nach dem Umdrehen die Ringe; schräg wie die Wand
+    const brett = (m, u) => { const vorn = u > .5, k = Math.max(Math.abs(Math.cos(Math.PI * u)), .05), q = (a, b) => [m[0] + a * .84 * k, m[1] + a * .26 * k + b], R = BRETT, rr = (r, fill) => `<path d="${D([...Array(41)].map((_, i) => q(r * Math.cos(i * PI2 / 40), r * Math.sin(i * PI2 / 40))))}Z" fill="${fill}" stroke="${INK}" stroke-width="5"/>`;
+      return form([q(-R, -R), q(R, -R), q(R, R), q(-R, R)], WEISS, 5.5) + (vorn ? rr(172, INK) + rr(132, WEISS) + rr(92, INK) + rr(54, WEISS) + rr(30, GRUEN) : [-110, 110].map(b => form([q(-R + 26, b - 20), q(R - 26, b - 20), q(R - 26, b + 20), q(-R + 26, b + 20)], WEISS, 4)).join("") + linie([q(-60, -R), q(0, -R - 34), q(60, -R)], 4)); };
+    const STAND = [585, 800 - BRETT + 10];
+    // Spitze von Pinsel oder Schwamm an der Wand, Hand auf der Linie von der Schulter dorthin
+    const zeigt = s => { const lehnt = mische(1, 13, klemme((s[0] - 1200) / 300)), S = [X2 + 30 * g * Math.sin(lehnt * Math.PI / 180), Y - 56 * g], d = Math.hypot(s[0] - S[0], s[1] - S[1]), n = Math.min(147, d * .5), h = [S[0] + (s[0] - S[0]) / d * n, S[1] + (s[1] - S[1]) / d * n + 14]; return { h, w: Math.atan2(s[1] - h[1], s[0] - h[0]) * 180 / Math.PI, weit: Math.hypot(s[0] - h[0], s[1] - h[1]), lehnt, seh: [.5, klemme((s[1] - 520) / 200, -1, 1)] }; };
+    let m = null; if (f < 78) { const alt = [...RINGE, [0, 64, 78]].filter(q => f >= q[1]).pop() || RINGE[0], nk = RINGE.find(q => f < q[1]) || [0, 64, 78], pu = q => { const t = -2.2 + PI2 * sanft(klemme((f - q[1]) / (q[2] - q[1]))); return [zu + q[0] * Math.cos(t), zv + q[0] * Math.sin(t)]; }; let q = pu(alt); if (f > alt[2]) { const e = pu(nk), u = sanft(klemme((f - alt[2]) / Math.max(nk[1] - alt[2], 1))); q = q.map((v, i) => mische(v, e[i], u)); } m = zeigt(P(...q)); }
+    else if (f >= WISCH - 8 && f < FERTIG + 1) m = zeigt(P(...bahn(wu)));
+    const TRAG = { winkel: [36, 86], hand: "faust" }, malt = q => ({ lehne: q.lehnt, arme: [{ zu: q.h, hand: "faust" }, {}], seh: q.seh, mund: "gepresst" }), GRIFF = [M[0] - L - 34, M[1]], HOCH = [{ zu: [1232, 530], hand: "faust" }, { zu: [1236, 640], hand: "faust", lage: "zwischen" }], VORN = [{ winkel: [52, 44], hand: "faust" }, { winkel: [30, 58], hand: "faust", lage: "zwischen" }];
+    const m0 = zeigt(P(zu + RINGE[0][0] * Math.cos(-2.2), zv + RINGE[0][0] * Math.sin(-2.2)));
+    const p = spiel(f, { wer: "schnauzer", x: X2, y: Y, g, blick: 90, ...MIENE.ernst, ...malt(m0) }, [
+      ...(m && f < 78 ? [[0, .5, malt(m)]] : [[0, .5, malt(zeigt(P(zu, zv)))]]), [78, 9, { blick: 45, lehne: 0, arme: [TRAG, {}], ...MIENE.ratlos, seh: [0, 0] }], [94, 8, { blick: 90, seh: [.6, 0], brauen: "tief", arme: [TRAG, { zu: GRIFF, hand: "faust" }], lehne: 6 }],
+      [WEG, 9, { lehne: -6, arme: [TRAG, { zu: [GRIFF[0] - 70, GRIFF[1] + 20], hand: "faust" }] }], [WEG + 9, 9, { blick: 270, lehne: 9, seh: [0, .7], arme: [{ zu: STEHT, hand: "faust" }, { zu: [STEHT[0] + 24, STEHT[1] + 20], hand: "faust" }] }], [WEG + 21, 9, { blick: 90, lehne: 0, seh: [0, 0], arme: [TRAG, {}] }],
+      ...(m && f >= WISCH - 8 ? [[WISCH - 8, 8, malt(m)]] : f > FERTIG ? [[FERTIG, .5, malt(zeigt(P(...bahn(1))))]] : []), [FERTIG + 1, 9, { blick: 270, lehne: 9, seh: [0, .7], mund: "ruhig", brauen: undefined, arme: [{ zu: STEHT, hand: "faust" }, {}] }], [FERTIG + 11, 6, { lehne: 0, seh: [0, 0], arme: HAENGT }], [FERTIG + 17, "geh", 748, { dauer: 25 }],
+      [NIMMT - 1, 8, { lehne: 10, arme: [{ zu: [672, 690], hand: "faust", lage: "zwischen" }, { zu: [660, 730], hand: "faust", lage: "zwischen" }] }], [NIMMT + 8, 9, { blick: 90, lehne: -4, arme: VORN, mund: "gepresst" }], [NIMMT + 17, "geh", 1120, { dauer: 30, arme: VORN }], [NIMMT + 47, 8, { arme: HOCH, lehne: 7, seh: [.5, -.4] }], [HAENGT_ + 5, 8, { blick: 270, lehne: 0, arme: HAENGT, seh: [0, 0] }], [HAENGT_ + 12, "geh", 800, { dauer: 22 }], [HAENGT_ + 34, 8, { blick: 45, ...MIENE.froh, mund: "laecheln", arme: hueften(800, Y, g) }]]);
+    if (p.mund === "gepresst" || p.mund === "gerade" || p.mund === "laecheln" || p.mund === "ruhig" || p.mund === "schief") p.mund = "keiner";
+    const h = stelle(p).haende, imEimer = f >= WEG + 18 && f < WEG + 21, hat = f < WEG + 19 ? "pinsel" : f < FERTIG + 10 ? "schwamm" : "";
+    // In der Hand: Pinsel, dann Schwamm; außerhalb der Arbeit steht der Stiel schräg nach oben
+    const griff = (q, kopf) => { const zur = q === "pinsel" ? sanft(klemme((f - 78) / 8)) : f < WISCH ? 1 - sanft(klemme((f - WISCH + 8) / 8)) : sanft(klemme((f - FERTIG) / 8)), ein = q === "pinsel" ? sanft(klemme((f - WEG - 8) / 9)) : f < WISCH ? 1 - sanft(klemme((f - WEG - 21) / 8)) : sanft(klemme((f - FERTIG - 1) / 9)), z = m || zeigt(P(...(q === "pinsel" ? [zu, zv] : f < WISCH ? bahn(0) : bahn(1)))); return stiel(h[0], mische(mische(z.w, -52, zur), 94, ein), mische(mische(z.weit, 178, zur), 172, ein), kopf); };
+    let o = "", ding = hat === "pinsel" ? griff(hat, borste) : hat ? griff(hat, schwamm) : "", inEimer = (hat !== "pinsel" ? stiel(STEHT, 94, 172, borste) : "") + (hat !== "schwamm" ? stiel([STEHT[0] - 20, STEHT[1] + 6], 82, 172, schwamm) : "") + (f >= WEG + 18 ? pfeil(STEHT[0] + 22, 862, 97) : "");
+    if (f >= WEG && f < WEG + 18) { const u = sanft(klemme((f - WEG - 8) / 9)); ding += pfeil(h[1][0] + 214 * Math.cos(97 * u * Math.PI / 180), h[1][1] + 214 * Math.sin(97 * u * Math.PI / 180) * (1 - .25 * u), 97 * u); }
+    // Das Brett: steht, wird getragen und dreht sich dabei um, hängt
+    const T = [h[0][0] + 158, h[0][1] + 34], dreht = sanft(klemme((f - NIMMT - 8) / 12)), hebt = sanft(klemme((f - NIMMT - 6) / 10)), haengt = sanft(klemme((f - NIMMT - 47) / 8)), Bm = f < NIMMT + 6 ? STAND : haengt >= 1 ? [M[0], M[1] + klingt(f, HAENGT_ + 2, 5, 5, 1.2)] : [mische(mische(STAND[0], T[0], hebt), M[0], haengt), mische(mische(STAND[1], T[1], hebt), M[1], haengt)], br = brett(Bm, dreht);
+    if (f < WEG) wand += pfeil(...M, 0, 1);
+    const traegt = f >= NIMMT + 4 && haengt < 1, fig = traegt ? stelle({ ...p, ding: br }).svg : stelle({ ...p, ding: ding || undefined }).svg;
+    o = wand + (f < NIMMT + 4 || haengt >= 1 ? br : "") + (f > FERTIG + 17 ? eimer.replace(/^/, inEimer) + fig : (f >= WEG + 8 && f < WEG + 30 || f >= FERTIG ? inEimer + fig + eimer : inEimer + eimer + fig));
+    this.g.innerHTML = o + schlag(f - HAENGT_ + 1, M[0], M[1] - BRETT - 20, 26, 5, -2.8, -.3);
+  }
+};
+
 /* ---- 354 Fernglas verkehrt herum ----------------------------------------- */
 const p45fernglas = {
   n: 245,
@@ -225,16 +278,19 @@ const p45sehtest = {
 };
 
 /* ---- 368 Suche unter der Laterne ----------------------------------------- */
+/* Laterne in der Bauart von 368, um x verschoben; an: Glas hell */
+const p45pfahl = (x, an) => setz(x - 613, 0, form("M602,868V250H624V868Z", INK) + form("M574,868H652V900H574Z", INK) + form("M540,236L572,150H654L686,236Z", INK) + form("M590,150L613,112L636,150Z", INK) + form("M560,236H666L650,262H576Z", an ? WEISS : INK, 4));
+const p45weitere = [1100, 1465, 1800], p45schild = TEXTE.laterne ? eck(613 - 118, 306, 236, 74, WEISS, 5) + `<text x="613" y="358" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="44">${TEXTE.laterne}</text>` : "";
 const p45laterne = {
-  n: 278,
-  baue(svg) {
+  n: 278, varianten: { ohne: "Ohne Schild", kosten: "Mit Schild, weitere Laternen im Dunkeln" },
+  baue(svg, v) {
     // Nacht als Raster, darin der Lichtkegel; Häuserzeile nur als Umriss
     const haus1 = (x, b, y, dach) => form(dach ? [[x, 800], [x, y], [x + b / 2, y - 110], [x + b, y], [x + b, 800]] : [[x, 800], [x, y], [x + b, y], [x + b, 800]], "none", 4);
     let h = haus1(-40, 230, 420, 1) + haus1(190, 190, 340, 0) + haus1(900, 260, 390, 1) + haus1(1160, 200, 300, 0) + haus1(1360, 270, 430, 1) + haus1(1630, 330, 350, 0);
     for (const [x, y] of [[60, 480], [240, 410], [310, 410], [240, 540], [980, 460], [1070, 460], [1200, 370], [1280, 370], [1200, 500], [1280, 500], [1450, 500], [1690, 420], [1800, 420], [1690, 560], [1800, 560]]) h += `<path d="M${x},${y}h44v66h-44zM${x + 22},${y}v66" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
     const licht = "M560,236L666,236L1010,900Q613,990 216,900Z";
     this.g = buehne(svg, "p45l-r", `<rect width="${W}" height="${H}" fill="url(#p45l-r)"/>` + h + steg(40, 1880, 800, 1000, 70) + `<polygon points="40,800 1880,800 1950,1000 -30,1000" fill="url(#p45l-r)"/>` + linie("M1130,970h120M1540,860h170M1660,970h150M60,970h120", 4) + `<path d="${licht}" fill="${PAPIER}"/><path d="M216,900Q613,810 1010,900Q613,990 216,900Z" fill="${WEISS}"/>` + linie("M560,236L216,900M666,236L1010,900", 4, INK, 'stroke-dasharray="2 20"') +
-      form("M602,868V250H624V868Z", INK) + form("M574,868H652V900H574Z", INK) + eck(592, 560, 42, 16) + form("M540,236L572,150H654L686,236Z", INK) + form("M590,150L613,112L636,150Z", INK) + form("M560,236H666L650,262H576Z", WEISS, 4));
+      form("M602,868V250H624V868Z", INK) + form("M574,868H652V900H574Z", INK) + eck(592, 560, 42, 16) + form("M540,236L572,150H654L686,236Z", INK) + form("M590,150L613,112L636,150Z", INK) + form("M560,236H666L650,262H576Z", WEISS, 4) + (v === "kosten" ? p45weitere.map(x => p45pfahl(x)).join("") + p45schild : ""));
   },
   zeige(f) {
     const g = 4.5, Y = 906, KX = 1310, KY = 930, gr = f >= 168, tastet = (x, r, t) => ({ ...MENSCH.beuge(1, .95), seh: [0, .8], arme: r > 0 ? [{ zu: [x + (34 + 5 * Math.sin((f - t) * .42)) * g, Y - 7 * g], hand: "offen" }, { winkel: [30, 20] }] : [{ winkel: [30, 20] }, { zu: [x - (34 + 5 * Math.sin((f - t) * .42)) * g, Y - 7 * g], hand: "offen" }] }), auf_ = { ...MENSCH.beuge(0), kopf: { neig: 12 }, arme: HAENGT };
@@ -250,6 +306,31 @@ const p45laterne = {
     // Fragezeichen beim Kratzen
     const q = klemme((f - 160) / 5) * (f < 178 ? 1 : 0); if (q > 0) o += setz(x + 118, 420, `<path d="M-26,-34C-26,-76 28,-76 28,-34C28,-8 0,-8 0,20M0,48V50" fill="none" stroke="${WEISS}" stroke-width="30" stroke-linejoin="round" stroke-linecap="square"/><path d="M-26,-34C-26,-76 28,-76 28,-34C28,-8 0,-8 0,20M0,48V50" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="square"/>`, 6, sanft(q));
     this.g.innerHTML = o;
+  }
+};
+
+/* ---- 880 Drei weitere Laternen -------------------------------------------
+   Beginnt mit dem letzten Bild von 368 in der Fassung „kosten“: Eine nach der anderen geht an, dann liegt der Schlüssel im Licht. */
+const p45laternen = {
+  n: 176,
+  baue(svg) {
+    p45laterne.baue.call(this, svg, "kosten"); const fest = this.g.previousElementSibling, [nacht, vorn] = [fest.innerHTML, ""];
+    // Licht der weiteren Laternen zwischen Straße und Laterne, dieselbe Bauart wie der erste Kegel
+    this.kegel = document.createElementNS("http://www.w3.org/2000/svg", "g"); svg.insertBefore(this.kegel, this.g);
+  },
+  zeige(f) {
+    const g = 4.5, Y = 906, AN = [22, 36, 50], KX = 1310, KY = 930, GREIFT = 122, w = p45weitere;
+    const hell = w.map((_, i) => f >= AN[i] && !(f >= AN[i] + 4 && f < AN[i] + 7)), kegel = x => `<path d="M${x - 53},236H${x + 53}L${x + 250},900Q${x},960 ${x - 250},900Z" fill="${PAPIER}"/>`, fleck = x => `<path d="M${x - 250},900Q${x},840 ${x + 250},900Q${x},960 ${x - 250},900Z" fill="${WEISS}"/>`;
+    setz_(this.kegel, w.map((x, i) => hell[i] ? kegel(x) : "").join("") + w.map((x, i) => hell[i] ? fleck(x) + linie(`M${x - 53},236L${x - 250},900M${x + 53},236L${x + 250},900`, 4, INK, 'stroke-dasharray="2 20"') : "").join("") + p45pfahl(613, 1) + eck(592, 560, 42, 16) + p45schild + w.map((x, i) => p45pfahl(x, hell[i])).join(""));
+    const tief = { ...MENSCH.beuge(1, .95) }, start = { wer: "bob-mit-pony", x: 730, y: Y, g, blick: 270, ...MIENE.ruhig, mund: "klein", ...tief, seh: [0, .8], arme: [{ winkel: [30, 20] }, { zu: [730 - (34 + 5 * Math.sin(12 * .42)) * g, Y - 7 * g], hand: "offen" }] };
+    const p = spiel(f, start, [[AN[0] + 6, 9, { ...MENSCH.beuge(0), kopf: { neig: 0 }, arme: HAENGT, seh: [0, 0], ...MIENE.staunt }], [AN[0] + 15, 9, { blick: 90 }], [AN[2] + 9, 8, { ...MIENE.froh, seh: [.4, .3], arme: [{ winkel: [20, 20] }, { winkel: [66, 10], hand: "zeigen" }] }], [AN[2] + 19, 5, { arme: HAENGT }], [AN[2] + 21, "geh", 1172, { dauer: 40 }],
+      [GREIFT - 10, 11, { ...MENSCH.beuge(1, .95), seh: [0, .8], mund: "klein", augen: "punkt", arme: [{ winkel: [30, 20] }, { zu: [1172 + 34 * g - 10, Y - 5 * g], hand: "faust" }] }], [GREIFT + 5, 14, { ...MENSCH.beuge(0), blick: 45, ...MIENE.froh, seh: [0, 0], arme: [{ winkel: [10, 14] }, { zu: [1172 + 33 * g, Y - 76 * g], hand: "faust", haelt: true }] }]]);
+    // Der Schlüssel liegt, dann hängt er an der Hand
+    const bart = `<path d="M-92,0a34,24 0 1,0 68,0a34,24 0 1,0 -68,0ZM-72,0a14,9 0 1,0 28,0a14,9 0 1,0 -28,0Z" fill-rule="evenodd" fill="${GRUEN}" stroke="${INK}" stroke-width="5"/>` + form("M-25,-7H84V26H66V10H52V22H34V8H-25Z", GRUEN), hat = f >= GREIFT;
+    let o = hat ? "" : setz(KX, KY, bart, -8);
+    if (!hat) { const b = Math.floor(f / 14) % 2; if (hell[1]) o += [-2.7, -2.2, -1.57, -0.95, -0.45].map((a, k) => linie([[KX + (84 + 10 * ((k + b) % 2)) * Math.cos(a), KY - 6 + (56 + 8 * ((k + b) % 2)) * Math.sin(a)], [KX + 128 * Math.cos(a), KY - 6 + 92 * Math.sin(a)]], 6)).join(""); }
+    o += hat ? mit(p, h => setz(h[1][0], h[1][1], setz(58, 0, bart), mische(-8, 84 + klingt(f, GREIFT + 16, 14, 9, .5), sanft(klemme((f - GREIFT - 3) / 14)))), "ding").svg : stelle(p).svg;
+    this.g.innerHTML = o + w.map((x, i) => schlag(f - AN[i], x, 200, 96, 7, -2.9, -.24)).join("");
   }
 };
 
@@ -585,5 +666,5 @@ const p45gruppe = {
   }
 };
 
-Object.assign(EFFEKTE, { p45zielscheibe, p45fernglas, p45sehtest, p45laterne, p45muetze, p45schuh, p45karte, p45daumen, p45ofen, p45gruppe });
+Object.assign(EFFEKTE, { p45zielscheibe, p45scheibe, p45laternen, p45fernglas, p45sehtest, p45laterne, p45muetze, p45schuh, p45karte, p45daumen, p45ofen, p45gruppe });
 }

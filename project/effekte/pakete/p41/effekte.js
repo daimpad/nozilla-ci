@@ -831,5 +831,86 @@ const p41aussen = (() => {
   };
 })();
 
-Object.assign(EFFEKTE, { p41rohrpost, p41tuer, p41umzug, p41sofa, p41klingel, p41burg, p41aussen, p41schild, p41fenster, p41matte, p41schalter });
+/* ---- 886 Klingelschild klappt auf ---------------------------------------
+   Neben der Rathaustür: Ein Schild klappt Fach um Fach nach unten auf, bis es am Boden ankommt. Das letzte Fach ist noch leer. */
+const TEXTE = { schild: ["RATHAUS", "UNTERNEHMEN", "STIFTUNGEN", "KIRCHEN", "ANDERE VERWALTUNGEN", "INTERNATIONAL"], ein: "WEBER", namen: ["KOCH", "WEBER", "NOWAK", "KLEIN", "DEMIR", "WOLF", "BAUER", "MEYER"] };
+const schrift = (t, x, y, g, anker = "start") => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anker}" font-family="Space Mono, monospace" font-weight="700" font-size="${g}">${t}</text>`;
+const p41schildlang = {
+  n: 282,
+  baue(svg) {
+    const id = "p41n", B = 940; [this.a, this.g] = lagen(svg, id, 2);
+    // Wand aus großen Quadern, Tür mit Stufe und Vordach, am Rand ein Fenster
+    let s = steg(30, 1890, B - 20, B + 60) + kiste(110, -40, 1700, B + 34, WEISS, 5), z = ""; for (let r = 0; r < 9; r++) { const y = 60 + r * 104; z += `M110,${y}H1810`; for (let i = 0; i < 8; i++) z += `M${240 + i * 226 + (r % 2 ? 113 : 0)},${y}v104`; } s += `<clipPath id="${id}w"><rect x="110" y="0" width="1700" height="${B - 6}"/></clipPath><g clip-path="url(#${id}w)">${strich(z, 2)}</g>`;
+    s += kiste(196, 250, 392, B - 256, WEISS, 5) + kiste(232, 286, 320, B - 292, INK, 5) + strich(`M392,300V${B - 10}`, 4, WEISS) + [0, 1].map(i => `<rect x="${256 + i * 152}" y="318" width="112" height="210" fill="none" stroke="${WEISS}" stroke-width="3.5"/><rect x="${256 + i * 152}" y="560" width="112" height="${B - 600}" fill="none" stroke="${WEISS}" stroke-width="3.5"/>`).join("") + ring(376, 620, 8, WEISS, 0) + ring(408, 620, 8, WEISS, 0) + eck([[160, 250], [624, 250], [580, 196], [204, 196]], WEISS, 5) + kiste(176, B - 26, 432, 34, WEISS, 5) + kiste(1590, 170, 160, 260, WEISS, 5) + ohne(1590, 170, 160, 260, `url(#${id})`) + kiste(1590, 170, 160, 260, "none", 5) + strich("M1670,170V430M1590,300H1750", 4) + kiste(1574, 430, 192, 22, WEISS, 5);
+    this.a.innerHTML = s;
+  },
+  zeige(f) {
+    const B = 940, X0 = 716, BR = 500, OB = 96, HO = 112, AB = [34, 68, 98, 126, 152, 176], g = 4.3, FX = 1440, n = TEXTE.schild.length;
+    // Fach i in seinem eigenen Maß, Oberkante bei 0; umgeklappt zeigt es die leere Rückseite
+    const fach = (i, hinten) => kiste(0, 0, BR, HO, WEISS, 5.5) + (hinten ? "" : (i < n ? schrift(TEXTE.schild[i], 26, HO / 2 + 12, 34) : strich(`M28,${HO / 2 + 10}h150`, 3.5)) + ring(BR - 44, HO / 2, 25, WEISS, 5) + ring(BR - 44, HO / 2, 13, i ? INK : GRUEN, i ? 0 : 4)) + ring(12, 12, 3, INK, 0) + ring(BR - 12, 12, 3, INK, 0);
+    let s = "", offen = 0, wackelt = 0;
+    AB.forEach((a, i) => { if (f >= a) { offen = i + 1; wackelt = feder(f - a - 8, 5, .9, 5); } });
+    const zeichne = i => { const y = OB + i * HO; if (!i) return bei(X0, y, fach(0)); const t = f - AB[i - 1], u = klemme(t / 9), w = Math.PI * u * u, c = -Math.cos(w); if (t < 0) return ""; return bei(X0, y, `<g transform="scale(1 ${Math.abs(c) < .02 ? .02 : r1(c * 1000) / 1000})">${c < 0 ? fach(i, 1) : fach(i)}</g>`) + strich(`M${X0 + 60},${y - 7}v14M${X0 + BR - 60},${y - 7}v14`, 9) + schlag(t - 9, X0 + BR / 2, y + HO, 262, 2, 0, Math.PI, 26); };
+    // was gerade klappt, liegt vor den anderen
+    for (let i = 0; i <= offen; i++) s += zeichne(i);
+    s = `<g transform="translate(${r1(wackelt * .4)} 0)">${s}</g>`;
+    // Die Person liest mit, der Blick wandert mit nach unten; am Boden tritt sie zurück
+    const HIN = [{}, { winkel: [16, 96], hand: "faust" }], liste = [[AB[0] + 6, 6, { ...MIENE.staunt, lehne: -6 }], [AB[0] + 20, 9, { ...MIENE.ruhig, brauen: "hoch", lehne: 0, seh: [0, -.5] }]];
+    [1, 2, 3, 4].forEach(i => liste.push([AB[i] + 5, 9, { seh: [.2, -.5 + i * .3], kopf: { neig: -10 + i * 6 }, lehne: i * 2, mund: ["klein", "gerade", "schief", "welle"][i - 1] }]));
+    liste.push([AB[5] + 4, 6, { ...MIENE.staunt, lehne: -6, kopf: { neig: 10 }, seh: [.2, .9], arme: [{ winkel: [46, 40], hand: "offen" }, { winkel: [40, 50], hand: "offen" }] }], [AB[5] + 28, 14, { ...MENSCH.beuge(1, .8), arme: HAENGT, ...MIENE.ratlos, seh: [.2, .4] }], [AB[5] + 62, 14, { ...MENSCH.beuge(0), blick: 330, kopf: { neig: 0 }, seh: [0, 0], arme: ZUCKT }]);
+    const p = spiel(f, { wer: "runde-brille", x: FX, y: B + 30, g, blick: 270, saat: 4, ...MIENE.ruhig, seh: [0, -.6], kopf: { neig: -10 }, arme: HIN }, liste);
+    setze(this.g, s + staub(f - AB[5] - 9, X0 + BR / 2, B + 2, 1.1, 8, 20) + stelle(p).svg);
+  }
+};
+/* ---- 887 und 888 Klingelbrett mit Namen ---------------------------------
+   Haustür und Klingelbrett aus der Nähe, acht Knöpfe. 887: Nur an einem steht ein Name, und auf den Druck öffnet sofort jemand.
+   888: An allen stehen Namen, und beim Lesen geht verloren, zu wem man wollte. */
+const p41brett = id => {
+  const B = 940, KN = i => [842 + (i % 2) * 236, 268 + (i >> 1) * 108], TX = 1360, TY = 330, TB = 300;
+  return {
+    fest() {
+      let s = steg(30, 1890, B - 20, B + 60) + kiste(110, -40, 1700, B + 34, WEISS, 5), z = ""; for (let i = 0; i < 44; i++) { const x = 130 + zufall(i + 7) * 1600, y = 30 + zufall(i + 61) * 860; z += `M${r1(x)},${r1(y)}h52v20h-24`; } s += strich(z, 2);
+      s += kiste(250, 250, 250, 330, WEISS, 5) + ohne(264, 264, 222, 302, `url(#${id})`) + kiste(264, 264, 222, 302, "none", 4) + strich("M375,264V566M264,400H486", 4) + kiste(230, 580, 290, 24, WEISS, 5) + form("M300,580l-10,-54h64l-10,54Z", WEISS, 4) + form("M322,526C312,480 282,470 286,440C312,446 324,480 322,526C328,470 350,458 362,430C372,470 344,500 322,526Z", WEISS, 4);
+      return s + eck([[TX - 70, TY - 34], [TX + TB + 70, TY - 34], [TX + TB + 36, TY - 82], [TX - 36, TY - 82]], WEISS, 5) + kiste(TX - 34, TY - 34, TB + 68, B - TY + 28, WEISS, 5) + kiste(TX, TY, TB, B - TY - 6, INK, 5) + kiste(TX - 46, B - 22, TB + 92, 34, WEISS, 5);
+    },
+    // Tür: a = 0 zu, 1 offen; das Blatt hängt rechts und schwingt nach innen
+    tuer(a) { const c = Math.cos(a * 1.42), x1 = TX + TB, x0 = x1 - TB * c, h = 40 * Math.sin(a * 1.42), y0 = TY + 4 + h, y1 = B - 8 - h * .7, q = (u, v) => [mische(x0, x1, u), mische(mische(y0, TY + 4, u), mische(y1, B - 8, u), v)]; return eck([q(0, 0), q(1, 0), q(1, 1), q(0, 1)], WEISS, 5) + eck([q(.16, .07), q(.84, .07), q(.84, .4), q(.16, .4)], `url(#${id})`, 4) + eck([q(.16, .5), q(.84, .5), q(.84, .93), q(.16, .93)], WEISS, 4) + (c > .3 ? ring(...q(.07, .53), 10, INK, 0) : ""); },
+    // Brett mit acht Fächern: Knopf, daneben das Namensschild; druck: Nummer des gedrückten Knopfs
+    brett(namen, druck = -1, marke = -1) { return kiste(790, 196, 486, 468, WEISS, 6) + [[804, 210], [1262, 210], [804, 650], [1262, 650]].map(q => ring(...q, 4, INK, 0)).join("") + [...Array(8)].map((_, i) => { const [x, y] = KN(i); return ring(x, y, 27, WEISS, 5) + ring(x, y, druck === i ? 17 : 14, druck === i ? GRUEN : INK, druck === i ? 5 : 0) + kiste(x + 38, y - 30, 150, 60, namen[i] ? WEISS : PAPIER, marke === i ? 8 : 4) + (namen[i] ? schrift(namen[i], x + 113, y + 13, 38, "middle") : ""); }).join(""); }, KN, B, TX, TB, TY };
+};
+const p41einname = (() => {
+  const o = p41brett("p41p"), { KN, B, TX, TB } = o, namen = [...Array(8)].map((_, i) => i === 6 ? TEXTE.ein : "");
+  return { n: 210,
+    baue(svg) { [this.a, this.g] = lagen(svg, "p41p", 2); this.a.innerHTML = o.fest(); },
+    zeige(f) {
+      const g = 4.6, DR = 62, AUF = DR + 9, [kx, ky] = KN(6), X = 694, auf = klemme(1 - (1 - klemme((f - AUF) / 6)) ** 2) + feder(f - AUF - 6, .05, .9, 5), druck = f >= DR && f < DR + 12 ? 6 : -1;
+      let s = o.brett(namen, druck) + schlag(f - DR, kx, ky, 40, 7, 0, PI2, 20);
+      // Wer öffnet, steht schon da: eine Hand am Türrahmen, dann winkt sie herein
+      const IX = TX + TB / 2 - 34, da = spiel(f, { wer: "lockenmaehne", x: IX, y: B + 2, g, blick: 330, saat: 6, ...MIENE.froh, arme: [{ winkel: [54, 72], hand: "offen" }, {}] }, [[AUF + 26, 10, { arme: [{ winkel: [70, 30], hand: "offen" }, {}] }], [AUF + 44, 10, { arme: [{}, {}], blick: 315, augen: "punkt", mund: "laecheln" }], [AUF + 84, 12, { kopf: { neig: 7 }, brauen: "hoch" }]]);
+      s += f >= AUF ? `<clipPath id="p41pt"><path d="M${TX - 300},${o.TY + 4}H${TX + TB}V${B + 60}H${TX - 300}Z"/></clipPath><g clip-path="url(#p41pt)">${stelle(da).svg}</g>` : "";
+      s += o.tuer(auf) + schlag(f - AUF - 5, TX + TB / 2, B - 330, 210, 8, -3, -.14, 30);
+      const finger = { zu: [kx - 24, ky + 6], hand: "zeigen" }, p = spiel(f, { wer: "bommelmuetze", x: X, y: B + 30, g, blick: 90, saat: 3, ...MIENE.ruhig, seh: [.3, -.8], kopf: { neig: -9 }, arme: HAENGT }, [[16, 9, { seh: [.4, -.2], kopf: { neig: 0 } }], [30, 9, { seh: [.4, 0], mund: "klein", brauen: "hoch" }], [DR - 14, 10, { arme: [{ winkel: [40, 84], hand: "zeigen" }, {}], lehne: 4 }], [DR - 4, 4, { arme: [finger, {}], lehne: 6 }],
+        [AUF + 2, 5, { ...MIENE.staunt, lehne: -13, seh: [.8, 0], kopf: { neig: -5 }, arme: [{ winkel: [66, 70], hand: "offen" }, { winkel: [60, 80], hand: "offen" }] }], [AUF + 34, 12, { lehne: -4, arme: [{ winkel: [24, 104], hand: "offen" }, { winkel: [10, 14] }] }], [AUF + 62, 12, { blick: 60, lehne: 0, kopf: { neig: 0 }, mund: "schief", brauen: "hoch", augen: "punkt", arme: [{ winkel: [10, 14] }, { winkel: [40, 60], hand: "offen" }] }], [AUF + 94, 12, { mund: "laecheln" }]]);
+      setze(this.g, s + stelle(p).svg);
+    } };
+})();
+const p41namen = (() => {
+  const o = p41brett("p41q"), { KN, B } = o;
+  return { n: 262,
+    baue(svg) { [this.a, this.g] = lagen(svg, "p41q", 2); this.a.innerHTML = o.fest(); },
+    zeige(f) {
+      const g = 4.6, X = 694, LIEST = 16, T = 15, i = f >= LIEST ? Math.floor((f - LIEST) / T) : -1, AUS = LIEST + 8 * T, ein = i >= 0 && i < 8 ? i : -1, zwei = f >= 200 && f < 228 ? Math.floor((f - 200) / 4) : -1;
+      let s = o.brett(TEXTE.namen, -1, ein >= 0 ? ein : zwei) + o.tuer(0);
+      // Beim Lesen folgt der Kopf der Zeile, der Finger geht mit; nach dem letzten Namen bleibt er in der Luft stehen
+      const seh = k => [k % 2 ? .9 : .35, -.9 + (k >> 1) * .42], liste = []; for (let k = 0; k < 8; k++) { const [kx, ky] = KN(k); liste.push([LIEST + k * T, 6, { seh: seh(k), kopf: { neig: -13 + (k >> 1) * 5 + (k % 2) * 2 }, arme: [{ zu: [X + (26 + (k % 2) * 3) * g, Math.max(ky + 34, B - 72 * g)], hand: "zeigen" }, {}], mund: k % 2 ? "klein" : "ruhig" }]); }
+      const h0 = [X + 13 * g, B + 30 - 71 * g];
+      liste.push([AUS + 2, 9, { arme: [{ zu: [X + 22 * g, B - 62 * g], hand: "zeigen" }, {}], lehne: 5, seh: [.4, .1], kopf: { neig: 0 }, mund: "gerade" }], [AUS + 18, 8, { lehne: -3, ...MIENE.staunt, mund: "klein", arme: [{ winkel: [44, 100], hand: "offen" }, {}] }], [AUS + 34, 12, { blick: 45, lehne: 0, ...MIENE.ratlos, seh: [.3, -.9], arme: [{}, { zu: [X + 9 * g, B + 30 - 70 * g], hand: "faust", lage: "vorn" }] }],
+        [198, 9, { blick: 90, seh: [.6, -.3], ...MIENE.staunt, mund: "klein", arme: [{}, {}], kopf: { neig: -8 } }], [230, 12, { blick: 20, seh: [0, 0], kopf: { neig: 5 }, ...MIENE.ratlos, arme: ZUCKT }]);
+      const p = spiel(f, { wer: "schiebermuetze", x: X, y: B + 30, g, blick: 90, saat: 5, ...MIENE.ruhig, arme: HAENGT, seh: [.4, 0] }, liste), q = sanft((f - AUS - 38) / 6) * (f < 196 ? 1 : 0), k = MENSCH.stelle(p).kopf;
+      if (q > 0) s += bei(k[0] - 130, k[1] - 118, `<g transform="scale(${r1(q * 100) / 100})">${strich("M-26,-34C-26,-76 28,-76 28,-34C28,-8 0,-8 0,20M0,48V50", 30, WEISS)}${strich("M-26,-34C-26,-76 28,-76 28,-34C28,-8 0,-8 0,20M0,48V50", 14)}</g>`, dreh(-8));
+      setze(this.g, s + stelle(p).svg);
+    } };
+})();
+
+Object.assign(EFFEKTE, { p41rohrpost, p41tuer, p41umzug, p41sofa, p41klingel, p41burg, p41aussen, p41schild, p41fenster, p41matte, p41schalter, p41schildlang, p41einname, p41namen });
 }

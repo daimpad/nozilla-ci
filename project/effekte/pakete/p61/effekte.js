@@ -142,6 +142,38 @@ const p61schloss = { n: 268, ...eigen(f => {
   return s + treffer(f, 16, TX, Y - 330, 12, 56, 3, Math.PI * .8, Math.PI * 1.2) + treffer(f, 55, TX, Y - 330, 12, 56, 3, Math.PI * .8, Math.PI * 1.2);
 }) };
 
+/* ---- 884 Bank! ----------------------------------------------------------
+   Derselbe Witz wie 581 mit einem anderen Wort: An der Haltestelle fehlt eine Bank. Eine bringt eine Parkbank, einer schiebt ein Geldhaus herein. */
+const p61parkbank = (x, y, g = 1, w = 0) => G(x, y, S("M-118,0V-52M118,0V-52M-118,-8h-16M118,-8h16", 5) + R(-112, -52, 14, 52, INK, 0) + R(98, -52, 14, 52, INK, 0) + R(-112, -140, 12, 90, INK, 0) + R(100, -140, 12, 90, INK, 0) + R(-138, -66, 276, 17) + R(-138, -140, 276, 19) + R(-138, -110, 276, 19), w, g);
+const p61geldhaus = (() => {
+  let s = R(40, -40, 560, 40) + R(66, -78, 508, 38) + R(92, -400, 456, 322, PAPIER) + R(268, -262, 104, 184, INK) + S("M320,-262V-78", 3.5, WEISS) + K(306, -168, 5, WEISS, 0) + K(334, -168, 5, WEISS, 0);
+  for (const x of [112, 208, 388, 484]) s += R(x - 8, -98, 56, 20) + R(x, -378, 40, 280) + S(`M${x + 13},-366V-110M${x + 27},-366V-110`, 3.5) + R(x - 8, -398, 56, 20);
+  s += R(62, -452, 516, 54) + V([[40, -452], [320, -632], [600, -452]]) + K(320, -516, 44, GRUEN) + S("M336,-534a22,22 0 1 0 0,36M296,-522h28M296,-508h26", 8);
+  return s;
+})();
+const p61bank = { n: 268, ...eigen(f => {
+  const Y = 880, g = 4.2, RUF = 34, KOMMT = 112, HIER = 206, X = 690;
+  let s = boden(-60, 1980, Y);
+  // Haltestelle: Schild, Fahrplan und der leere Platz, gestrichelt
+  s += R(866, Y - 548, 16, 548, INK, 0) + K(874, Y - 560, 58) + S(`M${874 - 20},${Y - 586}V${Y - 534}M${874 + 20},${Y - 586}V${Y - 534}M${874 - 20},${Y - 560}h40`, 11) + R(828, Y - 420, 92, 128) + S(`M842,${Y - 396}h64M842,${Y - 376}h64M842,${Y - 356}h44M842,${Y - 336}h64M842,${Y - 316}h50`, 3.5) + R(848, Y - 16, 52, 22) + `<path d="M330,${Y - 6}H600L616,${Y + 26}H314Z" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="18 14"/>`;
+  const schieber = spiel(f, { x: 2720, y: Y + 6, g, blick: 270, wer: "halbglatze", saat: 5, lehne: 15, augen: "kneifen", ...SCHWER, arme: [{ winkel: [70, 20] }, { winkel: [70, 20] }] }, [[KOMMT, "geh", 1786, { takt: 7.3, schritt: 19, arme: [{ winkel: [74, 12], hand: "offen" }, { winkel: [74, 12], hand: "offen" }] }], [HIER + 6, 12, { lehne: -4, ...FROH, brauen: "keine", arme: [{ winkel: [100, 30], hand: "offen" }, { winkel: [-6, 20] }], kopf: { neig: -8 }, seh: [0, -.6] }]]);
+  const bx = Math.max(schieber.x - 118 - 600, 1066), rollt = f >= KOMMT && f < HIER; if (rollt) { schieber.lehne = 15; schieber.arme = [{ zu: [bx + 600, Y - 210], hand: "offen" }, { zu: [bx + 600, Y - 232], hand: "offen" }]; }
+  const ruck = rollt ? 1.5 * Math.abs(Math.sin(f * .42)) : 0, B = f >= KOMMT - 4 ? G(bx, Y - 34 - ruck, p61geldhaus) + G(bx, Y - 30, p61burgraeder((bx - 1066) / 30 * 57.3)) : "";
+  // Die Ruferin: zeigt auf den leeren Platz, ruft, sieht erst nach links, dann nach rechts
+  const P0 = { x: X, y: Y + 6, g, blick: 0, wer: "bob", saat: 1, arme: RUHT, mund: "gerade", lehne: 0 }, k0 = M.stelle({ ...P0, arme: RUHT }).kopf, ruft = [{ zu: [k0[0] - 21 * g, k0[1] + 11 * g], hand: "offen", lage: "vorn" }, { zu: [k0[0] + 21 * g, k0[1] + 11 * g], hand: "offen", lage: "vorn" }];
+  const A = spiel(f, { ...P0, blick: 300, arme: [{ winkel: [48, 14], hand: "offen" }, { winkel: [10, 14] }], seh: [-.6, .7], brauen: "sorge" }, [[12, 9, { arme: RUHT }], [RUF - 8, 12, { blick: 0, arme: ruft, seh: [0, 0], brauen: "keine", mund: "staunen" }], [RUF + 36, 12, { blick: 285, arme: RUHT, mund: "laecheln" }], [KOMMT - 22, 10, { arme: [{ winkel: [110, 24], hand: "offen" }, { winkel: [20, 20] }], ...FROH }], [KOMMT + 6, 10, { arme: RUHT, mund: "gerade", augen: "punkt" }], [KOMMT + 18, 14, { blick: 75, ...STAUNT, kopf: { neig: -10 }, lehne: -6 }], [HIER + 18, 12, { blick: 0, lehne: 0, arme: [{ winkel: [18, 98], hand: "offen" }, { winkel: [18, 98], hand: "offen" }], kopf: { neig: 0 }, augen: "punkt", brauen: "sorge", mund: "schief" }]]);
+  const kopf = M.stelle(A).kopf, laut = f >= RUF + 4 && f < RUF + 34 ? (f - RUF - 4) % 15 : -1;
+  // Die Kollegin trägt die Bank vor sich her und stellt sie auf den leeren Platz
+  const DA = 100, tief = MENSCH.weich((f - DA) / 12) * (1 - MENSCH.weich((f - DA - 14) / 12));
+  let b = spiel(f, { x: -400, y: Y + 6, g, blick: 90, wer: "schwanz", saat: 3, mund: "gepresst", arme: RUHT }, [[RUF + 6, "geh", 236, { takt: 6.4, schritt: 24 }], [DA + 14, 10, { mund: "laecheln" }], [HIER - 14, 12, { ...STAUNT, kopf: { neig: -9 } }], [HIER + 16, 14, { kopf: { neig: 8 }, seh: [.3, .6], mund: "schief", augen: "punkt" }]]);
+  const steht = f >= DA + 12, by = steht ? Y + 12 : Y + 12 - 128 * (1 - MENSCH.weich((f - DA) / 12)), kx = steht ? 465 : b.x + 229, trag = f < DA + 14;
+  if (trag) { b = { ...b, ...(tief ? M.beuge(tief, .85) : { lehne: -5 }), arme: [{ zu: [kx - 122, by - 56], hand: "faust", lage: "vorn" }, { zu: [kx - 122, by - 98], hand: "faust" }] }; } else if (tief > 0) { b = { ...b, ...M.beuge(tief, .85) }; }
+  const bank = p61parkbank(kx, by, 1, 0);
+  s += B + (f >= KOMMT ? M.zeichne(schieber) : "") + M.zeichne(A) + (trag ? M.zeichne({ ...b, ding: bank }) : bank + M.zeichne(b)) + treffer(f, DA + 12, 465, Y + 14, 120, 150, 4, Math.PI * .95, Math.PI * 2.05);
+  if (laut >= 0) s += [-1, 1].map(q => strahlen(kopf[0], kopf[1], 118 + laut * 5, 158 + laut * 8, 3, q < 0 ? Math.PI * .86 : -.42, q < 0 ? Math.PI * 1.14 : .42)).join("");
+  return s;
+}) };
+
 /* ---- 582 Kartoffel aus Püree --------------------------------------------
    Aus Brei wird wieder eine Kartoffel geknetet. Sie steht, wird stolz gezeigt und sackt zusammen. */
 const p61pueree = (() => {
@@ -239,6 +271,41 @@ const p61schnuere = (() => {
     const wuchs = f < PF ? 0 : weg(f, PF, 14) + .05 * feder(f, PF + 10, 12), kopfY = Y - 560 * wuchs, pf = wuchs > 0 ? R(X - 15, kopfY, 30, Y - kopfY) + R(X - 40, kopfY - 34, 80, 50, GRUEN) + R(X - 46, Y - 26, 92, 30) : "";
     let neu_ = ""; A.forEach((P, i) => { const u = weg(f, NEU + i * 6, 9); if (u <= 0) return; const Q = [X + (P[0] < X ? -40 : 40), Y - 560 - 10], Z = [mische(P[0], Q[0], u), mische(P[1], Q[1], u)]; neu_ += S(`M${ecken([P])}Q${ecken([[(P[0] + Z[0]) / 2, (P[1] + Z[1]) / 2 + 26]])} ${ecken([Z])}`, 5) + (u >= 1 ? K(Q[0], Q[1], 8, INK, 0) + treffer(f, NEU + i * 6 + 9, Q[0], Q[1], 14, 34, 3, P[0] < X ? 2.5 : -.6, P[0] < X ? 3.8 : .6) : ""); });
     return H.slice(0, 4).map(h => haus1(...h)).join("") + boden(640, 1280, Y, 90) + H.slice(4).map(h => haus1(...h)).join("") + A.map(q => K(q[0], q[1], 8)).join("") + hinter + neu_ + pf + M.zeichne(p) + davor + (f > 118 && f < LOS ? schweiss(M.stelle(p).kopf, 15.5 * g, f, .8) : "");
+  }) };
+})();
+
+/* ---- 885 Wörterbuch in der Mitte ----------------------------------------
+   Verwandt mit 584: vier Häuser, in der Mitte ein aufgeschlagenes Wörterbuch, von jedem Haus genau ein Kabel. Danach pflegt es jemand: abstauben, ein Wort eintragen, wieder abstauben. */
+const p61woerterbuch = (() => {
+  const H = [[300, 420, 0], [1620, 420, 1], [1600, 850, 2], [320, 850, 0]], X = 960, PY = 640, KB = 24;
+  const bau = (x, y, art) => boden(x - 150, x + 150, y, 66) + G(x, y, art === 0 ? R(-84, -120, 168, 120) + V([[-104, -120], [0, -196], [104, -120]]) + R(-18, -66, 36, 66, RP) + R(-66, -88, 34, 34) + R(32, -88, 34, 34) : art === 1 ? R(-64, -170, 128, 170) + R(-76, -186, 152, 18) + [0, 1, 2, 3].map(i => R(-46 + 58 * (i % 2), -150 + 52 * (i >> 1), 34, 32, i === 2 ? RP : WEISS, 3.5)).join("") + R(-16, -40, 32, 40, RP) : R(-94, -98, 188, 98) + V([[-94, -98], [-94, -156], [-32, -98], [-32, -156], [30, -98], [30, -156], [94, -98]]) + R(-70, -66, 54, 66, RP) + R(12, -72, 58, 34, WEISS, 3.5));
+  const AUS = H.map(([x, y]) => [x + (x < X ? 128 : -128), y - 34]), EIN = [[-206, -44], [206, -44], [206, -14], [-206, -14]].map(([x, y]) => [X + x, PY + y]);
+  // Aufgeschlagenes Buch von vorn, leicht von oben; u: wie weit das Blatt in der Mitte umgeschlagen ist
+  const seite = s => D(`M0,-6Q${s * 90},-52 ${s * 190},-34V${-34 - 126}Q${s * 90},${-52 - 126} 0,${-6 - 126}Z`), zeilen = (s, n = 5) => S([...Array(n)].map((_, i) => `M${s * 28},${-122 + 21 * i}Q${s * 90},${-157 + 21 * i} ${s * (i % 2 ? 150 : 168)},${-150 + 21 * i}`).join(""), 3.5);
+  const buch = (u, wort) => D("M-206,0V-150H206V0Z", INK) + seite(-1) + seite(1) + zeilen(-1) + zeilen(1, 4) + (wort > 0 ? S("M" + zug_(wort).map(q => ecken([q])).join("L"), 7) : "") + (u > 0 && u < 1 ? (() => { const c = Math.cos(Math.PI * u), h = Math.sin(Math.PI * u) * 60; return D(`M0,-6Q${90 * c},${-52 - h} ${190 * c},${-34 - h}V${-160 - h}Q${90 * c},${-178 - h} 0,-132Z`); })() : "") + D("M-20,-136V-4L-8,18L4,-4V-134Q-8,-128 -20,-136Z", GRUEN, 5);
+  // Das neue Wort: ein kurzer Schriftzug unten auf der rechten Seite
+  const punkt_ = t => [34 + 104 * t, -44 - 20 * t - 12 * Math.abs(Math.sin(t * Math.PI * 4.5))], zug_ = t => [...Array(Math.ceil(30 * t) + 1)].map((_, i) => punkt_(Math.min(i / 30, t)));
+  const wedel = (h, w) => G(h[0], h[1], stange([-20, 0], [84, 0], 10) + D("M80,-10Q96,-40 118,-28Q140,-46 152,-22Q180,-20 172,4Q182,28 154,28Q138,48 118,30Q94,40 80,10Z", WEISS, 5) + S("M100,-12l14,10M124,-16l10,14M112,14l14,-6M146,4l12,6", 3.5), w);
+  return { n: 276, ...eigen(f => {
+    // Buch fällt aufs Pult und schlägt auf, dann stecken sich die Kabel ein
+    const LANDET = 26, KA = 44, g = 4.1, FX = 1300, FY = 948, u0 = fall(f, 8, LANDET - 8), y = mische(-160, PY, u0), auf = weg(f, LANDET + 2, 10), WEDEL = [[128, 162], [226, 256]], SCHREIBT = [178, 208];
+    let s = H.slice(0, 2).map(h => bau(...h)).join("") + boden(640, 1390, 966, 200) + H.slice(2).map(h => bau(...h)).join("");
+    let kabel_ = ""; AUS.forEach((a, i) => { const u = weg(f, KA + i * 14, 12), e = EIN[i]; if (u <= 0) { kabel_ += K(a[0], a[1], 9, INK, 0); return; } const z = [mische(a[0], e[0], u), mische(a[1], e[1], u)], r = a[0] < X ? 1 : -1, d = `M${ecken([a])}C${ecken([[a[0] + r * 170 * u, a[1] + 70 * u]])} ${ecken([[z[0] - r * 150 * u, z[1] + 40 * u]])} ${ecken([z])}`; kabel_ += S(d, 14) + `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="5"/>` + G(z[0], z[1], R(r > 0 ? -34 : 0, -13, 34, 26, INK, 4) + (u < 1 ? S(`M${r * 2},-6h${r * 14}M${r * 2},6h${r * 14}`, 5) : "")) + treffer(f, KA + i * 14 + 12, e[0] - r * 14, e[1], 22, 50, 3, r > 0 ? 2.4 : -.7, r > 0 ? 3.9 : .7); });
+    const pult = V([[X - 60, PY + 22], [X + 60, PY + 22], [X + 92, 850], [X - 92, 850]]) + R(X - 122, 850, 244, 26) + V([[X - 228, PY], [X + 228, PY], [X + 214, PY + 26], [X - 214, PY + 26]]);
+    const blaettert = f >= LANDET + 14 && f < 100 ? ((f - LANDET - 14) % 46) / 14 : 0, wort = weg(f, SCHREIBT[0], SCHREIBT[1] - SCHREIBT[0]);
+    const zu = D(`M-110,0V-46H110V0Z`, INK) + R(-104, -38, 208, 28) + S("M-104,-24H104", 3.5), b = G(X, y, auf < .5 ? `<g transform="scale(${r1(1 + auf)} 1)">${zu}</g>` : buch(blaettert < 1 ? blaettert : 0, wort));
+    s += kabel_ + pult + b + (f === LANDET || f > LANDET && f < LANDET + 5 ? treffer(f, LANDET, X, PY, 130, 170, 6, Math.PI * .98, Math.PI * 2.02) : "");
+    // Pflege: Eine Person wartet neben dem Pult, bis alle Kabel stecken
+    const st = WEDEL.find(q => f >= q[0] && f < q[1]), swing = st ? Math.sin((f - st[0]) * .55) : 0, traegt = [{ winkel: [30, 96], hand: "faust" }, { winkel: [12, 14] }], uber = q => ({ zu: [FX - 27 * g + 40 * q, FY - 66 * g - 12 * Math.abs(q)], hand: "faust" });
+    const stift = [X + punkt_(wort)[0], PY + punkt_(wort)[1]], schreibt = f >= SCHREIBT[0] - 8 && f < SCHREIBT[1] + 6;
+    let p = spiel(f, { x: FX, y: FY, g, blick: 270, wer: "zopf", saat: 4, mund: "ruhig", arme: traegt, seh: [.4, -.6] }, [[LANDET, 5, { ...STAUNT, lehne: -7 }], [LANDET + 16, 10, { lehne: 0, augen: "punkt", brauen: "keine", mund: "laecheln", seh: [.4, 0] }], [WEDEL[0][0] - 8, 8, { arme: [uber(0), {}], lehne: 9 }], [WEDEL[0][1], 8, { arme: [{ winkel: [8, 14] }, {}], lehne: 0 }], [SCHREIBT[0] - 8, 8, { lehne: 12, seh: [0, .7], arme: [{ zu: [X + 34 + 104, PY - 44 + 62], hand: "faust" }, {}] }], [SCHREIBT[1] + 6, 9, { lehne: 0, seh: [0, 0], arme: [{ winkel: [30, 60], hand: "faust" }, {}] }], [WEDEL[1][0] - 9, 8, { arme: [uber(0), {}], lehne: 9 }], [WEDEL[1][1], 10, { arme: [traegt[0], { winkel: [14, 100], hand: "faust" }], lehne: 0, blick: 315, ...FROH, brauen: "keine" }]]);
+    if (st) p = { ...p, arme: [uber(swing * Math.min((f - st[0]) / 6, 1, (st[1] - f) / 5)), p.arme[1]] };
+    if (schreibt && f >= SCHREIBT[0]) p = { ...p, arme: [{ zu: [stift[0] + 104, stift[1] + 62], hand: "faust" }, p.arme[1]] };
+    const h = haende(p)[0], hatStift = f >= WEDEL[0][1] + 5 && f < WEDEL[1][0] - 6, w = st ? 180 + 24 + 20 * swing : f < WEDEL[0][0] - 8 || f >= WEDEL[1][1] ? 250 : 200;
+    p.ding = hatStift ? G(h[0], h[1], stange([36, 22], [-86, -51], 10) + V([[-88, -45], [-104, -62], [-81, -57]], INK, 3)) : wedel(h, w);
+    // Staub: kleine Wolken steigen vom Buch auf
+    const staub = st ? [0, 1, 2, 3].map(i => { const q = ((f - st[0]) - i * 6) % 24 / 24; return q > 0 ? NATUR.wolke(X - 90 + i * 62, PY - 170 - 90 * q, 34 + 40 * q, { form: i % 3, strich: 3.5 }) : ""; }).join("") : "";
+    return s + staub + M.zeichne(p);
   }) };
 })();
 
@@ -571,5 +638,5 @@ const p61brille = (() => {
   }) };
 })();
 
-Object.assign(EFFEKTE, { p61balken, p61brille, p61griff, p61liste, p61organigramm, p61pinsel, p61pueree, p61schloss, p61schnuere, p61sprenger, p61strich, p61ufer, p61umzug, p61wischen });
+Object.assign(EFFEKTE, { p61bank, p61woerterbuch, p61balken, p61brille, p61griff, p61liste, p61organigramm, p61pinsel, p61pueree, p61schloss, p61schnuere, p61sprenger, p61strich, p61ufer, p61umzug, p61wischen });
 }

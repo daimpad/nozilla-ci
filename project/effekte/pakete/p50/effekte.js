@@ -450,5 +450,31 @@ const p50muenze = {
   }
 };
 
-Object.assign(EFFEKTE, { p50kaffee, p50gully, p50hand, p50blatt, p50taste, p50regen, p50funke, p50uebergabe, p50torte, p50tuer, p50pfuetze, p50muenze });
+/* ---- 883 Die fünfte Karte -------------------------------------------------
+   Verwandt mit 474: Vier Karten liegen zwei zu zwei, die Münze steht dazwischen in der Luft. Mit der fünften Karte braucht es sie nicht mehr. */
+const p50karte = {
+  n: 270, baue: bauen("p50m"),
+  zeige(f) {
+    const R = "url(#p50m)", los = anteil(f, 0, 20), t = 1 - (1 - los) ** 2, LEGT = 176, KIPPT = LEGT + 18, OBEN = 46;
+    const w = -24 + 192 * weg(f, 20, 116), K = kamera({ ...umkreis([0, 0], mische(320, 262, Math.sin(Math.PI * weg(f, 20, 116))), w, 92 + 84 * weg(f, 108, 50)), my: 470 - 520 * weg(f, 108, 50) });
+    const l = [[9000, quader(K, [-170, 170], [-9, 0], [-110, 110], { s: R })]], faellt = f >= KIPPT, da = f > KIPPT + 22;
+    for (const [s, wer] of [[-1, "dutt"], [1, "runde-brille"]]) { const o = [s * 106, 0, s * 26]; l.push([o, () => mensch(K, o, { blick: s < 0 ? 78 : 258, wer, mund: da ? "laecheln" : "gerade", augen: "punkt", brauen: da ? undefined : "hoch", kopf: { neig: -8 + 20 * weg(f, 108, 50) }, arme: [{ winkel: [8, 14] }, { winkel: [8, 14] }] })]); }
+    const tisch = quader(K, [-20, 20], [0, 38], [-20, 20], { s: R }) + quader(K, [-64, 64], [38, OBEN], [-52, 52], { s: R });
+    // Karte flach auf dem Tisch oder im Anflug; Zeichen: Haken oder Kreuz, von der letzten Kamera aus lesbar
+    const wa = 168 * Math.PI / 180, rv = [Math.cos(wa), 0, Math.sin(wa)], hv = [-Math.sin(wa), 0, Math.cos(wa)];
+    const karte = (m, ja, dreh = 0) => { const c = Math.cos(dreh), s = Math.sin(dreh), a = rv.map((v, i) => v * c + hv[i] * s), b = hv.map((v, i) => v * c - rv[i] * s), P = (x, y) => plus(plus(m, a, x), b, y); return K.flaeche([P(-12, -16), P(12, -16), P(12, 16), P(-12, 16)], WEISS, 5) + (ja ? K.linie([P(-7, 0), P(-2, -6), P(8, 7)], 11) : K.linie([P(-6, -6), P(6, 6)], 11) + K.linie([P(-6, 6), P(6, -6)], 11)); };
+    const ort = (x, y) => plus(plus([0, OBEN + .8, 0], rv, x), hv, y), vier = [[-44, 21, 1], [44, 21, 0], [-44, -21, 0], [44, -21, 1]].map(([x, y, ja]) => karte(ort(x, y), ja)).join("");
+    // die fünfte kommt von vorn herein, dreht sich dabei ein und schlägt auf
+    const u = anteil(f, LEGT, 16), v = 1 - (1 - u) ** 2, ruck = f >= LEGT + 16 ? Math.exp(-(f - LEGT - 16) / 5) * Math.sin((f - LEGT - 16) * 1.1) : 0, Z = ort(0, -31), S = plus(ort(0, -150), [0, 1, 0], 34), fuenf = u > 0 ? karte([0, 1, 2].map(i => mische(S[i], Z[i], v) + (i === 1 ? 14 * Math.sin(Math.PI * v) : 0)), 1, mische(-1.5, 0, v)) : "";
+    // Münze: dreht sich, steht still in der Luft, fällt nach dem Aufschlag der Karte um und liegt oben in der Mitte
+    const r = 21, dreh = mische(-540, 0, t) * Math.PI / 180, hoehe = mische(OBEN + 14, 112, t), kipp = anteil(f, KIPPT, 13), k2 = kipp * kipp, prall = f > KIPPT + 13 ? .5 * Math.exp(-(f - KIPPT - 13) / 6) * Math.abs(Math.sin((f - KIPPT - 13) * .5)) : 0, wip = f > KIPPT + 13 ? .16 * Math.exp(-(f - KIPPT - 13) / 7) * Math.cos((f - KIPPT - 13) * .8) : 0;
+    const M0 = [0, hoehe, 0], M1 = plus([0, OBEN + 3, 0], hv, 12), m = [0, 1, 2].map(i => mische(M0[i], M1[i], i === 1 ? k2 : kipp) + (i === 1 ? 6 * prall : 0)), liegt = Math.min(k2 * 1.0, 1);
+    const n0 = [Math.sin(dreh), 0, -Math.cos(dreh)], n = eins([mische(n0[0], wip * rv[0], liegt), liegt, mische(n0[2], wip * rv[2], liegt)]), a = plus(m, n, -2.2), b = plus(m, n, 2.2);
+    const muenze = () => { let g = walze(K, a, b, r, r, GRUEN, GRUEN); const s = n[0] * (K.x - m[0]) + n[1] * (K.y - m[1]) + n[2] * (K.z - m[2]) > 0 ? 1 : -1, c = plus(m, n, s * 2.3), quer = eins(kreuz([0, 1, 1e-6], n[1] > .9 ? hv : n)), hochk = kreuz(n, quer), P = (x, y) => plus(plus(c, quer, x), hochk, y), rg = ring(c, n, r * .8, 32); return g + K.linie([...rg, rg[0]], 3.5) + K.linie([P(-7.5, -7.5), P(7.5, 7.5)], 12) + K.linie([P(-7.5, 7.5), P(7.5, -7.5)], 12); };
+    const schlagt = f >= LEGT + 16 && f < LEGT + 24 ? [-1, 1].map(s => [-10, 6].map(y => { const q = 16 + (f - LEGT - 16); return K.linie([plus(ort(s * q, -31 + y), [0, 1, 0], .4), plus(ort(s * (q + 6), -31 + y * 1.3), [0, 1, 0], .4)], 5); }).join("")).join("") : "";
+    l.push([[0, 0, 0], () => tisch + vier + (kipp >= .7 ? muenze() + fuenf : fuenf && u >= 1 ? fuenf + muenze() : muenze() + fuenf) + schlagt]);
+    setze(this.g, malen(K, l));
+  }
+};
+Object.assign(EFFEKTE, { p50karte, p50kaffee, p50gully, p50hand, p50blatt, p50taste, p50regen, p50funke, p50uebergabe, p50torte, p50tuer, p50pfuetze, p50muenze });
 }

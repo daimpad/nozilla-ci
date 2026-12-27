@@ -544,8 +544,9 @@ const p60rohr = (() => {
 })();
 
 /* ---- 577 Straße der Fristen ---------------------------------------------- */
-const p60tore = (() => {
-  const id = "p60i", B = 215, HO = 420, OB = 92, OH = 215, HALT = 3600, TOR = HALT + 250;
+/* rad: dieselbe Straße mit dem Fahrrad (889); vor dem letzten Tor wird abgestiegen und das Rad abgestellt */
+const p60tore_ = rad => {
+  const TEXTE = { frist: "FRIST" }, id = rad ? "p60irad" : "p60i", B = 215, HO = 420, OB = 92, OH = 215, HALT = 3600, TOR = HALT + 250;
   /* Tore: anfangs weit, dann immer dichter */
   const TORE = [760, 1360, 1880, 2330, 2710, 3030, 3300, 3530];
   const tor = (K, z, voll, x0 = 0, nr = 0) => {
@@ -564,6 +565,7 @@ const p60tore = (() => {
     if (!voll) for (let r = 0; r < 4; r++) for (const x of [-196, 152]) f0(x, -OH + 26 + r * 48 - 8);
     s += linie(d, r1(K.dick(z, 3.4)));
     if (voll) { const a = P(-196 + 3 * 57.5 - 6, -340 + 104 - 6), b = P(-196 + 3 * 57.5 + 50, -340 + 104 + 40); s += eck(a[0], a[1], b[0] - a[0], b[1] - a[1], GRUEN, r1(w)); }
+    if (voll && rad) { const [a, b] = P(-72, -194), [c, d] = P(72, -112), m = c - a; s += eck(a, b, m, d - b, WEISS, r1(w)) + [-1, 1].map(q => kreis((a + c) / 2 + q * m * .42, b + m * .07, m * .022, INK, 0)).join("") + `<text x="${r1((a + c) / 2)}" y="${r1((b + d) / 2 + m * .1)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="${r1(m * .27)}">${TEXTE.frist}</text>`; }
     return s;
   };
   return {
@@ -571,7 +573,7 @@ const p60tore = (() => {
     baue(svg) { svg.innerHTML = `<defs>${ton(id + "1", 0.8)}${ton(id + "2", 1.2)}${ton(id + "3", 1.8)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; },
     zeige(f) {
       const STOP = 134, BR = 104, V = 34, ort = t => { t = klemm(t, 0, STOP); const a = 6 * t + (V - 6) * t * t / (2 * BR), sb = 6 * BR + (V - 6) * BR / 2; if (t <= BR) return a; const u = t - BR, T = STOP - BR; return sb + V * u - V * u * u / (2 * T); }, weg0 = ort(STOP), z = HALT - weg0 + ort(f), v = f < BR ? 6 + (V - 6) * f / BR : f < STOP ? V * (1 - (f - BR) / (STOP - BR)) : 0;
-      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + 420 * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP;
+      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + (rad ? 96 : 420) * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP;
       let s = "";
       s += K.fl([[-120, 0, cam], [120, 0, cam], [120, 0, FERN], [-120, 0, FERN]], `url(#${id}1)`, 0) + K.li([-120, 0, cam], [-120, 0, FERN], 5) + K.li([120, 0, cam], [120, 0, FERN], 5);
       for (let i = Math.floor(cam / 120); i * 120 < cam + 2600; i++) { const a = i * 120; if (a + 60 - cam > 26) s += K.fl([[-5, 0, a], [5, 0, a], [5, 0, a + 60], [-5, 0, a + 60]], WEISS, a - cam < 900 ? 3 : 0); }
@@ -579,14 +581,32 @@ const p60tore = (() => {
       const zW = HALT, zA = HALT + 34, G1 = { ab: 146, dauer: 32, von: zA, bis: TOR - 26, schritt: 34, x: 0, x2: 0 }, G2 = { ab: 184, dauer: 44, von: TOR - 26, bis: TOR + 230, schritt: 30, x: 0, x2: 0, eile: 0.8 };
       let zf = f < 180 ? zA : TOR - 26, P, vor = 0;
       if (f >= 146) { P = f < 184 ? tiefgang(K, f, G1) : tiefgang(K, f, G2); zf = P.tief; }
-      const torZ = Math.max(TOR, f >= 184 ? zf + 26 : 0), dinge = TORE.map((q, i) => [q, () => tor(K, q, false, 0, i)]).filter(q => K.vorn(q[0]));
+      const torZ = Math.max(TOR, f >= 184 && !rad ? zf + 26 : 0), dinge = TORE.map((q, i) => [q, () => tor(K, q, false, 0, i)]).filter(q => K.vorn(q[0]));
       dinge.push([torZ, () => tor(K, torZ, true)]);
       // Karren: Brett auf zwei Rädern, rechts der Bremshebel
       const zieht = MENSCH.weich(anteil(f, 92, 12)), los = anteil(f, 138, 8), hebel = mische(26, -16, weg(f, 102, 10)), kippt = bremst ? 3.4 * Math.sin((f - BR) / (STOP - BR) * Math.PI) : 0, rattert = v > 1 ? 1.1 * Math.sin(f * 2.1) * Math.min(1, v / 20) : 0;
       const wagen = teil => { const y = -20 + rattert; if (!K.vorn(z)) return ""; if (teil === 0) return [-1, 1].map(i => K.fl([[i * 34 - 5, 0, z + 40], [i * 34 + 5, 0, z + 40], [i * 34 + 5, -26, z + 40], [i * 34 - 5, -26, z + 40]], INK, 4)).join("") + K.fl([[-40, y, z - 6], [40, y, z - 6], [40, y, z + 52], [-40, y, z + 52]], WEISS, 6); 
         const [hx, hy] = K.p([31, y, z + 14]), a = hebel * Math.PI / 180, l = 46 * K.g(z + 14), e = [hx + l * Math.sin(a) * 0.35, hy - l * Math.cos(a * 0.8)]; this.griff = e; const k = K.g(z + 14); if (teil === 1) return zug([[hx, hy], e], 5 * k + 7, INK) + zug([[hx, hy], e], 5 * k - 4, WEISS) + kreis(e[0], e[1], 5.5 * k, WEISS, 6);
         return K.fl([[-40, y, z - 6], [40, y, z - 6], [40, y + 9, z - 6], [-40, y + 9, z - 6]], WEISS, 6) + [-1, 1].map(i => K.fl([[i * 34 - 6, 0, z - 10], [i * 34 + 6, 0, z - 10], [i * 34 + 6, -29, z - 10], [i * 34 - 6, -29, z - 10]], WEISS, 6) + [-7, -14, -21].map(h => K.li([i * 34 - 6, h - ((ort(f) * 0.12) % 7) * 0.9, z - 10], [i * 34 + 6, h - ((ort(f) * 0.12) % 7) * 0.9, z - 10], 3)).join("")).join(""); };
-      dinge.push([z, () => {
+      // Fahrrad von hinten: vorn das Hinterrad mit Schutzblech, dahinter Sattel, Lenker und Vorderrad; steht es, lehnt es auf dem Ständer
+      const fahrrad = teil => {
+        if (!K.vorn(z)) return ""; const n = weg(f, 152, 10) * 7, k = n * Math.PI / 180, q = (x, y, t) => [x * Math.cos(k) - y * Math.sin(k), Math.min(x * Math.sin(k) + y * Math.cos(k), 0), z + t], gz = t => K.g(z + t), reifen = (t, w, h) => K.fl([q(-w, 0, t), q(w, 0, t), q(w, -h, t), q(-w, -h, t)], INK, 4), rohr = (a, b, w) => zug([K.p(a), K.p(b)], w * gz(a[2] - z) + 7, INK) + zug([K.p(a), K.p(b)], Math.max(w * gz(a[2] - z) - 2, 2), WEISS);
+        if (teil === 0) return reifen(58, 2.6, 35) + rohr(q(0, -34, 52), q(0, -60, 44), 3) + rohr(q(-21, -58, 40), q(21, -58, 40), 2.6) + [-1, 1].map(i => rohr(q(i * 16, -58, 40), q(i * 23, -58, 40), 4.4)).join("");
+        const ritz = v > 1 ? (ort(f) * .16) % 7 : 0;
+        return (n > .1 ? rohr(q(2, -14, 6), [15 * n / 7 + 3, 0, z + 6], 1.8) : "") + [-1, 1].map(i => rohr(q(i * 5.4, -18, 4), q(i * 3.4, -44, 10), 1.8)).join("") + reifen(-10, 3.4, 36) + [0, 1, 2, 3, 4].map(j => { const h = 3 + (j * 7 + 7 - ritz) % 35; return K.li(q(-3.4, -h, -10), q(3.4, -h, -10), 2.4).replaceAll(INK, WEISS); }).join("") + K.fl([q(-5, -30, -11), q(5, -30, -11), q(5, -40, -11), q(-5, -40, -11)], WEISS, 5) + K.fl([q(-3, -33, -11), q(3, -33, -11), q(3, -37, -11), q(-3, -37, -11)], INK, 0) + K.fl([q(-10, -44, 0), q(10, -44, 0), q(6, -50, 4), q(-6, -50, 4)], WEISS, 5);
+      };
+      if (rad) dinge.push([z, () => {
+        let t = fahrrad(0);
+        if (f < 146) {
+          const ab_ = weg(f, 136, 10), tz = z + 12, g = K.g(mische(tz, zA, ab_)), [SX, SY] = K.p([0, -45 + rattert, tz]), [BX, BY] = K.p([30, 0, zA]), X = mische(SX, BX, ab_), tritt = ort(Math.min(f, STOP)) * .062, fern = q => { const [x, y] = K.p([(q ? -1 : 1) * 9, -11 - 6 * Math.sin(tritt + q * Math.PI) - (bremst || f >= STOP ? 0 : 0), z + 22]); return { fuss: [mische(x, BX + (q ? -7.5 : 7.5) * g, ab_), mische(y, BY, ab_) - 26 * Math.sin(Math.PI * ab_) * (q ? 1 : .2)] }; };
+          const lenk = i => { const [x, y] = K.p([(i ? -1 : 1) * 20, -58 + rattert, z + 40]); return { zu: [x, y], hand: "faust", lage: "hinten" }; }, y0 = mische(SY + 30 * g, BY, ab_);
+          t += stelle({ wer: "dutt", x: X, y: y0, g, blick: 180, ...(ab_ < .5 ? { sitz: [X, SY] } : {}), beine: [fern(0), fern(1)], vor: ab_ > 0 ? 0 : bremst ? 0 : .1 * Math.min(1, v / 20), arme: [0, 1].map(i => los <= 0 ? lenk(i) : { von: lenk(i), nach: { winkel: [24, 14] }, t: MENSCH.weich(los) }), kopf: { neig: kippt + (v > 1 ? 1.4 * Math.sin(tritt) : 0) }, strich: 5 }).svg;
+        }
+        t += fahrrad(2);
+        if (bremst) { const [a, b] = K.p([0, 0, z - 10]); t += funken(a, b - 6, 34 + 8 * ((f * 5) % 3), 66 + 12 * ((f * 7) % 3), 0.02, 0.48, 5, 5) + funken(a, b - 6, 34 + 8 * ((f * 4) % 3), 66 + 12 * ((f * 5) % 3), Math.PI - .48, Math.PI - .02, 5, 5); }
+        return t;
+      }]);
+      else dinge.push([z, () => {
         let t = wagen(0) + wagen(1);
         if (f < 146) {
           const auf = weg(f, 138, 8), [X, Y] = K.p([-4, mische(-20 + rattert, 0, auf) - 10 * Math.sin(Math.PI * auf), mische(z + 16, zA, auf)]), g = K.g(mische(z + 16, zA, auf)), hl = weg(f, 104, 10);
@@ -597,7 +617,9 @@ const p60tore = (() => {
         if (bremst) for (const i of [-1, 1]) { const [a, b] = K.p([i * 34, 0, z - 10]); t += funken(a, b - 6, 34 + 8 * ((f * 5) % 3), 66 + 12 * ((f * 7) % 3), 0.02, 0.48, 5, 5); }
         return t;
       }]);
-      if (f >= 146) dinge.push([zf, () => {
+      // Mit dem Rad: zu Fuß bis vor das Tor, hinaufsehen, umdrehen. Das Tor bleibt zu, die Frist hat noch Platz.
+      if (rad && f >= 146) { const G3 = { ab: 160, dauer: 34, von: zA, bis: TOR - 84, schritt: 30, x: 30, x2: 74 }, q = tiefgang(K, f < 160 ? 159 : f, G3); dinge.push([q.tief, () => stelle({ ...(f < 198 ? { ...q, arme: q.arme.map(a => ({ von: { winkel: [24, 14] }, nach: a, t: MENSCH.weich(anteil(f, 145, 10)) })) } : spiel(f, { ...q, beine: undefined, arme: HAENGT }, [[198, 9, { kopf: { neig: -5, dy: 2 } }], [222, 14, { blick: 20, augen: "punkt", kopf: { neig: 0 } }], [238, 10, { ...MIENE.froh, arme: hueften(q.x, q.y, q.g) }]])), wer: "dutt", strich: r1(K.dick(q.tief, 6)) }).svg]); }
+      if (!rad && f >= 146) dinge.push([zf, () => {
         const g = P.g, an = f < 176 ? 0 : anteil(f, 176, 8) * (1 - anteil(f, 220, 9)), hand = [0, 1].map(i => ({ zu: [P.x + (i ? -1 : 1) * 25 * g, P.y - 72 * g], hand: "offen", lage: "hinten" }));
         let Q = { ...P, wer: "dutt", strich: r1(K.dick(zf, 6)) };
         if (f < 156) Q.arme = P.arme.map(q => ({ von: { winkel: [24, 14] }, nach: q, t: MENSCH.weich(anteil(f, 145, 10)) }));
@@ -610,7 +632,8 @@ const p60tore = (() => {
       this.g.innerHTML = s;
     }
   };
-})();
+};
+const p60tore = p60tore_(false), p60torerad = p60tore_(true);
 
 /* ---- 578 Von unten durch den Gully --------------------------------------- */
 const p60gully = (() => {
@@ -738,5 +761,5 @@ const p60seiten = (() => {
   };
 })();
 
-Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60gully, p60zebra, p60seiten });
+Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60torerad, p60gully, p60zebra, p60seiten });
 }

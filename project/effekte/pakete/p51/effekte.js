@@ -287,11 +287,12 @@ const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["ka
 });
 
 /* ---- 482 Ausgeschnittenes Ja ---- */
-const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => {
+/* Bild f von 482, in Teilen: Platte mit Gestell, das beklebte Blatt, Haltung der Figur */
+const jaTeile = (f, id) => {
   const Y = 850, B0 = [880, 520];
   let s = NATUR.platte(300, 1720, Y - 10, { tiefe: 150, dicke: 20 });
   // Blatt auf einem Ständer: leere Zeilen, unten das Feld für die Antwort
-  s += zug(`M640,${Y - 26}L700,660M1120,${Y - 26}L1060,660`, 14) + kasten(560, 130, 640, 560, WEISS, 5.5) + zug("M610,190H900M610,232H1140M610,268H1100M610,304H1150", 5) + zug("M610,628H1150", 5) + `<rect x="640" y="344" width="480" height="268" fill="none"${strichel(4, ' stroke-dasharray="16 14"')}/>`;
+  s += zug(`M640,${Y - 26}L700,660M1120,${Y - 26}L1060,660`, 14); const gestell = s; s = kasten(560, 130, 640, 560, WEISS, 5.5) + zug("M610,190H900M610,232H1140M610,268H1100M610,304H1150", 5) + zug("M610,628H1150", 5) + `<rect x="640" y="344" width="480" height="268" fill="none"${strichel(4, ' stroke-dasharray="16 14"')}/>`;
   const J = "M-14,-92H58V-62H42V36Q42,92 -12,92Q-60,92 -60,42V28H-22V40Q-22,58 -10,58Q4,58 4,38V-62H-14Z", A = "M-26,-92H26L66,62H80V92H8V62H24L17,32H-18L-25,62H-8V92H-80V62H-66ZM0,-46L-11,4H11Z";
   const karten = [
     { d: J, p: [[-92, -112], [86, -118], [94, 106], [-84, 118]], a: "punkte", farbe: WEISS, z: [764, 478], dreh: -7, ab: 9, von: [-120, 700], huepfer: [[150, 800], [420, 812], [764, 478]] },
@@ -310,9 +311,32 @@ const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "li
   [[700, 372, -38, 129], [838, 384, 32, 138], [930, 380, -34, 147], [1068, 392, 40, 156]].forEach(([x, y, d, ab], i) => { if (f < ab) return; const u = reihe(f, ab, [-70, -24, 0]); const l = -58, r = 58, st = [[l, -17], [r, -17], [r - 8, -8], [r, 0], [r - 8, 8], [r, 17], [l, 17], [l + 8, 8], [l, 0], [l + 8, -8]]; s += lage(vieleck(st, PAPIER, 4) + zug(`M${l + 18},-6H${r - 18}M${l + 18},6H${r - 18}`, 1.8), { x, y: y + u, dreh: d + reihe(f, ab, [16, -6, 3, 0]) }); });
   // Figur daneben: Mund zu, schaut hin, hebt am Ende die leeren Hände
   const X = 1430, blickt = f < 24 ? 330 : 315, h = MENSCH.weich((f - 177) / 15);
-  s += mensch({ x: X, y: Y, g: 5, blick: blickt, wer: "dutt", strich: 5.3, mund: "gerade", augen: f > 168 ? "gross" : "punkt", brauen: f < 60 ? "gerade" : f < 168 ? "hoch" : "sorge", lid: MENSCH.lid(f, 5), kopf: { neig: f > 60 && f < 168 ? 4 : 0 }, arme: [0, 1].map(i => ({ von: { winkel: [9, 12] }, nach: { winkel: [38, 84] }, t: h, hand: h > .4 ? "offen" : "locker" })) });
-  return s;
+  return { gestell, blatt: s, figur: { x: X, y: Y, g: 5, blick: blickt, wer: "dutt", strich: 5.3, mund: "gerade", augen: f > 168 ? "gross" : "punkt", brauen: f < 60 ? "gerade" : f < 168 ? "hoch" : "sorge", lid: MENSCH.lid(f, 5), kopf: { neig: f > 60 && f < 168 ? 4 : 0 }, arme: [0, 1].map(i => ({ von: { winkel: [9, 12] }, nach: { winkel: [38, 84] }, t: h, hand: h > .4 ? "offen" : "locker" })) } };
+};
+const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => { const { gestell, blatt, figur } = jaTeile(f, id); return gestell + blatt + mensch(figur); });
+
+/* ---- 882 Zerknülltes Ja ---- Beginnt mit dem letzten Bild von 482: Die Figur nimmt das Blatt ab, knüllt es zusammen und wirft es weg. */
+const p51zerknuellt = legetrick("p51n", 171, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => {
+  const { gestell, blatt, figur } = jaTeile(219, id), Y = 850, g = 5, X = 1326, NIMMT = 48, KNUELLT = 66, WIRFT = 114, LIEGT = 129;
+  // Knäuel: ein Vieleck, das in Stufen kleiner wird; Falten, ein Rest Buchstabe und ein Rest vom grünen Papier bleiben sichtbar
+  const knaeuel = (r, saat) => { const n = 15, p = [...Array(n)].map((_, i) => { const w = PI2 * (i + .5 * zufall(i + saat * 5)) / n, k = r * (i % 2 ? .78 + .14 * zufall(i * 3 + saat) : .98 + .16 * zufall(i * 7 + saat)); return [k * Math.cos(w), k * Math.sin(w)]; }), q = [[-.42, -.3], [.1, -.46], [.46, -.08], [.2, .3], [-.3, .42], [-.08, .02]].map(([x, y], i) => [r * (x + .2 * (zufall(i + saat * 11) - .5)), r * (y + .2 * (zufall(i * 3 + saat * 13) - .5))]), L = l => `M${l.map(e => ecken([e])).join("L")}`; return vieleck(p, WEISS, 5.5) + vieleck([p[1], p[2], p[3], q[3], q[2]], GRUEN, 4) + vieleck([p[8], p[9], q[0], q[5]], INK, 3) + zug(L([p[11], q[1], q[5], q[3]]) + L([p[14], q[2], q[1]]) + L([p[6], q[4], q[5]]) + L([q[4], q[3], p[4]]) + L([p[12], [q[1][0] * .4 + p[13][0] * .6, q[1][1] * .4 + p[13][1] * .6]]), 3.5); };
+  const HAND = [X - 27 * g, Y - 50 * g], druck = f >= KNUELLT && f < WIRFT ? Math.floor((f - KNUELLT) / 6) % 2 : 0, r = reihe(f, KNUELLT, [164, 150, 154, 136, 140, 122, 126, 110, 112, 96, 98, 84, 84, 76]);
+  const paar = b => [{ zu: [HAND[0] - (b - 14), HAND[1] + 8], hand: "offen", lage: "vorn" }, { zu: [HAND[0] + (b - 14), HAND[1] - 4], hand: "offen", lage: "vorn" }];
+  const RAND = [1196, 470], hoch = [{ winkel: [150, 24], hand: "offen" }, { winkel: [30, 40] }], weit = [{ winkel: [66, 6], hand: "offen" }, { winkel: [18, 20] }];
+  let p = spiel(f, { ...figur, lid: undefined }, [[12, 9, { arme: [{}, {}], brauen: "tief", mund: "gepresst", augen: "punkt" }], [21, 9, { blick: 270 }], [30, "geh", X, { takt: 9, schritt: 21 }], [NIMMT - 9, 9, { arme: [{ winkel: [14, 20] }, { zu: RAND, hand: "faust" }], lehne: 6 }], [NIMMT, 9, { lehne: -8, arme: [{ winkel: [40, 60], hand: "faust" }, { zu: [X - 14 * g, Y - 58 * g], hand: "faust" }] }]]);
+  if (f >= KNUELLT) { const b = r * (druck ? .82 : 1); p = { ...p, blick: 285, lehne: druck ? 8 : 2, augen: druck ? "kneifen" : "punkt", arme: paar(Math.min(b, 112)), kopf: { neig: druck ? 7 : 2 } }; }
+  if (f >= WIRFT) p = spiel(f, { ...p, blick: 285 }, [[WIRFT, 6, { lehne: -10, arme: hoch, augen: "punkt" }], [WIRFT + 6, 5, { lehne: 14, arme: weit }], [LIEGT + 3, 9, { blick: 315, lehne: 0, arme: [{}, {}], brauen: undefined, mund: "gerade", kopf: { neig: 0 } }], [LIEGT + 15, 9, { mund: "laecheln" }]]);
+  let bl = "", vorn = "", k = "";
+  if (f < NIMMT) bl = blatt;
+  else if (f < KNUELLT) { const u = Math.min((f - NIMMT) / 3, 5); vorn = lage(blatt, { x: 880 + [40, 90, 150, 200, 236, 260][Math.floor(u)], y: 410 + [-6, 8, 40, 80, 120, 150][Math.floor(u)], dreh: [3, 9, 6, -4, -10, -6][Math.floor(u)], mass: [1, .96, .88, .78, .66, .56][Math.floor(u)], um: [880, 410] }); }
+  else if (f < WIRFT + 6) { const w = f < WIRFT ? HAND : M_([X + 4 * g, Y - 96 * g], HAND, (WIRFT + 6 - f) / 6); k = lage(knaeuel(r, 3 + Math.floor((f - KNUELLT) / 12)), { x: w[0], y: w[1], dreh: (f - KNUELLT) * 2.3 }); }
+  else { const u = Math.min((f - WIRFT - 6) / (LIEGT - WIRFT - 6), 1), v = Math.min(Math.max((f - LIEGT) / 9, 0), 1), Z = [470, Y - 34], Q = [330, Y - 34]; vorn = lage(knaeuel(76, 6), { x: v ? mische(Z[0], Q[0], v) : mische(X, Z[0], u), y: v ? Z[1] - 60 * v * (1 - v) * 2 : mische(Y - 96 * g, Z[1], u * u) - 60 * Math.sin(Math.PI * u), dreh: 115 - 210 * u - 80 * v }); }
+  // Ruck beim Zusammendrücken
+  if (druck) k += [-1, 1].map(q => zug(`M${HAND[0] + q * (r + 34)},${HAND[1] - 60}l${q * 30},-18M${HAND[0] + q * (r + 40)},${HAND[1] + 10}h${q * 32}`, 5)).join("");
+  return gestell + bl + (f >= NIMMT ? zug("M700,600H1060", 14) : "") + mensch({ ...p, ding: k || undefined }) + vorn;
 });
+const M_ = (a, b, t) => a.map((v, i) => mische(v, b[i], t));
+
 
 /* ---- 483 Plakatwand in Schichten ---- */
 /* Teil eines Vielecks auf der Seite der Geraden durch m mit Richtung n, auf der (p − m)·n ≥ 0 liegt */
@@ -574,5 +598,5 @@ const p51sphinx = legetrick("p51n", 288, { bild: ["sphinxleib", "sphinxkopf", "s
   const hinten = f >= 177;
   return s + (hinten ? taube : "") + sphinx + tafel + mensch(p) + (hinten ? "" : taube);
 });
-Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51feld, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte, p51sphinx });
+Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51feld, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte, p51sphinx, p51zerknuellt });
 }
