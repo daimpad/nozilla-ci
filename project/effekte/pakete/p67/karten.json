@@ -1,0 +1,15 @@
+[
+ {
+  "id": "handlung",
+  "nr": 677,
+  "name": "Handlung",
+  "kategorie": "eingriff",
+  "text": "Kein fertiges Motiv, sondern ein Baukasten: Die Szene beschreibt, welche Dinge und Figuren da sind und wer was tut. Eine Figur nimmt, trägt, reicht, schreibt, gießt oder setzt sich, die große Hand legt, dreht um, stempelt oder zerreißt. Die Fassungen hier sind Beispiele.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 300,
+   "danach": "steht",
+   "zweck": "wer was mit einem Ding tut (HANDLUNG.md)"
+  }
+ }
+]

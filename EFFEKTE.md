@@ -94,12 +94,15 @@ Angaben stehen am Anfang der Dateien.
 | `ende` | einer der Schlüsse, sonst der erste |
 | `takt` | `false`: nicht auf den Takt legen; eine Zahl: dieses Bild des Motivs ist der Höhepunkt (unten, Auf dem Takt) |
 | `klang` | `true`: der Klang, den die Klangbibliothek dem Motiv zuordnet; ein Name: dieser; eine Zahl: Bilder bis zum Ausklang (unten, Klang) |
+| `stueck` | nur `handlung`: wer was mit welchem Ding tut ([`HANDLUNG.md`](./HANDLUNG.md)) |
 | `geraeusch` | `true` oder ein Name wie oben, sonst `[vor, nach]`: Bilder vor und nach der lautesten Stelle |
 
 - **Szene** im Katalog: Der Effekt liegt auf der Szene des Films. Er hält sie an, danach geht sie weiter („zurück“) oder sein letztes Bild bleibt stehen.
 - **eigen** im Katalog: Er bringt seine Bühne mit. Die Szene hat dann keinen Ort, keine Figuren und keine Dinge, nur Stimme und Einblendungen.
 - Eine **Schleife** wächst in 15 Bildern an und läuft bis zum Schnitt, mindestens 60 Bilder.
 - Während ein Effekt läuft, bewegt sich sonst nichts, auch keine Einblendung. Bleibt sein Bild stehen, darf danach eine Einblendung kommen, aber nichts auf der Bühne.
+- Kein fertiges Motiv, aber derselbe Weg: Mit `"art": "handlung"` beschreibt die Szene selbst, wie eine Figur oder die große Hand mit Dingen umgeht:
+  [`HANDLUNG.md`](./HANDLUNG.md). Dort dürfen Einblendungen dabeistehen.
 - `scripts/build-kamera.py` prüft das. Beispiele: `effekt.json`, `effekt-wechsel.json`, `effekt-eigen.json`, `effekt-schleife.json` in `project/kamera/`.
 
 ## Auf dem Takt
@@ -144,6 +147,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
 | `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete; `mensch.js` Figur, `hand.js` große Hand, `tiere.js` Tiere, `natur.js` Wolke, Wasser, Leiter, Platte |
 | `project/effekte/kern/hand.js` | die große Hand für alle Motive ([`HAND.md`](./HAND.md)); keine eigenen Hände zeichnen |
+| `project/effekte/kern/handlung.js`, `requisit*.js` | Handlungen und ihre Dinge ([`HANDLUNG.md`](./HANDLUNG.md)); auch ein Motiv darf Dinge aus `REQUISIT` zeichnen |
 | `project/effekte/kern/tiere.js` | Schwein und Elefant von vorn mit Mienen, Blick und Blinzeln ([`TIERE.md`](./TIERE.md)) |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |

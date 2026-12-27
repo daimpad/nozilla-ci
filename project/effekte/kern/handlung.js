@@ -1,0 +1,491 @@
+/* ============================================================================
+   Handlungen: Eine Figur oder die große Hand tut etwas mit einem Ding, beschrieben in Worten (HANDLUNG.md).
+     const H = HANDLUNG.plane(stueck, { ab: [Bild oder null je Handlung], viertel: [Bilder auf dem Schlag] });
+     H.n Zahl der Bilder, H.tut [{ ab, treffer, ende, klang }], H.fehler [Sätze], H.bild(f) ein SVG-Text
+   Der Plan entsteht einmal, danach ist jedes Bild aus f gerechnet. Dinge: requisit.js, Figur: mensch.js, Hand: hand.js.
+
+   Zwei Regeln halten alles zusammen: Hat eine Hand ein Ding, folgt sie in jedem Bild dem Ding und nicht umgekehrt. Und wer etwas
+   erreichen will, geht erst hin: Weg, Wendung und Bücken ergeben sich aus dem Ort des Dings.
+============================================================================ */
+"use strict";
+const HANDLUNG = (() => {
+  const RAD = Math.PI / 180, klemm = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, gerade = t => klemm(t);
+  const faellt = t => t * t, prallt = t => { t = klemm(t); if (t < 0.62) return (t / 0.62) ** 2; const u = (t - 0.62) / 0.24, v = (t - 0.86) / 0.14; return u < 1 ? 1 - 0.32 * u * (1 - u) : 1 - 0.09 * v * (1 - v); };
+  const misch = (a, b, u) => u <= 0 ? a : u >= 1 ? b : typeof a === "number" && typeof b === "number" ? a + (b - a) * u : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => misch(v, b[i], u)) : u < 0.5 ? a : b;
+  const dreh = ([x, y], w) => { const c = Math.cos(w * RAD), s = Math.sin(w * RAD); return [x * c - y * s, x * s + y * c]; }, weite = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const BODEN = 868, NAH = 3.4, MIENEN = {
+    ruhig: { mund: "ruhig" }, freundlich: { mund: "laecheln" }, froh: { augen: "froh", mund: "lachen" }, ernst: { brauen: "tief", mund: "gerade" }, staunt: { augen: "gross", brauen: "hoch", mund: "staunen" },
+    sorge: { augen: "gross", brauen: "sorge", mund: "welle" }, muehe: { brauen: "tief", mund: "gepresst" }, ratlos: { brauen: "hoch", mund: "schief" }, ruft: { brauen: "tief", mund: "lachen" },
+    skeptisch: { brauen: "skeptisch", mund: "schief" }, traurig: { brauen: "sorge", mund: "runter" }, stolz: { augen: "sanft", mund: "froh" }, muede: { augen: "halb", mund: "gerade" }, schwindel: { augen: "kneifen", mund: "welle" } };
+  const KLANG = { legt: "ablegen", stellt: "abstellen", nimmt: "greifen", klopft: "klopfen", stempelt: "stempel", klingelt: "klingel", faellt: "aufprall", schreibt: "schreiben", zeichnet: "schreiben", tippt: "klick", drueckt: "klick", reisst: "reissen", kippt: "aufprall" };
+
+  const FELDER = new Set("i wer tut was auf in an x y wem nach von text zeichen werte wert miene dauer ab wort mit bleibt feld bei blick lauf vor danach schwer auf_wert tempo seite hoch tief dreh schief weit gleichmaessig schrift links dick gruen klang".split(" "));
+
+  /* Ein Wert über die Zeit: Anfang, dann [ab, Dauer, Ziel, Kurve]. Ein Ziel kann selbst von f abhängen */
+  class Spur {
+    constructor(a) { this.l = [[-1e9, 0, typeof a === "function" ? a : () => a, weich]]; }
+    setze(ab, n, z, k = weich) { while (this.l.length > 1 && this.l[this.l.length - 1][0] > ab) this.l.pop(); this.l.push([ab, n, typeof z === "function" ? z : () => z, k]); return this; }
+    wert(i, f) { const [ab, n, z, k] = this.l[i]; return !i || f >= ab + n ? z(f) : this.mischt(this.wert(i - 1, f), z(f), k((f - ab) / n), f); }
+    mischt(a, b, u) { return misch(a, b, u); }
+    bei(f) { let i = this.l.length - 1; while (i && f < this.l[i][0]) i--; return this.wert(i, f); }
+  }
+
+  function plane(stueck, { ab: soll = [], viertel = [] } = {}) {
+    const fehler = [], melde = m => { if (!fehler.includes(m)) fehler.push(m); }, nah = stueck.sicht === "nah", KANTE = nah && stueck.buehne === "kante", GRUND = KANTE ? 880 : nah ? 560 : stueck.boden ?? BODEN, G = stueck.g ?? 6;
+    const dinge = {}, figuren = {}, haende = {}, reihe = [], kratzer = [], buehne = stueck.buehne ?? (nah ? "frei" : "platte");
+    const pfad = (d, fuell, w = 5) => `<path d="${d}" fill="${fuell}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    /* ---- Dinge ----------------------------------------------------------- */
+    function lege(q) {
+      const R = REQUISIT[q.art]; if (!R) { melde(`„${q.art}“ gibt es nicht als Requisit (KATALOG-REQUISITEN.md)`); return null; }
+      const id = q.id ?? q.art; if (dinge[id]) melde(`Zwei Dinge heißen „${id}“`);
+      const k = (nah ? NAH : G / 4.5) * (q.groesse ?? 1), d = { id, R, q, k, werte: {}, wo: [[-1e9, { art: "frei" }]], wende: new Spur(q.hinten ? 1 : 0), mass: new Spur(1), wackel: [], schrift: [], da: q.da ?? true, art: q.haelt ?? R.griff };
+      const eigene = { ...R.werte, ...q.werte }; for (const n in eigene) d.werte[n] = new Spur(eigene[n]);
+      for (const n in q.werte || {}) if (!(n in (R.werte || {}))) melde(`„${q.art}“ hat keinen Wert „${n}“; es kennt ${Object.keys(R.werte || {}).join(", ") || "keinen"}`);
+      dinge[id] = d; reihe.push(d);
+      if (q.auf) { const t = dinge[q.auf]; if (!t) melde(`„${id}“ steht auf „${q.auf}“, das kommt aber nicht oder erst später vor`); else setzt(d, auf(d, t, q.x), -1e9, { art: "auf", id: t.id }); }
+      else if (q.in) { const t = dinge[q.in]; if (!t) melde(`„${id}“ liegt in „${q.in}“, das kommt aber nicht oder erst später vor`); else setzt(d, hinein(d, t), -1e9, { art: "in", id: t.id }); }
+      if (!d.ort) d.ort = ortSpur([q.x ?? 960, nah && !(KANTE && q.y === undefined) ? (q.y ?? GRUND) + hoehe(d, 0) / 2 : q.y ?? GRUND, q.dreh ?? 0]);
+      return d;
+    }
+    const setzt = (d, z, ab, wo) => { d.ort = ortSpur(z); d.wo.push([ab, wo]); };
+    /* Ort eines Dings: [x, y, Drehung] seines Fußpunkts; ein Weg kann im Bogen laufen */
+    function ortSpur(a) { const s = new Spur(a); s.bogen = {}; s.mischt = function (p, q, u) { const r = misch(p, q, u); return r; }; const alt = s.wert; s.wert = function (i, f) { const r = alt.call(this, i, f), b = this.bogen[i], [ab, n] = this.l[i]; if (!b || f >= ab + n) return r; const u = klemm((f - ab) / n); return [r[0], r[1] - b * 4 * u * (1 - u), r[2]]; }; s.fahre = function (ab, n, z, { hoch = 0, k = weich } = {}) { this.setze(ab, n, z, k); if (hoch) this.bogen[this.l.length - 1] = hoch; return this; }; return s; }
+    const wertVon = (d, f) => { const o = {}; for (const n in d.werte) o[n] = d.werte[n].bei(f); return o; };
+    const angabe = (d, f) => ({ ...d.q, ...wertVon(d, f), f });
+    const hoehe = (d, f) => (d.R.hoch ? d.R.hoch(angabe(d, f)) : d.R.h) * d.k, breite = (d, f) => (d.R.breit ? d.R.breit(angabe(d, f)) : d.R.b) * d.k;
+    const lage = (d, f) => { const [x, y, w = 0] = d.ort.bei(f); let v = w; for (const [ab, n, a, t] of d.wackel) if (f >= ab && f < ab + n) v += a * (1 - (f - ab) / n) * Math.sin((f - ab) * t); return [x, y, v]; };
+    /* Punkt auf dem Ding (Maß des Requisits) im Bild */
+    const punkt = (d, p, f) => { const [x, y, w] = lage(d, f), m = d.k * d.mass.bei(f), s = Math.cos(Math.PI * d.wende.bei(f)), q = dreh([p[0] * m * (Math.abs(d.wende.bei(f) % 1) > 0.001 ? s : 1), p[1] * m], w); return [x + q[0], y + q[1]]; };
+    const obenauf = (t, f) => (t.R.auf && !t.R.hoch ? t.R.auf[0] * t.k : -hoehe(t, f));
+    const auf = (d, t, x) => { const dx = x === undefined ? 0 : x - lage(t, 0)[0]; return f => { const [X, Y, w] = lage(t, f); return [X + dx, Y + obenauf(t, f), w]; }; };
+    const hinein = (d, t) => { if (!t.R.in) melde(`In „${t.id}“ passt nichts hinein`); const b = t.R.in || [0, 0], nr = t.drin = (t.drin ?? -1) + 1, v = nr ? (nr % 2 ? 1 : -1) * Math.min((b[1] * t.k - breite(d, 0)) / 2, 26 * t.k) * (nr > 2 ? 0.5 : 1) : 0; return f => { const [X, Y, w] = lage(t, f), q = dreh([Math.sign(v) * Math.max(Math.abs(v), 0), b[0] * t.k], w); return [X + q[0], Y + q[1], w]; }; };
+    const woBei = (d, f) => { let r = d.wo[0][1]; for (const [ab, w] of d.wo) if (f >= ab) r = w; return r; };
+    const da = (d, f) => { let r = d.da; for (const [ab, w] of d.sicht || []) if (f >= ab) r = w; return r; };
+    function male(d, f) {
+      if (!da(d, f)) return "";
+      const [x, y, w] = lage(d, f), m = d.mass.bei(f), u = d.wende.bei(f), kipp = Math.cos(Math.PI * u), hinten = kipp < 0, innen = reihe.filter(e => e.R && woBei(e, f).art === "in" && woBei(e, f).id === d.id).map(e => male(e, f)).join("");
+      if (m < 0.03) return "";
+      const z = requisitStift(d.k * m, { nah, gruen: stueck.gruen === d.id, name: d.id, melde: m > 0.97 ? melde : undefined }), svg = d.R.zeichne(z, { ...angabe(d, f), hinten, gruen: stueck.gruen === d.id });
+      let schrift = ""; if (!hinten) for (const s of d.schrift) schrift += schreibzug(s, f, z);
+      const [h, v] = Array.isArray(svg) ? svg : ["", svg], sx = Math.max(Math.abs(kipp), 0.02), riss = d.riss && f >= d.riss[0] ? d.riss : null, tr = `translate(${r1(x)} ${r1(y)})${w ? ` rotate(${r1(w)})` : ""}${sx < 0.999 ? ` scale(${Math.round(sx * 1e3) / 1e3} 1)` : ""}`;
+      if (riss) return zerrissen(d, f, v + schrift, x, y);
+      if (!innen) return `<g transform="${tr}">${h}${v}${schrift}</g>`;
+      return (h ? `<g transform="${tr}">${h}</g>` : "") + innen + `<g transform="${tr}">${v}${schrift}</g>`;
+    }
+    /* In zwei Hälften mit gezackter Kante, jede folgt ihrer Hand */
+    function zerrissen(d, f, svg, x, y) {
+      const u = weich((f - d.riss[0]) / d.riss[1]), b = breite(d, f) / 2 + 20, h = hoehe(d, f), zack = []; for (let i = 0; i <= 8; i++) zack.push([(i % 2 ? 9 : -9) + 8 * (zufall(i + 3) - 0.5), -h - 10 + (h + 20) * i / 8]);
+      const kante = zack.map(p => p.map(r1).join(",")).join(" "), id = `riss-${stueck.kennung ?? "h"}${d.id.replace(/\W/g, "")}-${Math.round(f)}`;
+      return [-1, 1].map(s => `<g transform="translate(${r1(x + s * u * 90)} ${r1(y + 14 * u)}) rotate(${r1(s * 7 * u)})"><clipPath id="${id}${s > 0 ? "r" : "l"}"><polygon points="${kante} ${r1(s * b)},10 ${r1(s * b)},${r1(-h - 10)}"/></clipPath><g clip-path="url(#${id}${s > 0 ? "r" : "l"})">${svg}<polyline points="${kante}" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/></g></g>`).join("");
+    }
+
+    /* ---- Schreiben: Text oder Zeichen, Zug um Zug ------------------------ */
+    const feldVon = d => d.R.schrift || [0, -d.R.h / 2, d.R.b * 0.8, d.R.h * 0.7];
+    const ZEICHEN = { haken: (b, h) => [[[-0.3, 0.02], [-0.08, 0.3], [0.36, -0.34]]], kreuz: () => [[[-0.3, -0.3], [0.3, 0.3]], [[0.3, -0.3], [-0.3, 0.3]]], linie: () => [[[-0.48, 0], [0.48, 0]]], strich: () => [[[-0.48, 0.06], [0.48, -0.06]]], pfeil: () => [[[-0.45, 0], [0.42, 0]], [[0.2, -0.2], [0.44, 0], [0.2, 0.2]]], fragezeichen: () => [bogen(-0.02, -0.18, 0.17, -170, 90), [[0, 0], [0, 0.16]], [[0, 0.32], [0.01, 0.33]]], kreis: () => [bogen(0, 0, 0.44, -100, 275)], unterstrich: () => [[[-0.48, 0.46], [0.48, 0.42]]] };
+    function bogen(x, y, r, von, bis) { const l = []; for (let i = 0; i <= 18; i++) { const a = (von + (bis - von) * i / 18) * RAD; l.push([x + r * Math.cos(a), y + r * Math.sin(a)]); } return l; }
+    /* Züge in Bildpunkten um den Fußpunkt, dazu die Länge bis zum Ende jedes Zugs (Wege in der Luft zählen ein Drittel) */
+    function zuege(s, k) {
+      if (s.zuege && s.k === k) return s.zuege;
+      const [x, y, b, h] = s.feld.map(v => v * k), ratio = ["kreis", "linie", "strich", "unterstrich", "pfeil"].includes(s.zeichen) ? [b, h] : [Math.min(b, h), Math.min(b, h)], l = (ZEICHEN[s.zeichen] || ZEICHEN.linie)(b, h).map(z => z.map(p => [x + p[0] * ratio[0], y + p[1] * ratio[1]]));
+      let g = 0; const aus = l.map((z, i) => { if (i) g += weite(l[i - 1][l[i - 1].length - 1], z[0]) / 3; const von = g; const st = z.map((p, j) => { if (j) g += weite(z[j - 1], p); return g; }); return { p: z, st, von, bis: g }; });
+      s.k = k; return s.zuege = { l: aus, lang: g };
+    }
+    function schreibzug(s, f, z) {
+      const u = klemm((f - s.ab) / s.n), k = z.k, w = s.dick ?? (nah ? 11 : 7), farbe = s.gruen ? GRUEN : INK; if (f < s.ab) return "";
+      if (s.stempel) { const [x, y, b, h] = s.feld; return z.gruppe(z.kiste(-b / 2, -h / 2, b, h, "none", w * 0.8) + z.text(s.text, 0, 0, b * 0.86, h * 0.72), { x, y, dreh: -7 }); }
+      if (s.zeichen) {
+        const Z = zuege(s, k), bis = u * Z.lang; let d = "";
+        for (const q of Z.l) { if (bis <= q.von) break; d += `M${r1(q.p[0][0])},${r1(q.p[0][1])}`; for (let j = 1; j < q.p.length; j++) { const t = klemm((bis - q.st[j - 1]) / (q.st[j] - q.st[j - 1] || 1)); d += `L${r1(misch(q.p[j - 1][0], q.p[j][0], t))},${r1(misch(q.p[j - 1][1], q.p[j][1], t))}`; if (t < 1) break; } }
+        return (s.gruen ? `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 10}" stroke-linecap="round" stroke-linejoin="round"/>` : "") + `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      const T = zeilen(s, k), m = T.zeilen.length, voll = z.text(s.text, s.feld[0], s.feld[1], s.feld[2], s.feld[3], { art: s.art ?? "zilla", links: s.links }); if (u >= 1) return voll;
+      const id = `schrift-${s.nr}-${Math.round(f)}`, jetzt = u * T.lang; let r = "";
+      T.l.forEach((q, i) => { const v = klemm((jetzt - q.von) / q.b); if (v > 0) r += `<rect x="${r1(q.x - 6)}" y="${r1(q.y - T.gr * 0.98)}" width="${r1(q.b * v + 6)}" height="${r1(T.gr * 1.3)}"/>`; });
+      return r && `<clipPath id="${id}">${r}</clipPath><g clip-path="url(#${id})">${voll}</g>`;
+    }
+    function zeilen(s, k) {
+      if (s.T && s.k === k) return s.T;
+      const [x, y, b, h] = s.feld.map(v => v * k), { gr, zeilen } = requisitStift.satz(s.text, b, h, s.art === "mono" ? "mono" : "zilla", 1e3 * k), y0 = y - (zeilen.length - 1) * gr * 0.56 + gr * 0.34; let g = 0;
+      const l = zeilen.map((t, i) => { const lang = requisitStift.lang(t, s.art === "mono" ? "mono" : "zilla") * gr, q = { x: s.links ? x - b / 2 : x - lang / 2, y: y0 + i * gr * 1.12, b: lang, von: g }; g += lang + (i < zeilen.length - 1 ? gr * 1.4 : 0); return q; });
+      s.k = k; return s.T = { zeilen, gr, l, lang: g };
+    }
+    /* Wo die Spitze des Stifts steht, im Bild */
+    function spitze(d, s, f) {
+      const k = d.k, u = klemm((f - s.ab) / s.n); let p;
+      if (s.zeichen) { const Z = zuege(s, k), bis = u * Z.lang; let q = Z.l[0], vor = null; for (const e of Z.l) { if (bis < e.von) break; vor = q; q = e; } if (bis > q.bis) { const n = Z.l[Z.l.indexOf(q) + 1], t = n ? klemm((bis - q.bis) / (n.von - q.bis || 1)) : 0; p = n ? misch(q.p[q.p.length - 1], n.p[0], t) : q.p[q.p.length - 1]; } else { let j = 1; while (j < q.p.length - 1 && bis > q.st[j]) j++; p = misch(q.p[j - 1], q.p[j], klemm((bis - q.st[j - 1]) / (q.st[j] - q.st[j - 1] || 1))); } }
+      else { const T = zeilen(s, k), jetzt = u * T.lang; let i = T.l.length - 1; while (i && jetzt < T.l[i].von) i--; const q = T.l[i], v = (jetzt - q.von) / q.b, n = T.l[i + 1]; p = v > 1 && n ? misch([q.x + q.b, q.y], [n.x, n.y], klemm((jetzt - q.von - q.b) / (n.von - q.von - q.b))) : [q.x + q.b * klemm(v), q.y - T.gr * (0.3 + 0.28 * Math.sin(jetzt / T.gr * 5.2)) * (u > 0 && u < 1 ? 1 : 0.6)]; }
+      return punkt(d, [p[0] / k, p[1] / k], f);
+    }
+
+    /* ---- Figuren --------------------------------------------------------- */
+    function rufe(q) {
+      const id = q.id; if (!id || figuren[id]) melde(id ? `Zwei Figuren heißen „${id}“` : "Eine Figur braucht eine id");
+      const BLICK = { vorn: 0, rechts: 90, hinten: 180, links: 270 }, blick = typeof q.blick === "number" ? q.blick : BLICK[q.blick ?? "vorn"] ?? 0, von = q.x === "links" ? -170 : q.x === "rechts" ? 2090 : q.x ?? 960;
+      const p = figuren[id] = { id, q, g: q.g ?? G, wer: q.aussehen ? q.aussehen.join("+") : q.wer ?? "", saat: Object.keys(figuren).length + 2, x: von, y: q.y ?? GRUND, blick, grund: [], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0), seh: new Spur([0, 0]), miene: [[-1e9, q.miene ?? "freundlich"]], blasen: [], frei: 0, hat: null, arme: [armSpur(), armSpur()] };
+      p.grund.push({ ab: -1e9, pose: () => steht(p, von, blick) });
+      if (q.haelt) { const d = dinge[q.haelt]; if (!d) melde(`„${id}“ hält „${q.haelt}“, das kommt nicht vor`); else { p.hat = d; d.ort = ortSpur(traegt(p, d)); d.wo.push([-1e9, { art: "hand", id }]); fasst(p, d, -1e9, 0); } }
+      reihe.push(p); return p;
+    }
+    const steht = (p, x, blick) => ({ x, y: p.y, g: p.g, blick, beine: MENSCH.stand(x, p.y, blick, p.g), arme: Math.abs(Math.sin(blick * RAD)) > 0.5 ? [{ winkel: [4, 14] }, { winkel: [-3, 12] }] : [{ winkel: [9, 6] }, { winkel: [9, 6] }] });
+    function armSpur() { const s = new Spur(null); s.mischt = (a, b, u) => ({ von: a || {}, nach: b || {}, t: u }); return s; }
+    const merke = new Map();
+    /* Körper ohne eigene Arme: Ort, Blick, Beine, Rumpf */
+    function koerper(p, f) {
+      const s = p.id + "/" + f; if (merke.has(s)) return merke.get(s);
+      let i = p.grund.length - 1; while (i && f < p.grund[i].ab) i--;
+      const K = p.grund[i].pose(f), [t, knie] = p.bueck.bei(f), l = p.lehnt.bei(f), n = p.neigt.bei(f), B = t > 0.01 ? MENSCH.beuge(1, t) : { kopf: { neig: 0 }, kruemme: 0, lehne: 0, huefte: [0, 0] };
+      const f_ = Math.sin(K.blick * RAD) < -0.01 ? -1 : 1, seit = Math.abs(Math.sin(K.blick * RAD)), r = { ...K, vor: seit < 0.5 ? klemm(t * 0.8) : 0, kruemme: (K.kruemme || 0) + (seit < 0.5 ? 0 : B.kruemme), lehne: (K.lehne || 0) + (seit < 0.5 ? 0 : B.lehne) + l, huefte: [(K.huefte?.[0] || 0) + B.huefte[0] * f_ * seit, (K.huefte?.[1] || 0) + B.huefte[1] + knie], kopf: { neig: (K.kopf?.neig || 0) + B.kopf.neig * (seit < 0.5 ? 0 : 1) + n, dx: K.kopf?.dx, dy: K.kopf?.dy } };
+      if (merke.size > 400) merke.clear(); merke.set(s, r); return r;
+    }
+    const seiteVon = blick => { const s = Math.sin(blick * RAD); return Math.abs(s) > 0.5 ? Math.sign(s) : 0; }, nahe = s => s < 0 ? 1 : 0;
+    /* Wo ein Ding in den Händen liegt: Fußpunkt aus dem Körper. Quer zum Blick wandert es von vor dem Bauch neben die Figur */
+    function traegt(p, d, wie = d.art) {
+      return f => {
+        const K = koerper(p, f), g = p.g, s = Math.sin(K.blick * RAD), b = breite(d, f) / g, h = hoehe(d, f) / g, an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k / g), t = dinge[p.q.hinter], kante = t ? (K.y - lage(t, f)[1] - obenauf(t, f)) / g + 1 : 0, yy = u => K.y + (K.huefte[1] - u) * g, xx = u => K.x + u * g;
+        if (wie === "henkel") return [xx(s * 3 + (1 - Math.abs(s)) * -20) - an[0] * g * 1, yy(Math.max(26, -an[1] + 1.5) + an[1]), 0];
+        if (wie === "stiel") return [xx(s * 21 + (1 - Math.abs(s)) * 17 * (s < 0 ? -1 : 1) - an[0]), yy(43 + an[1]), 0];
+        if (wie === "hoch") return [xx(s * 20 - an[0]), yy(70 + an[1]), 0];
+        if (wie === "arm") return [xx(s * 2), yy(31), 0];
+        if (wie === "vor") return [xx(0), yy(Math.max(24, kante + 3, 62 - h)), 0];
+        return [xx(s * (12 + b / 2)), yy(Math.max(kante, klemm(41 - h / 2, 23, 40))), 0];
+      };
+    }
+    /* Wo eine Hand das Ding fasst; gilt vom Greifen bis zum Loslassen in jedem Bild */
+    function griffAn(p, d, i, f, wie = d.art) {
+      const K = koerper(p, f), s = seiteVon(K.blick), g = p.g, b = breite(d, f), h = hoehe(d, f), [x, y] = lage(d, f), nah_ = nahe(s) === i;
+      if (["stiel", "henkel", "hoch"].includes(wie)) { const P = punkt(d, d.R.an || [0, -d.R.h / 2], f); return { zu: wie === "hoch" && !nah_ ? [P[0], P[1] - 9 * g] : P, hand: "faust", haelt: wie === "stiel" && !s ? true : undefined }; }
+      if (wie === "arm") return { zu: [x + s * 4 * g, y - 1.5 * g], hand: "offen" };
+      if (!s) { const v = Math.cos(K.blick * RAD) < 0 ? -1 : 1; return { zu: [x + (i ? 1 : -1) * v * Math.min(b / 2 - 1.2 * g, 24 * g), y - Math.min(h * 0.4, 12 * g)], hand: "locker", haelt: true }; }
+      const kante = x - s * b / 2, tief = d.R.duenn ? Math.min(h * 0.3, 7 * g) : 2.5 * g;
+      return nah_ ? { zu: [kante + s * Math.min((d.R.duenn ? 4 : 5) * g, b * 0.6), y - tief], hand: "locker" } : { zu: [kante + s * Math.min(b * 0.8, 14 * g), y - (d.R.duenn ? 3 * g : 1.5 * g)], hand: "locker", lage: "hinten" };
+    }
+    const beideHaende = wie => !["stiel", "henkel", "arm"].includes(wie);
+    function fasst(p, d, ab, n, wie = d.art) { const s0 = f => nahe(seiteVon(koerper(p, f).blick)); for (const i of [0, 1]) if (beideHaende(wie) || i === s0(ab + n)) p.arme[i].setze(ab, n, f => griffAn(p, d, i, f, wie)); }
+    const laesst = (p, ab, n = 11) => { for (const a of p.arme) if (a.l.length > 1 && a.l[a.l.length - 1][2](ab) !== null) a.setze(ab, n, () => null); };
+    /* Wie tief sich die Figur bücken muss, damit ihre Hände hinreichen: [Tiefe, Knie] */
+    function tiefe(p, x, blick, ziele) {
+      const K = steht(p, x, blick), prof = seiteVon(blick); let best = [0, 0], rest = 1e9;
+      for (const [t, knie] of [[0, 0], [0.15, 0], [0.3, 0], [0.45, 1], [0.6, 2], [0.75, 3], [0.9, 4], [1.05, 5], [1.15, 7], [1.2, 9]]) {
+        const B = MENSCH.beuge(1, t), F = prof || 1, q = MENSCH.stelle({ ...K, ...(prof ? B : { vor: klemm(t * 0.8), kopf: {} }), huefte: [prof ? B.huefte[0] * F : 0, B.huefte[1] + knie], arme: ziele }).fehlt;
+        if (q < rest - 0.05) { rest = q; best = [t, knie]; } if (q <= 0.5) break;
+      }
+      return rest > 6 ? { t: best, zuWeit: rest } : { t: best };
+    }
+    /* Arme, die nichts halten */
+    const freieArme = p => !p.hat ? [0, 1] : beideHaende(p.hat.art) ? [] : [1 - nahe(seiteVon(p.blick))];
+    /* Gehen und Drehen; geben das Bild zurück, in dem die Figur steht */
+    function dreht(p, ab, blick, n = 12) {
+      const a = p.blick; if (Math.abs(((blick - a + 540) % 360) - 180) < 8) return ab; const x = p.x, A = steht(p, x, a), B = steht(p, x, blick);
+      p.grund.push({ ab, pose: f => f >= ab + n ? B : MENSCH.wechsel(A, B, klemm((f - ab) / n)) }); p.blick = blick; return ab + n;
+    }
+    const TAKT = 11, SCHRITT = 22;
+    const dauerWeg = (p, x) => MENSCH.gang(0, { von: p.x, bis: x, y: p.y, g: p.g, takt: TAKT, schritt: SCHRITT }).dauer;
+    function geht(p, ab, x, { takt = TAKT, schritt = SCHRITT, blick, lauf } = {}) {
+      if (Math.abs(x - p.x) < 2.5 * p.g) return ab;
+      const von = p.x, w = { von, bis: x, y: p.y, g: p.g, ab, takt: lauf ? 8 : takt, schritt: lauf ? 32 : schritt, blick, lauf }, n = Math.ceil(MENSCH.gang(ab, w).dauer), A = steht(p, von, p.blick), ziel = blick ?? (x > von ? 90 : 270), E = steht(p, x, ziel);
+      p.grund.push({ ab, pose: f => f >= ab + n ? E : MENSCH.antritt(A, MENSCH.gang(f, w), f - ab) }); p.x = x; p.blick = ziel; return ab + n;
+    }
+    /* Hingehen, damit bei „soll“ gehandelt wird: Der Weg liegt davor, wenn die Figur frei ist */
+    function hin(p, t, x, blick, wunsch) {
+      const weit = Math.abs(x - p.x) >= 2.5 * p.g, richtung = x > p.x ? 90 : 270, n = (weit ? Math.ceil(dauerWeg(p, x)) : 0) + (blick !== undefined && Math.abs((((weit ? richtung : p.blick) - blick + 540) % 360) - 180) >= 8 ? 12 : 0);
+      let ab = Math.max(p.frei, wunsch !== undefined ? wunsch - n : t); ab = geht(p, ab, x); if (blick !== undefined) ab = dreht(p, ab, blick); return Math.max(ab, wunsch ?? ab);
+    }
+    const imTakt = (ab, off, frueh = 0) => { let best = ab, w = 99; for (const v of viertel) { const d = v - off - ab; if (d >= -frueh && d <= 11 && Math.abs(d) < w) { w = Math.abs(d); best = ab + d; } } return Math.round(best); };
+    const schaut = (p, ab, z) => p.seh.setze(ab, 6, z ? f => { const [x, y] = z(f), K = koerper(p, f), g = p.g; return [klemm((x - K.x) / (26 * g), -1, 1), klemm((y - (K.y - 80 * g)) / (26 * g), -1, 1)]; } : () => [0, 0]);
+    const mitteVonDing = d => f => { const [x, y] = lage(d, f); return [x, y - hoehe(d, f) / 2]; };
+    function stelleFigur(p, f) {
+      const K = koerper(p, f), s = seiteVon(K.blick); let m = p.miene[0][1]; for (const [ab, n] of p.miene) if (f >= ab) m = n;
+      const arme = p.arme.map((a, i) => { const r = (q) => q === null || q === undefined ? K.arme?.[i] || {} : q.von || q.nach ? { ...q, von: r(leer(q.von)), nach: r(leer(q.nach)) } : q, leer = q => q && Object.keys(q).length ? q : null; return r(a.bei(f)); });
+      const hat = reihe.filter(d => d.R && woBei(d, f).art === "hand" && woBei(d, f).id === p.id), P = { ...K, wer: p.wer, arme, seh: p.seh.bei(f), lid: MENSCH.lid(f, p.saat), brauen: undefined, augen: "punkt", ...(typeof m === "string" ? MIENEN[m] : m), strich: 5, ding: hat.map(d => male(d, f)).join("") };
+      if (!s && Math.cos(K.blick * RAD) < 0) { P.hinten = P.ding; P.ding = ""; }
+      return MENSCH.stelle(P);
+    }
+    /* Blase: rund wie die Figur; wer spricht, hat ein Oval mit Zipfel, wer denkt, eine Wolke auf zwei Kreisen (FIGUR.md) */
+    function blase(p, b, f, S) {
+      const u = f < b.ab + 12 ? haus((f - b.ab) / 12) : f > b.bis - 8 ? 1 - weich((f - b.bis + 8) / 8) : 1; if (f < b.ab || f >= b.bis || u < 0.03) return "";
+      const g = p.g, [kx, ky] = S.kopf, r = seiteVon(koerper(p, f).blick), s = b.seite ?? (r || (kx > 960 ? -1 : 1)), zeichen = ["?", "!", "…", "✓", "✗"].includes(b.text), T = zeichen ? { gr: 74, zeilen: [b.text] } : { gr: 40, zeilen: umbruch(b.text) }, tb = Math.max(...T.zeilen.map(z => requisitStift.lang(z, "zilla"))) * T.gr, th = T.zeilen.length * T.gr * 1.1, B = Math.max(tb / 2 + 38, 74), H_ = Math.max(th / 2 + 26, 58), fuss = [kx + s * 13 * g, ky - 8 * g], M = [fuss[0] + s * (B * 0.72 + 14), fuss[1] - H_ - 34];
+      M[0] = klemm(M[0], B + 30, W - B - 30); M[1] = Math.max(M[1], H_ + 30);
+      const oval = []; for (let i = 0; i < 72; i++) { const a = i * 5 * RAD, e = v => Math.sign(v) * Math.abs(v) ** 0.8; oval.push([M[0] + B * e(Math.cos(a)), M[1] + H_ * e(Math.sin(a))]); }
+      let form;
+      if (b.art === "denkt") form = NATUR.wolke(M[0], M[1] + H_, B * 2.15, {}).replace(/scale/g, "scale") + `<circle cx="${r1(fuss[0] + s * 6)}" cy="${r1(fuss[1] + 2)}" r="8" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><circle cx="${r1(fuss[0] + s * 26)}" cy="${r1(fuss[1] - 20)}" r="13" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`;
+      else { let j = 0, w = 1e9; oval.forEach((q, i) => { const d = weite(q, fuss); if (d < w) { w = d; j = i; } }); const l = [...oval.slice(j + 3), ...oval.slice(0, Math.max(j - 2, 0))]; if (j + 3 > 72) l.splice(0, j + 3 - 72); form = `<polygon points="${ecken([...l, fuss])}" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; }
+      const farbe = b.text === "✓" && stueck.gruen === "haken" ? GRUEN : INK, y0 = M[1] - (T.zeilen.length - 1) * T.gr * 0.55 + T.gr * 0.33, my = b.art === "denkt" ? H_ * 0.02 : 0;
+      const innen = b.text === "✓" ? pfadZug(`M${M[0] - 28},${M[1] + 2}l20,20l36,-44`, 12, farbe) : b.text === "✗" ? pfadZug(`M${M[0] - 20},${M[1] - 20}l40,40m0,-40l-40,40`, 12) : b.text === "…" ? [-28, 0, 28].map(x => `<circle cx="${r1(M[0] + x)}" cy="${r1(M[1] + my)}" r="8"/>`).join("") : T.zeilen.map((z, i) => `<text x="${r1(M[0])}" y="${r1(y0 + my + i * T.gr * 1.1)}" ${requisitStift.schrift("zilla", T.gr, INK, "middle")}>${requisitStift.rein(z)}</text>`).join("");
+      return `<g transform="translate(${r1(fuss[0] * (1 - u))} ${r1(fuss[1] * (1 - u))}) scale(${Math.round(u * 1e3) / 1e3})">${form}${innen}</g>`;
+    }
+    const pfadZug = (d, w, farbe = INK) => `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const umbruch = t => { const w = t.split(" "); if (t.length <= 9 || w.length < 2) return [t]; let b = [t], m = t.length; for (let i = 1; i < w.length; i++) { const z = [w.slice(0, i).join(" "), w.slice(i).join(" ")], l = Math.max(z[0].length, z[1].length); if (l < m) { m = l; b = z; } } return b; };
+
+    /* ---- Die große Hand -------------------------------------------------- */
+    const VON = { rechts: { dreh: -62 }, links: { dreh: 62, links: true }, unten: { dreh: -10 }, oben: { dreh: 186, links: true } }, HG = stueck.hand ?? 0.66;
+    const HALT = { karte: { haltung: "greift", ansicht: "flaeche", an: "daumen", vor: ["daumen"] }, stange: { haltung: "griff", ansicht: "flaeche", an: "griff", vor: [0, 1, 2, 3, "daumen"] }, auf: { haltung: "flach", ansicht: "ruecken", an: "mittelfinger", vor: [] }, spitz: { haltung: "zeigt", ansicht: "ruecken", an: "zeigefinger", vor: [] }, tippt: { haltung: "tippt", ansicht: "ruecken", an: "zeigefinger", vor: [] }, stift: { haltung: "stift", ansicht: "seite", an: "zeigefinger", vor: ["daumen"], stift: true } };
+    function handVon(name) {
+      if (haende[name]) return haende[name];
+      const von = name.split("-")[1] || "rechts"; if (!VON[von]) melde(`„${name}“: Eine Hand kommt von rechts, links, unten oder oben (hand, hand-links, hand-unten, hand-oben)`);
+      const h = haende[name] = { id: name, von, ...(VON[von] || VON.rechts), frei: 0, hat: null, l: [] }; return h;
+    }
+    /* so weit den Arm entlang, dass Hand und Ding aus dem Bild sind */
+    const draussen = (h, x, y) => { const a = dreh([0, 1], h.dreh), R_ = 400, t = Math.min(a[0] > 0.05 ? (W + R_ - x) / a[0] : a[0] < -0.05 ? (-R_ - x) / a[0] : 1e9, a[1] > 0.05 ? (H + R_ - y) / a[1] : a[1] < -0.05 ? (-R_ - y) / a[1] : 1e9); return [x + a[0] * t, y + a[1] * t]; };
+    /* Fasst ein Ding: am Stiel, am Henkel oder mit dem Daumen auf der Kante, an der der Arm liegt */
+    function griff(h, d) {
+      const st = ["stiel", "henkel", "hoch"].includes(d.art);
+      return f => {
+        if (st) { const P = punkt(d, d.R.an || [0, -d.R.h / 2], f); return { ...HALT.stange, x: P[0], y: P[1] }; }
+        const b = breite(d, 0) / d.k, H_ = hoehe(d, 0) / d.k, e = 62 / d.k, q = h.von === "unten" ? [b * 0.16, -Math.min(e, H_ * 0.3)] : h.von === "oben" ? [b * 0.1, -H_ + Math.min(e, H_ * 0.3)] : [(h.von === "links" ? -1 : 1) * (b / 2 - Math.min(e, b * 0.3)), -H_ * 0.42], P = punkt(d, q, f); return { ...HALT.karte, x: P[0], y: P[1] };
+      };
+    }
+    const handSetze = (h, ab, n, z, k = weich) => h.l.push({ ab, n, z: typeof z === "function" ? z : () => z, k });
+    function handBei(h, f, i = h.l.length - 1) {
+      while (i >= 0 && f < h.l[i].ab) i--; if (i < 0) return null; const s = h.l[i], Z = s.z(f); if (f >= s.ab + s.n || !i) return Z;
+      let A = handBei(h, f, i - 1); if (!A || !Z) return Z || (s.n ? A : null); const u = s.k((f - s.ab) / s.n), nenn = q => typeof q.ansicht === "string" ? HAND.ANSICHTEN[q.ansicht] : q.ansicht;
+      if (A.an !== Z.an) { const P = zeige(h, A).p[Z.an]; A = { ...A, an: Z.an, x: P[0], y: P[1] }; }
+      return { ...(u < 0.5 ? A : Z), an: Z.an, x: misch(A.x, Z.x, u), y: misch(A.y, Z.y, u), schraeg: misch(A.schraeg || 0, Z.schraeg || 0, u), ...(A.spitze && Z.spitze ? { spitze: misch(A.spitze, Z.spitze, u) } : {}), haltung: A.haltung === Z.haltung ? Z.haltung : handMischen(A.haltung, Z.haltung, u), ansicht: A.ansicht === Z.ansicht ? Z.ansicht : misch(nenn(A), nenn(Z), u) };
+    }
+    const zeige = (h, q) => handZeichnen({ g: HG, dreh: h.dreh + (q.schraeg || 0), links: !!h.links, haltung: q.haltung, ansicht: q.ansicht, an: q.an, vor: q.vor, x: q.x, y: q.y, strich: 7, arm: 2600 });
+    /* Der Stift liegt so in der Hand, dass seine Spitze an (x, y) steht */
+    const STIFT = {}; function mitStift(h, x, y) { const s = STIFT[h.id] ??= (() => { const H_ = zeige(h, { ...HALT.stift, x: 0, y: 0 }).stift, w = H_.winkel * RAD, vor = 128 * HG / 0.62; return { dx: H_.x - vor * Math.cos(w), dy: H_.y - vor * Math.sin(w), w: H_.winkel }; })(); return { ...HALT.stift, x: x - s.dx, y: y - s.dy, spitze: [x, y], winkel: s.w }; }
+    const zeichenstift = q => `<g transform="translate(${r1(q.spitze[0])} ${r1(q.spitze[1])}) rotate(${r1(q.winkel)}) scale(${r1(HG / 0.66 * 10) / 10})"><polygon points="0,0 58,-25 372,-25 372,25 58,25" fill="${stueck.gruen === "stift" ? GRUEN : WEISS}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><polygon points="0,0 24,-10 24,10"/><path d="M58,-25V25" stroke="${INK}" stroke-width="5"/><rect x="336" y="-25" width="42" height="50" stroke="${INK}" stroke-width="6"/></g>`;
+    /* Erst die Hände, die etwas fassen: Das Ding liegt zwischen Handfläche und Daumen. Darüber die Hände, die zeigen, tippen oder schreiben */
+    function maleHaende(f) {
+      const l = Object.values(haende).map(h => ({ h, q: handBei(h, f) })).filter(e => e.q).map(e => ({ ...e, H_: zeige(e.h, e.q) })), fasst_ = l.filter(e => e.q.vor.length && !e.q.stift), frei = l.filter(e => !fasst_.includes(e));
+      const hat = reihe.filter(d => d.R && woBei(d, f).art === "hand" && haende[woBei(d, f).id]).map(d => male(d, f)).join("");
+      return fasst_.map(e => e.H_.ganz).join("") + hat + fasst_.map(e => e.H_.vorn).join("") + frei.map(e => e.H_.ganz + (e.q.spitze ? zeichenstift(e.q) + e.H_.vorn : "")).join("");
+    }
+    /* Hand kommt zu z, wenn sie nicht schon da ist; gibt das Bild zurück, in dem sie anliegt */
+    function kommt(h, t, z, n = 14) { const ab = Math.max(t, h.frei); if (!h.l.length || h.l[h.l.length - 1].weg) { h.l.push({ ab, n: 0, z: f => { const q = z(f), [x, y] = draussen(h, q.x, q.y); return { ...q, x, y, ...(q.spitze ? { spitze: [q.spitze[0] + x - q.x, q.spitze[1] + y - q.y] } : {}) }; }, k: weich }); } handSetze(h, ab, n, z, haus); return ab + n; }
+    function gehtWeg(h, ab, n = 13) { const letzte = h.l[h.l.length - 1].z, P = letzte(ab), hat = h.hat; const [x, y] = draussen(h, P.x, P.y); h.l.push({ ab, n, weg: true, k: t => t * t, z: f => f >= ab + n ? null : { ...P, x, y } }); h.l[h.l.length - 1].z = f => ({ ...P, x, y, ...(P.spitze ? { spitze: [P.spitze[0] + x - P.x, P.spitze[1] + y - P.y] } : {}) }); h.l.push({ ab: ab + n, n: 0, weg: true, z: () => null, k: weich }); if (hat) { h.hat = null; hat.ort.fahre(ab, n, (([a, b, w]) => [a + x - P.x, b + y - P.y, w])(hat.ort.bei(ab)), { k: t => t * t }); hat.wo.push([ab + n, { art: "frei" }]); (hat.sicht ??= []).push([ab + n, false]); } return ab + n; }
+
+    /* ---- Ziele ----------------------------------------------------------- */
+    const ding = (a, name, wo) => { const d = dinge[name]; if (!d) melde(`${wo}: „${name}“ steht nicht unter „dinge“`); return d; };
+    /* Wohin etwas gelegt wird: { ort(f), wo, x, y } */
+    function wohin(a, d, t, titel) {
+      const ziel = a.in ?? a.auf ?? a.an, T = ziel !== undefined ? ding(a, ziel, titel) : null;
+      if (a.in !== undefined && T) return { T, ort: hinein(d, T), wo: { art: "in", id: T.id }, drin: true };
+      if (a.auf !== undefined && T) {
+        if (!nah) return { T, ort: auf(d, T, a.x), wo: { art: "auf", id: T.id } };
+        const [X, Y] = lage(T, t), dx = (a.x ?? X) - X, dy = (a.y ?? Y - hoehe(T, t) / 2) + hoehe(d, t) / 2 - Y; return { T, ort: f => { const [x, y, w] = lage(T, f); return [x + dx, y + dy, (a.dreh ?? 0) + w]; }, wo: { art: "auf", id: T.id } };
+      }
+      if (a.an !== undefined && T) { const P = f => punkt(T, T.R.leine ? [((a.x ?? lage(T, f)[0]) - lage(T, f)[0]) / T.k, T.R.leine(((a.x ?? lage(T, f)[0]) - lage(T, f)[0]) / T.k)] : T.R.an || [0, -T.R.h * 0.62], f); return { T, ort: f => { const [x, y] = P(f); return [x, y + hoehe(d, f) + (T.R.leine ? 4 : -hoehe(d, f) / 2), 0]; }, wo: { art: "auf", id: T.id } }; }
+      const [x0, y0] = lage(d, t); return { ort: [a.x ?? x0, nah ? (a.y !== undefined ? a.y + hoehe(d, t) / 2 : y0) : a.y ?? GRUND, a.dreh ?? 0], wo: { art: "frei" } };
+    }
+    const alsFn = o => typeof o === "function" ? o : () => o;
+
+    /* ---- Was eine Figur tut ---------------------------------------------- */
+    /* Seitenlage: Wer hinter einem Tisch steht, bleibt von vorn; sonst greift er von der Seite */
+    function standort(p, d, L, wie = d.art) {
+      if (p.q.hinter) { const x = klemm(p.x, L[0] - 14 * p.g, L[0] + 14 * p.g); return { x, blick: 0 }; }
+      const s = Math.abs(L[0] - p.x) < 4 * p.g ? seiteVon(p.blick) || 1 : Math.sign(L[0] - p.x), eins = !beideHaende(wie) || wie === "hoch", an = (d.R.an || [0, 0])[0] * d.k;
+      return { x: eins ? L[0] + an - s * 20 * p.g : L[0] - s * (breite(d, 0) / 2 + 12.5 * p.g), blick: s > 0 ? 90 : 270 };
+    }
+    const TUT = {
+      kommt(p, a, t, w) { const x = a.x ?? 960, e = geht(p, Math.max(p.frei, w ?? t), x, { lauf: a.lauf }); let z = e; if (a.blick) z = dreht(p, e, { vorn: 0, rechts: 90, links: 270, hinten: 180 }[a.blick] ?? 0); return [z - (e - (w ?? t)), e, z]; },
+      dreht(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), b = typeof a.nach === "number" ? a.nach : { vorn: 0, rechts: 90, links: 270, hinten: 180 }[a.nach] ?? (figuren[a.nach] || dinge[a.nach] ? ((figuren[a.nach]?.x ?? lage(dinge[a.nach], ab)[0]) > p.x ? 90 : 270) : 0), e = dreht(p, ab, b); return [ab, e, e]; },
+      nimmt(p, a, t, w) {
+        const d = ding(a, a.was, "nimmt"); if (!d) return; if (p.hat) melde(`„${p.id}“ hält noch „${p.hat.id}“ und kann „${d.id}“ nicht nehmen`); if (d.art === "fest") melde(`„${d.id}“ lässt sich nicht tragen (griff: fest)`);
+        const L = lage(d, 1e6), S = standort(p, d, L); let ab = hin(p, t, S.x, S.blick, w); const Z = [0, 1].map(i => beideHaende(d.art) || i === nahe(seiteVon(p.blick)) ? griffAn({ ...p, id: p.id + "@", grund: [{ ab: -1e9, pose: () => steht(p, p.x, p.blick) }], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0) }, d, i, 1e6) : {}), T = tiefe(p, p.x, p.blick, Z);
+        if (T.zuWeit) melde(`„${p.id}“ erreicht „${d.id}“ nicht, es fehlen ${Math.round(T.zuWeit * p.g)} Bildpunkte`);
+        const n = T.t[0] > 0.1 ? 15 : 11; ab = imTakt(ab, n); const c = ab + n; schaut(p, ab - 4, mitteVonDing(d)); fasst(p, d, ab, n); if (T.t[0]) p.bueck.setze(ab, n, T.t);
+        d.wo.push([c, { art: "hand", id: p.id }]); d.ort.fahre(c + 2, 15, traegt(p, d)); if (T.t[0]) p.bueck.setze(c + 2, 15, [0, 0]); p.hat = d; schaut(p, c + 14, null); return [ab, c, c + 17];
+      },
+      legt(p, a, t, w) {
+        const d = p.hat; if (!d) { melde(`„${p.id}“ hält nichts und kann nichts legen`); return; }
+        const Z = wohin(a, d, 1e6, "legt"), ort = alsFn(Z.ort), L = ort(1e6), oben = Z.drin ? [L[0], lage(Z.T, 1e6)[1] - hoehe(Z.T, 1e6) - 10, 0] : L, S = standort(p, d, oben); let ab = hin(p, t, S.x, S.blick, w);
+        const geist = { ...p, id: p.id + "@", grund: [{ ab: -1e9, pose: () => steht(p, p.x, p.blick) }], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0) }, D = { ...d, ort: ortSpur(oben), wackel: [] }, H_ = [0, 1].map(i => beideHaende(d.art) || i === nahe(seiteVon(p.blick)) ? griffAn(geist, D, i, 1e6) : {}), T = tiefe(p, p.x, p.blick, H_);
+        if (T.zuWeit) melde(`„${p.id}“ kommt mit „${d.id}“ nicht ans Ziel, es fehlen ${Math.round(T.zuWeit * p.g)} Bildpunkte`);
+        const n = T.t[0] > 0.1 ? 17 : 14, faellt_ = Z.drin ? 9 : 0; ab = imTakt(ab, n + faellt_); const c = ab + n; if (T.t[0]) p.bueck.setze(ab, n, T.t); schaut(p, ab, mitteVonDing(d)); d.ort.fahre(ab, n, Z.drin ? oben : Z.ort, { hoch: Z.drin ? 20 : 8 });
+        d.wo.push([c, Z.wo]); if (Z.drin) d.ort.fahre(c, faellt_, Z.ort, { k: faellt }); laesst(p, c + 1); if (T.t[0]) p.bueck.setze(c + 3, 13, [0, 0]); p.hat = null; schaut(p, c + 14, null); return [ab, c + faellt_, c + 14];
+      },
+      reicht(p, a, t, w) {
+        const d = p.hat, q = figuren[a.wem]; if (!d || !q) { melde(!d ? `„${p.id}“ hält nichts und kann nichts reichen` : `reicht: „${a.wem}“ ist keine Figur`); return; }
+        const s = Math.sign(q.x - p.x) || 1, b = breite(d, 0) / p.g, weit = (beideHaende(d.art) ? 24 + b : 41) * p.g; let ab = hin(p, t, q.x - s * weit, s > 0 ? 90 : 270, w); const e = dreht(q, Math.max(q.frei, ab - 12), s > 0 ? 270 : 90); ab = imTakt(Math.max(ab, e), 12); const c = ab + 12;
+        fasst(q, d, ab, 12); schaut(q, ab - 3, mitteVonDing(d)); schaut(p, ab - 3, mitteVonDing(d)); d.wo.push([c + 3, { art: "hand", id: q.id }]); d.ort.fahre(c + 2, 12, traegt(q, d)); laesst(p, c + 4); p.hat = null; q.hat = d; q.frei = c + 15; schaut(p, c + 12, f => [koerper(q, f).x, q.y - 80 * q.g]); schaut(q, c + 14, null); return [ab, c, c + 15];
+      },
+      zeigt(p, a, t, w) {
+        if (a.vor !== undefined || a.was !== undefined && p.hat && p.hat.id === a.was) { const d = p.hat; if (!d) { melde(`„${p.id}“ hält nichts und kann nichts vorzeigen`); return; } let ab = hin(p, t, p.x, 0, w); ab = imTakt(ab, 10); d.ort.fahre(ab, 10, traegt(p, d, "vor"), { k: haus }); d.wackel; if (beideHaende(d.art)) fasst(p, d, ab, 4); const e = ab + 12 + (a.dauer ?? 30); if (!a.bleibt) d.ort.fahre(e, 10, traegt(p, d)); return [ab, ab + 10, e + (a.bleibt ? 0 : 10)]; }
+        const Z = zielpunkt(a, "zeigt"), [X] = Z(1e6), s = Math.sign(X - p.x) || 1; let ab = hin(p, t, p.x, s > 0 ? 90 : 270, w); ab = imTakt(ab, 9); const i = p.hat && beideHaende(p.hat.art) ? -1 : p.hat ? 1 - nahe(s) : nahe(s); if (i < 0) melde(`„${p.id}“ hat beide Hände voll und kann nicht zeigen`); const arm = p.arme[Math.max(i, 0)];
+        arm.setze(ab, 9, f => { const K = koerper(p, f), P = Z(f), S = [K.x, K.y - 60 * p.g], v = Math.atan2(Math.abs(P[0] - S[0]), P[1] - S[1]) / RAD; return { winkel: [klemm(v, 35, 155), 2], hand: "zeigen" }; }); schaut(p, ab - 3, Z); const e = ab + 9 + (a.dauer ?? 34); if (!a.bleibt) { arm.setze(e, 11, () => null); schaut(p, e, null); } return [ab, ab + 9, a.bleibt ? ab + 14 : e + 6];
+      },
+      schiebt(p, a, t, w, zieht = false) {
+        const d = ding(a, a.was, "schiebt"); if (!d || a.x === undefined) { if (d) melde("schiebt: Es fehlt das Ziel x"); return; }
+        const [x0, y0] = lage(d, 1e6), s = Math.sign(a.x - x0) || 1, b = breite(d, 0) / 2, seite = zieht ? s : -s, xs = x0 + seite * (b + (zieht ? 22 : 15) * p.g), hh = Math.min(hoehe(d, 0) * (zieht ? 0.5 : 0.68), 46 * p.g); let ab = hin(p, t, xs, s > 0 ? 90 : 270, w); ab = imTakt(ab, 12); const c = ab + 12, von = p.x;
+        const H_ = i => f => { const [x, y] = lage(d, f); return { zu: [x + seite * b - seite * (zieht ? -1 : 1) * 1.5 * p.g, y - hh - (i === nahe(s) ? 0 : 5 * p.g)], hand: zieht ? "faust" : "offen", ...(zieht ? {} : { lage: i === nahe(s) ? "vorn" : "hinten" }) }; };
+        const eine = zieht ? [nahe(s)] : [0, 1]; for (const i of eine) p.arme[i].setze(ab, 12, H_(i)); p.lehnt.setze(ab, 12, zieht ? 6 : 13); p.bueck.setze(ab, 12, hh < 34 * p.g ? [0.35, 2] : [0, 1.5]); p.miene.push([ab + 6, a.miene ?? "muehe"]);
+        const e = geht(p, c, von + a.x - x0, { takt: a.schwer === false ? 12 : 15, schritt: 17 }); d.ort.setze(c, 0, f => [x0 + koerper(p, Math.min(f, e)).x - koerper(p, c).x, y0, 0]); if (d.R.faehrt) d.werte.weg = new Spur(f => (koerper(p, Math.min(Math.max(f, c), e)).x - von) / d.k); for (const i of eine) p.arme[i].setze(e + 2, 11, () => null); p.lehnt.setze(e + 2, 11, 0); p.bueck.setze(e + 2, 11, [0, 0]); p.miene.push([e + 6, a.danach ?? p.q.miene ?? "freundlich"]); return [ab, c + 2, e + 12];
+      },
+      zieht(p, a, t, w) { return TUT.schiebt(p, a, t, w, true); },
+      oeffnet(p, a, t, w, ziel = 1) {
+        const d = ding(a, a.was, "oeffnet"); if (!d) return; const wert = a.wert ?? "offen"; if (!d.werte[wert]) { melde(`„${d.id}“ hat keinen Wert „${wert}“`); return; }
+        const [x0] = lage(d, 1e6), s = d.R.griff === "fest" && d.R.an && Math.abs(d.R.an[0]) > d.R.b * 0.2 ? -Math.sign(d.R.an[0]) : Math.sign(x0 - p.x) || 1, P = f => d.R.griff === "fest" && d.R.an ? punkt(d, d.R.an, f) : [lage(d, f)[0] - s * breite(d, f) * 0.3, lage(d, f)[1] - hoehe(d, f)], q = P(1e6); let ab = hin(p, t, q[0] - s * 21 * p.g, s > 0 ? 90 : 270, w); const i = nahe(s), T = tiefe(p, p.x, p.blick, [0, 1].map(j => j === i ? { zu: q } : {})); if (T.zuWeit) melde(`„${p.id}“ erreicht „${d.id}“ nicht`); ab = imTakt(ab, 10); const c = ab + 10;
+        if (T.t[0]) p.bueck.setze(ab, 10, T.t); schaut(p, ab, P); p.arme[i].setze(ab, 10, f => ({ zu: q, hand: "faust" })); d.werte[wert].setze(c, 14, a.auf_wert ?? ziel); p.arme[i].setze(c, 14, { zu: [q[0] - s * 4 * p.g, q[1] - (ziel ? 8 : -2) * p.g], hand: "faust" }); p.arme[i].setze(c + 15, 11, () => null); if (T.t[0]) p.bueck.setze(c + 15, 12, [0, 0]); return [ab, c, c + 24];
+      },
+      schliesst(p, a, t, w) { return TUT.oeffnet(p, a, t, w, 0); },
+      dreht_um(p, a, t, w) { const d = p.hat; if (!d) { melde(`„${p.id}“ hält nichts und kann nichts umdrehen`); return; } const ab = imTakt(Math.max(p.frei, w ?? t), 7), z = Math.round(d.wende.bei(1e6)) + 1; d.wende.setze(ab, 14, z); return [ab, ab + 7, ab + 15]; },
+      liest(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), n = a.dauer ?? 45, d = p.hat ?? dinge[a.was]; p.neigt.setze(ab, 10, 11); if (d) p.seh.setze(ab, 6, f => { const K = koerper(p, f), s = seiteVon(K.blick); return [(s || 0) * 0.55 + 0.4 * Math.sin((f - ab) / 5), 0.8]; }); p.neigt.setze(ab + n, 10, 0); schaut(p, ab + n, null); return [ab, ab + 8, ab + n + 6]; },
+      schreibt(p, a, t, w) {
+        const d = ding(a, a.auf ?? a.was, "schreibt"); if (!d) return; const s = neueSchrift(d, a), z = s.zeichen ? null : zeilen(s, d.k), g = p.g, tafel = hoehe(d, 0) > 40 * g || lage(d, 1e6)[1] < p.y - 46 * g || p.q.steht_davor;
+        const start = d2 => (s.ab = 0, s.n = 1, spitze(d2, s, -1)), P0 = start(d); let ab, e;
+        if (z && tafel) {
+          const X = q => punkt(d, [q / d.k, 0], 1e6)[0]; ab = null; const teile = z.l.map(q => [X(q.x), X(q.x + q.b), Math.max(12, Math.round(q.b / (a.tempo ?? 9)))]); let c = hin(p, t, teile[0][0] + 21 * g, 270, w); ab = c; const plan = []; p.arme[1].setze(c, 9, () => ({ zu: hand(jetzt.f), hand: "faust" })); c += 9;
+          teile.forEach(([x0, x1, n], i) => { if (i) { const nn = 12; p.grund.push({ ab: c, pose: rutscht(p, c, nn, p.x, x0 + 21 * g, 270) }); p.x = x0 + 21 * g; plan.push([c, nn, z.l[i].von]); c += nn; } const xe = Math.max(x1 + 21 * g - 16 * g, p.x); if (xe - p.x > 5 * g) { const von = p.x; p.grund.push({ ab: c, pose: rutscht(p, c, n, von, xe, 270) }); p.x = xe; } plan.push([c, n, z.l[i].von + z.l[i].b]); c += n; });
+          const bahn = f => { let v = 0; for (const [c0, n, ziel] of plan) { if (f < c0) break; v = misch(v, ziel, klemm((f - c0) / n)); } return v; }; s.ab = ab + 9; s.n = 1e6; s.fort = f => klemm(bahn(f) / z.lang); e = c;
+          const frei_ = Math.max(...teile.map(q => q[1])) + 19 * g; if (frei_ - p.x > 3 * g) { p.grund.push({ ab: c + 3, pose: rutscht(p, c + 3, 14, p.x, frei_, 270) }); p.x = frei_; }
+        } else { const S = standort(p, { ...d, art: "stiel", R: { ...d.R, an: [0, 0] } }, [P0[0], P0[1]], "stiel"); ab = hin(p, t, p.q.hinter ? p.x : S.x, p.q.hinter ? 0 : S.blick, w); const i = nahe(seiteVon(p.blick)); s.ab = ab + 10; s.n = a.dauer ?? (s.zeichen ? 14 : Math.max(18, 3 * s.text.length)); s.fort = f => klemm((f - ab - 10) / s.n); e = s.ab + s.n; const T = tiefe(p, p.x, p.blick, [0, 1].map(j => j === i ? { zu: P0 } : {})); if (T.t[0]) { p.bueck.setze(ab, 10, T.t); p.bueck.setze(e, 12, [0, 0]); } p.arme[i].setze(ab, 10, () => ({ zu: hand(jetzt.f), hand: "faust" })); p.neigt.setze(ab, 10, 8).setze(e, 10, 0); }
+        const hand = f => { const q = spitze(d, s, f), r = seiteVon(koerper(p, f).blick) || 1; return [q[0] - r * 2.4 * g, q[1] - 2.8 * g]; };
+        p.stifte = [...(p.stifte || []), { ab: ab + 2, bis: e + 3, d, s }]; for (const x of p.arme) if (x.l.length > 1 && x.l[x.l.length - 1][0] >= ab) { const l = x.l[x.l.length - 1]; l[2] = f => ({ zu: hand(f), hand: "faust" }); x.setze(e + 2, 11, () => null); }
+        schaut(p, ab, f => spitze(d, s, f)); schaut(p, e + 4, null); return [ab, s.ab, e + 6];
+      },
+      sagt(p, a, t, w, art = "sagt") { const ab = Math.max(w ?? t, 0), n = a.dauer ?? 48; p.blasen.push({ ab, bis: a.bleibt ? 1e9 : ab + n + 20, text: String(a.text ?? a.was ?? "…"), art, seite: a.seite === "links" ? -1 : a.seite === "rechts" ? 1 : undefined }); if (art === "sagt" && !a.miene) p.miene.push([ab, a.text === "?" ? "ratlos" : "ruft"], [ab + 26, p.q.miene ?? "freundlich"]); return [ab, ab + 6, ab + (a.bleibt ? 14 : n)]; },
+      denkt(p, a, t, w) { return TUT.sagt(p, a, t, w, "denkt"); },
+      nickt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); for (const [i, v] of [[0, 13], [6, 1], [12, 11], [18, 0]]) p.neigt.setze(ab + i, 6, v); return [ab, ab + 6, ab + 24]; },
+      schuettelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); p.seh.setze(ab, 4, f => [0.9 * Math.sin((f - ab) / 3.2), 0]); p.seh.setze(ab + 30, 5, () => [0, 0]); p.miene.push([ab, a.miene ?? "ernst"], [ab + 34, p.q.miene ?? "freundlich"]); return [ab, ab + 5, ab + 34]; },
+      zuckt(p, a, t, w) { let ab = hin(p, t, p.x, 0, w); ab = imTakt(ab, 8); for (const i of freieArme(p)) { p.arme[i].setze(ab, 8, () => ({ winkel: [30, 78], hand: "offen" })); p.arme[i].setze(ab + 26, 10, () => null); } p.miene.push([ab, a.miene ?? "ratlos"], [ab + 34, p.q.miene ?? "freundlich"]); return [ab, ab + 8, ab + 36]; },
+      winkt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), i = p.hat ? freieArme(p)[0] ?? 1 : seiteVon(p.blick) ? nahe(seiteVon(p.blick)) : 1, n = a.dauer ?? 40; p.arme[i].setze(ab, 9, f => ({ winkel: seiteVon(p.blick) ? [-150, 14 + 14 * Math.sin((f - ab) / 3.4)] : [140, 18 + 18 * Math.sin((f - ab) / 3.4)], hand: "offen" })); p.arme[i].setze(ab + n, 11, () => null); return [ab, ab + 9, ab + n + 10]; },
+      freut(p, a, t, w) { const ab = imTakt(Math.max(p.frei, w ?? t), 9), n = a.dauer ?? 46, F = f => MENSCH.freude(f - ab, { blick: koerper(p, f).blick }); for (const i of freieArme(p)) { p.arme[i].setze(ab, 9, f => F(f).arme[i]); p.arme[i].setze(ab + n, 11, () => null); } p.miene.push([ab, "froh"], [ab + n + 8, p.q.miene ?? "freundlich"]); return [ab, ab + 9, ab + n + 11]; },
+      klatscht(p, a, t, w) { const ab = imTakt(Math.max(p.frei, w ?? t), 10), n = a.dauer ?? 43; for (const i of [0, 1]) { p.arme[i].setze(ab, 8, f => { const K = koerper(p, f), s = seiteVon(K.blick), u = Math.abs(Math.sin((f - ab - 10) * Math.PI / 10.7)), v = (i ? 1 : -1) * (1.6 + 8 * u); return { zu: s ? [K.x + (s * 23) * p.g, K.y - (47 + v * 0.8) * p.g] : [K.x + v * p.g, K.y - 45 * p.g], hand: "offen" }; }); p.arme[i].setze(ab + n, 11, () => null); } p.miene.push([ab, a.miene ?? "froh"], [ab + n + 8, p.q.miene ?? "freundlich"]); return [ab, ab + 10, ab + n + 11]; },
+      stemmt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); [[-15.5, -1], [15.5, 1]].forEach(([x, e], i) => freieArme(p).includes(i) && p.arme[i].setze(ab, 10, f => { const K = koerper(p, f); return { zu: [K.x + x * p.g, K.y - 36 * p.g], ellbogen: e, hand: "faust" }; })); return [ab, ab + 10, ab + 14]; },
+      gruebelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), s = seiteVon(p.blick), i = freieArme(p).includes(s ? nahe(s) : 1) ? (s ? nahe(s) : 1) : freieArme(p)[0] ?? 1; p.arme[i].setze(ab, 11, f => { const K = koerper(p, f); return { zu: [K.x + (s ? s * 14 : 5) * p.g, K.y - 65 * p.g], hand: "zeigen", lage: "vorn" }; }); p.neigt.setze(ab, 11, 6); p.miene.push([ab, a.miene ?? "skeptisch"]); p.seh.setze(ab, 8, () => [(s || 1) * 0.5, -0.8]); return [ab, ab + 11, ab + 22]; },
+      haengt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); laesst(p, ab); p.neigt.setze(ab, 10, 0); schaut(p, ab, null); return [ab, ab + 8, ab + 11]; },
+      klopft(p, a, t, w) { const d = ding(a, a.an ?? a.auf ?? a.was, "klopft"); if (!d) return; const [x0, y0] = lage(d, 1e6), s = Math.sign(x0 - p.x) || 1, h = Math.min(hoehe(d, 0) * 0.62, 58 * p.g), P = [x0 - s * Math.min(breite(d, 0) / 2, 60) * 0.4, y0 - h]; let ab = hin(p, t, P[0] - s * 26 * p.g, s > 0 ? 90 : 270, w); ab = imTakt(ab, 10); p.arme[nahe(s)].setze(ab, 8, f => ({ zu: [P[0] - s * (3 + 7 * Math.abs(Math.cos((f - ab - 10) * Math.PI / 10.7))) * p.g, P[1]], hand: "faust" })); p.arme[nahe(s)].setze(ab + 34, 11, () => null); d.wackel.push([ab + 10, 24, 0.5, 1.2]); return [ab, ab + 10, ab + 44]; },
+      drueckt(p, a, t, w) { const d = ding(a, a.auf ?? a.was, "drueckt"); if (!d) return; const s = Math.sign(lage(d, 1e6)[0] - p.x) || 1, Z = zielpunkt({ ...a, auf: d.id, bei: a.bei ?? d.R.knopf ?? [-s * d.R.b * 0.25, -d.R.h * 0.82] }, "drueckt"), P = Z(1e6); let ab = hin(p, t, P[0] - s * 25 * p.g, s > 0 ? 90 : 270, w); const i = nahe(s), T = tiefe(p, p.x, p.blick, [0, 1].map(j => j === i ? { zu: P } : {})); ab = imTakt(ab, 11); if (T.t[0]) p.bueck.setze(ab, 11, T.t).setze(ab + 18, 12, [0, 0]); schaut(p, ab, Z); p.arme[i].setze(ab, 11, () => ({ zu: P, hand: "zeigen" })); p.arme[i].setze(ab + 18, 11, () => null); aendere(d, a.werte, ab + 11, 4); return [ab, ab + 11, ab + 28]; },
+      wirft(p, a, t, w) { const d = p.hat; if (!d) { melde(`„${p.id}“ hält nichts und kann nichts werfen`); return; } const Z = wohin(a, d, 1e6, "wirft"), L = alsFn(Z.ort)(1e6), s = Math.sign(L[0] - p.x) || 1; let ab = hin(p, t, p.x, s > 0 ? 90 : 270, w); const n = Math.round(klemm(Math.abs(L[0] - p.x) / 34, 14, 26)); ab = imTakt(ab, 8 + n); p.lehnt.setze(ab, 7, -8).setze(ab + 7, 5, 9).setze(ab + 14, 12, 0); d.ort.fahre(ab, 7, f => { const q = traegt(p, d)(f); return [q[0] - s * 8 * p.g, q[1] + 6 * p.g, 0]; }); d.wo.push([ab + 8, { art: "frei" }]); const rand = Z.drin ? [L[0], lage(Z.T, 1e6)[1] - hoehe(Z.T, 1e6) - 8, 0] : null, m = Z.drin ? n - 6 : n; d.ort.fahre(ab + 8, m, rand ?? Z.ort, { k: gerade, hoch: a.hoch ?? 260 }); if (rand) { d.wo.push([ab + 8 + m, Z.wo]); d.ort.fahre(ab + 8 + m, 6, Z.ort, { k: gerade }); } laesst(p, ab + 9); p.hat = null; schaut(p, ab, mitteVonDing(d)); schaut(p, ab + n + 20, null); return [ab, ab + 8 + n, ab + n + 16]; },
+      giesst(p, a, t, w) { const d = p.hat, T = ding(a, a.auf, "giesst"); if (!d || !T) { if (!d) melde(`„${p.id}“ hält nichts und kann nicht gießen`); return; } const [x0, y0] = lage(T, 1e6), s = Math.sign(x0 - p.x) || 1; if (s > 0) melde(`giesst: Die Tülle zeigt nach links, „${p.id}“ muss rechts von „${T.id}“ stehen`); let ab = hin(p, t, x0 - s * 38 * p.g, s > 0 ? 90 : 270, w); const n = a.dauer ?? 44, an = d.R.an.map(v => v * d.k), hoch = f => { const K = koerper(p, f); return [K.x + s * 22 * p.g, K.y - 52 * p.g]; }, um = w_ => f => { const P = hoch(f), q = dreh(an, w_); return [P[0] - q[0], P[1] - q[1], w_]; }; ab = imTakt(ab, 16); d.ort.fahre(ab, 9, um(0)); d.ort.fahre(ab + 9, 8, um(s * 30)); d.ort.fahre(ab + 17 + n, 9, um(0)); d.ort.fahre(ab + 26 + n, 10, traegt(p, d)); kratzer.push({ ab: ab + 16, bis: ab + 18 + n, art: "wasser", d, s, unten: y0 - (T.R.id === "pflanze" ? 60 : 60) * T.k }); return [ab, ab + 16, ab + n + 34]; },
+      setzt(p, a, t, w) { const d = ding(a, a.auf, "setzt"); if (!d) return; if (!d.R.sitz) { melde(`Auf „${d.id}“ kann niemand sitzen`); return; } const X = punkt(d, d.R.sitz, 1e6), s = a.blick === "links" ? -1 : 1, vorn = d.q.art === "sessel", blick = vorn ? 0 : s > 0 ? 90 : 270, xs = X[0] + (vorn ? 0 : s * 9 * p.g); let ab = hin(p, t, xs, blick, w); ab = imTakt(ab, 14); const A = steht(p, xs, blick), B = { ...A, x: X[0], sitz: X, beine: [0, 1].map(i => ({ fuss: vorn ? [X[0] + (i ? 1 : -1) * 9 * p.g, p.y + 2 * p.g] : [X[0] + s * (17 + (i === nahe(s) ? 2 : -1)) * p.g, p.y - (i === nahe(s) ? 0 : 2 * p.g)] })) }, n = 15; B.arme = vorn ? [{ winkel: [16, 30] }, { winkel: [16, 30] }] : [{ winkel: [30, 52] }, { winkel: [26, 50] }]; const sitzt = u => { if (u >= 1) return B; const hy = p.y - (MENSCH.HUEFTE - 2 + 5.6) * p.g, S = [misch(xs, X[0], u), misch(hy + 8 * p.g, X[1], u)]; return { ...A, x: S[0], sitz: S, beine: [0, 1].map(i => ({ fuss: misch(A.beine[i].fuss, B.beine[i].fuss, weich(u * 1.3)) })), lehne: vorn ? 0 : 20 * Math.sin(Math.PI * u), arme: [0, 1].map(i => ({ von: A.arme[i], nach: B.arme[i], t: u })) }; };
+        p.grund.push({ ab, pose: f => sitzt(weich((f - ab) / n)) }); p.sitzt = { A, sitzt, xs, blick }; if (d.werte.mulde) d.werte.mulde.setze(ab + 10, 8, 1); return [ab, ab + 14, ab + 18]; },
+      steht_auf(p, a, t, w) { const S = p.sitzt; if (!S) { melde(`„${p.id}“ sitzt nicht`); return; } const ab = Math.max(p.frei, w ?? t); p.grund.push({ ab, pose: f => { const u = 1 - weich((f - ab) / 15); return u <= 0 ? S.A : S.sitzt(u); } }); p.sitzt = null; p.x = S.xs; p.blick = S.blick; return [ab, ab + 12, ab + 16]; },
+      bueckt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), n = a.dauer ?? 24; p.bueck.setze(ab, 12, [a.tief ?? 0.8, 2]).setze(ab + 12 + n, 12, [0, 0]); return [ab, ab + 12, ab + 24 + n]; },
+      schaut(p, a, t, w) { const ab = Math.max(w ?? t, 0), Z = zielpunkt(a, "schaut"); schaut(p, ab, Z); return [ab, ab + 5, ab + 10]; }
+    };
+    TUT.geht = (p, a, t, w) => TUT.kommt(p, { ...a, x: a.x === "links" ? -170 : a.x === "rechts" ? 2090 : a.x }, t, w); TUT.stellt = TUT.haengt_auf = TUT.klebt = TUT.legt;
+    /* seitlicher Schritt beim Schreiben: gleichmäßig, die Füße setzen um */
+    const rutscht = (p, ab, n, von, bis, blick) => { const w = { von, bis, y: p.y, g: p.g, ab, takt: 12, schritt: 12, blick }, d = MENSCH.gang(ab, w).dauer, E = steht(p, bis, blick); return f => f >= ab + n ? E : { ...E, ...MENSCH.gang(ab + (f - ab) * d / n, w) }; };
+    const jetzt = { f: 0 };
+    let nummer = 0;
+    function neueSchrift(d, a) { if (a.text && !a.feld && d.q.leer === undefined) d.q = { ...d.q, leer: true }; const s = { nr: `${stueck.kennung ?? "h"}${++nummer}`, ab: 0, n: 1, feld: a.feld ?? feldVon(d), text: a.text, zeichen: a.zeichen, art: a.schrift ?? "zilla", links: a.links, gruen: stueck.gruen === "strich" || a.gruen, dick: a.dick }; if (!a.text && !a.zeichen) melde(`Beim Schreiben auf „${d.id}“ fehlt text oder zeichen`); if (a.zeichen && !ZEICHEN[a.zeichen]) melde(`Das Zeichen „${a.zeichen}“ gibt es nicht: ${Object.keys(ZEICHEN).join(", ")}`); if (a.text && requisitStift.satz(a.text, s.feld[2] * d.k, s.feld[3] * d.k, "zilla").gr < requisitStift.KLEINSTE) melde(`„${a.text}“ wird auf „${d.id}“ kleiner als ${requisitStift.KLEINSTE} Bildpunkte`); d.schrift.push(s); return s; }
+    /* Punkt, auf den etwas zeigt: ein Ding, eine Figur oder x und y */
+    function zielpunkt(a, titel) { const n = a.auf ?? a.wem ?? a.was; if (n === undefined) return () => [a.x ?? 960, a.y ?? 400]; const q = figuren[n], d = dinge[n]; if (!q && !d) { melde(`${titel}: „${n}“ kommt nicht vor`); return () => [960, 400]; } return q ? f => { const K = koerper(q, f); return [K.x, K.y - 70 * q.g]; } : f => { const [x, y] = lage(d, f); return a.bei ? punkt(d, a.bei, f) : nah || !d.R.an || d.R.griff !== "fest" ? [x, y - hoehe(d, f) / 2] : punkt(d, d.R.an, f); }; }
+    function aendere(d, werte, ab, n, k = weich) { for (const w in werte || {}) if (d.werte[w]) d.werte[w].setze(ab, n, werte[w], k); else if (["text", "rueck"].includes(w)) (d.texte ??= []).push([ab, w, werte[w]]); else melde(`„${d.id}“ hat keinen Wert „${w}“; es kennt ${Object.keys(d.werte).join(", ") || "keinen"}`); }
+
+    /* ---- Was die große Hand tut ------------------------------------------ */
+    const HTUT = {
+      nimmt(h, a, t, w, folgt) { const d = ding(a, a.was, "nimmt"); if (!d) return; const G_ = griff(h, d), auf_ = f => ({ ...G_(f), haltung: G_(f).haltung === "griff" ? "offen" : "flach" }); let ab = imTakt(Math.max(h.frei, w !== undefined ? w - 14 : t), 18); const c = kommt(h, ab, auf_); handSetze(h, c - 3, 7, G_); d.wo.push([ab, { art: "hand", id: h.id }]); h.hat = d; d.mass.setze(c + 4, 8, 1.05); if (!folgt) return [ab, c + 4, gehtWeg(h, c + 14)]; return [ab, c + 4, c + 12]; },
+      legt(h, a, t, w, folgt) {
+        const d = h.hat ?? ding(a, a.was, "legt"); if (!d) return; const neu_ = !h.hat, Z = wohin(a, d, 1e6, "legt"), L = alsFn(Z.ort)(1e6), G_ = griff(h, d); let ab = imTakt(Math.max(h.frei, w !== undefined ? w - (neu_ ? 8 : 0) : t), 17); const n = 17, c = ab + n, oben = Z.drin ? [L[0], lage(Z.T, 1e6)[1] - hoehe(Z.T, 1e6) - 6, 0] : null;
+        if (neu_) { d.da = false; (d.sicht ??= []).push([ab, true]); const O = draussen(h, L[0], oben ? oben[1] : L[1]); d.ort = ortSpur([...O, a.dreh ?? 0]); d.wo.push([ab, { art: "hand", id: h.id }]); d.mass.setze(ab, 0, 1.05); h.l.push({ ab, n: 0, z: G_, k: weich }); }
+        d.ort.fahre(ab, n, oben ?? Z.ort, { k: neu_ ? haus : weich, hoch: neu_ ? 0 : 40 }); d.mass.setze(c - 5, 5, 1); d.wo.push([Z.drin ? c + 1 : c + (folgt ? 8 : 21), Z.wo]); let e = c; if (Z.drin) { d.ort.fahre(c + 1, 9, Z.ort, { k: faellt }); e = c + 10; }
+        const L2 = G_(1e6), P = Z.drin ? { ...L2, x: L2.x - L[0] + oben[0], y: L2.y - L[1] + oben[1] } : null; handSetze(h, c + 1, 6, f => ({ ...(P ?? G_(f)), haltung: "flach" })); h.hat = null; if (!folgt) gehtWeg(h, c + 8); return [ab, e, c + (folgt ? 9 : 14)];
+      },
+      haelt(h, a, t, w) { const d = ding(a, a.was, "haelt"); if (!d) return; const L = [a.x ?? lage(d, 0)[0], a.y !== undefined ? a.y + hoehe(d, 0) / 2 : lage(d, 0)[1], a.dreh ?? 0], G_ = griff(h, d), ab = imTakt(Math.max(h.frei, w ?? t), 16), O = draussen(h, L[0], L[1]); d.da = false; (d.sicht ??= []).push([ab, true]); d.ort = ortSpur([...O, 0]); d.wo.push([ab, { art: "hand", id: h.id }]); d.ort.fahre(ab, 16, L, { k: haus }); h.l.push({ ab, n: 0, z: G_, k: weich }); h.hat = d; return [ab, ab + 12, ab + 20]; },
+      geht(h, a, t, w) { const ab = Math.max(h.frei, w ?? t); if (!h.l.length) return [ab, ab, ab]; return [ab, ab + 8, gehtWeg(h, ab)]; },
+      bewegt(h, a, t, w) { const d = h.hat; if (!d) { melde(`Die Hand hält nichts und kann nichts bewegen`); return; } const [x0, y0, w0] = lage(d, 1e6), ab = imTakt(Math.max(h.frei, w ?? t), 14); d.ort.fahre(ab, a.dauer ?? 16, [a.x ?? x0, a.y !== undefined ? a.y + hoehe(d, 0) / 2 : y0, a.dreh ?? w0]); return [ab, ab + 14, ab + (a.dauer ?? 16) + 2]; },
+      schuettelt(h, a, t, w) { const d = h.hat; if (!d) { melde("Die Hand hält nichts und kann nichts schütteln"); return; } const ab = Math.max(h.frei, w ?? t), n = a.dauer ?? 32; d.wackel.push([ab, n, 9, 0.95]); return [ab, ab + 4, ab + n]; },
+      dreht_um(h, a, t, w, folgt) { const d = h.hat ?? ding(a, a.was, "dreht_um"); if (!d) return; let ab = Math.max(h.frei, w ?? t); const G_ = griff(h, d), fest = !!h.hat; if (!fest) { ab = kommt(h, Math.max(h.frei, w !== undefined ? w - 14 : t), G_, 14); d.wo.push([ab - 14, { art: "hand", id: h.id }]); } ab = imTakt(ab + 2, 9); const z = Math.round(d.wende.bei(1e6)) + 1, [x0, y0, w0] = lage(d, 1e6); d.wende.setze(ab, 18, z); d.ort.fahre(ab, 9, [x0, y0 - 46, w0]).fahre(ab + 9, 9, [x0, y0, w0]); if (!fest) { d.wo.push([ab + (folgt ? 25 : 38), { art: "frei" }]); handSetze(h, ab + 19, 6, f => ({ ...G_(f), haltung: "flach" })); if (!folgt) gehtWeg(h, ab + 25); } return [ab, ab + 9, ab + 24]; },
+      schiebt(h, a, t, w, folgt) { const d = ding(a, a.was, "schiebt"); if (!d) return; const Z = f => { const [x, y] = lage(d, f), q = h.von === "links" ? -1 : 1; return { ...HALT.auf, x: x + (["unten", "oben"].includes(h.von) ? 0 : q * breite(d, 0) * 0.12), y: y - hoehe(d, 0) * (h.von === "unten" ? 0.35 : 0.5) }; }; let ab = kommt(h, Math.max(h.frei, w !== undefined ? w - 14 : t), Z); ab = imTakt(ab + 2, 4); const L = wohin(a, d, 1e6, "schiebt"), n = a.dauer ?? Math.round(klemm(weite(lage(d, 1e6), alsFn(L.ort)(1e6)) / 28, 14, 34)); d.ort.fahre(ab, n, L.ort); if (!folgt) gehtWeg(h, ab + n + 3); return [ab, ab + n - 3, ab + n + 8]; },
+      wischt(h, a, t, w, folgt) { const l = [].concat(a.was ?? []).map(n => ding(a, n, "wischt")).filter(Boolean), s = h.von === "links" ? 1 : -1, ys = l.length ? l.reduce((m, d) => m + lage(d, 1e6)[1] - hoehe(d, 0) / 2, 0) / l.length : a.y ?? 560, von = s < 0 ? 1840 : 80, bis = s < 0 ? -260 : 2180; let ab = kommt(h, Math.max(h.frei, w !== undefined ? w - 12 : t), () => ({ ...HALT.auf, an: "mitte", x: von, y: ys }), 12); ab = imTakt(ab, 6); const n = a.dauer ?? 26, X = f => misch(von, bis, weich((f - ab) / n)); handSetze(h, ab, 0, f => ({ ...HALT.auf, an: "mitte", x: X(f), y: ys + 26 * Math.sin((f - ab) / 4) })); for (const d of l) { const L = lage(d, 1e6), rand = s * (breite(d, 0) / 2 + 170); d.ort.setze(ab, 0, f => { const x = X(f) + rand; return s < 0 ? [Math.min(L[0], x), L[1], L[2] - 12 * klemm((L[0] - x) / 300)] : [Math.max(L[0], x), L[1], L[2] + 12 * klemm((x - L[0]) / 300)]; }); (d.sicht ??= []).push([ab + n + 1, false]); } h.l.push({ ab: ab + n, n: 0, weg: true, z: () => null, k: weich }); return [ab, ab + 6, ab + n]; },
+      zeigt(h, a, t, w, folgt, H0 = HALT.spitz) { const Z = zielpunkt(a, "zeigt"), z = f => { const [x, y] = Z(f), v = dreh([0, 1], h.dreh); return { ...H0, x: x + v[0] * 16, y: y + v[1] * 16 }; }, ab = imTakt(Math.max(h.frei, w ?? t), 12), c = kommt(h, ab, z, 12); if (!folgt && !a.bleibt) gehtWeg(h, c + (a.dauer ?? 30)); return [ab, c, c + (a.bleibt || folgt ? 6 : (a.dauer ?? 30) + 8)]; },
+      tippt(h, a, t, w, folgt) { const Z = zielpunkt(a, "tippt"), v = dreh([0, 1], h.dreh), H0 = q => f => { const [x, y] = Z(f); return { ...HALT.tippt, x: x + v[0] * q, y: y + v[1] * q }; }, start = Math.max(h.frei, w !== undefined ? w - 10 : t), c0 = kommt(h, start, H0(70), 12), ab = imTakt(c0, 4); handSetze(h, ab, 4, H0(4)); handSetze(h, ab + 6, 6, H0(70)); const d = dinge[a.auf ?? a.was]; if (d) { d.mass.setze(ab + 3, 2, 0.97).setze(ab + 7, 4, 1); aendere(d, a.werte, ab + 4, 5); } if (!folgt) gehtWeg(h, ab + 14); return [start, ab + 4, ab + 16]; },
+      schreibt(h, a, t, w, folgt) {
+        const d = ding(a, a.auf ?? a.was, "schreibt"); if (!d) return; const s = neueSchrift(d, a); s.ab = 0; const lang = s.zeichen ? zuege(s, d.k).lang : zeilen(s, d.k).lang; s.n = a.dauer ?? Math.round(klemm(lang / (s.zeichen ? 34 : 17), s.zeichen ? 9 : 16, 80)); const start = Math.max(h.frei, w !== undefined ? w - 12 : t), Z = f => mitStift(h, ...spitze(d, s, f)); s.ab = 1e6; const c = imTakt(kommt(h, start, Z, 13) + 1, s.zeichen ? s.n : 0); s.ab = c;
+        if (!folgt) { const P = c + s.n + 3; gehtWeg(h, P); } return [start, s.zeichen ? c + s.n : c, c + s.n + 8];
+      },
+      stempelt(h, a, t, w, folgt) {
+        const d = ding(a, a.auf, "stempelt"); if (!d) return; const F = a.feld ?? d.R.stempel ?? [d.R.b * 0.12, -d.R.h * 0.22, d.R.b * 0.6, d.R.h * 0.2], st = dinge["stempel " + h.id] ?? lege({ id: "stempel " + h.id, art: "stempel", x: -900, y: 400 }), hoch = v => f => { const P = punkt(d, [F[0], F[1]], f); return [P[0], P[1] - v, 0]; }, start = Math.max(h.frei, w !== undefined ? w - 18 : t), c = imTakt(start + 14, 5), P = hoch(170)(start);
+        if (h.hat !== st) { st.ort = ortSpur([...draussen(h, P[0], P[1]), 0]); st.wo.push([start, { art: "hand", id: h.id }]); h.l.push({ ab: start, n: 0, z: griff(h, st), k: weich }); h.hat = st; } st.ort.fahre(start, 13, hoch(170), { k: haus }).fahre(c, 5, hoch(0), { k: faellt }).fahre(c + 9, 8, hoch(190));
+        d.schrift.push({ nr: `st${++nummer}`, ab: c + 5, n: 1, feld: F, text: a.text ?? "OK", art: "mono", stempel: true }); d.wackel.push([c + 5, 12, 1.2, 1.4]); if (!folgt) gehtWeg(h, c + 18); return [start, c + 5, c + (folgt ? 17 : 30)];
+      },
+      oeffnet(h, a, t, w, folgt, ziel = 1) { const d = ding(a, a.was, "oeffnet"); if (!d) return; const wert = a.wert ?? "offen"; if (!d.werte[wert]) { melde(`„${d.id}“ hat keinen Wert „${wert}“`); return; } const P = f => { const u = d.werte[wert].bei(f), b = punkt(d, d.R.griff === "fest" && d.R.an ? d.R.an : [d.R.b * 0.3, -d.R.h], 0); return { ...HALT.karte, x: b[0], y: b[1] - (d.q.art === "schublade" ? -62 : 70) * d.k * u }; }; const start = Math.max(h.frei, w !== undefined ? w - 14 : t), c = imTakt(kommt(h, start, P) + 2, 2); d.werte[wert].setze(c, 16, ziel); if (!folgt) gehtWeg(h, c + 20); return [start, c + 2, c + 22]; },
+      schliesst(h, a, t, w, folgt) { return HTUT.oeffnet(h, a, t, w, folgt, 0); },
+      reisst(h, a, t, w) { const d = ding(a, a.was, "reisst"); if (!d) return; const l = handVon("hand-links"), r = handVon("hand"), start = Math.max(l.frei, r.frei, w !== undefined ? w - 14 : t), seite = (g_, s) => f => { const q = griff(g_, d)(f), u = d.riss ? weich((f - d.riss[0]) / d.riss[1]) : 0; return { ...q, x: q.x + s * u * 90, y: q.y + 14 * u }; }; kommt(l, start, seite(l, -1)); const c = imTakt(kommt(r, start, seite(r, 1)) + 2, 3); d.riss = [c, 12]; d.wo.push([start, { art: "hand", id: r.id }]); r.frei = l.frei = c + 26; return [start, c + 3, c + 26]; },
+      giesst(h, a, t, w) {
+        const d = h.hat, T = ding(a, a.auf, "giesst"); if (!d) { melde("Die Hand hält nichts und kann nicht gießen"); return; } if (!T) return;
+        /* Die Kanne kommt so über den Topf, dass das Wasser hineinfällt; danach steht sie wieder aufrecht in der Hand */
+        const an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k), n = a.dauer ?? 44, W_ = -30, [X, Y] = lage(T, 1e6), unten = Y - 60 * T.k, u = dreh([-86 * d.k, -88 * d.k], W_);
+        const F = [X + 40 * d.k - u[0], unten - 42 * d.k - u[1]], P = [F[0] + dreh(an, W_)[0], F[1] + dreh(an, W_)[1]], um = q => { const v = dreh(an, q); return [P[0] - v[0], P[1] - v[1], q]; }, ab = imTakt(Math.max(h.frei, w !== undefined ? w - 14 : t), 24);
+        d.ort.fahre(ab, 14, um(0)).fahre(ab + 13, 10, um(W_)).fahre(ab + 24 + n, 9, um(0));
+        kratzer.push({ ab: ab + 23, bis: ab + 26 + n, art: "wasser", d, s: -1, unten }); return [ab, ab + 24, ab + n + 34];
+      }
+    };
+    HTUT.zeichnet = HTUT.streicht = (h, a, ...r) => HTUT.schreibt(h, { zeichen: "linie", ...a }, ...r); HTUT.klebt = HTUT.stellt = HTUT.steckt = HTUT.haengt = HTUT.legt; HTUT.drueckt = HTUT.klopft = HTUT.tippt;
+
+    /* ---- Was ein Ding von selbst tut ------------------------------------- */
+    const DTUT = {
+      erscheint(d, a, t) { (d.sicht ??= []).push([t, true]); d.mass.setze(t, 0, 0); d.mass.setze(t, 10, 1, haus); return [t, t + 4, t + 10]; },
+      verschwindet(d, a, t) { const n = 9; d.mass.setze(t, n, 0); (d.sicht ??= []).push([t + n, false]); return [t, t + 6, t + n]; },
+      faellt(d, a, t) { const L = lage(d, 1e6), ziel = wohin({ x: L[0], y: nah ? L[1] - hoehe(d, 0) / 2 : L[1], ...a }, d, 1e6, "faellt"), n = 19; (d.sicht ??= []).push([t, true]); if (d.kommtNeu) { d.ort.setze(t, 0, [alsFn(ziel.ort)(1e6)[0], -60, a.schief ?? 0]); } d.ort.fahre(t, n, ziel.ort, { k: prallt }); if (ziel.wo.art !== "frei") d.wo.push([t + 11, ziel.wo]); return [t, t + 12, t + n]; },
+      kommt(d, a, t) { const L = lage(d, 1e6), von = a.von === "links" ? -breite(d, 0) : a.von === "oben" ? null : W + breite(d, 0), n = a.dauer ?? 22; (d.sicht ??= []).push([t, true]); d.ort.setze(t, 0, von === null ? [L[0], -40, 0] : [von, L[1], 0]); d.ort.fahre(t, n, L, { k: haus }); if (d.R.faehrt) d.werte.weg = new Spur(f => (lage(d, f)[0] - (von ?? 0)) / d.k); return [t, t + n - 6, t + n]; },
+      geht(d, a, t) { const L = lage(d, 1e6), n = a.dauer ?? 24, x = a.nach === "links" ? -breite(d, 0) : W + breite(d, 0); if (a.nach === "oben") d.ort.fahre(t, n, [L[0], -60, 0], { k: faellt }); else d.ort.fahre(t, n, [x, L[1], L[2]], { k: faellt }); if (d.R.faehrt) d.werte.weg = new Spur(f => (lage(d, f)[0] - L[0]) / d.k); (d.sicht ??= []).push([t + n, false]); return [t, t + 6, t + n]; },
+      wandert(d, a, t) { const L = lage(d, 1e6), Z = wohin(a, d, 1e6, "wandert"), n = a.dauer ?? Math.round(klemm(weite(L, alsFn(Z.ort)(1e6)) / 24, 14, 48)); d.ort.fahre(t, n, Z.ort, { hoch: a.hoch ?? 0 }); if (d.R.faehrt) d.werte.weg = new Spur(f => (lage(d, f)[0] - L[0]) / d.k); if (Z.wo.art !== woBei(d, 1e6).art) d.wo.push([t + n, Z.wo]); return [t, t + n - 3, t + n]; },
+      rollt(d, a, t) { const L = lage(d, 1e6), n = a.dauer ?? 30, r = hoehe(d, 0) / 2, X = a.x ?? L[0], w = (X - L[0]) / r / RAD; d.ort.setze(t, 0, f => { const u = weich((f - t) / n), v = w * u, q = dreh([0, r], v); return [misch(L[0], X, u) + q[0], L[1] - r + q[1], v]; }); return [t, t + n - 3, t + n]; },
+      kippt(d, a, t) { const s = a.nach === "links" ? -1 : 1, L = lage(d, 1e6), b = breite(d, 0) / 2, e = [L[0] + s * b, L[1]], n = 16, w = a.weit ?? 90; d.ort.setze(t, 0, f => { const v = s * w * prallt((f - t) / n), q = dreh([-s * b, 0], v); return f < t ? L : [e[0] + q[0], e[1] + q[1], v]; }); return [t, t + 10, t + n]; },
+      dreht_um(d, a, t) { d.wende.setze(t, 16, Math.round(d.wende.bei(1e6)) + 1); return [t, t + 8, t + 16]; },
+      aendert(d, a, t) { const n = a.dauer ?? 18; aendere(d, a.werte, t, n, a.gleichmaessig ? gerade : weich); return [t, t + Math.min(6, n), t + n]; },
+      oeffnet(d, a, t) { return DTUT.aendert(d, { ...a, werte: { [a.wert ?? "offen"]: 1 } }, t); },
+      schliesst(d, a, t) { return DTUT.aendert(d, { ...a, werte: { [a.wert ?? "offen"]: 0 } }, t); },
+      waechst(d, a, t) { const n = a.dauer ?? 16; if (d.werte.wachs) d.werte.wachs.setze(t, n, a.auf ?? 1); else d.mass.setze(t, n, a.auf ?? 1.3); return [t, t + n - 4, t + n]; },
+      wackelt(d, a, t) { const n = a.dauer ?? 28; d.wackel.push([t, n, a.weit ?? 5, 0.9]); return [t, t + 2, t + n]; },
+      klingelt(d, a, t) { const n = a.dauer ?? 42; if (d.werte.schwung) d.werte.schwung.setze(t, 0, f => f > t + n ? 0 : 22 * Math.sin((f - t) * Math.PI / 5.35) * (1 - ((f - t) / n) ** 2)); else d.wackel.push([t, n, 4, 1.5]); kratzer.push({ ab: t, bis: t + n, art: "laut", d }); return [t, t + 3, t + n]; }
+    };
+    DTUT.steigt = DTUT.wandert; DTUT.faehrt = DTUT.wandert;
+
+    /* ---- Plan ------------------------------------------------------------ */
+    for (const q of stueck.dinge || []) lege(q);
+    const tut = (stueck.tut || []).map((a, i) => ({ ...a, i }));
+    /* Was erst im Lauf der Szene kommt, ist vorher nicht da */
+    for (const id in dinge) { const erste = tut.find(a => a.wer === id || [].concat(a.was ?? []).includes(id)); if (erste && (erste.wer === id && ["erscheint", "kommt"].includes(erste.tut) || erste.wer === id && erste.tut === "faellt" && erste.ab !== 0 && !erste.liegt)) { dinge[id].da = false; dinge[id].kommtNeu = true; } }
+    for (const q of stueck.figuren || []) rufe(q);
+    if ((stueck.figuren || []).length > 3) melde("Höchstens drei Figuren in einem Bild");
+    const aus = []; let ende = 0, beginn = 0;
+    for (const a of tut) {
+      for (const n in a) if (!FELDER.has(n)) melde(`Handlung ${a.i + 1}: Das Feld „${n}“ gibt es nicht`);
+      const wunsch = soll[a.i] ?? a.ab ?? undefined, t = a.mit ? beginn : ende, p = figuren[a.wer], d = dinge[a.wer], hand = !p && !d && /^hand(-|$)/.test(a.wer ?? "") ? handVon(a.wer) : null, wort = `Handlung ${a.i + 1} (${a.wer} ${a.tut})`; let r;
+      merke.clear(); const vorher = fehler.length;
+      /* Ein Ding, das noch jemand hält, hinlegt oder das noch fällt, ist erst danach frei */
+      const was = [].concat(a.was ?? []).map(n => dinge[n]).filter(Boolean), hatte = (p || hand)?.hat, frei = Math.max(-1, ...was.filter(e => e.zuletzt !== a.wer).map(e => e.benutzt ?? -1)), T0 = d ? t : Math.max(t, frei), W0 = wunsch === undefined ? undefined : Math.max(wunsch, d ? wunsch : frei);
+      const liste = p ? TUT : d ? DTUT : hand ? HTUT : null;
+      if (!liste) { melde(`${wort}: „${a.wer}“ ist weder Figur noch Ding noch Hand`); aus.push({ i: a.i, ab: t, treffer: t, ende: t }); continue; }
+      if (!liste[a.tut]) { melde(`${wort}: „${a.tut}“ gibt es hier nicht; möglich sind ${Object.keys(liste).join(", ")}`); aus.push({ i: a.i, ab: t, treffer: t, ende: t }); continue; }
+      if (a.miene && p) p.miene.push([wunsch ?? Math.max(t, p.frei), a.miene]); if (a.miene && !MIENEN[a.miene]) melde(`Die Miene „${a.miene}“ gibt es nicht: ${Object.keys(MIENEN).join(", ")}`);
+      if (hand) { const n = tut.slice(a.i + 1).find(b => b.wer === a.wer), folgt = !!n && !(n.wort || n.ab !== undefined || soll[n.i] !== undefined && soll[n.i] !== null) && tut.slice(a.i + 1, n.i).every(b => b.mit) || a.bleibt || !!n && ["nimmt", "haelt"].includes(a.tut); if (a.tut === "stempelt" && folgt && n?.tut !== "stempelt") r = liste[a.tut](hand, a, T0, W0, false); else r = liste[a.tut](hand, a, T0, W0, folgt); }
+      else if (d) { let s = Math.max(wunsch ?? t, 0); if (s > 0 && viertel.length) { const probe = { erscheint: 4, faellt: 12, klingelt: 3, kippt: 10, wackelt: 2, dreht_um: 8 }[a.tut]; if (probe) s = imTakt(s, probe, wunsch !== undefined ? 5 : 0); } r = liste[a.tut](d, a, Math.max(s, d.frei ?? 0)); if (r) d.frei = a.tut === "wackelt" ? d.frei : r[2]; }
+      else r = liste[a.tut](p, a, T0, W0);
+      r ??= [t, t, t]; for (const e of new Set([...was, hatte, (p || hand)?.hat, d && !["wackelt", "klingelt", "aendert", "waechst"].includes(a.tut) ? d : null])) if (e) { e.benutzt = ["legt", "stellt", "klebt", "haengt_auf", "steckt", "haengt"].includes(a.tut) ? r[1] + 4 : r[2]; e.zuletzt = a.wer; }
+      if (p && !["sagt", "denkt", "schaut"].includes(a.tut)) p.frei = Math.max(p.frei, r[2]); if (hand) hand.frei = Math.max(hand.frei, r[2]);
+      for (let k = vorher; k < fehler.length; k++) if (!fehler[k].startsWith("Handlung")) fehler[k] = `${wort}: ${fehler[k]}`;
+      aus.push({ i: a.i, ab: Math.round(r[0]), treffer: Math.round(r[1]), ende: Math.round(r[2]), klang: KLANG[a.tut] }); beginn = r[0]; ende = Math.max(a.mit ? ende : 0, r[2]);
+    }
+    merke.clear();
+    const n = Math.max(2, Math.ceil(Math.max(...aus.map(a => a.ende), ...Object.values(haende).map(h => h.frei), 0)) + 1);
+
+    /* ---- Ein Bild -------------------------------------------------------- */
+    function hintergrund() {
+      const boden = (l, r) => NATUR.platte(l, r, GRUND + 4, { tiefe: 62, dicke: 18 });
+      if (buehne === "frei") return "";
+      if (buehne === "tisch") return `<rect x="110" y="70" width="1700" height="1100" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`;
+      if (buehne === "kante") return NATUR.platte(90, 1830, GRUND + 6, { tiefe: 120, dicke: 26, strich: 6 });
+      if (buehne === "zimmer") return `<rect x="-20" y="${GRUND - 74}" width="1960" height="50" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + boden(-200, 2120);
+      if (buehne === "draussen") return NATUR.wolke(420, 210, 230, { form: 0 }) + NATUR.wolke(1480, 170, 190, { form: 1 }) + boden(-200, 2120) + pfadZug([250, 700, 1220, 1690].map((x, i) => `M${x + i * 13},${GRUND - 14}l-9,-24m9,24l2,-30m-2,30l13,-22`).join(""), 4);
+      return boden(stueck.von ?? 230, stueck.bis ?? 1690);
+    }
+    const grund = `<defs>${requisitStift.defs}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>` + hintergrund();
+    function bild(f) {
+      jetzt.f = f; for (const d of Object.values(dinge)) { for (const s of d.schrift) if (s.fort) { const u = s.fort(f); s.ab = f - u * 1e4; s.n = 1e4; if (u <= 0) s.ab = f + 1; } if (d.texte) { d.q = { ...d.q0 ?? (d.q0 = d.q) }; for (const [ab, w, v] of d.texte) if (f >= ab) d.q[w] = v; } }
+      const stellen = {}, lose = reihe.filter(d => d.R && ["frei", "auf"].includes(woBei(d, f).art)), fertig = new Set(); let s = "", oben = "", vorn = "";
+      const figur = p => { const S = stellen[p.id] = stelleFigur(p, f); let st = ""; for (const q of p.stifte || []) if (f >= q.ab && f < q.bis) { const [x, y] = spitze(q.d, q.s, f), r = seiteVon(koerper(p, f).blick) || 1; st = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r > 0 ? 180 + 38 : -38})"><path d="M0,0L16,-6H${8 * p.g}V6H16Z" fill="${WEISS}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`; } return st + S.svg; };
+      const malt = d => { if (fertig.has(d)) return ""; fertig.add(d); let r = reihe.filter(p => p.grund && p.q.hinter === d.id).map(p => (fertig.add(p), figur(p))).join("") + male(d, f); for (const e of lose) if (woBei(e, f).art === "auf" && woBei(e, f).id === d.id) r += malt(e); return r; };
+      for (const d of lose) if (!(woBei(d, f).art === "auf") && !d.q.vorn) s += malt(d);
+      for (const p of reihe) if (p.grund && !fertig.has(p)) s += figur(p);
+      for (const d of lose) if (!fertig.has(d)) vorn += malt(d);
+      for (const p of Object.values(figuren)) for (const b of p.blasen) oben += blase(p, b, f, stellen[p.id]);
+      const haendeSvg = maleHaende(f);
+      for (const k of kratzer) if (f >= k.ab && f < k.bis) oben += beiwerk(k, f);
+      return grund + s + vorn + haendeSvg + oben;
+    }
+    function beiwerk(k, f) {
+      if (k.art === "laut") { const [x, y] = lage(k.d, f), h = hoehe(k.d, f), b = breite(k.d, f) / 2 + 26, u = (f - k.ab) % 11 / 11; let d = ""; for (const s of [-1, 1]) for (const i of [0, 1, 2]) { const a = (-28 + i * 28) * RAD, r0 = b + 16 * u, r = r0 + 26 * (1 - u); d += `M${r1(x + s * r0 * Math.cos(a))},${r1(y - h / 2 + r0 * Math.sin(a))}L${r1(x + s * r * Math.cos(a))},${r1(y - h / 2 + r * Math.sin(a))}`; } return pfadZug(d, 5); }
+      if (k.art === "wasser") { const P = punkt(k.d, [-86, -88], f); let d = ""; for (let i = 0; i < 7; i++) { const u = ((f - k.ab) / 13 + i / 7) % 1; if ((f - k.ab) / 13 + i / 7 < 1 && i / 7 + (f - k.ab) / 13 < u) continue; const y = P[1] + (k.unten - P[1]) * u * u, x = P[0] - 34 * k.d.k * u + (i % 3 - 1) * 8; if (y < k.unten) d += `M${r1(x)},${r1(y)}l${nah ? "-7,40" : "-3,17"}`; } return pfadZug(d, nah ? 9 : 5); }
+      return "";
+    }
+    return { n, tut: aus, fehler, bild, dinge, figuren };
+  }
+  return { plane, MIENEN };
+})();

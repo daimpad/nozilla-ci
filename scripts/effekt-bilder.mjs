@@ -3,7 +3,7 @@
 
      node scripts/effekt-bilder.mjs <auftrag.json> <ergebnis.json>
 
-   Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "bilder": [[f, staerke], …]}]}
+   Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "koepfe": {name: KOPF}, "bilder": [[f, staerke], …]}]}
              ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu jedes Bild einmal auf Abbrüche und die Prüfung,
              ob dasselbe Bild gleich bleibt
              mit "messen": true statt der Bilder je Bild, wie viel sich gegen das vorige ändert (scripts/build-takt.py)
@@ -60,6 +60,7 @@ async function zeichne({ auftrag, schriften }) {
   SCHRIFTEN = schriften;
   await Promise.all([...document.fonts].map(s => s.load()));
   Object.assign(SZENEN, auftrag.szenen || {});
+  Object.assign(KOPF, auftrag.koepfe || {});
   const e = EFFEKTE[auftrag.js], serie = new XMLSerializer();
   const el = e.leinwand ? Object.assign(document.createElement("canvas"), { width: W, height: H }) : document.createElementNS(NS, "svg");
   if (!e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);

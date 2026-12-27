@@ -75,6 +75,7 @@ Je Zeile: Nummer (fest, für Absprachen), Kennung für `art`, Name, wofür er st
 
 - 670 `einfrieren` Einfrieren: Innehalten für einen Gedanken (eigen; 3,4 s)
 - 652 `gluehen` Glühen: etwas ist wertvoll oder heikel (Szene; `motiv`: Ding; Schleife; grün)
+- 677 `handlung` Handlung: wer was mit einem Ding tut (HANDLUNG.md) (eigen; 10,0 s; `variante`: `tragen`, `reichen`, `schreiben`, `schalter`, `giessen`, `legen`, `stempeln`, `notieren`, `einpacken`)
 - 44 `lupe` Suchlupe: Metadaten, Auffindbarkeit (eigen; Schleife)
 - 42 `magnet` Magnet: Daten zusammenführen (eigen; 5,9 s)
 - 41 `regler` Schieberegler: wie viel ist nötig (eigen; `ende`: `voll` 3,7 s, `mitte` 5,6 s; grün)

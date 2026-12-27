@@ -1,0 +1,15 @@
+{
+  "id": "kamera.szene.handlung-nah",
+  "name": "Handlung mit der großen Hand",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Handlung (HANDLUNG.md) aus der Nähe: Die große Hand schreibt auf ein Blatt. Sie beginnt auf dem Schlag der Hintergrundmusik.",
+  "bilder": "auto",
+  "effekt": {"art": "handlung", "stueck": {
+    "sicht": "nah", "buehne": "tisch", "gruen": "stift",
+    "dinge": [{"id": "blatt", "art": "blatt", "x": 900, "y": 520, "groesse": 1.8}],
+    "tut": [{"wer": "hand", "tut": "schreibt", "auf": "blatt", "text": "Wer macht was?", "wort": [0, 3]}]}},
+  "stimme": {"ab": 18, "raster": true, "saetze": [
+    {"text": "Am Anfang steht eine Frage auf dem Blatt.", "woerter": [6, 15, 9, 9, 15, 6, 6, 18]}
+  ]}
+}
