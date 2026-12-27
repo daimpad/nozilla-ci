@@ -774,7 +774,7 @@ const p15Konfetti = {
     return rechteck(X - 6, 176, 12, 166, WEISS, 5) + `<path d="M${ecken([...q.map(u => P(u, 188)), ...q.slice().reverse().map(u => P(u, 274))]).replaceAll(" ", "L")}Z" fill="url(#p15c-r)" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
   },
   zeige(f) {
-    const V = this.v, [k, t] = rueckt(this.s, f, [0, 78, 156, 234]), X = 640, KX = 1590, KY = 760, G = 3.9, Y = 892;
+    const V = this.v === "standard" ? "" : this.v, [k, t] = rueckt(this.s, f, [0, 78, 156, 234]), X = 640, KX = 1590, KY = 760, G = 3.9, Y = 892;
     this.p.forEach((p, i) => {
       const u = i < k ? 78 : i > k ? 0 : t, knall = i < 3 ? 30 : V === "fahne" ? 124 : 78, da = u - knall, ziel = i === 3 && da >= 0;
       setze(p.h, V === "stein" ? "" : V === "ablage" ? this.ablage(X, weich((u - 4) / 24)) : V === "schreibtisch" ? this.tisch(X, weich((da - 22) / 26) + 0.12 * Math.exp(-Math.max(da - 48, 0) / 9) * Math.sin(Math.max(da - 48, 0) * 0.7)) : (V === "fahne" ? this.fahne(X, f) : "") + this.haus([0.5, 1, 2, 4][i], X, ziel)); setze(p.fest, i === 3 ? this.fest(da) : "");
@@ -845,9 +845,9 @@ const p15Konfetti = {
 /* Fassungen der einzelnen Folgen; im Streifen aller vier Folgen gibt es sie nicht */
 Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
 Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti, p15BankLeer });
-EFFEKTE.p15Konfetti1.varianten = { mauer: "Stein auf eine kleine Mauer", stein: "der allererste Stein, das Konfetti fällt darauf" };
-EFFEKTE.p15Konfetti2.varianten = { haus: "die Wände stehen", ablage: "drei Steine, darauf verschwindet das erste Blatt im Kasten" };
-EFFEKTE.p15Konfetti3.varianten = { haus: "Wände und Fenster stehen", schreibtisch: "ein einziges Blatt, das Konfetti biegt die Tischplatte" };
+EFFEKTE.p15Konfetti1.varianten = { standard: "das Konfetti fliegt weit über alles hinweg", mauer: "Stein auf eine kleine Mauer", stein: "der allererste Stein, das Konfetti fällt darauf" };
+EFFEKTE.p15Konfetti2.varianten = { standard: "das Konfetti fliegt weit über alles hinweg", haus: "die Wände stehen", ablage: "drei Steine, darauf verschwindet das erste Blatt im Kasten" };
+EFFEKTE.p15Konfetti3.varianten = { standard: "das Konfetti fliegt weit über alles hinweg", haus: "Wände und Fenster stehen", schreibtisch: "ein einziges Blatt, das Konfetti biegt die Tischplatte" };
 EFFEKTE.p15Konfetti4.varianten = { haus: "die Kanone knallt nach dem letzten Schlag", fahne: "Haus mit Fahne, die Kanone zögert, drei sehen sie an" };
 EFFEKTE.p15Stapel4.varianten = { haken: "grünes Häkchenfeld", teppich: "Teppich unter dem Stapel" };
 }
