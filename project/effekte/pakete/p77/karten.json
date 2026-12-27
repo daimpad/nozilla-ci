@@ -1,0 +1,197 @@
+[
+ {
+  "id": "sehr-lange-nudel",
+  "js": "p77nudel",
+  "nr": 854,
+  "name": "Die sehr lange Nudel",
+  "text": "In einer Schüssel liegt eine einzige, sehr lange Nudel. Die Gabel sucht den Anfang und findet ihn nicht. Die Variante „telefon“ zeigt den Schluss: Das Ende ist gefunden, und am anderen hängt ein Telefon. Es passt zu Zuständigkeiten, die niemand auf Anhieb findet.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 215,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zuständigkeit suchen"
+  }
+ },
+ {
+  "id": "faden-am-blatt",
+  "js": "p77faden",
+  "nr": 855,
+  "name": "Faden am Blatt",
+  "text": "An einem Blatt mit einem einzigen Feld hängt ein Faden. Wer daran zieht, holt einen Ordner nach dem anderen dahinter hervor. Es passt zu Formularen, hinter denen viel Verwaltung steckt.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 249,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "was hinter einem Feld steckt"
+  }
+ },
+ {
+  "id": "spaene-rathaus",
+  "js": "p77spaene",
+  "nr": 856,
+  "name": "Späne werden ein Rathaus",
+  "text": "Unter einer Werkbank liegen Späne, auf jedem steht eine kleine Angabe. Sie werden zusammengefegt. Die Variante „gebaut“ fügt sie zu einem ganzen Rathaus. Es passt zu Daten, aus denen eine Verwaltung besteht.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 220,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus Angaben besteht das Amt"
+  }
+ },
+ {
+  "id": "stuhl-an-der-kette",
+  "js": "p77stuhl",
+  "nr": 857,
+  "name": "Stuhl an der Kette",
+  "text": "Eine Person hat sich vom Bildschirm weggedreht. Die Kamera fährt zurück, und an der Stuhllehne hängt das letzte Glied einer langen Kette. Es passt zu Folgen, die am Ende bei einem Menschen ankommen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 200,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "am Ende der Kette sitzt ein Mensch"
+  }
+ },
+ {
+  "id": "fahrrad-im-beet",
+  "js": "p77beet",
+  "nr": 858,
+  "name": "Fahrrad im Beet",
+  "text": "Die erste Fahrt endet zwischen den Blumen. Die Person stellt ein Schild auf, und die nächste fährt daran vorbei. Es passt zu Fehlern, aus denen andere lernen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 291,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus Fehlern lernen"
+  }
+ },
+ {
+  "id": "murmel-geht-weiter",
+  "js": "p77murmel",
+  "nr": 859,
+  "name": "Murmel in der Bahn",
+  "text": "Eine Murmel rollt durch eine Bahn. Ein Bildschirm schiebt sich davor, und sie rollt darin genauso langsam. Die Variante „luecke“ lässt sie vor dem letzten Bogen hinausfallen und unter den Schrank rollen, „zurueck“ holt sie wieder hervor. Es passt zu Abläufen, die digital dieselben bleiben.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 199,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "derselbe Ablauf, nur am Bildschirm"
+  }
+ },
+ {
+  "id": "sprung-mit-blatt",
+  "js": "p77sprung",
+  "nr": 860,
+  "name": "Sprung mit einem Blatt",
+  "text": "Von beiden Ufern ragt eine halbe Brücke. Eine Person springt mit einem einzelnen Blatt hinüber, kommt zurück und holt das nächste. Es passt zu Medienbrüchen und ist der Anfang zu „Brücke mit Versatz“.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Medienbruch von Hand überwinden"
+  }
+ },
+ {
+  "id": "weide-wird-karte",
+  "js": "p77weide",
+  "nr": 861,
+  "name": "Die Weide wird zur Karte",
+  "text": "Eine Weide mit einem Zaun ringsum. Die Kamera zieht zurück, und sie ist ein Feld auf einer Landkarte, die gerade jemand ausfaltet. Es passt zu Gemeingütern und zum Wechsel vom Einzelfall zum Überblick.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 190,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vom Einzelfall zum Überblick"
+  }
+ },
+ {
+  "id": "zeichnung-wandert",
+  "js": "p77zeichnung",
+  "nr": 862,
+  "name": "Eine Zeichnung wandert",
+  "text": "Eine Zeichnung springt von Blatt zu Blatt. Sie wird größer, dann gespiegelt, und ihr kleines Namensschild geht jedes Mal mit. Es passt zu freien Lizenzen mit Namensnennung.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 185,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Namensnennung"
+  }
+ },
+ {
+  "id": "bus-zieht-strasse",
+  "js": "p77grenze",
+  "nr": 863,
+  "name": "Der Bus zieht die Straße",
+  "text": "Auf einer Landkarte mit drei Gemeinden fährt ein Bus an der Grenze entlang. Wo er fährt, wird aus der Grenzlinie eine Straße. Es passt zur Zusammenarbeit über Gemeindegrenzen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 190,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "über Grenzen zusammenarbeiten"
+  }
+ },
+ {
+  "id": "zwischen-zwei-bildschirmen",
+  "js": "p77schirme",
+  "nr": 864,
+  "name": "Zwischen zwei Bildschirmen",
+  "text": "Aus einem Bildschirm kommt ein Blatt, eine Person tippt es ab, und es verschwindet im nächsten. Dann kommt schon das zweite. Die Varianten zeigen dasselbe mit einem Rohr, mit einer Kaffeepause und mit einer Schubkarre. Es passt zu Medienbrüchen und Schnittstellen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 219,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Medienbruch und Schnittstelle"
+  }
+ },
+ {
+  "id": "schnur-am-fuss",
+  "js": "p77schnur",
+  "nr": 865,
+  "name": "Die Schnur am Fuß",
+  "text": "Eine Person unterschreibt einen Vertrag. Vom Stift läuft eine Schnur zu ihrem Fuß, und sie bemerkt es beim Aufstehen. Es passt zu Bindung an einen Anbieter.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 190,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bindung an einen Anbieter"
+  }
+ },
+ {
+  "id": "kasten-fuer-ideen",
+  "js": "p77ideen",
+  "nr": 866,
+  "name": "Kasten für Ideen",
+  "text": "An der Wand hängt ein Kasten für Ideen. Aus drei Türen strecken sich Hände mit Zetteln. Es passt zur Beteiligung im eigenen Haus.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 175,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ideen sammeln"
+  }
+ }
+]
