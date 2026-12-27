@@ -14,7 +14,21 @@
    "zweck": "ein Wort, zwei Bedeutungen"
   }
  },
- {"id": "bank-gerufen", "js": "p61bank", "nr": 884, "name": "Bank!", "kategorie": "themenbilder", "text": "An der Haltestelle ist ein Platz leer, und eine Person ruft nach einer Bank. Die eine bringt eine Parkbank, der andere schiebt ein ganzes Geldhaus herein. Es passt zu Suchwörtern mit zwei Bedeutungen.", "film": {"lauf": "einmal", "ende": 264, "danach": "steht", "gruen": true, "zweck": "ein Suchwort, zwei Bedeutungen"}},
+ {
+  "id": "bank-gerufen",
+  "js": "p61bank",
+  "nr": 884,
+  "name": "Bank!",
+  "kategorie": "themenbilder",
+  "text": "An der Haltestelle ist ein Platz leer, und eine Person ruft nach einer Bank. Die eine bringt eine Parkbank, der andere schiebt ein ganzes Geldhaus herein. Es passt zu Suchwörtern mit zwei Bedeutungen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Suchwort, zwei Bedeutungen"
+  }
+ },
  {
   "id": "pueree",
   "js": "p61pueree",
@@ -60,7 +74,25 @@
    "zweck": "ein Standard statt vieler Einzelwege"
   }
  },
- {"id": "woerterbuch-in-der-mitte", "js": "p61woerterbuch", "nr": 885, "name": "Wörterbuch in der Mitte", "kategorie": "themenbilder", "text": "Ein Wörterbuch landet zwischen vier Häusern, und von jedem führt genau ein Kabel dorthin. Dann staubt es jemand ab, trägt ein Wort ein und staubt es wieder ab. Es passt zu gemeinsamen Begriffen und ihrer Pflege.", "film": {"lauf": "einmal", "ende": 275, "danach": "steht", "gruen": true, "zweck": "gemeinsame Begriffe, die jemand pflegt", "enden": {"gepflegt": 275, "kabel": 116}}},
+ {
+  "id": "woerterbuch-in-der-mitte",
+  "js": "p61woerterbuch",
+  "nr": 885,
+  "name": "Wörterbuch in der Mitte",
+  "kategorie": "themenbilder",
+  "text": "Ein Wörterbuch landet zwischen vier Häusern, und von jedem führt genau ein Kabel dorthin. Dann staubt es jemand ab, trägt ein Wort ein und staubt es wieder ab. Es passt zu gemeinsamen Begriffen und ihrer Pflege.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 275,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gemeinsame Begriffe, die jemand pflegt",
+   "enden": {
+    "gepflegt": 275,
+    "kabel": 116
+   }
+  }
+ },
  {
   "id": "unterstrichen",
   "js": "p61strich",

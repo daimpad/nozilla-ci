@@ -686,7 +686,7 @@ return { p36huegel, p36stufen };
 
 Object.assign(EFFEKTE, { p36alle, p36ziele, p36pfad, p36abzweig, p36seilbahn, p36karte, p36bruecke, p36navi, p36gipfel, p36seilschaft, p36hahn, p36nebel });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+Object.assign(EFFEKTE, fassungen);
 EFFEKTE.p36seilschaft = gestrafft(EFFEKTE.p36seilschaft, [[96, 140], [227, 274]]);
 EFFEKTE.p36navi = gestrafft(EFFEKTE.p36navi, [[101, 111], [120, 147], [173, 184], [288, 324]]);
-Object.assign(EFFEKTE, fassungen);
 }

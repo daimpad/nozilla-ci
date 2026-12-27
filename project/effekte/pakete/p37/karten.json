@@ -173,7 +173,11 @@
   "kategorie": "themenbilder",
   "film": {
    "lauf": "einmal",
-   "ende": 238, "enden": {"schluss": 238, "verpasst": 128},
+   "ende": 238,
+   "enden": {
+    "schluss": 238,
+    "verpasst": 128
+   },
    "danach": "steht",
    "gruen": true,
    "zweck": "Abstimmung zwischen Stellen"
@@ -194,5 +198,34 @@
    "zweck": "Infrastruktur im Entstehen"
   }
  },
- {"id": "uhren-stellen", "nr": 766, "js": "p37stellen", "name": "Uhren gleich stellen", "text": "Zwei Uhren hängen nebeneinander und zeigen elf und neun. Eine Person sieht von der einen zur anderen und dreht mit der Stange die zweite nach, bis beide gleich gehen.", "kategorie": "themenbilder", "film": {"lauf": "einmal", "ende": 160, "danach": "steht", "gruen": true, "zweck": "gemeinsame Einteilung, gleicher Stand"}},
- {"id": "zwei-richtungen", "nr": 767, "js": "p37richtung", "name": "Gleiche Zeit, zwei Richtungen", "text": "Beide Uhren zeigen dieselbe Zeit. Darunter stehen zwei Leute mit Koffern, nicken und zeigen in verschiedene Richtungen.", "kategorie": "themenbilder", "film": {"lauf": "einmal", "ende": 146, "danach": "steht", "gruen": true, "zweck": "einig über Zahlen, uneinig über Folgen"}}]
+ {
+  "id": "uhren-stellen",
+  "nr": 766,
+  "js": "p37stellen",
+  "name": "Uhren gleich stellen",
+  "text": "Zwei Uhren hängen nebeneinander und zeigen elf und neun. Eine Person sieht von der einen zur anderen und dreht mit der Stange die zweite nach, bis beide gleich gehen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 160,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gemeinsame Einteilung, gleicher Stand"
+  }
+ },
+ {
+  "id": "zwei-richtungen",
+  "nr": 767,
+  "js": "p37richtung",
+  "name": "Gleiche Zeit, zwei Richtungen",
+  "text": "Beide Uhren zeigen dieselbe Zeit. Darunter stehen zwei Leute mit Koffern, nicken und zeigen in verschiedene Richtungen.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 146,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "einig über Zahlen, uneinig über Folgen"
+  }
+ }
+]

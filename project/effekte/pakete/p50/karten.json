@@ -178,5 +178,19 @@
    "zweck": "Scheinwahl"
   }
  },
- {"id": "fuenfte-karte", "js": "p50karte", "nr": 883, "name": "Die fünfte Karte", "kategorie": "themenbilder", "text": "Vier Karten liegen auf dem Tisch, zwei mit Haken und zwei mit Kreuz, und die Münze steht hochkant in der Luft. Dann legt sich eine fünfte Karte dazu, und die Münze fällt. Es passt zu Gremien mit ungerader Zahl.", "film": {"lauf": "einmal", "ende": 268, "danach": "steht", "gruen": true, "zweck": "ungerade Zahl statt Patt"}}
+ {
+  "id": "fuenfte-karte",
+  "js": "p50karte",
+  "nr": 883,
+  "name": "Die fünfte Karte",
+  "kategorie": "themenbilder",
+  "text": "Vier Karten liegen auf dem Tisch, zwei mit Haken und zwei mit Kreuz, und die Münze steht hochkant in der Luft. Dann legt sich eine fünfte Karte dazu, und die Münze fällt. Es passt zu Gremien mit ungerader Zahl.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungerade Zahl statt Patt"
+  }
+ }
 ]

@@ -843,12 +843,11 @@ const p15Konfetti = {
   }
 };
 /* Fassungen der einzelnen Folgen; im Streifen aller vier Folgen gibt es sie nicht */
+Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
+Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti, p15BankLeer });
 EFFEKTE.p15Konfetti1.varianten = { mauer: "Stein auf eine kleine Mauer", stein: "der allererste Stein, das Konfetti fällt darauf" };
 EFFEKTE.p15Konfetti2.varianten = { haus: "die Wände stehen", ablage: "drei Steine, darauf verschwindet das erste Blatt im Kasten" };
 EFFEKTE.p15Konfetti3.varianten = { haus: "Wände und Fenster stehen", schreibtisch: "ein einziges Blatt, das Konfetti biegt die Tischplatte" };
 EFFEKTE.p15Konfetti4.varianten = { haus: "die Kanone knallt nach dem letzten Schlag", fahne: "Haus mit Fahne, die Kanone zögert, drei sehen sie an" };
-Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 150]));
 EFFEKTE.p15Stapel4.varianten = { haken: "grünes Häkchenfeld", teppich: "Teppich unter dem Stapel" };
-Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
-Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti, p15BankLeer });
 }
