@@ -148,5 +148,8 @@
    "gruen": true,
    "zweck": "überladene Anforderungen"
   }
- }
+ },
+ {"id": "fundbuero-abholung", "js": "p47abholung", "nr": 933, "name": "Fundbüro mit Abholung", "kategorie": "themenbilder", "text": "Eine Person gibt im Fundbüro eine erledigte Akte ab, sie kommt ins freie Fach. Hinter ihr steht schon jemand, zeigt darauf und bekommt genau diese Akte mit. Es passt zu Sammlungen gelöster Fälle, die andere weiterbringen.", "film": {"lauf": "einmal", "enden": {"abgeholt": 302, "abgelegt": 138}, "danach": "steht", "gruen": true, "zweck": "gelöste Fälle ablegen, andere holen sie ab"}},
+ {"id": "aermel-ab", "js": "p47schere", "nr": 934, "name": "Der dritte Ärmel kommt ab", "kategorie": "themenbilder", "text": "Der Anzug mit allen Taschen, Knöpfen und dem dritten Ärmel steht auf einer Schneiderpuppe, daran hängt eine Karte mit der Person, für die er gedacht ist. Jemand mit Schere liest die Karte und schneidet den dritten Ärmel ab. Es passt, wo eine Persona hilft, Überflüssiges wegzulassen.", "film": {"lauf": "einmal", "ende": 224, "danach": "steht", "gruen": true, "zweck": "an der Zielperson prüfen und Überflüssiges streichen"}},
+ {"id": "anzug-passt", "js": "p47passt", "nr": 935, "name": "Der Anzug passt", "kategorie": "themenbilder", "text": "Das Sakko mit zwei Ärmeln und zwei Knöpfen hängt am Ständer. Es fällt der Person über die erhobenen Arme und sitzt. Es passt als Schluss, wenn aus vielen Wünschen etwas Schlichtes geworden ist, das jemandem dient.", "film": {"lauf": "einmal", "ende": 220, "danach": "steht", "zweck": "schlicht gemacht, und es passt"}}
 ]
