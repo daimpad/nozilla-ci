@@ -236,6 +236,34 @@ const p15Bank = {
     setze(this.fig, mensch({ ...p, lid: MENSCH.lid(f, 5) }));
   }
 };
+/* ---- 963 Die lange Bank ist leer -------------------------------------------
+   Die Bank aus 120, so lang wie am Ende, ohne Vorgänge. Jemand sitzt darauf, lässt die Beine baumeln und isst ein Brot. */
+const p15BankLeer = {
+  n: 270,
+  baue(svg) {
+    this.s = 3.3; svg.innerHTML = grund("p15l-r", `<g transform="translate(480 392)"><g></g><g></g></g>`); const [bank, fig] = svg.lastElementChild.children, s = this.s, H0 = 26, B = 1.5, L = 21.2, P = (...q) => ecken(q.map(x => ipw(...x, s))); this.fig = fig;
+    let g = ""; for (let r = .35; r < L - .3; r += 2.1) for (const l of [.12, B - .34]) g += kasten(r, l, 0, .22, .22, H0, s, "url(#p15l-r)", WEISS, WEISS, 4);
+    g += kasten(0, 0, H0, L, B, 5, s, WEISS, WEISS, WEISS, 5); let br = ""; for (const l of [.5, 1]) br += `M${P([0, l, H0 + 5], [L, l, H0 + 5]).replace(" ", "L")}`; for (let r = 3.6; r < L; r += 2.2) br += `M${P([r, 0, H0 + 5], [r, B, H0 + 5]).replace(" ", "L")}`;
+    // Brotpapier neben der Person
+    const [x, y] = ipw(8.15, .75, H0 + 5, s); g += strich(br, 3) + `<path d="M${r1(x - 46)},${r1(y - 2)}l42,-24l56,18l-34,28Z" fill="${WEISS}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` + strich(`M${r1(x - 24)},${r1(y - 2)}l24,-12M${r1(x - 6)},${r1(y + 6)}l24,-14`, 2.5);
+    bank.innerHTML = g;
+  },
+  zeige(f) {
+    const s = this.s, G = 3.3, [sx, sy] = ipw(6.35, 1.28, 31, s), BISS = [34, 104, 174], n = BISS.filter(b => f >= b).length, seit = f - (BISS[n - 1] ?? -99);
+    // Brot zum Mund, abbeißen, kauen; zwischendurch der Bank entlangsehen
+    const zum = BISS.reduce((a, b) => Math.max(a, weich((f - b + 14) / 13) * (1 - weich((f - b - 5) / 13))), 0), kaut = seit > 8 && seit < 52, links = weich((f - 132) / 10) * (1 - weich((f - 156) / 8)), rechts = weich((f - 66) / 10) * (1 - weich((f - 88) / 8)), froh = f > 236;
+    const wipp = i => Math.sin(f * PI2 / 54 + i * Math.PI) * (1 - weich((f - 246) / 14)), p = { wer: "scheitel", x: sx, y: sy + 26 * G, g: G, blick: 322, sitz: [sx, sy], lid: f > 254 ? 0 : MENSCH.lid(f, 5), lehne: 2, kopf: { neig: 5 * zum + (kaut ? 1.4 * Math.sin(seit * .7) : 0) },
+      beine: [0, 1].map(i => ({ fuss: [sx - (i ? 9 : 21) * G + 2.6 * G * wipp(i), sy + (i ? 19 : 17) * G - .8 * G * Math.abs(wipp(i))], winkel: 6 * wipp(i) })), seh: [.75 * rechts - .75 * links, .1 * (rechts + links)], augen: froh ? "froh" : "punkt", brauen: "keine", mund: zum > .75 ? (seit >= 0 && seit < 5 ? "klein" : "o") : kaut ? (Math.floor(seit / 5) % 2 ? "schief" : "klein") : "laecheln" };
+    const k = MENSCH.stelle({ ...p, arme: [{}, {}] }), M = [k.kopf[0] - 6 * G, k.kopf[1] + 7.5 * G], R = [sx - 13 * G, sy - 17 * G], H = [mische(R[0], M[0] - 1 * G, zum), mische(R[1], M[1] + 8 * G, zum)];
+    p.arme = [{ zu: [H[0] - 9.5 * G, H[1] + 1.5 * G], hand: "greift", haelt: true, lage: "vorn" }, { zu: [H[0] + 9.5 * G, H[1] + 1.5 * G], hand: "greift", haelt: true, lage: "vorn" }];
+    // Brot: zwei Scheiben, jeder Biss nimmt oben ein Stück
+    const rinde = ["Q-32,-22 -16,-22H16Q32,-22 27,-9", "Q-32,-22 -16,-22H-8A12,12 0 0 0 14,-22H16Q32,-22 27,-9", "Q-31,-19 -24,-21A10,10 0 0 0 -8,-14A12,12 0 0 0 14,-20Q32,-22 27,-9", "V-6A10,10 0 0 0 -10,-6A11,11 0 0 0 9,-8A10,10 0 0 0 27,-7"][n], brot = `<g transform="translate(${r1(H[0])} ${r1(H[1] - 1.5 * G)}) rotate(${r1(-4 - 6 * zum)}) scale(1.42)"><path d="M-27,14V-9${rinde}V14Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M-27,3H27" stroke="${INK}" stroke-width="6"/></g>`;
+    // Krümel fallen nach jedem Biss
+    let kr = ""; if (seit >= 2 && seit < 20) for (let i = 0; i < 4; i++) kr += `<rect x="${r1(M[0] - 14 + i * 9 + (i - 1.5) * seit * .5)}" y="${r1(M[1] + 14 + .55 * (seit - 2) ** 2 * (.8 + .1 * i))}" width="6" height="6"/>`;
+    setze(this.fig, mensch({ ...p, ding: brot }) + kr);
+  }
+};
+
 /* Gemeinsame Bühne: freie Platte r0…, wie die Szenen des Pakets (s = 3,5) */
 const platte = (a, b, s, id) => kasten(0, 0, -12, a, b, 12, s, `url(#${id})`, PAPIER, WEISS, 3.8);
 /* Boden-Kurve: Punkte in Grundmaßen werden zu Bildpunkten */
@@ -822,5 +850,5 @@ EFFEKTE.p15Konfetti4.varianten = { haus: "die Kanone knallt nach dem letzten Sch
 Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 150]));
 EFFEKTE.p15Stapel4.varianten = { haken: "grünes Häkchenfeld", teppich: "Teppich unter dem Stapel" };
 Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
-Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti });
+Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti, p15BankLeer });
 }

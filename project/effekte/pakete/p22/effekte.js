@@ -484,7 +484,7 @@ const spiegel = {
 
 /* ---- 203 Drehbühne ------------------------------------------------------ */
 const drehbuehne = {
-  n: 400, g: 2.55, RA: 6.7, RP: 5.75, HW: 74,
+  n: 400, N: 4, T: 100, wer: "", g: 2.55, RA: 6.7, RP: 5.75, HW: 74,
   baue(svg) {
     svg.innerHTML = papierbild("p22d-r", "<g></g><g></g>"); [this.g2, this.fig] = svg.querySelectorAll("svg > g");
     this.P = blick(2.9, 960, 500); this.R = "url(#p22d-r)";
@@ -520,29 +520,50 @@ const drehbuehne = {
     return koerper(F, P, L, this.R, { strich: w, farben: { d1: WEISS, d2: WEISS } });
   },
   zeige(f) {
-    const P = this.P, T = 100, k = Math.floor(f / T), t = f - k * T, RA = this.RA, HW = this.HW, g0 = this.g, R0 = this.RP / Math.SQRT2;
+    const P = this.P, N = this.N, T = this.T, VIERTEL = PI2 / N, k = Math.floor(f / T), t = f - k * T, RA = this.RA, HW = this.HW, g0 = this.g, R0 = this.RP / Math.SQRT2;
     // Die Person treibt die Scheibe an: Sie geht am vorderen Rand, und die Scheibe dreht sich unter ihr um genau diesen Weg
-    const bogen = this.RP * Math.PI / 2 * 24 * 2.9 * Math.SQRT2, G = MENSCH.gang(t, { von: 0, bis: bogen, y: 0, ab: 1, g: g0, takt: 8, schritt: 28, blick: 90, erster: k % 2 }), e = G.x / bogen, w = (k + e) * Math.PI / 2;
+    const bogen = this.RP * VIERTEL * 24 * 2.9 * Math.SQRT2, G = MENSCH.gang(t, { von: 0, bis: bogen, y: 0, ab: 1, g: g0, takt: 8, schritt: 28, blick: 90, erster: k % 2 }), e = G.x / bogen, w = (k + e) * VIERTEL;
     let g = vieleck([...this.kreis(RA, 0, -Math.PI / 4, Math.PI * 3 / 4), ...this.kreis(RA, -15, -Math.PI / 4, Math.PI * 3 / 4).reverse()].map(p => P(...p)), this.R, 4) + vieleck(this.kreis(RA, 0).map(p => P(...p)), PAPIER, 4);
     // Laufweg am Rand: ein Ring mit Querstrichen, an denen man sieht, dass die Füße stehen
     const ring = this.kreis(this.RP - 0.55, 0).map(p => P(...p)); let quer = `M${ecken(ring)}Z`;
     for (let i = 0; i < 40; i++) { const a = w + i * PI2 / 40; quer += `M${ecken([P((RA - 0.12) * Math.cos(a), (RA - 0.12) * Math.sin(a), 0)])}L${ecken([P((this.RP - 0.55) * Math.cos(a), (this.RP - 0.55) * Math.sin(a), 0)])}`; }
     g += strich(quer, 1.8);
     // Kulissen klappen auf, wenn sie nach vorn kommen, und liegen flach im Boden, sobald sie sich abwenden
-    const vorn = a => Math.cos(a - Math.PI / 4), auf = (v, von, bis) => weich((v - von) / (bis - von)), L = (i, q = 1) => { const d = lageDreh(0, 0, w - i * Math.PI / 2); return p => d([p[0], p[1], p[2] * q]); }, linie = [];
+    const vorn = a => Math.cos(a - Math.PI / 4), auf = (v, von, bis) => weich((v - von) / (bis - von)), L = (i, q = 1) => { const d = lageDreh(0, 0, w - i * VIERTEL); return p => d([p[0], p[1], p[2] * q]); }, linie = [];
     this.belag.forEach((b, i) => { const d = L(i); let s = ""; for (const [a, c] of b) { const z = this.stutze(a, c, this.RP - 0.55); if (z) s += `M${ecken([P(...d([...z[0], 0]))])}L${ecken([P(...d([...z[1], 0]))])}`; } g += strich(s, 1.8); });
-    for (let i = 0; i < 4; i++) {
-      const a = w - i * Math.PI / 2, q = auf(vorn(a + Math.PI / 4), 0.12, 0.86), h = auf(vorn(a), 0.02, 0.62);
+    for (let i = 0; i < N; i++) {
+      const a = w - i * VIERTEL, q = auf(vorn(a + Math.PI / 4), ...(N > 3 ? [0.12, 0.86] : [-0.35, 0.6])), h = auf(vorn(a), 0.02, 0.62);
       if (q > 0.01) linie.push({ t: vorn(a + Math.PI / 4), s: () => sortiert(this.ort[i].map(x => this.teil(x, L(i, q), q))) });
-      if (h > 0.01) linie.push({ t: vorn(a), s: () => quader(P, L(i, h), this.R, [0, -0.08, 0, 4.75, 0.16, HW], { strich: 4 }).svg });
+      if (N > 3 && h > 0.01) linie.push({ t: vorn(a), s: () => quader(P, L(i, h), this.R, [0, -0.08, 0, 4.75, 0.16, HW], { strich: 4 }).svg });
     }
     g += linie.sort((a, b) => a.t - b.t).map(x => x.s()).join("");
     this.g2.innerHTML = g;
     const o = P(R0, R0, 0), dx = o[0] - G.x;
-    setze(this.fig, M(f, { ...G, x: o[0], y: o[1], g: g0, beine: G.beine.map(b => ({ ...b, fuss: [b.fuss[0] + dx, b.fuss[1] + o[1]] })), mund: "froh" }).svg);
+    setze(this.fig, M(f, { ...G, wer: this.wer, x: o[0], y: o[1], g: g0, beine: G.beine.map(b => ({ ...b, fuss: [b.fuss[0] + dx, b.fuss[1] + o[1]] })), mund: "froh" }).svg);
   }
 };
-Object.assign(EFFEKTE, { p22Still: still, p22Ebenen: ebenen, p22Schwindel: schwindel, p22Flach: flach, p22Tuer: tuer, p22Treppe: treppe, p22Loch: lochTragen, p22Fall: falscherFall, p22Spiegel: spiegel, p22Drehbuehne: drehbuehne });
+/* ---- 964 Drehbühne mit drei Häusern ---------------------------------------
+   Rathaus, Museum und Halle liegen auf derselben Scheibe; ohne Trennwände, jedes Haus in einem Drittel. */
+const dreiHaeuser = {
+  ...drehbuehne, n: 396, N: 3, T: 132, wer: "bob-mit-pony",
+  baue(svg) {
+    drehbuehne.baue.call(this, svg);
+    const reihe = (n, y0, y1, b = .62, f = PAPIER) => Array.from({ length: n }, (_, i) => { const c = (i + .5) / n, h = b / n / 2; return { p: [[c - h, y0], [c + h, y0], [c + h, y1], [c - h, y1]], f, w: 2.5 }; }), tor = (x0, x1, y) => ({ p: [[x0, 0], [x1, 0], [x1, y], [x0, y]], f: INK }), uhr = [{ p: [[.2, .42], [.8, .42], [.8, .86], [.2, .86]], f: PAPIER }, { p: [[.5, .78], [.5, .62], [.68, .62]], w: 3 }];
+    this.ort = [
+      // Rathaus: Turm mit Uhr
+      [{ m: [.5, .5, 0, 3, 3, 40], z: { rechts: [...reihe(5, .62, .84), ...reihe(5, .22, .46).filter((_, i) => i !== 2), tor(.41, .59, .46)], links: [...reihe(5, .62, .84), ...reihe(5, .22, .46)] } }, { m: [3.5, 1.45, 0, .5, 1.1, 5] }, { m: [.35, .35, 40, 3.3, 3.3, 4] }, { m: [1.4, 1.4, 44, 1.2, 1.2, 34], z: { rechts: uhr, links: uhr } }, { dach: [1.25, 1.25, 78, 1.5, 1.5, 20] }],
+      // Museum: Säulen unter einem Giebel
+      [{ m: [.3, .4, 0, 3.7, 3.7, 6] }, { m: [.6, .6, 6, 3.1, 2.5, 34], z: { links: [tor(.36, .64, .8)], rechts: reihe(3, .3, .75, .5) } }, ...[0, 1, 2, 3].map(i => ({ m: [.62 + i * .93, 3.55, 6, .27, .27, 34] })), { m: [.4, .5, 40, 3.5, 3.5, 6] }, { dach: [.35, .45, 46, 3.6, 3.6, 24] }],
+      // Halle: breit und flach, ein großes Tor
+      [{ m: [.3, .6, 0, 3.4, 3.7, 32], z: { rechts: [...reihe(7, .7, .88, .8), tor(.34, .64, .56), { p: [[.49, 0], [.49, .56]], w: 2 }], links: reihe(6, .7, .88, .8) } }, { m: [.15, .45, 32, 3.7, 4, 5] }]];
+    this.belag = [
+      [4.2, 4.8, 5.4].flatMap(l => [[[0, l], [6, l]], [[l, 0], [l, 6]]]),
+      [[[4.6, 0], [4.6, 5]], [[0, 4.7], [6, 4.7]], [[0, 5.3], [6, 5.3]]],
+      [[[4.3, 1.2], [4.3, 4.6]], [[4.3, 1.2], [5.2, 1.2]], [[4.3, 2.9], [6, 2.9]], [[.6, 5], [3.6, 5]]]];
+  }
+};
+
+Object.assign(EFFEKTE, { p22Still: still, p22Ebenen: ebenen, p22Schwindel: schwindel, p22Flach: flach, p22Tuer: tuer, p22Treppe: treppe, p22Loch: lochTragen, p22Fall: falscherFall, p22Spiegel: spiegel, p22Drehbuehne: drehbuehne, p22DreiHaeuser: dreiHaeuser });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 /* ---- 763 Bögen wie durchsichtiges Papier ------------------------------------
    Von oben auf dem Tisch: Drei ausgefüllte Bögen gleiten übereinander. In einer Zeile sitzen alle drei Kreuze an derselben Stelle.

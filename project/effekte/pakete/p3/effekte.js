@@ -179,6 +179,10 @@ const pixel = {
   }
 };
 
+/* ---- 962 Dinge werden Pixel ----------------------------------------------
+   Motiv 30 rückwärts: Das Bild zerfällt in immer gröbere Quadrate und bleibt so stehen. */
+const pixelZurueck = { ...pixel, n: 180, zeige(f) { pixel.zeige.call(this, Math.max(146 - f, 0)); } };
+
 /* ---- 41 Schieberegler -------------------------------------------------- */
 const regler = {
   n: 200,
@@ -477,5 +481,5 @@ const p3schild = {
   }
 };
 
-Object.assign(EFFEKTE, { p3schild, faden, tinte, verschwinden, pixel, regler, magnet, lupe, daumen, stift, bogen });
+Object.assign(EFFEKTE, { p3schild, faden, tinte, verschwinden, pixel, regler, magnet, lupe, daumen, stift, bogen, p3PixelZurueck: pixelZurueck });
 }

@@ -42,4 +42,4 @@ def wesen(name):  # Vorlage eines Fabelwesens aus scripts/build-wesen.py, Füße
 t["p2-hase"] = wesen("angsthase")
 
 schreibe(HIER, z, m, {}, t)
-koepfe(HIER, {"afro": ("afro",), "brille": ("runde-brille",), "dutt": ("dutt",)})
+koepfe(HIER, {"afro": ("afro",), "brille": ("runde-brille",), "dutt": ("dutt",), "glatze": ("halbglatze",)})

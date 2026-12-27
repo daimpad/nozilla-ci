@@ -679,8 +679,9 @@ const aufzug = {
 
 /* ---- 288 Rolltreppe rückwärts --------------------------------------------------------------- */
 const rolltreppe = {
-  n: 192, G: 3.5, T: 66, h: 36, X0: 830, TAKT: 12,
-  baue(svg) {
+  n: 192, G: 3.5, T: 66, h: 36, X0: 830, TAKT: 12, varianten: { pferdeschwanz: "Person mit Pferdeschwanz", scheitel: "Person mit Seitenscheitel" },
+  baue(svg, variante) {
+    this.wer = variante === "scheitel" ? "scheitel" : "schwanz";
     const { T, h } = this, A = this.A = [400, 930], B = this.B = [1500, 930 - 1100 * h / T];
     svg.innerHTML = `<defs>${RASTER("p31r-r")}<clipPath id="p31r-k"><rect x="${A[0]}" y="0" width="${B[0] - A[0]}" height="1080"/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>
       <g></g><g clip-path="url(#p31r-k)"><g></g></g><g clip-path="url(#p31r-k)"><g></g></g><g></g><g></g>`;
@@ -690,30 +691,91 @@ const rolltreppe = {
     this.tritte = [[1, 1, 0, 12], [0, 2, 12, 20], [1, 3, 20, 28], [0, 4, 28, 36], [1, 5, 36, 44], [0, 6, 44, 52], [1, 7, 52, 60], [0, 8, 60, 68], [1, 8, 68, 75], [1, 10, 82, 97], [0, 10, 82, 98], [1, 11, 121, 132], [0, 12, 132, 144], [1, 13, 144, 156], [0, 14, 156, 168], [1, 15, 168, 180], [0, 16, 180, 192]];
     this.rumpf = [[0, -.5], [12, .5], [20, 1.5], [28, 2.5], [36, 3.5], [44, 4.5], [52, 5.5], [60, 6.5], [68, 7.5], [75, 8], [82, 8], [98, 10], [121, 10], [132, 10.5], [144, 11.5], [156, 12.5], [168, 13.5], [180, 14.5], [192, 15.5]];
   },
-  zeige(f) {
-    const { T, h, A, B, G, X0, TAKT } = this, v = T / TAKT, FUSS = X0 - A[0], Y = x => A[1] - (x - A[0]) * h / T, tritt = m => { const x = X0 + (m - f / TAKT) * T; return [x, Y(x)]; };
+  /* Stufen, Pfeile und Handlauf; q: so viele Stufen, px: so viele Punkte ist die Treppe hinabgefahren, auf: Pfeile nach oben */
+  treppe(q, px, auf) {
+    const { T, h, A, B, X0 } = this, Y = x => A[1] - (x - A[0]) * h / T, tritt = m => { const x = X0 + (m - q) * T; return [x, Y(x)]; };
     // Stufen laufen abwärts; die Mitte jeder Stufe liegt bei tritt(m)
-    let d = "", k = ""; for (let m = -9; m < 32; m++) { const [x, y] = tritt(m); if (x < A[0] - 2 * T || x > B[0] + 2 * T) continue; d += `${d ? "L" : "M"}${r1(x - T / 2)},${r1(y + h)}L${r1(x - T / 2)},${r1(y)}L${r1(x + T / 2)},${r1(y)}`; k += `M${r1(x - T / 2 + 10)},${r1(y + 10)}V${r1(y + h - 2)}`; }
-    let pf = ""; for (let i = -1; i < 7; i++) { const x = A[0] + 60 + i * 4 * T - (f * v) % (4 * T) + 110, y = Y(x) + 138; pf += `<polygon points="-40,0 0,-28 0,-12 38,-12 38,12 0,12 0,28" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(-Math.atan2(h, T) * 180 / Math.PI)})" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; } void FUSS;
+    let d = "", k = ""; for (let m = Math.floor(q) - 9; m < q + 16; m++) { const [x, y] = tritt(m); if (x < A[0] - 2 * T || x > B[0] + 2 * T) continue; d += `${d ? "L" : "M"}${r1(x - T / 2)},${r1(y + h)}L${r1(x - T / 2)},${r1(y)}L${r1(x + T / 2)},${r1(y)}`; k += `M${r1(x - T / 2 + 10)},${r1(y + 10)}V${r1(y + h - 2)}`; }
+    let pf = ""; for (let i = -1; i < 7; i++) { const x = A[0] + 60 + i * 4 * T - px % (4 * T) + 110, y = Y(x) + 138; pf += `<polygon points="-40,0 0,-28 0,-12 38,-12 38,12 0,12 0,28" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1((auf ? 180 : 0) - Math.atan2(h, T) * 180 / Math.PI)})" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; }
     setze(this.stufen, `<path d="${d}V1300H${A[0] - 2 * T}Z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><polygon points="${A[0]},${r1(Y(A[0]) + 72)} ${B[0]},${r1(Y(B[0]) + 72)} ${B[0]},${r1(Y(B[0]) + 204)} ${A[0]},${r1(Y(A[0]) + 204)}" stroke="${INK}" stroke-width="5"/>${pf}<path d="${k}" stroke="${INK}" stroke-width="3" fill="none"/>`);
     // Handlauf hinter der Figur, seine Marken laufen mit; oben das Ziel
-    const hl = 200, bahn = `M${A[0] - 46},${A[1]}V${A[1] - hl + 30}Q${A[0] - 46},${A[1] - hl} ${A[0]},${A[1] - hl}L${B[0]},${r1(B[1] - hl)}H${B[0] + 60}Q${B[0] + 90},${r1(B[1] - hl)} ${B[0] + 90},${r1(B[1] - hl + 34)}V${r1(B[1])}`; let m = ""; for (let i = 0; i < 18; i++) { const x = A[0] + i * T - (f * v) % T; if (x > A[0] + 6 && x < B[0] - 8) m += `M${r1(x + 4)},${r1(Y(x) - hl - 10)}l-8,20`; }
+    const hl = 200, bahn = `M${A[0] - 46},${A[1]}V${A[1] - hl + 30}Q${A[0] - 46},${A[1] - hl} ${A[0]},${A[1] - hl}L${B[0]},${r1(B[1] - hl)}H${B[0] + 60}Q${B[0] + 90},${r1(B[1] - hl)} ${B[0] + 90},${r1(B[1] - hl + 34)}V${r1(B[1])}`; let m = ""; for (let i = -1; i < 18; i++) { const x = A[0] + i * T - px % T; if (x > A[0] + 6 && x < B[0] - 8) m += `M${r1(x + 4)},${r1(Y(x) - hl - 10)}l-8,20`; }
     setze(this.hinten, `<polygon points="${A[0] - 46},${A[1]} ${A[0] - 46},${A[1] - hl + 20} ${A[0]},${A[1] - hl} ${B[0]},${r1(B[1] - hl)} ${B[0] + 90},${r1(B[1] - hl)} ${B[0] + 90},${r1(B[1])} ${B[0]},${r1(B[1] + 80)} ${A[0]},${A[1] + 80}" fill="${WEISS}"/><path d="${bahn}" fill="none" stroke="${INK}" stroke-width="28" stroke-linejoin="round"/><path d="${bahn}" fill="none" stroke="${WEISS}" stroke-width="18" stroke-linejoin="round"/>${strich(m, 3.5)}` +
       `<g transform="translate(1740 ${r1(B[1])})">${rechteck(-7, -150, 14, 150, WEISS, 5)}${rechteck(-90, -276, 180, 130, GRUEN, 5)}${haken(0, -212, 92, 12)}</g>`);
+    return tritt;
+  },
+  zeige(f) {
+    const { T, A, B, G, TAKT } = this, tritt = this.treppe(f / TAKT, f * T / TAKT);
     // Der fremde Stapel steht auf Stufe 9 und fährt mit ihr herunter
     const S = tritt(9); setze(this.last, S[0] > A[0] - 80 && S[0] < B[0] + 80 ? `<g transform="translate(${r1(S[0])} ${r1(S[1])})">${[0, 1, 2, 3].map(i => rechteck(-31 + 5 * (i % 2), -20 * (i + 1), 58, 20, WEISS, 5)).join("")}</g>` : "");
     // Figur: jeder Fuß steht auf seiner Stufe und fährt mit; der Körper folgt den Tritten
     let i = 0; while (i < this.rumpf.length - 2 && f >= this.rumpf[i + 1][0]) i++; const [t0, b0] = this.rumpf[i], [t1, b1] = this.rumpf[i + 1], b = mische(b0, b1, (f - t0) / (t1 - t0)), u = anteil(f, 82, 16), luft = f >= 82 && f < 98 ? 4 * u * (1 - u) : 0, hoch = 132 * luft, [x, y0] = tritt(b), y = y0 - hoch;
     const beine = [0, 1].map(j => { let steht = j ? -1 : 0, p = null; for (const [q, s, ab, an] of this.tritte) { if (q !== j) continue; if (f >= an) steht = s; else if (f >= ab) { const w = (f - ab) / (an - ab), a = tritt(steht), z = tritt(s); if (s - steht === 2 && ab === 82) p = { fuss: [x + (j ? 9 : -6) * G * luft + mische(a[0] - x, z[0] - x, w), Math.min(y0 - hoch * 1.12 + (j ? 0 : 4) * G * luft, mische(a[1], z[1], w))], winkel: 24 * luft }; else { const e = weichU(w); p = { fuss: [mische(a[0], z[0], e), mische(a[1], z[1], Math.sin(Math.min(w * 1.35, 1) * Math.PI / 2)) - 5 * G * Math.sin(Math.PI * e)], winkel: 22 * Math.sin(Math.PI * Math.min(w * 1.6, 1)) }; } break; } else break; } const r = p || { fuss: tritt(steht), winkel: 0 }; return j ? { ...r, fuss: [r.fuss[0], r.fuss[1] - 2 * G] } : r; });
     const duckt = weich(f, 69, 9) * (1 - weich(f, 80, 4)) + weich(f, 96, 4) * (1 - weich(f, 101, 10)), geht = 1 - weich(f, 68, 7) + weich(f, 118, 10), atem = weich(f, 104, 8) * (1 - weich(f, 119, 6)), eilt = weich(f, 8, 10) * (1 - weich(f, 66, 6));
-    let p = { wer: "schwanz", g: G, x, y, blick: 90, lid: MENSCH.lid(f, 5), beine, huefte: [-3 * duckt, 4.5 * geht + 9 * duckt + 1.2 * atem * Math.sin(f * .5) + .7 * Math.sin(f * Math.PI / 6) * geht], lehne: 7 * geht + 13 * duckt + 4 * eilt + 6 * atem, kopf: { neig: -5 * geht - 6 * duckt }, brauen: luft > 0 ? "hoch" : "sorge", augen: luft > 0 ? "gross" : atem > .5 ? "zu" : "punkt", mund: luft > 0 ? "o" : atem > .4 ? "welle" : duckt > .5 ? "gepresst" : eilt > .5 ? "froh" : "klein" };
-    // Der eigene Stapel liegt auf beiden Unterarmen; die Hände fassen die Unterkante
+    let p = { wer: this.wer, g: G, x, y, blick: 90, lid: MENSCH.lid(f, 5), beine, huefte: [-3 * duckt, 4.5 * geht + 9 * duckt + 1.2 * atem * Math.sin(f * .5) + .7 * Math.sin(f * Math.PI / 6) * geht], lehne: 7 * geht + 13 * duckt + 4 * eilt + 6 * atem, kopf: { neig: -5 * geht - 6 * duckt }, brauen: luft > 0 ? "hoch" : "sorge", augen: luft > 0 ? "gross" : atem > .5 ? "zu" : "punkt", mund: luft > 0 ? "o" : atem > .4 ? "welle" : duckt > .5 ? "gepresst" : eilt > .5 ? "froh" : "klein" };
+    this.traegt(p, luft);
+  },
+  /* Der eigene Stapel liegt auf beiden Unterarmen; die Hände fassen die Unterkante */
+  traegt(p, luft) {
+    const { G } = this;
     const s = MENSCH.stelle({ ...p, arme: [{}, {}] }), sch = [(s.schulter[0][0] + s.schulter[1][0]) / 2, (s.schulter[0][1] + s.schulter[1][1]) / 2], hx = sch[0] + 25 * G, hy = sch[1] + 15 * G - 5 * luft, lose = 9 * luft; p.arme = [{ zu: [hx - 2 * G, hy], hand: "offen", lage: "vorn", haelt: true }, { zu: [hx + 6 * G, hy], hand: "offen", lage: "hinten" }];
     const stapel = [0, 1, 2].map(j => rechteck(hx - 13 * G + 5 * (j % 2), hy - 3 - 20 * (j + 1) - lose * j, 88, 20, WEISS, 5)).join("");
     setze(this.fig, MENSCH.zeichne({ ...p, ding: stapel }));
   }
 };
-Object.assign(EFFEKTE, { p31Kasten: kastenverhoer, p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe });
+
+/* ---- 965 Rolltreppe, schneller --------------------------------------------------------------
+   Die Person läuft schneller, die Treppe auch. Bleibt sie stehen, bleibt auch die Treppe stehen; ein vorsichtiger Schritt, und beide sind wieder gleichauf. */
+const p31Schneller = {
+  ...rolltreppe, n: 266, varianten: undefined,
+  baue(svg) {
+    rolltreppe.baue.call(this, svg, "scheitel");
+    // Tritt k beginnt in AB[k - 1] und sitzt in AB[k]; die Füße wechseln sich ab
+    const dauer = [12, 12, 11, 10, 9, 8, 7, 6, 6, ...Array(14).fill(5), 7]; this.AB = [0]; dauer.forEach(d => this.AB.push(this.AB[this.AB.length - 1] + d)); this.N = dauer.length; this.HALT = this.AB[this.N] + 7;
+  },
+  zeige(f) {
+    const { T, G, AB, N, HALT } = this, PROBE = HALT + 44, k = AB.findIndex(a => a > f), u = k > 0 ? (f - AB[k - 1]) / (AB[k] - AB[k - 1]) : 1;
+    // Rang des Körpers und Fahrt der Treppe in Stufen: im Lauf immer gleich viel, beim letzten Schritt holt die Treppe erst danach auf
+    const b = f < AB[N] ? k - 1 - .5 + u : N - .5 + .5 * weich(f, AB[N], 7) + weich(f, PROBE + 3, 22), q = f < AB[N] ? k - 1 + u : N + weich(f, PROBE + 9, 20), tritt = this.treppe(q, q * T);
+    const fuss = j => {
+      const setzt = (von, nach, w, hub) => { const a = tritt(von), z = tritt(nach), e = weichU(w); return { fuss: [mische(a[0], z[0], e), mische(a[1], z[1], Math.sin(Math.min(w * 1.35, 1) * Math.PI / 2)) - hub * G * Math.sin(Math.PI * e)], winkel: 22 * Math.sin(Math.PI * Math.min(w * 1.6, 1)) }; };
+      // Fuß 1 nimmt die ungeraden Stufen, Fuß 0 die geraden; am Ende stehen beide auf Stufe N, dann auf N + 1
+      let steht = j ? -1 : 0; for (let m = 1; m <= N; m++) if (m % 2 === j) { if (f >= AB[m]) steht = m; else if (f >= AB[m - 1]) return setzt(steht, m, (f - AB[m - 1]) / (AB[m] - AB[m - 1]), 5); }
+      const erster = N % 2 === j, nach = erster ? [[PROBE, 14, N + 1]] : [[AB[N], 7, N], [PROBE + 14, 12, N + 1]];
+      for (const [ab, n, s] of nach) { if (f >= ab + n) steht = s; else if (f >= ab) return setzt(steht, s, (f - ab) / n, 4); }
+      return { fuss: tritt(steht), winkel: 0 };
+    };
+    const beine = [0, 1].map(j => { const z = fuss(j); return j ? { ...z, fuss: [z.fuss[0], z.fuss[1] - 2 * G] } : z; }), [x, y] = tritt(b);
+    const eilt = weich(f, 50, 40) * (1 - weich(f, AB[N] - 4, 12)), geht = 1 - weich(f, AB[N] - 2, 10) + weich(f, PROBE, 6) * (1 - weich(f, PROBE + 20, 8)), atem = weich(f, HALT, 8) * (1 - weich(f, PROBE - 10, 8)), prueft = weich(f, PROBE - 12, 8) * (1 - weich(f, PROBE + 34, 8)), ENDE = f >= PROBE + 36;
+    const p = { wer: this.wer, g: G, x, y, blick: 90 - 40 * weich(f, PROBE + 34, 12), lid: ENDE ? 0 : MENSCH.lid(f, 5), beine, huefte: [0, 4.5 * geht + 1.2 * atem * Math.sin(f * .5) + (.7 + .5 * eilt) * geht * Math.sin(Math.PI * 2 * u)], lehne: 6 * geht + 9 * eilt + 6 * atem + 4 * prueft, kopf: { neig: -5 * geht - 4 * eilt + 6 * prueft },
+      brauen: ENDE ? "skeptisch" : eilt > .4 ? "sorge" : atem > .4 ? "sorge" : prueft > .4 ? "skeptisch" : "keine", augen: atem > .5 && f < HALT + 24 ? "zu" : eilt > .7 ? "gross" : "punkt", seh: prueft > .3 && !ENDE ? [.3, .9] : [0, 0], mund: ENDE ? "schief" : eilt > .7 ? "gepresst" : atem > .4 ? "welle" : "klein" };
+    if (f >= PROBE + 34) p.beine = beine.map((z, j) => ({ ...z, fuss: [z.fuss[0] + (j ? 9 : -9) * weich(f, PROBE + 34, 12), z.fuss[1]] }));
+    this.traegt(p, 0);
+  }
+};
+
+/* ---- 966 Rolltreppe aufwärts ----------------------------------------------------------------
+   Die Treppe fährt nach oben. Die Person steht still auf ihrer Stufe und trinkt Kaffee; oben geht sie einen Schritt und ist da. */
+const p31Aufwaerts = {
+  ...rolltreppe, n: 262, varianten: undefined,
+  baue(svg) {
+    rolltreppe.baue.call(this, svg, "scheitel"); for (const g of [...svg.children].filter(q => q.tagName === "g")) g.setAttribute("transform", "translate(0 58)");  // Platz über dem Kopf, wenn die Person oben steht
+  },
+  zeige(f) {
+    const { T, G, A, B, TAKT, X0 } = this, M0 = -5, OBEN = Math.round(((B[0] - X0) / T - M0) * TAKT), q = -Math.min(f, OBEN + 40) / TAKT, tritt = this.treppe(q, q * T, true), geht = f >= OBEN - 1;
+    const stand = { blick: 58, huefte: [0, 0], beine: [{}, {}] }, w = MENSCH.gang(f, { von: [B[0] - 5, B[1]], bis: [B[0] + 78, B[1]], ab: OBEN, g: G, takt: 9, schritt: 20, blick: 58 }), [sx, sy] = tritt(M0);
+    const da = OBEN + w.dauer, p = { wer: this.wer, g: G, saat: 5, lid: f > da + 26 ? 0 : MENSCH.lid(f, 5), ...stand, x: sx, y: sy, ...(geht ? w : {}) };
+    // Schlucke: Die Tasse geht langsam zum Mund, der Kopf legt sich zurück, dann ein zufriedener Blick
+    const schluck = ab => weich(f, ab, 14) - weich(f, ab + 30, 14), s1 = schluck(20), s2 = schluck(96), s = Math.max(s1, s2, 0), gut = [50, 126].some(a => f >= a && f < a + 34) || f >= da + 6;
+    Object.assign(p, { kopf: { neig: -13 * s * weichU((s - .6) / .4) }, augen: s > .85 || gut ? "froh" : "punkt", brauen: "keine", mund: s > .6 ? "keiner" : gut ? "froh" : "laecheln", seh: [.3, 0] });
+    const k = MENSCH.stelle({ ...p, arme: [{}, {}] }), mund = [k.kopf[0] + 11.5 * G, k.kopf[1] + 8.5 * G], ruhe = [k.schulter[0][0] + 13 * G, k.schulter[0][1] + 15 * G], H = [mische(ruhe[0], mund[0], s), mische(ruhe[1], mund[1], s) - 2 * G * Math.sin(Math.PI * s)], kippt = -34 * weichU((s - .55) / .45);
+    const nah = k.schulter[0][0] < k.schulter[1][0] ? 0 : 1; void nah;
+    p.arme = [{ zu: [H[0] - 3.4 * G, H[1] + 2 * G], hand: "greift", haelt: true, lage: "vorn" }, geht && w.arme && f < da ? w.arme[1] : {}];
+    const tasse = `<g transform="translate(${r1(H[0])} ${r1(H[1])}) rotate(${r1(kippt)})"><path d="M-14,-9H-22Q-29,-9 -29,1T-21,11H-12" fill="none" stroke="${INK}" stroke-width="4.5"/><path d="M-17,-19H17L13,20H-13Z" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M8,-10L6,11" stroke="${WEISS}" stroke-width="3"/></g>`;
+    setze(this.last, ""); setze(this.fig, MENSCH.zeichne({ ...p, ding: tasse }));
+  }
+};
+Object.assign(EFFEKTE, { p31Kasten: kastenverhoer, p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe, p31Schneller, p31Aufwaerts });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p31Umriss = gestrafft(EFFEKTE.p31Umriss, [[58, 79], [218, 244], [267, 279]]);
 }
