@@ -11,6 +11,7 @@
    auf      [y, links, rechts] Fläche, auf der etwas steht;  auf: 0 … ohne Angabe die Oberkante
    in       [y, b] Boden und Breite eines Hohlraums, in den etwas fällt; zeichne gibt dann [hinten, vorn] zurück
    werte    was sich ändern kann, mit Anfangswert: { offen: 0 }; eine Handlung ändert jeden Wert mit „aendert“
+   spiegelt true: Umgedreht zeigt es sein Spiegelbild (Hörer, Schuh), sonst zeichnet es die Rückseite selbst
    schrift  [x, y, b, h] Feld, in das eine Hand schreibt
    text     steht im Feld „text“ einer Szene; dreht sich das Ding um, zeigt es „rueck“
 

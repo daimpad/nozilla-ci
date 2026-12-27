@@ -54,6 +54,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | oeffnet, schliesst, dreht_um | `was` |
 | drueckt, klopft | `auf`, `werte` (was sich am Ding dadurch ändert) |
 | liest | `was`, `dauer` |
+| telefoniert | mit `handy` oder Hörer in der Hand; `dauer`, `miene`; `hoert: true` hört nur zu, `bleibt: true` legt nicht auf |
 | schreibt | `auf`, `text` oder `zeichen`: haken, kreuz, linie, strich, pfeil, fragezeichen, kreis, unterstrich |
 | sagt, denkt | `text` (höchstens drei Wörter), `bleibt: true` |
 | nickt, schuettelt, zuckt, winkt, freut, klatscht, stemmt, gruebelt, haengt | `dauer`; Gesten nur mit freien Armen |
