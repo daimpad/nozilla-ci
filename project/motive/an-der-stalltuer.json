@@ -1,0 +1,36 @@
+{
+  "id": "motiv.an-der-stalltuer",
+  "name": "An der Stalltür",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht vor der offenen Stalltür und wartet, wer herausschaut.",
+  "bilder": 90,
+  "ort": "stallhof",
+  "dinge": [
+    {
+      "id": "stall",
+      "zustand": "offen"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.8,
+        3.4
+      ],
+      "theta": 225,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "kiste"
+      ]
+    }
+  ]
+}

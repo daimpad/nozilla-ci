@@ -3293,9 +3293,9 @@ class Szene:
                 if e.get("licht") != ("aus" if n % 2 == 0 else "an"):
                     raise ValueError(f"licht: Wechsel {n} schaltet {'aus' if n % 2 == 0 else 'an'}; "
                                      f"der erste schaltet aus, dann wechseln sie sich ab")
-        platte = {"platte": list(o["platte"]), "hoehe": 12}
+        platte = {"platte": list(o["platte"]), "hoehe": O.hoehe(o)}
         if "buehne" in d and d["buehne"] != platte:
-            raise ValueError(f"Ort {key} hat die Platte {o['platte']} (Höhe 12); „buehne“ entfällt oder nennt sie")
+            raise ValueError(f"Ort {key} hat die Platte {o['platte']} (Höhe {O.hoehe(o):g}); „buehne“ entfällt oder nennt sie")
         d["buehne"] = platte
         eigene = {x["id"]: x for x in o.get("dinge", [])}
         ohne = d.get("ohne", [])
@@ -3324,9 +3324,16 @@ class Szene:
         """Abstand eines Punkts (r, l) zur nächsten Kante des Bodens, positiv auf dem Boden:
         ohne Ort die Platte, mit Ort ohne Wände und Rinne, mit dem Steg."""
         if self.ort:
-            return O.boden_kante(self.ort["o"], p)
+            return max([O.boden_kante(self.ort["o"], p)] + [min(p[0] - r0, r1 - p[0], p[1] - l0, l1 - p[1])
+                                                            for r0, l0, r1, l1 in self.bruecken()])
         a, b = self.d["buehne"]["platte"]
         return min(p[0], a - p[0], p[1], b - p[1])
+
+    def bruecken(self):
+        """Dinge der Szene, auf denen man geht wie auf dem Boden (D.BEGEHBAR): die Brücke. Ob sie
+        gerade eine Lücke hat, entscheidet die Szene; geprüft wird nur der Grundriss."""
+        return [self.ding_flaeche(did) for did, x in self.dinge.items()
+                if x["ding"] in D.BEGEHBAR and x["ort"][2] == 0]
 
     # ── Rahmen der Motive ──────────────────────────────────────────────────
     def rahmen(self, motiv, von, bis):
@@ -3602,9 +3609,12 @@ class Szene:
             r, l, zz = x["ort"]
             px, py = ip(r, l, zz, s)
             # ein Bau an der hinteren Kante (ORTE.md, „hinten“) liegt hinter allem, was vor ihm steht
+            # was flach liegt oder begehbar ist (D.FLACH), liegt unter jeder Figur darauf
             tiefe = -1e8 if x.get("hinten") else r + da / 2 + l + db / 2 + (0.5 if zz else 0)
+            if x["ding"] in D.FLACH:
+                tiefe = r + l
             tiefen[did] = tiefe
-            if did in besetzt and D.SITZE[x["ding"]].get("lehne_vorn"):
+            if did in besetzt and (D.SITZE[x["ding"]].get("lehne_vorn") or D.SITZE[x["ding"]].get("geteilt")):
                 # wer sitzt, liegt zwischen Sitz und Lehne
                 for teil, vor in (("sitz", 0.0), ("lehne", 2e-6)):
                     svg = D.ding_teil(x["ding"], teil, s, _links(x))[0]
@@ -4052,7 +4062,8 @@ def pruefe(sz):
             if frontal is None and math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1e-6 \
                     and round(t["theta"]) % 360 not in GEHRICHTUNGEN:
                 frontal = i
-            if draussen is None and sz.boden_kante(p1) < -1e-9:
+            did = sz.sitz(fid, i)            # wer im Boot sitzt, sitzt über dem Wasser
+            if draussen is None and sz.boden_kante(p1) < -1e-9 and not (did and sz.dinge[did]["ort"][2] < 0):
                 draussen = i
         if any(e["bewegung"] == "hinsetzen" and "auf" not in e for e in sz.figuren[fid].get("spur", [])):
             hinweise.append(f"Figur {fid} setzt sich, ohne dass die Szene sagt, worauf: "
@@ -4074,9 +4085,10 @@ def pruefe(sz):
                 if fl[0] < 0 or fl[1] < 0 or fl[2] > a or fl[3] > b:
                     fehler.append(f"Ding {did} ragt über die Platte des Orts {sz.ort['key']}")
             elif zz < 0:
-                if not (O.wasser(o, fl) and abs(zz + O.TIEF) < 1e-9):
-                    fehler.append(f"Ding {did} steht unter der Deckfläche (z {zz:g}); nur in der Rinne, "
-                                  f"auf z −{O.TIEF:g}")
+                tief = O.grund(o, fl)
+                if tief is None or abs(zz + tief) > 1e-9:
+                    fehler.append(f"Ding {did} steht unter der Deckfläche (z {zz:g}); nur in der Rinne, im See, Gleis oder "
+                                  f"Becken, auf z −{tief or O.TIEF:g}")
             elif zz == 0 and min(sz.boden_kante(p) for p in ((fl[0], fl[1]), (fl[2], fl[1]), (fl[0], fl[3]),
                                                            (fl[2], fl[3]))) < -1e-9:
                 fehler.append(f"Ding {did} steht nicht auf dem Boden des Orts {sz.ort['key']} (Wand, Wasser "
@@ -5533,6 +5545,19 @@ def selbsttest():
             "steht nicht auf dem Boden des Orts bach", bach)
     erwarte("Ding unter dem Ufer", neu_ding({"id": "latte", "ding": "pegel", "ort": [2.0, 1.0, -8]}),
             "nur in der Rinne", bach)
+    # Schlucht, Brücke und Boot (27. 12. 2026): Nur über die Brücke geht es auf die andere Seite
+    schlucht = json.load(open(os.path.join(CI, "project", "motive", "an-der-schlucht.json"), encoding="utf-8"))
+    schlucht.pop("dinge")
+    schlucht.update(bilder=150, figuren=[{"id": "a", "ort": [2.4, 3.2], "theta": 45, "spur": [
+        {"bewegung": "gehen", "ab": 5, "schleifen": 3}, {"bewegung": "anhalten", "ab": 77}]}])
+    schlucht["kamera"][0]["motive"] = ["a"]
+    faelle.append("Gang über die Brücke")
+    if pruefe(szene(lambda d: None, schlucht))[0]:
+        falsch.append(f"Gang über die Brücke: {pruefe(szene(lambda d: None, schlucht))[0]}")
+    erwarte("Gang in die Schlucht", lambda d: d.update(ohne=["bruecke"]), "verlässt die Bühne", schlucht)
+    ufer = json.load(open(os.path.join(CI, "project", "motive", "am-ufer.json"), encoding="utf-8"))
+    erwarte("Boot in falscher Tiefe", neu_ding({"id": "kahn", "ding": "ruderboot", "ort": [9.0, 4.0, -4]}),
+            "nur in der Rinne", ufer)
     # Zwei Blickrichtungen (DINGE.md): ein Ding nach links vorn ist ein Spiegelbild mit Grundfläche (b, a)
     blick = json.load(open(os.path.join(QUELLE, "ort-blick.json"), encoding="utf-8"))
     sz = szene(lambda d: None, blick)

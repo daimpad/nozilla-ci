@@ -1,0 +1,47 @@
+{
+  "id": "motiv.am-start",
+  "name": "Am Start",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Drei Personen stehen an der Startlinie, jede auf ihrer Spur.",
+  "bilder": 90,
+  "ort": "sportplatz",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.1,
+        4.1
+      ],
+      "theta": 45
+    },
+    {
+      "id": "b",
+      "ort": [
+        2.1,
+        5.05
+      ],
+      "theta": 45
+    },
+    {
+      "id": "c",
+      "ort": [
+        2.1,
+        6.0
+      ],
+      "theta": 45
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "c",
+        "huerde2"
+      ]
+    }
+  ]
+}

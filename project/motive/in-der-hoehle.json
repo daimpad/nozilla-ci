@@ -1,0 +1,31 @@
+{
+  "id": "motiv.in-der-hoehle",
+  "name": "In der Höhle",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht in der Höhle vor einer Truhe.",
+  "bilder": 90,
+  "ort": "hoehle",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.4,
+        2.6
+      ],
+      "theta": 225,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "truhe",
+        "fels1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "motiv.im-archiv",
+  "name": "Im Archiv",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht zwischen Regalen und Aktenstapeln.",
+  "bilder": 90,
+  "ort": "archiv",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.0,
+        5.4
+      ],
+      "theta": 0,
+      "ausdruck": "unsicherheit"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "karton2",
+        "wagen",
+        "regal6"
+      ]
+    }
+  ]
+}

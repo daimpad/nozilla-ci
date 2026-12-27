@@ -1,0 +1,45 @@
+{
+  "id": "motiv.an-der-schlucht",
+  "name": "Vor der Lücke",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen an den Kanten einer Schlucht, in der Brücke dazwischen fehlt ein Stück.",
+  "bilder": 90,
+  "ort": "schlucht",
+  "dinge": [
+    {
+      "id": "bruecke",
+      "zustand": "luecke"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        2.3,
+        3.2
+      ],
+      "theta": 45,
+      "ausdruck": "unsicherheit"
+    },
+    {
+      "id": "b",
+      "ort": [
+        7.6,
+        3.2
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "bruecke"
+      ]
+    }
+  ]
+}

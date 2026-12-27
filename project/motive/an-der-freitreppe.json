@@ -1,0 +1,40 @@
+{
+  "id": "motiv.an-der-freitreppe",
+  "name": "An der Freitreppe",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht vor den fünf Stufen, auf der ersten liegen Akten.",
+  "bilder": 90,
+  "ort": "freitreppe",
+  "dinge": [
+    {
+      "id": "akten",
+      "ding": "akten",
+      "ort": [
+        2.42,
+        2.2,
+        9
+      ]
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.6,
+        4.6
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "treppe"
+      ]
+    }
+  ]
+}

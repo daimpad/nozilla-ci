@@ -1,0 +1,38 @@
+{
+  "id": "motiv.vor-dem-schaufenster",
+  "name": "Vor dem Schaufenster",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen vor dem Schaufenster eines Ladens.",
+  "bilder": 90,
+  "ort": "ladenzeile",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.6,
+        5.6
+      ],
+      "theta": 225,
+      "ausdruck": "neugier"
+    },
+    {
+      "id": "b",
+      "ort": [
+        4.8,
+        4.0
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

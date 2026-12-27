@@ -1,0 +1,36 @@
+{
+  "id": "motiv.am-container",
+  "name": "Am Wertstoffhof",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht vor den Behältern, ein Deckel ist offen.",
+  "bilder": 90,
+  "ort": "wertstoffhof",
+  "dinge": [
+    {
+      "id": "behaelter2",
+      "zustand": "offen"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.2,
+        2.8
+      ],
+      "theta": 135
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "behaelter1",
+        "behaelter3"
+      ]
+    }
+  ]
+}

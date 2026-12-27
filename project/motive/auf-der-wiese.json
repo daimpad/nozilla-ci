@@ -1,0 +1,40 @@
+{
+  "id": "motiv.auf-der-wiese",
+  "name": "Auf der Wiese",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen auf der Wiese neben dem Weg und sehen sich die Schilder an.",
+  "bilder": 90,
+  "ort": "wiese",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        7.4,
+        3.8
+      ],
+      "theta": 45,
+      "ausdruck": "neugier"
+    },
+    {
+      "id": "b",
+      "ort": [
+        9.8,
+        2.8
+      ],
+      "theta": 315
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "schild2",
+        "schild3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "motiv.an-der-gabelung",
+  "name": "An der Weggabelung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht dort, wo sich der Weg teilt, an jedem Ast ein Schild.",
+  "bilder": 90,
+  "ort": "gabelung",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.4,
+        6.0
+      ],
+      "theta": 0,
+      "ausdruck": "unsicherheit"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "schild1",
+        "schild2"
+      ]
+    }
+  ]
+}

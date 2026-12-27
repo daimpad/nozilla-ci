@@ -1,0 +1,31 @@
+{
+  "id": "motiv.am-berg",
+  "name": "Am Berg",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht vor dem Wegweiser, hinter ihr hohe Gipfel.",
+  "bilder": 90,
+  "ort": "berg",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.6,
+        2.6
+      ],
+      "theta": 45,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "wegweiser",
+        "fels2"
+      ]
+    }
+  ]
+}
