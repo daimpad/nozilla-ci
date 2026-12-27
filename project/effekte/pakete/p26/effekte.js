@@ -419,10 +419,10 @@ const p26Ranke = {
 };
 
 /* ---- 271 Tauchgang ----------------------------------------------------- */
-/* Aufschrift des Ordners in der zweiten Fassung */
-const p26TEXTE = { ordner: "VERSCHIEDENES" };
+/* Aufschrift des Ordners in der zweiten Fassung, altes Datum im Fund in der dritten */
+const p26TEXTE = { ordner: "VERSCHIEDENES", datum: "1998" };
 const p26Tauchgang = {
-  n: 300, varianten: { akte: "holt eine Akte", ordner: "holt einen Ordner mit Aufschrift, darin steckt der Vertrag" },
+  n: 400, varianten: { akte: "holt eine Akte", ordner: "holt einen Ordner mit Aufschrift, darin steckt der Vertrag", laptop: "ein Laptop mit Lampe schwimmt mit, am Ende tauchen beide auf und das alte Datum wird gestrichen" },
   baue(svg, v) {
     this.ordner = v === "ordner"; this.wer = this.ordner ? "schirm" : "brille";
     // Welt: Schubladenwand 1920 breit und 2700 hoch, oben links eine Empore mit Schreibtisch
@@ -433,15 +433,20 @@ const p26Tauchgang = {
         ${viereck(100, 582, 22, 158)}${viereck(368, 582, 22, 158)}${viereck(80, 560, 330, 22)}</g><g class="treibt"></g><g class="see"></g><g class="blasen"></g><g class="fig"></g></g>`;
     for (const k of ["mo", "w", "fach", "treibt", "see", "blasen", "fig"]) this[k] = svg.querySelector("." + k);
     this.akte = document.createElementNS(NS, "g"); if (this.ordner) this.w.insertBefore(this.akte, this.fig);
+    this.laptop = v === "laptop"; for (const k of ["lap", "vorn"]) this[k] = document.createElementNS(NS, "g"); if (this.laptop) { this.w.insertBefore(this.lap, this.fig); this.w.append(this.vorn); }
     this.treibt.innerHTML = `<g>${viereck(-60, -78, 120, 74)}${strich("M-36,-54h50M-36,-36h70", 3.5)}${vieleck([[-76, -4], [76, -4], [66, 8], [-66, 8]])}</g><g>${viereck(-15, -34, 30, 34)}${strich("M15,-27h13v18h-13")}</g>`;
+    if (this.laptop) { this.treibt.firstElementChild.style.display = "none"; const raum = this.w.querySelector(".empore rect"); raum.setAttribute("y", -1400); raum.setAttribute("height", 2160); }
   },
   zeige(f) {
     const g = 3.8, C = 46 * g, AB = 92, AN = 200, B = 192, HB = 132, [zx, zy] = this.z, X0 = 610, Y0 = 744;
     // Wasser steigt bis über den Kopf, dann stößt sich die Person ab und taucht: im Bogen von der Empore, steil hinab, unten wieder waagerecht zur Schublade
     const wasser = f < 14 ? 1150 : mische(1150, -110, sanft((f - 14) / 62)), t = sanft((f - AB) / (AN - AB)), A = [X0, Y0 - C], E = [zx - 74, zy + 60];
     const P = u => { const q = 1 - u; return [0, 1].map(k => q * q * q * A[k] + 3 * q * q * u * [1130, 330][k] + 3 * q * u * u * [930, 1720][k] + u * u * u * E[k]); };
-    const p = P(t), v0 = P(Math.max(t - 0.02, 0)), v1 = P(Math.min(t + 0.02, 1)), rich = Math.atan2(v1[1] - v0[1], v1[0] - v0[0]) * 180 / Math.PI, cam = Math.max(0, mische(0, zy - 500, sanft((f - AB - 14) / 92)));
-    this.w.setAttribute("transform", ort(0, -cam));
+    // Dritte Fassung: Nach dem Fund steigt die Person zur Oberfläche, die Kamera kommt mit
+    const lap = this.laptop, AUF = 250, OBEN = 316, steigt = lap ? sanft((f - AUF) / (OBEN - AUF)) : 0, LUFT = [1150, wasser + 6];
+    let p = P(t); if (steigt > 0) p = [mische(E[0], LUFT[0], sanft(steigt)), mische(E[1], LUFT[1], steigt) - (f > OBEN - 6 ? 26 * Math.exp(-(f - OBEN + 6) / 12) * Math.sin((f - OBEN + 6) * 0.3) : 0)];
+    const v0 = P(Math.max(t - 0.02, 0)), v1 = P(Math.min(t + 0.02, 1)), rich = Math.atan2(v1[1] - v0[1], v1[0] - v0[0]) * 180 / Math.PI, cam = steigt > 0 ? mische(zy - 500, -640, sanft((f - AUF - 4) / (OBEN - AUF))) : Math.max(0, mische(0, zy - 500, sanft((f - AB - 14) / 92)));
+    const nah = lap ? 0.32 * gleit(f, 322, 30) : 0; this.w.setAttribute("transform", ort(-1230 * nah, -cam * (1 + nah) - 440 * nah, nah ? ` scale(${r1((1 + nah) * 1000) / 1000})` : ""));
     // Dinge auf dem Tisch schwimmen auf, sobald das Wasser sie erreicht
     const heb = Math.min(Math.max(0, 540 - wasser), 600), wo = Math.sin(f * 0.13);
     [[215, 0.5], [350, 0.8]].forEach(([x, q], i) => { const h = heb; this.treibt.children[i].setAttribute("transform", ort(x + (h ? 14 * wo * q + h * 0.12 * (i ? 1 : -0.4) : 0), 552 - h + (h ? 6 * Math.sin(f * 0.2 + i * 2) : 0), ` rotate(${r1(h ? 9 * Math.sin(f * 0.11 + i) : 0)})`)); });
@@ -461,19 +466,45 @@ const p26Tauchgang = {
     const auf = gleit(f, 212, 18), heraus = gleit(f, 226, 18), w = dreh * Math.PI / 180, um2 = (x, y) => [p[0] + x * Math.cos(w) - y * Math.sin(w), p[1] + bob + x * Math.sin(w) + y * Math.cos(w)], bob = 5 * Math.sin((f - AN) * 0.16) * an, zurueck = (x, y) => { const a = x - p[0], b = y - p[1] - bob; return [a * Math.cos(w) + b * Math.sin(w), -a * Math.sin(w) + b * Math.cos(w)]; };
     const akte = [zx + 34 - 20 * auf, zy + 26 + 26 * auf - 74 * heraus], fasst = gleit(f, 204, 12);
     if (f >= 204) q = dazu(q, { arme: [{ zu: zurueck(...(f < 228 ? [mische(zx + 62, akte[0] + 6, gleit(f, 218, 8)), mische(zy + 54 + 34 * auf, akte[1] + 20, gleit(f, 218, 8))] : [akte[0] + 6, akte[1] + 20])), hand: "faust" }, q.arme[1]], mund: "gepresst" }, fasst);
-    const S = MENSCH.stelle(q), L = S.haende[1], lw = f < AB ? mische(mische(66, 20, gleit(f, 24, 8)), -4, gleit(f, 54, 12)) + 10 * gleit(f, 80, 12) : mische(mische(10, -78, um), mische(-78, 6, an), an), lampe = bei(L[0], L[1], viereck(-34, -11, 52, 22) + vieleck([[18, -13], [38, -22], [38, 22], [18, 13]]), lw);
+    // Auftauchen: Lampe nach oben, Beine schlagen; oben die Lampe gegen den Stift tauschen, die Akte aufschlagen, das Datum streichen
+    const TAUSCH = 336, SCHLAG = 346, STRICH = 370, fund = lap ? 1 + 1.2 * gleit(f, SCHLAG - 8, 16) : 1, mitAkte = [p[0] + 96, p[1] - 40], KISTE = [p[0] - 172, wasser + 6 + 5 * Math.sin(f * 0.1)], DAT = [mitAkte[0] + 26, mitAkte[1] - 22 * fund + 36 * fund - 40];
+    if (steigt > 0) {
+      const zurLampe = gleit(f, TAUSCH - 14, 14), zumBlatt = gleit(f, TAUSCH + 4, 22), zieht = gleit(f, STRICH, 9), oben = gleit(f, OBEN - 14, 14), stiftZu = [DAT[0] + mische(28, -62, 1) + 84 * zieht - 14, DAT[1] + 22];
+      q = dazu(q, { lehne: 0, kopf: { neig: mische(-14, f > SCHLAG ? 8 : 0, oben) }, seh: [0.7, f > SCHLAG ? 0.5 : -0.3], augen: f > STRICH + 14 ? "froh" : "gross", mund: f < OBEN - 6 ? "gepresst" : f < TAUSCH - 16 ? "staunen" : f > STRICH + 10 ? "lachen" : "laecheln",
+        arme: [{ von: { zu: zurueck(akte[0] + 6, akte[1] + 20) }, nach: { zu: zurueck(...mitAkte) }, t: gleit(f, AUF, 14), hand: "faust" },
+          { von: { von: { winkel: [98, 10] }, nach: { winkel: [164, 6] }, t: gleit(f, AUF, 18) }, nach: { von: { zu: zurueck(KISTE[0] + 74, KISTE[1] - 20) }, nach: { zu: zurueck(...stiftZu) }, t: zumBlatt * (1 - 0.55 * gleit(f, STRICH + 11, 12)) }, t: zurLampe, hand: "faust" }],
+        beine: [0, 1].map(i => ({ winkel: [mische(15, 9, oben) * Math.sin(f * mische(0.42, 0.42, oben) + i * Math.PI), 16 - 10 * Math.cos(f * 0.42 + i * Math.PI)], fusswinkel: 34 })) }, gleit(f, AUF, 12));
+    }
+    const S = MENSCH.stelle(q), L = S.haende[1], ab6 = steigt > 0 ? -92 * gleit(f, AUF, 18) + 92 * gleit(f, TAUSCH - 14, 14) : 0, lw = ab6 + (f < AB ? mische(mische(66, 20, gleit(f, 24, 8)), -4, gleit(f, 54, 12)) + 10 * gleit(f, 80, 12) : mische(mische(10, -78, um), mische(-78, 6, an), an)), lampe = lap && f >= TAUSCH ? "" : bei(L[0], L[1], viereck(-34, -11, 52, 22) + vieleck([[18, -13], [38, -22], [38, 22], [18, 13]]), lw);
     const zeichne = MENSCH.zeichne({ ...q, ding: "", hinten: lampe });
     this.fig.innerHTML = `<g transform="translate(${r1(p[0])} ${r1(p[1] + bob)}) rotate(${r1(dreh)})">${zeichne}</g>`;
     // Lichtkegel: im Wasser, wo die Lampe hinleuchtet, fehlt das Moiré
-    const [lx, ly] = um2(...L), ri = (dreh + lw) * Math.PI / 180, K = (a, r) => [lx + r * Math.cos(ri + a), ly + r * Math.sin(ri + a)], licht = gleit(f, AB + 4, 14);
+    const [lx, ly] = um2(...L), ri = (dreh + lw) * Math.PI / 180, K = (a, r) => [lx + r * Math.cos(ri + a), ly + r * Math.sin(ri + a)], licht = gleit(f, AB + 4, 14) * (1 - gleit(f, OBEN - 30, 16));
+    // Der Laptop schwimmt, indem er seinen Deckel auf und zu schlägt; die Lampe klemmt oben am Deckel
+    let strahl = "";
+    if (lap) {
+      const tl = sanft((f - AB - 10) / (AN - AB)), lp = P(tl), hin = gleit(f, AB - 4, 40), da = gleit(f, AN - 8, 26), hoch = gleit(f, AUF, 24), ruht = gleit(f, OBEN - 16, 16);
+      const hl = Math.min(heb, 330), start = [215 + (heb ? 7 * wo - hl * 0.05 : 0), 552 - hl + (heb ? 6 * Math.sin(f * 0.2) : 0)], neben = [lp[0] - 190, lp[1] + 40], dort = [E[0] - 190, E[1] - 96 + 8 * Math.sin(f * 0.13)], auf2 = [p[0] - 190, p[1] + 60];
+      let o = [0, 1].map(i => mische(mische(mische(start[i], neben[i], hin), dort[i], da), auf2[i], hoch)); o = [0, 1].map(i => mische(o[i], KISTE[i], ruht));
+      const kipp = mische(mische((rich + 90) * gleit(f, AB, 18), 14, da), 0, hoch) + (heb && !hin ? 5 * Math.sin(f * 0.11) : 0), schlaegt = hin * (1 - 0.8 * da * (1 - hoch)) * (1 - ruht), deckel = 1 - schlaegt * (0.36 + 0.36 * Math.sin(f * 0.42)), oberkante = -8 - 78 * deckel, lr = mische(mische(-90, 38, da), -90, hoch);
+      const klemmt = `<g transform="translate(0 ${r1(oberkante - 10)}) rotate(${r1(lr)})">${viereck(-16, -10, 28, 20)}${vieleck([[12, -11], [28, -18], [28, 18], [12, 11]])}</g>${strich(`M0,${r1(oberkante)}v-6`, 5)}`, stift = f < TAUSCH ? strich(`M76,-10V-62`, 9, rund) : bei(86, -16, viereck(-34, -11, 52, 22) + vieleck([[18, -13], [38, -22], [38, 22], [18, 13]]));
+      this.lap.innerHTML = bei(o[0], o[1], stift + klemmt + viereck(-60, -4 - 78 * deckel, 120, 78 * deckel) + strich(`M-36,${r1(-4 - 54 * deckel)}h50M-36,${r1(-4 - 32 * deckel)}h70`, 3.5) + vieleck([[-76, -4], [92, -4], [82, 8], [-66, 8]]), kipp);
+      if (licht > 0.02) { const r0 = (kipp + lr) * Math.PI / 180, kr = kipp * Math.PI / 180, q0 = [o[0] - (oberkante - 10) * Math.sin(kr), o[1] + (oberkante - 10) * Math.cos(kr)], R1 = (a, r) => [q0[0] + r * Math.cos(r0 + a), q0[1] + r * Math.sin(r0 + a)]; strahl = `<polygon points="${ecken([R1(-1.2, 16), R1(-0.24, 420 * licht), R1(0, 450 * licht), R1(0.24, 420 * licht), R1(1.2, 16)])}" fill="#000"/>`; }
+    }
     this.mo.innerHTML = NATUR.moire("p26t-w", f, { tinte: 1 + 0.35 * gleit(f, AB, 60), grund: "none" });
     const see = { oben: wasser, welle: 11, laenge: 230, tempo: 1.4 }; let d = ""; for (let x = -20; x <= 1940; x += 20) d += `${d ? "L" : "M"}${x},${r1(NATUR.wellenhoehe(f, x, see))}`;
-    this.see.innerHTML = `<mask id="p26t-m" maskUnits="userSpaceOnUse" x="-20" y="-300" width="1960" height="3300"><rect x="-20" y="-300" width="1960" height="3300" fill="#fff"/>${licht > 0.02 ? `<polygon points="${ecken([K(-1.2, 16), K(-0.34, 620 * licht), K(-0.18, 680 * licht), K(0, 700 * licht), K(0.18, 680 * licht), K(0.34, 620 * licht), K(1.2, 16)])}" fill="#000"/>${an > 0.02 ? `<circle cx="${r1(lx + 40)}" cy="${r1(ly + 60)}" r="${r1(170 * an)}" fill="#000"/>` : ""}` : ""}</mask><path d="${d}V2800H-20Z" fill="url(#p26t-w)" mask="url(#p26t-m)"/>${wasser > cam - 60 ? strich(d, 5) : ""}`;
-    this.fach.innerHTML = auf > 0 ? `${viereck(zx + 8, zy + 8, B - 16, HB - 16, INK, 3.5)}${this.ordner ? "" : bei(akte[0], akte[1], viereck(0, -22, 112, 92, GRUEN) + strich("M18,4h62M18,24h46", 3.5))}<g transform="translate(${r1(-26 * auf)} ${r1(34 * auf)})">${viereck(zx + 8, zy + 8, B - 16, HB - 16)}${viereck(zx + 62, zy + 40, B - 124, 26, WEISS, 3)}${strich(`M${zx + 78},${zy + 90}h${B - 156}`, 3)}</g>` : "";
+    this.see.innerHTML = `<mask id="p26t-m" maskUnits="userSpaceOnUse" x="-20" y="-300" width="1960" height="3300"><rect x="-20" y="-300" width="1960" height="3300" fill="#fff"/>${licht > 0.02 ? `<polygon points="${ecken([K(-1.2, 16), K(-0.34, 620 * licht), K(-0.18, 680 * licht), K(0, 700 * licht), K(0.18, 680 * licht), K(0.34, 620 * licht), K(1.2, 16)])}" fill="#000"/>${an > 0.02 ? `<circle cx="${r1(lx + 40)}" cy="${r1(ly + 60)}" r="${r1(170 * an)}" fill="#000"/>` : ""}` : ""}${strahl}</mask><path d="${d}V2800H-20Z" fill="url(#p26t-w)" mask="url(#p26t-m)"/>${wasser > cam - 60 ? strich(d, 5) : ""}`;
+    this.fach.innerHTML = auf > 0 ? `${viereck(zx + 8, zy + 8, B - 16, HB - 16, INK, 3.5)}${this.ordner || steigt > 0 ? "" : bei(akte[0], akte[1], viereck(0, -22, 112, 92, GRUEN) + strich("M18,4h62M18,24h46", 3.5))}<g transform="translate(${r1(-26 * auf)} ${r1(34 * auf)})">${viereck(zx + 8, zy + 8, B - 16, HB - 16)}${viereck(zx + 62, zy + 40, B - 124, 26, WEISS, 3)}${strich(`M${zx + 78},${zy + 90}h${B - 156}`, 3)}</g>` : "";
     if (this.ordner) { // liegt erst im Fach, kommt mit der Hand heraus und wird groß; dann steigt der Vertrag heraus
       const gross = gleit(f, 246, 16), k = 1 + 1.5 * gross, zeigt = gleit(f, 266, 14), s = 3.5 / Math.sqrt(k), blatt = `<g transform="translate(0 ${r1(-54 * zeigt)})">${viereck(16, -16, 78, 74, WEISS, s)}${strich("M26,-4h34M26,6h56M26,16h48", s)}</g>`;
       this.akte.innerHTML = auf > 0 ? `<g clip-path="url(#p26t-f)">${bei(akte[0] + 6 - 6 * k, akte[1] + 20 - 20 * k, `<g transform="scale(${k.toFixed(3)})">${vieleck([[0, -22], [38, -22], [46, -14], [112, -14], [112, 70], [0, 70]], GRUEN, s)}${zeigt > 0 ? blatt : ""}${viereck(0, 2, 112, 68, GRUEN, s)}${viereck(8, 38, 96, 24, WEISS, s * 0.8)}<text x="56" y="54" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="11.6">${p26TEXTE.ordner}</text></g>`)}</g><clipPath id="p26t-f"><path d="M-20,-300H1960V3300H-20Z${heraus < 0.99 ? `M${zx - 60},${zy + 116}V${zy + 400}H${zx + 300}V${zy + 116}Z` : ""}" clip-rule="evenodd"/></clipPath>` : "";
     }
+    if (lap && steigt > 0) { // die Akte wandert mit der Hand nach oben, wird groß und klappt nach oben auf
+      const h0 = um2(...S.haende[0]), k = fund, klappt = gleit(f, SCHLAG + 4, 16), s = 3.5 / Math.sqrt(k), streicht = gleit(f, STRICH, 9), cs = Math.cos(Math.PI * klappt);
+      const akteBild = `<g transform="translate(${r1(h0[0] - 6)} ${r1(h0[1] - 70 * k + 16)}) scale(${k.toFixed(3)})">${viereck(0, 0, 112, 78, GRUEN, s)}${klappt > 0.02 ? viereck(5, 4, 102, 70, WEISS, s * 0.8) + `<text x="13" y="65" font-family="Space Mono, monospace" font-weight="700" font-size="17">${p26TEXTE.datum}</text>` + strich("M14,17h72M14,28h80M14,39h54", s * 0.8) + (streicht > 0 ? strich(`M10,62L${r1(10 + 46 * streicht)},${r1(62 - 5 * streicht)}`, 3) : "") : ""}<g transform="scale(1 ${r1((Math.abs(cs) < 0.02 ? 0.02 : cs) * 100) / 100})">${viereck(0, 0, 112, 78, cs > 0 ? GRUEN : WEISS, s)}${cs > 0 ? strich("M18,22h62M18,42h46", s) : ""}</g></g>`;
+      const h1 = um2(...S.haende[1]), stiftBild = f >= TAUSCH ? vieleck([[h1[0] - 20, h1[1] + 22], [h1[0] + 26, h1[1] - 32], [h1[0] + 34, h1[1] - 25], [h1[0] - 12, h1[1] + 29]], WEISS, 4) + vieleck([[h1[0] + 26, h1[1] - 32], [h1[0] + 38, h1[1] - 38], [h1[0] + 34, h1[1] - 25]], INK, 3) : "";
+      this.vorn.innerHTML = akteBild + stiftBild + (f >= TAUSCH ? kreis(h1[0], h1[1], 17) : "") + kreis(h0[0], h0[1], 17) + (f > OBEN - 40 ? strich(d, 5) : "");
+    } else this.vorn.innerHTML = "";
     // Luftblasen steigen vom Mund auf
     let b = "";
     for (let i = 0; i < 27; i++) { const t0 = 78 + i * 7, e = (f - t0) / 40; if (e <= 0 || e >= 1) continue; const o = t0 < AB ? [X0 + 50, Y0 - 86 * g] : P(sanft((t0 - AB) / (AN - AB))), x = o[0] + 46 + 22 * Math.sin(e * 8 + i), y = o[1] - 260 * e - (t0 > AN ? 110 : 20); if (y < wasser + 14) continue; b += kreis(x, y, 7 + 10 * zufall(i) + 5 * e, WEISS, 3.5); }

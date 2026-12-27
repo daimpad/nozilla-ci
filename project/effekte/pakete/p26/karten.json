@@ -73,7 +73,7 @@
   "text": "Das Büro läuft voll, die Person holt Luft und schwimmt mit der Lampe an der Schubladenwand hinab, bis sie die gesuchte Akte findet. Es passt zu Archiven und alten Beständen.",
   "film": {
    "lauf": "einmal",
-   "ende": 246, "enden": {"schluss": 246, "vertrag": 294},
+   "ende": 246, "enden": {"schluss": 246, "vertrag": 294, "luft": 394},
    "danach": "steht",
    "gruen": true,
    "zweck": "Suche im Archiv"
