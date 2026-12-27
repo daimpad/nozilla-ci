@@ -99,10 +99,11 @@ Sie sich fest: Die Tabelle hatte vierzehn Spalten für das Datum!“ (angesagt)
 * Es gilt VIDEO.md Abschnitt 8: Zahlen ausgeschrieben, neutral gendern ohne
   Sonderzeichen, Typografie, ausgeschlossene Wörter, Kennzeichnung,
   Stimme mit Eleven v4 (etwa 160 Wörter pro Minute).
-* **Vortrag: locker** (entschieden am 25. 12. 2026). Die Stimme
-  zeigt etwas her, sie erklärt es nicht geduldig. Zügig, leger, mit klaren
-  Betonungen, in etwas tieferer, sonorer Lage. Nicht balsamisch, nicht einfühlsam, die Stimme senkt sich nicht
-  in einen Vorlese- oder Tröstton. Sie bleibt dabei natürlich und hetzt nicht.
+* **Vortrag: ruhig und trocken** (entschieden am 27. 12. 2026, vorher locker
+  und zügig). Die Stimme zeigt etwas her, sie erklärt es nicht geduldig.
+  Gelassen, leger, mit klaren Betonungen, in tieferer, sonorer Lage. Nicht
+  balsamisch, nicht einfühlsam, die Stimme senkt sich nicht in einen Vorlese-
+  oder Tröstton. Sie bleibt dabei natürlich und schleppt nicht.
 * **Zwei Färbungen, wo die Szene sie trägt** (entschieden am 25. 12. 2026):
   verdutzt bei Fragen, plakativ bei Zitaten. Danach geht es im Grundton
   weiter. Eine Färbung folgt dem Inhalt und markiert nie eine Witzstelle.
