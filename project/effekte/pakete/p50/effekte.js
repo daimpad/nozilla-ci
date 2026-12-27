@@ -305,23 +305,33 @@ const p50funke = {
 
 /* ---- 470 Luft in der Übergabe ---- */
 const p50uebergabe = {
-  n: 246, baue: bauen("p50h"),
+  n: 246, varianten: { standard: "darunter ist nichts", fisch: "darunter steht das Becken eines Goldfischs" },
+  baue(svg, v) { this.v = v; bauen("p50h").call(this, svg); },
   zeige(f) {
     const R = "url(#p50h)", los = MENSCH.weich(anteil(f, 0, 18)), ende = anteil(f, 200, 22), fall = ende * ende, blickt = MENSCH.weich(anteil(f, 206, 14));
-    const K = kamera(fahrt(f, [[24, { x: 0, y: 70, z: -150, dreh: 0, my: 530 }], [84, { x: 0, y: 53, z: -8, dreh: 0, my: 500 }], [120, { x: 4, y: 52, z: 150, dreh: 12, my: 500 }], [148, { x: 34, y: 50, z: 330, dreh: 128, my: 440 }], [178, { x: 0, y: 40, z: 400, dreh: 180, my: 400 }]]), { nah: 8 });
+    const becken = this.v === "fisch", nass = becken ? anteil(f, 207, 26) : 0;
+    const K = kamera(fahrt(f, [[24, { x: 0, y: 70, z: -150, dreh: 0, my: 530 }], [84, { x: 0, y: 53, z: -8, dreh: 0, my: 500 }], [120, { x: 4, y: 52, z: 150, dreh: 12, my: 500 }], [148, { x: 34, y: 50, z: 330, dreh: 128, my: 440 }], [178, becken ? { x: 0, y: 30, z: 330, dreh: 180, my: 340 } : { x: 0, y: 40, z: 400, dreh: 180, my: 400 }]]), { nah: 8 });
     const l = [];
     // Zwei getrennte Pfeiler, dazwischen nichts
     for (const s of [-1, 1]) { const X = s < 0 ? [-250, -30] : [30, 250]; l.push([[s * 140, -10, 0], quader(K, X, [-420, 0], [-46, 46], { s: R }) + (K.z > 46 || K.z < -46 ? [0, 1, 2, 3, 4, 5].map(i => { const z = K.z > 0 ? 46 : -46, y = -44 - i * 48; return K.linie([[X[0], y, z], [X[1], y, z]], 3.5) + [0, 1, 2, 3].map(k => { const x = X[0] + 28 + k * 55 + (i % 2 ? 26 : 0); return x < X[1] ? K.linie([[x, y, z], [x, Math.max(y - 48, -420), z]], 3.5) : ""; }).join(""); }).join("") : "")]); }
+    // Von vorn schließt eine Mauer die Lücke ab; erst von der anderen Seite ist zu sehen, was dahinter steht
+    if (becken) {
+      l.push([[0, -10, -42], quader(K, [-30, 30], [-420, -7], [-46, -40], { s: R }) + (K.z < -46 ? [0, 1, 2, 3, 4, 5].map(i => K.linie([[-30, -44 - i * 48, -46], [30, -44 - i * 48, -46]], 3.5)).join("") : "")]);
+      l.push([[0, -10, -12], () => {
+        const [x, y, g] = K.p([0, -10, 0]), k = r1(g * 100) / 100, um = q => q.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r1(Math.max(w * 2, 3) / g / 0.62 * 100) / 100}"`), sx = 4 * Math.sin(f * 0.07), weich = 9 * nass, i5 = r1(500 / g) / 100, i3 = r1(350 / g) / 100;
+        const spritz = f > 208 && f < 226 ? [-1, -0.5, 0.3, 1].map((d, i) => { const u = (f - 208) / 18; return `<circle cx="${r1(d * 24 * u)}" cy="${r1(12 - (34 + 10 * (i % 2)) * 3.2 * u * (1 - u))}" r="${r1(2.6 - u)}" fill="${WEISS}" stroke="${INK}" stroke-width="${i3}"/>`; }).join("") : "", w = 1.2 + 2.4 * Math.exp(-Math.max(f - 208, 0) / 12) * (f > 208 ? 1 : 0), welle = `M-27,12` + [-18, -9, 0, 9, 18, 27].map((q, i) => `Q${q - 4.5},${r1(12 + w * (i % 2 ? 1 : -1))} ${q},12`).join("");
+        return quader(K, [-20, 20], [-420, -106], [-14, 14], { s: R }) + `<g transform="translate(${r1(x)} ${r1(y)}) scale(${k})"><rect x="-27" y="0" width="54" height="94" fill="${WEISS}" stroke="${INK}" stroke-width="${i5}"/><path d="${welle}" fill="none" stroke="${INK}" stroke-width="${i3}"/><g transform="translate(${r1(sx + 2)} ${r1(55 - weich + 1.2 * Math.sin(f * 0.11))}) scale(.72)">${um(TEILE["p50-fisch"])}</g>${spritz}</g>`; }]);
+    }
     // Die Tür, zu der der Schlüssel gehört, steht dahinter auf ihrem eigenen Pfeiler
     l.push([[0, 0, 560], K.dreh < 100 ? quader(K, [-60, 60], [-420, 0], [500, 620], { s: R }) + quader(K, [-36, 36], [0, 112], [548, 566], { s: R }) + K.flaeche([[-29, 0, 547], [29, 0, 547], [29, 105, 547], [-29, 105, 547]], PAPIER) + K.flaeche([[13, 40, 546], [25, 40, 546], [25, 62, 546], [13, 62, 546]], WEISS, 3.5) + kugel(K, [19, 54, 545], 2, INK, 2) + K.linie([[19, 54, 545], [19, 47, 545]], 5) : ""]);
     [[560, 60, 380, 230, 0], [430, 10, 150, 170, 1], [-520, 90, -330, 210, 2]].forEach(([x, y, z, b, form]) => l.push([[x, y, z], () => { const p = K.p([x, y, z]); return NATUR.wolke(p[0], p[1], b * p[2], { form, strich: K.w(p[2]) }); }]));
-    const ab = [0, 62 - 520 * fall, 0];
+    const ab = [0, becken ? Math.max(62 - 520 * fall, -16 - 52 * MENSCH.weich(nass)) : 62 - 520 * fall, 0];
     // Beide schauen weg: links ins Telefon, rechts in die Ferne
     const A = [-51, 0, 0], B = [51, 0, 0], greif = 5 * (1 - los);
     l.push([[-51, 0, .1], () => mensch(K, A, { blick: 90, wer: "runde-brille", kopf: { neig: 6 + 12 * blickt }, mund: blickt > .5 ? "o" : "laecheln", augen: blickt > .5 ? "gross" : "zu", brauen: blickt > .5 ? "hoch" : undefined, lehne: 4 + 6 * blickt, arme: [{ zu: [-19 + greif, 62 - 8 * blickt, 0], hand: "offen" }, { winkel: [6, 12] }] })]);
     l.push([[51, 0, .1], () => mensch(K, B, { blick: 270, wer: "dutt", kopf: { neig: -8 + 26 * blickt }, mund: blickt > .5 ? "o" : "laecheln", augen: blickt > .5 ? "gross" : "zu", brauen: blickt > .5 ? "hoch" : undefined, lehne: 4 + 6 * blickt, arme: [{ winkel: [6, 12] }, { zu: [19 - greif * .4, 62 - 8 * blickt, 0], hand: "offen" }] })]);
     // Schlüsselbund: Ring mit drei Schlüsseln, steht im Raum und dreht sich mit der Fahrt
-    const rg = ring(ab, [0, 0, 1], 5.5, 24), dr = 1.6 * fall;
+    const rg = ring(ab, [0, 0, 1], 5.5, 24), dr = becken ? 0 : 1.6 * fall;
     l.push([[0, 0, 0], K.tief(ab) > K.nah + 4 ? () => {
       let g = K.linie([...rg, rg[0]], 9) + K.linie([...rg, rg[0]], 3.4, WEISS);
       [-.5, .1, .75].forEach((w, i) => { const a = w + dr, u = [Math.sin(a), -Math.cos(a), 0], v = [Math.cos(a), Math.sin(a), 0], P = (x, y, z = 0) => plus(plus(plus(ab, u, 5.5 + x), v, y), [0, 0, 1], z + (i - 1) * 1.2), kopf = Array.from({ length: 18 }, (_, k) => { const q = k * PI2 / 18; return P(3.6 - 4.4 * Math.cos(q), 4.4 * Math.sin(q)); }); g += K.flaeche([[7, -1.2], [20, -1.2], [20, 3.8], [17.6, 3.8], [17.6, 1.6], [16, 1.6], [16, 3.4], [13.6, 3.4], [13.6, 1.2], [7, 1.2]].map(p => P(...p)), i === 1 ? GRUEN : WEISS) + K.flaeche(kopf, i === 1 ? GRUEN : WEISS) + K.flaeche(kopf.map(p => plus(P(2, 0), plus(p, P(3.6, 0), -1), .32)), PAPIER, 3.5); });

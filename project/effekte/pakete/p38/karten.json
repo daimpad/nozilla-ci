@@ -147,5 +147,5 @@
    "gruen": true,
    "zweck": "langer Atem"
   }
- }
-]
+ },
+ {"id": "tuetchen-an-der-schnur", "nr": 765, "js": "p38schnur", "name": "Tütchen an der Schnur", "text": "Ein Samentütchen wird über den Zaun gereicht. Es hängt aber noch an einer Schnur, und auf der anderen Seite hält jemand das Ende fest.", "kategorie": "themenbilder", "film": {"lauf": "einmal", "ende": 162, "danach": "steht", "gruen": true, "zweck": "Lizenz mit Bedingungen"}}]

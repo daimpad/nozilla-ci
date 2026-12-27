@@ -597,14 +597,22 @@ const p41fenster = (() => {
   const bis = u => { let r = u * LL; const p = [WEG[0]]; for (let i = 0; i < L.length; i++) { if (r >= L[i]) { p.push(WEG[i + 1]); r -= L[i]; } else { const t = r / L[i]; p.push([mische(WEG[i][0], WEG[i + 1][0], t), mische(WEG[i][1], WEG[i + 1][1], t)]); break; } } return p; };
   const haus = (x, y, b, sp, ze, dach) => { let s = (dach ? eck([[x - 14, y], [x + b / 2, y - dach], [x + b + 14, y]], `url(#${id})`, 4) : "") + kiste(x, y, b, 1000 - y, WEISS, 5); const dx = (b - 30) / sp; for (let i = 0; i < sp; i++) for (let j = 0; j < ze; j++) s += kiste(x + 24 + i * dx, y + 34 + j * 92, dx - 20, 56, PAPIER, 3.5); return s; };
   return {
-    n: 204,
-    baue(svg) {
+    n: 204, varianten: { standard: "Stadt", rathaus: "Rathaus" },
+    baue(svg, v) {
       svg.innerHTML = grund(id) + `<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><path fill="none" stroke="#000" stroke-width="326" stroke-linecap="round" stroke-linejoin="round" d="M-900,-900h1"/></mask></defs>` + "<g></g><g></g><g></g>".replace("<g></g><g></g>", `<g></g><g></g><g mask="url(#${id}m)"></g>`);
       const g = [...svg.children].slice(-4); [this.a, this.g, this.t, this.v] = g; this.m = svg.querySelector("mask path");
       // die Stadt draußen
       let s = ring(330, 190, 62, WEISS, 5) + NATUR.wolke(800, 196, 210, { form: 0 }) + NATUR.wolke(1500, 150, 170, { form: 1 });
-      s += haus(110, 420, 260, 3, 5, 120) + haus(420, 300, 210, 2, 7, 0) + haus(1610, 340, 260, 3, 7, 0) + haus(690, 500, 230, 3, 5, 90);
-      s += kiste(470, 250, 26, 50) + kiste(1700, 262, 40, 78) + strich("M1720,262v-40", 4);
+      if (v === "rathaus") {
+        // breiter Bau mit Giebel, Uhr, Säulen und Stufen
+        const x = 170, b = 640, y = 420; s = NATUR.wolke(300, 170, 200, { form: 2 }) + NATUR.wolke(1500, 150, 170, { form: 1 }) + haus(1610, 340, 260, 3, 7, 0) + kiste(x + b / 2 - 54, 150, 108, 190, WEISS, 5) + eck([[x + b / 2 - 74, 152], [x + b / 2, 70], [x + b / 2 + 74, 152]], `url(#${id})`, 5) + kiste(x + b / 2 - 34, 184, 68, 68, PAPIER, 4) + strich(`M${x + b / 2},218V194M${x + b / 2},218H${x + b / 2 + 18}`, 5)
+          + eck([[x - 30, y], [x + b / 2, y - 130], [x + b + 30, y]], WEISS, 6) + eck([[x + 90, y - 22], [x + b / 2, y - 98], [x + b - 90, y - 22]], `url(#${id})`, 4) + kiste(x - 30, y, b + 60, 34, WEISS, 6) + kiste(x, y + 34, b, 340, WEISS, 6);
+        for (let i = 0; i < 6; i++) { const q = x + 34 + i * (b - 68 - 40) / 5; if (i < 5 && i !== 2) s += kiste(q + 56, y + 90, 36, 84, PAPIER, 3.5) + kiste(q + 56, y + 214, 36, 84, PAPIER, 3.5); s += kiste(q, y + 34, 40, 300, WEISS, 5); }
+        s += kiste(x + b / 2 - 32, y + 190, 64, 144, INK, 4) + [0, 1, 2].map(i => kiste(x - 20 - i * 26, y + 374 + i * 34, b + 40 + i * 52, 34, WEISS, 5)).join("");
+      } else {
+        s += haus(110, 420, 260, 3, 5, 120) + haus(420, 300, 210, 2, 7, 0) + haus(1610, 340, 260, 3, 7, 0) + haus(690, 500, 230, 3, 5, 90);
+        s += kiste(470, 250, 26, 50) + kiste(1700, 262, 40, 78) + strich("M1720,262v-40", 4);
+      }
       s += kiste(960, DACH, 560, 400, WEISS, 6) + kiste(938, DACH - 4, 604, 30, `url(#${id})`, 5); for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) s += kiste(990 + i * 104, DACH + 56 + j * 110, 76, 70, PAPIER, 4);
       this.a.innerHTML = s + strich("M1390,640V300", 9);
       // der Belag auf der Scheibe

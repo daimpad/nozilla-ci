@@ -221,23 +221,27 @@ const p36seilbahn = {
 };
 
 /* ---- 335 Wanderkarte von gestern -------------------------------------------------------------- */
+/* Laubbaum: Stamm von y bis zur Krone, die Krone aus Kreisen mit gemeinsamem Rand */
+const laubbaum = (x, y, ky, r) => { const l = [[-0.62, 0.16, 0.46], [0.62, 0.16, 0.46], [-0.36, -0.36, 0.5], [0.38, -0.34, 0.5], [0, -0.08, 0.72], [0, 0.34, 0.44]]; return vieleck(`M${x - 20},${y}L${x - 15},${ky}H${x + 15}L${x + 20},${y}Z`, WEISS, 5) + l.map(q => `<circle cx="${r1(x + q[0] * r)}" cy="${r1(ky + q[1] * r)}" r="${r1(q[2] * r + 2.5)}"/>`).join("") + l.map(q => `<circle cx="${r1(x + q[0] * r)}" cy="${r1(ky + q[1] * r)}" r="${r1(q[2] * r - 2.5)}" fill="${WEISS}"/>`).join("") + strich(`M${r1(x - 0.34 * r)},${r1(ky + 0.1 * r)}q${r1(0.14 * r)},${r1(0.16 * r)} ${r1(0.3 * r)},0M${r1(x + 0.16 * r)},${r1(ky - 0.24 * r)}q${r1(0.14 * r)},${r1(0.16 * r)} ${r1(0.3 * r)},0`, 3.5); };
 const p36karte = {
-  n: 290,
-  baue(svg) {
+  n: 290, varianten: { standard: "Strohhut", baeume: "an den Bäumen drüben hängt die alte Karte", gedreht: "die Karte wird gedreht, nichts wird nachgetragen" },
+  baue(svg, v) {
+    this.v = v; this.wer = v === "baeume" ? "locken" : "stroh";
     svg.innerHTML = blatt0("p36d", "<g></g>"); const w = svg.lastElementChild; this.w = w;
     // Hochfläche, davor die Schlucht, drüben geht der Weg weiter
     const kante = "M-20,800H1010L1040,830L1016,900L1060,960L1040,1100H-20Z", drueben = "M1940,800H1500L1470,836L1496,910L1450,980L1470,1100H1940Z";
     w.innerHTML = vieleck("M1000,800L1090,700L1150,740L1290,560L1400,690L1460,650L1600,800Z", WEISS, 4) + strich("M1290,560L1270,640L1310,700M1460,650L1450,710", 3.4) + vieleck(kante, WEISS, 6) + vieleck(drueben, WEISS, 6) + strich("M1010,800L980,860L1000,930L960,1010M900,880L930,960L890,1040M1500,800L1540,870L1510,950L1550,1020M1640,880L1610,960", 4) + strich("M40,832h90M260,850h70M520,832h100M760,850h60M1620,832h80M1790,850h70", 3.8) + am(1720, 800, strich("M0,0V-170", 11) + vieleck("M-20,-160H90L116,-132L90,-104H-20Z", WEISS, 5));
+    if (v === "baeume") neu(w, [[1580, 372, 128], [1835, 404, 118]].map(([x, y, r]) => laubbaum(x, 800, y, r) + am(x, 566, rechteck(-58, -44, 116, 88, WEISS, 5) + strich("M-29,-44V44M0,-44V44M29,-44V44", 3.5) + strich("M-48,20q26,-34 48,-8t46,-14", 5, INK, ' stroke-dasharray="9 9"') + `<circle cx="0" cy="-36" r="5"/>`)).join(""));
     this.tief = neu(w, ""); this.blatt = neu(w, ""); this.fig = neu(w, "");
     this.K = [70, 26, 700, 336];
   },
   zeige(f) {
-    const g = 3.6, AB = 104, x0 = 330, x1 = 985, ZE = 168, FERT = 236, zur = f > 134 ? 60 * weg(f, 134, 24) : 0, fest = [{ winkel: [36, 66], hand: "faust", haelt: true }, { winkel: [40, 60], hand: "faust" }], gang0 = M.gang(f, { von: [x0, 804], bis: [x1, 804], ab: 0, g, takt: 9, schritt: 18 }), gu = (Math.min(Math.max(gang0.x, x0), x1) - x0) / (x1 - x0), GEHT = gang0.dauer;
+    const wendet = this.v === "gedreht", kipp = wendet ? 180 * (weg(f, 150, 16) + weg(f, 192, 16)) : 0, g = 3.6, AB = 104, x0 = 330, x1 = 985, ZE = wendet ? 900 : 168, FERT = wendet ? 990 : 236, zur = f > 134 ? 60 * weg(f, 134, 24) : 0, fest = [{ winkel: [36, 66], hand: "faust", haelt: true }, { winkel: [40, 60], hand: "faust" }], gang0 = M.gang(f, { von: [x0, 804], bis: [x1, 804], ab: 0, g, takt: 9, schritt: 18 }), gu = (Math.min(Math.max(gang0.x, x0), x1) - x0) / (x1 - x0), GEHT = gang0.dauer;
     // Steine bröckeln in die Schlucht
     let t = ""; [[100, 1010, 13], [106, 1024, 9], [114, 1016, 11], [119, 1030, 7]].forEach(([ab, sx, g], i) => { const u = f - ab; if (u > 0 && u < 34) t += am(sx + u * 1.6, 806 + 0.36 * u * u, vieleck(`M${-g},0L${-g * 0.3},${-g}L${g},${-g * 0.4}L${g * 0.6},${g * 0.8}Z`, "url(#p36d)", 4), ` rotate(${r1(u * 14 * (i % 2 ? 1 : -1))})`); }); setze(this.tief, t);
-    let H; if (f < GEHT) H = { ...gang0, g, arme: fest, seh: [0.3, 0.7], mund: "ruhig" }; else { const w = f - GEHT, wank = Math.exp(-w / 14) * Math.sin(w * 0.34); H = spiel(f, { x: x1, y: 804, g, blick: 90, arme: fest, seh: [0.3, 0.7], mund: "ruhig" }, [[GEHT, 5, { ...STAUNT, seh: [0.4, 1], kopf: { neig: 10 } }], [134, "geh", x1 - 60, { blick: 90, takt: 10, arme: fest }], [ZE - 14, 8, { seh: [0.3, 0.8], augen: "punkt", brauen: "skeptisch", mund: "schief", kopf: { neig: 8 } }], [FERT, 10, { ...FROH, seh: [0, 0], kopf: { neig: -3 } }]]); if (w < 34) H.lehne = 15 * wank; }
-    const malt = weg(f, ZE - 8, 8) * (1 - weg(f, FERT - 4, 9)), q0 = M.stelle({ ...H, g, wer: "stroh" }), Kp = [q0.haende[0][0] + 26, q0.haende[0][1] - 20]; if (malt > 0) H.arme = [fest[0], { von: fest[1], nach: { zu: [Kp[0] + 18 + 8 * Math.sin(f * 0.5), Kp[1] - 14 + 14 * Math.sin(f * 0.23)], hand: "faust", lage: "vorn" }, t: malt }];
-    const s1 = M.stelle({ ...H, g, wer: "stroh", lid: M.lid(f, 1), ding: am(...Kp, vieleck("M-46,-34L-16,-42L16,-34L48,-42V24L16,32L-16,24L-46,32Z", WEISS, 5) + strich("M-16,-42V24M16,-34V32", 3.5)) }), X = s1.haende[0][0] - 10, m = [20, s1.haende[0][1] - 804 - 24], st1 = s1.haende[1];
+    let H; if (f < GEHT) H = { ...gang0, g, arme: fest, seh: [0.3, 0.7], mund: "ruhig" }; else { const w = f - GEHT, wank = Math.exp(-w / 14) * Math.sin(w * 0.34); H = spiel(f, { x: x1, y: 804, g, blick: 90, arme: fest, seh: [0.3, 0.7], mund: "ruhig" }, [[GEHT, 5, { ...STAUNT, seh: [0.4, 1], kopf: { neig: 10 } }], [134, "geh", x1 - 60, { blick: 90, takt: 10, arme: fest }], [wendet ? 154 : ZE - 14, 8, { seh: [0.3, 0.8], augen: "punkt", brauen: "skeptisch", mund: "schief", kopf: { neig: 8 } }], [FERT, 10, { ...FROH, seh: [0, 0], kopf: { neig: -3 } }]]); if (w < 34) H.lehne = 15 * wank; }
+    const malt = weg(f, ZE - 8, 8) * (1 - weg(f, FERT - 4, 9)), q0 = M.stelle({ ...H, g, wer: this.wer }), Kp = [q0.haende[0][0] + 26, q0.haende[0][1] - 20]; if (malt > 0) H.arme = [fest[0], { von: fest[1], nach: { zu: [Kp[0] + 18 + 8 * Math.sin(f * 0.5), Kp[1] - 14 + 14 * Math.sin(f * 0.23)], hand: "faust", lage: "vorn" }, t: malt }];
+    const s1 = M.stelle({ ...H, g, wer: this.wer, lid: M.lid(f, 1), ding: am(...Kp, vieleck("M-46,-34L-16,-42L16,-34L48,-42V24L16,32L-16,24L-46,32Z", WEISS, 5) + strich("M-16,-42V24M16,-34V32", 3.5), kipp ? ` rotate(${r1(kipp)} 0 -5)` : "") }), X = s1.haende[0][0] - 10, m = [20, s1.haende[0][1] - 804 - 24], st1 = s1.haende[1];
     setze(this.fig, s1.svg + (malt > 0.6 ? strich(linie([st1[0] + 14, st1[1] - 26], [st1[0] - 8, st1[1] + 16]), 7) : ""));
     // Die Karte groß: Falze, Höhenlinien, gestrichelter Weg, wandernder Punkt
     const [kx, ky, kb, kh] = this.K, P = (u, v) => [kx + u * kb, ky + v * kh + 12 * Math.abs(((u * 4) % 2) - 1)], poly = ps => ecken(ps.map(q => P(...q))), auf = weg(f, 8, 14); if (auf <= 0) { setze(this.blatt, ""); return; }
@@ -252,7 +256,7 @@ const p36karte = {
     const pu = 0.1 + 0.46 * gu - (zur / 60) * 0.03, pp = P(...wegp(pu)); k += vieleck(`M${r1(pp[0])},${r1(pp[1] - 4)}l-22,-42a24,24 0 1 1 44,0Z`, "url(#p36d)", 5);
     // Nachgetragen: die Schlucht, der Stift zieht sie von oben nach unten
     const zz = [[0.6, 0.05], [0.63, 0.18], [0.6, 0.3], [0.65, 0.42], [0.61, 0.56], [0.655, 0.7], [0.62, 0.82], [0.65, 0.95]], u = anteil(f, ZE, FERT - ZE - 6); if (u > 0) { const teilz = (off, a) => { const n_ = a * (zz.length - 1), ps = []; for (let q = 0; q <= Math.floor(n_); q++) ps.push(P(zz[q][0] + off, zz[q][1])); const q = Math.floor(n_); if (q < zz.length - 1) ps.push(P(mische(zz[q][0], zz[q + 1][0], n_ - q) + off, mische(zz[q][1], zz[q + 1][1], n_ - q))); return ps; }; const a = Math.min(u * 2, 1), b = Math.max(u * 2 - 1, 0), l1 = teilz(0, a), l2 = b > 0 ? teilz(0.075, b) : null; for (const l of [l1, l2]) if (l && l.length > 1) k += strich(linie(...l), 19) + strich(linie(...l), 10, GRUEN); if (u < 1) { const s = (l2 || l1).at(-1); k += am(s[0], s[1], vieleck("M0,0L10,-30L26,-22Z", INK, 3) + vieleck("M10,-30L74,-158L90,-150L26,-22Z", WEISS, 5) + strich("M66,-142L82,-134", 4), " rotate(6)"); } }
-    const c = [kx + kb, ky + kh]; setze(this.blatt, `<g transform="translate(${r1((1 - auf) * (X + m[0]))} ${r1((1 - auf) * (804 + m[1]))}) scale(${r1(auf * 1000) / 1000})">${k}</g>`);
+    const c = [kx + kb, ky + kh]; setze(this.blatt, `<g transform="translate(${r1((1 - auf) * (X + m[0]))} ${r1((1 - auf) * (804 + m[1]))}) scale(${r1(auf * 1000) / 1000})${kipp ? ` rotate(${r1(kipp)} ${r1(kx + kb / 2)} ${r1(ky + kh / 2 + 6)})` : ""}">${k}</g>`);
   }
 };
 
@@ -478,7 +482,73 @@ const p36nebel = {
   }
 };
 
-Object.assign(EFFEKTE, { p36pfad, p36abzweig, p36seilbahn, p36karte, p36bruecke, p36navi, p36gipfel, p36seilschaft, p36hahn, p36nebel });
+/* ---- 768 Nachgetragen, überall ------------------------------------------------------------------
+   Drei Bäume, an jedem dieselbe Karte. Eine Person zeichnet die Schlucht ein, und im selben Augenblick steht sie auf allen Karten. */
+const KARTENTEXTE = { datum: "12. MAI" };
+const zickzack = [[0.52, 0.03], [0.56, 0.17], [0.51, 0.3], [0.57, 0.43], [0.52, 0.56], [0.58, 0.7], [0.53, 0.83], [0.56, 0.97]];
+const p36alle = {
+  n: 176,
+  baue(svg) {
+    svg.innerHTML = blatt0("p36k", "<g></g>"); const w = svg.lastElementChild; this.X = [430, 1010, 1590]; this.B = 310; this.H = 204; this.Y = 556;
+    w.innerHTML = NATUR.wolke(700, 170, 190, { form: 1 }) + NATUR.wolke(1310, 130, 160, { form: 2 }) + boden(60, 1860, 800) + this.X.map((x, i) => laubbaum(x, 800, 262 - 14 * (i % 2), 230)).join("") + this.X.map(x => this.karte(x)).join("");
+    this.neu = neu(w, ""); this.leute = neu(w, "");
+  },
+  ort(x, u, v) { return [x - this.B / 2 + u * this.B, this.Y - this.H / 2 + v * this.H + 5 * Math.abs(((u * 4) % 2) - 1)]; },
+  karte(x) {
+    const P = (u, v) => this.ort(x, u, v), l = [0, 0.25, 0.5, 0.75, 1]; let d = ""; for (let u = 0.07; u < 0.9; u += 0.08) d += linie(P(u, 0.62 - 0.1 * Math.sin(u * 5)), P(u + 0.045, 0.62 - 0.1 * Math.sin((u + 0.045) * 5)));
+    const huegel = (u, v, a, b) => { const c = P(u, v); return [1, 0.55].map(m => `<ellipse cx="${r1(c[0])}" cy="${r1(c[1])}" rx="${r1(a * m)}" ry="${r1(b * m)}" fill="none" stroke="${INK}" stroke-width="3.5"/>`).join(""); }, z = P(0.93, 0.6);
+    return `<polygon points="${ecken(l.map(u => P(u, 0)).concat([...l].reverse().map(u => P(u, 1))))}" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + strich([0.25, 0.5, 0.75].map(u => linie(P(u, 0), P(u, 1))).join(""), 3.5) + huegel(0.24, 0.27, 36, 21) + huegel(0.79, 0.27, 32, 19) + strich(d, 5) + strich(`M${r1(z[0] - 7)},${r1(z[1] - 7)}l14,14m0,-14l-14,14`, 5) + `<circle cx="${x}" cy="${r1(P(0.5, 0)[1] + 11)}" r="6"/>`;
+  },
+  zeige(f) {
+    const AB = 32, u = anteil(f, AB, 58), n = zickzack.length - 1, teil = (x, off, a) => { const p = [], m = a * n, q = Math.floor(m); for (let i = 0; i <= Math.min(q, n); i++) p.push(this.ort(x, zickzack[i][0] + off, zickzack[i][1])); if (q < n) p.push(this.ort(x, mische(zickzack[q][0], zickzack[q + 1][0], m - q) + off, mische(zickzack[q][1], zickzack[q + 1][1], m - q))); return p; };
+    let s = "", stift = null; const a = Math.min(u / 0.4, 1), b = Math.max((u - 0.6) / 0.4, 0), um = M.weich((u - 0.4) / 0.2);
+    if (u > 0) this.X.forEach((x, i) => { for (const l of [teil(x, -0.05, a), b > 0 ? teil(x, 0.06, b) : null]) if (l && l.length > 1) { s += i ? strich(linie(...l), 9) : strich(linie(...l), 15) + strich(linie(...l), 8, GRUEN); if (!i) stift = l.at(-1); } });
+    if (u > 0.4 && u < 0.6) { const p = this.ort(this.X[0], zickzack[n][0] - 0.05, zickzack[n][1]), q = this.ort(this.X[0], zickzack[0][0] + 0.06, zickzack[0][1]); stift = [mische(p[0], q[0], um) + 14 * Math.sin(Math.PI * um), mische(p[1], q[1], um)]; }
+    // zuletzt bekommt jede Karte ihr Datum in die Ecke
+    this.X.forEach((x, i) => { const d = haus(anteil(f, 104 + i * 3, 9)); if (d > 0) { const q = this.ort(x, 0.76, 0.87); s += am(q[0], q[1], rechteck(-66, -19, 132, 38, WEISS, 5) + `<text x="0" y="10" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="28">${KARTENTEXTE.datum}</text>`, ` scale(${r1(d * 100) / 100})`); } });
+    setze(this.neu, s);
+    const g = 4, Y = 812, start = this.ort(this.X[0], 0.47, 0.03), mal = weg(f, 14, 16) * (1 - weg(f, 90, 12)), ziel = stift || start, spitze = [ziel[0], ziel[1]], halt = [spitze[0] - 44, spitze[1] + 40];
+    let A = { x: 236, y: Y, g, blick: 90, wer: "locken", lid: M.lid(f, 1), seh: [0.6, 0], kopf: { neig: mal > 0.5 ? 2 : -3 }, mund: f > 96 ? "froh" : "ruhig", lehne: 5 * mal, arme: [{ winkel: [8, 14] }, { von: { winkel: [10, 40], hand: "faust" }, nach: { zu: halt, hand: "faust", lage: "vorn" }, t: mal, hand: "faust" }] };
+    const st = M.stelle(A), h = st.haende[1], w = mal > 0.5 ? 0 : 1 - mal; const pinsel = `<g transform="translate(${r1(h[0])} ${r1(h[1])}) rotate(${r1(mische(42, 0, mal))})">${vieleck("M-18,8L30,-38L42,-28L-8,18Z", WEISS, 5)}${vieleck("M30,-38L46,-42L42,-28Z", INK, 3.5)}</g>`;
+    A = M.zeichne({ ...A, ding: pinsel });
+    const andere = [1, 2].map(i => { const q = 46 + i * 7; return M.zeichne({ x: this.X[i] + 226, y: Y, g, blick: 270, wer: i === 1 ? "dutt" : "brille", lid: M.lid(f, 3 + i * 4), ...folge(f, [[0, 1, { seh: [0.5, 0.2], mund: "ruhig", kopf: { neig: 4 }, lehne: 2, arme: [{ winkel: [8, 14] }, { winkel: [8, 14] }] }], [q, 9, { ...STAUNT, seh: [0.7, 0], kopf: { neig: -3 }, lehne: -5, arme: [{ winkel: [8, 14] }, { winkel: [38, 64], hand: "offen" }] }], [116 + i * 4, 12, { ...FROH, kopf: { neig: 0 }, lehne: 0, arme: [{ winkel: [8, 14] }, { winkel: [66, 78], hand: "daumen" }] }]]) }); });
+    setze(this.leute, A + andere.join(""));
+  }
+};
+
+/* ---- 769 Eine Karte, drei Ziele ------------------------------------------------------------------
+   Drei Leute stehen mit derselben Karte beisammen, gehen in drei Richtungen, und alle drei kommen an. */
+const p36ziele = {
+  n: 236,
+  baue(svg) {
+    svg.innerHTML = blatt0("p36z", "<g></g>"); const w = svg.lastElementChild;
+    this.pfad = bahn([[960, 846], [1010, 800], [1130, 735], [1090, 668], [900, 612], [850, 556], [935, 508], [1030, 462], [1010, 420], [960, 392]]);
+    const spur = []; for (let d = 60; d < this.pfad.L; d += 26) spur.push(this.pfad.pt(d));
+    const breite = y => mische(16, 52, (y - 390) / 460), rand = s => spur.map(p => [p[0] + s * breite(p[1]), p[1]]);
+    w.innerHTML = NATUR.wolke(420, 190, 230, { form: 0 }) + NATUR.wolke(1480, 160, 200, { form: 1 }) + vieleck("M390,860Q560,840 690,640T900,396Q960,360 1022,396T1240,640T1540,860Z", WEISS, 5) + `<polygon points="${ecken(rand(-1).concat(rand(1).reverse()))}" fill="${PAPIER}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` + strich("M640,770q24,-14 48,0M1290,740q24,-14 48,0M760,700q18,-12 36,0M1180,600q16,-10 32,0", 3.5) + boden(60, 1860, 846, 120)
+      // Ziele links und rechts: Hütte und Bank unter dem Baum
+      + rechteck(120, 640, 200, 206, WEISS, 5) + vieleck("M92,640L220,540L348,640Z", "url(#p36z)", 5) + rechteck(236, 720, 62, 126, INK, 5) + rechteck(144, 700, 62, 56, PAPIER, 5) + laubbaum(1746, 846, 470, 170) + rechteck(1590, 770, 130, 16, WEISS, 5) + rechteck(1604, 786, 14, 60, WEISS, 5) + rechteck(1692, 786, 14, 60, WEISS, 5) + rechteck(1590, 716, 130, 26, WEISS, 5) + strich("M1610,742V770M1700,742V770", 5);
+    this.fahne = neu(w, ""); this.leute = neu(w, "");
+  },
+  zeige(f) {
+    const g = 3.7, Y = 862, AB = 40, karte = (h, m = 1, w = 0) => am(h[0], h[1], vieleck("M-46,-34L-16,-42L16,-34L48,-42V24L16,32L-16,24L-46,32Z", WEISS, 5 / m) + strich("M-16,-42V24M16,-34V32", 3.5 / m) + strich("M-36,8q14,-22 28,-6M22,-6L36,-14", 3.5 / m), ` rotate(${r1(w)}) scale(${r1(m * 100) / 100})`);
+    const an = [196, 176, 186], jubel = i => weg(f, an[i], 12), traegt = i => [{ winkel: [30, 62], hand: "faust" }, { winkel: [12, 20] }], hoch = 6 * Math.sin((f - 180) * 0.3);
+    const seite = (i, von, bis, wer, blick0) => { const links = bis < von, th = links ? 270 : 90, G = M.gang(f, { von: [von, Y], bis: [bis, Y], ab: AB + 12, g, takt: 9.2, schritt: 18 }), dreh = weg(f, AB - 8, 20), j = jubel(i);
+      let p = f < AB + 12 ? { x: von, y: Y, lehne: 0 } : f < AB + 12 + G.dauer ? G : { x: bis, y: Y, lehne: 0 };
+      p = { ...p, g, wer, lid: M.lid(f, i * 4 + 2), kopf: { neig: f < AB ? 9 : 0 }, mund: j > 0.5 ? "lachen" : "ruhig", augen: j > 0.5 ? "froh" : "punkt", arme: (l => links ? l : [l[1], l[0]])([{ von: traegt()[0], nach: { winkel: [142 + hoch, 12], hand: "faust" }, t: j }, (p.arme || [])[links ? 1 : 0] || { winkel: [10, 16] }]) };
+      p = f < AB + 12 ? M.wendet(p, blick0, th, dreh) : { ...p, blick: th }; const s = M.stelle(p); return M.zeichne({ ...p, ding: karte(s.haende[links ? 0 : 1], 0.8, j > 0 ? -8 * j : 0) }); };
+    // die mittlere Person steigt den Weg hinauf und wird dabei kleiner
+    const mass = d => mische(1, 0.42, d / this.pfad.L), Z = bahngang(f, { pt: this.pfad.pt, L: this.pfad.L, ab: AB + 10, g, takt: 6.6, schritt: 20, mass }), j = jubel(1), oben = f >= AB + 10 + Z.dauer, m = f < AB + 10 ? 1 : oben ? 0.42 : mass(Z.weg);
+    let q = f < AB + 10 ? { x: 960, y: 846, g, kopf: { neig: 6 }, arme: [{ winkel: [26, 70], hand: "faust" }, { winkel: [26, 70], hand: "faust" }] } : oben ? { x: this.pfad.pt(this.pfad.L)[0], y: this.pfad.pt(this.pfad.L)[1], g: g * 0.42, arme: [{ von: { winkel: [10, 16] }, nach: { winkel: [150 + hoch, 10], hand: "faust" }, t: j }, { winkel: [10, 16] }] } : { ...Z };
+    q = { ...q, wer: "brille", strich: Math.max(5 * m, 3.4), lid: M.lid(f, 9), mund: j > 0.5 ? "lachen" : "ruhig", augen: j > 0.5 ? "froh" : "punkt" };
+    if (f < AB + 10) q = M.wendet(q, 0, 180, weg(f, AB - 4, 14)); else if (oben) q = M.wendet(q, (this.b0 = 180), 360, weg(f, AB + 10 + Z.dauer, 12));
+    const sq = M.stelle(q), vornKarte = f < AB + 2; let mitte = M.zeichne({ ...q, ...(vornKarte ? { ding: "" } : {}) }); if (vornKarte) mitte += karte([(sq.haende[0][0] + sq.haende[1][0]) / 2, sq.haende[0][1]], 0.8 * (1 - weg(f, AB - 6, 6)) || 0.01); else if (j > 0) mitte += karte(sq.haende[0], 0.34 * j);
+    const we = 8 * Math.sin(f * 0.2); setze(this.fahne, strich("M1012,404V250", 8) + `<path d="M1012,252q34,${r1(-14 + we)} 62,0t52,${r1(we * 0.6)}v52q-28,${r1(12 - we)} -56,0t-58,0Z" fill="${GRUEN}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`);
+    setze(this.leute, mitte + seite(0, 770, 400, "locken", 90) + seite(2, 1150, 1520, "dutt", 270));
+  }
+};
+
+Object.assign(EFFEKTE, { p36alle, p36ziele, p36pfad, p36abzweig, p36seilbahn, p36karte, p36bruecke, p36navi, p36gipfel, p36seilschaft, p36hahn, p36nebel });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p36seilschaft = gestrafft(EFFEKTE.p36seilschaft, [[96, 140], [227, 274]]);
 EFFEKTE.p36navi = gestrafft(EFFEKTE.p36navi, [[101, 111], [120, 147], [173, 184], [288, 324]]);

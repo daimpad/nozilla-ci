@@ -220,6 +220,7 @@ const p48Ballon = {
 
 /* ---- 355 Das letzte Puzzleteil --------------------------------------------- */
 const p48Puzzle = {
+  varianten: { standard: "das Teil steckt in der Tasche", luecke: "die Form der Lücke verrät das Teil" },
   n: 286, TB: 262, TH: 316, X: 90, Y: 56, G: 3.1, B: 960,
   // Umriss eines Teils mit Nasen; Ecke links oben bei (0, 0)
   teil(c, r) {
@@ -227,8 +228,8 @@ const p48Puzzle = {
     const quer = (c, r) => r !== 0 || c === 0 || c === 4 ? 0 : c % 2 ? 1 : -1, hoch = (c, r) => c < 0 || c > 3 ? 0 : (c + r) % 2 ? 1 : -1;
     return `M0,0${nase(0, 0, TB, 0, quer(c, r - 1))}${nase(TB, 0, TB, TH, hoch(c, r))}${nase(TB, TH, 0, TH, -quer(c, r))}${nase(0, TH, 0, 0, -hoch(c - 1, r))}Z`;
   },
-  baue(svg) {
-    const id = "p48b-r", { TB, TH, X, Y, G, B } = this, b = TB * 5, h = TH * 2, u = X + 2 * TB, o = Y + TH, S = o + 128; this.S = S;
+  baue(svg, v) {
+    const luecke = this.luecke = v === "luecke"; const id = "p48b-r", { TB, TH, X, Y, G, B } = this, b = TB * 5, h = TH * 2, u = X + 2 * TB, o = Y + TH, S = o + 128; this.S = S;
     // das Bild: zwei Ufer, ein Fluss, je ein Haus; nur das fehlende Teil trägt die Brücke
     const haus_ = (x, q) => rechteck(x, S - 130, 150, 130, WEISS, 5) + vieleck([[x - 18, S - 130], [x + 75, S - 212], [x + 168, S - 130]], WEISS, 5) + rechteck(x + (q ? 12 : 100), S - 70, 38, 70, `url(#${id})`, 3.5);
     let d = rechteck(X, Y, b, h, WEISS, 0) + `<circle cx="${X + 4.5 * TB}" cy="${Y + 118}" r="58" fill="${WEISS}"${linie(5)}/>` + strahlen(X + 4.5 * TB, Y + 118, 74, 24, 12, 0, 360, 5) + NATUR.wolke(X + 1.5 * TB, Y + 160, 230, { form: 0 }) + haus_(X + 56, 0) + haus_(X + b - 206, 1);
@@ -242,16 +243,22 @@ const p48Puzzle = {
     // A tastet das Loch ab und dreht sich ratlos um, B sucht am Boden; keiner fragt C
     const ruht = { arme: [null, null], mund: "klein" }, sieht = { augen: "gross", brauen: "hoch", mund: "staunen", arme: [{ winkel: [30, 60], hand: "offen" }, { winkel: [30, 60], hand: "offen" }] };
     this.A = person({ wer: "dutt", g: G, x: 440, y: B, blick: 180, saat: 3, wege: [{ ab: 34, dreh: 0, n: 18 }, { ab: 92, dreh: 90, n: 12 }, { ab: 206, dreh: 180, n: 14 }, { ab: 236, dreh: 0, n: 16 }],
-      haltung: [[0, 0, f => ({ arme: [undefined, { zu: [540 + 10 * Math.sin(f * .3), 712], hand: "zeigen" }] })], [28, 10, ruht], [54, 10, { arme: [{ winkel: [38, 62], hand: "offen" }, { winkel: [38, 62], hand: "offen" }], brauen: "sorge", mund: "schief", kopf: { neig: 7 } }], [84, 10, { ...ruht, kopf: { neig: 0 }, brauen: "keine" }], [106, 9, sieht], [150, 14, { arme: [null, null], mund: "laecheln", augen: "punkt", brauen: "keine" }], [250, 12, f => ({ ...MENSCH.freude(f), huefte: [0, 0] })]] });
+      haltung: [[0, 0, f => ({ arme: [undefined, { zu: [540 + 10 * Math.sin(f * .3), 712], hand: "zeigen" }] })], [28, 10, ruht], [54, 10, { arme: [{ winkel: [38, 62], hand: "offen" }, { winkel: [38, 62], hand: "offen" }], brauen: "sorge", mund: "schief", kopf: { neig: 7 } }], [84, 10, { ...ruht, kopf: { neig: 0 }, brauen: "keine" }], [106, 9, sieht], [150, 14, { arme: [null, null], mund: "laecheln", augen: "punkt", brauen: "keine" }], [250, 12, f => luecke ? sieht : ({ ...MENSCH.freude(f), huefte: [0, 0] })]] });
     this.Bw = person({ wer: "schnauz", g: G, x: 1130, y: B, blick: 270, saat: 6, wege: [{ ab: 96, dreh: 90, n: 14 }, { ab: 132, dreh: 270, n: 14 }, { ab: 206, dreh: 180, n: 12 }, { ab: 238, dreh: 0, n: 16 }],
-      haltung: [[2, 20, f => ({ ...MENSCH.beuge(1, .9), seh: [.8 * Math.sin(f * .16), .6], brauen: "sorge", arme: [{ winkel: [38 + 14 * Math.sin(f * .16), 20] }, { winkel: [38 - 14 * Math.sin(f * .16), 20] }] })], [84, 16, { kopf: { neig: 0 }, kruemme: 0, lehne: 0, huefte: [0, 0], seh: [0, 0], arme: [null, null] }], [110, 9, sieht], [130, 12, { arme: [null, null], mund: "laecheln", augen: "punkt", brauen: "keine" }], [254, 12, f => ({ ...MENSCH.freude(f + 9), huefte: [0, 0] })]] });
-    this.Cw = person({ wer: "brille", g: G, x: 1600, y: B, blick: 315, saat: 11, wege: [{ ab: 78, dreh: 320, n: 4 }, { ab: 132, dreh: 270, n: 8 }, { ab: 142, geh: M + 96, lauf: true, takt: 7 }, { ab: 224, dreh: 360, n: 14 }],
+      haltung: [[2, 20, f => ({ ...MENSCH.beuge(1, .9), seh: [.8 * Math.sin(f * .16), .6], brauen: "sorge", arme: [{ winkel: [38 + 14 * Math.sin(f * .16), 20] }, { winkel: [38 - 14 * Math.sin(f * .16), 20] }] })], [84, 16, { kopf: { neig: 0 }, kruemme: 0, lehne: 0, huefte: [0, 0], seh: [0, 0], arme: [null, null] }], [110, 9, sieht], [130, 12, { arme: [null, null], mund: "laecheln", augen: "punkt", brauen: "keine" }], [254, 12, f => luecke ? sieht : ({ ...MENSCH.freude(f + 9), huefte: [0, 0] })]] });
+    this.Cw = person({ wer: "brille", g: G, x: 1600, y: B, blick: 315, saat: 11, wege: [{ ab: 78, dreh: 320, n: 4 }, { ab: 132, dreh: 270, n: 8 }, { ab: 142, geh: M + 96, lauf: true, takt: 7 }, ...(luecke ? [{ ab: 206, dreh: 180, n: 12 }, { ab: 264, dreh: 0, n: 14 }] : [{ ab: 224, dreh: 360, n: 14 }])],
       haltung: [[14, 10, f => ({ arme: [{ winkel: [140 + 9 * Math.sin(f * .33), 14 + 9 * Math.sin(f * .33 - .6)], hand: "offen" }], mund: "sprechen", kopf: { neig: -4 } })], [76, 10, { arme: [null, null], kopf: { neig: 10 }, seh: [0, .7], mund: "klein" }], [120, 10, { mund: "froh", seh: [0, 0], kopf: { neig: 0 } }]] });
   },
   zeige(f) {
     const { G, B, TB, TH, M, id } = this, RAUS = 88, HOCH = 108, HEB = 206, SITZT = 222, [ex, ey] = this.ecke;
     const am = (x, y, s, w) => `<g transform="${lage(x, y, ` rotate(${r1(w)}) scale(${s.toFixed(3)}) translate(${-TB / 2} ${-TH / 2})`)}">${this.stueck(4.5 / s)}</g>`;
     // C trägt die Tasche an der Hüfte; das Teil steckt darin, kommt heraus und liegt dann in beiden Händen
+    if (this.luecke) {
+      // Die dritte Person trägt nichts bei sich, sie zeigt nur auf die Lücke; von beiden Ufern wächst die Brücke hinein
+      let c = this.Cw(f); const z = weich(f, HEB + 8, 12) * (1 - weich(f, 262, 12)); if (z > 0) c = MENSCH.misch(c, { ...c, arme: [c.arme && c.arme[0], c.arme && c.arme[1]].map((a, i) => i === 1 ? { zu: [M + 40, B - 278 + 6 * Math.sin(f * .3)], hand: "zeigen" } : a || null), kopf: { neig: -5 } }, z);
+      const u = weich(f, SITZT + 8, 34), r = TB * .5 * u + 34 * u; setze(this.einsatz, u > 0 ? `<clipPath id="p48b-u"><rect x="${r1(ex - 70)}" y="${ey - 70}" width="${r1(70 + r)}" height="${TH + 140}"/><rect x="${r1(ex + TB - r)}" y="${ey - 70}" width="${r1(70 + r)}" height="${TH + 140}"/></clipPath><g clip-path="url(#p48b-u)"><g transform="translate(${ex} ${ey})">${this.stueck(5)}</g></g>` : "");
+      setze(this.fern, ""); setze(this.leute, mal(this.A(f)) + mal(this.Bw(f)) + mal(c)); return;
+    }
     let c = this.Cw(f); const tx = c.x + 34, ty = B - 122, sk = .36, in_ = [tx + 6, ty - 14];
     const vor_ = weich(f, RAUS, 18), hoch = weich(f, HOCH, 16), traegt = weich(f, 132, 12), heb = weich(f, HEB, SITZT - HEB);
     const s = mische(mische(sk, .56, weich(f, HOCH, 26)), 1, heb), w = mische(12, 0, vor_) + (f > 142 && f < HEB ? 2 * Math.sin(f * .3) : 0);

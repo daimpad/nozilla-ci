@@ -544,5 +544,44 @@ const drehbuehne = {
 };
 Object.assign(EFFEKTE, { p22Still: still, p22Ebenen: ebenen, p22Schwindel: schwindel, p22Flach: flach, p22Tuer: tuer, p22Treppe: treppe, p22Loch: lochTragen, p22Fall: falscherFall, p22Spiegel: spiegel, p22Drehbuehne: drehbuehne });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
+/* ---- 763 Bögen wie durchsichtiges Papier ------------------------------------
+   Von oben auf dem Tisch: Drei ausgefüllte Bögen gleiten übereinander. In einer Zeile sitzen alle drei Kreuze an derselben Stelle.
+   Erst liegen alle Flächen, dann alle Linien, so scheint jede Zeichnung durch. */
+const BOGENTEXTE = { zeile: "DOKUMENTE" };
+const p22tisch = () => `<defs>${RASTER("p22b")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><path d="M60,40H1860V1010H60Z" fill="${WEISS}" stroke="${INK}" stroke-width="6"/><path d="M60,1010H1860V1046H60Z" fill="url(#p22b)" stroke="${INK}" stroke-width="5"/>`;
+const p22boegen = {
+  n: 150,
+  baue(svg) { svg.innerHTML = p22tisch() + "<g></g>"; this.g = svg.lastElementChild; },
+  zeige(f) {
+    const B = 540, L = 640, X = [380, 960, 1540], D = [-4, 1.5, 5], K = [[2, 3, 0, 1, 3], [0, 1, 0, 2, 4], [3, 2, 0, 4, 1]], zu = [weich((f - 20) / 26), 1, weich((f - 48) / 26)], fest = weich((f - 78) / 10);
+    const lage = X.map((x, i) => `translate(${r1(mische(x, 960, i === 1 ? weich((f - 14) / 12) : zu[i]))} 520) rotate(${r1(D[i] * (1 - (i === 1 ? weich((f - 60) / 12) : zu[i])))})`);
+    const kreuz = (i, z) => { const x = -16 + K[i][z] * 56, y = -196 + z * 100, v = (i - 1) * 3.2; return `M${x - 15 + v},${y - 15}L${x + 15 + v},${y + 15}M${x + 15 + v},${y - 15}L${x - 15 + v},${y + 15}`; };
+    // Kästchen nur einmal je Bogen, Kopfzeile, Beschriftung
+    const linien = i => `<path d="M${-B / 2 + 40},-270H20${[0, 1, 2, 3, 4].filter(z => z !== 2).map(z => `M${-B / 2 + 40},${-206 + z * 100}H-90M${-B / 2 + 40},${-186 + z * 100}H-130`).join("")}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` + [0, 1, 2, 3, 4].map(z => [0, 1, 2, 3, 4].map(k => `<rect x="${-38 + k * 56}" y="${-218 + z * 100}" width="44" height="44" fill="none" stroke="${INK}" stroke-width="3.5"/>`).join("")).join("") + `<text x="${-B / 2 + 38}" y="14" font-family="Space Mono, monospace" font-weight="700" font-size="28">${BOGENTEXTE.zeile}</text>` + `<path d="${[0, 1, 2, 3, 4].map(z => kreuz(i, z)).join("")}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    const puls = fest * (1 + 0.06 * Math.exp(-(f - 88) / 10) * Math.sin((f - 88) * 0.7) * (f > 88 ? 1 : 0));
+    let s = lage.map(l => `<g transform="${l}"><rect x="${-B / 2}" y="${-L / 2}" width="${B}" height="${L}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/></g>`).join("");
+    if (fest > 0) s += `<g transform="translate(944 520) scale(${r1(puls * 1000) / 1000})"><rect x="-36" y="-32" width="72" height="72" transform="translate(0 0)" fill="${GRUEN}" stroke="${INK}" stroke-width="5"/></g>`;
+    s += lage.map((l, i) => `<g transform="${l}">${linien(i)}</g>`).join(""); setze(this.g, s);
+  }
+};
+
+/* ---- 770 Zwei Blätter, ein Umriss ----------------------------------------------
+   Zwei durchsichtige Blätter mit lauter kurzen Strichen. Übereinander ergeben sie einen Menschen. Eine große Hand zieht sie auseinander. */
+const p22umriss = {
+  n: 170,
+  baue(svg) { svg.innerHTML = p22tisch() + "<g></g>"; this.g = svg.lastElementChild; },
+  zeige(f) {
+    const B = 560, L = 720, zu = weich((f - 16) / 34) * (1 - weich((f - 116) / 26)), x1 = mische(560, 900, zu), x2 = mische(1360, 900, zu), Yb = 510, AUS = 88;
+    // Umriss der Hausfigur, geteilt: Jedes Blatt trägt jeden zweiten Strich
+    const LINIEN = [["M0,-318A122,122 0 1 1 -0.1,-318Z", 480], ["M-62,-88C-112,-66 -138,-12 -142,60C-146,136 -128,178 -98,198C-104,232 -106,264 -100,300H-16L-5,218H5L16,300H100C106,264 104,232 98,198C128,178 146,136 142,60C138,-12 112,-66 62,-88", 912], ["M-88,-4C-100,46 -100,96 -86,138", 144], ["M88,-4C100,46 100,96 86,138", 144]];
+    const teil = i => LINIEN.map(([d, l]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" pathLength="${l}" stroke-dasharray="24.6 23.4" stroke-dashoffset="${i ? 24 : 0}"/>`).join("") + (i ? `<path d="M-34,-168Q0,-140 34,-168" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>` : `<circle cx="-36" cy="-212" r="10"/><circle cx="36" cy="-212" r="10"/>`);
+    const blatt = (x, w) => `<g transform="translate(${r1(x)} ${Yb}) rotate(${r1(w)})"><rect x="${-B / 2}" y="${-L / 2}" width="${B}" height="${L}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/></g>`, bild = (x, w, i) => `<g transform="translate(${r1(x)} ${Yb}) rotate(${r1(w)})">${teil(i)}<rect x="${-B / 2}" y="${-L / 2}" width="${B}" height="${L}" fill="none" stroke="${INK}" stroke-width="5"/></g>`;
+    const w1 = -3 * (1 - zu), w2 = 4 * (1 - zu); let s = blatt(x1, w1) + blatt(x2, w2) + bild(x1, w1, 0) + bild(x2, w2, 1);
+    // Der Mensch ist erkannt: Die Hand kommt, fasst den Rand und zieht das obere Blatt weg
+    const kommt = weich((f - AUS) / 20), geht = weich((f - 150) / 16); if (kommt > 0) { const px = x2 + B / 2 + 46 + 620 * (1 - kommt) + 20 * geht, py = Yb + 60 + 60 * (1 - kommt); const h = handZeichnen({ haltung: "greift", ansicht: "ruecken", x: px, y: py, g: 0.62, dreh: -78, arm: 1500, strich: 6 }); s += h.ganz; }
+    setze(this.g, s);
+  }
+};
+Object.assign(EFFEKTE, { p22boegen, p22umriss });
 EFFEKTE.p22Loch = gestrafft(EFFEKTE.p22Loch, [[34, 51], [166, 180], [214, 223], [238, 248], [295, 313]]);
 }

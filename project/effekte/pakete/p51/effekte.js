@@ -43,10 +43,10 @@ const fotos = (pre, namen) => namen.map(n => { const b = B(n); return `<g id="${
 const foto = (pre, n, l = {}) => lage(`<use href="#${pre}-${n}"/>`, { um: [B(n).b / 2, B(n).h / 2], ...l });
 
 /* Film: Muster und Bilder einmal, dann je Stufe das ganze Bild */
-const legetrick = (id, n, { papier = [], bild = [] }, male) => ({
-  n,
-  baue(svg) { svg.innerHTML = `<defs>${RASTER(id)}${papiere(id, papier)}${fotos(id, bild)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.querySelector("rect ~ g"); this.f = -1; },
-  zeige(f) { const q = Math.floor(f / 3) * 3; if (q === this.f) return; this.f = q; this.g.innerHTML = male(q, id); }
+const legetrick = (id, n, { papier = [], bild = [], varianten }, male) => ({
+  n, ...(varianten ? { varianten } : {}),
+  baue(svg, v) { this.v = v; svg.innerHTML = `<defs>${RASTER(id)}${papiere(id, papier)}${fotos(id, bild)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.querySelector("rect ~ g"); this.f = -1; },
+  zeige(f) { const q = Math.floor(f / 3) * 3; if (q === this.f) return; this.f = q; this.g.innerHTML = male(q, id, this.v); }
 });
 const mensch = p => MENSCH.zeichne(p);
 
@@ -230,8 +230,8 @@ const p51blume = legetrick("p51f", 243, { bild: ["iris"], papier: ["pack"] }, (f
 });
 
 /* ---- 481 Gesicht aus drei Quellen ---- */
-const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["karte", "zeitung"] }, (f, id) => {
-  const g = 6.4, Y = 880, C = [1150, 410];
+const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["karte", "zeitung"], varianten: { standard: "die Person setzt die Teile", "von-selbst": "das Gesicht setzt sich von selbst zusammen" } }, (f, id, v) => {
+  const selbst = v === "von-selbst", g = 6.4, Y = 880, C = [1150, 410];
   let s = NATUR.platte(420, 1560, Y - 20, { tiefe: 130, dicke: 18 });
   // Standspiegel
   s += zug(`M900,${Y - 14}L960,700M1400,${Y - 14}L1340,700`, 16) + kasten(886, 90, 528, 660, WEISS, 6) + kasten(918, 122, 464, 596, WEISS, 4) + zug("M1300,150L1356,206M1262,150L1356,244", 4);
@@ -243,18 +243,21 @@ const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["ka
     { n: "mund", m: .74, a: [40, -30, 38], z: [0, 128, 0], gr: [-92, 0], ab: 27 },
     { n: "auge", m: .56, a: [-104, 92, -46], z: [-78, -50, 0], gr: [-66, 4], ab: 72 },
     { n: "auge", m: .56, a: [30, 196, 64], z: [82, -50, 0], gr: [-66, 6], ab: 138, sp: 1 }];
-  const geht = f >= 108 && f < 138, X0 = 800, X1 = 906, X = f < 108 ? X0 : f >= 138 ? X1 : X0;
+  // Von selbst: Die Schnipsel hängen verstreut im Raum und sagen einzeln nichts, dann gleitet einer nach dem anderen in den Spiegel
+  const LOSE = [[430, 250, 38], [600, -190, -46], [-520, -300, 64]], KL = [-790, 90, -24], uk = selbst ? MENSCH.weich((f - 24) / 27) : 1, Kx = selbst ? KL.map(q => q * (1 - uk)) : [0, 0, 0];
+  if (selbst) T.forEach((t, i) => { t.a = LOSE[i]; t.ab = [66, 99, 132][i]; });
+  const X0 = 800, X1 = selbst ? 800 : 906, geht = f >= 108 && f < 138 && !selbst, X = f < 108 ? X0 : f >= 138 ? X1 : X0;
   let teile = "", hd = null;
   const RUHE = x => [x + 11 * g, Y - 27 * g];
   T.forEach((t, i) => {
     const u = MENSCH.weich((f - t.ab - 12) / 21), k = f - t.ab, p = [0, 1, 2].map(j => mische(t.a[j], t.z[j], u)), a = p[2] * Math.PI / 180, o = [C[0] + p[0], C[1] + p[1]], G = [o[0] + (t.gr[0] * Math.cos(a) - t.gr[1] * Math.sin(a)), o[1] + (t.gr[0] * Math.sin(a) + t.gr[1] * Math.cos(a))];
     const druck = k >= 33 ? reihe(f, t.ab + 33, [1.1, .95, 1.03, 1]) : 1, w = k < 12 || k > 40 ? wackel(f, i + 5, 1) : { x: 0, y: 0, dreh: 0 };
     teile += foto(id, t.n, { x: o[0] + w.x, y: o[1] + w.y, dreh: p[2] + w.dreh, mass: t.sp ? [-t.m * druck, t.m * druck] : t.m * druck });
-    if (k >= 0 && k < 50) { const v = k < 12 ? MENSCH.weich(k / 12) : k > 38 ? 1 - MENSCH.weich((k - 38) / 12) : 1, r = RUHE(X); hd = r.map((q, j) => mische(q, G[j], v)); }
+    if (k >= 0 && k < 50 && !selbst) { const v = k < 12 ? MENSCH.weich(k / 12) : k > 38 ? 1 - MENSCH.weich((k - 38) / 12) : 1, r = RUHE(X); hd = r.map((q, j) => mische(q, G[j], v)); }
   });
-  s += lage(schnipsel(id, "karte", kopfform, { rand: 9, w: 3.5 }), { x: C[0], y: C[1], dreh: nick }) + (nick ? `<g transform="rotate(${r1(nick)} ${C[0]} ${C[1]})">${teile}</g>` : teile);
+  s += lage(schnipsel(id, "karte", kopfform, { rand: 9, w: 3.5 }), { x: C[0] + Kx[0], y: C[1] + Kx[1], dreh: nick + Kx[2] }) + (nick ? `<g transform="rotate(${r1(nick)} ${C[0]} ${C[1]})">${teile}</g>` : teile);
   const p = geht ? MENSCH.gang(f, { von: X0, bis: X1, y: Y, ab: 108, g, takt: 14 }) : f >= 195 ? MENSCH.gang(f, { von: X1, bis: X0 - 34, y: Y, ab: 195, g, takt: 12, blick: 90 }) : { x: X, y: Y, blick: 90 };
-  s += mensch({ ...p, g, wer: "", strich: 5.6, lehne: hd ? 12 : 0, mund: f > 192 ? "schief" : "ruhig", brauen: f > 192 ? "skeptisch" : "gerade", lid: MENSCH.lid(f, 3), kopf: { neig: f < 201 ? hd ? 3 : 0 : reihe(f, 201, [0, 4, 9, 12, 11]) }, arme: [hd ? { zu: hd, hand: "offen", lage: "vorn" } : f > 219 ? { von: { winkel: [8, 12] }, nach: { winkel: [40, 128] }, t: MENSCH.weich((f - 219) / 15), hand: "locker" } : { winkel: [8, 12] }, { winkel: [8, 12] }] });
+  s += mensch({ ...p, g, wer: "", strich: 5.6, lehne: hd ? 12 : 0, mund: f > 192 ? "schief" : "ruhig", brauen: f > 192 ? "skeptisch" : "gerade", lid: MENSCH.lid(f, 3), kopf: { neig: f < 201 ? hd ? 3 : selbst ? reihe(f, 40, [0, -3, -4, -5, -4, -4, -4, -3, -2, 0]) : 0 : reihe(f, 201, [0, 4, 9, 12, 11]) }, arme: [hd ? { zu: hd, hand: "offen", lage: "vorn" } : f > 219 ? { von: { winkel: [8, 12] }, nach: { winkel: [40, 128] }, t: MENSCH.weich((f - 219) / 15), hand: "locker" } : { winkel: [8, 12] }, { winkel: [8, 12] }] });
   return s;
 });
 

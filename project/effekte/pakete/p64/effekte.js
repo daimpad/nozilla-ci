@@ -135,7 +135,7 @@ function geht(f, { von, bis, pfad, lang, ab = 0, takt = 13, lauf = false, schrit
 }
 const setze = (g, svg) => { if (g.alt !== svg) { g.alt = svg; g.innerHTML = svg; } };
 /* Film: male(f) gibt [Kamera, Welt, weitere Punkte, davor] oder fertiges SVG */
-const film = (id, n, male, mehr = "") => ({ n, baue(svg) { svg.innerHTML = grund(id, mehr); this.g = svg.querySelector("rect ~ g"); this.S = {}; }, zeige(f) { setze(this.g, male.call(this, f, `url(#${id})`, `url(#${id}d)`, this.S)); } });
+const film = (id, n, male, mehr = "", varianten) => ({ n, ...(varianten ? { varianten } : {}), baue(svg, v) { this.v = v; svg.innerHTML = grund(id, mehr); this.g = svg.querySelector("rect ~ g"); this.S = {}; }, zeige(f) { setze(this.g, male.call(this, f, `url(#${id})`, `url(#${id}d)`, this.S)); } });
 /* gemerkt: feste Welten nur einmal bauen */
 const welt3 = tun => { const w = new Welt(); tun(w); return w; }, fest = (S, name, tun) => S[name] || (S[name] = welt3(tun).bauen());
 /* Bewegliches: eigene kleine Welt als Punkt in einer grossen */
@@ -475,7 +475,7 @@ const p64turm = film("p64tu", 246, function (f, R, D, S) {
 
 /* ---- 623 Fahrt durchs Ohr ---- */
 const p64ohr = film("p64oh", 264, function (f, R, D, S) {
-  const OHR = [-3, 80, 0], REIN = 62, RAUS = 172;
+  const griff = this.v === "handgriff", OHR = [-3, 80, 0], REIN = 62, RAUS = 172;
   /* Die Fahrt läuft gleichmäßig im Maßstab: u wächst beim Hineinfahren und nimmt beim Hinausfahren wieder ab; bei u = 0 füllt der Gehörgang das Bild */
   const u = f < 118 ? bahn(f, [[0, -1], [16, -1], [REIN, 0], [92, .72], [116, 1]]) : bahn(f, [[132, 1], [152, .72], [RAUS, 0], [204, -.86], [222, -.9]]), drin = u > 0;
   /* ---- im Kopf ---- z läuft in den Kopf hinein, der Gang endet bei z = 420 im Archiv */
@@ -495,7 +495,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
     const mehr = [], o = [86, 120, 930], fund = f >= 112, dre = weich((f - 112) / 12), such = [[70, [66, 204, 968]], [82, [106, 214, 968]], [90, [96, 178, 968]], [100, [44, 206, 968]], [110, [36, 201, 962]]], hd = bahn(f, such);
     const zeigt = plus(o, [-2, 37, -30]), karte = f < 100 ? null : mix([30, 200, 960], zeigt, weich((f - 104) / 18)), dk = -Math.cos(Math.PI * weich((f - 106) / 14));
     mehr.push([plus(o, [0, 14, 0]), K => mensch(K, o, { mass: .92, blick: mische(180, 366, dre), wer: "dutt", lid: MENSCH.lid(f, 7), augen: "gross", mund: "froh", kopf: { neig: 0 }, arme: karte ? [-1, 1].map(k => ({ zu: mix(k < 0 ? hd : plus(hd, [4, -8, 0]), plus(karte, [k * dk * 14, -5, 0]), weich((f - 100) / 5)), hand: "faust" })) : [{ zu: hd }, { winkel: [10, 30] }] })]);
-    if (karte) mehr.push([plus(karte, [0, 0, -6]), K => { const [x, y, g] = K.p(karte), t = klemm((f - 104) / 16, 0, 1), b = 30 * g * mische(.55, 1.1, t) * Math.max(.12, Math.abs(Math.cos(Math.PI * weich((f - 106) / 14)))), h = 40 * g * mische(.55, 1.1, t), s = b / (30 * g); return `<g transform="translate(${zahl(x)} ${zahl(y)}) scale(${r1(g * 100) / 100})"><g transform="scale(${Math.round(s * 1000) / 1000} ${Math.round(h / g / 40 * 1000) / 1000})"><path d="M-15,-20H15V20H-15Z" fill="${GRUEN}"${stift(K.w(g) / g)}/>${f > 112 ? `<circle cx="0" cy="3" r="10.5" fill="#fff"${stift(1)}/><path d="M-10.6,-1C-10,-14 10,-14 10.6,-1Z" fill="#fff"${stift(1)}/><circle cx="0" cy="-13.4" r="3" fill="#fff"${stift(1)}/><circle cx="-3.4" cy="4" r="1.3"/><circle cx="3.4" cy="4" r="1.3"/><path d="M-3.6,8.4Q0,11 3.6,8.4" fill="none"${stift(1)}/>` : ""}</g></g>`; }]);
+    if (karte) mehr.push([plus(karte, [0, 0, -6]), K => { const [x, y, g] = K.p(karte), t = klemm((f - 104) / 16, 0, 1), b = 30 * g * mische(.55, 1.1, t) * Math.max(.12, Math.abs(Math.cos(Math.PI * weich((f - 106) / 14)))), h = 40 * g * mische(.55, 1.1, t), s = b / (30 * g); return `<g transform="translate(${zahl(x)} ${zahl(y)}) scale(${r1(g * 100) / 100})"><g transform="scale(${Math.round(s * 1000) / 1000} ${Math.round(h / g / 40 * 1000) / 1000})"><path d="M-15,-20H15V20H-15Z" fill="${GRUEN}"${stift(K.w(g) / g)}/>${f > 112 && griff ? `<path d="M-3,15V4L-9,-7" fill="none"${stift(3.4)}/><circle cx="-9.4" cy="-9" r="3.6" fill="#fff"${stift(1.1)}/><path d="M-10,15H5V9H-10Z" fill="#fff"${stift(1.1)}/><path d="M-3,-14Q7,-13 9.4,-2M9.8,-1.6l-5,-2.6M9.8,-1.6l2.6,-5" fill="none"${stift(1.5)}/>` : f > 112 ? `<circle cx="0" cy="3" r="10.5" fill="#fff"${stift(1)}/><path d="M-10.6,-1C-10,-14 10,-14 10.6,-1Z" fill="#fff"${stift(1)}/><circle cx="0" cy="-13.4" r="3" fill="#fff"${stift(1)}/><circle cx="-3.4" cy="4" r="1.3"/><circle cx="3.4" cy="4" r="1.3"/><path d="M-3.6,8.4Q0,11 3.6,8.4" fill="none"${stift(1)}/>` : ""}</g></g>`; }]);
     const cz = bahn(v, [[0, -92], [.35, 150], [.72, 420], [1, 640]]), K = auge({ ort: [26 * Math.sin(cz / 95) * (1 - weich((v - .5) * 3)) + 60 * weich((v - .6) / .4), 100 + bahn(v, [[0, 0], [.5, 10], [1, 62]]), cz], ziel: [mische(20 * Math.sin((cz + 120) / 95), 64, weich((v - .3) / .5)), bahn(v, [[0, 100], [.6, 130], [1, 166]]), cz + 300] }, { F: 1150, mass: 3 });
     return w.malen(k1 ? k1(K) : K, mehr);
   };
@@ -504,8 +504,8 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   const t = -u, zur = f > 118, weg = mische(0, zur ? 1 : 1, t), dist = 15.5 + 9 * Math.exp(weg * Math.log(zur ? 25 : 23)) , licht = f > 188, auf = weich((f - 188) / 10);
   const dr = 0, mit = mix([OHR[0], OHR[1], 0], [34, 55, 0], weich((t - .35) / .6)), ort = [mit[0] + Math.sin(dr * RAD) * dist, mit[1] + 14 * weich(t * 1.4 - .4), -Math.cos(dr * RAD) * dist], K = auge({ ort, ziel: mit }, { F: 1300, mass: 4.2 });
   const gruss = 1 - weich((f - 20) / 14), druck = weich((f - 192) / 14), hand = [34, 54 + 3.4 * Math.sin((f - 206) / 2.6) * weich((f - 206) / 5) * (1 - weich((f - 226) / 12)), 0];   /* beide geben die rechte Hand: links ist es der nahe Arm, rechts der ferne */
-  const A = mensch(K, [0, 0, 0], { blick: 90, wer: "", lid: MENSCH.lid(f, 3), augen: licht ? "froh" : "punkt", brauen: licht ? "hoch" : f > 6 ? "sorge" : "keine", mund: licht ? "lachen" : "schief", seh: licht ? [0, 0] : [.2, -.8], kopf: { neig: 0 }, arme: [{ von: { winkel: [4, 14] }, nach: { zu: hand, hand: "offen" }, t: druck }, { von: { winkel: [44, 128], hand: "offen" }, nach: { winkel: [4, 14] }, t: auf }] });
-  const BB = mensch(K, [69, 0, 0], { blick: 270, wer: "bommelmuetze", lid: MENSCH.lid(f, 9), mund: licht && f > 196 ? "lachen" : "froh", augen: "punkt", arme: [{ von: { winkel: [4, 14] }, nach: { zu: plus(hand, [1, -1, 0]), hand: "offen" }, t: druck }, { von: { winkel: [4, 14] }, nach: { winkel: [96 + 9 * Math.sin(f / 4) * gruss, 34], hand: "offen" }, t: gruss }] });
+  const A = mensch(K, [0, 0, 0], { blick: 90, wer: griff ? "schirmmuetze" : "", lid: MENSCH.lid(f, 3), augen: licht ? "froh" : "punkt", brauen: licht ? "hoch" : f > 6 ? "sorge" : "keine", mund: licht ? "lachen" : "schief", seh: licht ? [0, 0] : [.2, -.8], kopf: { neig: 0 }, arme: [{ von: { winkel: [4, 14] }, nach: griff ? { winkel: [54, 92 + 5 * Math.sin(f / 4)], hand: "zeigen" } : { zu: hand, hand: "offen" }, t: druck, ...(griff && druck > .4 ? { hand: "zeigen" } : {}) }, { von: { winkel: [44, 128], hand: "offen" }, nach: { winkel: [4, 14] }, t: auf }] });
+  const BB = mensch(K, [69, 0, 0], { blick: 270, wer: griff ? "pferdeschwanz" : "bommelmuetze", lid: MENSCH.lid(f, 9), mund: licht && f > 196 ? "lachen" : "froh", augen: "punkt", arme: [{ von: { winkel: [4, 14] }, nach: griff ? { winkel: [4, 14] } : { zu: plus(hand, [1, -1, 0]), hand: "offen" }, t: druck }, griff ? { winkel: [4, 14] } : { von: { winkel: [4, 14] }, nach: { winkel: [96 + 9 * Math.sin(f / 4) * gruss, 34], hand: "offen" }, t: gruss }] });
   /* das Ohr: Muschel mit zwei Bögen, in der Mitte der Gehörgang; dreht sich mit dem Kopf */
   const [x, y, g] = K.p([OHR[0], OHR[1], -15]), c = Math.cos(dr * RAD), q = (a, b) => `${zahl(x + a * g * c)},${zahl(y - b * g)}`, lw = K.w(g, 5), rho = 1.55 * g;
   let ohr = `<path d="M${q(2.8, 1.2)}C${q(3.6, 5.6)} ${q(-1, 7.6)} ${q(-3.6, 5)}C${q(-6, 2.4)} ${q(-4.2, -1.4)} ${q(-2.4, -3.4)}C${q(-1, -5)} ${q(1.4, -5.6)} ${q(2, -3.4)}C${q(2.3, -2.2)} ${q(1.4, -1.6)} ${q(2.6, -.9)}Z" fill="#fff"${stift(lw)}/><path d="M${q(1.6, 3.2)}C${q(.6, 5.4)} ${q(-2.8, 4.8)} ${q(-3.2, 2)}C${q(-3.4, .2)} ${q(-2.2, -1.2)} ${q(-1.5, -2.6)}" fill="none"${stift(lw * .8)}/>`;
@@ -513,7 +513,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   if (rho > 40) { const s = rho / 1110; ohr += `<g clip-path="url(#p64oh-g)">${innen(0, E => { const N = { ...E, q: e => { const [a, b, m] = E.q(e); return [x + (a - 960) * s * c, y + (b - 540) * s, m * s]; }, w: (m, b = 5) => E.w(m / s, b) * s }; N.p = p => N.q(N.v(p)); return N; })}</g>`; }
   ohr += `<ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}" fill="none"${stift(lw * .8)}/>`;
   return BB + A + ohr;
-});
+}, "", { standard: "ein Name fällt ein", handgriff: "ein Handgriff fällt ein" });
 
 /* ---- 624 Würfel mit sechs Zimmern ---- */
 const p64wuerfel = film("p64wu", 258, function (f, R, D, S) {

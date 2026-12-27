@@ -23,7 +23,7 @@
   "text": "Zwei suchen überall nach dem letzten Teil. Es steckt in der Tasche der Person, die sich meldet und die niemand fragt. Es passt zum Wissen vor Ort und zu Beteiligung.",
   "film": {
    "lauf": "einmal",
-   "ende": 276,
+   "ende": 276, "enden": {"schluss": 276, "luecke": 282},
    "danach": "steht",
    "gruen": true,
    "zweck": "Wissen vor Ort"
