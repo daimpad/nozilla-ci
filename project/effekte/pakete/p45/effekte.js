@@ -546,11 +546,15 @@ const p45ofen = {
   }
 };
 
+/* Kamera auf dem Stativ (Blick nach links), Blitz ohne Aufhellen des Bildes und Baum: Gruppenfoto 421 und 972 */
+const fotokamera = (x, y, druck = 0) => setz(x, y, linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 15) + linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 5, WEISS) + eck(-26, 50, 52, 30, INK) + eck(-70, -66, 140, 122, INK, 6) + linie("M-58,-30H58M-58,20H58", 3.5, WEISS) + eck(-112, -44, 44, 78, WEISS, 6) + eck(-134, -52, 24, 94, INK, 3) + eck(-34, -108, 68, 42, INK, 5) + eck(-22, -98, 44, 22, WEISS, 3) + eck(28, -82 + druck, 26, 16 - druck, INK, 2) + eck(70, -34, 18, 40, WEISS, 5));
+const blitz = (b, KX) => { if (b < 0 || b >= 12) return ""; let d = ""; for (let j = 0; j < 13; j++) { const a = Math.PI * (.52 + .96 * j / 12) , q = 70 + b * 24, l = (j % 2 ? 90 : 170) * (1 - b / 12); d += D([[KX - 20 + q * Math.cos(a), 430 + q * Math.sin(a)], [KX - 20 + (q + l) * Math.cos(a), 430 + (q + l) * Math.sin(a)]]); } return linie(d, 9) + (b < 7 ? setz(KX - 34, 432, form(Array.from({ length: 16 }, (_, j) => { const r = (j % 2 ? 32 : 78) * (1 - b / 9), a = j * PI2 / 16; return [r * Math.cos(a), r * Math.sin(a)]; }), WEISS, 6)) : ""); };
+const baum = (x, y, g) => setz(x, y, linie("M0,0V-190", 24) + linie("M0,0V-190", 13, WEISS) + form(kurve([[-120, -190], [-150, -290], [-70, -400], [50, -410], [140, -310], [116, -200], [0, -160]], 1), WEISS, 6) + linie("M-60,-270q24,-26 50,-6M20,-330q26,-18 46,6M10,-230q24,-18 46,0", 4), 0, g);
+
 /* ---- 421 Gruppenfoto ----------------------------------------------------- */
 const p45gruppe = {
   n: 250,
   baue(svg) {
-    const baum = (x, y, g) => setz(x, y, linie("M0,0V-190", 24) + linie("M0,0V-190", 13, WEISS) + form(kurve([[-120, -190], [-150, -290], [-70, -400], [50, -410], [140, -310], [116, -200], [0, -160]], 1), WEISS, 6) + linie("M-60,-270q24,-26 50,-6M20,-330q26,-18 46,6M10,-230q24,-18 46,0", 4), 0, g);
     this.hinten = baum(120, 800, 1.15) + eck(396, 660, 350, 20) + eck(396, 610, 350, 20) + linie("M430,680V780M712,680V780", 9);
     this.g = buehne(svg, "p45g-r", steg(40, 1880, 750, 1000, 60) + this.hinten + linie("M1130,830h120M60,960h150M960,970h170M1640,960h160", 4));
   },
@@ -566,14 +570,14 @@ const p45gruppe = {
       [100, 8, { lehne: 3, mund: "gepresst", seh: [.3, .8], kopf: { neig: 6 }, arme: [{}, { zu: [KX + 62, 690 + (f >= KLICK && f < KLICK + 5 ? 7 : 0)], hand: "faust", haelt: true }] }], [120, 9, { lehne: 0, mund: "froh", seh: [0, 0], kopf: { neig: 0 }, arme: HAENGT }], [150, 9, { ...MIENE.staunt, arme: [{}, { zu: [FX - 13 * G, Y - 68 * G], hand: "faust" }] }], [186, 9, { blick: 315, ...MIENE.sorge, mund: "runter", kopf: { neig: 7 }, arme: HAENGT }]]);
     const x = foto.x, ph = stelle(foto).svg;
     // Kamera auf dem Stativ, von der Seite, Blick nach links
-    const druck = f >= KLICK && f < KLICK + 5 ? 5 : 0, kam = (dx, dy) => setz(KX + dx, 520 + dy, linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 15) + linie("M0,60L-92,400M0,60L96,400M0,60L10,384", 5, WEISS) + eck(-26, 50, 52, 30, INK) + eck(-70, -66, 140, 122, INK, 6) + linie("M-58,-30H58M-58,20H58", 3.5, WEISS) + eck(-112, -44, 44, 78, WEISS, 6) + eck(-134, -52, 24, 94, INK, 3) + eck(-34, -108, 68, 42, INK, 5) + eck(-22, -98, 44, 22, WEISS, 3) + eck(28, -82 + druck, 26, 16 - druck, INK, 2) + eck(70, -34, 18, 40, WEISS, 5));
+    const druck = f >= KLICK && f < KLICK + 5 ? 5 : 0, kam = (dx, dy) => fotokamera(KX + dx, 520 + dy, druck);
     const ruettelt = klingt(f, KLICK, 5, 4, 1.6);
     // Drahtauslöser: hängt an der Kamera, die Person drückt ihn in der Hand
     const draht = linie(`M${KX + 24},566Q${KX + 22},640 ${KX + 58},${r1(682 + druck)}`, 5) + setz(KX + 60, 692 + druck, eck(-8, -17, 16, 34, INK, 3), -30);
     // Reihenfolge: hinter der Kamera geht die Person vorbei
     o += B + (f < 88 && x > KX - 120 ? ph + kam(0, 0) + draht : f < 88 ? ph + kam(0, 0) + draht : kam(ruettelt, 0) + (f >= 100 && f < 124 ? stelle({ ...foto, ding: draht }).svg : draht + ph));
     // Blitz: Strahlen vom Aufsatz, kein Aufhellen des Bildes
-    const b = f - KLICK; if (b >= 0 && b < 12) { let d = ""; for (let j = 0; j < 13; j++) { const a = Math.PI * (.52 + .96 * j / 12) , q = 70 + b * 24, l = (j % 2 ? 90 : 170) * (1 - b / 12); d += D([[KX - 20 + q * Math.cos(a), 430 + q * Math.sin(a)], [KX - 20 + (q + l) * Math.cos(a), 430 + (q + l) * Math.sin(a)]]); } vorn += linie(d, 9) + (b < 7 ? setz(KX - 34, 432, form(Array.from({ length: 16 }, (_, j) => { const r = (j % 2 ? 32 : 78) * (1 - b / 9), a = j * PI2 / 16; return [r * Math.cos(a), r * Math.sin(a)]; }), WEISS, 6)) : ""); }
+    const b = f - KLICK; vorn += blitz(b, KX);
     // Foto: kommt vorn aus der Kamera, wächst, dreht sich um
     if (f >= 122) {
       const u = sanft(klemme((f - 122) / 26)), dreh = klemme((f - 132) / 18), cos = Math.cos(Math.PI * (1 - sanft(dreh))), gr = mische(.12, 1, u), px = mische(KX - 150, 640, u), py = mische(540, 492, u) - 60 * Math.sin(Math.PI * u), win = mische(-30, -3, u), wackel = klingt(f, 148, 2.2, 6, .7);
@@ -585,5 +589,55 @@ const p45gruppe = {
   }
 };
 
-Object.assign(EFFEKTE, { p45zielscheibe, p45fernglas, p45sehtest, p45laterne, p45muetze, p45schuh, p45karte, p45daumen, p45ofen, p45gruppe });
+/* ---- 972 Gruppenfoto, einen Schritt daneben -------------------------------
+   Zwei stehen für das Foto bereit, die Kamera zählt selbst herunter. Eine dritte Person steht einen Schritt daneben: Sie rückt auf, ist sich nicht sicher und geht wieder zurück. */
+const p45daneben = {
+  n: 246,
+  baue(svg) { this.g = buehne(svg, "p45i-r", steg(40, 1880, 750, 1000, 60) + baum(120, 800, 1.1) + linie("M1230,840h120M60,960h150M960,970h170M1690,960h130", 4)); },
+  zeige(f) {
+    const Y = 905, KX = 1600, KLICK = 176, froh = { ...MIENE.ruhig, mund: "froh" }, winkt = [{ winkel: [128, 34 + 14 * Math.sin(f * .3)], hand: "offen" }, {}];
+    const A = spiel(f, { wer: "kopftuch", x: 480, y: Y - 6, g: 4.6, blick: 0, ...froh, arme: HAENGT, saat: 2 }, [[12, 9, { arme: winkt }], [104, 9, { arme: HAENGT, seh: [.6, 0] }], [140, 9, { arme: winkt, seh: [0, 0], augen: "froh" }]]);
+    const B = spiel(f, { wer: "halbglatze", x: 750, y: Y, g: 4.7, blick: 0, ...froh, arme: HAENGT, saat: 5 }, [[4, 10, { arme: hueften(750, Y, 4.7) }], [100, 9, { blick: 45, ...MIENE.ruhig }], [142, 9, { blick: 0, ...froh }]]);
+    const auf = [{ winkel: [38, 132], hand: "zeigen" }, {}];
+    const C = spiel(f, { wer: "bob-mit-pony", x: 1170, y: Y, g: 4.5, blick: 0, ...MIENE.ruhig, mund: "klein", arme: HAENGT, saat: 3 }, [[16, 10, { blick: 315, seh: [-.5, 0], brauen: "hoch" }], [44, "geh", 1040, { dauer: 26, schritt: 16 }], [74, 10, { blick: 20, mund: "laecheln", seh: [0, 0], brauen: undefined }],
+      [96, 9, { blick: 325, arme: auf, brauen: "hoch", mund: "o", seh: [-.5, 0] }], [122, 9, { blick: 45, arme: HAENGT, mund: "schief", brauen: "sorge", seh: [.4, 0] }], [134, "geh", 1170, { dauer: 26, schritt: 16 }], [166, 9, { blick: 325, seh: [-.6, .1], mund: "klein", brauen: "sorge" }], [198, 9, { blick: 10, seh: [0, 0], mund: "schief", arme: ZUCKT }], [222, 10, { arme: HAENGT }]]);
+    // Selbstauslöser: Lampe an der Kamera blinkt immer schneller, dann der Blitz
+    const zaehlt = f < KLICK && f >= 30, an = zaehlt && (f < 90 ? f % 20 < 8 : f < 140 ? f % 12 < 6 : f % 6 < 3), lampe = kreis(KX - 90, 440, 12, an ? GRUEN : WEISS, 4) + (an ? linie(`M${KX - 116},440h-26M${KX - 110},422l-20,-16M${KX - 110},458l-20,16`, 5) : "");
+    this.g.innerHTML = stelle(A).svg + stelle(B).svg + stelle(C).svg + fotokamera(KX + klingt(f, KLICK, 5, 4, 1.6), 520, f >= KLICK && f < KLICK + 5 ? 5 : 0) + lampe + blitz(f - KLICK, KX);
+  }
+};
+
+/* ---- 973 Gruppenfoto, es wird eng -----------------------------------------
+   Vor einer Halle stellt sich eine Person im Sucher auf. Neben ihr landen ein Belegungsplan, eine Mitgliederliste und eine Kasse mit Beiträgen; am Ende passt sie gerade noch ins Bild. */
+const p45eng = {
+  n: 236,
+  baue(svg) {
+    const halle = eck(330, 330, 1260, 440) + eck(290, 286, 1340, 52, WEISS, 6) + Array.from({ length: 9 }, (_, i) => eck(372 + i * 132, 372, 118, 74, "url(#p45j-r)", 4)).join("") + eck(840, 520, 116, 250, INK) + eck(964, 520, 116, 250, INK) + linie("M936,640v40M984,640v40", 6, WEISS) + eck(806, 484, 308, 30);
+    this.g = buehne(svg, "p45j-r", steg(40, 1880, 770, 1000, 60) + halle + linie("M90,950h150M1650,930h140M300,850h90", 4));
+    for (const q of [...svg.children].filter(q => q.tagName === "g")) q.setAttribute("transform", "translate(-192 -142) scale(1.2)");
+  },
+  zeige(f) {
+    const Y = 906, X = 960, G = 5, L = [46, 92, 138], froh = { ...MIENE.ruhig, mund: "froh" };
+    // Landen: von oben, kurz nachfedern
+    const h = i => -900 * (1 - fall(f, L[i] - 12, 12, .05)), da = i => f >= L[i] - 12, ruck = i => f >= L[i] ? Math.exp(-(f - L[i]) / 5) * Math.sin((f - L[i]) * .9) : 0, staub = (i, x0, x1, y) => { const n = f - L[i]; return n < 0 || n > 8 ? "" : linie(`M${r1(x0 - 14 - 5 * n)},${y - 6}l${-26 + 2 * n},-12M${r1(x0 - 10 - 5 * n)},${y + 12}h${-32 + 2 * n}M${r1(x1 + 14 + 5 * n)},${y - 6}l${26 - 2 * n},-12M${r1(x1 + 10 + 5 * n)},${y + 12}h${32 - 2 * n}`, 6); };
+    // Belegungsplan auf Füßen: Wochenraster, manche Felder belegt
+    const voll = [[0, 0, 2], [1, 1, 1], [2, 0, 1], [2, 2, 2], [3, 1, 2], [4, 0, 1], [4, 3, 1], [1, 3, 1]], plan = linie("M-84,-20V96M84,-20V96", 18) + linie("M-84,-20V92M84,-20V92", 7, WEISS) + eck(-150, -330, 300, 330, WEISS, 6) + eck(-150, -330, 300, 44, INK, 6) + voll.map(([s, z, n]) => eck(-130 + s * 52, -270 + z * 62, 52, 62 * n, "url(#p45j-r)", 3)).join("") + linie("M-130,-270H130V-22H-130ZM-78,-270V-22M-26,-270V-22M26,-270V-22M78,-270V-22M-130,-208H130M-130,-146H130M-130,-84H130", 3);
+    // Mitgliederliste: langer Bogen mit Köpfen und Zeilen, unten aufgerollt
+    const liste = eck(-122, -500, 244, 478, WEISS, 6) + eck(-60, -522, 120, 42, INK, 5) + Array.from({ length: 7 }, (_, i) => kreis(-84, -440 + i * 60, 14, WEISS, 4) + `<path d="M-106,${-406 + i * 60}q0,-17 22,-17t22,17Z" fill="${WEISS}" stroke="${INK}" stroke-width="4"/>` + linie(`M-42,${-444 + i * 60}H${[92, 64, 84, 50, 96, 72, 88][i]}M-42,${-422 + i * 60}H${[40, 20, 56, 30, 24, 60, 36][i]}`, 4)).join("") + `<path d="M-128,-34H128V2H-128Z" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>` + linie("M-108,-16H88", 3);
+    // Beiträge: Kasse mit Schlitz, davor und darauf Bündel
+    const bund = (x, y, b = 118) => eck(x, y, b, 30, WEISS, 5) + eck(x + b / 2 - 13, y, 26, 30, INK, 3) + linie(`M${x + 8},${y + 11}h${b / 2 - 28}M${x + 8},${y + 20}h${b / 2 - 28}`, 2.5), kasse = eck(-140, -112, 280, 112, INK, 6) + linie("M-126,-74H126", 3.5, WEISS) + eck(-30, -96, 60, 12, WEISS, 0) + eck(-20, -56, 40, 32, WEISS, 0) + linie("M0,-46v12", 6) + bund(-128, -142) + bund(4, -142) + bund(-62, -172);
+    const P = spiel(f, { wer: "bob-mit-pony", x: X, y: Y, g: G, ...froh, arme: HAENGT, saat: 3 }, [[8, 9, { arme: hueften(X, Y, G) }], [L[0] - 9, 7, { arme: HAENGT, blick: 330, seh: [-.6, -.4], ...MIENE.staunt }], [L[0] + 16, 10, { blick: 0, seh: [0, 0], ...froh }], [L[1] - 9, 7, { blick: 30, seh: [.6, -.5], ...MIENE.staunt }], [L[1] + 16, 10, { blick: 0, seh: [0, 0], ...froh, brauen: "sorge" }],
+      [L[2] - 9, 7, { seh: [0, .9], ...MIENE.staunt }], [L[2] + 16, 10, { seh: [0, 0], mund: "gepresst", brauen: "sorge" }], [L[2] + 34, 12, { ...froh, brauen: undefined, arme: [{}, { winkel: [138, 26 + 14 * Math.sin(Math.min(f, 222) * .32)], hand: "offen" }] }]]);
+    P.lehne = (P.lehne || 0) + 5 * ruck(0) - 5 * ruck(1);
+    let o = da(0) ? setz(X - 208, Y - 86 + h(0), plan, 2 * ruck(0)) + staub(0, X - 300, X - 116, Y + 6) : "";
+    o += da(1) ? setz(X + 190, Y + 14 + h(1), liste, 1.5 * ruck(1)) + staub(1, X + 62, X + 318, Y + 12) : "";
+    o += stelle(P).svg + (da(2) ? setz(X, Y + 62 + h(2), kasse) + staub(2, X - 140, X + 140, Y + 58) : "");
+    // Sucher: vier Winkel, die beim Scharfstellen kurz enger werden
+    const z = 1 - .03 * Math.max(0, Math.sin(Math.PI * klemme((f - 194) / 16))), bx = 400 * z, by = 392 * z, my = 590, w = 90, ecke = (sx, sy) => `M${r1(X + sx * bx)},${r1(my + sy * (by - w))}V${r1(my + sy * by)}H${r1(X + sx * (bx - w))}`, d = ecke(-1, -1) + ecke(1, -1) + ecke(-1, 1) + ecke(1, 1);
+    o += linie(d, 17, WEISS) + linie(d, 9) + (f >= 206 ? setz(X + bx - 40, my - by + 46, eck(-22, -22, 44, 44, GRUEN, 5) + linie("M-10,0l7,8l14,-16", 6)) : "");
+    this.g.innerHTML = o;
+  }
+};
+
+Object.assign(EFFEKTE, { p45zielscheibe, p45fernglas, p45sehtest, p45laterne, p45muetze, p45schuh, p45karte, p45daumen, p45ofen, p45gruppe, p45daneben, p45eng });
 }

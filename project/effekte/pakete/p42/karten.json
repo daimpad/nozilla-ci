@@ -148,5 +148,48 @@
    "gruen": true,
    "zweck": "Ausgleich"
   }
+ },
+ {
+  "id": "leiter-nur-holme",
+  "js": "p42holme",
+  "nr": 969,
+  "name": "Leiter ohne Sprossen, eine Person davor",
+  "kategorie": "themenbilder",
+  "text": "An der Wand lehnen zwei Holme ohne Sprossen. Eine Person sieht hinauf, tritt zweimal auf eine Sprosse, die es nicht gibt, und überlegt. Es passt zu einem Weg, dessen erste Schritte fehlen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 206,
+   "danach": "steht",
+   "zweck": "erste Schritte fehlen"
+  }
+ },
+ {
+  "id": "sprossen-mit-wort",
+  "js": "p42sprossen",
+  "nr": 970,
+  "name": "Fünf Sprossen mit Wort",
+  "kategorie": "themenbilder",
+  "text": "Die Leiter ganz nah: Von unten nach oben dreht sich ein Brett nach dem anderen um und trägt sein Wort. Es passt zu fünf Schritten, die aufeinander aufbauen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 194,
+   "danach": "steht",
+   "zweck": "fünf Schritte benennen"
+  }
+ },
+ {
+  "id": "sprosse-geprueft",
+  "js": "p42geprueft",
+  "nr": 971,
+  "name": "Jede Sprosse geprüft",
+  "kategorie": "themenbilder",
+  "text": "Die Leiter hat alle Sprossen. Eine Person steigt hinauf und tippt vor jedem Schritt zweimal mit dem Fuß auf die nächste, bis sie oben in der offenen Tür steht. Es passt zu Schritten, die einzeln nachgeprüft werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 324,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeden Schritt nachprüfen"
+  }
  }
 ]

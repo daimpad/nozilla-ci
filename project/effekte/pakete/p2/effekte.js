@@ -28,6 +28,7 @@ function lauf(p, f) {
   return [x, y, bewegt];
 }
 
+const weichU = u => MENSCH.weich(u);
 const weich = (f, ab, n) => { const u = anteil(f, ab, n); return u * u * (3 - 2 * u); };
 /* ---- Leute: eine Person mit Wegen und Haltungen, alles aus f gerechnet (Hilfe dieses Pakets, baut auf MENSCH) ----
    const wer = person({ wer, g, x, y, blick, saat, wege: [{ ab, geh: x2, lauf, takt, schritt, blick }, { ab, dreh: 90, n: 12 }],
@@ -251,21 +252,22 @@ const tuersteher = {
     this.wer = person({ g: 2.49, x: 0, y: 0, blick: 270, saat: 4, wege: [{ ab: 212, dreh: HER, n: 10 }, { ab: 270, dreh: 270, n: 12 }], haltung: [
       [8, 9, redet], [66, 9, senkt], [76, 9, redet], [138, 6, senkt], [144, 10, fleht], [204, 8, senkt], [221, 11, ZUCKT], [256, 12, RUHT]] });
   },
-  /* Das Schloss: Quader, um phi um seine Achse gedreht; brauen 0 ruhig bis 1 streng */
-  zeichneSchloss(phi, brauen, hub, zu) {
-    const s = this.s, c = Math.cos(phi), n = Math.sin(phi), B = 1.02, D = 0.5, Z0 = 14 + hub, Z1 = 84 + hub, RC = 2.75, LC = 2.95;
+  /* Das Schloss: Quader, um phi um seine Achse gedreht; brauen 0 ruhig bis 1 streng. Für 960 und 961 dazu o: Ort [r, l], fuesse [[u, Hub], …], seh: Augen auf der Fläche verschoben, arme(p, q) statt der verschränkten */
+  zeichneSchloss(phi, brauen, hub, zu, o = {}) {
+    const s = this.s, c = Math.cos(phi), n = Math.sin(phi), B = 1.02, D = 0.5, Z0 = 14 + hub, Z1 = 84 + hub, [RC, LC] = o.ort || [2.75, 2.95];
     const p = (u, v, d) => ipw(RC + d * c + u * n, LC - u * c + d * n, v, s), P = (...q) => ecken(q.map(x => p(...x))), k = ` stroke="${INK}" stroke-width="6" stroke-linejoin="round"`;
-    const fuss = u => { const a = ipw(RC + 0.1, LC - u, Z0 + 4, s), b = ipw(RC + 0.1, LC - u, 4, s), e = ipw(RC + 0.42, LC - u, 2, s); return glied([a, b, e], 34); };
+    const fuss = (u, h = 0) => { const a = ipw(RC + 0.1, LC - u, Z0 + 4, s), b = ipw(RC + 0.1, LC - u, 4 + h, s), e = ipw(RC + 0.42, LC - u, 2 + h, s); return glied([a, b, e], 34); };
     // Bügel hinter dem Körper
     const bg = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; bg.push(p(-0.62 * Math.cos(a), Z1 + 8 + 20 * Math.sin(a), 0)); }
     const buegel = [p(-0.62, Z1 - 8, 0), ...bg, p(0.62, Z1 - 8, 0)];
-    let g = fuss(-0.5) + fuss(0.5) + `<polygon points="${P([-B, Z1, -D], [B, Z1, -D], [B, Z1, D], [-B, Z1, D])}" fill="${WEISS}"${k}/>` + zug(buegel, 46, INK).replace("round", "butt") + "";
+    let g = (o.fuesse || [[-0.5], [0.5]]).map(q => fuss(...q)).join("") + `<polygon points="${P([-B, Z1, -D], [B, Z1, -D], [B, Z1, D], [-B, Z1, D])}" fill="${WEISS}"${k}/>` + zug(buegel, 46, INK).replace("round", "butt") + "";
     g += `<polygon points="${P([-B, Z0, -D], [-B, Z0, D], [-B, Z1, D], [-B, Z1, -D])}" fill="url(#p2t-r)"${k}/><polygon points="${P([-B, Z0, D], [B, Z0, D], [B, Z1, D], [-B, Z1, D])}" fill="${WEISS}"${k}/>`;
     // Gesicht auf der Vorderseite: Augen, Brauen, das Schlüsselloch als Mund
-    const auge = u => { const [x, y] = p(u, Z1 - 20, D); return zu ? strich(`M${r1(x - 14)},${r1(y + 6)}L${r1(x + 14)},${r1(y - 6)}`, 7) : `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="11" ry="14"/>`; };
+    const auge = u => { const [x, y] = p(u + (o.seh ? o.seh[0] : 0), Z1 - 20 - (o.seh ? o.seh[1] : 0), D); return zu ? strich(`M${r1(x - 14)},${r1(y + 6)}L${r1(x + 14)},${r1(y - 6)}`, 7) : `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="11" ry="14"/>`; };
     const braue = q => strich(`M${ecken([p(q * 0.62, Z1 - 11 + 3 * brauen, D)])}L${ecken([p(q * 0.17, Z1 - 11 - 6 * brauen, D)])}`, 9);
     const [mx, my] = p(0, Z1 - 33, D);
     g += auge(-0.38) + auge(0.38) + braue(-1) + braue(1) + `<circle cx="${r1(mx)}" cy="${r1(my)}" r="13"/><path d="M${r1(mx - 6)},${r1(my + 6)}h12l6,30h-24Z"/>`;
+    if (o.arme) return g + o.arme(p, D);
     // verschränkte Arme, etwas vor dem Körper
     const v = Z0 + 18, arm = (q, h) => [p(q * (B + 0.02), v + 24, D - 0.1), p(q * (B + 0.12), v + 2, D + 0.14), p(q * -0.42, v + h, D + 0.3)];
     return g + glied(arm(1, 9), 34) + glied(arm(-1, 13), 34) + glied([p(0.42, v + 13, D + 0.3), p(0.52, v + 14, D + 0.3)], 40);
@@ -291,6 +293,91 @@ const tuersteher = {
     if (nicht) g += kreuz(40, -120, 46, 13);
     else for (let j = 0; j < punkte; j++) g += `<rect x="${r1(40 + (j - (zahl - 1) / 2) * 25 - 8)}" y="-128" width="16" height="16"/>`;
     setze(this.blase, g);
+  }
+};
+
+/* ---- Schloss und Tür für 960 und 961 -------------------------------------
+   Eigene Tür auf derselben Platte: Rahmen, dahinter schwarz, das Blatt dreht sich um theta (0 zu) zum Betrachter hin. */
+const schlossplatz = (svg, id) => {
+  svg.innerHTML = `<defs>${RASTER("p2t-r")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(80 218)">${szene("p2-tuer", id)}</g>`;
+  svg.querySelector("g[clip-path]").removeAttribute("clip-path"); const w = weltIn(svg); w.querySelectorAll("[data-id]").forEach(q => q.remove());
+  return Array.from({ length: 4 }, () => neu(w, ""));
+};
+const TUER = { r: 1.05, von: 2.62, bis: 4.42, hoch: 88 };
+function schlosstuer(theta, s) {
+  const { r, von, bis, hoch } = TUER, T = .3, k = w => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`, P = (fill, w, ...q) => `<polygon points="${ecken(q.map(x => ipw(...x, s)))}" fill="${fill}"${k(w)}/>`, a = von - .24, b = bis + .24, h = hoch + 9;
+  let g = P("url(#p2t-r)", 5, [r - T, b, 0], [r, b, 0], [r, b, h], [r - T, b, h]) + P(WEISS, 5, [r - T, a, h], [r, a, h], [r, b, h], [r - T, b, h]) + P(WEISS, 5, [r, a, 0], [r, b, 0], [r, b, h], [r, a, h]) + P(INK, 4, [r, von, 0], [r, bis, 0], [r, bis, hoch], [r, von, hoch]);
+  // Blatt: Angel links, d zeigt zur freien Kante, n nach außen
+  const L = bis - von - .04, c = Math.cos(theta), n = Math.sin(theta), D = .13, q = (u, t, z) => [r + .02 + u * n + t * c, bis - .02 - u * c + t * n, z], h1 = hoch - 1;
+  const frei = P(WEISS, 5, q(L, 0, 1), q(L, D, 1), q(L, D, h1), q(L, 0, h1)), angel = P("url(#p2t-r)", 5, q(0, 0, 1), q(0, D, 1), q(0, D, h1), q(0, 0, h1));
+  g += (n > c ? frei : angel) + P(WEISS, 5, q(0, 0, h1), q(L, 0, h1), q(L, D, h1), q(0, D, h1)) + P(WEISS, 5, q(0, D, 1), q(L, D, 1), q(L, D, h1), q(0, D, h1));
+  for (const [z0, z1] of [[9, 38], [49, 79]]) g += P("none", 3, q(.3, D, z0), q(L - .3, D, z0), q(L - .3, D, z1), q(.3, D, z1));
+  const G0 = q(L - .15, D + .02, 43), G1 = q(L - .15, D + .18, 43), G2 = q(L - .42, D + .18, 43); g += zug([ipw(...G0, s), ipw(...G1, s), ipw(...G2, s)], 11, INK);
+  return { svg: g, griff: ipw(...q(L - .3, D + .2, 43), s) };
+}
+/* Arm des Schlosses im Bild: Schulter, Ellbogen (Seite e), Hand; reicht er nicht, bleibt er gestreckt */
+const schlossarm = (S, Z, e, lang = 92) => { let dx = Z[0] - S[0], dy = Z[1] - S[1], d = Math.hypot(dx, dy) || 1; const m = Math.min(d, 2 * lang - 1), M = [S[0] + dx * m / d, S[1] + dy * m / d], h = Math.sqrt(lang * lang - m * m / 4), E = [(S[0] + M[0]) / 2 - e * dy / d * h, (S[1] + M[1]) / 2 + e * dx / d * h]; return { svg: glied([S, E, M], 34), hand: M }; };
+const faust = q => `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="25" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>`;
+const karteikarte = (x, y, w, sx = 1, m = 1) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)}) scale(${(m * (Math.abs(sx) < .04 ? .04 : sx)).toFixed(3)} ${m})">${rechteck(-48, -33, 96, 66, WEISS, 5)}${sx > 0 ? `<rect x="-38" y="-23" width="24" height="24"/>` + strich("M-4,-17H36M-4,-4H26M-38,15H36", 4.5) : strich("M-36,-12H36M-36,6H20", 4.5)}</g>`;
+
+/* ---- 960 Der Türsteher prüft eine Karte -----------------------------------
+   Das Schloss öffnet die Tür einen Spalt weit, nimmt die Karte und sieht sie von beiden Seiten an. Die Tür bleibt am Griff. */
+const tuerspalt = {
+  n: 252,
+  baue(svg) {
+    [this.tuer, this.schloss, this.fig, this.vorn] = schlossplatz(svg, "p2u"); const s = this.s = MASS["p2-tuer"].s; this.fo = ipw(5.35, 2.15, 0, s);
+    this.wer = person({ wer: "glatze", g: 2.6, x: 0, y: 0, blick: 285, saat: 4, haltung: [[42, 10, { mund: "sprechen", lehne: 4 }], [74, 10, { mund: "klein", lehne: 0, brauen: "hoch" }], [122, 9, { seh: [-.2, -.6], brauen: "sorge" }], [204, 9, { mund: "laecheln", brauen: "keine", seh: [0, -.4] }]] });
+  },
+  zeige(f) {
+    const s = this.s, auf = .44 * weich(f, 16, 18), T = schlosstuer(auf, s); setze(this.tuer, T.svg);
+    // Person: hält die Karte vor sich, streckt sie hin, lässt nach der Übergabe los
+    const GIB = 70, [fx, fy] = this.fo, o = this.wer(f), reicht = weich(f, 42, 14), weg_ = weich(f, GIB + 2, 12), H = [mische(-34, -74, reicht), mische(-104, -128, reicht)];
+    o.arme = [1 - weg_ > .01 ? { von: {}, nach: { zu: H, hand: "greift", haelt: true }, t: 1 - weg_ } : {}, {}];
+    const NIMM = [fx + H[0] - 62, fy + H[1] - 22];
+    // Schloss: linker Arm am Griff, rechter nimmt die Karte und hält sie unter die Augen
+    const greift = weich(f, 50, 18), hoch = weich(f, GIB + 4, 20), nickt = f >= 200 && f < 224 ? Math.sin((f - 200) / 24 * PI2 * 2 - Math.PI / 2) * .5 + .5 : 0, prueft = weich(f, GIB + 22, 8) * (1 - weich(f, 200, 8));
+    const dreht = Math.cos(Math.PI * (weich(f, 122, 12) + weich(f, 160, 12))), phi = .1 - .2 * weich(f, 4, 10) + .34 * weich(f, 38, 14) - .2 * hoch; let K = null, hand = null;
+    const svg = tuersteher.zeichneSchloss.call(this, phi, .25 + .75 * prueft, -2.4 * nickt, f % 90 > 84 && f < 200, { ort: [2.05, 1.18], seh: [.1 * hoch - .12 * (1 - weich(f, 30, 10)) * weich(f, 4, 8), -3 * hoch * (1 - weich(f, 202, 10))], arme: (p, D) => {
+      const S1 = p(-1.04, 58, D - .1), S2 = p(1.04, 58, D - .1), HUEFTE = p(1.2, 24, D + .1), VOR = p(-.16, 39, D + .75), z0 = [mische(HUEFTE[0], NIMM[0], greift), mische(HUEFTE[1], NIMM[1], greift)], z = [mische(z0[0], VOR[0] + 40, hoch), mische(z0[1], VOR[1] + 26, hoch)];
+      const a = schlossarm(S1, T.griff, 1, 84), b = schlossarm(S2, z, -1, 112); hand = b.hand; K = [hand[0] - 40 * hoch + 20 * (1 - hoch), hand[1] - 26];
+      return a.svg + faust(a.hand) + b.svg;
+    } });
+    setze(this.schloss, svg);
+    const beiPerson = f < GIB, X = beiPerson ? [fx + H[0] - 26, fy + H[1] - 14] : [mische(NIMM[0] + 8, K[0], weich(f, GIB, 14)), mische(NIMM[1] + 2, K[1], weich(f, GIB, 14))];
+    const karte = karteikarte(X[0], X[1], -8 * hoch, dreht, 1);
+    setze(this.fig, (beiPerson ? "" : karte + faust(hand)) + `<g transform="translate(${r1(fx)} ${r1(fy)})">${mal({ ...o, ding: beiPerson ? karteikarte(H[0] - 26, H[1] - 14, 0) : "" })}</g>` + (beiPerson && greift > .02 ? faust(hand) : ""));
+    setze(this.vorn, "");
+  }
+};
+
+/* ---- 961 Der Türsteher tritt zur Seite ------------------------------------
+   Das Schloss steht vor der offenen Tür, geht in drei Schritten zur Seite und weist hinein. Die Person bleibt davor stehen und sieht erst ihre Papiere durch. */
+const tueroffen = {
+  n: 252,
+  baue(svg) {
+    [this.tuer, this.schloss, this.fig, this.vorn] = schlossplatz(svg, "p2v"); const s = this.s = MASS["p2-tuer"].s; this.fo = ipw(4.75, 4.05, 0, s); setze(this.tuer, schlosstuer(1.72, s).svg);
+    this.wer = person({ wer: "glatze", g: 2.6, x: 0, y: 0, blick: 285, saat: 4, haltung: [[70, 10, { brauen: "hoch", mund: "froh" }], [100, 12, { mund: "klein", brauen: "keine", seh: [0, .9], kopf: { neig: 9 } }], [150, 8, { brauen: "skeptisch" }], [196, 9, { brauen: "keine", mund: "gepresst" }]] });
+  },
+  zeige(f) {
+    const s = this.s, [fx, fy] = this.fo;
+    // drei Schritte zur Seite: erst der äußere Fuß, dann der andere, der Körper folgt
+    const VON = [2.35, 3.3], NACH = [2.1, 1.02], N = 3, AB = 22, TAKT = 18; let u = 0, fuesse = [[-.5, 0], [.5, 0]], wiegt = 0;
+    if (f >= AB) { const k = Math.min(Math.floor((f - AB) / TAKT), N), t = k < N ? (f - AB) / TAKT - k : 0, e1 = weichU(t * 2), e2 = weichU(t * 2 - 1), b = (e1 + e2) / 2, weit = (VON[1] - NACH[1]) / N; u = (k + b) / N;
+      fuesse = [[-.5 + (e2 - b) * weit, 5 * Math.sin(Math.PI * Math.min(Math.max(t * 2 - 1, 0), 1))], [.5 + (e1 - b) * weit, 5 * Math.sin(Math.PI * Math.min(t * 2, 1))]]; wiegt = k < N ? Math.sin(PI2 * t) : 0; }
+    const ort = [mische(VON[0], NACH[0], u), mische(VON[1], NACH[1], u)], ein = weich(f, 80, 12), nick = f >= 94 && f < 108 ? Math.sin((f - 94) / 14 * Math.PI) : 0, wartet = weich(f, 172, 10), tippt = f > 184 && f < 244 ? Math.max(0, Math.sin((f - 184) / 60 * PI2 * 4)) : 0;
+    if (f >= AB + N * TAKT) fuesse = [[-.5, 3.5 * tippt], [.5, 0]];
+    const offen = weich(f, 10, 10), svg = tuersteher.zeichneSchloss.call(this, .12 + .05 * wiegt + .22 * ein * (1 - .3 * wartet), .5 * (1 - weich(f, 8, 10)) + .55 * wartet, 1.2 * Math.abs(wiegt) - 2 * nick, f % 80 > 74 || (nick > .4), { ort, fuesse, seh: [.12 * ein, 0], arme: offen < .02 ? undefined : (p, D) => {
+      const v = 32, HA = [p(-.12, v + 13, D + .3), p(.52, v + 14, D + .3)], S = [p(-1.04, 58, D - .1), p(1.04, 58, D - .1)], ruht = [p(-1.2, 22, D + .1), p(1.2, 22, D + .1)];
+      const Z0 = [0, 1].map(i => [mische(HA[i][0], ruht[i][0], offen), mische(HA[i][1], ruht[i][1], offen)]), W0 = [S[0][0] - 150, S[0][1] + 34], a = schlossarm(S[0], [mische(Z0[0][0], W0[0], ein), mische(Z0[0][1], W0[1], ein) - 30 * Math.sin(Math.PI * ein)], 1, 82), b = schlossarm(S[1], Z0[1], -1, 84);
+      return a.svg + faust(a.hand) + b.svg + faust(b.hand);
+    } });
+    setze(this.schloss, svg);
+    // Papiere: die Person hebt sie und nimmt Blatt für Blatt nach hinten
+    const o = this.wer(f), hoch = weich(f, 92, 14), P = [mische(-26, -42, hoch), mische(-92, -132, hoch)], TB = 30, t = f >= 118 && f < 118 + 4 * TB ? ((f - 118) % TB) / 20 : 2, um = t < 1 ? weichU(t) : 0;
+    const blatt = (dx, dy, w) => `<g transform="translate(${r1(P[0] - 22 + dx)} ${r1(P[1] - 24 + dy)}) rotate(${r1(-7 + w)})">${rechteck(-30, -40, 60, 80, WEISS, 4.5)}${strich("M-19,-24H19M-19,-9H19M-19,6H8M-19,21H14", 3.5)}</g>`;
+    const weit = Math.sin(Math.PI * um) * 62, hinten = blatt(8, -7, 5) + (um >= .5 ? blatt(mische(0, 8, um) - weit, mische(0, -7, um) - weit * .2, -weit * .3) : ""), vorne = blatt(4, -3, 2) + blatt(0, 0, 0) + (um > 0 && um < .5 ? blatt(-weit, -weit * .2, -weit * .3) : "");
+    o.arme = [{ zu: [P[0] - 2 - weit * .75 * (t < 1 ? 1 : 0), P[1] + 6 - weit * .1], hand: "greift", haelt: true }, { zu: [P[0] + 2, P[1] + 12], hand: "greift", haelt: false }];
+    setze(this.fig, `<g transform="translate(${r1(fx)} ${r1(fy)})">${mal({ ...o, ding: hinten + vorne })}</g>`);
   }
 };
 
@@ -513,5 +600,5 @@ const update = {
   }
 };
 
-Object.assign(EFFEKTE, { p2Rueckgaengig: rueckgaengig, p2Ladebalken: ladebalken, p2Knopf: knopf, p2Augen: augen, p2Tuersteher: tuersteher, p2Konferenz: konferenz, p2Geistertasten: geistertasten, p2Suchfeld: suchfeld, p2Einwilligung: einwilligung, p2Update: update });
+Object.assign(EFFEKTE, { p2Rueckgaengig: rueckgaengig, p2Ladebalken: ladebalken, p2Knopf: knopf, p2Augen: augen, p2Tuersteher: tuersteher, p2Konferenz: konferenz, p2Geistertasten: geistertasten, p2Suchfeld: suchfeld, p2Einwilligung: einwilligung, p2Update: update, p2Tuerspalt: tuerspalt, p2Tueroffen: tueroffen });
 }

@@ -36,4 +36,4 @@ szenerie("strasse", 1.5, ort="strasse", ohne=["laterne1", "laterne2", "bank"], k
 t = {k: teil(k) for k in ("waage", "fahrrad", "koffer", "traktor", "waschmaschine")}
 
 schreibe(HIER, z, m, {}, t)
-koepfe(HIER, {"afro": ("afro",), "brille": ("runde-brille",), "dutt": ("dutt",)})
+koepfe(HIER, {"afro": ("afro",), "brille": ("runde-brille",), "dutt": ("dutt",), "glatze": ("halbglatze",)})
