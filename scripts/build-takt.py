@@ -118,6 +118,12 @@ HAND = {
     "aufgelegt": 168,
     "eine-kugel-pro-atemzug": 247,
     "schrank-im-drehkreuz": 82,
+    "zahl-am-mikrofon": 214,
+    "zahl-auf-dem-knie": 184,
+    "zeiger-faellt-ab": 175,
+    "hustender-automat": 122,
+    "see-auf-dem-tieflader": 152,
+    "bibliothek-im-karton": 166,
 }
 
 
