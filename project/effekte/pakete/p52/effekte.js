@@ -297,10 +297,18 @@ const p52blasen = { n: 272, ...eigen(f => {
   return s;
 }) };
 
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
+/* Fassungen eines Motivs, das aus einem Baustein mit fertigem Ablauf entsteht: mach(v) liefert je Fassung ein eigenes Motiv; ohne Angabe gilt die erste */
+const fassungen = (varianten, mach) => { const F = Object.fromEntries(Object.keys(varianten).map(v => [v, mach(v)])), erste = Object.values(F)[0]; return { n: erste.n, varianten, baue(el, v) { this.e = Object.create(F[v] || erste); this.e.baue(el); }, zeige(f) { this.e.zeige(f); } }; };
 /* ---- 494 Nebelhorn: Nebel aus liegenden Streifen ------------------------------------------------ */
-const p52horn = { n: 282, ...eigen(f => {
+const p52TEXTE = ["ERLAUBT", "UNTERSAGT"];
+const p52horn = { ...fassungen({ allein: "Der Ton schiebt eine Gasse frei", bojen: "Links und rechts der Gasse je eine Boje mit Schild" }, art => ({ n: 282, ...eigen(f => {
+  const mitBojen = art === "bojen", ziel = mitBojen ? 872 : 1060;
+  // Boje mit Schild: Tonne im Wasser, Gitter, Schild; dunkel trägt das Verbot
+  const boje = (x, t, dunkel) => { const y = NATUR.wellenhoehe(f, x, { oben: 800, welle: 11, laenge: 260 }), b = t.length * 21 + 44; return G(x, y, D("M-58,-26H58L46,60H-46Z", WEISS) + D("M-54,2H54L49,30H-49Z", INK, 3.5) + S("M-34,-26L-20,-84M34,-26L20,-84M-27,-54H27M-34,-26L24,-54M34,-26L-24,-54", 5) + R(-b / 2, -152, b, 72, dunkel ? INK : WEISS) + wort(t, 0, -116, 35, dunkel ? WEISS : INK), 4.5 * Math.sin(f * .06 + x)); };
   const MEER = 800, HX = 1280, HY = 520, TON = [58, 136], g = 2.7, FAHRT = 128;
-  const weit = weg(f, FAHRT, 120), bx = mische(390, 1060, weit * weit * (3 - 2 * weit)), hebt = NATUR.wellenhoehe(f, bx, { oben: MEER, welle: 11, laenge: 260 }) + 4, neigt = 2.4 * Math.sin(f * .07);
+  const weit = weg(f, FAHRT, 120), bx = mische(390, ziel, weit * weit * (3 - 2 * weit)), hebt = NATUR.wellenhoehe(f, bx, { oben: MEER, welle: 11, laenge: 260 }) + 4, neigt = 2.4 * Math.sin(f * .07);
   let s = "";
   // Mole mit Wärterhaus und Horn
   s += V([[1390, 716], [1960, 716], [1960, 1000], [1420, 1000]]) + S("M1396,762H1950M1404,824H1950M1480,716v46M1600,716v46M1760,716v46M1680,762v62M1840,762v62", 3.5) + R(1730, 430, 260, 286) + V([[1700, 430], [1790, 316], [1990, 316], [1990, 430]], RP) + R(1800, 500, 74, 84, PAPIER, 3.5) + S("M1837,500v84M1800,542h74", 3.5);
@@ -326,8 +334,9 @@ const p52horn = { n: 282, ...eigen(f => {
     t += D(`${q(.72)}C${r1(l + br * .74)},${r1(y + ho * .74)} ${r1(l + br * .3)},${r1(y + ho * .6)} ${r1(l)},${r1(y)}Z`) + S(`M${r1(l + br * .24)},${r1(y - ho * .06)}q${r1(br * .2)},${r1(-ho * .16)} ${r1(br * .4)},0M${r1(l + br * .4)},${r1(y + ho * .2)}q${r1(br * .1)},${r1(-ho * .08)} ${r1(br * .2)},0`, 3.5);
   } return t; };
   const hinten = streif(3, 13, 90, 56, false), vorn = streif(900, 4, 600, 66, true);
+  if (mitBojen) s += boje(540, p52TEXTE[0]) + boje(1172, p52TEXTE[1], true);
   return s + hinten + NATUR.wasser("p52-w1", f, { oben: MEER - 8, unten: 1000, welle: 9, laenge: 300, tempo: .8, links: -20, rechts: 1440 }) + boot + NATUR.wasser("p52-w2", f + 60, { oben: MEER + 26, unten: 1000, welle: 11, laenge: 260, links: -20, rechts: 1940 }) + `<rect x="0" y="1000" width="${W}" height="80" fill="${PAPIER}"/><path d="M0,1000H${W}" stroke="${INK}" stroke-width="5"/>` + vorn + S(schall, 5).replace('stroke-width="5"', 'stroke-width="9"');
-}) };
+}) })), TEXTE: p52TEXTE };
 
 /* ---- 495 Nebel im Einmachglas: ein Nebel, der schimmert -------------------------------------------- */
 const p52glas = { n: 286, ...eigen(f => {

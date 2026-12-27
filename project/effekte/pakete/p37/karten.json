@@ -45,6 +45,21 @@
   }
  },
  {
+  "id": "fahrrad-zu-dritt",
+  "js": "p37drei",
+  "nr": 723,
+  "name": "Fahrrad zu dritt",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen fahren auf einem langen Rad an eine Gabelung. In der ersten Fassung hat jede einen eigenen Lenker und will woandershin, das Rad kommt nicht weiter. In der zweiten gibt es nur einen Lenker, und alle nehmen dieselbe Kurve. Es passt zu geteilter und zu geklärter Zuständigkeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 200,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Geteilte und geklärte Zuständigkeit"
+  }
+ },
+ {
   "id": "fahrschule",
   "js": "p37schule",
   "nr": 349,
@@ -57,6 +72,21 @@
    "danach": "steht",
    "gruen": true,
    "zweck": "menschliche Aufsicht über KI"
+  }
+ },
+ {
+  "id": "fahrschulwagen",
+  "js": "p37wagen",
+  "nr": 724,
+  "name": "Der Fahrschulwagen",
+  "kategorie": "themenbilder",
+  "text": "Der Wagen aus der Fahrschule in vier weiteren Momenten: Vor ihm klappt ein Verbotsschild hoch, und der Motor läuft weiter; auf dem Dach steht BESTANDEN, und die Krake winkt; er rollt ohne Licht vorbei; oder die zweite Bremse hält ihn eine Handbreit vor einem Briefkasten. Er passt zu Regeln für den Einsatz von KI.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 200,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Regeln für den Einsatz von KI"
   }
  },
  {
@@ -87,6 +117,21 @@
    "danach": "steht",
    "gruen": true,
    "zweck": "Regel ohne Grund"
+  }
+ },
+ {
+  "id": "ampel-mit-schild",
+  "js": "p37mast",
+  "nr": 725,
+  "name": "Ampel mit vier Angaben",
+  "kategorie": "themenbilder",
+  "text": "Die Ampel im Nichts in drei Teilen: Erst klebt noch die Schutzfolie darauf, dann schraubt jemand ein Schild mit vier Angaben an den Mast, schließlich liest die Person das Schild, nickt und geht bei Grün weiter. Es passt zu Regeln, deren Grund jemand nachschlagen kann.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 200,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Regeln mit nachlesbarem Grund"
   }
  },
  {

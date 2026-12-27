@@ -12,3 +12,5 @@ z["p21-platz"] = sz("p21-platz", {"buehne": {"platte": [10, 10], "hoehe": 12}, "
 teile = {}
 schreibe(HIER, z, m, spur, teile)
 print({k: len(v) // 1024 for k, v in z.items()})
+from koepfe import koepfe
+koepfe(HIER, {"bob": ("bob-mit-pony",), "locs": ("locs",), "dutt": ("dutt",)})

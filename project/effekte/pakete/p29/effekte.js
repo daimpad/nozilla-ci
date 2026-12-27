@@ -288,8 +288,8 @@ const p29Mikroskop = {
 
 /* ---- 245 Reagenzglas ----------------------------------------------------- */
 const p29Reagenz = {
-  n: 264, B: 836,
-  baue(svg) {
+  n: 264, B: 836, varianten: { laptop: "Ein Laptop mit Rathaus", schloesser: "Ein Blatt mit zwei Schlössern", haus: "Ein Laptop mit einem Haus" },
+  baue(svg, v) {
     const { B } = this, id = "p29d-r", kante = this.kante = "M905,330V470L730,810Q726,822 742,822H1178Q1194,822 1190,810L1015,470V330Z";
     const bein = x => rechteck(x, B + 24, 30, 176, WEISS, 5);
     svg.innerHTML = grund(id, `<defs><pattern id="p29d-s" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="${WEISS}"/><rect width="4" height="18"/></pattern>
@@ -300,6 +300,12 @@ const p29Reagenz = {
     const k = linie(4), saeulen = [-128, -84, 72, 116].map(x => `<rect x="${x}" y="-196" width="14" height="84" fill="${WEISS}"${k}/>`).join(""), tasten = [0, 1, 2].map(i => `M${-222 + i * -9},${-30 + i * 13}H${222 + i * 9}`).join("");
     this.werk.innerHTML = `${rechteck(-290, -400, 580, 352, WEISS, 5)}${rechteck(-264, -376, 528, 304, PAPIER, 4)}<path d="M-18,-292V-334H18V-292" fill="${WEISS}"${k}/><circle cx="0" cy="-312" r="9" fill="none"${linie(3.5)}/><path d="M-170,-226L0,-296L170,-226Z" fill="url(#${id})"${k}/><path d="M-152,-226H152V-108H-152Z" fill="${WEISS}"${k}/>${saeulen}<path d="M-30,-108V-184H30V-108Z" fill="${GRUEN}"${k}/><path d="M0,-184V-108M-190,-108H190"${k}/>
       ${vieleck([[-290, -48], [290, -48], [340, 14], [-340, 14]], WEISS, 5)}${rechteck(-340, 14, 680, 14, WEISS, 5)}<path d="${tasten}"${linie(8)} stroke-dasharray="24 12"/>`;
+    // das neue Blatt: steht an einem kleinen Halter, rechts hängen zwei Schlösser in seinen Ösen
+    if (v === "schloesser") { const schloss = y => `<path d="M196,${y}V${y - 26}A32,32 0 0 1 260,${y - 26}V${y}" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="butt"/><path d="M196,${y + 4}V${y - 26}A32,32 0 0 1 260,${y - 26}V${y + 4}" fill="none" stroke="${WEISS}" stroke-width="10"/>${rechteck(170, y, 116, 96, INK, 5)}<circle cx="228" cy="${y + 40}" r="12" fill="${WEISS}"/><path d="M222,${y + 44}h12l5,28h-22Z" fill="${WEISS}"/>`;
+      this.werk.innerHTML = `<path d="M-110,8L-60,-120M130,8L80,-120"${linie(9)}/>${rechteck(-220, -470, 440, 460, WEISS, 6)}${rechteck(-180, -430, 210, 46, GRUEN, 4)}<path d="M-180,-340H140M-180,-296H100M-180,-252H140M-180,-208H60M-180,-164H140M-180,-120H20"${linie(8)} stroke-linecap="round"/><circle cx="196" cy="-316" r="13" fill="${PAPIER}"${linie(3.5)}/><circle cx="196" cy="-126" r="13" fill="${PAPIER}"${linie(3.5)}/>${schloss(-290)}${schloss(-100)}${rechteck(-250, -10, 500, 24, WEISS, 5)}`; }
+    // dasselbe Gerät mit einem Wohnhaus statt des Rathauses: Giebel, zwei Geschosse, farbige Tür
+    if (v === "haus") { const fenster = (x, y) => `${rechteck(x, y, 40, 42, PAPIER, 3.5)}<path d="M${x + 20},${y}v42M${x},${y + 21}h40"${linie(2.5)}/>`; this.werk.innerHTML = `${rechteck(-290, -400, 580, 352, WEISS, 5)}${rechteck(-264, -376, 528, 304, PAPIER, 4)}${rechteck(66, -336, 26, 60, WEISS, 4)}${rechteck(-112, -262, 224, 168, WEISS, 4)}<path d="M-138,-258L0,-352L138,-258Z" fill="${INK}"${linie(4)} stroke-linejoin="round"/>${fenster(-92, -244)}${fenster(-20, -244)}${fenster(52, -244)}${fenster(-92, -168)}${fenster(52, -168)}${rechteck(-26, -176, 52, 82, GRUEN, 4)}<circle cx="15" cy="-134" r="3.5"/><path d="M-210,-94H210"${linie(4)}/><path d="M-172,-94v-34M172,-94v-34"${linie(6)}/><circle cx="-172" cy="-146" r="24" fill="${WEISS}"${linie(4)}/><circle cx="172" cy="-146" r="24" fill="${WEISS}"${linie(4)}/>
+      ${vieleck([[-290, -48], [290, -48], [340, 14], [-340, 14]], WEISS, 5)}${rechteck(-340, 14, 680, 14, WEISS, 5)}<path d="${tasten}"${linie(8)} stroke-dasharray="24 12"/>`; }
     // Schaum: quillt aus dem Hals, legt sich über die Schultern und bleibt auf dem Tisch
     this.b = []; for (let i = 0; i < 110; i++) { const t = i / 110, q = i % 2 ? 1 : -1, y = mische(330, B - 30, Math.pow(t, .85)), halb = 80 + 320 * Math.pow((y - 330) / 476, .5); this.b.push({ t, x: 960 + q * halb * (i % 4 < 2 ? .8 + .2 * zufall(i) : .75 * zufall(i + 40)), y, r: 44 + 34 * zufall(i + 400) + (i % 4 < 2 ? 0 : 34), k: i }); }
   },

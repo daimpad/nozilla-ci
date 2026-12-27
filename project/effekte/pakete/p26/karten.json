@@ -94,6 +94,20 @@
   }
  },
  {
+  "id": "post-am-strand",
+  "js": "p26Strand",
+  "nr": 729,
+  "name": "Post am Strand",
+  "kategorie": "themenbilder",
+  "text": "Eine Welle spült Flaschen an, in jeder steckt ein Zettel. Jemand zieht den ersten Korken und bekommt eine Wolke ins Gesicht. Es passt zu Rückmeldungen, die nach Luft klingen und wenig sagen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "zweck": "unbrauchbare Rückmeldung"
+  }
+ },
+ {
   "id": "anker", "nr": 273,
   "js": "p26Anker",
   "name": "Anker",

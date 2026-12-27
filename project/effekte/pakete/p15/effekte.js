@@ -546,7 +546,14 @@ const p15Handwerker3 = werkstatt("p15h3", 156, (f, id) => {
   const an = f < AN ? blinkt(f) : f < HART ? WEISS : INK, strahl = f >= AN && f < AN + 26 ? `<g transform="translate(${WERK.x + 142} ${WERK.y - WERK.h - 40})">${ausrufe(46, 46 + 36 * weg(f, AN, 8), -170, -10, 5, 9)}</g>` : "";
   return `<g transform="translate(0 ${r1(beben)})">${dose}${stecker(STECKER, 8, DURCH, w)}${schrank(id, { an, flick: 2, leucht: f >= AN && f < HART ? 1 + Math.floor((f - AN) / 18) % 2 : 0, w })}${strahl}</g>${st}` + mensch(k) + mensch({ ...h, lid: MENSCH.lid(f, 3) });
 });
-const p15Handwerker4 = werkstatt("p15h4", 186, (f, id) => {
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
+/* Fassungen eines Motivs, das aus einem Baustein mit fertigem Ablauf entsteht: mach(v) liefert je Fassung ein eigenes Motiv; ohne Angabe gilt die erste */
+const fassungen = (varianten, mach) => { const F = Object.fromEntries(Object.keys(varianten).map(v => [v, mach(v)])), erste = Object.values(F)[0]; return { n: erste.n, varianten, baue(el, v) { this.e = Object.create(F[v] || erste); this.e.baue(el); }, zeige(f) { this.e.zeige(f); } }; };
+const p15TEXTE = { plan: "PLAN" };
+/* Plan an der Wand: sechs Felder, fünf Haken; der sechste wird gezogen (u von 0 bis 1) */
+const planSechs = (x, y, u) => `<g transform="translate(${x} ${y})"><rect width="372" height="300" fill="${WEISS}" stroke="${INK}" stroke-width="6"/><rect width="372" height="58" fill="${INK}"/>${wort(p15TEXTE.plan, 186, 30, 38, WEISS)}${[0, 1, 2, 3, 4, 5].map(i => { const a = 24 + (i % 3) * 114, b = 80 + Math.floor(i / 3) * 104, v = i < 5 ? 1 : u; return `<rect x="${a}" y="${b}" width="96" height="86" fill="${WEISS}" stroke="${INK}" stroke-width="4"/>` + (v > 0 ? `<path d="M${a + 20},${b + 46}l20,22l40,-46" fill="none" stroke="${INK}" stroke-width="13" pathLength="100" stroke-dasharray="${r1(100 * v)} 200"/>` : ""); }).join("")}</g>`;
+const p15Handwerker4 = { ...fassungen({ allein: "Der Server läuft wieder", plan: "Daneben ein Plan, das letzte Feld bekommt seinen Haken" }, art => werkstatt("p15h4", 186, (f, id) => {
   // schraubt weiter; die Kollegin entdeckt den Stecker, hebt ihn auf und steckt ihn ein: Alles leuchtet
   const SIEHT = 22, BUECKT = 40, HEBT = 64, DREHT = 84, STECKT = 102, AN = 110, s = schraubt(Math.min(f, AN + 2)), KX = 1430, g = 3.9;
   const LIEGT = STECKER, HAND = [KX + 62, 648], ZIEL = [1622, 710];
@@ -568,8 +575,8 @@ const p15Handwerker4 = werkstatt("p15h4", 186, (f, id) => {
   const los = f > AN + 2, hd = MENSCH.stelle({ ...h, ding: "@@" }).haende[1], w = los ? mische(s.w, 112, weich((f - AN - 3) / 16)) : s.w, a = w * Math.PI / 180;
   h.ding = schluessel(los ? [hd[0] - 98 * Math.cos(a), hd[1] - 98 * Math.sin(a)] : MUTTER, w);
   const an = f >= AN ? GRUEN : blinkt(f), L = [WERK.x + 150, WERK.y - WERK.h - 34], strahl = f >= AN ? `<g transform="translate(${L[0]} ${L[1]})">${ausrufe(50, 50 + 46 * weg(f, AN, 10) + 8 * Math.sin((f - AN) * .16), -172, -8, 7, 10)}</g>` : "", funke = f >= AN && f < AN + 12 ? `<g transform="translate(${ZIEL[0] + 44} ${ZIEL[1]})">${ausrufe(52, 52 + 34 * weg(f, AN, 7), 120, 240, 4, 8)}</g>` : "";
-  return dose + schrank(id, { an, flick: 2, leucht: f >= AN ? 1 + Math.floor((f - AN) / 18) % 2 : 0, rad: s.fest ? s.w : -s.w }) + strahl + stecker(ort, richt, durch) + funke + mensch(k) + mensch({ ...h, lid: MENSCH.lid(f, 3) });
-}, {});
+  return (art === "plan" ? planSechs(1060, 150, weich((f - AN - 26) / 12)) : "") + dose + schrank(id, { an, flick: 2, leucht: f >= AN ? 1 + Math.floor((f - AN) / 18) % 2 : 0, rad: s.fest ? s.w : -s.w }) + strahl + stecker(ort, richt, durch) + funke + mensch(k) + mensch({ ...h, lid: MENSCH.lid(f, 3) });
+}, {})), TEXTE: p15TEXTE };
 
 /* ---- 130 Das wandernde Kabel --------------------------------------------- */
 const p15Kabel = {

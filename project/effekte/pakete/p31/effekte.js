@@ -308,6 +308,64 @@ const verhoer = {
   }
 };
 
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
+/* ---- 730 Der Kasten im Verhör, Teil 1 bis 3 zu 278 ------------------------
+   Dieselbe Lampe. Ein Blatt redet ungefragt; der Kasten schweigt, und drei Blätter sagen aus; der Kasten druckt lange Antworten,
+   bis eine Frage kommt, auf die es keine gibt. */
+const kastenverhoer = {
+  n: 252, varianten: { blatt: "Ein Blatt redet, ohne dass jemand fragt", schweigt: "Der Kasten schweigt, drei Blätter sagen aus", schwitzt: "Lange Antworten, dann ein sehr kurzer Streifen" },
+  TEXTE: { ki: "KI", tests: ["5 TEST-", "FRAGEN"], frage: "HONORAR?" },
+  baue(svg, v) {
+    this.v = v || "blatt"; svg.innerHTML = `<defs>${RASTER("p31w-r")}${DUNKEL("p31w-d")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${FLUR(830)}<g></g><path fill-rule="evenodd" fill="url(#p31w-d)"/><g></g><g></g>`;
+    this.nacht = svg.querySelector("path[fill-rule]"); [this.bild, this.lampe, this.vorn] = [...svg.children].filter(q => q.tagName === "g").slice(-3);
+  },
+  /* schwarzer Kasten, Mitte unten bei (0, 0): zwei helle Augen, ein Schild */
+  kasten(b, h, { zu = 0, seh = [0, 0], mund = 0 }) { const hell = (d, w = 6) => `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${w}" stroke-linecap="round"/>`; return rechteck(-b / 2, -h, b, h, INK, 6) + [-1, 1].map(s => zu ? hell(`M${s * b * 0.2 - 20},${-h * 0.74}h40`) : `<rect x="${s * b * 0.2 - 23}" y="${-h * 0.74 - 23}" width="46" height="46" fill="${PAPIER}"/><rect x="${r1(s * b * 0.2 - 11 + 11 * seh[0])}" y="${r1(-h * 0.74 - 11 + 11 * seh[1])}" width="22" height="22"/>`).join("") + hell(mund === "welle" ? `M-38,${-h * 0.53}q10,-13 19,0t19,0t19,0t19,0` : `M-24,${-h * 0.53}h48`) + rechteck(-b * 0.25, -h * 0.4, b * 0.5, 62, WEISS, 0) + wort(this.TEXTE.ki, 0, -h * 0.4 + 31, 46); },
+  /* Blatt mit Gesicht, Beinen und Armen; unten Mitte bei (x, y). sitzt: Beine hängen vom Stuhl */
+  blatt(f, x, y, { red = 0, sitzt = false, blick = 1, hebt = 0, h = 250, saat = 1 }) {
+    const b = 190, zug_ = (d, w = 18) => strich(d, w + 10, ' stroke-linecap="round" stroke-linejoin="round"') + strich(d, w, ' stroke-linecap="round" stroke-linejoin="round"').replace(INK, WEISS), schuh = (a, c) => `<path d="M${r1(a - 20)},${r1(c)}v-12q2,-15 22,-14q30,3 32,20v6Z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`, u = sitzt ? y : y - 62, bau = 7 * Math.sin(f * 0.16) * (sitzt ? 1 : 0);
+    const beine = [-1, 1].map(s => sitzt ? zug_(`M${x + s * 34},${u - 8}L${r1(x + s * 40 + 26)},${u - 2}L${r1(x + s * 40 + 30 + s * bau)},${u + 86}`) + schuh(x + s * 40 + 32 + s * bau, u + 108) : zug_(`M${x + s * 34},${u - 6}V${y - 16}`) + schuh(x + s * 34 + 4, y)).join("");
+    const arm = s => { const a = [x + s * (b / 2 - 4), u - h * 0.42], v = s > 0 ? Math.max(hebt, 0) : Math.max(hebt * 0.35, 0), e = [x + s * (b / 2 + 34 + 34 * v), u - h * 0.42 + 78 - 190 * v + 9 * Math.sin(f * 0.5) * red]; return zug_(`M${r1(a[0])},${r1(a[1])}Q${r1(a[0] + s * 48)},${r1(a[1] + 34)} ${r1(e[0])},${r1(e[1])}`, 14) + `<circle cx="${r1(e[0])}" cy="${r1(e[1])}" r="15" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`; };
+    const lid = MENSCH.lid(f, saat) > 0.5, my = u - h * 0.72, auf = red ? 7 + 9 * Math.abs(Math.sin(f * 0.62 + saat)) : 0;
+    return beine + rechteck(x - b / 2, u - h, b, h, WEISS, 6) + strich(`M${x - 62},${u - 96}h124M${x - 62},${u - 68}h100M${x - 62},${u - 40}h116`, 6) + [-1, 1].map(s => lid ? strich(`M${x + 10 * blick + s * 30 - 10},${my}h20`, 5) : `<ellipse cx="${x + 10 * blick + s * 30}" cy="${my}" rx="8" ry="12"/>`).join("") + (auf ? `<ellipse cx="${x + 10 * blick}" cy="${my + 42}" rx="19" ry="${r1(auf)}"/>` : strich(`M${x + 10 * blick - 18},${my + 40}h36`, 6)) + arm(-1) + arm(1);
+  },
+  /* Sprechblase voller Zeilen, die Zeilen wachsen */
+  rede(x, y, a, b, k, u, zeilen = 4) { if (k < 0.02) return ""; let d = ""; for (let i = 0; i < zeilen; i++) { const v = Math.min(Math.max(u * zeilen - i, 0), 1), w = a * 1.15 * (i === zeilen - 1 ? 0.55 : 0.8 + 0.2 * zufall(i + x)); if (v > 0) d += `M${-a * 0.58},${r1(-b * 0.5 + i * b * 1 / (zeilen - 1))}h${r1(w * v)}`; } return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${k.toFixed(3)})">${blase(0, 0, 1, 1).slice(0, 0)}<path d="M${-a * 0.2},${b * 0.6}L${-a * 0.55},${b + 62}L${a * 0.18},${b * 0.8}Z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><ellipse rx="${a}" ry="${b}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><path d="M${-a * 0.17},${b * 0.66}L${-a * 0.46},${b + 40}L${a * 0.14},${b * 0.7}Z" fill="${WEISS}"/>${strich(d, 7)}</g>`; },
+  zeige(f) {
+    const v = this.v, LX = { blatt: 860, schweigt: 520, schwitzt: 1330 }[v], a = 3.6 * Math.sin(f * PI2 / 84) * Math.PI / 180, P = [LX, -60], l = 200, sp = [P[0] + l * Math.sin(a), P[1] + l * Math.cos(a)], di = [Math.sin(a), Math.cos(a)], qu = [di[1], -di[0]], pt = (u, w) => [sp[0] + qu[0] * u + di[0] * w, sp[1] + qu[1] * u + di[1] * w], weit = { blatt: 0.62, schweigt: 1.15, schwitzt: 0.98 }[v];
+    this.nacht.setAttribute("d", `M0,0H1920V1080H0ZM${ecken([pt(-96, 80)])}L${ecken([pt(-96 - 1100 * weit, 1200)])}L${ecken([pt(96 + 1100 * weit, 1200)])}L${ecken([pt(96, 80)])}Z`);
+    setze(this.lampe, strich(`M${P[0]},-60L${ecken([sp])}`, 8) + `<polygon points="${ecken([pt(-34, 0), pt(34, 0), pt(104, 78), pt(-104, 78)])}" fill="${WEISS}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="M${ecken([pt(-34, 80)])}Q${ecken([pt(0, 128)])} ${ecken([pt(34, 80)])}Z" fill="${WEISS}" stroke="${INK}" stroke-width="7"/>`);
+    const auf = (ab, n = 9) => { const u = anteil(f, ab, n); return u <= 0 ? 0 : u >= 1 ? 1 : haus(u) + 0.09 * Math.sin(Math.PI * u); }, S = 878; let s = "", o = "";
+    if (v === "blatt") {
+      // Das Blatt sitzt allein da und redet; die Blasen drängen sich
+      const X = 860, pause = f > 206; s = strich(`M${X - 92},${S - 150}V${S}M${X + 92},${S - 150}V${S}M${X - 92},${S - 150}V${S - 420}M${X + 92},${S - 150}V${S - 420}`, 13) + rechteck(X - 104, S - 420, 208, 56, WEISS, 6) + rechteck(X - 116, S - 166, 232, 24, WEISS, 6) + this.blatt(f, X, S - 166, { red: f > 12 && !pause ? 1 : 0, sitzt: true, hebt: pause ? 0 : weich(f, 60, 14), blick: f % 80 > 40 && !pause ? -1 : 1 });
+      const B = [[1190, 420, 170, 104, 10], [480, 380, 160, 98, 48], [1530, 560, 160, 96, 82], [250, 610, 150, 92, 112], [1500, 250, 176, 104, 138], [700, 210, 0, 0, 999]]; B.forEach(([x, y, p, q, ab]) => { if (p) o += x > X ? this.rede(x, y, p, q, auf(ab), anteil(f, ab + 6, 34)) : `<g transform="translate(${2 * x} 0) scale(-1 1)">${this.rede(x, y, p, q, auf(ab), anteil(f, ab + 6, 34))}</g>`; });
+    } else if (v === "schweigt") {
+      // Der Kasten sitzt im Licht und sagt nichts, drei Blätter treten vor und sagen aus
+      const X = 520, ZU = 0, AB = [34, 98, 162], O = [980, 1290, 1600]; s = strich(`M${X - 92},${S - 150}V${S}M${X + 92},${S - 150}V${S}`, 13) + rechteck(X - 128, S - 170, 256, 26, WEISS, 6) + `<g transform="translate(${X} ${S - 170})">${this.kasten(250, 330, { zu: f % 58 > 53 || f > 214 ? 1 : 0, seh: [f < 30 ? -0.6 + 1.2 * weich(f, 10, 10) : 0.9, f > 60 ? 0.2 : 0] })}</g>`;
+      O.forEach((x, i) => { const n = AB[i], redet = f > n + 4 && f < n + 56, vor = 30 * (weich(f, n - 8, 10) - weich(f, n + 58, 12)), tritt = f > n - 8 && f < n + 2 || f > n + 58 && f < n + 70 ? 8 * Math.abs(Math.sin(f * 0.6)) : 0; s += this.blatt(f, x, S + vor - tritt, { red: redet ? 1 : 0, blick: -1, hebt: weich(f, n, 10) - weich(f, n + 54, 10), h: 230 + 18 * (i % 2), saat: i + 3 }); o += `<g transform="translate(${2 * (x + 4)} 0) scale(-1 1)">${this.rede(x, 330 + 24 * (i % 2), 138, 96, auf(n), anteil(f, n + 6, 40), 3)}</g>`; if (f > n + 50) o += `<g transform="translate(${x + 86} ${254 + 24 * (i % 2)}) scale(${auf(n + 50).toFixed(3)})">` + (i === 2 ? rechteck(-30, -30, 60, 60, GRUEN, 5) + haken(0, 0, 40, 9) : rechteck(-30, -30, 60, 60, WEISS, 5) + haken(0, 0, 40, 9)) + "</g>"; });
+    } else {
+      // Tisch, Zettel, Kasten; der lange Streifen läuft über die Kante und fällt ab, dann kommt der kurze
+      const X = 1330, T = S - 190, FR = 118, RISS = FR + 26, KURZ = RISS + 22, zit = f > 16 && f < FR ? 2.6 * Math.sin(f * 1.9) : 0, starr = f >= FR + 6;
+      s = strich(`M930,${T + 20}V${S}M1690,${T + 20}V${S}`, 14) + rechteck(880, T, 860, 30, WEISS, 7) + `<g transform="translate(${X + zit} ${T})">${this.kasten(300, 340, { zu: !starr && f % 40 > 35 ? 1 : 0, seh: starr ? [-0.9, 0] : [0.7 * Math.sin(f * 0.13), 0.3], mund: starr ? "" : "welle" })}${rechteck(-112, -58, 224, 18, WEISS, 4)}</g>`;
+      // Zettel als Aufsteller auf dem Tisch
+      s += vieleckP([[1548, T], [1566, T - 128], [1722, T - 128], [1740, T]], WEISS, 5) + wort(this.TEXTE.tests[0], 1644, T - 84, 34) + wort(this.TEXTE.tests[1], 1644, T - 40, 34);
+      const lang = (f < RISS ? 60 + 9.2 * Math.max(f - 8, 0) : 60 + 9.2 * (RISS - 8)), faellt = f > RISS ? ((f - RISS) / 9) ** 2 * 60 : 0, bahn = q => { const k = X - 70 - q; if (k > 862) return [k, T - 34 + 26 * Math.min(q / 60, 1)]; const r = 862 - k; return [862 - 26 * Math.sin(Math.min(r / 60, 1.57)), T - 8 + r - 0]; };
+      const streifen = (von, bis) => { const L = []; for (let q = von; q <= bis; q += 14) L.push(bahn(q)); if (L.length < 2) return ""; let d = "", li = ""; const oben = L.map(([x, y]) => [x + 22, y - 34]); d = `<polygon points="${ecken([...L, ...oben.reverse()])}" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; for (let i = 1; i < L.length - 1; i += 2) { const p = L[i], w = 0.35 + 0.45 * zufall(Math.round((bis - von) / 14) - i + 7); li += `M${r1(p[0] + 4)},${r1(p[1] - 7)}l${r1(17 * w)},${r1(-26 * w)}`; } return d + strich(li, 4); };
+      if (faellt < 900) s += `<g transform="translate(${r1(-faellt * 0.35)} ${r1(faellt)})">${streifen(f > RISS ? 30 : 0, Math.min(lang, 640))}</g>`;
+      if (f > KURZ) { const u = weich(f, KURZ, 26); s += streifen(0, 28 + 76 * u) ; }
+      // Schweiß
+      if (f > 16 && f < FR + 10) s += [0, 1, 2].map(j => { const t = ((f - 16) / 26 + j / 3) % 1; return `<path d="M${X + [-190, 40, 186][j]},${r1(T - 330 - 40 * Math.sin(t * Math.PI) + (j === 1 ? -40 : 60 * t))}q-18,30 0,40q18,-10 0,-40Z" fill="${WEISS}" stroke="${INK}" stroke-width="4"/>`; }).join("");
+      // Die Kursleiterin wartet, dann hält sie das Schild hoch
+      const hx = 560, g = 4.6, h = weich(f, FR - 8, 14), zu = [hx + 84, mische(S - 210, S - 390, h)], schild = `<g transform="translate(${r1(zu[0])} ${r1(zu[1])}) rotate(${r1(mische(30, 2, h))})">` + rechteck(-7, -130, 14, 180, WEISS, 5) + `<g transform="scale(${r1(Math.max(Math.abs(1 - 2 * h), 0.06) * 100) / 100} 1)">` + rechteck(-140, -236, 280, 112, h > 0.5 ? GRUEN : WEISS, 6) + (h > 0.5 ? wort(this.TEXTE.frage, 0, -180, 50) : "") + "</g>" + "</g>";
+      o += MENSCH.zeichne({ x: hx, y: S, g, wer: "kopftuch", blick: 90, lid: MENSCH.lid(f, 4), arme: [{ zu, hand: "faust" }, { winkel: [10, 30] }], seh: f < FR ? [0.6, 0.4] : [0.8, 0], brauen: f < FR ? "skeptisch" : f > KURZ + 24 ? "hoch" : "keine", mund: f > KURZ + 24 ? "schief" : "ruhig", kopf: { neig: f > KURZ + 24 ? 8 : 0 }, ding: f > 0 ? schild : schild });
+    }
+    setze(this.bild, s); setze(this.vorn, o);
+  }
+};
+const vieleckP = (p, fill = WEISS, w = 5) => `<polygon points="${ecken(p)}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+
 /* ---- 279 Fußspuren ----------------------------------------------------------- */
 const spuren = {
   n: 270,
@@ -655,7 +713,7 @@ const rolltreppe = {
     setze(this.fig, MENSCH.zeichne({ ...p, ding: stapel }));
   }
 };
-Object.assign(EFFEKTE, { p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe });
+Object.assign(EFFEKTE, { p31Kasten: kastenverhoer, p31Wand: wand, p31Umriss: umriss, p31Verhoer: verhoer, p31Spuren: spuren, p31Reihe: reihe, p31Faehrte: faehrte, p31Besprechung: besprechung, p31Reise: reise, p31Zettel: zettel, p31Aufzug: aufzug, p31Rolltreppe: rolltreppe });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p31Umriss = gestrafft(EFFEKTE.p31Umriss, [[58, 79], [218, 244], [267, 279]]);
 }

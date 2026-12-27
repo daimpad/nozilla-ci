@@ -2,6 +2,7 @@
 import os, sys
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER + "/../../kern")
 from szenenbau import *
+from koepfe import koepfe
 T = [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]
 nah = lambda *m: [{"bild": 0, "stufe": "halbtotale", "motive": list(m)}]
 buehne = lambda a, b: {"platte": [a, b], "hoehe": 12}
@@ -32,3 +33,5 @@ z["lauf"] = sz("lauf", {"buehne": buehne(10, 5), "bilder": 160, "dinge": [], "fi
     {"bewegung": "losgehen", "ab": 10}, {"bewegung": "gehen", "ab": 20, "schleifen": 5}, {"bewegung": "anhalten", "ab": 140}]}], "kamera": T}, 1.5)
 s = bk.Szene(f"{SZ}/lauf.json")
 schreibe(HIER, z, mass=m, spur={"lauf": [gruppe(s.bild(i, "lauf"), "a")[0] for i in range(20, 44)]})
+# Aussehen der Person unter dem Riesenstempel, Fassung verboten
+koepfe(HIER, {"seitenscheitel": ("seitenscheitel",)})

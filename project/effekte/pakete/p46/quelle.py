@@ -15,4 +15,4 @@ for m in ("offen", "zu"):
 for m in ("offen", "zu", "froh", "staunt"):
     for i, a in enumerate((-16, -8, 0, 8, 16)): bild[f"steht-{m}-{i}"] = hund(m, None, a)
 schreibe(HIER, {}, teile={"p46-" + k: v for k, v in bild.items()})
-koepfe(HIER, {"dutt": ("dutt",), "haarbueschel": ("haarbueschel",), "schirm": ("schirmmuetze",), "bommel": ("bommelmuetze",), "locken": ("locken-kurz",), "zopf": ("ein-zopf-vorn",), "brille": ("runde-brille",)})
+koepfe(HIER, {"stirnband": ("stirnband",), "dutt": ("dutt",), "haarbueschel": ("haarbueschel",), "schirm": ("schirmmuetze",), "bommel": ("bommelmuetze",), "locken": ("locken-kurz",), "zopf": ("ein-zopf-vorn",), "brille": ("runde-brille",)})

@@ -30,6 +30,21 @@
   }
  },
  {
+  "id": "haende-im-stillstand",
+  "js": "p47still",
+  "nr": 720,
+  "name": "Hände im Stillstand",
+  "kategorie": "themenbilder",
+  "text": "Drei riesige Hände zeigen aufeinander, und nichts geschieht. In der ersten Fassung fällt vom Kalender das letzte Blatt, in der zweiten melden sich zwei der Hände, und die dritte zeigt endlich auf die Aufgabe. Es passt zu ungeklärter Zuständigkeit und zu ihrer Lösung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 140,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zuständigkeit bleibt liegen oder wird geklärt"
+  }
+ },
+ {
   "id": "haushaltsregal",
   "js": "p47regal",
   "nr": 316,

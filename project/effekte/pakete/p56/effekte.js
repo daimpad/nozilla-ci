@@ -156,9 +156,11 @@ const p56sphinx = {
 };
 
 /* ---- 528 Riesiger Glückskeks -------------------------------------------- */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p56keks = {
-  n: 262,
-  baue(svg) { svg.innerHTML = buehne("p56g-r", 230, 1690) + "<g></g>"; this.g = svg.lastElementChild; },
+  n: 262, varianten: { daumen: "Auf dem Zettel ein Daumen nach oben", wochen: "Auf jedem Zettel dieselbe Frist" }, TEXTE: { wochen: ["3", "WOCHEN"] },
+  baue(svg, v) { this.v = v; svg.innerHTML = buehne("p56g-r", 230, 1690) + "<g></g>"; this.g = svg.lastElementChild; },
   /* Eine Hälfte, s −1 links, 1 rechts; Bruchkante bei x = 0 */
   haelfte(s, offen) {
     const m = p => ecken(p.map(q => [q[0] * s, q[1]])), form = `M${m([[0, -168]])}C${m([[120, -196], [262, -130], [286, -10]])}C${m([[300, 62], [262, 128], [196, 132]])}C${m([[126, 136], [70, 96], [0, 62]])}`, bruch = [[10, 34], [-8, -2], [12, -44], [-10, -88], [14, -128], [0, -168]].map(p => [p[0] * s, p[1]]);
@@ -166,7 +168,7 @@ const p56keks = {
       + li(`M${m([[36, -122]])}C${m([[150, -130], [222, -76], [236, 8]])}M${m([[206, 84]])}Q${m([[128, 84], [44, 22]])}`, 4) + [[150, -60], [110, -20], [176, 20], [70, -80], [120, 40]].map(([a, b]) => `<circle cx="${a * s}" cy="${b}" r="3.4"/>`).join("");
   },
   /* Der Zettel: immer derselbe Daumen */
-  zettel: () => re(-78, -104, 156, 208, 5) + `<g>${p56keks.daumen}</g>` + li("M-40,84H40", 4),
+  zettel: v => v === "wochen" ? re(-78, -104, 156, 208, 5) + wort(p56keks.TEXTE.wochen[0], 0, -36, 104) + wort(p56keks.TEXTE.wochen[1], 0, 42, 37) + li("M-40,84H40", 4) : re(-78, -104, 156, 208, 5) + `<g>${p56keks.daumen}</g>` + li("M-40,84H40", 4),
   zeige(f) {
     if (!p56keks.daumen) p56keks.daumen = handZeichnen({ haltung: "daumen", ansicht: "flaeche", dreh: 270, x: -4, y: 22, g: 0.3, arm: 60, strich: 4.2, an: "mitte" }).ganz;
     const G = 3.4, XL = 640, XR = 1280, mitte = 960, KY = 520, runde = f < 126 ? 0 : 1, t = f - (runde ? 126 : 0) + (runde ? 0 : 20);
@@ -200,7 +202,7 @@ const p56keks = {
     Object.assign(pC, zieht > 0.2 && !bricht ? muehe : f >= 80 && f < 124 ? { ...freut } : runde && t >= 80 ? (f >= 226 ? platt : f >= 214 ? stutzt : freut) : {});
     if (f >= 232) { pA.seh = [-0.2, 0.7]; pC.seh = [-0.2, 0.7]; }
     pA.lid = MENSCH.lid(f, 2); pC.lid = MENSCH.lid(f, 6);
-    const zettel = (p, w = 0) => um(p[0], p[1], 1, this.zettel(), w), z0 = !runde && t >= 48 && f < 112 ? zettel(hoch, kippt) : "", z1 = runde && t >= 48 ? zettel(hoch, kippt) : "", zE = zA ? zettel(zA, -4) : "";
+    const zettel = (p, w = 0) => um(p[0], p[1], 1, this.zettel(this.v), w), z0 = !runde && t >= 48 && f < 112 ? zettel(hoch, kippt) : "", z1 = runde && t >= 48 ? zettel(hoch, kippt) : "", zE = zA ? zettel(zA, -4) : "";
     setze(this.g, zE + mensch(pA) + mensch(pC) + (t < 56 ? z0 + z1 : "") + kruemel + keks + (t >= 56 ? z0 + z1 : "") + (t < 51 || lesen > 0.6 ? arme({ ...pA, arme: [{ ...pA.arme[0], ...{} }, pA.arme[1]] }) + arme(pC) : ""));
   }
 };
