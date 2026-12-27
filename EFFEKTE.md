@@ -11,8 +11,8 @@ Szenen (entschieden am 25. 12. 2026; vorher galt: höchstens einer je Film).
 
 1. **Ein Film nimmt so viele, wie passen.** Es soll mehr geschehen als ein Haus oder ein Innenraum, in dem jemand sitzt. Bei jeder Szene
    steht deshalb zuerst die Frage: Welches Bild zeigt diese Aussage als Metapher? Erst danach kommt der Ort.
-2. Der Alltag rahmt, die Fantasie erklärt ([`VIDEO.md`](./VIDEO.md) §7, Regie): etwa ein Drittel der Szenen zeigt Alltag, nie folgen zwei
-   Innenräume aufeinander, und eine Metapher kehrt als Leitbild zwei- bis dreimal verändert wieder. Überspitzung darf auch Figuren treffen,
+2. Der Alltag führt ein, die Fantasie erklärt ([`VIDEO.md`](./VIDEO.md) §7, Regie): Nach einem schlichten Einstieg im Alltag kippt ein Ding
+   daraus in die Fantasie. Höchstens etwa ein Fünftel der Szenen zeigt Alltag, nie folgen zwei Innenräume aufeinander, und eine Metapher kehrt als Leitbild zwei- bis dreimal verändert wieder. Überspitzung darf auch Figuren treffen,
    sie bleiben unverletzt; Betroffene werden nie zur Pointe.
 3. Das Motiv trägt den Satz. Der Katalog nennt zu jedem, wofür es steht. Passen mehrere, gewinnt das, das ohne Ton zu verstehen ist. Passt
    keines, bleibt es beim Ort, und die Lücke wird gemeldet.
