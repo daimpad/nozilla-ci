@@ -71,6 +71,8 @@ const haken = (x, y, g, w = 14) => strich(`M${r1(x - 0.42 * g)},${r1(y)}l${r1(0.
 const kreuz = (x, y, g, w = 14) => strich(`M${r1(x - g / 2)},${r1(y - g / 2)}l${r1(g)},${r1(g)}m0,${r1(-g)}l${r1(-g)},${r1(g)}`, w);
 /* Zeichen ! und ? in der Schrift des Hauses */
 const zeichen = (t, x, y, g, fill = INK) => `<text x="${r1(x)}" y="${r1(y)}" font-family="'Zilla Slab',serif" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}">${t}</text>`;
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 /* Sprechblase: Spitze bei (0, 0), Mitte bei (x, y), halbe Maße a und b */
 const blase = (x, y, a, b, w = 5) => { const s = x < 0 ? -1 : 1; return `<path d="M0,0L${r1(x - s * a * 0.62)},${r1(y + b * 0.79)}A${a},${b} 0 1 ${s > 0 ? 1 : 0} ${r1(x - s * a * 0.2)},${r1(y + b * 0.98)}Z" fill="${WEISS}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`; };
 /* Strahlen um einen Punkt zwischen den Winkeln a0 und a1 */
@@ -95,7 +97,7 @@ function uhr(l) { return f => { let t = 0, u = 0; for (const [a, b, k] of l) { i
 function einmal(ende, e, dehnung = []) {
   const zeit = uhr(dehnung);
   return {
-    n: ende + 1 + RUECK,
+    n: ende + 1 + RUECK, ...(e.varianten ? { varianten: e.varianten } : {}),
     baue(svg, v, o) {
       svg.innerHTML = `<defs><clipPath id="${K}b"><rect width="${W}" height="${H}"/></clipPath></defs>` + `<g clip-path="url(#${K}b)"></g>`.repeat(2); this.g = [...svg.children].slice(1);
       this.e = this.g.map(g => { const x = Object.create(e); x.baue(g, v, o); return x; });
@@ -208,9 +210,16 @@ const p47kette = einmal(246, {
 /* ---- 314 Zeigefinger im Kreis ---- */
 let zeigende;                                                  // die Hand wird einmal gerechnet und danach nur bewegt
 const zeigt = () => zeigende ||= handZeichnen({ g: 0.52, haltung: "zeigt", ansicht: "ruecken", dreh: 90, an: "zeigefinger", arm: 1900, strich: 6 }).ganz;
+/* Drei Hände um ein Blatt, von oben gesehen: Drehpunkt, Richtung zur nächsten Hand, Richtung in Ruhe */
+const DREI = { C: [960, 520], P: [[420, 250], [1560, 330], [1070, 975]], nach: [4, 128, 212], ruhe: [-20, 104, 188] };
+const spitze = (P, a, r, g = 0.72) => [P[0] + (385 * g + r) * Math.cos(a * Math.PI / 180), P[1] + (385 * g + r) * Math.sin(a * Math.PI / 180)];
+/* die Anfrage: ein Blatt mit leerem Feld; farbe füllt das Feld */
+const anfrage = (farbe = WEISS, hk = 0) => rechteck(-92, -122, 184, 244, WEISS, 5) + rechteck(-62, -92, 72, 20, INK, 0) + strich("M-62,-42H62M-62,-12H62M-62,18H20", 3.5) + rechteck(-62, 50, 46, 46, farbe, 5) + strich("M4,74H62", 3.5) + (hk > 0.02 ? an(-39, 73, 0, haken(0, 0, 34, 8), hk) : "");
 const p47zeigen = einmal(204, {
-  baue(el) { [this.b, this.schwein, this.h, this.vorn] = buehne(el, 0, 4); },
+  varianten: { schwein: "Vier Hände, Sparschwein", anfrage: "Drei Hände, eine Anfrage" },
+  baue(el, v) { this.v = v; [this.b, this.schwein, this.h, this.vorn] = buehne(el, 0, 4); },
   zeige(f) {
+    if (this.v === "anfrage") return this.drei(f);
     const g = 0.72, C = [960, 545];
     // Drehpunkte der vier Hände im Uhrzeigersinn, Richtung zum Nachbarn, Richtung in Ruhe
     const P = [[400, 235], [1545, 330], [1520, 850], [375, 745]], nach = [4, 90, 184, -88], ruhe = [-22, 62, 160, -112];
@@ -244,6 +253,56 @@ const p47zeigen = einmal(204, {
     if (f >= alle[3] + 22 || false) vv += muenze(1130 - 58 * weg(f, alle[3] + 22, 12), 684, 32, WEISS, 300 - 90 * weg(f, alle[3] + 22, 12), 7);
     if (schreck && f > alle[3] + 12) { const u = ((f - alle[3] - 12) % 22) / 22; if (f < 190) vv += an(1165, 430 + 40 * u, 0, `<path d="M0,-20Q15,4 0,12Q-15,4 0,-20Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`); }
     setze(this.vorn, vv);
+  },
+  // Dieselbe Runde zu dritt: Am Ende treffen alle Zeigefinger das Blatt
+  drei(f) {
+    const { C, P, nach, ruhe } = DREI, E = []; let t = 10; for (let k = 0; k < 3; k++, t += 17) E.push([t, k, 9]); for (let k = 0; k < 12; k++, t += k < 6 ? 7 : 5) E.push([t, k % 3, 5]);
+    const ZOEG = t + 6, AB = ZOEG + 20, alle = [0, 1, 2].map(k => AB + k * 5), halb = [100, 104, 130]; let s = "", v = "", bx = 0, by = 0, bw = 0;
+    for (let k = 0; k < 3; k++) {
+      let a = ruhe[k], r = 0; const mein = E.filter(e => e[1] === k && f >= e[0]), e = mein[mein.length - 1];
+      if (e) { const u = plopp(f, e[0], e[2]); a = mische(mein.length > 1 ? nach[k] : ruhe[k], nach[k], u); r = (mein.length > 1 ? -80 * Math.sin(Math.PI * anteil(f, e[0] - 1, e[2] - 1)) : 0) + 70 * Math.sin(Math.PI * anteil(f, e[0] + e[2] - 3, 10)); }
+      const q = E.filter(q => q[1] === (k + 2) % 3 && f >= q[0] + 4).pop(); if (q && f - q[0] < 14) { r -= 34 * Math.sin(Math.PI * anteil(f, q[0] + 4, 9)); a += 7 * Math.sin((f - q[0]) * 1.5) * (1 - anteil(f, q[0] + 4, 10)); }
+      const z = Math.atan2(C[1] - P[k][1], C[0] - P[k][0]) * 180 / Math.PI, d = ((z - nach[k] + 540) % 360) - 180, ez = weg(f, ZOEG + k, 10) * (1 - weg(f, alle[k], 4)), zu = plopp(f, alle[k], 9);
+      a = mische(a + 5 * ez * Math.sin(f * 0.8 + k), nach[k] + d, zu); r = mische(r - 50 * ez, Math.hypot(C[0] - P[k][0], C[1] - P[k][1]) - 385 * 0.72 - halb[k] - 10, zu);
+      const S = spitze(P[k], a, r), st = feder(f, alle[k] + 5, 5, 0.9), w = z * Math.PI / 180; bx += 16 * st * Math.cos(w); by += 16 * st * Math.sin(w); bw += [7, -6, 4][k] * weg(f, alle[k] + 3, 5);
+      s += an(S[0], S[1], a, zeigt());
+      if (e && f - e[0] >= 4 && f - e[0] < 10 || f >= alle[k] + 5 && f < alle[k] + 12) v += strahlen(S[0], S[1], 24, 62, (a - 42) * Math.PI / 180, (a + 42) * Math.PI / 180, 3, 9);
+    }
+    const da = f >= alle[2] + 8; for (const e of E) by += 3 * feder(f, e[0] + 4, 3, 1.2);
+    setze(this.schwein, an(C[0] + bx, C[1] + by, -5 + bw, anfrage(da ? GRUEN : WEISS), 1 + 0.06 * (da ? feder(f, alle[2] + 8, 6, 0.8) : 0)));
+    setze(this.h, s); setze(this.vorn, v);
+  }
+});
+
+/* ---- 720 Hände im Stillstand: Teil 2 und 3 zu 314, dieselben drei Hände ---- */
+const p47still = einmal(150, {
+  varianten: { kalender: "Der Monat läuft ab", melden: "Zwei melden sich" },
+  baue(el, v) { this.v = v; [this.mitte, this.h, this.vorn] = buehne(el, 0, 3); },
+  zeige(f) {
+    const { C, P, nach } = DREI, meldet = this.v === "melden", s = []; let m = "", v = "";
+    // zwei Hände ziehen sich in ihren Arm zurück und kommen von unten wieder, der Finger zeigt hoch
+    const los = [30, 0, 48], AUF = [[480, 400], null, [1410, 575]];
+    for (let k = 0; k < 3; k++) {
+      let a = nach[k] + 0.7 * Math.sin(f * 0.11 + k * 2), r = 3 * Math.sin(f * 0.09 + k);
+      if (!meldet) { const tipp = k === 0 ? feder(f, 40, 4, 1) + feder(f, 50, 4, 1) : k === 2 ? feder(f, 112, 4, 1) : 0; a += 4 * tipp; }                     // ein ungeduldiger Finger
+      if (!meldet || k === 1) {
+        if (meldet) { const u = weg(f, 88, 22); a = mische(a, Math.atan2(C[1] - P[1][1], C[0] - P[1][0]) * 180 / Math.PI, u); r = mische(r, Math.hypot(C[0] - P[1][0], C[1] - P[1][1]) - 385 * 0.72 - 118, u); }   // die dritte zeigt jetzt auf die Aufgabe
+        const S = spitze(P[k], a, r); s.push(an(S[0], S[1], a, zeigt())); continue;
+      }
+      const ab = los[k], fort = anteil(f, ab, 14) ** 2, S = spitze(P[k], a, r - 1150 * fort); if (fort < 1) { s.push(an(S[0], S[1], a, zeigt())); continue; }
+      const u = plopp(f, ab + 16, 16), wi = -90 + (k ? 4 : -4) + 5 * Math.sin((f - ab) * 0.32) * (1 - anteil(f, ab + 60, 40));
+      if (u > 0) { s.push(an(AUF[k][0], mische(1250, AUF[k][1], u), wi, zeigt())); if (f >= ab + 30 && f < ab + 40) v += strahlen(AUF[k][0], AUF[k][1], 34, 78, -2.2, -0.94, 3, 9); }
+    }
+    if (meldet) { const da = plopp(f, 104, 10); m = an(C[0], C[1], -5, anfrage(da > 0 ? GRUEN : WEISS, da)); }
+    else {
+      // Abreißkalender: Das letzte Blatt löst sich, pendelt herunter und verschwindet; dahinter ist nichts
+      const AB = 62, blatt_ = () => rechteck(-105, -78, 210, 200, WEISS, 5) + zeichen("31", 0, 62, 150) + strich("M-80,92H80", 3.5);
+      const t = Math.max(0, f - AB), fallt = t * 1.6 + 0.085 * t * t, x = 120 * Math.sin(t * 0.13) * Math.min(1, t / 14), w = 24 * Math.sin(t * 0.13 + 0.9) * Math.min(1, t / 10), zupf = f < AB ? 3 * Math.sin(Math.max(0, f - 34) * 0.7) * anteil(f, 34, 14) : 0;
+      m = an(C[0], C[1], 0, rechteck(-112, -140, 224, 270, INK, 5) + rechteck(-124, -150, 248, 66, WEISS, 5) + [-70, 0, 70].map(q => kreis(q, -117, 10, INK, 0)).join(""));
+      const lose = f < AB ? `<g transform="translate(${C[0]} ${C[1] - 78}) rotate(${r1(zupf)}) translate(0 78)">${blatt_()}</g>` : fallt < 760 ? an(C[0] + x, C[1] + fallt, w, blatt_()) : "";
+      if (f < AB) m += lose; else v += lose;
+    }
+    setze(this.mitte, m); setze(this.h, s.join("")); setze(this.vorn, v);
   }
 });
 
@@ -346,7 +405,9 @@ const p47stadt = einmal(237, {
 pose("dutt", (() => { const zieht = { h: [[27, -53], [25, -48]], lehne: -5, augen: "gross", brauen: "hoch", mund: "klein" }, st = { ...zieht, lehne: -10, ...SORGE };
   return { "e-greift": folge({}, { h: [[31, -54], null], lehne: 6 }, 6), "e-zieht": gang(zieht), "e-steht": folge(zieht, st, 5), "e-matt": folge(st, { blick: 45, h: [[27, -46], null], brauen: "sorge", mund: "schief", kopf: { neig: 4 } }, 6) }; })());
 const p47preis = einmal(246, {
-  baue(el) { [this.geraet, this.schnur, this.fig, this.vorn] = buehne(el, 905, 4); },
+  varianten: { zeichen: "Zeichen auf den Schildern", worte: "Stichworte auf den Schildern" },
+  TEXTE: { stecker: "EINFÜHRUNG", buch: "SCHULUNG", tuer: "AUSSTIEG" },
+  baue(el, v) { this.w = v === "worte"; [this.geraet, this.schnur, this.fig, this.vorn] = buehne(el, 905, 4); },
   zeige(f) {
     const g = 1.75, AUS = [420, 470];
     // Das Gerät auf dem Podest, das Etikett hängt an der Seite
@@ -362,9 +423,12 @@ const p47preis = einmal(246, {
     let s = `<path d="${seil(AUS, H0, durch)}" fill="none" stroke="${INK}" stroke-width="5"/>`;
     // Schild: Loch oben, Zeichen, darunter Münzen
     const zeichen_ = { stecker: rechteck(-34, -18, 68, 46, WEISS, 5) + strich("M-16,-18V-44M16,-18V-44M0,28V52", 10), buch: flaeche([[0, -26], [50, -38], [50, 28], [0, 40]], WEISS, 5) + flaeche([[0, -26], [-50, -38], [-50, 28], [0, 40]], WEISS, 5) + strich("M12,-8l26,-6M12,12l26,-6M-12,-8l-26,-6M-12,12l-26,-6", 3.5), schluessel: strich("M-30,34L18,-14", 24, RUND) + `<path d="M-30,34L18,-14" stroke="${WEISS}" stroke-width="10" stroke-linecap="round"/>` + kreis(24, -20, 27, WEISS, 5) + `<path d="M34,-54L58,-30L46,-14L10,-48Z" fill="${WEISS}"/>` + strich("M32,-47L20,-28L32,-16L51,-28", 5, ' stroke-linejoin="round"') };
+    zeichen_.tuer = rechteck(-34, -50, 56, 92, INK, 5) + flaeche([[-34, -50], [2, -36], [2, 56], [-34, 42]], WEISS, 5) + strich("M20,0H66M48,-18L66,0L48,18", 8, RUND);
+    const text = (art, b, hh) => an(0, 44 + (hh - 40) * 0.29, 0, zeichen_[art], b / (art === "tuer" ? 210 : 230)) + wort(this.TEXTE[art], 0, 44 + (hh - 40) * 0.6, art === "tuer" ? 46 : art === "buch" ? 40 : 31);
     const schild = (p, k, b, hh, fill, zahl, art, wi) => `<g transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${r1(wi)})">` + strich("M0,0V34", 5) + `<path d="M${-b / 2},${34 + b * 0.24}L${r1(-b * 0.24)},22H${r1(b * 0.24)}L${b / 2},${34 + b * 0.24}V${hh}H${-b / 2}Z" fill="${fill}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + kreis(0, 44, 9, PAPIER, 5)
-      + (art ? an(0, 44 + (hh - 40) * 0.38, 0, zeichen_[art], b / 150) : "") + (() => { const rr = art ? b * 0.105 : 22, pr = Math.min(zahl, 4), z = Math.ceil(zahl / 4); let q = ""; for (let m = 0; m < zahl; m++) { const ze = Math.floor(m / 4), sp = m % 4, nz = Math.min(4, zahl - ze * 4); q += muenze((sp - (nz - 1) / 2) * rr * 2.15, art ? hh - 20 - rr - (z - 1 - ze) * rr * 2.15 : 90, rr, WEISS, 0, 5); } return q; })() + "</g>";
+      + (art ? this.w ? text(art, b, hh) : an(0, 44 + (hh - 40) * 0.38, 0, zeichen_[art], b / 150) : "") + (() => { const rr = art ? b * 0.105 : 22, pr = Math.min(zahl, 4), z = Math.ceil(zahl / 4); let q = ""; for (let m = 0; m < zahl; m++) { const ze = Math.floor(m / 4), sp = m % 4, nz = Math.min(4, zahl - ze * 4); q += muenze((sp - (nz - 1) / 2) * rr * 2.15, art ? hh - 20 - rr - (z - 1 - ze) * rr * 2.15 : 90, rr, WEISS, 0, 5); } return q; })() + "</g>";
     const S = [[0, 96, 128, GRUEN, 1, null], [230, 150, 232, WEISS, 2, "stecker"], [500, 200, 296, WEISS, 3.5, "buch"], [835, 250, 352, WEISS, 5, "schluessel"]];
+    if (this.w) S.splice(1, 3, [235, 206, 232, WEISS, 2, "stecker"], [500, 232, 270, WEISS, 3, "buch"], [835, 268, 318, WEISS, 4, "tuer"]);
     let v = ""; S.forEach(([ab, b, hh, fill, z, art], k) => {
       if (k === 0) { const wi = 9 * Math.sin(f * 0.3) * (f > 40 && f < 200 ? 1 : 0.25); v += ""; this.klein = schild(f < 40 ? [470, 500 + 0] : [H0[0] + 4, H0[1] + 6], 0, b, hh, fill, z, art, wi); return; }
       const u = 1 - ab / Math.max(lang, 1); if (u <= 0.0) return; const p = Q(u), raus = plopp(lang, ab + 6, 90), wi = -7 * Math.sin(f * 0.23 + k) * (f < 196 ? 1 : Math.exp(-(f - 196) / 14)) - 3;
@@ -585,5 +649,5 @@ const p47anzug = einmal(300, {
   }
 }, [[140, 170, 1.7], [213, 231, 2.5]]);
 
-Object.assign(EFFEKTE, { p47kette, p47zeigen, p47regal, p47stadt, p47preis, p47groschen, p47punkt, p47fund, p47leine, p47anzug });
+Object.assign(EFFEKTE, { p47kette, p47zeigen, p47still, p47regal, p47stadt, p47preis, p47groschen, p47punkt, p47fund, p47leine, p47anzug });
 }

@@ -467,9 +467,11 @@ const p27Bahn = {
 };
 
 /* ---- 239 Greifautomat -------------------------------------------------- */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p27Greifer = {
-  n: 270,
-  baue(svg) {
+  n: 270, varianten: { gut: "Blatt mit Haken", rundbrief: "Der Vertrag für den Rundbrief", zeugnis: "Das Zeugnis" }, TEXTE: { rundbrief: "RUNDBRIEF", zeugnis: "ZEUGNIS" },
+  baue(svg, v) {
     const X0 = 760, X1 = 1640, Y0 = 60, BO = this.BO = 690;
     svg.innerHTML = grundflaeche("p27g-r") + NATUR.platte(330, 1820, 1000, { tiefe: 90 }) + `${viereck(X0 - 30, Y0 - 20, X1 - X0 + 60, 1020 - Y0, WEISS, 5)}${viereck(X0, Y0 + 60, X1 - X0, BO - Y0 - 60, PAPIER, 5)}${strich(`M${X0},${Y0 + 96}H${X1}`, 5)}<g class="haufen"></g><g class="gut"></g><g class="g"></g>
       ${viereck(X0, BO, X1 - X0, 34, WEISS, 5)}<g class="schacht">${viereck(X0 + 3, BO - 130, 172, 130, WEISS, 5)}${viereck(X0 + 175, BO - 150, 16, 150, INK, 3.5)}</g>${viereck(X0 + 14, BO + 92, 190, 150, INK, 5)}${vieleck([[X0 + 24, BO + 102], [X0 + 194, BO + 102], [X0 + 180, BO + 180], [X0 + 38, BO + 180]], WEISS, 3.5)}
@@ -480,6 +482,8 @@ const p27Greifer = {
     // Berg aus Dingen, obenauf das Gesuchte
     [["karton", 1060, 660, 170, -8], ["buch", 1230, 668, 130, 14], ["akten", 1385, 660, 150, -6], ["karton", 1540, 650, 180, 7], ["telefon", 1150, 580, 150, 22], ["uhr", 1545, 540, 120, 16], ["ordner", 1300, 590, 150, -48], ["tasse", 1010, 590, 84, -20], ["klemmbrett", 1455, 570, 150, 40], ["akten", 1240, 610, 120, 10]].forEach(([n, x, y, h, w]) => { const g = dingBei(this.haufen, n, "p27g-r", h); g.setAttribute("transform", ort(x, y - 40, ` rotate(${w})`)); });
     this.gut.innerHTML = `<g>${viereck(-56, -62, 112, 124, GRUEN, 5)}${strich("M-32,-34H32M-32,-10H32", 5)}${haken(2, 34, 36, 9)}</g>`;
+    // Ein Schriftstück mit Aufschrift und Unterschrift, breit genug für die Greifer
+    if (this.TEXTE[v]) this.gut.innerHTML = `<g>${viereck(-96, -66, 192, 150, GRUEN, 5)}${viereck(-86, -36, 172, 48, WEISS, 3.5)}${wort(this.TEXTE[v], 0, -12, 30)}${strich("M-76,34H20M-76,58H-20M24,62q10,-26 18,-6t16,-8t18,6", 5)}</g>`;
     this.g.innerHTML = `<g class="wagen">${viereck(-60, 138, 120, 34, WEISS, 5)}${kreis(-34, 138, 12, WEISS, 5)}${kreis(34, 138, 12, WEISS, 5)}</g><g class="seil"></g><g class="kopf"></g>`;
     this.wagen = svg.querySelector(".wagen"); this.seil = svg.querySelector(".seil"); this.kopf = svg.querySelector(".kopf");
     this.X0 = X0;

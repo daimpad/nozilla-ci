@@ -369,12 +369,14 @@ const wuerfelAnzug = {
 
 /* ---- 95 Lernende Kopiermaschine ---- */
 const kopierKette = {
-  n: 216,
-  baue(svg) {
+  n: 216, varianten: { haus: "Vorlage mit Haus", kurstext: "Vorlage ist ein Text" },
+  baue(svg, v) {
     svg.innerHTML = papier("p7k-r") + strich("M60,150H1860", 7) + "<g></g><g></g><g></g>" + strich("M60,838H1860M60,862H1860", 6);
     [this.kopien, this.licht, this.maschine] = [...svg.children].slice(-4, -1);
     // Vorlage: Haus mit Baum und zwei Zeilen Text, als Punktzüge in feinen Schritten
     const zuege = [[[-78, 30], [-78, -34], [-28, -84], [22, -34], [22, 30], [-78, 30]], [[-88, -26], [-28, -88], [32, -26]], [[-40, 30], [-40, -6], [-14, -6], [-14, 30]], [[-62, -26], [-46, -26], [-46, -10], [-62, -10], [-62, -26]], [[66, 30], [66, -10]], [[66, -10], [46, -22], [44, -46], [66, -62], [88, -46], [86, -22], [66, -10]], [[-90, 30], [94, 30]], [[-90, 62], [86, 62]], [[-90, 88], [40, 88]]];
+    // der Text: Überschrift, Absätze aus Wörtern und ein Anfangsbuchstabe
+    if (v === "kurstext") { const w = (y, ...l) => { let x = -90; return l.map(b => { const q = [[x, y], [x + b, y]]; x += b + 16; return q; }); }; zuege.splice(0, zuege.length, [[-90, -112], [34, -112]], [[-90, -100], [34, -100]], [[-90, -106], [34, -106]], [[-88, -66], [-88, -28], [-58, -28], [-58, -66], [-88, -66]], ...w(-66, 0, 0, 0, 0).slice(4), ...[[-66, 40, 60], [-32, 66, 34]].flatMap(([y, a, b]) => [[[-40, y], [-40 + a, y]], [[-24 + a, y], [-24 + a + b, y]]]), ...w(4, 52, 74, 26), ...w(36, 30, 40, 78), ...w(68, 70, 34, 44), ...w(100, 44, 60)); }
     this.z = zuege.map(p => { const q = []; for (let i = 0; i + 1 < p.length; i++) { const n = Math.max(Math.round(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / 13), 1); for (let j = 0; j < n; j++) q.push([mische(p[i][0], p[i + 1][0], j / n), mische(p[i][1], p[i + 1][1], j / n)]); } q.push(p[p.length - 1]); return q; });
     this.stufen = [0, 1, 2, 3, 4, 5].map(k => this.blatt(k));
   },

@@ -175,7 +175,18 @@ const BACKEN = (g, s) => ({ arme: [-1, 1].map(i => ({ zu: [(i * 18 + 5 * s) * g,
 
 /* ---- 4 Kopieren und Einfügen ----------------------------------------------- */
 const p6kopie = {
-  n: 270,
+  n: 270, varianten: { karten: "Aus einer Karte werden vierzehn", vier: "Aus einer Karte werden vier", verzeichnis: "Aus einem Verzeichnis werden drei" },
+  /* Anordnung weniger, großer Karten: Orte, Maßstab, Stufe der Abweichung, Bild des Einfügens */
+  WENIG: { vier: { orte: [[810, 312], [1450, 312], [810, 664], [1450, 664]], g: 1.66, stufe: [0, 3, 5, 8], ab: [0, 34, 74, 112] }, verzeichnis: { orte: [[694, 480], [1146, 480], [1598, 480]], g: 1.9, stufe: [0, 1, 2], ab: [0, 34, 86] } },
+  /* Tabelle ohne Text: Kopfzeile, vier Zeilen, drei Spalten; Stufe 1 ändert zwei Felder, Stufe 2 verliert eine Zeile und verrutscht */
+  tafel(k) {
+    const sp = [[-84, -34, 24, 84], [-84, -34, 24, 84], [-84, -16, 34, 84]][k], z = k === 2 ? 3 : 4, h = 27, oben = -58, L = [[[34, 40, 44], [28, 46, 36], [36, 34, 48], [30, 44, 30]], [[34, 40, 44], [28, 24, 36], [36, 34, 48], [30, 44, 18]], [[34, 16, 36], [50, 34, 24], [20, 36, 40]]][k];
+    let s = rechteck(-84, oben - 30, 168, 30, INK, 3) + rechteck(-84, oben, 168, z * h + (k === 2 ? 14 : 0), WEISS, 3.4);
+    for (let i = 0; i < z; i++) { const y = oben + i * h + (k === 2 ? 5 * i : 0); s += (i ? strich(`M-84,${y}H84`, 2.4) : "") + [0, 1, 2].map(j => strich(`M${sp[j] + 8},${r1(y + h / 2 + (k === 2 && j === 1 ? 3 : 0))}h${L[i][j]}`, 5)).join(""); }
+    if (k === 1) s += strich(`M${-34 + 40},${r1(oben + h * 1.5 - 6)}l12,12m0,-12l-12,12`, 3.4);
+    if (k === 2) s += strich(`M46,${r1(oben + h * 1.5 + 5 - 6)}l12,12m0,-12l-12,12M-30,72H60`, 3.4);
+    return s + strich(`M${sp[1]},${oben}v${z * h + (k === 2 ? 14 : 0)}M${sp[2]},${oben}v${z * h + (k === 2 ? 14 : 0)}`, 2.4);
+  },
   /* Haus auf einer Karte 210 × 190, Mitte (0, 0); k 0…14, je höher, desto weiter vom Vorbild */
   haus(k, f) {
     const w = 4.2, wand = (x, y, b, h) => rechteck(x, y, b, h, WEISS, w), dach = P => flaeche(P, "url(#p6k)", w), tuer = (x, y, b = 18, h = 32) => rechteck(x, y, b, h, INK, 2), fen = (x, y) => rechteck(x, y, 20, 18, PAPIER, 3.4) + strich(`M${x + 10},${y}v18`, 2.4);
@@ -190,7 +201,7 @@ const p6kopie = {
     ];
     return B[Math.min(k, 13)]();
   },
-  baue(svg) {
+  baue(svg, fassung) { const wenig = this.wenig = this.WENIG[fassung], tafeln = fassung === "verzeichnis"; this.bild = tafeln ? k => this.tafel(k) : (k, f) => this.haus(wenig ? wenig.stufe[k] : k, f); this.g = wenig ? wenig.g : 1;
     svg.innerHTML = blatt0("p6k", `<g></g>`); const w = svg.lastElementChild;
     w.innerHTML = NATUR.platte(60, 1880, 816, { tiefe: 96 }) + rechteck(446, 84, 1400, 760, INK, 5).replace("<rect", '<rect transform="translate(14 14)"').replace(`fill="${INK}"`, 'fill="url(#p6k)"') + rechteck(446, 84, 1400, 760, WEISS, 6) + rechteck(446, 84, 1400, 50, PAPIER, 5) + [0, 1, 2].map(i => rechteck(466 + i * 34, 99, 20, 20, WEISS, 4)).join("");
     this.karten = neu(w, ""); this.haken = neu(w, ""); this.zeiger = neu(w, ""); this.fig = neu(w, "");
@@ -198,16 +209,16 @@ const p6kopie = {
     const g = 2.64, x = 236, y = 806;
     this.wer = person({ g, x, y, blick: HIN, saat: 3, wege: [{ ab: 60, dreh: 62, n: 12 }, { ab: 152, dreh: 20, n: 12 }, { ab: 210, dreh: 62, n: 12 }], haltung: [[0, 6, { seh: [0.6, 0] }], [54, 8, { augen: "gross", brauen: "hoch", mund: "klein", seh: [0.8, -0.2] }], [96, 20, { seh: [0.8, 0.5] }], [162, 12, { arme: [{ zu: [x - 14 * g, y - 84 * g], lage: "hinten", ellbogen: 1 }, {}], augen: undefined, brauen: "skeptisch", mund: "schief", seh: [0, 0], kopf: { neig: 5 } }],
       [174, 1, f => ({ arme: [{ zu: [x - 14 * g + 4 * Math.sin((f - 174) * 0.55), y - 84 * g], lage: "hinten", ellbogen: 1 }, {}] })], [198, 12, { arme: [{}, {}], brauen: undefined, mund: "laecheln", seh: [0.8, -0.5], kopf: { neig: 0 } }]] });
-    this.ort = k => [586 + (k % 5) * 280, 252 + Math.floor(k / 5) * 232]; const N = 14; this.ab = [0, 34]; let t = 62, d = 14; for (let k = 2; k < N; k++) { this.ab[k] = t; t += d; d = Math.max(d * 0.87, 4.5); }
+    this.ort = k => [586 + (k % 5) * 280, 252 + Math.floor(k / 5) * 232]; const N = 14; this.ab = [0, 34]; let t = 62, d = 14; for (let k = 2; k < N; k++) { this.ab[k] = t; t += d; d = Math.max(d * 0.87, 4.5); } if (wenig) { this.ort = k => wenig.orte[k]; this.ab = wenig.ab; }
   },
   zeige(f) {
     let g = ""; const A = this.ab;
     for (let k = A.length - 1; k >= 0; k--) {
       const n = k === 1 ? 20 : 12; if (f < A[k]) continue; const u = k ? weg(f, A[k], n) : 1, z = this.ort(k), v = k ? this.ort(k - 1) : z, x = mische(v[0], z[0], u), y = mische(v[1], z[1], u) - (k ? huepf(f, A[k], n, 30) : 0), dreh = k < 3 ? 0 : (zufall(k) - 0.5) * k * 1.3 * u, wack = k > 6 ? Math.sin(f * 0.18 + k) * (k - 6) * 0.3 : 0;
-      g += `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(dreh + wack)})">${rechteck(-108, -98, 216, 196, k ? WEISS : WEISS, k ? 4.4 : 6.5)}${this.haus(k, f)}</g>`;
+      g += `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(dreh + wack)})${this.wenig ? ` scale(${this.g})` : ""}">${rechteck(-108, -98, 216, 196, k ? WEISS : WEISS, k ? 4.4 : 6.5)}${this.bild(k, f)}</g>`;
     }
     setze(this.karten, g);
-    const o = this.ort(0), z1 = this.ort(1), h = weg(f, 206, 9); setze(this.haken, h > 0 ? `<g transform="translate(${o[0] - 96} ${o[1] - 86}) scale(${r1(h * 100) / 100})">${rechteck(-30, -30, 60, 60, GRUEN, 5)}${haken(0, 2, 34, 8)}</g>` : "");
+    const o = this.ort(0), z1 = this.ort(1), h = weg(f, 206, 9); setze(this.haken, h > 0 ? `<g transform="translate(${o[0] - 96 * this.g} ${o[1] - 86 * this.g}) scale(${r1(h * 100) / 100})">${rechteck(-30, -30, 60, 60, GRUEN, 5)}${haken(0, 2, 34, 8)}</g>` : "");
     // Mauszeiger mit Plus: einmal mit der Hand, dann geht es von allein weiter
     const an = weg(f, 4, 16), zi = weg(f, 34, 20), ab = weg(f, 70, 22), druck = f >= 24 && f < 56 ? 0.9 : 1, x = mische(mische(mische(1300, o[0] + 40, an), z1[0] + 40, zi), 1720, ab), y = mische(mische(mische(900, o[1] + 50, an), z1[1] + 50, zi), 930, ab);
     setze(this.zeiger, f < 92 ? `<g transform="translate(${r1(x)} ${r1(y)}) scale(${druck})"><path d="M0,0V74L18,58L31,88L46,81L33,52H57Z" fill="${WEISS}" stroke="${INK}" stroke-width="5.5" stroke-linejoin="round"/>${f >= 24 && f < 62 ? rechteck(54, 62, 38, 38, WEISS, 4.4) + strich("M73,70v22M62,81h22", 5) : ""}</g>` : "");

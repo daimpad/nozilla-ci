@@ -29,6 +29,8 @@ const kasten4 = (x, y, b, h, f = WEISS, w = 5) => `<rect x="${r1(x)}" y="${r1(y)
 const viereck = (p, f = WEISS, w = 5) => `<polygon points="${ecken(p)}" fill="${f}"${strich(w)}/>`;
 /* Schlagstriche rund um einen Punkt, wachsen in 8 Bildern */
 const schlag = (n, x, y, r = 60, m = 7, von = Math.PI, bis = PI2) => { if (n < 0 || n >= 8) return ""; let d = ""; for (let i = 0; i < m; i++) { const a = von + (bis - von) * i / (m - 1), q = r + n * 8; d += `M${ecken([[x + q * Math.cos(a), y + q * Math.sin(a)]])}L${ecken([[x + (q + 34) * Math.cos(a), y + (q + 34) * Math.sin(a)]])}`; } return linie(d, 6); };
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 /* Regieklappe von vorn, Mitte bei (0, 0), auf = Öffnung in Grad */
 function klappe(auf) {
     const st = (n, y, s) => { let g = kasten4(-330, y, 660, 74, WEISS, 7); for (let i = 0; i < n; i++) { const x = -330 + i * 132 + 20; g += `<polygon points="${ecken([[x + (s ? 44 : 0), y], [x + 62 + (s ? 44 : 0), y], [x + 62 + (s ? 0 : 44), y + 74], [x + (s ? 0 : 44), y + 74]])}" fill="${INK}"/>`; } return g; };
@@ -447,5 +449,63 @@ const choreo = {
   }
 };
 
-Object.assign(EFFEKTE, { p21nachbild: nachbild, p21schleife: schleife, p21tempo: tempo, p21leben: leben, p21klappe: klappenwechsel, p21daumen: daumenkino, p21zeitlupe: zeitlupe, p21takt: takt, p21form: form, p21aussetzer: aussetzer, p21choreo: choreo });
+/* ---- 726 Dieselben zwei Sekunden, weitere Fassungen zu 155 ---------------- */
+const sekunden = {
+  n: 212, varianten: { tabelle: "Eine leere Tabelle bekommt ihre Überschrift", uhr: "Eine stellt die Uhr vor, die andere zurück", unterschrift: "Eine Hand unterschreibt, das Kalenderblatt springt zurück" },
+  TEXTE: { tabelle: "ZUGÄNGE", blatt: ["30", "31"] },
+  baue(svg, v) {
+    this.v = v || "tabelle"; const Y = this.Y = 880, fest = { tabelle: NATUR.platte(70, 1850, Y, { tiefe: 70 }), uhr: NATUR.platte(200, 1720, Y, { tiefe: 70 }), unterschrift: "" }[this.v];
+    svg.innerHTML = grund("p21-r-sek", fest + "<g></g><g></g>"); [this.a, this.z] = [...svg.children].slice(-2);
+  },
+  zeige(f) {
+    const L = 62, r = Math.min(Math.floor(f / L), 2), t = f - r * L, letzte = r === 2; this.a.innerHTML = this[this.v](f, t, letzte);
+    let z = ""; for (let i = 0; i < 3; i++) z += kasten4(80 + i * 66, 70, 44, 44, i <= r ? INK : WEISS, 5); this.z.innerHTML = z;
+  },
+  /* Die Seite einer großen Tafel klappt herunter, darüber entsteht Buchstabe für Buchstabe die Überschrift */
+  tabelle(f, t, letzte) {
+    const Y = this.Y, X = 1130, B = 980, auf = sanft(klemme(t / 13)), fed = t > 13 ? 1 + 0.03 * Math.exp(-(t - 13) / 5) * Math.sin((t - 13) * 0.9) : 1, H0 = 330, oben = 350, hh = Math.max(H0 * auf * fed, 6), G = 5.4, W0 = this.TEXTE.tabelle, breit = 64, x0 = X - (W0.length - 1) * breit / 2, ty = 232;
+    const m = letzte ? 0 : klemme((t - 22) / 4, 0, W0.length), k = Math.floor(m), u = m - k, da = k < W0.length;
+    // Tafel mit Rahmen und Füßen, darauf die Tabelle: fünf leere Zeilen, vier Spalten
+    let s = linie(`M${X - 330},${Y - 10}L${X - 290},700M${X + 330},${Y - 10}L${X + 290},700`, 12) + kasten4(X - B / 2 - 24, 130, B + 48, 600, WEISS, 7) + kasten4(X - B / 2, 154, B, 552, PAPIER, 3.5) + `<g transform="translate(0 ${oben}) scale(1 ${(hh / H0).toFixed(3)})">` + kasten4(X - B / 2 + 24, 0, B - 48, H0 - 20, WEISS, 5) + kasten4(X - B / 2 + 24, 0, B - 48, 60, "url(#p21-r-sek)", 5) + linie([1, 2, 3, 4].map(i => `M${X - B / 2 + 24},${60 + i * 50}h${B - 48}`).join("") + [1, 2, 3].map(i => `M${X - B / 2 + 24 + i * (B - 48) / 4},0v${H0 - 20}`).join(""), 3.5) + "</g>" + kasten4(X - B / 2 + 12, oben - 14, B - 24, 24, WEISS, 5);
+    s += [...W0].slice(0, k).map((c, i) => wort(c, x0 + i * breit, ty, 84)).join("");
+    // Beim dritten Mal geht der Stift bis vor den ersten Buchstaben und bleibt dort stehen
+    const bei_ = letzte ? [x0 - 30, ty + 22] : da ? [x0 + Math.min(k, 6) * breit + 14 * Math.sin(u * 9) , ty + 26 * Math.cos(u * 13)] : [x0 + 6 * breit + 30, ty + 30], hebt = letzte ? sanft(klemme((t - 14) / 12)) : sanft(klemme((t - 13) / 9)) * (1 - sanft(klemme((t - 52) / 8)));
+    // Sie geht mit, solange sie schreibt: der Körper gleitet nicht, nur Arm und Neigung folgen
+    const BA = Y, zitt = letzte && t > 27 ? 5 * Math.exp(-(t - 27) / 9) * Math.sin(t * 1.3) : 0, nachdenkt = letzte ? sanft(klemme((t - 42) / 12)) : 0, X1 = x0 - 236;
+    const geh = letzte ? { x: X1, y: BA } : MENSCH.gang(t, { von: X1, bis: X1 + 6 * breit, y: BA, ab: 18, g: G, takt: 8, schritt: 18 }), ruht = [geh.x + 92, BA - 250];
+    // Die Faust führt den Stift: Er hängt an der Hand, wo immer sie ist
+    const zu = [mische(ruht[0], bei_[0] - 78, hebt), mische(ruht[1], bei_[1] + zitt + 116, hebt)], p = { ...geh, g: G, wer: "bob", blick: geh.unterwegs ? geh.blick : 104 - 40 * nachdenkt, lid: letzte && t > 24 ? 0 : MENSCH.lid(f, 2), lehne: 4 * hebt, arme: [{ zu, hand: "faust" }, { winkel: [-6, 16] }], seh: letzte ? [0.4 * (1 - nachdenkt), -0.5 * (1 - nachdenkt)] : [0.5, -0.5], ...(nachdenkt > 0.4 ? { augen: "gross", brauen: "hoch", mund: "klein" } : { mund: "ruhig" }) };
+    const h = MENSCH.stelle({ ...p, ding: "@@" }).haende[0], q = (a, b) => [h[0] + a * 0.56 + b * 0.83, h[1] - a * 0.83 + b * 0.56];
+    return s + MENSCH.zeichne({ ...p, ding: viereck([q(140, 0), q(108, 13), q(-54, 13), q(-54, -13), q(108, -13)], GRUEN, 4) + viereck([q(140, 0), q(128, 5), q(128, -5)], INK, 0) });
+  },
+  /* Links stellt jemand den Zeiger vor, rechts stellt ihn jemand zurück */
+  uhr(f, t, letzte) {
+    const Y = this.Y, G = 5.2, CX = 960, CY = 300, R = 196, vor = sanft(klemme((t - 13) / 14)), rueck = sanft(klemme((t - 38) / 14)), w = letzte ? 0 : 90 * (vor - rueck), a = (70 + w * 0.45) * RUND, spitze = q => [CX + Math.cos(a) * q, CY + Math.sin(a) * q], sp = spitze(150);
+    let s = kasten4(CX - R, CY - R, 2 * R, 2 * R, WEISS, 9) + linie([...Array(12)].map((_, i) => { const b = i * Math.PI / 6, c = Math.max(Math.abs(Math.cos(b)), Math.abs(Math.sin(b))), q = (R - 16) / c, p = (R - (i % 3 ? 30 : 46)) / c; return `M${ecken([[CX + q * Math.cos(b), CY + q * Math.sin(b)]])}L${ecken([[CX + p * Math.cos(b), CY + p * Math.sin(b)]])}`; }).join(""), 6) + linie(`M${CX},${CY}L${ecken([[CX + 100 * Math.cos((w / 12 - 150) * RUND), CY + 100 * Math.sin((w / 12 - 150) * RUND)]])}`, 14) + linie(`M${CX},${CY}L${ecken([sp])}`, 9) + `<circle cx="${r1(sp[0])}" cy="${r1(sp[1])}" r="13" fill="${GRUEN}"${strich(4)}/><circle cx="${CX}" cy="${CY}" r="13"/>`;
+    // Hände: zum Zeiger, mit ihm, wieder herunter
+    const greift = (an, ab) => sanft(klemme((t - an) / 11)) * (1 - sanft(klemme((t - ab) / 9))), hl = letzte ? 0.8 * sanft(klemme((t - 2) / 11)) - 0.8 * sanft(klemme((t - 52) / 16)) : greift(2, 28), hr = letzte ? 0.45 * sanft(klemme((t - 12) / 10)) - 0.45 * sanft(klemme((t - 52) / 16)) : greift(27, 53);
+    const stehtStill = letzte && t > 13, blickt = letzte ? sanft(klemme((t - 22) / 12)) : 0, wer = (x, blick, kopf, hand, arm, mehr) => { const ruht = { winkel: [4, 14] }, an = { zu: [sp[0] + (x < 960 ? -14 : 14), sp[1] + 12], hand: "offen" }; return MENSCH.zeichne({ x, y: Y, g: G, wer: kopf, blick, lehne: 9 * hand, lid: MENSCH.lid(f, x > 960 ? 5 : 2), arme: blick < 180 ? [{ von: ruht, nach: an, t: hand }, ruht] : [ruht, { von: ruht, nach: an, t: hand }], ...mehr }); };
+    s += wer(742, 100 - 14 * blickt, "locs", hl, 0, letzte ? { seh: [0.9, blickt > 0.5 ? 0 : -0.5], brauen: blickt > 0.4 ? "hoch" : "keine", mund: t > 90 ? "laecheln" : blickt > 0.4 ? "klein" : "ruhig" } : { seh: [0.6, -0.5], mund: "ruhig", brauen: rueck > 0.2 ? "skeptisch" : "keine" });
+    s += wer(1178, 260 + 14 * blickt, "dutt", hr, 1, letzte ? { seh: [-0.9, blickt > 0.5 ? 0 : -0.5], brauen: blickt > 0.4 ? "hoch" : "keine", mund: t > 90 ? "laecheln" : blickt > 0.4 ? "klein" : "ruhig" } : { seh: [-0.6, -0.5], mund: "ruhig", brauen: vor > 0.2 && rueck < 0.5 ? "skeptisch" : "keine" });
+    return s;
+  },
+  /* Nahaufnahme: Die Hand unterschreibt, das Blatt im Kalender fällt; mit jedem Durchlauf ist es wieder da */
+  unterschrift(f, t, letzte) {
+    const KX = 470, KY = 200, zahl = this.TEXTE.blatt, faellt = letzte ? 0 : klemme((t - 40) / 20), blatt = z => kasten4(-140, 0, 280, 300, WEISS, 6) + wort(z, 0, 150, 150) + linie("M-90,256H90", 5);
+    let s = kasten4(KX - 160, KY - 46, 320, 60, INK, 6) + `<g transform="translate(${KX} ${KY + 14})">` + kasten4(-140, 0, 280, 312, "url(#p21-r-sek)", 6) + blatt(zahl[1]) + "</g>" + (faellt < 1 ? `<g transform="translate(${r1(KX - 120 * faellt * faellt)} ${r1(KY + 14 + 900 * faellt * faellt)}) rotate(${r1(-34 * faellt)})">` + blatt(zahl[0]) + "</g>" : "") + [-90, 0, 90].map(q => `<circle cx="${KX + q}" cy="${KY - 16}" r="10" fill="${WEISS}"/>`).join("");
+    // das Blatt mit der Linie für die Unterschrift
+    const BX = 860, BY = 180, ZX = 960, ZY = 676; s += kasten4(BX, BY, 760, 640, WEISS, 7) + linie(`M${BX + 70},${BY + 90}h340M${BX + 70},${BY + 170}h600M${BX + 70},${BY + 226}h560M${BX + 70},${BY + 282}h610M${BX + 70},${BY + 338}h420`, 9) + linie(`M${ZX},${ZY + 34}h480`, 5) + linie(`M${ZX - 44},${ZY - 4}l24,24m0,-24l-24,24`, 6);
+    // Namenszug als Kurve, gezeichnet bis zum Ort des Stifts
+    const zug = [...Array(61)].map((_, i) => { const u = i / 60; return [ZX + 30 + 380 * u, ZY + (i < 16 ? -70 * Math.sin(u * 12) : -26 * Math.sin(u * 38) * (1 - u * 0.5)) + 6 * u]; }), n = letzte ? 0 : Math.round(60 * klemme((t - 12) / 28));
+    if (n > 0) s += linie("M" + zug.slice(0, n + 1).map(q => ecken([q])).join("L"), 9);
+    const kommt = letzte ? 1 : 1, start = [zug[0][0] + 90, zug[0][1] - 110], an = letzte ? 0.55 * sanft(klemme(t / 12)) : sanft(klemme(t / 12)), ab = letzte ? 0 : sanft(klemme((t - 42) / 14)), ort = n ? zug[n] : zug[0];
+    let sp = [mische(mische(start[0], ort[0], an), start[0], ab), mische(mische(start[1], ort[1], an), start[1], ab)], legt = letzte ? sanft(klemme((t - 34) / 18)) : 0, los = letzte ? sanft(klemme((t - 58) / 16)) : 0; const ruht = [1130, 560]; sp = [mische(sp[0], ruht[0], legt), mische(sp[1], ruht[1], legt)];
+    const HH = handZeichnen({ haltung: "stift", ansicht: "seite", g: 0.74, dreh: -34, strich: 6 }), ww = HH.stift.winkel, wa = Math.abs(ww) > 7 ? ww * RUND : ww, S0 = [HH.stift.x - 150 * Math.cos(wa), HH.stift.y - 150 * Math.sin(wa)];
+    const stiftBei = (x, y, w) => { const c = Math.cos(w), si = Math.sin(w), q = (l, b) => [x + l * c - b * si, y + l * si + b * c]; return viereck([q(4, 0), q(44, -15), q(430, -15), q(430, 15), q(44, 15)], GRUEN, 5) + linie(`M${ecken([q(44, -15)])}L${ecken([q(44, 15)])}M${ecken([q(400, -15)])}L${ecken([q(400, 15)])}`, 3.5) + viereck([q(4, 0), q(18, -6), q(18, 6)], INK, 0); };
+    // Liegt der Stift, öffnet sich die Hand und zieht sich nach rechts unten zurück
+    const w = mische(wa, wa, legt); if (los <= 0) { const h = handZeichnen({ haltung: "stift", ansicht: "seite", g: 0.74, dreh: -34, strich: 6, vor: ["daumen"] }); return s + `<g transform="translate(${r1(sp[0] - S0[0])} ${r1(sp[1] - S0[1])})">` + h.ganz + stiftBei(S0[0], S0[1], wa) + h.vorn + "</g>"; }
+    const h = handZeichnen({ haltung: handMischen("stift", "offen", klemme(los * 2.4)), ansicht: "seite", g: 0.74, dreh: -34, strich: 6 }); return s + stiftBei(sp[0], sp[1], w) + `<g transform="translate(${r1(sp[0] - S0[0] + 1000 * los)} ${r1(sp[1] - S0[1] + 620 * los)})">` + h.ganz + "</g>";
+  }
+};
+Object.assign(EFFEKTE, { p21sekunden: sekunden, p21nachbild: nachbild, p21schleife: schleife, p21tempo: tempo, p21leben: leben, p21klappe: klappenwechsel, p21daumen: daumenkino, p21zeitlupe: zeitlupe, p21takt: takt, p21form: form, p21aussetzer: aussetzer, p21choreo: choreo });
 }
