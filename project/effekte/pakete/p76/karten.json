@@ -1,0 +1,17 @@
+[
+ {
+  "id": "karton-an-der-kasse",
+  "js": "p76karton",
+  "nr": 844,
+  "name": "Karton an der Kasse",
+  "text": "Ein großer Karton fährt auf dem Band zur Kasse. Eine Person hebt den Finger, bevor er bezahlt ist. Die Variante „ausgepackt“ zeigt den Inhalt: ein kleines Gerät und einen Adapter, der größer ist. Es passt zu Fragen, die vor dem Kauf gestellt gehören.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 200,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vor dem Kauf fragen"
+  }
+ }
+]
