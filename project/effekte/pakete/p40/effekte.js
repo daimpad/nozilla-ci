@@ -239,6 +239,7 @@ const p40Karte = (() => {
 })();
 
 /* ---- 345 Deckel sucht Topf ---- */
+const p40Vorrat = {};  // Deckelformen und Küche von 345, auch für 967 und 968
 const p40Deckel = (() => {
   const R = "url(#p40b-r)", PX = 1000, PY = 566, PR = 142;
   // Deckel: Form, Mitte des Randes bei (0, 0)
@@ -253,6 +254,7 @@ const p40Deckel = (() => {
   /* Stapel rechts: [x, y, Drehung, Form] */
   const STAPEL = Array.from({ length: 20 }, (_, i) => { const lage = i < 7 ? 0 : i < 12 ? 1 : i < 16 ? 2 : i < 19 ? 3 : 4, n = [7, 5, 4, 3, 1][lage], j = i - [0, 7, 12, 16, 19][lage]; return [1560 + (j - (n - 1) / 2) * 88 + 16 * zufall(i), 800 - lage * 46 + 10 * zufall(i + 40), (zufall(i + 9) - 0.5) * 34, i % 6]; });
   const TAKT = 21, AB = 16;
+  Object.assign(p40Vorrat, { D, grund });
   return effekt(246, grund, f => {
     const n = Math.floor((f - AB) / TAKT), t = (f - AB) - n * TAKT, probe = f >= AB && n < 6, fertig_ = AB + 6 * TAKT, brett = sanft(f, fertig_ + 26, 16), zu = f >= fertig_ + 42;
     const A = { wer: "runde-brille", bild: f < fertig_ ? (f < AB ? "45ruhig" : t < 9 ? "45ernst" : t < 15 ? ["45staunt", "45zweifel", "45muehe"][((n % 3) + 3) % 3] : "45zweifel") : f < fertig_ + 24 ? "45sorge" : zu ? "45froh" : "45ernst", x: 694, y: 960, m: 1.14 };
@@ -274,6 +276,86 @@ const p40Deckel = (() => {
     return puppe(A) + (tiefer ? sitz : "") + platte(736, 850, R) + st_ + herd + rand + dampf(PX, PY - 14, f, { n: 3, breit: 80, hoch: 200, staerke: zu ? 0 : 1 }) + (tief ? sitz + topfh + vorn : topfh + (tiefer ? "" : sitz)) + (frei ? "" : finger(A, "b")) + klemm + flug + (zu && f < fertig_ + 54 ? funken(PX, PY - 40, 200, 236, 0.56, 0.94, 7, 7) : "");
   });
 })();
+
+/* Haltungen nacheinander: [[Bild, Dauer, {…}], …], jede geht weich in die nächste über */
+const stufen = (f, p) => { let h = p[0][2]; for (const [ab, n, z] of p.slice(1)) if (f > ab) h = MENSCH.misch(h, { ...h, ...z }, MENSCH.weich((f - ab) / n)); return h; };
+/* Arme, die vor Tisch und Dingen liegen: nur diese, der Rest der Figur bleibt weg */
+const armVorn = (o, w) => {
+  const p = mensch(o); p.arme = p.arme.map((q, i) => ({ ...q, lage: w.includes("ab"[i]) ? "vorn" : "hinten", haelt: false }));
+  return MENSCH.stelle({ ...p, hinten: "", vorn: "", ding: "@@" }).svg.split("@@")[1] || "";
+};
+
+/* ---- 967 Topf und fast gleiche Deckel --------------------------------------
+   Der erste Deckel ist eine Spur zu klein und kippt in den Topf. Fassung „fuenf“: Der Deckel kommt wieder heraus, und um den Topf liegen fünf. */
+const p40DreiDeckel = {
+  n: 176, varianten: { drei: "Drei Deckel, der erste wird probiert", fuenf: "Fünf Deckel liegen um den Topf" },
+  baue(svg, variante) { this.fuenf = variante === "fuenf"; const [s, x, y] = this.fuenf ? [1.16, 964, 610] : [1.5, 1200, 650];  // drei Deckel füllen das Bild, fünf brauchen mehr Breite
+    svg.innerHTML = `<g transform="translate(${r1(960 - s * x)} ${r1(540 - s * y)}) scale(${s})">${p40Vorrat.grund}<g></g></g>`; this.g = svg.lastElementChild.lastElementChild; },
+  zeige(f) {
+    BILD = f > 160 ? -1 : f;
+    const R = "url(#p40b-r)", PX = 770, PY = 634, PR = 104, FX = 960, TY = 806, fuenf = this.fuenf;
+    // Deckel mit dem Knauf bei (0, 0); b: halbe Breite
+    const deckel = (x, y, b, w = 0) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})"><path d="M${-b},52Q${-b * .86},12 0,10Q${b * .86},12 ${b},52Q0,84 ${-b},52Z" fill="${WEISS}"${st(6)}/><path d="M${-b * .7},47Q0,70 ${b * .7},47" fill="none"${st(3.5)}/>${eck(-14, -10, 28, 21, WEISS, 5)}</g>`;
+    // Weg des Knaufs vom Tisch über die Mitte in den Topf; die Fassung mit fünf Deckeln läuft ihn zurück
+    const TISCH = [1132, TY - 52], MITTE = [962, 700], UEBER = [PX, PY - 70], IM = [PX + 8, PY - 36];
+    const T = fuenf ? { greift: 8, hebt: 18, mitte: 38, gibt: 46, ab: 64, los: 70 } : { greift: 12, hebt: 24, mitte: 44, gibt: 52, ab: 70, los: 76 };
+    const u1 = sanft(f, T.hebt, T.mitte - T.hebt), u2 = sanft(f, T.gibt, T.ab - T.gibt), bogen = (p, q, u, h) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u - h * Math.sin(Math.PI * u)];
+    let K, w = 0;
+    if (!fuenf) {
+      const faellt = Math.pow(anteil(f, T.los + 1, 5), 2), klappert = f >= T.los + 6 ? 5 * Math.exp(-(f - T.los - 6) / 7) * Math.cos((f - T.los - 6) * 1.1) : 0;
+      K = u2 > 0 ? bogen(MITTE, UEBER, u2, 34) : bogen(TISCH, MITTE, u1, 16); w = -4 * Math.sin(Math.PI * u1) - 5 * Math.sin(Math.PI * u2);
+      if (faellt > 0) { K = bogen(UEBER, IM, faellt, 0); w = 21 * faellt + klappert; }
+    } else { K = u2 > 0 ? bogen(MITTE, TISCH, u2, 16) : bogen(IM, MITTE, u1, 96); w = 21 * (1 - sanft(f, T.hebt, 9)); }
+    // Hände: Eine greift den Knauf, vor dem Körper wechselt der Deckel in die andere Hand
+    const erste = fuenf ? 0 : 1, zweite = 1 - erste, fass = { zu: [K[0], K[1] - 4], hand: "faust" }, ruht = [-46, 52].map(q => ({ zu: [FX + q, TY - 6], hand: "faust" })), arme = [...ruht], anfang = fuenf ? IM : TISCH;
+    const nimmt = sanft(f, T.greift, T.hebt - T.greift) - sanft(f, T.gibt - 2, 11), uebernimmt = sanft(f, T.mitte - 10, 12) - sanft(f, T.los, 12);
+    const halt = f < T.hebt ? { zu: [anfang[0], anfang[1] - 4], hand: "faust" } : f >= T.gibt - 2 ? { zu: [MITTE[0] + (erste ? 40 : -40), MITTE[1]], hand: "offen" } : fass;
+    if (nimmt > 0) arme[erste] = nimmt < 1 ? { von: ruht[erste], nach: halt, t: nimmt } : halt;
+    const ziel = f >= T.los ? { zu: fuenf ? [TISCH[0], TISCH[1] - 4] : [UEBER[0] + 24, UEBER[1] - 6], hand: f < T.los + 2 ? "faust" : "offen" } : f < T.mitte ? { zu: [MITTE[0], MITTE[1] - 4], hand: "offen" } : fass;
+    if (uebernimmt > 0) arme[zweite] = uebernimmt < 1 ? { von: ruht[zweite], nach: ziel, t: uebernimmt } : ziel;
+    const E = T.los + 8, mi = MIENE, haltung = stufen(f, fuenf ? [[0, 0, { blick: 325, seh: [-.3, .7], lehne: -3, ...mi.zweifel }], [T.hebt, 14, { blick: 360, seh: [0, .6], lehne: 0 }], [T.gibt, 14, { blick: 392, seh: [.4, .7], ...mi.ernst }],
+        [E, 12, { blick: 320, seh: [-.5, .6], brauen: "hoch", mund: "klein" }], [E + 24, 14, { blick: 400, seh: [.5, .6] }], [E + 46, 11, { blick: 360, seh: [0, 0], brauen: "sorge", mund: "schief" }]]
+      : [[0, 0, { blick: 35, seh: [.3, .7], ...mi.ruhig, lehne: 2 }], [T.hebt, 14, { blick: 0, seh: [0, .6], lehne: 0 }], [T.gibt, 14, { blick: -35, seh: [-.3, .5], lehne: -4 }], [T.los + 5, 5, { ...mi.staunt }], [E + 14, 10, { ...mi.zweifel, lehne: 0, seh: [-.3, .7] }], [E + 38, 14, { blick: 38, seh: [.5, .7] }], [E + 60, 11, { blick: 5, seh: [0, 0], brauen: "hoch", mund: "schief" }]]);
+    // Zum Schluss: Achselzucken mit beiden Händen, kurz über der Tischkante
+    const zuckt = sanft(f, E + (fuenf ? 50 : 62), 12); if (zuckt > 0) for (const i of [0, 1]) arme[i] = { von: ruht[i], nach: { winkel: [30, 86], hand: "offen" }, t: zuckt };
+    const A = { wer: "knoten", bild: "0ruhig", x: FX, y: 960, m: 1.14, saat: 3, mehr: { ...haltung, arme, huefte: [0, -1.2 * zuckt] } }, imTopf = fuenf ? f < T.hebt + 7 : f > T.los + 1;
+    const topf = `<path d="M${PX - PR},${PY}V${TY - 26}Q${PX - PR},${TY} ${PX},${TY + 2}Q${PX + PR},${TY} ${PX + PR},${TY - 26}V${PY}A${PR},27 0 0 1 ${PX - PR},${PY}Z" fill="${INK}"${st(6)}/><path d="M${PX + 78},${PY + 44}V${TY - 34}" fill="none" stroke="${WEISS}" stroke-width="6"/>` + linie(`M${PX - PR},${PY + 50}h-26v28h26M${PX + PR},${PY + 50}h26v28h-26`, 8);
+    const rand = `<ellipse cx="${PX}" cy="${PY}" rx="${PR}" ry="27" fill="${R}"${st(6)}/>`, probe = deckel(...K, 98, w);
+    const liegt = [[1392, TY - 52, 106], [1652, TY - 48, 101], ...(fuenf ? [[528, TY - 50, 103], [276, TY - 54, 108]] : [])].map(q => deckel(...q)).join("");
+    const k = f - T.los - 6, klack = !fuenf && k >= 0 && k < 6 ? funken(PX, PY - 6, 136 + k * 4, 162 + k * 5, .56, .94, 5, 6) : "";
+    setze(this.g, puppe(A) + platte(736, 850, R) + liegt + rand + (imTopf ? probe : "") + topf + (imTopf ? "" : probe) + armVorn(A, "ab") + klack);
+  }
+};
+
+/* ---- 968 Drei Deckel hinter dem Rücken -------------------------------------
+   Drei Personen stehen freundlich um den Topf. Jede hält ihren eigenen Deckel hinter dem Rücken und sieht einmal nach, ob er noch da ist. */
+const p40Ruecken = {
+  n: 236,
+  baue(svg) { svg.innerHTML = blatt0("p40r-r", NATUR.platte(130, 1790, 900, { tiefe: 170, dicke: 20 })) + "<g></g>"; this.g = svg.lastElementChild; },
+  zeige(f) {
+    BILD = f > 220 ? -1 : f;
+    const R = "url(#p40r-r)", Y = 922, g = 5.9, X = 960;
+    // Nachsehen: hebt den Deckel hinter dem Rücken langsam an und lässt ihn schnell verschwinden, sobald jemand herübersieht
+    const hebt = ab => sanft(f, ab, 20) - sanft(f, ab + 36, 7), a = hebt(18), b = hebt(80), c = hebt(142), L = { augen: "punkt", brauen: "keine", mund: "laecheln" }, froh = { ...L, augen: "froh", mund: "froh", seh: [0, 0] };
+    // Deckel schräg von außen: Umriss mit Kante, Ring und Knauf; s: nach welcher Seite die Person schaut
+    const ECK = { achteck: 8, viereck: 4 }, schmal = .44, umriss = (art, r) => Array.from({ length: ECK[art] }, (_, i) => { const w = (i + .5) / ECK[art] * PI2; return [r * Math.cos(w) * schmal, r * Math.sin(w)]; });
+    const flach = (art, r, x, y, s, dreh) => { const p = (k, dx, fuell, st_) => vieleck(umriss(art, r * k).map(q => [q[0] + dx, q[1]]), fuell, st_); return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(dreh)})">${p(1, s * 9, WEISS, 5)}${p(1, 0, WEISS, 6)}${p(.72, 0, R, 3.5)}${eck(-s * 9 - 13, -17, 26, 34, INK, 5)}</g>`; };
+    const seite = (x, s, u, wer, saat, h) => {
+      const G = [x - s * (15 + 4 * u) * g, Y - (38 + 15 * u) * g], art = s > 0 ? "viereck" : "achteck", r = s > 0 ? 112 : 98, nah = s > 0 ? 0 : 1;
+      return { x, y: Y, g, blick: s > 0 ? 102 : 258, wer, lid: BILD < 0 ? 0 : MENSCH.lid(f, saat), strich: 5, ...h, lehne: -2 * u, kopf: { neig: -9 * u },
+        arme: [0, 1].map(i => i === nah ? { zu: [G[0] + s * 4 * g, G[1] + 13 * g], hand: "faust", lage: "vorn" } : { zu: [G[0] - s * 5 * g, G[1] + 9 * g], hand: "faust", lage: "hinten" }), ding: flach(art, r, G[0], G[1], s, s * (4 - 9 * u)) };
+    };
+    // Wer gerade nicht nachsieht, blickt erst in den Topf und dann hinüber
+    const LH = stufen(f, [[0, 0, { ...L, seh: [.4, .5] }], [16, 10, { seh: [-.7, .2], brauen: "hoch", mund: "klein" }], [52, 6, froh], [70, 9, { ...L, seh: [.4, .5] }], [98, 9, { seh: [.5, 0], brauen: "skeptisch" }], [124, 9, { ...L, seh: [.4, .4] }], [160, 9, { seh: [.4, -.2], brauen: "skeptisch" }], [196, 9, froh]]);
+    const RH = stufen(f, [[0, 0, { ...L, seh: [-.4, .5] }], [36, 9, { seh: [-.5, 0], brauen: "skeptisch" }], [62, 9, { ...L, seh: [-.4, .5] }], [78, 10, { seh: [.7, .2], brauen: "hoch", mund: "klein" }], [114, 6, froh], [132, 9, { ...L, seh: [-.4, .5] }], [160, 9, { seh: [-.4, -.2], brauen: "skeptisch" }], [196, 9, froh]]);
+    const CH = stufen(f, [[0, 0, { ...L, blick: 0, seh: [0, .7] }], [36, 9, { blick: -30, seh: [-.5, 0], brauen: "skeptisch" }], [62, 10, { ...L, blick: 0, seh: [0, .7] }], [98, 9, { blick: 30, seh: [.5, 0], brauen: "skeptisch" }], [126, 10, { ...L, blick: 0, seh: [0, .6] }], [144, 10, { seh: [.8, .3], brauen: "hoch", mund: "klein" }], [177, 6, froh]]);
+    const CY = 838, CX = X + 34 * c, cy = CY - (43 + 5 * c) * g, C = { x: X, y: CY, g, wer: "dutt", strich: 5, lid: BILD < 0 ? 0 : MENSCH.lid(f, 5), ...CH, arme: [-1, 1].map(s => ({ zu: [CX + s * 19 * g, cy + 21 * g], hand: "faust", lage: "hinten" })), hinten: kreis(CX, cy, 178, WEISS, 6) + kreis(CX, cy, 152, WEISS, 3.5) };
+    // Topf auf einem Hocker
+    const PY = 684, PR = 146, UY = 846, bein = x => eck(x - 10, UY + 20, 20, Y + 12 - UY, WEISS, 6);
+    const topf = bein(X - 124) + bein(X + 124) + eck(X - 158, UY, 316, 24, WEISS, 6) + `<ellipse cx="${X}" cy="${PY}" rx="${PR}" ry="32" fill="${R}"${st(6)}/><path d="M${X - PR},${PY}V${UY - 28}Q${X - PR},${UY} ${X},${UY}Q${X + PR},${UY} ${X + PR},${UY - 28}V${PY}A${PR},32 0 0 1 ${X - PR},${PY}Z" fill="${INK}"${st(6)}/><path d="M${X + 112},${PY + 60}V${UY - 34}" fill="none" stroke="${WEISS}" stroke-width="6"/>` + linie(`M${X - PR},${PY + 46}h-32v34h32M${X + PR},${PY + 46}h32v34h-32`, 8);
+    setze(this.g, MENSCH.zeichne(C) + MENSCH.zeichne(seite(560, 1, a, "vollbart", 2, LH)) + MENSCH.zeichne(seite(1360, -1, b, "locs", 4, RH)) + topf);
+  }
+};
 
 /* ---- 375 Torte aus Pappe ---- */
 const p40Torte = (() => {
@@ -361,23 +443,31 @@ const p40Socken = (() => {
 })();
 
 /* ---- 347 Kühlschrank der Daten ---- */
-const p40Kuehl = (() => {
+/* Beschriftungen im Bild */
+const TEXTE = { packung: "PROFIL", datum: "12.03.", name: "WEBER" };
+const [p40Kuehl, p40Profil, p40Datum] = (() => {
   const R = "url(#p40f-r)", X0 = 820, X1 = 1370, Y0 = 118, Y1 = 830, B = X1 - X0;
   const ordner = (x, y, b, h, n = 2) => eck(x, y - h, b, h, WEISS, 5) + eck(x + 8, y - h + 18, b - 16, 30, WEISS, 4) + kreis(x + b / 2, y - 28, 8, WEISS, 4) + linie(Array.from({ length: n }, (_, i) => `M${x + 14},${y - h + 28 + i * 9}H${x + b - 14}`).join(""), 3);
   const fass = (x, y, b, h) => `<path d="M${x - b / 2},${y - h}V${y - 8}Q${x},${y + 14} ${x + b / 2},${y - 8}V${y - h}" fill="${WEISS}"${st(5)}/><ellipse cx="${x}" cy="${y - h}" rx="${b / 2}" ry="13" fill="${WEISS}"${st(5)}/>` + linie([1, 2].map(i => `M${x - b / 2},${y - h + h * i / 3}Q${x},${y - h + h * i / 3 + 20} ${x + b / 2},${y - h + h * i / 3}`).join(""), 4);
   const dose = (x, y, b, h) => eck(x - b / 2, y - h, b, h, WEISS, 5) + eck(x - b / 2 - 6, y - h - 14, b + 12, 16, WEISS, 5) + linie([0.3, 0.55, 0.42].map((v, i) => `M${x - b * 0.26 + i * b * 0.26},${y - 14}v${-h * v}`).join(""), 13);
   const FACH = [292, 470, 648, 816];
   const innen = eck(X0, Y0, B, Y1 - Y0, WEISS, 7) + `<rect x="${X0 + 40}" y="${Y0 + 36}" width="${B - 80}" height="${Y1 - Y0 - 60}" fill="${INK}"/>` + linie(`M${X0},${Y0}l40,36M${X1},${Y0}l-40,36M${X0 + 40},${Y0 + 36}H${X1 - 40}V${Y1 - 24}H${X0 + 40}Z`, 4) + kreis(X1 - 90, Y0 + 62, 15, WEISS, 5) + FACH.slice(0, 3).map(y => eck(X0 + 14, y, B - 28, 14, WEISS, 5)).join("") + ordner(X0 + 52, 292, 56, 108) + ordner(X0 + 112, 292, 56, 108) + ordner(X0 + 172, 292, 50, 94) + dose(X0 + 312, 292, 96, 74) + dose(X0 + 436, 292, 80, 54) + fass(X0 + 112, 466, 116, 96) + ordner(X0 + 340, 470, 58, 116) + ordner(X0 + 402, 470, 58, 116) + ordner(X0 + 464, 470, 46, 100) + eck(X0 + 14, 678, B - 28, 146, WEISS, 5) + linie(`M${X0 + B / 2 - 60},730h120`, 9);
-  const grund = blatt0("p40f-r", zimmer(880) + bord(70, 440, 300, R) + tassen(110, 298, 3) + topfklein(370, 298, 90, 66) + eck(80, 420, 350, 14, WEISS, 5) + [120, 200, 280, 360].map((x, i) => linie(`M${x},434v${34 + i * 6}`, 5) + (i % 2 ? `<ellipse cx="${x}" cy="${494 + i * 6}" rx="22" ry="30" fill="${WEISS}"${st(5)}/>` : eck(x - 20, 468 + i * 6, 40, 56, WEISS, 5))).join("") + eck(X0 - 14, Y0 - 16, B + 28, Y1 - Y0 + 36, WEISS, 7) + eck(X0 + 20, Y1 + 20, 50, 22, WEISS, 5) + eck(X1 - 70, Y1 + 20, 50, 22, WEISS, 5) + innen);
+  const gestell = eck(X0 - 14, Y0 - 16, B + 28, Y1 - Y0 + 36, WEISS, 7) + eck(X0 + 20, Y1 + 20, 50, 22, WEISS, 5) + eck(X1 - 70, Y1 + 20, 50, 22, WEISS, 5);
+  const grund = blatt0("p40f-r", zimmer(880) + bord(70, 440, 300, R) + tassen(110, 298, 3) + topfklein(370, 298, 90, 66) + eck(80, 420, 350, 14, WEISS, 5) + [120, 200, 280, 360].map((x, i) => linie(`M${x},434v${34 + i * 6}`, 5) + (i % 2 ? `<ellipse cx="${x}" cy="${494 + i * 6}" rx="22" ry="30" fill="${WEISS}"${st(5)}/>` : eck(x - 20, 468 + i * 6, 40, 56, WEISS, 5))).join("") + gestell + innen);
+  // Tür bei Winkel win (Scharnier rechts): V(u, v) ist ein Punkt auf ihr, u von rechts nach links, v von oben nach unten
+  const tuerBei = win => {
+    const a = win * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), V = (u, v) => { const k = 1 + 0.2 * s * u, x = X1 - B * u * c * (1 + 0.1 * s * u), m = 470; return [x, m + (mische(Y0, Y1, v) - m) * k]; };
+    const aussen = c > 0, tuer = vieleck([V(0, 0), V(1, 0), V(1, 1), V(0, 1)], WEISS, 7) + (aussen ? linie(`M${V(0, 0.3).map(r1)}L${V(1, 0.3).map(r1)}`, 5) + vieleck([V(0.93, 0.36), V(0.86, 0.36), V(0.86, 0.58), V(0.93, 0.58)], INK, 6) + vieleck([V(0.93, 0.12), V(0.86, 0.12), V(0.86, 0.25), V(0.93, 0.25)], INK, 6) + vieleck([V(0.6, 0.38), V(0.3, 0.38), V(0.3, 0.6), V(0.6, 0.6)], WEISS, 4) + linie([0.43, 0.48, 0.53].map(v => `M${V(0.55, v).map(r1)}L${V(0.35, v).map(r1)}`).join(""), 4) : [0.2, 0.48, 0.76].map(v => vieleck([V(0.1, v), V(0.92, v), V(0.92, v + 0.08), V(0.1, v + 0.08)], WEISS, 5)).join(""));
+    return { V, tuer, c };
+  };
   // Pelz: gezackter Rand, der atmet
   const pelz = (x, y, a, b, f, fill = GRUEN) => { let d = ""; for (let i = 0; i < 44; i++) { const w = PI2 * i / 44, k = 1 + (i % 2 ? 0.13 : -0.03) + 0.035 * Math.sin(f * 0.4 + i * 1.9); d += (i ? "L" : "M") + r1(x + a * k * Math.cos(w)) + "," + r1(y + b * k * Math.sin(w)); } return `<path d="${d}Z" fill="${fill}"${st(6)}/>`; };
   const augen = (x, y, g, auf, dx) => [-1, 1].map(s => auf < 0.12 ? linie(`M${r1(x + s * g * 1.25 - g * 0.8)},${r1(y)}h${r1(g * 1.6)}`, 6) : `<ellipse cx="${r1(x + s * g * 1.25)}" cy="${r1(y)}" rx="${g}" ry="${r1(g * auf)}" fill="${WEISS}"${st(5)}/>` + `<circle cx="${r1(x + s * g * 1.25 + dx * g * 0.45)}" cy="${r1(y)}" r="${r1(g * 0.42 * Math.min(1, auf * 1.4))}" fill="${INK}"/>`).join("");
-  return gefilmt(306, grund, f => {
+  const bestand = gefilmt(306, grund, f => {
     // Die Figur: hin und zurück in einem Zug, mit einer Wendung ohne Halt. Auf dem Rückweg führt ihre Hand (HX) die Tür
     const G = MENSCH.weg(f, { punkte: [[600, 884], [1750, 884], [1080, 884]], ab: 146, g: 5.28, lauf: true, takt: 6.8, schritt: 36 }), HX = G.x - 150, AB_ = 189, offen_ = 104, folgt = Math.acos(Math.min(1, Math.max(-0.2419, (X1 - HX) / 440))) * 180 / Math.PI;
-    const auf = sanft(f, 22, 24), stoss = [246, 262, 282].map((q, i) => f >= q ? Math.sin((f - q) * 1.1) * Math.exp(-(f - q) / 3) * [1, 1, 0.7][i] : 0).reduce((a, b) => a + b, 0), win = (f < AB_ ? offen_ * auf : folgt) + (f >= 221 ? Math.max(0, stoss) * 5 : 0), a = win * Math.PI / 180;
-    const c = Math.cos(a), s = Math.sin(a), V = (u, v) => { const k = 1 + 0.2 * s * u, x = X1 - B * u * c * (1 + 0.1 * s * u), m = 470; return [x, m + (mische(Y0, Y1, v) - m) * k]; };
-    const aussen = c > 0, tuer = vieleck([V(0, 0), V(1, 0), V(1, 1), V(0, 1)], WEISS, 7) + (aussen ? linie(`M${V(0, 0.3).map(r1)}L${V(1, 0.3).map(r1)}`, 5) + vieleck([V(0.93, 0.36), V(0.86, 0.36), V(0.86, 0.58), V(0.93, 0.58)], INK, 6) + vieleck([V(0.93, 0.12), V(0.86, 0.12), V(0.86, 0.25), V(0.93, 0.25)], INK, 6) + vieleck([V(0.6, 0.38), V(0.3, 0.38), V(0.3, 0.6), V(0.6, 0.6)], WEISS, 4) + linie([0.43, 0.48, 0.53].map(v => `M${V(0.55, v).map(r1)}L${V(0.35, v).map(r1)}`).join(""), 4) : [0.2, 0.48, 0.76].map(v => vieleck([V(0.1, v), V(0.92, v), V(0.92, v + 0.08), V(0.1, v + 0.08)], WEISS, 5)).join(""));
+    const auf = sanft(f, 22, 24), stoss = [246, 262, 282].map((q, i) => f >= q ? Math.sin((f - q) * 1.1) * Math.exp(-(f - q) / 3) * [1, 1, 0.7][i] : 0).reduce((a, b) => a + b, 0), win = (f < AB_ ? offen_ * auf : folgt) + (f >= 221 ? Math.max(0, stoss) * 5 : 0);
+    const { V, tuer, c } = tuerBei(win);
     // Hinten im dritten Fach: erst Augen, dann der ganze Bestand
     const da = sanft(f, 74, 8), kommt = sanft(f, 118, 26), blinzel = [92, 100, 146].some(q => f >= q && f < q + 4) ? 0.05 : 1, zitt = f >= 104 && f < 122 ? 3 * Math.sin(f * 2.3) : 0, mx = X0 + 236 + 6 * Math.sin(f * 0.2) * kommt, my = 604 - 26 * kommt, ding = pelz(mx, my, mische(64, 148, kommt), mische(46, 94, kommt), f, kommt > 0 ? GRUEN : INK) + augen(mx, my - 6, mische(15, 30, kommt), da * blinzel, f < 104 ? -0.4 : -0.9);
     const fall_ = anteil(f, 124, 15), glas = f < 124 ? dose(X0 + 124 + zitt, 648, 88, 82) : f < 139 ? `<g transform="translate(${r1(mische(X0 + 124, X0 + 40, fall_))} ${r1(mische(648, 868, fall_ * fall_) - 60 * Math.sin(Math.PI * fall_))}) rotate(${r1(-100 * fall_)})">${dose(0, 0, 88, 82)}</g>` : `<g transform="translate(${X0 + 40} 878) rotate(-90)">${dose(0, 40, 88, 82)}</g>`, akten = `<g transform="translate(${r1(zitt * -1 + 70 * kommt)} 0) rotate(${r1(9 * kommt)} ${X0 + 330} 648)">${ordner(X0 + 288, 648, 56, 112)}${ordner(X0 + 348, 648, 56, 112)}</g>`;
@@ -396,6 +486,35 @@ const p40Kuehl = (() => {
     const drin = win > 1 ? (da > 0 ? ding : "") + akten + (f < 124 ? glas : "") + eck(X0 + 14, 648, B - 28, 14, WEISS, 5) : "";
     return drin + buesch + tuer + (f >= 124 ? glas : "") + nass + puppe(P) + knall;
   }, f => { const u = sanft(f, 58, 18) - sanft(f, 116, 22); return [mische(1, 1.5, u), 960, mische(540, 560, u)]; });
+  // Packung „Profil“: Mitte unten (x, y); breit unter 1 dreht sie um die Hochachse, kopf stellt sie auf den Kopf, seite: vorn oder hinten
+  const mono = (t, x, y, g) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="${g}">${t}</text>`;
+  const zettel = (t, y, w) => `<g transform="translate(0 ${y}) rotate(${w})">${eck(-62, -17, 124, 34, WEISS, 4)}${mono(t, 0, 10, 29)}</g>`;
+  const packung = (x, y, { breit = 1, kopf = 0, seite = 0, datum = false, name = false } = {}) => `<g transform="translate(${r1(x)} ${r1(y)}) translate(0 -78) rotate(${r1(kopf)}) scale(${Math.max(breit, .06).toFixed(3)} 1) translate(0 78)">${eck(-66, -122, 132, 122, WEISS, 5)}${vieleck([[-66, -122], [66, -122], [44, -146], [-44, -146]], GRUEN, 5)}${eck(-44, -160, 88, 14, WEISS, 5)}${seite ? linie("M-46,-98H46M-46,-80H30M-46,-62H46M-46,-44H12", 4) + eck(18, -32, 32, 20, INK, 0) : mono(TEXTE.packung, 0, -88, 32) + (datum ? zettel(TEXTE.datum, -56, -3) : "") + (name ? zettel(TEXTE.name, -20, 2) : "") + (datum || name ? "" : linie("M-46,-56H46M-46,-36H20", 4))}</g>`;
+  const brett = eck(X0 + 14, 648, B - 28, 14, WEISS, 5), nachbarn = dose(X0 + 300, 648, 88, 76) + ordner(X0 + 384, 648, 56, 112) + ordner(X0 + 446, 648, 56, 112);
+  // Küche mit Fenster: Dahinter steht nur eine Mauer
+  const mauer = [...Array(8)].map((_, i) => `M96,${190 + i * 42}H424` + [...Array(5)].map((_, k) => `M${130 + k * 72 + (i % 2 ? 36 : 0)},${190 + i * 42 - 42}v42`).join("")).join("");
+  const kueche = blatt0("p40f-r", zimmer(880) + eck(82, 134, 356, 392, WEISS, 6) + `<clipPath id="p40f-m"><rect x="96" y="148" width="328" height="364"/></clipPath><g clip-path="url(#p40f-m)">${linie(mauer, 3.5)}</g>` + eck(96, 148, 328, 364, "none", 5) + linie("M260,148V512", 9) + eck(62, 526, 396, 20, WEISS, 5) + gestell + innen);
+  const PX = X0 + 180, steht = { x: 742, y: 884, m: 1.32, wer: "dutt" };
+  const profil = gefilmt(276, kueche, f => {
+    const { V, tuer } = tuerBei(104 * sanft(f, 22, 24)), nimmt = sanft(f, 50, 13), holt = sanft(f, 66, 18), hat = f >= 64;
+    // drehen: Rückseite, auf den Kopf, wieder nach vorn. Gesucht wird das Datum
+    const um = Math.PI * (sanft(f, 98, 14) + sanft(f, 166, 14)), kopf = 180 * (sanft(f, 128, 14) - sanft(f, 150, 12)), heb = 34 * (sanft(f, 98, 10) - sanft(f, 180, 12));
+    const cx = mische(PX, steht.x + 84, holt), cy = mische(648, 706, holt) - 40 * Math.sin(Math.PI * holt) - heb, B2 = 62, bild = f < 50 ? "45ruhig" : f < 98 ? "45runter" : f < 166 ? "45zweifel" : f < 200 ? "45sorge" : "45links";
+    const P = { ...steht, bild, blick: 45, haelt: hat };
+    if (f < 48) P.b = ab_(V(0.9, 0.47), f < 34 ? sanft(f, 8, 12) : 1 - sanft(f, 34, 13));
+    else if (!hat) P.b = ab_([PX - 56, 590], nimmt);
+    else { P.b = [mische(PX - 56, cx + B2, holt), cy - mische(58, 16, holt)]; P.a = ab_([cx - B2, cy - 16], sanft(f, 70, 12), { haelt: true }); P.vb = P.va = "vorn"; P.davor = packung(cx, cy, { breit: Math.abs(Math.cos(um)), seite: Math.cos(um) < 0, kopf }); }
+    // Am Fenster: ein Blick über die Schulter, dann gilt alle Aufmerksamkeit der Mauer
+    const schielt = sanft(f, 116, 9) - sanft(f, 136, 7), zehen = sanft(f, 214, 10), Q = { x: 262 - 16 * sanft(f, 150, 14), y: 872, m: 1.2, wer: "wellen", bild: "180" + (schielt > .4 ? "rechts" : "ruhig"), blick: 180 - 62 * schielt, mehr: { huefte: [0, -3.2 * zehen], kopf: { neig: 5 * sanft(f, 150, 14) } } };
+    return nachbarn + (hat ? "" : packung(PX, 648)) + brett + tuer + puppe(Q) + puppe(P);
+  }, () => [1, 960, 540]);
+  const datum = gefilmt(228, kueche, f => {
+    const { tuer } = tuerBei(104), weg_ = (ab, y) => { const hin = sanft(f, ab, 16), da = f >= ab + 20, zur = sanft(f, ab + 22, 13); return { hin, da, zur, ort: [mische(steht.x + 90, PX - 60, hin), mische(640, y, hin)] }; };
+    const A = weg_(14, 592), C = weg_(66, 628), an = f < 52 ? A : C, traegt = !an.da && f >= (f < 52 ? 6 : 56), P = { ...steht, bild: f < 104 ? "45runter" : "45froh", blick: 45 };
+    if (f < 104) { const t = f < 52 ? 1 - A.zur : sanft(f, 54, 8) * (1 - C.zur); P.b = ab_(an.ort, t, { haelt: true }); P.vb = "vorn"; if (traegt) P.davor = `<g transform="translate(${r1(an.ort[0] + 60)} ${r1(an.ort[1])})">${zettel(f < 52 ? TEXTE.datum : TEXTE.name, 0, f < 52 ? -3 : 2)}</g>`; }
+    return nachbarn + packung(PX, 648, { datum: A.da, name: C.da }) + brett + tuer + puppe(P);
+  }, f => { const u = sanft(f, 112, 26); return [mische(1, 1.7, u), mische(960, 960, u), mische(540, 560, u)]; });
+  return [bestand, profil, datum];
 })();
 
 /* ---- 446 Öffner in der Kiste ---- */
@@ -479,6 +598,42 @@ const p40Kartoffel = (() => {
   });
 })();
 
+/* ---- 840, 851 Heiße Liste: ohne Landung und mit Topflappen ----
+   Dieselbe Küche wie 371; statt der Akte dampft eine Liste auf einem Klemmbrett */
+const heisseListe = id => ({
+  R: `url(#${id})`,
+  grund: blatt0(id, kacheln(0, 1920, 340, 740, 80) + linie("M0,340H1920", 5) + bord(110, 600, 230, `url(#${id})`) + topfklein(230, 228, 130, 90) + tassen(340, 228, 3) + eck(780, 60, 360, 190, WEISS, 6) + vieleck([[780, 250], [1140, 250], [1220, 330], [700, 330]], INK, 6) + linie("M820,100h280M820,130h280", 4) + bord(1330, 1820, 230, `url(#${id})`) + tellerhoch(1390, 228, 5) + topfklein(1680, 228, 140, 80)),
+  brett: ([x, y], w) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${eck(-98, -72, 196, 144, WEISS, 6)}${eck(-34, -88, 68, 28, INK, 5)}${[-34, 0, 34].map((q, i) => eck(-74, q - 9, 18, 18, WEISS, 3.5) + linie(`M-42,${q}h${[104, 76, 92][i]}`, 5)).join("")}</g>`
+});
+const p40Ohne = (() => {
+  const L = heisseListe("p40l-r"), X = [430, 960, 1490], HY = 690, T = 96, FL = 15, WER = ["grau", "locs", "halboffen"], RUNDE = [[4, 0, 1], [28, 1, 2], [52, 2, 1], [76, 1, 0]], WEGE = [-T, 0, T].flatMap(z => RUNDE.map(([a, p, q]) => [a + z, p, q]));
+  return effekt(T, L.grund, f => {
+    let ort = [X[0], HY], dreh = 0, bei = 0, flug = false, an = -99;
+    for (const [ab, p, q] of WEGE) { if (f < ab) break; const u = anteil(f, ab, FL); if (u < 1) { flug = true; bei = -1; ort = [mische(X[p], X[q], u), HY - 1120 * u * (1 - u)]; dreh = 360 * u * Math.sign(q - p); } else { flug = false; bei = q; an = ab + FL; ort = [X[q] + 6 * Math.sin(f * 2.4), HY + 26 * Math.sin(Math.PI * anteil(f, an, 9))]; dreh = 0; } }
+    const P = X.map((x, j) => {
+      const heiss = bei === j, los = WEGE.filter(q => q[1] === j && f >= q[0] && f < q[0] + 22).map(q => 1 - (f - q[0]) / 22)[0] || 0, wartet = WEGE.find(q => q[2] === j && f >= q[0] - 4 && f < q[0] + FL), p = { wer: WER[j], bild: "0" + (heiss ? "muehe" : wartet ? "staunt" : los > .4 ? "sorge" : ort[0] > x ? "rechts" : "links"), x, y: 960, m: 1.2 }, wedel = 22 * Math.sin(f * 2.1) * los;
+      if (heiss) { p.a = [ort[0] - 104, ort[1] + 24]; p.b = [ort[0] + 104, ort[1] + 24]; }
+      else if (wartet) { const u = sanft(f, wartet[0] - 4, 12); p.a = ab_([x - 104, HY + 24], u); p.b = ab_([x + 104, HY + 24], u); }
+      else if (los > 0) { const u = Math.min(1, los * 2); p.a = ab_({ zu: [x - 122 + wedel, HY - 60], hand: "offen" }, u); p.b = ab_({ zu: [x + 122 + wedel, HY - 60], hand: "offen" }, u); }
+      return p;
+    });
+    return dampf(ort[0], ort[1] - 96, f, { n: 2, breit: 190, hoch: 150, w: 6 }) + P.map(puppe).join("") + platte(752, 878, L.R) + L.brett(ort, dreh) + (bei >= 0 ? finger(P[bei]) + (f - an < 7 ? funken(ort[0], ort[1] + 30, 134, 166, 0.06, 0.44, 5, 7) : "") : "");
+  });
+})();
+const p40Lappen = (() => {
+  const L = heisseListe("p40m-r"), X = 960, HY = 668, FANG = 58, STEHT = 112, LOS = 124;
+  const lappen = ([x, y], w) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${eck(-42, -42, 84, 84, GRUEN, 5)}${linie("M-42,-14H42M-42,14H42M-14,-42V42M14,-42V42", 3.5)}${linie("M42,-42q17,-15 21,2t-21,-2", 5)}</g>`;
+  return effekt(190, L.grund, f => {
+    // Die Liste kommt im Bogen von links oben, sinkt in die Hände, dann auf den Untersetzer
+    const u = anteil(f, 22, FANG - 22), da = f >= FANG, fed = da ? 34 * Math.sin(Math.PI * anteil(f, FANG, 12)) * (1 - anteil(f, FANG, 12) * .4) : 0, senkt = sanft(f, STEHT - 26, 22), ort = da ? [X, mische(HY + fed, 762, senkt)] : [mische(-240, X, u), HY - 1500 * u * (1 - u) + 120 * (1 - u)], dreh = da ? 0 : 540 * (u - 1);
+    const heb = sanft(f, 26, 20), los = sanft(f, LOS, 14), fasst = [[ort[0] - 112, ort[1] + 22], [ort[0] + 112, ort[1] + 22]], ruht = [[X - 168, 806], [X + 168, 806]], bereit = [[X - 128, HY + 14], [X + 128, HY + 14]];
+    const haende = [0, 1].map(i => f < FANG ? punkt(ruht[i], punkt(bereit[i], [X + (i ? 112 : -112), HY + 22], sanft(f, FANG - 6, 6)), heb) : punkt(fasst[i], ruht[i], los));
+    const P = { wer: "halboffen", bild: "0" + (f < 24 ? "ruhig" : f < FANG ? "links" : f < STEHT ? "runter" : f < LOS + 8 ? "runter" : "froh"), x: X, y: 960, m: 1.2, a: haende[0], b: haende[1] }, H2 = MENSCH.stelle(mensch(P)).haende;
+    const untersetzer = `<ellipse cx="${X}" cy="840" rx="142" ry="22" fill="${WEISS}"${st(5)}/><ellipse cx="${X}" cy="840" rx="92" ry="12" fill="none"${st(4)}/>`, kalt = 1 - sanft(f, LOS + 4, 36) * .8;
+    return dampf(ort[0], ort[1] - 96, f, { n: 2, breit: 190, hoch: 150, w: 6, staerke: kalt }) + puppe(P) + platte(752, 878, L.R) + untersetzer + (f >= 20 ? L.brett(ort, dreh) : "") + ueber(P, 752) + lappen(H2[0], 8) + lappen(H2[1], -8) + finger(P) + (f >= FANG && f < FANG + 7 ? funken(X, ort[1], 170, 206, 0.56, 0.94, 6, 7) : "");
+  });
+})();
+
 /* ---- 408 Rezept ohne Mengen ---- */
 const p40Rezept = (() => {
   const R = "url(#p40j-r)", BODEN_ = 858, TX = [1560, 1790], TY = 226;
@@ -509,5 +664,5 @@ const p40Rezept = (() => {
   });
 })();
 
-Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept });
+Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Profil, p40Datum, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept, p40DreiDeckel, p40Ruecken, p40Ohne, p40Lappen });
 }

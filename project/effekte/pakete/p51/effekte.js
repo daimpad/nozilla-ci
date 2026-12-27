@@ -43,10 +43,10 @@ const fotos = (pre, namen) => namen.map(n => { const b = B(n); return `<g id="${
 const foto = (pre, n, l = {}) => lage(`<use href="#${pre}-${n}"/>`, { um: [B(n).b / 2, B(n).h / 2], ...l });
 
 /* Film: Muster und Bilder einmal, dann je Stufe das ganze Bild */
-const legetrick = (id, n, { papier = [], bild = [] }, male) => ({
-  n,
-  baue(svg) { svg.innerHTML = `<defs>${RASTER(id)}${papiere(id, papier)}${fotos(id, bild)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.querySelector("rect ~ g"); this.f = -1; },
-  zeige(f) { const q = Math.floor(f / 3) * 3; if (q === this.f) return; this.f = q; this.g.innerHTML = male(q, id); }
+const legetrick = (id, n, { papier = [], bild = [], varianten }, male) => ({
+  n, ...(varianten ? { varianten } : {}),
+  baue(svg, v) { this.v = v; svg.innerHTML = `<defs>${RASTER(id)}${papiere(id, papier)}${fotos(id, bild)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.querySelector("rect ~ g"); this.f = -1; },
+  zeige(f) { const q = Math.floor(f / 3) * 3; if (q === this.f) return; this.f = q; this.g.innerHTML = male(q, id, this.v); }
 });
 const mensch = p => MENSCH.zeichne(p);
 
@@ -200,8 +200,31 @@ const p51himmel = legetrick("p51e", 225, { bild: ["himmel"] }, (f, id) => {
   return s + bild + quaste + figur;
 });
 
+/* ---- 807 Blatt im Eingabefeld: die Hand nimmt es mit ---- */
+const p51feld = legetrick("p51o", 243, { bild: ["griff"] }, (f, id) => {
+  const Y = 800, FX = 1010, g = 3.7, UY = Y + 40, fb = 460, fh = 330, mitte = Y - 70 - fh / 2;
+  // Der Rahmen steht auf zwei Füßen; die Hand reißt ihn schief, die Figur rückt ihn zweimal gerade
+  const kipp = f < 102 ? wackel(f, 5, .5).dreh : 9 * reihe(f, 102, [.6, 1.25, 1]) - 13 * reihe(f, 171, [.5, 1.1, 1]) + 4 * reihe(f, 204, [.6, 1.3, 1]);
+  const feld = lage(kasten(-fb / 2 - 26, -70, 30, 70) + kasten(fb / 2 - 4, -70, 30, 70) + kasten(-fb / 2 - 26, -70 - fh - 26, fb + 52, fh + 52, INK, 5) + kasten(-fb / 2, -70 - fh, fb, fh) + (f < 45 || f > 114 ? (Math.floor(f / 15) % 2 ? "" : zug(`M${-fb / 2 + 40},${-70 - fh + 40}v66`, 8)) : ""), { x: FX, y: Y, dreh: kipp, um: [0, 0] });
+  let s = NATUR.wolke(360, 230, 210, { form: 1 }) + NATUR.platte(150, 1770, Y, { tiefe: 210, dicke: 24 }) + feld;
+  // Das Blatt: in der Hand, im Feld, an der fotografierten Hand
+  const nimmt = f >= 93, legt = MENSCH.weich((f - 27) / 18), weg2 = f < 99 ? 0 : MENSCH.weich((f - 99) / 33) ** 1.4;
+  const FIG = 640, ha = [FIG + 29 * g, UY - 50 * g], ziel = [FX, mitte], bx = f < 27 ? ha[0] + 60 : mische(ha[0] + 60, ziel[0], legt) + 900 * weg2, by = f < 27 ? ha[1] - 20 : mische(ha[1] - 20, ziel[1], legt) - 780 * weg2, bw = (nimmt ? 9 * reihe(f, 96, [.4, 1]) + 16 * weg2 : mische(-6, 0, legt));
+  const blatt = lage(kasten(-105, -135, 210, 270, WEISS, 5) + zug("M-74,-96H20", 8) + zug("M-74,-54H74M-74,-22H60M-74,10H74M-74,42H40", 5) + kasten(-74, 74, 56, 34, GRUEN, 4.5), { x: bx, y: by, dreh: bw });
+  s += blatt;
+  if (f >= 72 && f < 135) { const an = f < 90 ? spur(f, [[72, [720, -640]], [84, [40, -30]], [90, [0, 0]]]) : [0, 0]; s += foto(id, "griff", { x: bx + 270 + an[0], y: by - 215 + an[1], dreh: -24 + .5 * bw, mass: .82 }); }
+  if (f >= 102 && f < 114) s += zug(`M${FX + 300},${Y - 330}l44,-16M${FX + 306},${Y - 290}h40`, 5);
+  // Dutt: legt ab, sieht der Hand nach, geht an den leeren Rahmen und rückt ihn zurecht
+  const RX = 664, griffe = [[FX - fb / 2 - 26, Y - 214], [FX - fb / 2 - 26, Y - 140]].map(([a, b]) => { const w = kipp * Math.PI / 180, dx = a - FX, dy = b - Y; return { zu: [FX + dx * Math.cos(w) - dy * Math.sin(w), Y + dx * Math.sin(w) + dy * Math.cos(w)], hand: "offen" }; });
+  const fasst = f >= 165 ? MENSCH.weich((f - 162) / 6) : 0, los = MENSCH.weich((f - 222) / 9), geht = f >= 132 && f < 162 ? MENSCH.gang(f, { von: FIG, bis: RX, y: UY, ab: 132, g, takt: 9, blick: 90 }) : null;
+  const haelt = f < 48 ? [{ zu: f < 27 ? [ha[0], ha[1]] : [Math.min(bx - 104, 746), Math.min(by + 60, UY - 48 * g)], hand: "faust" }, { zu: f < 27 ? [ha[0], ha[1] - 34] : [Math.min(bx - 104, 748), Math.min(by + 20, UY - 58 * g)], hand: "faust" }] : null, ruhig = [{ winkel: [8, 12] }, { winkel: [8, 12] }];
+  const arme = haelt || (f < 60 ? [0, 1].map(i => ({ von: { zu: [746 + 2 * i, UY - (48 + 10 * i) * g] }, nach: ruhig[i], t: MENSCH.weich((f - 45) / 12), hand: "offen" })) : fasst && !los ? griffe : f >= 99 && f < 132 ? [{ winkel: [70, 30], hand: "offen" }, { winkel: [60, 30], hand: "offen" }] : ruhig);
+  s += mensch({ ...(geht || { x: f < 132 ? FIG : RX, y: UY, blick: 90 }), g, wer: "dutt", arme: geht ? geht.arme : arme, kopf: { neig: f >= 84 && f < 132 ? -14 : f >= 165 && f < 222 ? 4 : 0 }, augen: f >= 87 && f < 132 ? "gross" : "punkt", brauen: f >= 87 && f < 132 ? "hoch" : f >= 222 ? "sorge" : "gerade", mund: f < 66 ? "froh" : f < 87 ? "ruhig" : f < 132 ? "staunen" : f < 222 ? "gerade" : "schief" });
+  return s;
+});
+
 /* ---- 480 Riesenblume am Amt ---- */
-const p51blume = legetrick("p51f", 243, { bild: ["iris"], papier: ["pack"] }, (f, id) => {
+const p51blume = legetrick("p51f", 243, { bild: ["iris"], papier: ["pack"], varianten: { amt: "Neben dem Amt", zentrum: "Neben einem Haus für alle" } }, (f, id, v) => {
   const Y = 800, BX = 900, w0 = [[42, .36], [69, .44], [96, .55], [120, .68], [144, .8]];
   // die Blume wächst in fünf Schüben, jeder schießt etwas über
   let m = .3; w0.forEach(([ab, z], i) => { if (f >= ab) { const v = i ? w0[i - 1][1] : .3; m = mische(v, z, reihe(f, ab, [.45, 1.15, .92, 1.04, 1])); } });
@@ -212,6 +235,8 @@ const p51blume = legetrick("p51f", 243, { bild: ["iris"], papier: ["pack"] }, (f
   let amt = kasten(-150, -16, 300, 16) + kasten(-132, -32, 264, 16) + kasten(-116, -150, 232, 118);
   for (let i = 0; i < 4; i++) amt += kasten(-104 + i * 60, -150, 24, 118, WEISS, 4);
   amt += kasten(-24, -112, 48, 80, INK, 4) + kasten(-134, -170, 268, 20) + vieleck([[-144, -170], [144, -170], [0, -240]]) + kreis(0, -194, 13, WEISS, 4) + zug("M0,-240V-300", 5) + form("M0,-300H56L42,-284L56,-268H0Z", WEISS, 4);
+  // Zweite Fassung: Haus mit zwei Geschossen, breiter Tür unter einem Vordach, Aushang und Wimpeln
+  if (v === "zentrum") amt = kasten(-140, -206, 280, 206) + kasten(-154, -222, 308, 18) + [-112, -30, 52].map(x => kasten(x, -184, 60, 52, WEISS, 4) + zug(`M${x + 30},-184v52`, 3.5)).join("") + kasten(-36, -96, 72, 96, INK, 4) + zug("M0,-96V0", 3.5).replaceAll(INK, WEISS) + vieleck([[-56, -100], [56, -100], [44, -118], [-44, -118]], WEISS, 4) + kasten(-118, -86, 58, 66, WEISS, 4) + zug("M-106,-70H-74M-106,-56H-80M-106,-42H-74", 3.5) + kasten(62, -86, 58, 52, WEISS, 4) + zug("M91,-86v52", 3.5) + zug("M-140,-222Q0,-196 140,-222", 3) + [-96, -48, 0, 48, 96].map(x => { const y = -222 + 13 * (1 - (x / 140) ** 2); return vieleck([[x - 12, y], [x + 12, y], [x, y + 24]], WEISS, 3); }).join("");
   s += lage(amt, { x: ax + (dreh > 0 ? 150 : -150), y: Y, dreh: dreh * .7, um: [dreh > 0 ? 150 : -150, 0] });
   if (stoss.some(([ab]) => f >= ab + 3 && f < ab + 12)) s += zug(`M${ax - 172},${Y - 4}h-40M${ax - 168},${Y - 26}h-26`, 5);
   // Erde aus Packpapier, Blume aus dem Stich
@@ -230,8 +255,8 @@ const p51blume = legetrick("p51f", 243, { bild: ["iris"], papier: ["pack"] }, (f
 });
 
 /* ---- 481 Gesicht aus drei Quellen ---- */
-const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["karte", "zeitung"] }, (f, id) => {
-  const g = 6.4, Y = 880, C = [1150, 410];
+const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["karte", "zeitung"], varianten: { standard: "die Person setzt die Teile", "von-selbst": "das Gesicht setzt sich von selbst zusammen" } }, (f, id, v) => {
+  const selbst = v === "von-selbst", g = 6.4, Y = 880, C = [1150, 410];
   let s = NATUR.platte(420, 1560, Y - 20, { tiefe: 130, dicke: 18 });
   // Standspiegel
   s += zug(`M900,${Y - 14}L960,700M1400,${Y - 14}L1340,700`, 16) + kasten(886, 90, 528, 660, WEISS, 6) + kasten(918, 122, 464, 596, WEISS, 4) + zug("M1300,150L1356,206M1262,150L1356,244", 4);
@@ -243,27 +268,31 @@ const p51gesicht = legetrick("p51g", 246, { bild: ["auge", "mund"], papier: ["ka
     { n: "mund", m: .74, a: [40, -30, 38], z: [0, 128, 0], gr: [-92, 0], ab: 27 },
     { n: "auge", m: .56, a: [-104, 92, -46], z: [-78, -50, 0], gr: [-66, 4], ab: 72 },
     { n: "auge", m: .56, a: [30, 196, 64], z: [82, -50, 0], gr: [-66, 6], ab: 138, sp: 1 }];
-  const geht = f >= 108 && f < 138, X0 = 800, X1 = 906, X = f < 108 ? X0 : f >= 138 ? X1 : X0;
+  // Von selbst: Die Schnipsel hängen verstreut im Raum und sagen einzeln nichts, dann gleitet einer nach dem anderen in den Spiegel
+  const LOSE = [[430, 250, 38], [600, -190, -46], [-520, -300, 64]], KL = [-790, 90, -24], uk = selbst ? MENSCH.weich((f - 24) / 27) : 1, Kx = selbst ? KL.map(q => q * (1 - uk)) : [0, 0, 0];
+  if (selbst) T.forEach((t, i) => { t.a = LOSE[i]; t.ab = [66, 99, 132][i]; });
+  const X0 = 800, X1 = selbst ? 800 : 906, geht = f >= 108 && f < 138 && !selbst, X = f < 108 ? X0 : f >= 138 ? X1 : X0;
   let teile = "", hd = null;
   const RUHE = x => [x + 11 * g, Y - 27 * g];
   T.forEach((t, i) => {
     const u = MENSCH.weich((f - t.ab - 12) / 21), k = f - t.ab, p = [0, 1, 2].map(j => mische(t.a[j], t.z[j], u)), a = p[2] * Math.PI / 180, o = [C[0] + p[0], C[1] + p[1]], G = [o[0] + (t.gr[0] * Math.cos(a) - t.gr[1] * Math.sin(a)), o[1] + (t.gr[0] * Math.sin(a) + t.gr[1] * Math.cos(a))];
     const druck = k >= 33 ? reihe(f, t.ab + 33, [1.1, .95, 1.03, 1]) : 1, w = k < 12 || k > 40 ? wackel(f, i + 5, 1) : { x: 0, y: 0, dreh: 0 };
     teile += foto(id, t.n, { x: o[0] + w.x, y: o[1] + w.y, dreh: p[2] + w.dreh, mass: t.sp ? [-t.m * druck, t.m * druck] : t.m * druck });
-    if (k >= 0 && k < 50) { const v = k < 12 ? MENSCH.weich(k / 12) : k > 38 ? 1 - MENSCH.weich((k - 38) / 12) : 1, r = RUHE(X); hd = r.map((q, j) => mische(q, G[j], v)); }
+    if (k >= 0 && k < 50 && !selbst) { const v = k < 12 ? MENSCH.weich(k / 12) : k > 38 ? 1 - MENSCH.weich((k - 38) / 12) : 1, r = RUHE(X); hd = r.map((q, j) => mische(q, G[j], v)); }
   });
-  s += lage(schnipsel(id, "karte", kopfform, { rand: 9, w: 3.5 }), { x: C[0], y: C[1], dreh: nick }) + (nick ? `<g transform="rotate(${r1(nick)} ${C[0]} ${C[1]})">${teile}</g>` : teile);
+  s += lage(schnipsel(id, "karte", kopfform, { rand: 9, w: 3.5 }), { x: C[0] + Kx[0], y: C[1] + Kx[1], dreh: nick + Kx[2] }) + (nick ? `<g transform="rotate(${r1(nick)} ${C[0]} ${C[1]})">${teile}</g>` : teile);
   const p = geht ? MENSCH.gang(f, { von: X0, bis: X1, y: Y, ab: 108, g, takt: 14 }) : f >= 195 ? MENSCH.gang(f, { von: X1, bis: X0 - 34, y: Y, ab: 195, g, takt: 12, blick: 90 }) : { x: X, y: Y, blick: 90 };
-  s += mensch({ ...p, g, wer: "", strich: 5.6, lehne: hd ? 12 : 0, mund: f > 192 ? "schief" : "ruhig", brauen: f > 192 ? "skeptisch" : "gerade", lid: MENSCH.lid(f, 3), kopf: { neig: f < 201 ? hd ? 3 : 0 : reihe(f, 201, [0, 4, 9, 12, 11]) }, arme: [hd ? { zu: hd, hand: "offen", lage: "vorn" } : f > 219 ? { von: { winkel: [8, 12] }, nach: { winkel: [40, 128] }, t: MENSCH.weich((f - 219) / 15), hand: "locker" } : { winkel: [8, 12] }, { winkel: [8, 12] }] });
+  s += mensch({ ...p, g, wer: "", strich: 5.6, lehne: hd ? 12 : 0, mund: f > 192 ? "schief" : "ruhig", brauen: f > 192 ? "skeptisch" : "gerade", lid: MENSCH.lid(f, 3), kopf: { neig: f < 201 ? hd ? 3 : selbst ? reihe(f, 40, [0, -3, -4, -5, -4, -4, -4, -3, -2, 0]) : 0 : reihe(f, 201, [0, 4, 9, 12, 11]) }, arme: [hd ? { zu: hd, hand: "offen", lage: "vorn" } : f > 219 ? { von: { winkel: [8, 12] }, nach: { winkel: [40, 128] }, t: MENSCH.weich((f - 219) / 15), hand: "locker" } : { winkel: [8, 12] }, { winkel: [8, 12] }] });
   return s;
 });
 
 /* ---- 482 Ausgeschnittenes Ja ---- */
-const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => {
+/* Bild f von 482, in Teilen: Platte mit Gestell, das beklebte Blatt, Haltung der Figur */
+const jaTeile = (f, id) => {
   const Y = 850, B0 = [880, 520];
   let s = NATUR.platte(300, 1720, Y - 10, { tiefe: 150, dicke: 20 });
   // Blatt auf einem Ständer: leere Zeilen, unten das Feld für die Antwort
-  s += zug(`M640,${Y - 26}L700,660M1120,${Y - 26}L1060,660`, 14) + kasten(560, 130, 640, 560, WEISS, 5.5) + zug("M610,190H900M610,232H1140M610,268H1100M610,304H1150", 5) + zug("M610,628H1150", 5) + `<rect x="640" y="344" width="480" height="268" fill="none"${strichel(4, ' stroke-dasharray="16 14"')}/>`;
+  s += zug(`M640,${Y - 26}L700,660M1120,${Y - 26}L1060,660`, 14); const gestell = s; s = kasten(560, 130, 640, 560, WEISS, 5.5) + zug("M610,190H900M610,232H1140M610,268H1100M610,304H1150", 5) + zug("M610,628H1150", 5) + `<rect x="640" y="344" width="480" height="268" fill="none"${strichel(4, ' stroke-dasharray="16 14"')}/>`;
   const J = "M-14,-92H58V-62H42V36Q42,92 -12,92Q-60,92 -60,42V28H-22V40Q-22,58 -10,58Q4,58 4,38V-62H-14Z", A = "M-26,-92H26L66,62H80V92H8V62H24L17,32H-18L-25,62H-8V92H-80V62H-66ZM0,-46L-11,4H11Z";
   const karten = [
     { d: J, p: [[-92, -112], [86, -118], [94, 106], [-84, 118]], a: "punkte", farbe: WEISS, z: [764, 478], dreh: -7, ab: 9, von: [-120, 700], huepfer: [[150, 800], [420, 812], [764, 478]] },
@@ -282,9 +311,32 @@ const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "li
   [[700, 372, -38, 129], [838, 384, 32, 138], [930, 380, -34, 147], [1068, 392, 40, 156]].forEach(([x, y, d, ab], i) => { if (f < ab) return; const u = reihe(f, ab, [-70, -24, 0]); const l = -58, r = 58, st = [[l, -17], [r, -17], [r - 8, -8], [r, 0], [r - 8, 8], [r, 17], [l, 17], [l + 8, 8], [l, 0], [l + 8, -8]]; s += lage(vieleck(st, PAPIER, 4) + zug(`M${l + 18},-6H${r - 18}M${l + 18},6H${r - 18}`, 1.8), { x, y: y + u, dreh: d + reihe(f, ab, [16, -6, 3, 0]) }); });
   // Figur daneben: Mund zu, schaut hin, hebt am Ende die leeren Hände
   const X = 1430, blickt = f < 24 ? 330 : 315, h = MENSCH.weich((f - 177) / 15);
-  s += mensch({ x: X, y: Y, g: 5, blick: blickt, wer: "dutt", strich: 5.3, mund: "gerade", augen: f > 168 ? "gross" : "punkt", brauen: f < 60 ? "gerade" : f < 168 ? "hoch" : "sorge", lid: MENSCH.lid(f, 5), kopf: { neig: f > 60 && f < 168 ? 4 : 0 }, arme: [0, 1].map(i => ({ von: { winkel: [9, 12] }, nach: { winkel: [38, 84] }, t: h, hand: h > .4 ? "offen" : "locker" })) });
-  return s;
+  return { gestell, blatt: s, figur: { x: X, y: Y, g: 5, blick: blickt, wer: "dutt", strich: 5.3, mund: "gerade", augen: f > 168 ? "gross" : "punkt", brauen: f < 60 ? "gerade" : f < 168 ? "hoch" : "sorge", lid: MENSCH.lid(f, 5), kopf: { neig: f > 60 && f < 168 ? 4 : 0 }, arme: [0, 1].map(i => ({ von: { winkel: [9, 12] }, nach: { winkel: [38, 84] }, t: h, hand: h > .4 ? "offen" : "locker" })) } };
+};
+const p51ja = legetrick("p51h", 222, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => { const { gestell, blatt, figur } = jaTeile(f, id); return gestell + blatt + mensch(figur); });
+
+/* ---- 882 Zerknülltes Ja ---- Beginnt mit dem letzten Bild von 482: Die Figur nimmt das Blatt ab, knüllt es zusammen und wirft es weg. */
+const p51zerknuellt = legetrick("p51n", 171, { papier: ["zeitung", "karo", "punkte", "linien"] }, (f, id) => {
+  const { gestell, blatt, figur } = jaTeile(219, id), Y = 850, g = 5, X = 1326, NIMMT = 48, KNUELLT = 66, WIRFT = 114, LIEGT = 129;
+  // Knäuel: ein Vieleck, das in Stufen kleiner wird; Falten, ein Rest Buchstabe und ein Rest vom grünen Papier bleiben sichtbar
+  const knaeuel = (r, saat) => { const n = 15, p = [...Array(n)].map((_, i) => { const w = PI2 * (i + .5 * zufall(i + saat * 5)) / n, k = r * (i % 2 ? .78 + .14 * zufall(i * 3 + saat) : .98 + .16 * zufall(i * 7 + saat)); return [k * Math.cos(w), k * Math.sin(w)]; }), q = [[-.42, -.3], [.1, -.46], [.46, -.08], [.2, .3], [-.3, .42], [-.08, .02]].map(([x, y], i) => [r * (x + .2 * (zufall(i + saat * 11) - .5)), r * (y + .2 * (zufall(i * 3 + saat * 13) - .5))]), L = l => `M${l.map(e => ecken([e])).join("L")}`; return vieleck(p, WEISS, 5.5) + vieleck([p[1], p[2], p[3], q[3], q[2]], GRUEN, 4) + vieleck([p[8], p[9], q[0], q[5]], INK, 3) + zug(L([p[11], q[1], q[5], q[3]]) + L([p[14], q[2], q[1]]) + L([p[6], q[4], q[5]]) + L([q[4], q[3], p[4]]) + L([p[12], [q[1][0] * .4 + p[13][0] * .6, q[1][1] * .4 + p[13][1] * .6]]), 3.5); };
+  const HAND = [X - 27 * g, Y - 50 * g], druck = f >= KNUELLT && f < WIRFT ? Math.floor((f - KNUELLT) / 6) % 2 : 0, r = reihe(f, KNUELLT, [164, 150, 154, 136, 140, 122, 126, 110, 112, 96, 98, 84, 84, 76]);
+  const paar = b => [{ zu: [HAND[0] - (b - 14), HAND[1] + 8], hand: "offen", lage: "vorn" }, { zu: [HAND[0] + (b - 14), HAND[1] - 4], hand: "offen", lage: "vorn" }];
+  const RAND = [1196, 470], hoch = [{ winkel: [150, 24], hand: "offen" }, { winkel: [30, 40] }], weit = [{ winkel: [66, 6], hand: "offen" }, { winkel: [18, 20] }];
+  let p = spiel(f, { ...figur, lid: undefined }, [[12, 9, { arme: [{}, {}], brauen: "tief", mund: "gepresst", augen: "punkt" }], [21, 9, { blick: 270 }], [30, "geh", X, { takt: 9, schritt: 21 }], [NIMMT - 9, 9, { arme: [{ winkel: [14, 20] }, { zu: RAND, hand: "faust" }], lehne: 6 }], [NIMMT, 9, { lehne: -8, arme: [{ winkel: [40, 60], hand: "faust" }, { zu: [X - 14 * g, Y - 58 * g], hand: "faust" }] }]]);
+  if (f >= KNUELLT) { const b = r * (druck ? .82 : 1); p = { ...p, blick: 285, lehne: druck ? 8 : 2, augen: druck ? "kneifen" : "punkt", arme: paar(Math.min(b, 112)), kopf: { neig: druck ? 7 : 2 } }; }
+  if (f >= WIRFT) p = spiel(f, { ...p, blick: 285 }, [[WIRFT, 6, { lehne: -10, arme: hoch, augen: "punkt" }], [WIRFT + 6, 5, { lehne: 14, arme: weit }], [LIEGT + 3, 9, { blick: 315, lehne: 0, arme: [{}, {}], brauen: undefined, mund: "gerade", kopf: { neig: 0 } }], [LIEGT + 15, 9, { mund: "laecheln" }]]);
+  let bl = "", vorn = "", k = "";
+  if (f < NIMMT) bl = blatt;
+  else if (f < KNUELLT) { const u = Math.min((f - NIMMT) / 3, 5); vorn = lage(blatt, { x: 880 + [40, 90, 150, 200, 236, 260][Math.floor(u)], y: 410 + [-6, 8, 40, 80, 120, 150][Math.floor(u)], dreh: [3, 9, 6, -4, -10, -6][Math.floor(u)], mass: [1, .96, .88, .78, .66, .56][Math.floor(u)], um: [880, 410] }); }
+  else if (f < WIRFT + 6) { const w = f < WIRFT ? HAND : M_([X + 4 * g, Y - 96 * g], HAND, (WIRFT + 6 - f) / 6); k = lage(knaeuel(r, 3 + Math.floor((f - KNUELLT) / 12)), { x: w[0], y: w[1], dreh: (f - KNUELLT) * 2.3 }); }
+  else { const u = Math.min((f - WIRFT - 6) / (LIEGT - WIRFT - 6), 1), v = Math.min(Math.max((f - LIEGT) / 9, 0), 1), Z = [470, Y - 34], Q = [330, Y - 34]; vorn = lage(knaeuel(76, 6), { x: v ? mische(Z[0], Q[0], v) : mische(X, Z[0], u), y: v ? Z[1] - 60 * v * (1 - v) * 2 : mische(Y - 96 * g, Z[1], u * u) - 60 * Math.sin(Math.PI * u), dreh: 115 - 210 * u - 80 * v }); }
+  // Ruck beim Zusammendrücken
+  if (druck) k += [-1, 1].map(q => zug(`M${HAND[0] + q * (r + 34)},${HAND[1] - 60}l${q * 30},-18M${HAND[0] + q * (r + 40)},${HAND[1] + 10}h${q * 32}`, 5)).join("");
+  return gestell + bl + (f >= NIMMT ? zug("M700,600H1060", 14) : "") + mensch({ ...p, ding: k || undefined }) + vorn;
 });
+const M_ = (a, b, t) => a.map((v, i) => mische(v, b[i], t));
+
 
 /* ---- 483 Plakatwand in Schichten ---- */
 /* Teil eines Vielecks auf der Seite der Geraden durch m mit Richtung n, auf der (p − m)·n ≥ 0 liegt */
@@ -546,5 +598,5 @@ const p51sphinx = legetrick("p51n", 288, { bild: ["sphinxleib", "sphinxkopf", "s
   const hinten = f >= 177;
   return s + (hinten ? taube : "") + sphinx + tafel + mensch(p) + (hinten ? "" : taube);
 });
-Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte, p51sphinx });
+Object.assign(EFFEKTE, { p51stadt, p51kopf, p51telefon, p51hand, p51feld, p51himmel, p51blume, p51gesicht, p51ja, p51plakat, p51maschine, p51teile, p51album, p51haelfte, p51sphinx, p51zerknuellt });
 }

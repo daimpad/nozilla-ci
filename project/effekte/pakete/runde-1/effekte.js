@@ -254,6 +254,32 @@ const maus = {
   }
 };
 
+/* ---- 896 Der Zeiger hält das Blatt hoch: aus der falschen Straße, in der anderen fehlt es ---- */
+const zeigerHaelt = {
+  n: 192,
+  baue(svg) {
+    const s = this.s = 3.3, id = "zha-r", R = `url(#${id})`, P = (...q) => ecken(q.map(x => ipw(...x, s))), flach = (q, fill, w = 3.5, mehr = "") => `<polygon points="${P(...q)}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"${mehr}/>`;
+    this.o = [880, 178]; this.R = P;
+    // Haus mit Satteldach, der First läuft längs der Straße
+    const haus_ = (r, l) => { const a = 1.7, b = 1.3, h = 15, t = 11; return kasten(r, l, 0, a, b, h, s, R, WEISS, WEISS) + flach([[r + a, l, h], [r + a, l + b / 2, h + t], [r + a, l + b, h]], WEISS) + flach([[r - .1, l + b + .12, h - 1], [r + a + .1, l + b + .12, h - 1], [r + a + .1, l + b / 2, h + t], [r - .1, l + b / 2, h + t]], INK) + flach([[r + .65, l + b, 0], [r + 1.05, l + b, 0], [r + 1.05, l + b, 9], [r + .65, l + b, 9]], WEISS); };
+    const strasse = l => flach([[0, l, 0], [12, l, 0], [12, l + 1.5, 0], [0, l + 1.5, 0]], R) + [0, 1, 2, 3, 4, 5].map(i => flach([[.6 + i * 2, l + .7, 0], [1.6 + i * 2, l + .7, 0], [1.6 + i * 2, l + .84, 0], [.6 + i * 2, l + .84, 0]], WEISS, 0)).join("");
+    this.blatt = (r, l, fill, mehr) => flach([[r, l, 0], [r + .75, l, 0], [r + .75, l + 1.02, 0], [r, l + 1.02, 0]], fill, 4, mehr); const zeilen = (r, l) => [.25, .5, .75].map(t => flach([[r + .16, l + t, 0], [r + .58, l + t, 0]], "none", 3)).join("");
+    let d = `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(${this.o[0]} ${this.o[1]})">${kasten(0, 0, -8, 12, 9.4, 8, s, R, WEISS, WEISS, 5)}`;
+    for (const [l, hl] of [[1.75, .15], [6.45, 4.85]]) { d += strasse(l); for (let i = 0; i < 5; i++) d += haus_(.5 + i * 2.35, hl); for (let i = 0; i < 5; i++) { const r = 1 + i * 2.35, q = l + 1.62; d += l > 3 && i === 2 ? this.blatt(r, q, "none", ' stroke-dasharray="11 9"') : this.blatt(r, q, WEISS) + zeilen(r, q); } }
+    svg.innerHTML = d + "</g><g></g>"; this.v = svg.lastElementChild; this.start = [6.9, 3.42];
+  },
+  zeige(f) {
+    const s = this.s, [r, l] = this.start, L = [[r, l, 0], [r + .75, l, 0], [r + .75, l + 1.02, 0], [r, l + 1.02, 0]].map(q => { const z = ipw(...q, s); return [z[0] + this.o[0], z[1] + this.o[1]]; });
+    // aufrecht im Bild: 230 breit, 312 hoch; die Ecken wandern von der Straße dorthin
+    const u = weg(f, 66, 34), M = [1180 + 4 * Math.sin(f * .07) * weg(f, 104, 20), 318 + 7 * Math.sin(f * .09) * weg(f, 104, 20)], Z = [[-115, -156], [115, -156], [115, 156], [-115, 156]].map(q => [q[0] + M[0], q[1] + M[1]]), Q = L.map((q, i) => [mische(q[0], Z[i][0], u), mische(q[1], Z[i][1], u) - 60 * Math.sin(Math.PI * u)]);
+    const an = (x, y) => [0, 1].map(k => mische(mische(Q[0][k], Q[1][k], x), mische(Q[3][k], Q[2][k], x), y)), z = weg(f, 14, 32), griff = an(.8, .82), sp = f < 62 ? [mische(1980, griff[0], z), mische(980, griff[1], z)] : griff, druck = f >= 48 && f < 100 ? .92 : 1, klick = f >= 50 && f < 60, m = 2.1 * druck;
+    const zeile = y => `M${ecken([an(.16, y)])}L${ecken([an(y > .6 ? .5 : .84, y)])}`;
+    this.v.innerHTML = `<polygon points="${ecken(Q)}" fill="${GRUEN}" stroke="${INK}" stroke-width="${r1(mische(4, 7, u))}" stroke-linejoin="round"/><path d="${[.2, .34, .48, .62].map(zeile).join("")}" stroke="${INK}" stroke-width="${r1(mische(3, 9, u))}" fill="none"/>` +
+      (klick ? `<g transform="translate(${r1(sp[0])} ${r1(sp[1])})" stroke="${INK}" stroke-width="8">${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = Math.PI * (.62 + i * .21), k = .9 + .06 * (f - 50); return `<line x1="${r1(44 * k * Math.cos(a))}" y1="${r1(44 * k * Math.sin(a))}" x2="${r1(88 * k * Math.cos(a))}" y2="${r1(88 * k * Math.sin(a))}"/>`; }).join("")}</g>` : "") +
+      `<g transform="translate(${r1(sp[0])} ${r1(sp[1])}) scale(${m})"><polygon points="${ZEIGER}" transform="translate(9 9)"/><polygon points="${ZEIGER}" fill="#fff" stroke="${INK}" stroke-width="4.5" stroke-linejoin="miter"/></g>`;
+  }
+};
+
 /* ---- 8 Tastatur -------------------------------------------------------- */
 const tastatur = {
   n: 168,
@@ -358,5 +384,5 @@ const stoerung = {
   }
 };
 
-Object.assign(EFFEKTE, { gluehen, strahlen, loch, schere, beben, epizentrum, maus, tastatur, zerfall, stoerung });
+Object.assign(EFFEKTE, { gluehen, strahlen, loch, schere, beben, epizentrum, maus, zeigerHaelt, tastatur, zerfall, stoerung });
 }

@@ -45,6 +45,36 @@
   }
  },
  {
+  "id": "grenzkontrolle",
+  "js": "p46grenze",
+  "nr": 721,
+  "name": "An der Grenze",
+  "kategorie": "themenbilder",
+  "text": "Ein Papier will einreisen, und am Schalter wird nach seiner Herkunft gefragt. In der ersten Fassung geht der Koffer auf und ist leer, in der zweiten blättert der Beamte den Pass durch und stempelt: abgelaufen. Es passt zu Auskünften ohne Quelle und zu Unterlagen, die nicht mehr gelten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auskunft ohne Quelle, veraltete Unterlage"
+  }
+ },
+ {
+  "id": "drei-tore",
+  "js": "p46tore",
+  "nr": 722,
+  "name": "Drei Tore für Akten",
+  "kategorie": "themenbilder",
+  "text": "Drei Akten werden gefragt, wohin sie wollen. Die erste darf durch jedes Tor, die zweite nur durch das mit dem Vertrag, die dritte dreht um und geht nach Hause. Es passt zu Schutzstufen für Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 304,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Schutzstufen für Daten"
+  }
+ },
+ {
   "id": "sandfoermchen",
   "js": "p46sand",
   "nr": 350,

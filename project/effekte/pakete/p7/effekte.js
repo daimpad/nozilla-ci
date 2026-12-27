@@ -369,12 +369,14 @@ const wuerfelAnzug = {
 
 /* ---- 95 Lernende Kopiermaschine ---- */
 const kopierKette = {
-  n: 216,
-  baue(svg) {
+  n: 216, varianten: { haus: "Vorlage mit Haus", kurstext: "Vorlage ist ein Text" },
+  baue(svg, v) {
     svg.innerHTML = papier("p7k-r") + strich("M60,150H1860", 7) + "<g></g><g></g><g></g>" + strich("M60,838H1860M60,862H1860", 6);
     [this.kopien, this.licht, this.maschine] = [...svg.children].slice(-4, -1);
     // Vorlage: Haus mit Baum und zwei Zeilen Text, als Punktzüge in feinen Schritten
     const zuege = [[[-78, 30], [-78, -34], [-28, -84], [22, -34], [22, 30], [-78, 30]], [[-88, -26], [-28, -88], [32, -26]], [[-40, 30], [-40, -6], [-14, -6], [-14, 30]], [[-62, -26], [-46, -26], [-46, -10], [-62, -10], [-62, -26]], [[66, 30], [66, -10]], [[66, -10], [46, -22], [44, -46], [66, -62], [88, -46], [86, -22], [66, -10]], [[-90, 30], [94, 30]], [[-90, 62], [86, 62]], [[-90, 88], [40, 88]]];
+    // der Text: Überschrift, Absätze aus Wörtern und ein Anfangsbuchstabe
+    if (v === "kurstext") { const w = (y, ...l) => { let x = -90; return l.map(b => { const q = [[x, y], [x + b, y]]; x += b + 16; return q; }); }; zuege.splice(0, zuege.length, [[-90, -112], [34, -112]], [[-90, -100], [34, -100]], [[-90, -106], [34, -106]], [[-88, -66], [-88, -28], [-58, -28], [-58, -66], [-88, -66]], ...w(-66, 0, 0, 0, 0).slice(4), ...[[-66, 40, 60], [-32, 66, 34]].flatMap(([y, a, b]) => [[[-40, y], [-40 + a, y]], [[-24 + a, y], [-24 + a + b, y]]]), ...w(4, 52, 74, 26), ...w(36, 30, 40, 78), ...w(68, 70, 34, 44), ...w(100, 44, 60)); }
     this.z = zuege.map(p => { const q = []; for (let i = 0; i + 1 < p.length; i++) { const n = Math.max(Math.round(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / 13), 1); for (let j = 0; j < n; j++) q.push([mische(p[i][0], p[i + 1][0], j / n), mische(p[i][1], p[i + 1][1], j / n)]); } q.push(p[p.length - 1]); return q; });
     this.stufen = [0, 1, 2, 3, 4, 5].map(k => this.blatt(k));
   },
@@ -559,5 +561,62 @@ const anleitungAutomat = {
   }
 };
 
+/* ---- Fassungen für einzelne Folgen, mit den Hilfen aus Paket 48 in einem eigenen Block ---- */
+const fassungen = (() => {
+const linie = (w = 4) => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
+const rechteck = (x, y, b, h, fill = WEISS, w = 5, mehr = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(b)}" height="${r1(h)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const vieleck = (p, fill = WEISS, w = 5, mehr = "") => `<polygon points="${ecken(p)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const strich = (d, w = 5, mehr = "") => `<path d="${d}" fill="none"${linie(w)}${mehr}/>`;
+const hell = (d, w = 3.5, mehr = "") => `<path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${w}" stroke-linejoin="round"${mehr}/>`;   // Linie auf einer schwarzen Fläche
+const kreis = (x, y, r, fill = WEISS, w = 5) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"${linie(w)}/>`;
+const am = (x, y, innen, mehr = "") => `<g transform="translate(${r1(x)} ${r1(y)})${mehr}">${innen}</g>`;
+const wort = (t, x, y, g = 32, farbe = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" fill="${farbe}"${mehr}>${t}</text>`;
+function setze(g, svg) { if (g.bild !== svg) { g.bild = svg; g.innerHTML = svg; } }
+const grund = (id, innen = "") => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${innen}`;
+const weich = (f, ab, n) => { const u = anteil(f, ab, n); return u * u * (3 - 2 * u); };
+const feder = (f, ab, takt = 0.7, zaeh = 7) => f < ab ? 0 : Math.exp(-(f - ab) / zaeh) * Math.sin((f - ab) * takt);
+
+/* ---- 937 Das mittlere Feld als Motorhaube (Fortsetzung von 63) ------------------
+   Eine große Hand tippt auf das mittlere von drei Feldern. Es klappt auf wie eine Haube, dahinter stehen saubere Zahnräder, ganz still. */
+const p7motorfeld = {
+  n: 176, TEXTE: ["INPUT", "MOTOR", "OUTPUT"], X: [390, 960, 1530], B: 500, H: 440, Y: 250, TIPPT: 44, AUF: 58,
+  baue(svg) {
+    svg.innerHTML = grund("p7m", `<g></g><g></g><g></g>`); [this.brett, this.klappe, this.hand] = svg.querySelectorAll("svg > g");
+    const { TEXTE, X, B, H, Y } = this; let s = rechteck(80, 160, 1760, 640, WEISS, 7) + strich("M100,180H1820V780H100Z", 3.5) + [[104, 184], [1816, 184], [104, 776], [1816, 776]].map(([x, y]) => kreis(x, y, 9, INK, 2)).join("");
+    for (const i of [0, 2]) s += rechteck(X[i] - B / 2, Y, B, H, PAPIER, 5) + wort(TEXTE[i], X[i], Y + H - 38, 52);
+    // Sinnbilder in den äußeren Feldern: hinein, heraus
+    s += am(X[0], Y + 160, rechteck(-30, -84, 130, 168, WEISS, 5) + strich("M-140,0H18M-14,-32L20,0L-14,32", 14)) + am(X[2], Y + 160, rechteck(-100, -84, 130, 168, WEISS, 5) + strich("M-18,0H140M108,-32L142,0L108,32", 14));
+    // hinter der Haube: schwarzer Raum mit Zahnrädern, eine Welle, nichts dreht sich
+    const [x0, y0] = [X[1] - B / 2, Y]; const rad = (x, y, r, n, w) => { const p = []; for (let i = 0; i < n; i++) for (const [a, q] of [[-.3, 0], [-.18, 1], [.18, 1], [.3, 0]]) { const v = w + (i + a) * PI2 / n; p.push([x + (r + q * 17) * Math.cos(v), y + (r + q * 17) * Math.sin(v)]); } let g = vieleck(p, WEISS, 4) + kreis(x, y, r * .74, WEISS, 3.5); for (let i = 0; i < 5; i++) { const v = w + i * PI2 / 5; g += kreis(x + r * .47 * Math.cos(v), y + r * .47 * Math.sin(v), r * .15, INK, 2); } return g + kreis(x, y, r * .2, INK, 2) + kreis(x, y, r * .09, WEISS, 2); };
+    s += rechteck(x0, y0, B, H, INK, 5) + hell(`M${x0 + 16},${y0 + 16}H${x0 + B - 16}V${y0 + H - 16}H${x0 + 16}Z`, 3.5) + rad(X[1] - 104, Y + 254, 98, 16, .1) + rad(X[1] + 68, Y + 142, 74, 12, .22) + rad(X[1] + 132, Y + 308, 70, 12, .13) + rad(X[1] - 118, Y + 84, 38, 8, .2);
+    s += [[X[1] - 210, Y + 392], [X[1] + 210, Y + 392], [X[1] + 210, Y + 48], [X[1] - 210, Y + 48]].map(([x, y]) => kreis(x, y, 8, WEISS, 2)).join("");
+    setze(this.brett, s);
+  },
+  zeige(f) {
+    const { TEXTE, X, B, H, Y, TIPPT, AUF } = this, druck = Math.sin(Math.PI * anteil(f, TIPPT, 12)), ab = AUF, t = anteil(f, ab, 20), phi = t <= 0 ? 0 : 108 * (1 - (1 - t) ** 3) + 7 * feder(f, ab + 18, .5, 9), a = phi * Math.PI / 180;
+    // Haube: Scharnier oben, sie kommt dem Blick entgegen und steht offen über dem Feld
+    const x0 = X[1] - B / 2, P = (u, v) => { const z = v * H * Math.sin(a), y = v * H * Math.cos(a), k = 1 + z / 2300; return [X[1] + (u - .5) * B * k, Y + 3 + (y - (z * .1)) * k]; };
+    const e = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], innen = phi > 90; let s = "";
+    const tief = 4 * druck;
+    if (phi < .5) s = am(0, tief, rechteck(x0, Y, B, H, GRUEN, 5) + haubenzeichen(X[1], Y + 160) + wort(TEXTE[1], X[1], Y + H - 38, 52));
+    else { const m = [(e[1][0] - e[0][0]) / B, 0, (e[3][0] - e[0][0]) / H, (e[3][1] - e[0][1]) / H, e[0][0], e[0][1]].map(q => q.toFixed(4)).join(" ");
+      s = vieleck(e, innen ? "url(#p7m)" : GRUEN, 5) + (innen ? strich([.2, .4, .6, .8].map(u => `M${ecken([P(u, .1)])}L${ecken([P(u, .9)])}`).join(""), 3.5) : phi < 70 ? `<g transform="matrix(${m})">${haubenzeichen(B / 2, 160)}${wort(TEXTE[1], B / 2, H - 38, 52)}</g>` : "") + vieleck([e[3], e[2], [e[2][0], e[2][1] + 12], [e[3][0], e[3][1] + 12]], WEISS, 5);
+      if (t >= 1) for (const u of [.06, .94]) { const q = P(u, .92), r = [x0 + u * B, Y + 70]; s += strich(`M${ecken([q])}L${ecken([r])}`, 9); } }
+    s += rechteck(x0 + 60, Y - 10, 70, 16, WEISS, 4) + rechteck(x0 + B - 130, Y - 10, 70, 16, WEISS, 4);
+    // stiller Glanz: einmal blitzt ein Rad, sonst bewegt sich nichts
+    const g = anteil(f, 104, 16), gl = Math.sin(Math.PI * g); if (gl > .02) s += am(X[1] + 112, Y + 92, `<path d="M0,-34Q4,-4 34,0Q4,4 0,34Q-4,4 -34,0Q-4,-4 0,-34Z" fill="${WEISS}"${linie(3)}/>`, ` scale(${gl.toFixed(3)})`);
+    setze(this.klappe, s);
+    // Hand kommt von rechts unten, tippt, zieht sich zurück
+    const da = weich(f, 8, 26), weg_ = weich(f, TIPPT + 9, 24), z = [X[1] + 40, Y + 250], h = [z[0] + 700 * (1 - da) + 900 * weg_, z[1] + 760 * (1 - da) + 900 * weg_ - 46 * weich(f, TIPPT - 10, 7) * (1 - weich(f, TIPPT - 2, 5)) + 6 * druck];
+    if (f < TIPPT + 34) { const q = handZeichnen({ haltung: "tippt", ansicht: "ruecken", an: "zeigefinger", x: h[0], y: h[1], g: .62, dreh: -34, arm: 2400, strich: 5 }); setze(this.hand, q.ganz); } else setze(this.hand, "");
+  }
+};
+/* Motorhaube als kleines Zeichen auf dem Feld: Zahnrad mit Schlitz */
+function haubenzeichen(x, y) { const p = []; for (let i = 0; i < 10; i++) for (const [a, q] of [[-.3, 62], [-.18, 82], [.18, 82], [.3, 62]]) { const v = (i + a) * PI2 / 10; p.push([x + q * Math.cos(v), y + q * Math.sin(v)]); } return vieleck(p, WEISS, 5) + kreis(x, y, 24, INK, 3); }
+
+return { p7motorfeld };
+})();
+
 Object.assign(EFFEKTE, { papageiRechner, sechsterFinger, motorhaube, orakel, wuerfelAnzug, kopierKette, heisseLuft, leeresFach, anleitungAutomat });
+Object.assign(EFFEKTE, fassungen);
 }

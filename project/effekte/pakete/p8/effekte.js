@@ -483,5 +483,46 @@ const umkleide = {
   }
 };
 
-Object.assign(EFFEKTE, { hausGlas, kruemelspur, datendiaet, schluesselbund, schredder, maskenball, umkleide });
+/* ---- 800 Der fremde Schlüssel am Bund ---- */
+const p8fremd = {
+  n: 200, varianten: { fremd: "Schild fällt heraus", tausch: "Hand tauscht den Schlüssel" },
+  baue(svg, v) {
+    this.v = v === "tausch" ? "tausch" : "fremd"; this.texte = { schild: "PRIVAT" };
+    svg.innerHTML = papierfrei("p8b-r") + "<g></g>"; this.g = svg.lastElementChild;
+  },
+  /* Schlüssel j am Ring: Winkel um die Ringmitte in Grad, 0 hängt senkrecht */
+  zeige(f) {
+    const tausch = this.v === "tausch", M = [900, 196], R = 104, S = 2.55, weich = MENSCH.weich, art = [0, 0, 0, 0];
+    const stoss = (ab, h, n = 34) => f < ab ? 0 : h * Math.exp(-(f - ab) / n * 3) * Math.sin((f - ab) * .42);
+    // Vier gleiche Schlüssel und ein fremder. Das Schild hängt an ihm, erst dahinter, dann fällt es heraus
+    const faellt = tausch ? 1 : weich(anteil(f, 26, 12)), rueckt = tausch ? 1 : weich(anteil(f, 66, 18)), weg1 = tausch ? weich(anteil(f, 34, 26)) : 0, neu1 = tausch ? weich(anteil(f, 82, 26)) : 0, rein = tausch ? weich(anteil(f, 124, 16)) : 0;
+    const eng = [-42, -22, -2, 18], fort = [-58, -41, -24, -7], gleich = [-46, -23, 0, 23];
+    const wackel = j => (tausch ? stoss(36, 7) + stoss(108, 7) : stoss(0, 5) + stoss(30, 6)) * (1 - j * .1) + (rueckt > 0 && rueckt < 1 ? 2.4 * Math.sin(f * .9 + j) : 0);
+    const an = (w, i, x = 0, y = 0, fuell) => { const a = w * Math.PI / 180; let k = schluesselbund.schluessel(i, 5 / S); if (fuell) k = k.replace(`fill="${WEISS}"`, `fill="${WEISS}"`).replace(/(Q-28,40 -30,14Z" fill=")[^"]+/, `$1${GRUEN}`); return `<g transform="translate(${r1(M[0] - Math.sin(a) * R + x)} ${r1(M[1] + Math.cos(a) * R + y)}) rotate(${r1(w)}) scale(${S})">${k}</g>`; };
+    let hinten = "", s = "", vorn = "", hand = "";
+    // Nagel, Ring
+    const ring = `<circle cx="${M[0]}" cy="${M[1]}" r="${R}" fill="none" stroke="${INK}" stroke-width="21"/><circle cx="${M[0]}" cy="${M[1]}" r="${R}" fill="none" stroke="${WEISS}" stroke-width="10"/>`;
+    // Der Ring läuft durch jedes Loch: von hinten hinein und über den Schlüssel hinaus bis zum nächsten
+    const bogen = w => { const q = [w, w - 27].map(v => { const a = v * Math.PI / 180; return [M[0] - Math.sin(a) * R, M[1] + Math.cos(a) * R]; }), d = `M${ecken([q[0]])}A${R},${R} 0 0 0 ${ecken([q[1]])}`; return strich(d, 21) + strich(d, 10).replace(INK, WEISS); };
+    eng.forEach((w, j) => { const q = mische(mische(w, fort[j], rueckt), gleich[j], rein); s += an(-q + wackel(j), art[j]) + bogen(-q + wackel(j)); });
+    // Der fremde: ganz rechts außen, ein Bartschlüssel
+    const wF = tausch ? -46 : mische(-38, -46, rueckt), a = (wF + wackel(1)) * Math.PI / 180, loch = [M[0] - Math.sin(a) * R + 620 * weg1 * 1.7, M[1] + Math.cos(a) * R + 40 * Math.sin(Math.PI * weg1)];
+    if (weg1 < 1) {
+      s += an(wF + wackel(1), 1, 620 * weg1 * 1.7, 40 * Math.sin(Math.PI * weg1)) + (weg1 > 0 ? "" : bogen(wF + wackel(1)));
+      const pen = tausch ? 6 * Math.sin(f * .16) * Math.exp(-f / 60) - 26 * Math.sin(Math.PI * weg1) : f < 26 ? 0 : 34 * Math.exp(-(f - 26) / 22) * Math.cos((f - 26) * .26), sw = (tausch ? -30 : mische(12, -30, faellt)) + pen, sr = sw * Math.PI / 180, L = 150, an_ = [loch[0] + 0, loch[1] - 34], p = [an_[0] - Math.sin(sr) * L, an_[1] + Math.cos(sr) * L];
+      const schild = strich(`M${r1(an_[0])},${r1(an_[1])}L${r1(p[0])},${r1(p[1])}`, 5) + `<g transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${r1(sw * .28)})"><path d="M-128,36L-104,0H104L128,36V132H-128Z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cy="17" r="8" fill="${PAPIER}" stroke="${INK}" stroke-width="4"/><text y="99" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="58">${this.texte.schild}</text></g>`;
+      if (faellt < .35) hinten += schild; else vorn += schild;
+    }
+    // Der passende kommt mit der Hand von rechts
+    if (tausch && neu1 > 0) s += an(mische(-14, -46, neu1) + wackel(2), 0, 1080 * (1 - neu1), 30 * Math.sin(Math.PI * neu1), 1) + (neu1 >= 1 ? bogen(-46 + wackel(2)) : "");
+    if (tausch) {
+      const da = f < 34 ? weich(anteil(f, 6, 22)) : f < 82 ? 1 - weg1 : f < 112 ? neu1 : 1 - weich(anteil(f, 114, 20)), zu = f < 34 ? weich(anteil(f, 26, 6)) : f < 112 ? 1 : 1 - weich(anteil(f, 108, 6));
+      const b = -46 * Math.PI / 180, griff = [M[0] - Math.sin(b) * (R + 62), M[1] + Math.cos(b) * (R + 62)], x = griff[0] + 1080 * (1 - da) + (f >= 34 && f < 82 ? 0 : 0), y = griff[1];
+      if (da > .01) { const h = handZeichnen({ haltung: zu >= 1 ? "greift" : handMischen("offen", "greift", zu), ansicht: "flaeche", an: "zeigefinger", x: x + 40, y: y - 6, dreh: -84, g: .62, strich: 6, arm: 1500, vor: ["daumen"] }); hinten += h.ganz; hand = h.vorn; }
+    }
+    setze(this.g, `<path d="M${M[0] - 13},${M[1] - R + 6}V${M[1] - R - 30}h26V${M[1] - R + 6}" fill="${INK}"/><circle cx="${M[0]}" cy="${M[1] - R - 26}" r="22" fill="${INK}"/>` + hinten + ring + s + vorn + hand);
+  }
+};
+
+Object.assign(EFFEKTE, { p8fremd, hausGlas, kruemelspur, datendiaet, schluesselbund, schredder, maskenball, umkleide });
 }

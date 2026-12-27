@@ -129,6 +129,10 @@
   "film": {
    "lauf": "einmal",
    "ende": 302,
+   "enden": {
+    "schluss": 302,
+    "original": 372
+   },
    "danach": "steht",
    "gruen": true,
    "zweck": "Nachnutzung"

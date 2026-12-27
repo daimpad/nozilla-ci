@@ -384,7 +384,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     Gibt ein Dict zurück: flaeche (Polygon), linien (innere Linien), rumpf
     (Polygon), kopfrand (sichtbarer Rand des Kopfes), kopf
     (Mitte), dreh_um, haende {−1, 1}, arme (Fläche der Arme vor dem Körper,
-    ohne die Schulter) und arme_ganz (mit ihr)."""
+    ohne die Schulter), arme_ganz (mit ihr) und handformen {−1, 1} (Fläche jeder Hand, auch verdeckt)."""
     st, ct = _winkel(theta)
     geloest = [_loese(a, s, theta) for a, s in zip(arme, (-1, 1))]
     hueft = max(g["hueft"] for g in geloest)
@@ -415,7 +415,7 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     w = math.radians(neigung)
     mitte = (kx + r * .95 * math.sin(w), dreh_um[1] - r * .95 * math.cos(w))
     # Arme: Rohr und Hand
-    lagen, haende = {"hinten": [], "zwischen": [], "vorn": []}, {}
+    lagen, haende, handformen = {"hinten": [], "zwischen": [], "vorn": []}, {}, {}
     for a, g, seite in zip(arme, geloest, (-1, 1)):
         pp = [punkt(theta, seite * x, v / EINHEIT, z + hebung) for x, v, z in (g["S"], g["E"], g["T"])]
         xy, tf = [p for p, _ in pp], [t for _, t in pp]
@@ -424,7 +424,8 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
         rohr = _schlauch(lin, ARM_R)
         if lage == "kreuzt":                  # der Oberarm liegt hinter dem Körper, der Unterarm davor
             rohr, lage = _schliessen(rohr.difference(rumpf).union(unterarm(lin, xy[1])), .3), "vorn"
-        lagen[lage].append(dict(rohr=rohr, hand=_faeustling(lin, g["hand"], g["daumen"]), tiefe=max(tf), start=xy[0]))
+        handformen[seite] = _faeustling(lin, g["hand"], g["daumen"])
+        lagen[lage].append(dict(rohr=rohr, hand=handformen[seite], tiefe=max(tf), start=xy[0]))
         haende[seite] = xy[2]
     for v in lagen.values():
         v.sort(key=lambda a: a["tiefe"])
@@ -470,7 +471,8 @@ def form(theta, arme, beine, lage_von, schuh, linie, hebung=0.0, vorn=False, kop
     vorn_arme = [a["rohr"].union(a["hand"]) for a in lagen["vorn"]]
     schultern = unary_union([kreis(*a["start"], 9.5) for a in lagen["vorn"]] or [Point()])
     return dict(flaeche=S, linien=linien, rumpf=rumpf, kopfrand=kopfrand, kopf=(kx, ky), dreh_um=dreh_um, haende=haende,
-                arme=unary_union(vorn_arme or [Point()]).difference(schultern), arme_ganz=unary_union(vorn_arme or [Point()]))
+                arme=unary_union(vorn_arme or [Point()]).difference(schultern), arme_ganz=unary_union(vorn_arme or [Point()]),
+                handformen=handformen)
 
 
 def _zahl(n):

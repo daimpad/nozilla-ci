@@ -156,9 +156,11 @@ const p56sphinx = {
 };
 
 /* ---- 528 Riesiger Glückskeks -------------------------------------------- */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p56keks = {
-  n: 262,
-  baue(svg) { svg.innerHTML = buehne("p56g-r", 230, 1690) + "<g></g>"; this.g = svg.lastElementChild; },
+  n: 262, varianten: { daumen: "Auf dem Zettel ein Daumen nach oben", wochen: "Auf jedem Zettel dieselbe Frist" }, TEXTE: { wochen: ["3", "WOCHEN"] },
+  baue(svg, v) { this.v = v; svg.innerHTML = buehne("p56g-r", 230, 1690) + "<g></g>"; this.g = svg.lastElementChild; },
   /* Eine Hälfte, s −1 links, 1 rechts; Bruchkante bei x = 0 */
   haelfte(s, offen) {
     const m = p => ecken(p.map(q => [q[0] * s, q[1]])), form = `M${m([[0, -168]])}C${m([[120, -196], [262, -130], [286, -10]])}C${m([[300, 62], [262, 128], [196, 132]])}C${m([[126, 136], [70, 96], [0, 62]])}`, bruch = [[10, 34], [-8, -2], [12, -44], [-10, -88], [14, -128], [0, -168]].map(p => [p[0] * s, p[1]]);
@@ -166,7 +168,7 @@ const p56keks = {
       + li(`M${m([[36, -122]])}C${m([[150, -130], [222, -76], [236, 8]])}M${m([[206, 84]])}Q${m([[128, 84], [44, 22]])}`, 4) + [[150, -60], [110, -20], [176, 20], [70, -80], [120, 40]].map(([a, b]) => `<circle cx="${a * s}" cy="${b}" r="3.4"/>`).join("");
   },
   /* Der Zettel: immer derselbe Daumen */
-  zettel: () => re(-78, -104, 156, 208, 5) + `<g>${p56keks.daumen}</g>` + li("M-40,84H40", 4),
+  zettel: v => v === "wochen" ? re(-78, -104, 156, 208, 5) + wort(p56keks.TEXTE.wochen[0], 0, -36, 104) + wort(p56keks.TEXTE.wochen[1], 0, 42, 37) + li("M-40,84H40", 4) : re(-78, -104, 156, 208, 5) + `<g>${p56keks.daumen}</g>` + li("M-40,84H40", 4),
   zeige(f) {
     if (!p56keks.daumen) p56keks.daumen = handZeichnen({ haltung: "daumen", ansicht: "flaeche", dreh: 270, x: -4, y: 22, g: 0.3, arm: 60, strich: 4.2, an: "mitte" }).ganz;
     const G = 3.4, XL = 640, XR = 1280, mitte = 960, KY = 520, runde = f < 126 ? 0 : 1, t = f - (runde ? 126 : 0) + (runde ? 0 : 20);
@@ -200,7 +202,7 @@ const p56keks = {
     Object.assign(pC, zieht > 0.2 && !bricht ? muehe : f >= 80 && f < 124 ? { ...freut } : runde && t >= 80 ? (f >= 226 ? platt : f >= 214 ? stutzt : freut) : {});
     if (f >= 232) { pA.seh = [-0.2, 0.7]; pC.seh = [-0.2, 0.7]; }
     pA.lid = MENSCH.lid(f, 2); pC.lid = MENSCH.lid(f, 6);
-    const zettel = (p, w = 0) => um(p[0], p[1], 1, this.zettel(), w), z0 = !runde && t >= 48 && f < 112 ? zettel(hoch, kippt) : "", z1 = runde && t >= 48 ? zettel(hoch, kippt) : "", zE = zA ? zettel(zA, -4) : "";
+    const zettel = (p, w = 0) => um(p[0], p[1], 1, this.zettel(this.v), w), z0 = !runde && t >= 48 && f < 112 ? zettel(hoch, kippt) : "", z1 = runde && t >= 48 ? zettel(hoch, kippt) : "", zE = zA ? zettel(zA, -4) : "";
     setze(this.g, zE + mensch(pA) + mensch(pC) + (t < 56 ? z0 + z1 : "") + kruemel + keks + (t >= 56 ? z0 + z1 : "") + (t < 51 || lesen > 0.6 ? arme({ ...pA, arme: [{ ...pA.arme[0], ...{} }, pA.arme[1]] }) + arme(pC) : ""));
   }
 };
@@ -313,9 +315,11 @@ const p56pendel = {
 };
 
 /* ---- 532 Drei Säulen, drei Antworten ------------------------------------ */
+/* Zifferblatt ohne Ziffern in der Sprechblase: Die Figur fragt nach der Uhrzeit */
+const uhrblatt = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + li([...Array(12)].map((_, i) => { const a = i * 30 * RUND, r0 = r - (i % 3 ? 11 : 17); return `M${r1(x + r0 * Math.cos(a))},${r1(y + r0 * Math.sin(a))}L${r1(x + (r - 5) * Math.cos(a))},${r1(y + (r - 5) * Math.sin(a))}`; }).join(""), 4) + li(`M${x},${y}L${x - 18},${y - 14}`, 9) + li(`M${x},${y}L${x + 8},${y - 34}`, 6) + `<circle cx="${x}" cy="${y}" r="5"/>`;
 const p56saeulen = {
-  n: 258, XS: [560, 960, 1360],
-  baue(svg) { svg.innerHTML = buehne("p56t-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
+  n: 258, XS: [560, 960, 1360], varianten: { weg: "fragt nach dem Weg", uhrzeit: "fragt nach der Uhrzeit" },
+  baue(svg, v) { this.uhr = v === "uhrzeit"; svg.innerHTML = buehne("p56t-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
   /* Eine Säule um ihren Fuß (0, 0): art 0 bärtig, 1 mit Dutt aus Stein, 2 mit Brauen; dreh −1…1 Blick, nick 0…1 */
   saeule(art, o) {
     const h = -470, b = 82, kx = o.dreh * 22, ky = o.nick * 26, auge = q => { const x = q * 32 + kx, y = h + 122 + ky; return `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="17" ry="${r1(Math.max(13 * (1 - o.zu), 0.5))}" fill="${WEISS}" stroke="${INK}" stroke-width="4.5"/>` + (o.zu < 0.6 ? `<circle cx="${r1(x + o.dreh * 7)}" cy="${r1(y + o.nick * 4)}" r="6"/>` : "") + li(`M${r1(x - 20)},${r1(y - 25)}q20,-11 40,${art === 2 ? q * -8 : 0}`, art === 2 ? 11 : 7); };
@@ -341,15 +345,18 @@ const p56saeulen = {
     });
     // Die Figur steht vorn mit dem Rücken halb zu uns, fragt und folgt jedem Fingerzeig
     const FX = 760, p = spiel(f, { x: FX, y: FY, g: 3.0, blick: 140, saat: 4, mund: "o", arme: [{}, {}] }, [[10, 10, { arme: [{ winkel: [50, 70], hand: "offen" }, {}] }], [40, 8, { arme: [{}, {}], mund: "klein" }], [56, 10, { blick: 235 }], [82, 10, { blick: 160 }], [108, 10, { blick: 110 }], [146, 12, { blick: 180 }], [212, 14, { blick: 0, mund: "schief", brauen: "skeptisch" }], [230, 10, { arme: [{ winkel: [32, 100], hand: "offen", vor: 0.2 }, { winkel: [32, 100], hand: "offen", vor: 0.2 }], brauen: "hoch", mund: "welle" }]]);
-    const t = plopp(f, 14) * (1 - sanft(f, 42, 5)), frage = t > 0 ? um(FX + 36, FY - 286, t, blase(84, -96, 84, 70, 0, 0) + fragezeichen(84, -100, 1.1, 12)) : "";
+    const t = plopp(f, 14) * (1 - sanft(f, 42, 5)), frage = t > 0 ? um(FX + 36, FY - 286, t, blase(84, -96, 84, 70, 0, 0) + (this.uhr ? uhrblatt(84, -96, 50) : fragezeichen(84, -100, 1.1, 12))) : "";
     setze(this.g, vorn + hinten + mensch(p) + frage);
   }
 };
 
 /* ---- 533 Wunschbrunnen mit Quittung ------------------------------------- */
 const p56brunnen = {
-  n: 252,
-  baue(svg) { svg.innerHTML = buehne("p56b-r", 230, 1690) + `<defs><clipPath id="p56b-c"><path d="M950,0H1470V592A180,40 0 0 1 1030,592Z"/></clipPath></defs><g></g>`; this.g = svg.lastElementChild; },
+  n: 252, varianten: { marke: "Münze hinein, Wartemarke heraus", karte: "Blatt hinein, Karte IST DA heraus" }, TEXTE: { karte: ["IST", "DA"] },
+  /* Zweite Fassung: ein beschriebenes Blatt statt der Münze, eine Karte statt der Marke, die Tafel mit der Nummer fehlt */
+  blatt: fl("M-42,-54H24L42,-36V54H-42Z", 5) + li("M24,-54V-36H42", 4) + li("M-26,-26H12M-26,-6H26M-26,14H26M-26,34H6", 4),
+  karte() { return fl("M-100,-66H100V66H-100Z", 5) + this.TEXTE.karte.map((t, i) => `<text x="-22" y="${i ? 44 : -10}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="48">${t}</text>`).join("") + li("M42,2l14,16l28,-38", 20) + `<path d="M42,2l14,16l28,-38" fill="none" stroke="${GRUEN}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`; },
+  baue(svg, v) { this.k = v === "karte"; svg.innerHTML = buehne("p56b-r", 230, 1690) + `<defs><clipPath id="p56b-c"><path d="M950,0H1470V592A180,40 0 0 1 1030,592Z"/></clipPath></defs><g></g>`; this.g = svg.lastElementChild; },
   marke: (z) => fl("M-62,-84H62V84l-15.5,-12l-15.5,12l-15.5,-12l-15.5,12l-15.5,-12l-15.5,12l-15.5,-12l-15.5,12Z", 5, GRUEN) + `<text x="0" y="6" text-anchor="middle" font-family="'Zilla Slab',serif" font-weight="700" font-size="62">${z}</text>` + li("M-38,34H38M-38,-54H38", 4.5),
   zeige(f) {
     const X = 1250, R = 180, r = 40, Y = 592, F = 940, g = 3.5, U = B + 18;
@@ -360,15 +367,15 @@ const p56brunnen = {
     // Dach auf zwei Pfosten, Winde mit Eimer, darüber die Anzeige der Wartenummer
     const dach = [-1, 1].map(q => re(X + q * 158 - 11, 270, 22, Y - 268, 5)).join("") + re(X - 150, 356, 300, 20, 5) + li(`M${X + 40},376V432`, 4.5) + fl(`M${X + 8},436H${X + 72}L${X + 64},496H${X + 16}Z`, 5) + li(`M${X + 8},436Q${X + 40},396 ${X + 72},436`, 4.5) + li(`M${X + 30},360v14M${X + 40},360v14M${X + 50},360v14`, 4);
     const first = fl(`M${X - 236},276L${X},128L${X + 236},276Z`, 5.5) + li(`M${X - 196},252H${X + 196}M${X - 148},222H${X + 148}M${X - 100},192H${X + 100}M${X - 52},162H${X + 52}M${X - 120},252v24M${X - 40},252v24M${X + 40},252v24M${X + 120},252v24M${X - 80},222v30M${X},222v30M${X + 80},222v30M${X - 40},192v30M${X + 40},192v30M${X},162v30`, 3.2);
-    const zaehlt = f >= 206 ? "004" : "003", klapp = f >= 200 && f < 212 ? Math.max(Math.abs(Math.cos((f - 200) / 12 * Math.PI)), 0.05) : 1, tafel = li(`M1600,316V${B - 4}`, 12) + re(1550, B - 12, 100, 18, 5) + re(1500, 200, 200, 122, 6) + `<g transform="translate(1600 262) scale(1 ${klapp.toFixed(3)})"><text x="0" y="26" text-anchor="middle" font-family="'Zilla Slab',serif" font-weight="700" font-size="80">${zaehlt}</text></g>`;
+    const zaehlt = f >= 206 ? "004" : "003", klapp = f >= 200 && f < 212 ? Math.max(Math.abs(Math.cos((f - 200) / 12 * Math.PI)), 0.05) : 1, tafel = this.k ? "" : li(`M1600,316V${B - 4}`, 12) + re(1550, B - 12, 100, 18, 5) + re(1500, 200, 200, 122, 6) + `<g transform="translate(1600 262) scale(1 ${klapp.toFixed(3)})"><text x="0" y="26" text-anchor="middle" font-family="'Zilla Slab',serif" font-weight="700" font-size="80">${zaehlt}</text></g>`;
     // Münze: Daumenschnipp, Bogen, verschwindet im Schacht
-    const W0 = 38, t = f - W0, hand0 = [F + 88, 560], flug = 24, u = t / flug, mz = t < 0 ? [hand0[0], hand0[1] - 22] : [mische(hand0[0], X, u), hand0[1] - 22 + (Y + 30 - hand0[1]) * u - 4 * 128 * u * (1 - u)], muenze = u < 1.12 ? `<g clip-path="${u > 0.8 ? "url(#p56b-c)" : ""}">${um(mz[0], mz[1], [Math.max(Math.abs(Math.cos(t < 0 ? 0 : t * 0.55)), 0.12), 1], kr(0, 0, 21, 5) + kr(0, 0, 12, 3.2))}</g>`.replace(' clip-path=""', "") : "";
+    const W0 = 38, t = f - W0, hand0 = [F + 88, 560], flug = 24, u = t / flug, mz = t < 0 ? [hand0[0], hand0[1] - 22] : [mische(hand0[0], X, u), hand0[1] - 22 + (Y + 30 - hand0[1]) * u - 4 * 128 * u * (1 - u)], muenze = u < 1.12 ? `<g clip-path="${u > 0.8 ? "url(#p56b-c)" : ""}">${this.k ? um(mz[0], mz[1], .8, this.blatt, t < 0 ? 0 : 200 * u) : um(mz[0], mz[1], [Math.max(Math.abs(Math.cos(t < 0 ? 0 : t * 0.55)), 0.12), 1], kr(0, 0, 21, 5) + kr(0, 0, 12, 3.2))}</g>`.replace(' clip-path=""', "") : "";
     // Plätschern: Tropfen springen über den Rand, runde Ringe
     const PL = 88, pt = f - PL, tropfen = pt >= 0 && pt < 26 ? Array.from({ length: 9 }, (_, i) => { const vx = (i - 4) * 3.4, vy = -17 - 5 * zufall(i + 2), y = Y + vy * pt + 0.95 * pt * pt; return y > Y + 6 ? "" : um(X + vx * pt, y, 1 + 0.6 * zufall(i), fl("M0,-16C7,-4 9,2 9,7A9,9 0 0 1 -9,7C-9,2 -7,-4 0,-16Z", 4), Math.atan2(vx, -(vy + 1.9 * pt)) / RUND); }).join("") : "";
     // Wartemarke: ruckt heraus wie aus dem Spender, hängt kurz, fliegt zur Hand
-    const k = Math.min(sanft(f, 134, 7) * 0.35 + sanft(f, 146, 7) * 0.3 + sanft(f, 158, 8) * 0.35, 1), nimmt = sanft(f, 178, 14), M0 = [X - 92, Y + 96 - 190 * k], MZ = [F + 122, 548], mp = [mische(M0[0], MZ[0], nimmt), mische(M0[1], MZ[1], nimmt) - 30 * Math.sin(Math.PI * nimmt)], marke = f < 134 ? "" : um(mp[0], mp[1], 1, this.marke("127"), mische(f < 170 ? 1.5 * Math.sin(f * 1.4) * (1 - k) : 0, 0, nimmt));
-    const greift = { zu: [mp[0] - 60, mp[1] + 30], hand: "faust" };
-    const p = spiel(f, { x: F, blick: 90, g, y: B + 22, saat: 6, arme: [{}, { zu: hand0, hand: "faust" }], augen: "zu", mund: "froh", kopf: { neig: -4 } }, [[30, 8, { augen: "punkt", kopf: { neig: 0 } }], [W0 - 4, 6, { arme: [{}, { zu: [hand0[0] + 8, hand0[1] - 34], hand: "daumen" }] }], [52, 10, { arme: [{ winkel: [34, 96], hand: "locker" }, { winkel: [34, 96], hand: "locker" }] }], [66, 10, { augen: "froh" }], [92, 8, { augen: "gross", mund: "lachen" }], [140, 8, { mund: "o", brauen: "hoch" }], [164, 14, { arme: [{}, { zu: [M0[0] - 60, Y - 64], hand: "faust" }], lehne: 17 }], [178, 14, { lehne: 0 }], [196, 8, { augen: "punkt", mund: "klein", brauen: "keine" }], [214, 10, { kopf: { neig: -8 }, brauen: "hoch" }], [232, 10, { mund: "gerade", brauen: "sorge", augen: "punkt", kopf: { neig: 0 } }]]);
+    const k = Math.min(sanft(f, 134, 7) * 0.35 + sanft(f, 146, 7) * 0.3 + sanft(f, 158, 8) * 0.35, 1), nimmt = sanft(f, 178, 14), M0 = [X - (this.k ? 44 : 92), Y + 96 - 190 * k], MZ = [F + (this.k ? 204 : 122), 548], mp = [mische(M0[0], MZ[0], nimmt), mische(M0[1], MZ[1], nimmt) - 30 * Math.sin(Math.PI * nimmt)], marke = f < 134 ? "" : um(mp[0], mp[1], 1, this.k ? this.karte() : this.marke("127"), mische(f < 170 ? 1.5 * Math.sin(f * 1.4) * (1 - k) : 0, 0, nimmt));
+    const greift = { zu: [mp[0] - (this.k ? 98 : 60), mp[1] + 30], hand: "faust" };
+    const p = spiel(f, { x: F, blick: 90, g, y: B + 22, saat: 6, arme: [{}, { zu: hand0, hand: "faust" }], augen: "zu", mund: "froh", kopf: { neig: -4 } }, [[30, 8, { augen: "punkt", kopf: { neig: 0 } }], [W0 - 4, 6, { arme: [{}, { zu: [hand0[0] + 8, hand0[1] - 34], hand: "daumen" }] }], [52, 10, { arme: [{ winkel: [34, 96], hand: "locker" }, { winkel: [34, 96], hand: "locker" }] }], [66, 10, { augen: "froh" }], [92, 8, { augen: "gross", mund: "lachen" }], [140, 8, { mund: "o", brauen: "hoch" }], [164, 14, { arme: [{}, { zu: [M0[0] - (this.k ? 98 : 60), Y - 64], hand: "faust" }], lehne: 17 }], [178, 14, { lehne: 0 }], [196, 8, { augen: "punkt", mund: "klein", brauen: "keine" }], [214, 10, { kopf: { neig: -8 }, brauen: "hoch" }], [232, 10, { mund: "gerade", brauen: "sorge", augen: "punkt", kopf: { neig: 0 } }]].map(e => this.k && e[0] >= 214 ? [e[0], e[1], { mund: "lachen", augen: "froh", brauen: "keine", kopf: { neig: 0 } }] : e));
     if (f >= 178) p.arme = [{}, greift]; if (f >= 196) p.seh = f < 214 || f >= 240 ? [0.5, 0.6] : [1, -0.9]; else if (t > 0 && t < flug) p.seh = [0.6, klemme((mz[1] - 420) / 200, -1, 1)];
     const imSchacht = nimmt <= 0 ? `<g clip-path="url(#p56b-c)">${marke}</g>` : "";
     setze(this.g, tafel + mauer + ring + dach + (u >= 0.75 ? muenze : "") + tropfen + imSchacht + vorne + first + mensch(p) + (u < 0.75 ? muenze : "") + (nimmt > 0 ? marke + arme({ ...p, arme: [{ lage: "hinten" }, p.arme[1]] }) : ""));
@@ -409,8 +416,8 @@ const p56sonnenuhr = {
 
 /* ---- 535 Grotte, die zustimmt ------------------------------------------- */
 const p56grotte = {
-  n: 256,
-  baue(svg) { svg.innerHTML = buehne("p56h-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
+  n: 256, varianten: { ohne: "Ohne Merkmal", kappe: "Mit Schirmmütze" },
+  baue(svg, v) { this.wer = v === "kappe" ? { wer: "p56-kappe" } : {}; svg.innerHTML = buehne("p56h-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
   /* Der Einfall: ein krummes Haus mit schiefer Fahne, um (0, 0), rund 100 breit */
   einfall: w => li("M-38,34L-34,-6L-2,-34L30,-2L34,36ZM-10,35L-8,10L12,12L13,36", w) + li("M-2,-34L4,-62M4,-62Q22,-66 34,-50Q18,-50 6,-44", w),
   /* Lorbeerkranz: zwei Zweige, unten zusammen */
@@ -433,7 +440,7 @@ const p56grotte = {
     // Die Antwort: wächst aus der Höhle zur großen Blase über der Figur
     const ga = plopp(f, 124, 24), gx = mische(X - 14, 560, weich((f - 122) / 20)), gy = mische(640, 300, weich((f - 122) / 11));
     const gross = f < 122 ? "" : `<g transform="translate(${r1(gx)} ${r1(gy)}) scale(${Math.max(ga, 0.02).toFixed(3)})">` + blase(0, 0, 372, 226, (X - 60 - gx) / Math.max(ga, 0.2), (490 - gy) / Math.max(ga, 0.2), 6) + this.kranz(214, 168, anteil(f, 142, 18) * (f < 142 ? 0 : 1) - (f < 142 ? 1 : 0)) + `<g transform="translate(0 16) scale(2.3)">${this.einfall(5)}</g></g>`;
-    const p = spiel(f, { x: F, y: U, blick: 90, g, saat: 7, arme: [{}, {}], kopf: { neig: -4 } }, [[14, 14, { lehne: 12, arme: [{ winkel: [44, 112], hand: "offen" }, { winkel: [44, 112], hand: "offen" }], mund: "klein", brauen: "hoch" }], [64, 14, { lehne: 0, arme: [{}, {}], mund: "gerade", brauen: "keine" }], [82, 12, { lehne: 7, arme: [{}, { winkel: [30, 128], hand: "offen" }] }], [104, 8, { augen: "gross", mund: "o", brauen: "hoch", lehne: 0, arme: [{}, {}] }], [136, 14, { arme: [{ winkel: [24, 70], hand: "offen" }, { winkel: [24, 70], hand: "offen" }] }], [156, 10, { augen: "froh", mund: "froh", brauen: "keine" }], [166, 10, { arme: [{ winkel: [14, 86], hand: "offen" }, {}] }]]);
+    const p = spiel(f, { ...this.wer, x: F, y: U, blick: 90, g, saat: 7, arme: [{}, {}], kopf: { neig: -4 } }, [[14, 14, { lehne: 12, arme: [{ winkel: [44, 112], hand: "offen" }, { winkel: [44, 112], hand: "offen" }], mund: "klein", brauen: "hoch" }], [64, 14, { lehne: 0, arme: [{}, {}], mund: "gerade", brauen: "keine" }], [82, 12, { lehne: 7, arme: [{}, { winkel: [30, 128], hand: "offen" }] }], [104, 8, { augen: "gross", mund: "o", brauen: "hoch", lehne: 0, arme: [{}, {}] }], [136, 14, { arme: [{ winkel: [24, 70], hand: "offen" }, { winkel: [24, 70], hand: "offen" }] }], [156, 10, { augen: "froh", mund: "froh", brauen: "keine" }], [166, 10, { arme: [{ winkel: [14, 86], hand: "offen" }, {}] }]]);
     let q = p;
     if (f >= 178 && f < 236) q = { ...p, ...MENSCH.beuge(f < 210 ? anteil(f, 178, 26) : 1 - anteil(f, 210, 26), 0.95) };
     p.seh = f >= 126 && f < 176 ? [-0.2, -1] : p.seh;

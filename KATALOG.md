@@ -45,7 +45,7 @@ Eine Szene ist eine JSON-Datei. Das Beispiel ist die geprüfte Probe `project/ka
   in die rechte Hälfte (`seite: "links"` in die linke); die Motive beider rücken von selbst in ihre Hälfte.
 - Metapher oder Spezialeffekt, so oft im Film, wie es passt: `"effekt": {"art": …, "wort": [satz, wort]}`, Regel in
   `EFFEKTE.md`, Namen mit ihrem Zweck in `KATALOG-EFFEKTE.md`. Zuerst dort suchen, dann einen Ort nehmen.
-- Wer etwas trägt, reicht, beschriftet, stempelt oder aufhängt, steht in einer Handlung: `HANDLUNG.md`, Dinge dafür in `KATALOG-REQUISITEN.md`.
+- Wer etwas nimmt, reicht, beschriftet, stempelt oder aufhängt, steht in einer Handlung: `HANDLUNG.md`, Dinge dafür in `KATALOG-REQUISITEN.md`.
 - Leben: `regung: "hoert"` oder `"spricht"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`
   (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.
 - Einblendung: immer mit `id`, `art` und `ort: [x, y]` in Bildpunkten (frei sind 96–1824 × 96–840). `an` statt `ort`
@@ -371,6 +371,11 @@ Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohn
 - Gürtel: `guertel`, `werkzeugguertel`
 - Handschuhe: `faeustlinge`, `handschuhe-lang`
 - Schal: `schal`
+
+Etwas in der Hand (`haelt`, die ganze Szene lang, FIGUR.md; nehmen, abstellen, weiterreichen: HANDLUNG.md):
+
+- in beiden Händen, dazu nur `mimik`: `blatt`, `stapel`, `mappe`, `klemmbrett`, `buch`, `karton`, `laptop`
+- in einer Hand, dazu jede einarmige Geste: `koffer`, `tasse`, `handy`
 
 Ausdruck (`ausdruck`, ganzer Körper mit Gesicht und Zeichen):
 

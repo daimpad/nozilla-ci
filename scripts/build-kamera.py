@@ -108,6 +108,9 @@ Schema einer Szene:
                 von VIDEO.md Abschnitt 6, die Kästen stehen unter „regung“ in der
                 Bilddatei). An einem Ort bleibt von den Zeichen nur das Feld mit dem
                 grünen Häkchen (entschieden am 24. 12. 2026)
+                haelt: ein Ding in der Hand, die ganze Szene lang (Namen: KATALOG.md, FIGUR.md
+                „Etwas halten“): blatt, karton, koffer, tasse …; mit einem Ding in beiden
+                Händen gibt es nur mimik, mit einem in einer Hand jede einarmige Geste
                 aussehen: Liste von Namen aus project/assets/figur/aussehen/aussehen.json
                 (Haare, Bart, Brille, Hut, Kleidung, Statur, Merkmale; FIGUR.md,
                 „Aussehen“), je Gruppe höchstens einer; ohne Angabe die Grundfigur
@@ -839,7 +842,7 @@ def ip(r, l, z, s):
 # Gruppen des Aussehens, die Kleidung sind (FIGUR.md „Aussehen“: ein Merkmal, keine Kleidung)
 KLEIDUNGSGRUPPEN = ("kleidung", "schuhe", "guertel", "handschuhe", "schal")
 FIGUR_FELDER = {"regung", "id", "ort", "theta", "sichtbar_ab", "spur", "aussehen", "ausdruck", "geste", "mimik", "sitzt",
-                "sagt", "denkt"}
+                "sagt", "denkt", "haelt"}
 SPUR_FELDER = {"bewegung", "ab", "wort", "bis", "schleifen", "klang", "ausdruck", "geste", "mimik", "auf", "sagt", "denkt"}
 HALTUNG_FELDER = ("ausdruck", "geste", "mimik", "sagt", "denkt")
 BLASE_FELDER = ("sagt", "denkt")
@@ -2207,6 +2210,7 @@ class Szene:
                 if feld not in x:
                     raise ValueError(f"{fid}: „{feld}“ fehlt")
             haltung_teile(fid, x, BW.VORGABE)           # prüft die Namen
+            self._pruefe_haelt(fid, x)
             for j, e in enumerate(x.get("spur", [])):
                 fremd = {k for k in e if not k.startswith("_")} - SPUR_FELDER
                 if fremd:
@@ -2228,6 +2232,26 @@ class Szene:
                     if e["bewegung"] != "hinsetzen":
                         raise ValueError(f"{fid}: Spur {j}: „auf“ gehört zur Bewegung hinsetzen")
                     self.sitzplatz(fid, e["auf"])
+
+    @staticmethod
+    def _pruefe_haelt(fid, x):
+        """Was die Figur hält, hält sie die ganze Szene; eine Geste braucht den freien Arm (FIGUR.md, „Etwas halten“)."""
+        HA, name = BW.A.HA, x.get("haelt")
+        if "haelt" not in x:
+            return
+        if name not in HA.HALTEN:
+            raise ValueError(f"{fid}: „haelt“ kennt {', '.join(HA.HALTEN)}; wer etwas nimmt, abstellt oder weiterreicht, "
+                             "steht in einer Handlung (HANDLUNG.md)")
+        beide = HA.HALTEN[name]["griff"] == "beide"
+        for e in (x, *x.get("spur", [])):
+            art = next((a for a in ("ausdruck", "geste") if e.get(a)), None)
+            if art is None:
+                continue
+            arme = (BW.A.AUSDRUECKE if art == "ausdruck" else BW.A.GESTEN)[e[art]]["teile"]["arme"]
+            gebraucht = sum(a not in BW.A.RUHEND and not a.startswith("schwingen") and a not in ("locker", "steif") for a in arme)
+            if gebraucht > (0 if beide else 1):
+                raise ValueError(f"{fid}: {art} „{e[art]}“ braucht {'einen freien Arm' if gebraucht == 1 else 'beide Arme'}, die Figur hält "
+                                 f"aber etwas ({name}); „mimik“ geht immer")
 
     def sitzplatz(self, fid, did):
         """Ort (r, l) und Richtung einer Figur, die auf dem Stuhl did sitzt (D.SITZE)."""
@@ -2389,6 +2413,8 @@ class Szene:
                 t = dict(u, theta=(u["theta"] + phi) % 360, ort=(weg[0] + o[0], weg[1] + o[1]) + tuple(o[2:]))
         if t is not None and fig.get("aussehen"):
             t = dict(t, aussehen=tuple(fig["aussehen"]))
+        if t is not None and fig.get("haelt"):
+            t = dict(t, haelt=fig["haelt"])
         if t is not None and "ort" in self.d and t["zeichen_"] and not t["gruen_haken"]:
             # Vor Wand, Fenster und Möbeln liest sich ein Strichzeichen nicht: An einem Ort tragen
             # Haltung und Gesicht den Ausdruck allein, es bleiben das Feld mit dem grünen Häkchen und die
@@ -2699,6 +2725,9 @@ class Szene:
         if fig.get("aussehen"):               # Haar, Hut und Umhang stehen über
             seitlich, oben = AU.ueberstand(tuple(fig["aussehen"]))
             x0, y0, x1 = min(x0, -seitlich * k), y0 - oben * k, max(x1, seitlich * k)
+        if fig.get("haelt"):                  # ein Karton steht bis zu 46 Bildpunkte vor
+            u = BW.A.HA.HALTEN[fig["haelt"]].get("vor", 0) * k
+            x0, x1 = min(x0, -u), max(x1, u)
         return x + ox + x0 - 8, y + oy + y0 - 16, x + ox + x1 + 8, y + oy + y1
 
     # ── Fabelwesen ─────────────────────────────────────────────────────────
@@ -5766,6 +5795,20 @@ def selbsttest():
             "an einer Figur steht nur eine Bezeichnung", hal)
     erwarte("Bezeichnung an etwas, das es nicht gibt", lambda d: d["einblendungen"][1].update(an="c"),
             "kein Ding der Szene, keine Figur", hal)
+    # Etwas in der Hand: Es liegt in jedem Bild an der Figur, die Hände bleiben daran, der freie Arm darf mitspielen
+    ha = json.load(open(os.path.join(QUELLE, "halten.json"), encoding="utf-8"))
+    sz = szene(lambda d: None, ha)
+    if pruefe(sz)[0]:
+        falsch.append(f"halten.json: {pruefe(sz)[0]}")
+    leer = szene(lambda d: d["figuren"][0].pop("haelt"), ha)
+    if any(sz.bild(i) == leer.bild(i) for i in (0, 30, sz.n - 1)):
+        falsch.append("halten.json: Der Karton fehlt in einem Bild")
+    erwarte("Figur hält etwas, das es nicht gibt", lambda d: d["figuren"][0].update(haelt="amboss"),
+            "„haelt“ kennt", ha)
+    erwarte("Geste mit einem Karton in beiden Händen", lambda d: d["figuren"][0]["spur"].append({"geste": "winken", "ab": 100}),
+            "braucht einen freien Arm", ha)
+    erwarte("Geste mit beiden Armen und einer Tasse", lambda d: d["figuren"][2]["spur"][0].update(geste="begruessen"),
+            "braucht beide Arme", ha)
     erwarte("Feld an der Figur unbekannt", lambda d: d["figuren"][0].update(pose="winken"),
             "unbekanntes Feld „pose“", hal)
     erwarte("Feld in der Spur unbekannt", lambda d: d["figuren"][0]["spur"][1].update(dauer=5),

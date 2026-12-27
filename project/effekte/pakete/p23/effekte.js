@@ -438,5 +438,42 @@ const tuch = {
   }
 };
 
-Object.assign(EFFEKTE, { p23wirbel: wirbel, p23puppe: puppe, p23regen: regen, p23ranken: ranken, p23kette: kette, p23scholle: scholle, p23bloecke: bloecke, p23faeden: fadenvorhang, p23tuch: tuch });
+/* ---- 764 Verschnürt ------------------------------------------------------------
+   Der Minutenzeiger springt dreimal. Erst hängt ein Stadtplan an der Wand, dann laufen Fäden darüber, dann steht die Person fest verschnürt in der Mitte. */
+const verschnuert = {
+  n: 190,
+  baue(svg) {
+    const plan = [[270, 150], [1290, 150], [1290, 700], [270, 700]]; svg.innerHTML = grund("p23v", NATUR.platte(120, 1800, 868, { tiefe: 110, dicke: 18 }) + `<rect x="270" y="110" width="1040" height="590" fill="${WEISS}"${strich(6)}/>`
+      // Straßen, ein Fluss, Blöcke
+      + `<g>${[[330, 160, 150, 110], [330, 310, 150, 150], [330, 500, 150, 150], [520, 160, 210, 110], [520, 310, 210, 90], [520, 440, 210, 210], [1010, 160, 240, 80], [1010, 280, 110, 170], [1150, 280, 100, 170], [1010, 490, 240, 160]].map(([x, y, b, h], i) => `<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="${i % 3 === 1 ? "url(#p23v)" : PAPIER}"${strich(3.5)}/>`).join("")}</g>` + linie("M820,113C790,250 930,340 880,470S830,620 850,697M910,113C880,250 1000,330 960,470S920,620 936,697", 5)
+      + `<path d="M270,110h34v0M1310,110" fill="none"/>${[[290, 130], [1290, 130], [290, 680], [1290, 680]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${INK}"/>`).join("")}`
+      + `<rect x="1500" y="110" width="230" height="230" fill="${WEISS}"${strich(6)}/>` + linie([...Array(12)].map((_, i) => { const a = i * PI2 / 12, r = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return `M${r1(1615 + Math.cos(a) * 82 * r)},${r1(225 + Math.sin(a) * 82 * r)}L${r1(1615 + Math.cos(a) * 98 * r)},${r1(225 + Math.sin(a) * 98 * r)}`; }).join(""), 5)) + "<g></g>";
+    this.g = svg.lastElementChild;
+    // Nadeln auf dem Plan und an den Rändern des Raums
+    this.N = [[405, 215], [625, 215], [405, 385], [625, 355], [405, 575], [625, 545], [1130, 200], [1065, 365], [1200, 365], [1130, 570], [760, 285], [780, 610]];
+  },
+  zeige(f) {
+    const S = [34, 74, 114], sprung = S.reduce((a, b) => a + (f < b ? 0 : 1 + 0.35 * Math.exp(-(f - b) / 4) * Math.sin((f - b) * 1.5)), 0), stufe = S.filter(b => f >= b).length, N = this.N, X = 960, Y = 884, g = 4.4;
+    let s = linie(`M1615,225L${r1(1615 + 48 * Math.cos(-0.6))},${r1(225 + 48 * Math.sin(-0.6))}`, 13); const a = -Math.PI / 2 + sprung * 0.95; s += linie(`M1615,225L${r1(1615 + 80 * Math.cos(a))},${r1(225 + 80 * Math.sin(a))}`, 8) + `<circle cx="1615" cy="225" r="9" fill="${INK}"/>`;
+    // ein Faden spannt sich in wenigen Bildern und zittert kurz nach
+    const faden = (p, q, ab, w = 4) => { const u = klemme((f - ab) / 5); if (u <= 0) return ""; const z = 9 * Math.exp(-(f - ab) / 7) * Math.sin((f - ab) * 1.3), e = [mische(p[0], q[0], u), mische(p[1], q[1], u)], m = [(p[0] + e[0]) / 2, (p[1] + e[1]) / 2 + z + 6]; return linie(`M${p}Q${r1(m[0])},${r1(m[1])} ${r1(e[0])},${r1(e[1])}`, w); };
+    const nadel = (p, ab) => f < ab ? "" : `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${WEISS}"${strich(5)}/>`, paare = [[0, 3], [1, 2], [3, 5], [4, 10], [10, 6], [5, 7], [7, 8], [6, 9], [11, 8], [2, 11]];
+    let hinten = paare.map(([i, j], k) => faden(N[i], N[j], S[0] + 1 + k * 2)).join(""); hinten += N.map((p, i) => nadel(p, S[0] + (i % 5))).join("");
+    // Haltung: erst sucht die Person am Plan, dann hält sie einen Faden, zuletzt geht nichts mehr
+    const eng = f >= S[2], ruhig = { winkel: [6, 10] }, tastet = 12 * Math.sin(f * 0.2); const p = { x: X, y: Y, g, wer: "locken", lid: MENSCH.lid(f, 4), strich: 5 };
+    const fig = eng ? MENSCH.stelle({ ...p, blick: 0, augen: "gross", brauen: "hoch", mund: f > 150 ? "schief" : "klein", seh: f < 134 ? [0, 0] : [0.9 * Math.sin((f - 134) * 0.13), 0.2], lehne: 4 * Math.exp(-(f - S[2]) / 9) * Math.sin((f - S[2]) * 0.9), arme: [ruhig, ruhig], beine: [{ fuss: [X - 5 * g, Y] }, { fuss: [X + 5 * g, Y] }] })
+      : stufe === 2 ? MENSCH.stelle({ ...p, blick: 180, kopf: { neig: 4 * Math.sin(f * 0.15) }, arme: [{ winkel: [96, 40], hand: "faust" }, { winkel: [118, 22], hand: "faust" }] }) : MENSCH.stelle({ ...p, blick: 180, arme: [stufe ? { winkel: [92, 30], hand: "faust" } : { winkel: [8, 12] }, { winkel: [112, 22 + tastet * 0.5], hand: "zeigen" }] });
+    s += hinten;
+    if (stufe >= 2 && !eng) s += [[0, -1], [1, 1], [4, -1], [6, 1], [9, 1]].map(([i, d], k) => faden(N[i], [X + d * 26 * g, Y - (56 - k * 3) * g], S[1] + 1 + k * 3)).join("") + faden([-20, 420], N[2], S[1] + 8) + faden(N[9], [1950, 760], S[1] + 12) + faden([X + 24 * g, Y - 50 * g], [1950, 420], S[1] + 15);
+    s += eng ? "" : fig.svg;
+    if (eng) {
+      // Wicklungen: hinten herum verdeckt, vorn als Bogen über den Körper; von jeder läuft ein Ende in den Raum
+      const H = [58, 52, 46, 40, 34, 28, 14], breit = [15.5, 17.4, 17.8, 18, 17.6, 16.6, 10], ENDEN = [[-20, 230], [1950, 380], [-20, 610], [1950, 590], [-20, 800], [1950, 830], [560, -20]];
+      s += ENDEN.map((q, i) => faden([X + (i % 2 ? 1 : -1) * breit[i] * g, Y - H[i] * g], q, S[2] + 1 + i, 5)).join("") + fig.svg + H.map((h, i) => { const u = klemme((f - S[2] - i) / 4); if (u <= 0) return ""; const l = X - breit[i] * g, r = X + breit[i] * g, y = Y - h * g, k = i % 2 ? 1 : -1, e = mische(l, r, u); return linie(`M${r1(l)},${r1(y - k * 7)}Q${r1((l + e) / 2)},${r1(y + 26)} ${r1(e)},${r1(mische(y - k * 7, y + k * 7, u))}`, 5); }).join("");
+    }
+    if (this.g.alt !== s) { this.g.alt = s; this.g.innerHTML = s; }
+  }
+};
+
+Object.assign(EFFEKTE, { verschnuert, p23wirbel: wirbel, p23puppe: puppe, p23regen: regen, p23ranken: ranken, p23kette: kette, p23scholle: scholle, p23bloecke: bloecke, p23faeden: fadenvorhang, p23tuch: tuch });
 }

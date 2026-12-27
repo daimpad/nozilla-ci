@@ -118,6 +118,8 @@ const flach = (name, raster, ...a) => FLACH[name](...a).replaceAll("url(#R)", `u
 const buehne = (l, r, y, raster) => NATUR.platte(l, r, y, { tiefe: 92, dicke: 20, seite: raster ? `url(#${raster})` : WEISS });
 
 /* ---- 229 Tischdecke weg ------------------------------------------------ */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p28Decke = {
   n: 225,
   baue(svg) {
@@ -598,9 +600,29 @@ const p28Igel = {
 
 /* ---- 264 Flaschengeist ------------------------------------------------- */
 const p28Geist = {
-  n: 330,
-  baue(svg) {
-    const B = this.B = 900;
+  n: 330, varianten: { regen: "Drei Wünsche, jeder wörtlich genommen", verraten: "Er soll nichts verraten und liefert ein Fenster" }, TEXTE: { zettel: ["NICHTS", "VERRATEN"] },
+  /* Fassung verraten: Zettel hoch, Nicken, dann stehen Wolke, Schloss und Fenster da, und im Fenster liegt alles offen */
+  verrat(f) {
+    const G = 4.3, B = this.B, gx = 1450 + 10 * Math.sin(f * 0.06), hy = 500 + 13 * Math.sin(f * 0.09), AB = [104, 150, 196], a = [1407, B - 228], b = [gx, hy - 46], m = [];
+    for (let i = 0; i <= 18; i++) { const u = i / 18, v = Math.min(1, u / 0.62), br = mische(9, 84, v ** 1.5) + 6 * (u - v * 0.62) / 0.38; m.push([mische(a[0], b[0], v) + 50 * Math.sin(u * Math.PI * 1.7 + f * 0.1) * Math.sin(Math.PI * v), mische(a[1], b[1], u), br]); }
+    const li = m.map(q => [q[0] - q[2], q[1]]), re0 = m.map(q => [q[0] + q[2], q[1]]).reverse(), [lx, ly] = li[18], [rx] = re0[0], w = (rx - lx) / 4;
+    const schweif = flaeche(kurve(li) + [0, 1, 2, 3].map(i => `Q${r1(lx + (i + 0.5) * w)},${r1(ly - 34 + (i % 2 ? 5 : 0))} ${r1(lx + (i + 1) * w)},${r1(ly)}`).join("") + "L" + kurve(re0).slice(1) + "Z", WEISS, 5) + strich([0.26, 0.46, 0.68].map(u => { const q = m[Math.round(u * 18)]; return `M${r1(q[0] - q[2] * 0.6)},${r1(q[1] + 6)}Q${r1(q[0])},${r1(q[1] + 24)} ${r1(q[0] + q[2] * 0.4)},${r1(q[1] + 2)}`; }).join(""), 3.5, rund);
+    const verschr = [{ zu: [gx + 12, hy - 116], lage: "zwischen" }, { zu: [gx - 36, hy - 126], lage: "vorn" }], wartet = { arme: verschr, mund: "ruhig", brauen: "keine", kopf: { neig: 0 }, lehne: 0 }, zaubert = { arme: [{ winkel: [132, 24], hand: "offen" }, { winkel: [-148, 16], hand: "offen" }], ...FROH, kopf: { neig: -6 }, lehne: -4 }, zeigt = { arme: [{ winkel: [82, 6], hand: "offen" }, { winkel: [6, 14], lage: "vorn" }], ...FROH, kopf: { neig: 3 }, lehne: 5 };
+    const nickt = f > 56 && f < 92 ? 11 * Math.abs(Math.sin((f - 56) * Math.PI / 18)) : 0, haelt = f < 92 ? wartet : folge(f, [[0, 1, wartet], [AB[0] - 14, 11, zaubert], [AB[0] + 14, 10, wartet], [AB[1] - 14, 11, zaubert], [AB[1] + 14, 10, wartet], [AB[2] - 14, 11, zaubert], [AB[2] + 12, 13, zeigt]]);
+    this.geist.innerHTML = M.zeichne({ x: gx, y: hy + 29.6 * G, g: G, blick: 315, wer: "bart", beine: [{ winkel: [178, 176] }, { winkel: [178, 176] }], ...haelt, ...(f < 92 ? { kopf: { neig: nickt }, lid: f < 26 ? 1 : MENSCH.lid(f, 4), mund: f > 54 ? "froh" : "ruhig" } : { lid: 0 }), ding: schweif });
+    // Lieferung: Regenwolke ohne Regen oben, Burg dahinter, Fenster davor; hinter den Scheiben liegt ein beschriebenes Blatt mit Schlüssel
+    const s = AB.map(t => plopp(f, t, 9)), an = (x, y, k, svg) => k > 0.02 ? `<g transform="translate(${x} ${y}) scale(${k.toFixed(3)})">${svg}</g>` : "", blatt = viereck(-108, -404, 172, 270, WEISS, 5) + strich("M-84,-366H4M-84,-330H40M-84,-300H24M-84,-270H40M-84,-240H-10M-84,-210H34M-84,-180H10", 6, rund) + `<g transform="translate(92 -250) rotate(18)"><circle cy="-46" r="30" fill="${GRUEN}" stroke="${INK}" stroke-width="5"/><circle cy="-46" r="10" fill="${PAPIER}" stroke="${INK}" stroke-width="3.5"/>${viereck(-8, -18, 16, 104, GRUEN, 4)}${viereck(8, 44, 20, 14, GRUEN, 4)}${viereck(8, 68, 14, 14, GRUEN, 4)}</g>`;
+    const fenster = this.stueck[2].replace(viereck(-9, -440, 18, 340, WEISS, 3.5), blatt + viereck(-9, -440, 18, 340, WEISS, 3.5));
+    this.werk.innerHTML = an(640, B, 0.92 * s[1], this.stueck[1]) + an(700, 176, s[0], NATUR.wolke(0, 0, 360, { strich: 5 })) + an(985, B, 1.18 * s[2], fenster);
+    this.regen.innerHTML = ""; this.blase.innerHTML = "";
+    const blitz = [[700, 160, 230, 280], [640, B - 260, 320, 370], [985, B - 290, 350, 410]]; let z = ""; AB.forEach((t, i) => { if (f >= t && f < t + 11) z += strich(strahlen(blitz[i][0], blitz[i][1], blitz[i][2], blitz[i][3], 9, Math.PI, PI2), 5, rund); if (f >= t - 10 && f < t + 2) z += strich(strahlen(gx, hy - 220, 190, 230, 7, Math.PI * 1.1, Math.PI * 1.9), 5, rund); }); this.marken.innerHTML = z;
+    // Die Person hält den Zettel hoch, steckt ihn weg und merkt am Schluss, was im Fenster liegt
+    const hoch = weg(f, 10, 14) - weg(f, 84, 16), X = 300, P = { x: X, y: B, g: 3.9, blick: 45 }, zx = X + 128, zy = mische(B - 160, B - 420, hoch), zettel = `<g transform="translate(${zx} ${r1(zy)}) rotate(${r1(mische(12, -3, hoch))})">` + viereck(-118, -86, 236, 150, WEISS, 5) + wort(this.TEXTE.zettel[0], 0, -42, 44) + wort(this.TEXTE.zettel[1], 0, 14, 44) + "</g>", arme = [{ zu: [zx - 96, zy + 40], hand: "faust" }, { zu: [zx + 60, zy + 62], hand: "faust" }], schreck = f > AB[2] + 16;
+    const frei = weg(f, 96, 12), q = folge(f, [[0, 1, { mund: "laecheln", kopf: { neig: 0 } }], [AB[0] + 2, 10, { mund: "klein", brauen: "hoch", kopf: { neig: -8 } }], [AB[1] + 2, 10, { ...GROSS, mund: "klein", kopf: { neig: -3 } }], [AB[2] + 14, 9, { ...STAUNT, brauen: "sorge", kopf: { neig: 0 }, lehne: -6 }]]), h = weg(f, AB[2] + 20, 12), kh = kopfHalten({ ...P, ...q });
+    this.fig.innerHTML = M.zeichne({ ...P, lid: schreck ? 0 : M.lid(f, 5), ...q, arme: frei < 1 ? arme.map((x, i) => ({ von: { ...x }, nach: { winkel: [6, 12] }, t: frei, hand: "faust" })) : [0, 1].map(i => ({ von: { winkel: [6, 12] }, nach: kh[i], t: h })), ding: "", vorn: f < 104 ? `<g opacity="1">${f < 98 ? zettel : ""}</g>` : "" });
+  },
+  baue(svg, v) {
+    const B = this.B = 900; this.v = v;
     svg.innerHTML = grundflaeche("p28f-r") + gs("werk geist") + `<g transform="translate(1610 ${B})">${viereck(-150, -96, 300, 96, "url(#p28f-r)", 5)}${viereck(-170, -120, 340, 28, WEISS, 5)}${flaeche("M-42,-120H42L30,-148H-30Z", INK, 5)}${flaeche("M-196,-236L-120,-196L-96,-214H96L112,-196Q90,-146 0,-146Q-90,-146 -122,-172L-206,-222Z", INK, 5)}${flaeche("M-46,-214L-26,-238H26L46,-214Z", INK, 5)}${strich("M-92,-213H92M-32,-145H32", 3).replaceAll(INK, WEISS)}${kreis(0, -248, 10, INK, 3)}${strich("M100,-198Q176,-220 166,-176Q150,-150 88,-166", 14, rund)}${strich("M-70,-180Q0,-166 72,-182", 3.5, rund).replaceAll(INK, WEISS)}</g>` + gs("fig regen blase marken");
     gruppen(svg, this, "werk geist fig regen blase marken");
     // gewünscht: Datenwolke, Vorhängeschloss, Programmfenster
@@ -613,6 +635,7 @@ const p28Geist = {
       `${viereck(-170, -470, 340, 400, WEISS, 5)}${viereck(-140, -440, 280, 340, PAPIER, 5)}${viereck(-9, -440, 18, 340, WEISS, 3.5)}${viereck(-140, -279, 280, 18, WEISS, 3.5)}${strich("M-158,-400l0,60M-158,-250l0,80M158,-420l0,80M158,-200l0,60M-120,-330L-60,-410M-112,-296L-76,-344", 3.5, rund)}${viereck(-196, -82, 392, 30, WEISS, 5)}${flaeche("M-150,-52L-136,0H136L150,-52Z", "url(#p28f-r)", 5)}${[-96, -32, 32, 96].map((x, i) => strich(`M${x},-82V-${120 + (i % 2) * 16}`, 5) + [0, 72, 144, 216, 288].map(w => `<ellipse cx="0" cy="-15" rx="9" ry="13" transform="translate(${x} ${-134 - (i % 2) * 16}) rotate(${w})" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/>`).join("") + kreis(x, -134 - (i % 2) * 16, 7, INK, 2)).join("")}`];
   },
   zeige(f) {
+    if (this.v === "verraten") return this.verrat(f);
     const T = 104, r = Math.min(Math.floor((f - 10) / T), 2), t = f - 10 - r * T, B = this.B, an = f >= 10, letzte = r === 2, G = 4.3;
     // Geist schwebt über der Lampe; sein Schweif kommt aus der Tülle und liegt vor dem Körper, aber hinter Armen und Händen
     const gx = 1420 + 10 * Math.sin(f * 0.06), hy = 500 + 13 * Math.sin(f * 0.09), a = [1407, B - 228], b = [gx, hy - 46], m = [];

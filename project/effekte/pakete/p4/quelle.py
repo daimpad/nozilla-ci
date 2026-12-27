@@ -22,4 +22,4 @@ t |= {"p4-m-" + k: teil(k, 3.0) for k in ("regal", "stuhl", "pflanze", "karton",
 t |= {"p4-bus": teil("bus", .62)}
 t |= {"p4-k-" + k: teil(k, 2.9) for k in ("karton", "pflanze", "akten", "stuhl", "koffer", "buch", "ordner", "server")}
 ablegen(HIER, z, m, t)
-koepfe(HIER, {"dutt": ("dutt",), "brille": ("runde-brille",), "dreitagebart": ("dreitagebart",), "vollbart": ("vollbart",), "langerbart": ("langer-bart",)})
+koepfe(HIER, {"dutt": ("dutt",), "brille": ("runde-brille",), "dreitagebart": ("dreitagebart",), "vollbart": ("vollbart",), "langerbart": ("langer-bart",), "locken": ("locken-kurz",)})

@@ -185,8 +185,9 @@ const p53Waage = {
 
 /* ---- 497 Dehnübungen einer Vorschrift ------------------------------------- */
 const p53Regel = {
-  n: 260,
-  baue(svg) {
+  n: 260, varianten: { allein: "Allein", "zu-zweit": "Das zweite Blatt rührt sich nicht" },
+  baue(svg, v) {
+    this.zweites = v === "zu-zweit";
     let w = eck(420, 230, 26, 570) + eck(664, 230, 26, 570); for (let i = 0; i < 8; i++) w += eck(446, 262 + i * 66, 218, 18, WEISS, 5);
     w += eck(406, 206, 298, 28);
     Object.assign(this, buehne(svg, "p53r", 330, 1560, w + eck(1106, 792, 26, 52, GRUEN, 5), "am"));
@@ -204,7 +205,9 @@ const p53Regel = {
     s.kipp += 1.1 * zitt * Math.sin(f * 2.1) + 4 * ruck; if (f > 214) s.kipp += 1.6 * Math.sin((f - 214) * .16);
     s.inhalt = (P, w) => { const q = P(0, 172); return an(q[0], q[1], `<text y="46" text-anchor="middle" font-family="Zilla Slab, serif" font-weight="700" font-size="136">§</text>`, w(172)); };
     const lage = wesenlage(s), k = lage.P(-100, 170);
-    setze(this.a, blattwesen(s).svg); setze(this.m, [48, 112, 174].map(t => stoss(k[0], k[1], (f - t) / 12, 26, 4, 150, 270)).join(""));
+    // Zweite Fassung: Daneben steht ein Blatt derselben Bauart kerzengerade. Es blinzelt, mehr nicht.
+    const steif = this.zweites ? blattwesen(wspiel(f, { x: 1446, y: Y, b: 178, h: 250, L: 96, w: 26, armlang: 88, stand: 40, dir: 0, ecke: 0, schulter: 128, gesicht: 52, auge: 56, saat: 9, arme: runter, miene: { mund: "gerade", augen: "punkt", seh: [0, 0] }, inhalt: s.inhalt }, [])).svg : "";
+    setze(this.a, steif + blattwesen(s).svg); setze(this.m, [48, 112, 174].map(t => stoss(k[0], k[1], (f - t) / 12, 26, 4, 150, 270)).join(""));
   }
 };
 

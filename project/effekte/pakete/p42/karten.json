@@ -5,10 +5,13 @@
   "nr": 315,
   "name": "Zelt statt Haus",
   "kategorie": "themenbilder",
-  "text": "Drinnen wird gearbeitet, und freitags holt jemand die Stange aus dem Zelt. Beim zweiten Mal kommt eine Schubkarre mit Beton, und auf dem Fundament steht ein Haus. Es passt zu Aufgaben, die dauerhaft sind und als Projekt bezahlt werden.",
+  "text": "Drinnen wird gearbeitet, und freitags holt jemand die Stange aus dem Zelt. Beim zweiten Mal kommt eine Schubkarre mit Beton, und auf dem Fundament steht ein Haus. Es passt zu Aufgaben, die dauerhaft sind und als Projekt bezahlt werden. Das Ende `gesunken` hält beim eingesunkenen Zelt an.",
   "film": {
    "lauf": "einmal",
-   "ende": 328,
+   "enden": {
+    "haus": 328,
+    "gesunken": 113
+   },
    "danach": "steht",
    "gruen": true,
    "zweck": "Projekt statt Daueraufgabe"
@@ -147,6 +150,78 @@
    "danach": "steht",
    "gruen": true,
    "zweck": "Ausgleich"
+  }
+ },
+ {
+  "id": "leiter-nur-holme",
+  "js": "p42holme",
+  "nr": 969,
+  "name": "Leiter ohne Sprossen, eine Person davor",
+  "kategorie": "themenbilder",
+  "text": "An der Wand lehnen zwei Holme ohne Sprossen. Eine Person sieht hinauf, tritt zweimal auf eine Sprosse, die es nicht gibt, und überlegt. Es passt zu einem Weg, dessen erste Schritte fehlen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 206,
+   "danach": "steht",
+   "zweck": "erste Schritte fehlen"
+  }
+ },
+ {
+  "id": "sprossen-mit-wort",
+  "js": "p42sprossen",
+  "nr": 970,
+  "name": "Fünf Sprossen mit Wort",
+  "kategorie": "themenbilder",
+  "text": "Die Leiter ganz nah: Von unten nach oben dreht sich ein Brett nach dem anderen um und trägt sein Wort. Es passt zu fünf Schritten, die aufeinander aufbauen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 194,
+   "danach": "steht",
+   "zweck": "fünf Schritte benennen"
+  }
+ },
+ {
+  "id": "sprosse-geprueft",
+  "js": "p42geprueft",
+  "nr": 971,
+  "name": "Jede Sprosse geprüft",
+  "kategorie": "themenbilder",
+  "text": "Die Leiter hat alle Sprossen. Eine Person steigt hinauf und tippt vor jedem Schritt zweimal mit dem Fuß auf die nächste, bis sie oben in der offenen Tür steht. Es passt zu Schritten, die einzeln nachgeprüft werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 324,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeden Schritt nachprüfen"
+  }
+ },
+ {
+  "id": "zelt-auf-der-wiese",
+  "js": "p42wiese",
+  "nr": 846,
+  "name": "Unter dem Zelt nur Wiese",
+  "kategorie": "themenbilder",
+  "text": "Ein Zelt mit Fahne und Girlande, drinnen wird gearbeitet. Die Kamera fährt nach unten: Unter dem Zelt ist nur eine dünne Grasnarbe, kein Fundament. Es passt zu Aufgaben, die als Projekt begonnen haben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 170,
+   "danach": "steht",
+   "zweck": "fehlendes Fundament"
+  }
+ },
+ {
+  "id": "diesmal-ein-fundament",
+  "js": "p42fundament",
+  "nr": 847,
+  "name": "Diesmal ein Fundament",
+  "kategorie": "themenbilder",
+  "text": "Zum Zelt kommt eine Schubkarre mit Beton, und auf dem Fundament steht ein Haus. An der Klingel steht VERKEHRSPLANUNG. Es passt zu Aufgaben, die eine feste Stelle bekommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 184,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "dauerhafte Zuständigkeit"
   }
  }
 ]

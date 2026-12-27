@@ -381,18 +381,20 @@ const p57ballon = {
 
 /* ---- 546 Kopf aus Trichter ---------------------------------------------- */
 const p57trichter = {
-  n: 254,
-  baue(svg) { this.g = raum("p57l-r", svg); this.zettel = Array.from({ length: 150 }, (_, i) => ({ ab: 16 + i * 0.62, x: (zufall(i * 3 + 1) - 0.5) * 250, w: zufall(i * 3 + 2) * 360, d: (zufall(i * 3 + 3) - 0.5) * 30 })); },
+  n: 254, varianten: { einer: "Ein Tropfen", sechs: "Vierzig Karten, sechs Tropfen, ein Keks" },
+  baue(svg, v) { this.g = raum("p57l-r", svg); const s6 = this.s6 = v === "sechs"; this.zettel = Array.from({ length: s6 ? 40 : 150 }, (_, i) => ({ ab: 16 + i * (s6 ? 2.2 : 0.62), x: (zufall(i * 3 + 1) - 0.5) * 250, w: zufall(i * 3 + 2) * 360, d: (zufall(i * 3 + 3) - 0.5) * 30 })); },
   zeige(f) {
     const s = 0.8, X = 900, voll = sanft(f, 24, 40) * (1 - 0.96 * weich(anteil(f, 112, 56))), schuett = f > 14 && f < 112, wackel = f > 116 && f < 178 ? Math.sin(f * 1.7) * 3 : schuett ? Math.sin(f * 2.3) * 1.2 : 0;
-    const zt = (x, y, w, g = 1) => um(x, y, g, re(-19, -13, 38, 26, 3.5) + li("M-10,-4H10M-10,4H4", 3), w);
-    const L = folge(f, LINKS, [[118, 14, { p: [-206, -640], h: "flach", d: 30 }], [182, 14, LINKS]]), R = folge(f, RECHTS, [[214, 14, { p: [236, -204], h: "offen" }]]);
+    const s6 = this.s6, zt = (x, y, w, g = 1) => um(x, y, s6 ? g * 1.45 : g, re(-19, -13, 38, 26, 3.5) + li("M-10,-4H10M-10,4H4", 3), w);
+    const L = folge(f, LINKS, [[118, 14, { p: [-206, -640], h: "flach", d: 30 }], [182, 14, LINKS]]), R = folge(f, RECHTS, s6 ? [[96, 18, { p: [330, -352], h: "greift" }]] : [[214, 14, { p: [236, -204], h: "offen" }]]);
     if (f > 130 && f < 184) L.p = [L.p[0] - 14 * Math.max(0, Math.sin((f - 130) / 2.8)) * (1 - sanft(f, 178, 5)), L.p[1]];
     const A = herr("p57l-r", { arme: [L, R] }), K = A.kragen, h = A.hand[1], oben = -282, B_ = 206;
     // Trichter: Rand, Haufen, Kegel, gebogene Tülle nach rechts über das Glas
-    const haufen = voll > 0.02 ? Array.from({ length: 46 }, (_, i) => { const u = zufall(i + 40) * 2 - 1, hh = 108 * voll * (1 - u * u) * zufall(i + 90); return zt(u * (B_ - 40) * Math.min(1, 0.5 + voll), oben - hh + 14 - 10 * (1 - voll), zufall(i + 140) * 180 - 90, 1.1); }).join("") : "";
+    const haufen = voll > (s6 ? 0.12 : 0.02) ? Array.from({ length: 46 }, (_, i) => { const u = zufall(i + 40) * 2 - 1, hh = 108 * voll * (1 - u * u) * zufall(i + 90); return zt(u * (B_ - 40) * Math.min(1, 0.5 + voll), oben - hh + 14 - 10 * (1 - voll), zufall(i + 140) * 180 - 90, 1.1); }).join("") : "";
     const tuelle = fl("M-34,-86V-52Q-34,-6 20,-6H362Q374,-6 374,8V34H412V2Q412,-42 366,-42H46Q34,-42 34,-54V-86Z", 6), kegel = fl(`M${-B_},${oben}Q${-B_},${oben + 26} ${-B_ + 16},${oben + 40}L-38,-84H38L${B_ - 16},${oben + 40}Q${B_},${oben + 26} ${B_},${oben}Q0,${oben + 66} ${-B_},${oben}Z`, 6.5);
-    const kopf = `<ellipse cx="0" cy="${oben}" rx="${B_}" ry="34" fill="url(#p57l-r)" stroke="${INK}" stroke-width="6.5"/>` + haufen + kegel + li(`M-92,${oben + 78}L-50,${oben + 142}`, 7) + tuelle + re(-46, -98, 92, 18, 6);
+    // Keks: ragt oben aus dem Trichter, sobald die Karten durch sind
+    const keks = s6 && f > 24 ? um(40, oben - 40 * sanft(f, 112, 40) - 6, 1.25, fl("M-44,-44" + [[11, 0], [0, 11], [-11, 0], [0, -11]].map(([a, b], q) => Array.from({ length: 8 }, () => `q${a / 2 + [0, 6, 0, -6][q]},${b / 2 + [-6, 0, 6, 0][q]} ${a},${b}`).join("")).join("") + "Z", 5) + [-22, 0, 22].flatMap(x => [-22, 0, 22].map(y => kr(x, y, 3.4, 0, INK))).join(""), 14) : "";
+    const kopf = `<ellipse cx="0" cy="${oben}" rx="${B_}" ry="34" fill="url(#p57l-r)" stroke="${INK}" stroke-width="6.5"/>` + keks + haufen + kegel + li(`M-92,${oben + 78}L-50,${oben + 142}`, 7) + tuelle + re(-46, -98, 92, 18, 6);
     const kx = K[0] + wackel, ky = K[1] - 12, muend = [kx + 393, ky + 34];
     // Karton von oben, zwei Klappen; die Zettel fallen in den Trichter
     const kw = mische(0, -128, sanft(f, 2, 14)) + 128 * sanft(f, 112, 14), kyy = -1000 - 330 * sanft(f, 114, 16) + (schuett ? 5 * Math.sin(f * 1.1) : 0), karton = um(-210, kyy, 1, fl("M-120,-92H120V92H-120Z", 6.5) + fl("M-120,-92L-160,-140H-40L-20,-92Z", 6) + fl("M120,-92L160,-140H40L20,-92Z", 6) + re(-30, -10, 60, 40, 5) + li("M-120,60H120", 4), -kw * -1 * -1 + 0);
@@ -401,6 +403,13 @@ const p57trichter = {
     const tr = f < 178 ? 0 : sanft(f, 178, 18), faellt = anteil(f, 200, 9), GX = K[0] + 393, boden = -282, tropfen = (x, y, g) => um(x, y, g, fl("M0,-30C6,-14 18,-4 18,8A18,18 0 0 1 -18,8C-18,-4 -6,-14 0,-30Z", 5, GRUEN));
     const glas = li(`M${GX},${boden}V${boden + 78}`, 9) + `<ellipse cx="${GX}" cy="${boden + 82}" rx="46" ry="12" fill="${WEISS}" stroke="${INK}" stroke-width="6"/>` + fl(`M${GX - 66},${boden - 116}Q${GX - 72},${boden} ${GX},${boden}Q${GX + 72},${boden} ${GX + 66},${boden - 116}Z`, 6), drin = f >= 209 ? fl(`M${GX - 46},${boden - 22}H${GX + 46}Q${GX + 26},${boden - 4} ${GX},${boden - 4}T${GX - 46},${boden - 22}Z`, 4, GRUEN) : "";
     const tropf = tr > 0 && faellt < 1 ? tropfen(muend[0], mische(muend[1] + 26 * tr, boden - 12, faellt * faellt), tr * 1.05) : "";
+    if (s6) {
+      // Die Hand hält das Glas unter die Tülle; genau sechs Tropfen, jeder hebt den Spiegel ein wenig
+      const ab = i => 122 + i * 17, da = [0, 1, 2, 3, 4, 5].reduce((q, i) => q + (f >= ab(i) + 21 ? 1 : 0), 0), y0 = boden - 14 - da * 9, hx = GX, steigt = 10 * (1 - sanft(f, 96, 18)); let fallen = "";
+      for (let i = 0; i < 6; i++) { const w = anteil(f, ab(i), 12), v = anteil(f, ab(i) + 12, 9); if (w > 0 && v < 1) fallen += tropfen(muend[0], mische(muend[1] + 26 * w, y0 - 8, v * v), w); }
+      const G_ = d => `<g transform="translate(0 ${r1(steigt)})">${d}</g>`, inhalt = da ? fl(`M${hx - 62 + (6 - da) * 1.5},${y0}H${hx + 62 - (6 - da) * 1.5}Q${hx + 58},${boden - 6} ${hx},${boden - 5}Q${hx - 58},${boden - 6} ${hx - 62 + (6 - da) * 1.5},${y0}Z`, 4, GRUEN) : "";
+      return setze(this.g, imRaum(s, X, A.koerper + um(kx, ky, 1, kopf) + tisch("p57l-r", 560) + fall + karton + A.arm[0] + G_(glas) + fallen + G_(inhalt) + A.arm[1]));
+    }
     setze(this.g, imRaum(s, X, A.koerper + um(kx, ky, 1, kopf) + tisch("p57l-r", 560) + fall + karton + A.arm[0] + A.arm[1] + glas + drin + tropf));
   }
 };

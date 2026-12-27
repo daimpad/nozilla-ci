@@ -179,6 +179,10 @@ const pixel = {
   }
 };
 
+/* ---- 962 Dinge werden Pixel ----------------------------------------------
+   Motiv 30 rückwärts: Das Bild zerfällt in immer gröbere Quadrate und bleibt so stehen. */
+const pixelZurueck = { ...pixel, n: 180, zeige(f) { pixel.zeige.call(this, Math.max(146 - f, 0)); } };
+
 /* ---- 41 Schieberegler -------------------------------------------------- */
 const regler = {
   n: 200,
@@ -450,5 +454,32 @@ const bogen = {
   }
 };
 
-Object.assign(EFFEKTE, { faden, tinte, verschwinden, pixel, regler, magnet, lupe, daumen, stift, bogen });
+/* ---- 801 Straßenschild unter der Lupe ----------------------------------- */
+const p3schild = {
+  n: 180,
+  baue(svg) {
+    const TEXTE = { schild: "UFERWEG" }, R = this.R = 262, S = this.S = [1090, 420];
+    const innen = `<g class="i"></g>`;
+    svg.innerHTML = grund("p3m-r", `<g class="k" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"></g><defs><clipPath id="p3m-c"><circle r="${R}"/></clipPath></defs><g class="l"><path d="M190,190L395,395" stroke="${INK}" stroke-width="80"/><path d="M200,200L383,383" stroke="${WEISS}" stroke-width="62"/><path d="M252,252L383,383" stroke="url(#p3m-r)" stroke-width="62"/><g clip-path="url(#p3m-c)"><rect x="-340" y="-340" width="680" height="680" fill="${WEISS}"/>${innen}</g>
+      <circle r="${R}" fill="none" stroke="${INK}" stroke-width="38"/><circle r="${R}" fill="none" stroke="${WEISS}" stroke-width="23"/><path d="M-194,-86A212,212 0 0 1 -86,-194" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`);
+    this.l = svg.querySelector(".l"); this.i = svg.querySelector(".i");
+    const knaeuel = (x, y, b, h, k, n = 30) => { const p = []; for (let i = 0; i < n; i++) { const a = i * 2.35 + zufall(k * 50 + i) * 1.9, r = 0.35 + 0.7 * zufall(k * 77 + i + 500); p.push([x + b * r * Math.cos(a), y + h * r * Math.sin(a)]); } return `<path d="${kurve(p)}"/>`; };
+    // Neun Knäuel, das breite in der Mitte ist das Schild auf seinem Pfosten
+    const O = [[210, 170, 100, 78], [560, 210, 88, 90], [930, 130, 110, 52], [1420, 150, 70, 96], [1720, 230, 104, 74], [250, 480, 82, 100], [590, 560, 112, 66], [1520, 520, 84, 84], [1770, 640, 70, 90], [300, 770, 104, 60], [760, 790, 74, 66], [1400, 780, 100, 60]];
+    const rest = O.map(([x, y, b, h], k) => knaeuel(x, y, b, h, k + 3)).join("");
+    svg.querySelector(".k").innerHTML = rest + knaeuel(S[0], S[1], 205, 78, 31, 44) + knaeuel(S[0], S[1] + 235, 26, 170, 44, 26);
+    this.i.innerHTML = `<g fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round">${rest}</g><rect x="${S[0] - 13}" y="${S[1] + 40}" width="26" height="420" fill="url(#p3m-r)" stroke="${INK}" stroke-width="4"/><rect x="${S[0] - 176}" y="${S[1] - 58}" width="352" height="116" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><rect x="${S[0] - 164}" y="${S[1] - 46}" width="328" height="92" fill="none" stroke="${INK}" stroke-width="3"/>` + [-152, 152].map(x => `<circle cx="${S[0] + x}" cy="${S[1]}" r="5"/>`).join("") + `<text x="${S[0]}" y="${S[1] + 21}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="60">${TEXTE.schild}</text>`;
+    this.halt = [[[-420, 700], 0, 1], [[250, 480], 4, 24], [[590, 560], 42, 20], [[930, 170], 74, 20], [[S[0] + 14, S[1] + 26], 106, 26]];
+  },
+  zeige(f) {
+    let [x, y] = this.halt[0][0];
+    for (const [o, ab, n] of this.halt.slice(1)) { const u = weg(f, ab, n); x = mische(x, o[0], u); y = mische(y, o[1], u); }
+    // Zuletzt rückt die Lupe noch ein Stück nach, bis das Schild in der Mitte steht
+    const u = weg(f, 140, 14); x -= 14 * u; y -= 26 * u;
+    this.l.setAttribute("transform", `translate(${r1(x)} ${r1(y)})`);
+    this.i.setAttribute("transform", `scale(1.3) translate(${r1(-x)} ${r1(-y)})`);
+  }
+};
+
+Object.assign(EFFEKTE, { p3schild, faden, tinte, verschwinden, pixel, regler, magnet, lupe, daumen, stift, bogen, p3PixelZurueck: pixelZurueck });
 }

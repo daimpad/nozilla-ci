@@ -726,5 +726,84 @@ const p38baum = {
   }
 };
 
+/* ---- 765 Tütchen an der Schnur ----------------------------------------------
+   Ein Samentütchen wird über den Zaun gereicht, hängt aber noch an einer Schnur, deren Ende die gebende Person festhält.
+   Fassung „zurueck“: Das Tütchen kommt über den Zaun zurück, und das Bild darauf ist ein anderes. */
+const kuchentuete = g => `<g transform="scale(${g})">${vieleck([[-34, -48], [34, -48], [38, 48], [-38, 48]], GRUEN, 5)}${vieleck([[-34, -48], [34, -48], [30, -26], [-30, -26]], WEISS, 5)}<path d="M-24,30V8L14,-6Q26,2 25,12V30Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-24,8Q0,14 25,12M-24,19Q0,24 25,21" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="3" cy="-9" r="6.5" fill="${WEISS}" stroke="${INK}" stroke-width="3.5"/></g>`;
+const p38schnur = {
+  n: 200, varianten: { standard: "die Schnur bleibt in der Hand", zurueck: "das Tütchen kommt verändert zurück" },
+  baue(svg, v) {
+    this.v = v; const Y = this.Y = 858; svg.innerHTML = grundflaeche("p38v-r") + `<g transform="translate(1640 160)">${sonne(58, 0.2)}</g><g transform="translate(330 190)">${wolke(9, WEISS, 5)}</g><g transform="translate(1130 130)">${wolke(7, WEISS, 5)}</g>` + wiese(Y, 21, { n: 0, tiefe: 130 });
+    neu(svg, strich([...Array(16)].map((_, i) => bueschel(150 + (i % 8) * 92 + zufall(i) * 30, i < 8 ? Y - 44 : Y + 40, 0.8 + zufall(i) * 0.4)).join(""), 3, rund) + [...Array(6)].map((_, i) => vieleck([[1150 + i * 118, Y - 62], [1246 + i * 118, Y - 62], [1258 + i * 121, Y - 34], [1158 + i * 121, Y - 34]], "url(#p38v-r)", 3)).join(""));
+    this.pf = neu(svg, ""); this.hinten = neu(svg, ""); const latte = x => vieleck([[x, Y + 4], [x, Y - 186], [x + 14, Y - 208], [x + 28, Y - 186], [x + 28, Y + 4]], WEISS, 5);
+    // der Zaun steht zwischen den beiden, gereicht wird darüber
+    neu(svg, viereck(872, Y - 150, 176, 18, WEISS, 5) + viereck(872, Y - 62, 176, 18, WEISS, 5) + [880, 924, 968, 1012].map(latte).join("")); this.vorn = neu(svg, "");
+  },
+  zeige(f) {
+    const Y = this.Y, g = 4, zur = this.v === "zurueck", ueber = [960, Y - 262], D = 58, art = zur ? 1 : 0;
+    this.pf.innerHTML = p38samen.pflanze(0, 330, Y - 16, 1, f).replaceAll("p38s-r", "p38v-r") + p38samen.pflanze(1, 1610, Y - 16, zur ? 1 : 0.02, f).replaceAll("p38s-r", "p38v-r") + (zur ? "" : `<path d="M1530,${Y - 2}Q1560,${Y - 26} 1610,${Y - 28}T1690,${Y - 2}Q1610,${Y + 20} 1530,${Y - 2}Z" fill="url(#p38v-r)" stroke="${INK}" stroke-width="5"/>`);
+    const bild = zur ? kuchentuete : p38samen.tuetchen, tuete = (q, w = 0, m = 1.15) => `<g transform="translate(${r1(q[0])} ${r1(q[1])}) rotate(${r1(w)}) translate(0 ${r1(-D * m / 1.15)})">${bild(m)}</g>`;
+    if (zur) {
+      // von rechts herüber: anreichen, nehmen, ansehen
+      const N = 44, reicht = gleit(f, 10, 16) * (1 - gleit(f, N + 6, 14)), nimmt = gleit(f, 24, 16), schaut = gleit(f, N + 10, 18), gross = 1.15 + 0.85 * gleit(f, N + 14, 18);
+      const L = person(f, { x: 800, y: Y, blick: 90, g, wer: "dutt", saat: 3, mund: "ruhig", seh: [0.8, 0] }, [["tu", N + 34, { augen: "gross", brauen: "hoch", mund: "staunen" }, 8], ["tu", N + 74, { augen: "froh", brauen: undefined, mund: "lachen" }, 12]]);
+      const R = person(f, { x: 1120, y: Y, blick: 270, g, wer: "vollbart", saat: 6, mund: "laecheln", seh: [0.8, 0] }, [["tu", N + 40, { mund: "froh", augen: "froh" }, 12]]);
+      L.arme = [{ winkel: [8, 14] }, { von: { von: { winkel: [10, 16] }, nach: { zu: ueber, hand: "faust" }, t: nimmt }, nach: { zu: [928, Y - 246], hand: "faust" }, t: schaut, hand: nimmt > 0.6 ? "faust" : "offen" }]; L.lehne = 5 * nimmt * (1 - schaut); L.kopf = { neig: 5 * schaut + (f > N + 40 ? -4 : 0) };
+      R.arme = [{ winkel: [8, 14] }, { von: { winkel: [34, 82], hand: "faust" }, nach: { zu: ueber, hand: "faust" }, t: reicht, hand: f > N + 4 && f < N + 22 ? "offen" : "faust" }]; if (f > N + 14) R.arme[1] = { von: { zu: ueber }, nach: { winkel: [10, 16] }, t: gleit(f, N + 6, 14) }; R.lehne = 5 * reicht;
+      const sl = MENSCH.stelle(L), sr = MENSCH.stelle(R), h = f < N ? sr.haende[1] : sl.haende[1], t = tuete(h, 0, f < N ? 1.15 : gross);
+      this.hinten.innerHTML = MENSCH.zeichne(R) + (f < N ? "" : MENSCH.zeichne(L)); this.vorn.innerHTML = f < N ? t + MENSCH.zeichne(L) : t; return;
+    }
+    // über den Zaun reichen; die andere Hand hält das Ende der Schnur
+    const N = 40, reicht = gleit(f, 12, 16) * (1 - gleit(f, N + 4, 14)), nimmt = gleit(f, 22, 16), RUCK = 112, zug = f > RUCK ? Math.exp(-(f - RUCK) / 12) : 0, G = MENSCH.gang(f, { von: [1120, Y], bis: [1392, Y], ab: N + 26, g, takt: 10, schritt: 17 }), geht = f >= N + 26, da = f >= RUCK - 2;
+    const L = person(f, { x: 800, y: Y, blick: 90, g, wer: "strohhut", saat: 3, mund: "laecheln", seh: [0.8, 0] }, [["tu", RUCK - 14, { mund: "gepresst", brauen: "tief" }, 8], ["tu", RUCK + 30, { mund: "laecheln", brauen: undefined }, 14]]);
+    const HALT = [882, Y - 190], straff = f > RUCK ? 1 : 0; L.lehne = 5 * reicht - 7 * straff * (1 - Math.exp(-(f - RUCK) / 5));
+    L.arme = [{ zu: [HALT[0] - 34 * reicht + 6 * straff, HALT[1] + 4], hand: "faust" }, { von: { winkel: [30, 84], hand: "faust" }, nach: { zu: ueber, hand: "faust" }, t: reicht, hand: "faust" }]; if (f > N + 4) L.arme[1] = { von: { zu: ueber, hand: "offen" }, nach: { zu: [HALT[0] - 22, HALT[1] + 12], hand: "faust" }, t: gleit(f, N + 4, 20), hand: f < N + 16 ? "offen" : "faust" };
+    let R = { x: 1120, y: Y, g, wer: "vollbart", lid: MENSCH.lid(f, 6), seh: [0.8, 0], mund: "laecheln" };
+    const hin = MENSCH.weich((f - N - 12) / 14), her = MENSCH.weich((f - RUCK - 14) / 14), holt = gleit(f, N + 1, 11);
+    if (geht && !da) R = { ...R, ...G, blick: 90 }; else R = { ...R, x: da ? G.x : 1120, beine: MENSCH.stand(da ? G.x : 1120, Y, da ? 90 + 180 * her : 270 - 180 * hin, g), lehne: (da ? -9 * zug : 5 * nimmt * (1 - holt)) };
+    const armR = f < N + 1 ? { von: { winkel: [10, 16] }, nach: { zu: ueber, hand: "faust" }, t: nimmt, hand: nimmt > 0.7 ? "faust" : "offen" } : f < RUCK - 10 ? { von: { zu: ueber, hand: "faust" }, nach: { winkel: [34, 78], hand: "faust" }, t: holt, hand: "faust" } : null;
+    R.arme = [{ winkel: [8, 14] }, armR || { winkel: [34, 78], hand: "faust" }];
+    // beim Ruck bleibt das Tütchen hinten, der Arm wird lang
+    if (f >= RUCK - 10) { const p = gleit(f, RUCK - 6, 7), ziel = [G.x - 104 * p + 8 * zug * Math.sin(f), Y - 236 - 6 * p]; R.arme = [{ winkel: [8, 14] }, { von: { winkel: [34, 78], hand: "faust" }, nach: { zu: ziel, hand: "faust" }, t: p, hand: "faust" }]; }
+    R = da ? MENSCH.wendet({ ...R, augen: "gross", brauen: her > 0.6 ? "skeptisch" : "hoch", mund: her > 0.6 ? "schief" : "staunen" }, 90, 270, her) : geht ? R : MENSCH.wendet(R, 270, 90, hin);
+    const sl = MENSCH.stelle(L), sr = MENSCH.stelle(R), hl = sl.haende[0], h = f < N ? sl.haende[1] : sr.haende[1], T = [h[0], h[1] - 6], weit = Math.hypot(T[0] - hl[0], T[1] - hl[1]), durch = Math.max(0, 190 - Math.max(0, weit - 90) * 0.42) * (f > RUCK - 4 ? 0 : 1) + (f > RUCK - 4 ? 16 * zug * Math.cos((f - RUCK) * 1.4) : 0);
+    const oben = [960, Math.min(Y - 214, (hl[1] + T[1]) / 2 + durch)], faden = f < N ? `M${r1(hl[0])},${r1(hl[1])}Q${r1((hl[0] + T[0]) / 2)},${r1((hl[1] + T[1]) / 2 + 110)} ${r1(T[0])},${r1(T[1])}` : `M${r1(hl[0])},${r1(hl[1])}Q${r1((hl[0] + oben[0]) / 2)},${r1((hl[1] + oben[1]) / 2 + durch * 0.4)} ${oben[0]},${r1(oben[1])}Q${r1((oben[0] + T[0]) / 2)},${r1((oben[1] + T[1]) / 2 + durch * 0.7)} ${r1(T[0])},${r1(T[1])}`;
+    const ende = `<path d="M${r1(hl[0])},${r1(hl[1])}q-16,26 -6,52" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, t = tuete(h, f >= RUCK - 6 ? -14 * gleit(f, RUCK - 6, 7) : 0);
+    this.hinten.innerHTML = MENSCH.zeichne(L) + (f >= N ? MENSCH.zeichne({ ...R, ding: t }) : ""); this.vorn.innerHTML = strich(faden, 5, rund) + ende + (f < N ? t + MENSCH.zeichne(R) : "");
+  }
+};
+
+/* ---- 841 Halber Schirm ----------------------------------------------------------- */
+const p38halb = {
+  n: 310,
+  baue(svg) { const Y = 880; svg.innerHTML = grundflaeche("p38q-r") + wetter([[250, 60, 96], [390, 104, 104], [560, 62, 124], [730, 108, 112], [900, 58, 128], [1070, 104, 116], [1240, 62, 126], [1400, 106, 108], [1560, 66, 112], [1690, 92, 84]], "url(#p38q-r)") + NATUR.platte(150, 1790, Y - 8, { tiefe: 130 }) + "<g></g>"; this.g = svg.lastElementChild; },
+  // eine Hälfte: Stock und das Tuch auf der Seite s, an der Schnittkante glatt; (0, 0) ist die Hand
+  haelfte(s, w = 0) {
+    const L = 372, R = 350, T = 168, z = [0, 0.34, 0.68, 1].map(k => [s * R * k, -L + T - 8 * (1 - k)]); let saum = ""; for (let i = 2; i >= 0; i--) saum += `Q${r1((z[i][0] + z[i + 1][0]) / 2)},${r1(z[i][1] - 34)} ${r1(z[i][0])},${r1(z[i][1])}`;
+    return `<g transform="rotate(${r1(w)})">` + `<path d="M${s * 5},${-L - 26}V62q0,30 ${s * 24},30q${s * 22},0 ${s * 22},-22" fill="none" stroke="${INK}" stroke-width="13"/><path d="M${s * 5},${-L - 22}V62q0,30 ${s * 24},30q${s * 22},0 ${s * 22},-20" fill="none" stroke="${WEISS}" stroke-width="4"/><path d="M0,${-L}C${s * 190},${-L - 4} ${s * (R - 20)},${-L + 70} ${s * R},${-L + T}${saum}Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + `<path d="M${s * 6},${-L + 8}C${s * 74},${-L + 30} ${s * 112},${-L + 90} ${z[1].map(r1)}M${s * 6},${-L + 6}C${s * 140},${-L + 16} ${s * 224},${-L + 80} ${z[2].map(r1)}" fill="none" stroke="${WEISS}" stroke-width="4"/></g>`;
+  },
+  zeige(f) {
+    const Y = 930, GF = 4.2, XA = 850, XM = 960, KLICK = 240, GEHT = 118, hoch = Y - 232, L = 372, R = 350, T = 168;
+    // links: eine Hälfte trocken, die andere nass; der Blick geht hinüber
+    const rueck = gleit(f, KLICK - 26, 22), sa = mische(XA + 78, XM, rueck), wA = (-13 + 1.4 * Math.sin(f * 0.09)) * (1 - rueck), arm = x => ({ arme: [{ winkel: [8, 14] }, { zu: [x + 8, hoch + 6], hand: "faust" }] });
+    const pa = person(f, { x: XA, y: Y, blick: 0, g: GF, wer: "locs", saat: 3, mund: "gerade", ...arm(sa) }, [["tu", 24, { seh: [0.9, 0.1], brauen: "hoch", mund: "klein", kopf: { neig: 4 } }, 9], ["tu", 58, { seh: [-0.9, 0.1], brauen: "hoch", mund: "laecheln", kopf: { neig: -4 } }, 9], ["tu", 92, { seh: [0.9, 0.2], brauen: "skeptisch", mund: "schief", kopf: { neig: 5 } }, 9], ["tu", GEHT + 34, { seh: [0.9, 0], augen: "gross", brauen: "hoch", mund: "staunen", kopf: { neig: 0 } }, 8], ["tu", KLICK - 14, { augen: "punkt", brauen: undefined, mund: "laecheln" }, 8], ["tu", KLICK + 6, { seh: [0, 0], augen: "froh", mund: "froh" }, 10]]); pa.arme = arm(sa).arme;
+    // rechts kommt die andere Hälfte
+    const kommt = f >= GEHT, arme2 = q => [{ zu: [q, hoch + 6], hand: "faust" }, { winkel: [8, 14] }]; let pb = null, sb = 0;
+    if (kommt) { pb = person(f, { x: 2060, y: Y, blick: 270, g: GF, wer: "halboffen", saat: 8, mund: "laecheln" }, [["geh", GEHT, 1070, { blick: 270, takt: 7 }], ["dreh", KLICK - 14, 0, 12], ["tu", KLICK + 6, { augen: "froh", mund: "froh" }, 10]]); sb = Math.max(XM, mische(pb.x - 74, XM, gleit(f, KLICK - 12, 12))); if (f > KLICK) sb = XM; pb.arme = [arme2(sb + 4)[0], (pb.arme || [])[1] || { winkel: [8, 14] }]; }
+    const zu = f >= KLICK, stoss = zu ? 5 * Math.exp(-(f - KLICK) / 7) * Math.sin((f - KLICK) * 0.9) : 0, HA = `<g transform="translate(${r1(sa)} ${hoch})">${this.haelfte(-1, wA + stoss)}</g>`, HB = kommt ? `<g transform="translate(${r1(sb)} ${hoch})">${this.haelfte(1, zu ? stoss : 1.5 * Math.sin(f * 0.4))}</g>` : "";
+    let s = mitDing(pa, 1, () => HA) + (pb ? mitDing(pb, 0, () => HB) : "");
+    // geschlossen: eine Spange hält beide Hälften zusammen
+    if (f >= KLICK + 2) { const u = plopp(f, KLICK + 2, 9); s += `<g transform="translate(${XM} ${hoch - L - 2}) scale(${r1(u * 10) / 10})">${viereck(-26, -16, 52, 32, GRUEN, 5)}</g>`; if (f < KLICK + 14) s += [0, 1, 2, 3, 4].map(i => { const a = Math.PI * (1.1 + 0.2 * i), q = 44 + 3 * (f - KLICK); return strich(`M${r1(XM + q * Math.cos(a))},${r1(hoch - L + q * Math.sin(a))}l${r1(24 * Math.cos(a))},${r1(24 * Math.sin(a))}`, 5); }).join(""); }
+    // Regen: das Tuch hält ihn auf, sonst trifft er Kopf und Schulter
+    const tuch = (x, m, q, w = 0) => { const k = Math.tan(w * Math.PI / 180), d = q * (x - m - L * k) / R; return d < 0 || d > 1 ? null : hoch - L + T * d * d + q * d * R * k - 4; }, leib = (x, m) => { const d = Math.abs(x - m); return d < 70 ? Y - 408 + 70 - Math.sqrt(4900 - d * d) : null; };
+    const dach = x => tuch(x, sa, -1, wA) ?? (kommt ? tuch(x, sb, 1) : null) ?? leib(x, pa.x) ?? (pb ? leib(x, pb.x) : null) ?? (x > 170 && x < 1770 ? Y + 40 * zufall(Math.floor(x * 3)) - 10 : 1130);
+    s += regen(f, 110, 1810, 190, dach, 130, { weg: 760 });
+    // an der nassen Hälfte läuft das Wasser herunter
+    const rinnt = (m, q, bis) => { for (let i = 0; i < 4; i++) { const t = (f + i * 13) % 52, y = Y - 226 + 5 * t; if (f < bis + i * 6 && t > 6 && y < Y - 60) s += tropfen(m + q * (58 + 11 * (i % 2)), y, 8, WEISS, 3.5); } }; rinnt(pa.x, 1, KLICK); if (pb && f > KLICK - 24) rinnt(pb.x, -1, KLICK);
+    this.g.innerHTML = s;
+  }
+};
+
 Object.assign(EFFEKTE, { p38giesskanne, p38scheuche, p38samen, p38kompost, p38blitz, p38prozent, p38hahn, p38wurzeln, p38stoff, p38baum });
+Object.assign(EFFEKTE, { p38schnur, p38giesskanne, p38scheuche, p38samen, p38kompost, p38blitz, p38prozent, p38hahn, p38wurzeln, p38stoff, p38baum, p38halb });
 }

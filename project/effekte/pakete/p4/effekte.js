@@ -192,9 +192,12 @@ const p4tasten = {
 };
 
 /* ---- 20 Tür ins Weite --------------------------------------------------- */
+/* Schild am Wegrand in der zweiten Fassung, 28 Bildpunkte hoch, sobald die Kamera nah ist */
+const p4weiteTEXTE = { schild: ["QUELLE", "NENNEN"] };
 const p4weite = {
-  n: 270,
-  baue(svg) {
+  n: 270, varianten: { offen: "Landschaft ohne Schild", schild: "Schild am Wegrand, Person mit Locken" },
+  baue(svg, v) {
+    this.wer = v === "schild" ? "locken" : "";
     const s = this.s = 3.15, p = (r, l, z) => ipw(r, l, z, s);
     svg.innerHTML = blatt0("p4w", `<g transform="translate(905 420)"></g>`);
     const w = this.w = svg.lastElementChild; this.muster = [...svg.querySelectorAll("pattern")];
@@ -216,6 +219,7 @@ const p4weite = {
       <path d="M-120,330C-70,220 40,180 26,136C16,104 -46,92 -30,60C-22,42 8,38 12,22L22,23C22,46 2,52 -6,66C-14,92 74,100 92,140C120,200 90,250 110,330Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.4"/>
       ${baum(-96, 40, 0.6)}${baum(-72, 34, 0.5)}${baum(118, 30, 0.6)}${baum(-128, 60, 0.9)}${baum(136, 118, 1.3, GRUEN)}
       <g transform="translate(56 14)"><path d="M-9,0L-5,-40H5L9,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.4"/><g class="rad"></g></g>`);
+    if (v === "schild") this.land.insertAdjacentHTML("beforeend", dehnbar(`<path d="M120,190h12v34h-12Z" fill="${WEISS}" stroke="${INK}" stroke-width="3"/><rect x="81" y="134" width="90" height="56" fill="${WEISS}" stroke="${INK}" stroke-width="3.6"/>${p4weiteTEXTE.schild.map((t, i) => `<text x="126" y="${157 + i * 23}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="20.5">${t}</text>`).join("")}`));
     this.wolken = this.land.querySelector(".wolken"); this.rad = this.land.querySelector(".rad");
     this.wolken.innerHTML = dehnbar([[-120, -118, 1], [120, -86, 0.8], [330, -128, 0.9]].map(([x, y, g]) => `<path transform="translate(${x} ${y}) scale(${g})" d="M-38,14A15,15 0 0 1 -34,-15A20,20 0 0 1 2,-22A17,17 0 0 1 32,-11A13,13 0 0 1 36,14Z" fill="${WEISS}" stroke="${INK}" stroke-width="${3.4 / g}"/>`).join(""));
     this.drin = neu(w, "", null); this.drin.setAttribute("clip-path", "url(#p4w-o)"); this.drin.innerHTML = "<g></g>";
@@ -238,7 +242,7 @@ const p4weite = {
     });
     // Die Person staunt, geht hinein und den Weg hinauf
     const rein = f >= 178, G = 2.6, P0 = p(M - 0.1, 3.4, 0), P1 = p(M - 0.1, 1.05, 5);
-    if (!rein) setze(this.fig, dehnbar(mensch(f < 132 ? spielt(f, { x: P0[0], y: P0[1], g: G, blick: 135, saat: 4, mund: "laecheln" }, [[30, 9, { lehne: -11, huefte: [3, 2.5], arme: [{ winkel: [74, 62], hand: "offen" }, { winkel: [74, 62], hand: "offen" }] }], [64, 14, { lehne: 0, huefte: [0, 0], arme: HAENGT }], [88, 12, { blick: 0, augen: "froh", brauen: "hoch", mund: "lachen", arme: [{ winkel: [118, 26], hand: "offen" }, { winkel: [118, 26], hand: "offen" }] }], [116, 12, { blick: 135, arme: HAENGT, mund: "laecheln", augen: "punkt", brauen: "keine" }]]) : { ...MENSCH.gang(f, { von: P0, bis: P1, g: G, ab: 132, takt: 11, schritt: 24, blick: 135 }), g: G })));
+    if (!rein) setze(this.fig, dehnbar(mensch({ wer: this.wer, ...(f < 132 ? spielt(f, { x: P0[0], y: P0[1], g: G, blick: 135, saat: 4, mund: "laecheln" }, [[30, 9, { lehne: -11, huefte: [3, 2.5], arme: [{ winkel: [74, 62], hand: "offen" }, { winkel: [74, 62], hand: "offen" }] }], [64, 14, { lehne: 0, huefte: [0, 0], arme: HAENGT }], [88, 12, { blick: 0, augen: "froh", brauen: "hoch", mund: "lachen", arme: [{ winkel: [118, 26], hand: "offen" }, { winkel: [118, 26], hand: "offen" }] }], [116, 12, { blick: 135, arme: HAENGT, mund: "laecheln", augen: "punkt", brauen: "keine" }]]) : { ...MENSCH.gang(f, { von: P0, bis: P1, g: G, ab: 132, takt: 11, schritt: 24, blick: 135 }), g: G }) })));
     zeig(this.fig, !rein); zeig(this.drin, rein && f < 256);
     if (rein) {
       // Weg in der Landschaft: Stützpunkte [x, y, Größe]; ein Schritt ist in jeder Entfernung gleich viele Körperlängen weit
@@ -246,7 +250,7 @@ const p4weite = {
       if (!this.weg0) { this.weg0 = [[0, 0]]; let sum = 0, alt = W0[0]; for (let i = 1; i <= 200; i++) { const x = i / 50, k = Math.min(Math.floor(x), 3), q = [0, 1, 2].map(n => mische(W0[k][n], W0[k + 1][n], x - k)); sum += Math.hypot(q[0] - alt[0], q[1] - alt[1]) / q[2]; this.weg0.push([sum, x]); alt = q; } }
       const L = this.weg0.at(-1)[0], g = MENSCH.gang(f, { von: [0, 0], bis: [0, -L], g: G, ab: 178, takt: 6, schritt: 21, blick: 180 }), i = Math.max(1, this.weg0.findIndex(q => q[0] >= -g.y - .01)), a = this.weg0[i - 1], b = this.weg0[i], x = mische(a[1], b[1], klemme((-g.y - a[0]) / (b[0] - a[0]), 0, 1)), k = Math.min(Math.floor(x), 3), q = [0, 1, 2].map(n => mische(W0[k][n], W0[k + 1][n], x - k));
       const an = 178 + g.dauer, m = f < an ? { ...g, g: G } : spielt(f, { x: 0, y: -L, g: G, blick: 180 }, [[an, 6, { blick: 0, augen: "froh", mund: "lachen", arme: [{}, { winkel: [150, 30 + 14 * Math.sin(f * .35)], hand: "offen" }] }]]);
-      setze(this.drin.firstChild, dehnbar(mensch({ ...m, strich: 5 / Math.pow(q[2], .8) }))); this.drin.firstChild.setAttribute("transform", `translate(${r1(q[0])} ${r1(q[1])}) scale(${q[2].toFixed(3)}) translate(0 ${r1(-m.y)})`);
+      setze(this.drin.firstChild, dehnbar(mensch({ ...m, wer: this.wer, strich: 5 / Math.pow(q[2], .8) }))); this.drin.firstChild.setAttribute("transform", `translate(${r1(q[0])} ${r1(q[1])}) scale(${q[2].toFixed(3)}) translate(0 ${r1(-m.y)})`);
     }
     // Vor der Schwelle verdeckt der Türflügel die Person nicht
     const vorne = f < 172; if (vorne !== this.v) { this.v = vorne; this.tueren.parentNode.insertBefore(this.tueren, vorne ? this.post : null); }
@@ -648,5 +652,86 @@ const p4karton = {
   }
 };
 
+/* ---- Fassungen für einzelne Folgen, mit den Hilfen aus Paket 48 in einem eigenen Block ---- */
+const fassungen = (() => {
+const linie = (w = 4) => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
+const rechteck = (x, y, b, h, fill = WEISS, w = 5, mehr = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(b)}" height="${r1(h)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const vieleck = (p, fill = WEISS, w = 5, mehr = "") => `<polygon points="${ecken(p)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const strich = (d, w = 5, mehr = "") => `<path d="${d}" fill="none"${linie(w)}${mehr}/>`;
+const kreis = (x, y, r, fill = WEISS, w = 5) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"${linie(w)}/>`;
+const am = (x, y, innen, mehr = "") => `<g transform="translate(${r1(x)} ${r1(y)})${mehr}">${innen}</g>`;
+const wort = (t, x, y, g = 32, farbe = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" fill="${farbe}"${mehr}>${t}</text>`;
+function setze(g, svg) { if (g.bild !== svg) { g.bild = svg; g.innerHTML = svg; } }
+const grund = (id, innen = "") => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${innen}`;
+const weich = (f, ab, n) => { const u = anteil(f, ab, n); return u * u * (3 - 2 * u); };
+const feder = (f, ab, takt = 0.7, zaeh = 7) => f < ab ? 0 : Math.exp(-(f - ab) / zaeh) * Math.sin((f - ab) * takt);
+const plopp = (f, ab, n = 9) => { const t = anteil(f, ab, n); return t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
+const mitte = (a, b, u) => [mische(a[0], b[0], u), mische(a[1], b[1], u)];
+function staub(f, ab, x, y, breit = 90, n = 6, g = 26, w = 3.5) {
+  const t = f - ab; if (t < 0 || t > 16) return "";
+  const u = haus(t / 16); let q = "";
+  for (let j = 0; j < n; j++) {
+    const s = j % 2 ? 1 : -1, r = g * .62 * (1 - t / 17) * (.7 + .5 * zufall(j + 7)) + .5, X = x + s * breit * (.35 + .75 * u * (.5 + .5 * zufall(j + ab))), Y = y - r - 22 * u * zufall(j * 3 + 1);
+    const rund = [[-.8, .15, .62], [0, -.25, .85], [.85, .2, .58]].map(([a, b, c]) => `<circle cx="${r1(X + a * r)}" cy="${r1(Y + b * r)}" r="${r1(c * r)}"`);
+    q += rund.map(k => k + ` fill="${INK}" stroke="${INK}" stroke-width="${w * 1.6}"/>`).join("") + rund.map(k => k + ` fill="${WEISS}"/>`).join("");
+  }
+  return q;
+}
+
+/* ---- 936 Drei Rathäuser unter einem Dach (Fortsetzung von 51) ------------------
+   Im Karton rücken drei Rathäuser zusammen, bis ein einziges Dach auf sie passt. Dann klappt es auf, und darunter liegen drei Stockwerke. */
+const p4dach = {
+  n: 268, TEXTE: ["VERBANDSVERSAMMLUNG", "GESCHÄFTSFÜHRUNG", "FACHBEREICHE"], S: 3.4, A: 7.2, L: 6, Z: 24, H: 40, RUECKT: 24, DACH: 74, AUF: 128, HOCH: 146,
+  baue(svg) {
+    svg.innerHTML = grund("p4d", `<g transform="translate(900 500)"></g>`); const w = svg.lastElementChild, { S, A, L, Z, H } = this, p = (r, l, z) => ipw(r, l, z, S), fl = (q, f = WEISS, b = 5) => vieleck(q, f, b);
+    const g = () => { const e = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.appendChild(e); return e; }, hin = g(); this.stadt = g(); this.haus = g(); const vor = g(); this.vorn = g();
+    // Karton wie in 51: innere Wände und Boden, dann die Stadt, zuletzt die vorderen Seiten
+    const str = `M${ecken([p(0, 5.1, Z)])}L${ecken([p(A, 5.1, Z)])}`;
+    setze(hin, fl([p(0, 0, Z), p(0, L, Z), p(0, L, H), p(0, 0, H)]) + fl([p(0, 0, Z), p(A, 0, Z), p(A, 0, H), p(0, 0, H)], "url(#p4d)") + fl([p(0, 0, Z), p(A, 0, Z), p(A, L, Z), p(0, L, Z)], PAPIER) + `<path d="${str}" stroke="${INK}" stroke-width="40" fill="none"/><path d="${str}" stroke="${WEISS}" stroke-width="31" fill="none"/>` + strich(str, 3, ' stroke-dasharray="9 9"'));
+    setze(vor, fl([p(0, L, 0), p(A, L, 0), p(A, L, H), p(0, L, H)], "url(#p4d)") + fl([p(A, 0, 0), p(A, L, 0), p(A, L, H), p(A, 0, H)]) + strich(`M${ecken([p(A, 2.4, 8)])}L${ecken([p(A, 3.8, 8)])}M${ecken([p(A, 2.4, 13)])}L${ecken([p(A, 3.4, 13)])}`, 3.5));
+  },
+  /* Quader: r, l, z Ecke hinten, a und b Seiten, h Höhe; Fenster auf der linken und der rechten Vorderseite */
+  block(r, l, z, a, b, h, fenster = "", dunkel = "url(#p4d)", w = 5) { const p = (x, y, q) => ipw(x, y, q, this.S); return vieleck([p(r, l + b, z), p(r + a, l + b, z), p(r + a, l + b, z + h), p(r, l + b, z + h)], dunkel, w) + vieleck([p(r + a, l, z), p(r + a, l + b, z), p(r + a, l + b, z + h), p(r + a, l, z + h)], WEISS, w) + vieleck([p(r, l, z + h), p(r + a, l, z + h), p(r + a, l + b, z + h), p(r, l + b, z + h)], WEISS, w) + fenster; },
+  zeige(f) {
+    const { TEXTE, S, A, L, Z, RUECKT, DACH, AUF, HOCH } = this, p = (r, l, z) => ipw(r, l, z, S), zu = weich(f, RUECKT, 34), dach = anteil(f, DACH, 16) ** 2, ruck = feder(f, DACH + 16, .8, 7), auf = weich(f, AUF, 18), stock = weich(f, HOCH, 30);
+    // drei Rathäuser: eines mit Uhrturm, eines mit Treppengiebel, eines mit Laterne; sie rutschen in Wellen aufeinander zu
+    const B = 1.5, T = 1.7, HOEHE = 62 - 3 * Math.max(ruck, 0), mr = A / 2 - B * 1.5, start = [.3, 2.5, 5.35], l0 = [.5, 3.1, .9], ziel = i => mr + i * B, zl = 1.7;
+    const fen = (r, l, h) => { let s = ""; for (const [u, z] of [[.22, 14], [.92, 14], [.22, 36], [.92, 36]]) s += vieleck([p(r + u, l + T, Z + z), p(r + u + .36, l + T, Z + z), p(r + u + .36, l + T, Z + z + 13), p(r + u, l + T, Z + z + 13)], WEISS, 3.5); return s; };
+    const tuer = (r, l) => vieleck([p(r + B, l + .55, Z), p(r + B, l + 1.15, Z), p(r + B, l + 1.15, Z + 24), p(r + B, l + .55, Z + 24)], INK, 3.5) + [.3, 1.06].map(u => vieleck([p(r + B, l + u, Z + 36), p(r + B, l + u + .36, Z + 36), p(r + B, l + u + .36, Z + 49), p(r + B, l + u, Z + 49)], PAPIER, 3.5)).join("");
+    const kopf = (i, r, l, h, weg_) => { if (weg_ >= 1) return ""; const z = Z + h, k = 1 - weg_, o = p(r + B / 2, l + T / 2, z);
+      const s = i === 0 ? this.block(r + .45, l + .55, z, .6, .6, 38) + kreis(...p(r + 1.05, l + .85, z + 24), 11, WEISS, 3.5) + strich(`M${ecken([p(r + 1.05, l + .85, z + 24)])}v-7m0,7h5`, 3) + vieleck([p(r + .45, l + 1.15, z + 38), p(r + 1.05, l + 1.15, z + 38), p(r + .75, l + .85, z + 60)], "url(#p4d)", 5) + vieleck([p(r + 1.05, l + .55, z + 38), p(r + 1.05, l + 1.15, z + 38), p(r + .75, l + .85, z + 60)], WEISS, 5)
+        : i === 1 ? [0, 1, 2].map(j => this.block(r + .1 + j * .2, l + .1 + j * .24, z + j * 11, B - .2 - j * .4, T - .2 - j * .48, 11)).join("") : vieleck([p(r, l + T, z), p(r + B, l + T, z), p(r + B / 2, l + T / 2, z + 34)], "url(#p4d)", 5) + vieleck([p(r + B, l, z), p(r + B, l + T, z), p(r + B / 2, l + T / 2, z + 34)], WEISS, 5) + strich(`M${ecken([p(r + B / 2, l + T / 2, z + 34)])}v-34h26l-8,9l8,9h-26`, 5);
+      return k === 1 ? s : `<g transform="translate(${r1(o[0])} ${r1(o[1])}) scale(1 ${k.toFixed(3)}) translate(${r1(-o[0])} ${r1(-o[1])})">${s}</g>`; };
+    let s = "", weg_ = weich(f, DACH - 14, 12); const huepf = i => { const t = f - RUECKT - i * 3; return t > 0 && zu < 1 ? 7 * Math.abs(Math.sin(t * .42)) : 0; };
+    // Bäume weichen aus
+    const baum = (r, l) => { const [x, y] = p(r, l, Z); return strich(`M${r1(x)},${r1(y)}v-22`, 6) + `<path d="M${r1(x)},${r1(y - 74)}l24,56h-48Z" fill="${INK}"${linie(3)}/>`; };
+    s += baum(mische(1.5, .5, zu), .6) + baum(6.6, .6);
+    if (stock <= 0) {
+      const teile = [0, 1, 2].map(i => ({ i, r: mische(start[i], ziel(i), zu), l: mische(l0[i], zl, zu) })).sort((a, b) => a.r + a.l - b.r - b.l);
+      for (const { i, r, l } of teile) { const o = -huepf(i); s += `<g transform="translate(0 ${r1(o)})">${this.block(r, l, Z, B, T, HOEHE, fen(r, l) + tuer(r, l))}${kopf(i, r, l, HOEHE, weg_)}</g>`; }
+    }
+    s += baum(1.1, 5.55) + baum(mische(3.4, 6.5, zu), 4.3);
+    // Haus aus drei Stockwerken: die Decke geht auf, die Stockwerke fahren auseinander, vorn steht das Stichwort
+    const R0 = mr - .12, R1 = B * 3 + .24, L0 = zl - .12, L1 = T + .24, HE = HOEHE / 3, luecke = 50 * stock;
+    if (stock > 0) for (let j = 0; j < 3; j++) { const z = Z + j * (HE + luecke / 3.4 * 1.25), h = mische(HE, 27, stock); let g = this.block(ziel(0), zl, z, B * 3, T, h, "", WEISS);
+      for (let k = 0; k < 4; k++) g += vieleck([p(ziel(0) + B * 3, zl + .16 + k * .39, z + 8), p(ziel(0) + B * 3, zl + .4 + k * .39, z + 8), p(ziel(0) + B * 3, zl + .4 + k * .39, z + 19), p(ziel(0) + B * 3, zl + .16 + k * .39, z + 19)], INK, 2);
+      s += g; }
+    // Dach: fällt herunter, sitzt, klappt später um seine hintere Kante auf
+    const zD = Z + HOEHE + (stock > 0 ? 2 * luecke / 3.4 * 1.25 + (81 - HOEHE) * stock : 0), fallH = 420 * (1 - dach), phi = auf * 1.75, F = 44;
+    const dreh = (r, l, z) => { const y = l - L0, c = Math.cos(phi), q = Math.sin(phi), h = z / 24; return p(r, L0 + y * c - h * q, zD + (y * q + h * c) * 24 + fallH / S); };
+    if (f >= DACH) { const m = L0 + L1 / 2, a = [dreh(R0, L0, 0), dreh(R0 + R1, L0, 0), dreh(R0 + R1, L0 + L1, 0), dreh(R0, L0 + L1, 0)], k = [dreh(R0, m, F), dreh(R0 + R1, m, F)];
+      const unten = vieleck(a, "url(#p4d)", 5), hintenF = vieleck([a[0], a[1], k[1], k[0]], WEISS, 5), vornF = vieleck([a[3], a[2], k[1], k[0]], GRUEN, 5) + strich([.2, .4, .6, .8].map(u => `M${ecken([mitte(a[3], a[2], u)])}L${ecken([mitte(k[0], k[1], u)])}`).join(""), 3.5), giebel = vieleck([a[1], a[2], k[1]], WEISS, 5) + (phi < .6 ? kreis(...mitte(mitte(a[1], a[2], .5), k[1], .36), 11, INK, 2) : "");
+      const D = phi < .8 ? hintenF + vornF + giebel : hintenF + giebel + unten; if (phi < .8) s += D; this.hinterDach = phi >= .8 ? D : ""; } else this.hinterDach = "";
+    setze(this.stadt, this.hinterDach); setze(this.haus, s);
+    let v = f >= DACH + 15 && f < DACH + 33 ? staub(f, DACH + 16, ...p(R0 + R1 / 2 + .8, L0 + L1, Z + HOEHE - 4), 250, 8, 26) : "";
+    TEXTE.forEach((t, j) => { const q = plopp(f, HOCH + 18 + (2 - j) * 13, 11), z = Z + (2 - j) * (HE + luecke / 3.4 * 1.25) + 14, [x, y] = p(ziel(0) + .1, zl + T, z); if (q <= 0) return; const b = 40 + t.length * 21.6; v += strich(`M${r1(x)},${r1(y)}H${r1(x - 74 * Math.min(q, 1))}`, 5) + am(x - 74, y, rechteck(-b, -34, b, 68, WEISS, 5) + wort(t, -b / 2, 12, 36), ` scale(${q.toFixed(3)})`); });
+    setze(this.vorn, v);
+  }
+};
+
+return { p4dach };
+})();
+
 Object.assign(EFFEKTE, { p4kopf, p4tasten, p4weite, p4waende, p4innen, p4netz, p4zeit, p4ohnetuer, p4kipp, p4tischland, p4karton });
+Object.assign(EFFEKTE, fassungen);
 }

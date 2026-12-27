@@ -18,6 +18,8 @@ const kreis = (x, y, r, fill = WEISS, w = 3.5) => `<circle cx="${r1(x)}" cy="${r
 const bei = (x, y, svg, w = 0, gx = 1, gy = gx) => `<g transform="translate(${r1(x)} ${r1(y)})${w ? ` rotate(${Math.round(w * 100) / 100})` : ""}${gx !== 1 || gy !== 1 ? ` scale(${Math.round(gx * 1000) / 1000} ${Math.round(gy * 1000) / 1000})` : ""}">${svg}</g>`;
 const RA = "url(#p37r)", DUNKEL = "url(#p37d)";
 const dreh = ([x, y], w) => { const a = w * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 /* Rohr mit Umriss: Rahmen, Stange, Strebe */
 const rohr = (d, w = 12, s = 3.5) => strich(d, w + s) + strich(d, w - s, WEISS);
 /* ---- Figuren -------------------------------------------------------------
@@ -97,7 +99,7 @@ const kulisse = (s, Y, h = 280, abstand = 560) => reihe(s * 0.55, abstand, 340, 
 /* nur was über der Höhe y liegt: Beine verschwinden im Wagen */
 const ueber = (y, svg) => bei(0, y, `<g clip-path="url(#p37s)">${bei(0, -y, svg)}</g>`);
 /* Rahmen eines Motivs: Papier, Raster, eine Gruppe, die je Bild neu gesetzt wird */
-const motiv = (n, bild) => ({ n, baue(svg) { svg.innerHTML = `<defs>${RASTER("p37r")}<pattern id="p37d" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${INK}"/><circle cx="3" cy="3" r="1.5" fill="${WEISS}"/></pattern><clipPath id="p37l"><rect x="1136" y="404" width="180" height="150"/></clipPath><clipPath id="p37s"><rect x="-3000" y="-3000" width="6000" height="3000"/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; }, zeige(f) { JETZT = f; setze(this.g, bild(f)); } });
+const motiv = (n, bild, varianten) => ({ n, ...(varianten ? { varianten } : {}), baue(svg, v) { this.v = v; svg.innerHTML = `<defs>${RASTER("p37r")}<pattern id="p37d" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${INK}"/><circle cx="3" cy="3" r="1.5" fill="${WEISS}"/></pattern><clipPath id="p37l"><rect x="1136" y="404" width="180" height="150"/></clipPath><clipPath id="p37s"><rect x="-3000" y="-3000" width="6000" height="3000"/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; }, zeige(f) { JETZT = f; setze(this.g, bild(f, this.v)); } });
 
 /* ---- 328 Zugfahrt einer Vorlage ------------------------------------------
    Ein Blatt fährt auf dem offenen Wagen. An zwei Halten (Sitzungstisch, Karte) legt ihm jemand Anmerkungen in den Koffer.
@@ -161,7 +163,7 @@ const p37zug = motiv(256, f => {
 kann("p37-fahrer1", "tolle", (() => { const b = { sitz: [0, -28], fuesse: [[20, -8], [23, -8]], h: [[25, -48], [26, -46]] }, st = { ...b, augen: "froh", mund: "schmunzeln", lehne: -3 }, sr = { ...b, lehne: 9, ...SCHRECK }, gas = { ...b, lehne: 9, ...STRENG }; return { stolz: st, schreck: folge(st, sr, 5), gas: folge(sr, gas, 5), schaut: folge(gas, { sitz: [0, -28], fuesse: [[20, -8], [23, -8]], lehne: 2, kopf: { neig: -6 }, augen: "gross", brauen: "sorge", mund: "welle", h: [[10, -34], [24, -60]], hand: ["faust", "offen"] }, 10) }; })());
 kann("p37-fahrer2", "strohhut", (() => { const b = { sitz: [0, -28], fuesse: [[20, -8], [23, -8]], lehne: -2, mund: "ruhig", h: [[24, -48], [25, -46]] }; return { lenkt: b, winkt: i => ({ ...MENSCH.misch({ ...b, h: 0, blick: 90 }, { ...b, h: 0, blick: 60, augen: "froh", mund: "lachen" }, MENSCH.weich(i / 10)), h: [[24, -48], { von: [25, -46], nach: { winkel: [92, 62 + 16 * Math.sin(i * 0.5)], hand: "offen" }, t: MENSCH.weich(i / 10), hand: i > 4 ? "offen" : "faust" }] }) }; })());
 let FAHRT = null;
-const p37probe = motiv(240, f => {
+const p37probe = motiv(240, (f, v) => {
   const YB = 850, G = 0.66;
   // Gelände: Straße bis 560, dann Furchen
   const feld = x => x < 560 ? 0 : 16 * Math.sin((x - 560) * 0.021) * klemme((x - 560) / 160) - 26 * sanft(klemme((x - 1430) / 330)) * 2.2;
@@ -181,7 +183,7 @@ const p37probe = motiv(240, f => {
   const F1 = haltung("p37-fahrer1", [[0, "stolz"], [54, "schreck"], [76, "gas"], [138, "schaut"]], f);
   const rad1 = (x, tief) => rad(x, h(x) + D1 + tief - 62, 62, dreht, { speichen: 10, reifen: 12, nabe: 11 });
   const fahrer1 = figur("p37-fahrer1", F1, -46, -84, G), stern = (a, b, q) => q < 3 ? "" : form(`M${a} ${r1(b - q * 1.5)}L${r1(a + q * 0.28)} ${r1(b - q * 0.28)}L${r1(a + q)} ${b}L${r1(a + q * 0.28)} ${r1(b + q * 0.28)}L${a} ${r1(b + q * 1.5)}L${r1(a - q * 0.28)} ${r1(b + q * 0.28)}L${r1(a - q)} ${b}L${r1(a - q * 0.28)} ${r1(b - q * 0.28)}Z`, WEISS, 3);
-  const wagen1 = form("M94 -172L136 -250Q142 -256 148 -249L122 -170Z", PAPIER, 3.5) + ueber(-104, strich("M14 -232L34 -186", 9) + MENSCH.zeichne({ ...fahrer1, lehne: (fahrer1.lehne || 0) + FAHRT.n1[q0] }))
+  const wagen1 = form("M94 -172L136 -250Q142 -256 148 -249L122 -170Z", PAPIER, 3.5) + ueber(-104, v === "pfau" ? bei(-34, -148, TEILE["p37-pfau"], FAHRT.n1[q0] * 0.8 + (f > 146 ? 2 * Math.sin((f - 146) * 0.09) : 0), 2.15) + strich("M14 -232L34 -186", 9) : strich("M14 -232L34 -186", 9) + MENSCH.zeichne({ ...fahrer1, lehne: (fahrer1.lehne || 0) + FAHRT.n1[q0] }))
     + form("M-142 -174Q-138 -214 -114 -216Q-96 -214 -96 -164Z", INK, 3.5)
     + form("M-302 -82C-322 -90 -328 -112 -314 -130C-326 -142 -334 -152 -338 -164C-312 -164 -286 -168 -252 -172C-208 -178 -160 -178 -112 -180C-104 -158 60 -152 88 -176C150 -176 214 -172 262 -160C306 -148 338 -128 340 -102C341 -88 334 -80 322 -78L276 -76C270 -118 240 -138 200 -138S130 -118 124 -76H-114C-120 -118 -150 -138 -190 -138S-260 -118 -266 -76Z", INK, 3.5)
     + strich("M-104 -160L-96 -108Q-93 -90 -76 -90H60Q78 -90 82 -106L92 -164M-292 -134C-240 -158 -150 -158 -116 -150M102 -154C150 -160 236 -158 286 -138M96 -118H110M94 -106H108M92 -94H106", 3, WEISS) + strich("M-82 -138H-52", 5, WEISS)
@@ -209,7 +211,7 @@ const p37probe = motiv(240, f => {
   return himmel(0, 70) + [[90, 300, 1], [380, 330, 4]].map(([a, c, i]) => baum(a, YB - 2, c, i)).join("") + [[1180, 300, 5], [1560, 360, 3]].map(([a, c, i]) => baum(a, h(a) + 4, c, i)).join("") + haus37(200, YB - 2, 210, 230, 1) + tafel
     + bei(X2, y2, wagen2, w2) + rad2(X2 - 170) + rad2(X2 + 180) + form(boden37(0) + `V1100H-20Z`, PAPIER, 3.5) + strich("M-20 990H470", 5) + strich("M20 918H130M220 918H330", 5) + form("M560 846L600 880L540 906L590 944L500 990H470", PAPIER, 3.5) + furchen
     + haufen + bei(X1, y1, form("M-262 -70V-120L-190 -146H200L272 -120V-70Z", INK, 0), w1) + unten1 + bei(X1, y1, wagen1 + spritz + glanz, w1) + (fest > 0.05 ? form((q => `M${q(-130, 34)}Q${q(-112, 6)} ${q(-84, 14)}T${q(-40, 8)}T${q(6, 14)}T${q(56, 8)}T${q(106, 20)}Q${q(150, 40)} ${q(96, 58)}T${q(-10, 70)}T${q(-96, 60)}Q${q(-150, 52)} ${q(-130, 34)}Z`)((a, b) => r1(X1 - 190 + a * (0.5 + 0.5 * fest)) + " " + r1(h(X1 - 190) + D1 + b)), PAPIER, 3.5) : "") + matsch;
-});
+}, { standard: "Fahrer mit Tolle", pfau: "Pfau am Steuer" });
 
 /* ---- 336 Tandem mit zwei Lenkern -----------------------------------------
    Zwei sitzen Rücken an Rücken, jede Seite hat Vorderrad, Gabel und Lenker und tritt für sich. Das Rad zuckt hin und her, der
@@ -484,19 +486,21 @@ geht("p37-gast", "geht", 34, { augen: "froh", mund: "froh", arme: [HAENGT, A(10,
 kann("p37-gast", "schal", (() => { const st = { arme: [HAENGT, HAENGT], mund: "ruhig" }, ruft = { ...st, lehne: 5, ...SCHRECK, arme: [HAENGT, A(80, 10, "offen")] }; return { steht: st, ruft: folge({ ...st, arme: [HAENGT, A(60, 40, "offen")] }, ruft, 6), sinkt: folge(ruft, { ...st, lehne: 5, kruemme: 6, kopf: { neig: 10 }, augen: "halb", brauen: "sorge", mund: "runter" }, 14), froh: { ...st, augen: "froh", mund: "lachen" } }; })());
 geht("p37-gast2", "geht", 34, { augen: "froh", mund: "froh" });
 kann("p37-gast2", "hoerer", { froh: { augen: "froh", mund: "froh" } });
-const p37bahnsteig = motiv(250, f => {
+const p37bahnsteig = motiv(250, (f, v) => {
+  const nur = v === "elf-und-neun"; if (nur) f = Math.min(f, 159);
+  const T = nur ? Math.min(f, 88) : f;   // Fassung ohne Stellen: Der Anschluss ist weg, der Zug rechts bleibt stehen
   const Y = 850, G = 1.02, O = 760;
   // Züge: x der Wagenkante zur Mitte hin
-  const A = f < 16 ? 870 : f < 120 ? 870 - fall((f - 16) / 34) * 1000 : 870 - 1100 * (1 - ab(f, 140, 34, aus)), B = f < 100 ? 1050 + 1050 * (1 - ab(f, 6, 34, aus)) : f < 140 ? 1050 + fall((f - 100) / 26) * 1000 : 1050 + 1100 * (1 - ab(f, 140, 34, aus));
+  const A = f < 16 ? 870 : T < 120 ? 870 - fall((T - 16) / 34) * 1000 : 870 - 1100 * (1 - ab(f, 140, 34, aus)), B = T < 100 ? 1050 + 1050 * (1 - ab(f, 6, 34, aus)) : f < 140 ? 1050 + fall((f - 100) / 26) * 1000 : 1050 + 1100 * (1 - ab(f, 140, 34, aus));
   const tuer = (x, u) => kiste(x, 392, 170, 340, INK, 3.5) + strich(`M${x + 8} 732V400H${x + 162}V732M${x + 26} 402V430H${x + 144}V402M${x + 142} 470V700`, 3.5, WEISS);
   const blaetter = (x, u) => { const b = 85 * (1 - u); return b < 2 ? "" : [0, 1].map(i => kiste(i ? x + 170 - b : x, 392, b, 340, WEISS, 3.5) + (b > 40 ? kiste((i ? x + 170 - b : x) + 14, 420, b - 28, 130, PAPIER, 3.5) : "")).join(""); };
   const zug37 = (x, r) => { const k = d => x + r * d, re = (d, y, b, h, fi, w) => kiste(r > 0 ? k(d) : k(d) - b, y, b, h, fi, w); let t = form(`M${k(0)} 742V${r > 0 ? 470 : 470}Q${k(6)} 336 ${k(96)} 322H${k(1300)}V742Z`, DUNKEL, 5) + form(`M${k(16)} 470Q${k(22)} 372 ${k(84)} 360V470Z`, PAPIER, 3.5) + re(0, 612, 1300, 46, INK, 3.5) + re(8, 548, 34, 26, WEISS, 3.5) + strich(`M${k(4)} 700H${k(1300)}`, 3.5);
     for (const d of [330, 510, 690, 1080]) t += re(d, 400, 140, 130, PAPIER, 3.5) + strich(`M${k(d + 26)} 500L${k(d + 72)} 430`, 3);
     return t + strich(`M${k(120)} 322V306H${k(520)}V322M${k(260)} 306L${k(320)} 268L${k(380)} 306M${k(296)} 268H${k(344)}`, 3.5); };
-  const uA = f < 6 ? 1 : f < 140 ? 1 - ab(f, 6, 8) : ab(f, 176, 8), uB = f < 90 ? ab(f, 41, 7) : f < 140 ? 1 - ab(f, 90, 8) : ab(f, 176, 8);
+  const uA = f < 6 ? 1 : f < 140 ? 1 - ab(f, 6, 8) : ab(f, 176, 8), uB = T < 90 ? ab(f, 41, 7) : f < 140 ? 1 - ab(f, 90, 8) : ab(f, 176, 8);
   const tA = A - 330 + 8, tB = B + 142;
   // Uhren: eckig; die rechte geht nach und wird gestellt
-  const min = f / 9, li = -90 + (57 + min * 0.7) * 6 + 90, dr = mische(-150, 0, ab(f, 120, 20)), gleich = f >= 140;
+  const min = f / 9, li = nur ? f * 0.06 : -90 + (57 + min * 0.7) * 6 + 90, dr = nur ? -720 : mische(-150, 0, ab(f, 120, 20)), gleich = f >= 140 && !nur;
   const uhr = (x, w, gr, st = 0) => strich(`M${x} 44V${92}`, 10) + bei(x, 168, kiste(-86, -86, 172, 172, WEISS, 5) + strich([...Array(12)].map((_, i) => { const a = i * PI2 / 12, r = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return linie([Math.cos(a) * 60 * r, Math.sin(a) * 60 * r], [Math.cos(a) * 72 * r, Math.sin(a) * 72 * r]); }).join(""), 3.5) + bei(0, 0, strich("M0 10V-44", gr ? 20 : 13, INK) + (gr ? strich("M0 6V-40", 11, GRUEN) : ""), w / 12 + 270 + 60) + bei(0, 0, strich("M0 14V-64", gr ? 18 : 11, INK) + (gr ? strich("M0 10V-60", 10, GRUEN) : ""), w) + kreis(0, 0, 8, INK, 2), st);
   const puls = gleich && f < 152 ? [480, 1440].map(x => { const u = (f - 140) / 12; return strich([[-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0]].map(([p, q]) => linie([x + p * (104 + 20 * u), 168 + q * (70 + 24 * u)], [x + p * (126 + 34 * u), 168 + q * (84 + 34 * u)])).join(""), 5); }).join("") : "";
   // Gast mit Koffer: rennt vom rechten Zug zum linken, zu spät; steigt beim zweiten Mal ein
@@ -522,9 +526,41 @@ const p37bahnsteig = motiv(250, f => {
   const dach = kiste(-20, 18, W + 40, 28, WEISS, 3.5) + strich("M-20 32H1940", 3) + [40, 960, 1880].map(x => kiste(x - 14, 46, 28, 700, WEISS, 3.5) + strich(`M${x} 160L${x - 90} 46M${x} 160L${x + 90} 46`, 5)).join("");
   return himmel(100, 250) + [[180, 1], [560, 2], [960, 3], [1330, 5], [1720, 6]].map(([x, i]) => i % 2 ? baum(x, 716, 290, i) : haus37(x, 716, 230, 200, i)).join("") + kiste(-20, 716, W + 40, 60, WEISS, 5) + strich("M-20 742H1940", 5) + strich([...Array(33)].map((_, i) => linie([i * 60, 716], [i * 60 - 8, 742])).join(""), 3.5)
     + zug37(A, -1) + zug37(B, 1) + tuer(tA) + tuer(tB) + (f < 50 && f > 38 ? fig(g, ["steht", 0], tB + 85, 722, G * 0.86, true) + koffer(g, ["steht", 0], tB + 85, 722, true, G * 0.86) : "") + (f >= 172 && f < 188 ? fig("p37-gast2", ["froh", 0], tB + 85, 722, G * 0.86, true) : "") + blaetter(tA, uA) + blaetter(tB, uB)
-    + dach + uhr(480, li, gleich) + uhr(1440, li + dr, f >= 140, f >= 120 && f < 140 ? 1.4 * Math.sin(f * 1.4) : 0) + puls + dampf
+    + dach + uhr(480, li, gleich) + uhr(1440, li + dr, gleich, nur ? 0 : f >= 120 && f < 140 ? 1.4 * Math.sin(f * 1.4) : 0) + puls + dampf
     + form(`M-20 ${O}H1940V${O + 170}H-20Z`, PAPIER, 3.5) + strich(`M-20 ${O + 28}H1940`, 5) + strich([...Array(9)].map((_, i) => linie([i * 240, O + 40], [i * 240 - 40, O + 170])).join(""), 2.6) + form(`M-20 ${O + 170}H1940V${O + 200}H-20Z`, RA, 3.5)
-    + bahner.replace("@", stange) + (f >= 188 ? fig("p37-gast2", h2, x2, y2, mische(G * 0.86, G, ab(f, 188, 10)), true) : "") + (f >= 50 ? (f >= 212 ? (() => { const p = MENSCH.wendet(figur(g, ["froh", 0], x1, 722, G * 0.86, true), 270, 405, MENSCH.weich((f - 214) / 14)); return MENSCH.zeichne(p) + am37(MENSCH.stelle(p).haende[0]); })() : bei(0, 0, fig(g, gh, x1, gy, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12)), spiegel, 0, 1, f < 78 ? { arme: [{ von: HAENGT, nach: { winkel: [60, 40] }, t: MENSCH.weich((f - 50) / 8), hand: "offen" }, HAENGT] } : {}) + koffer(g, gh, x1, gy, spiegel, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12))))) : "");
+    + (nur ? "" : bahner.replace("@", stange)) + (f >= 188 ? fig("p37-gast2", h2, x2, y2, mische(G * 0.86, G, ab(f, 188, 10)), true) : "") + (f >= 50 ? (f >= 212 ? (() => { const p = MENSCH.wendet(figur(g, ["froh", 0], x1, 722, G * 0.86, true), 270, 405, MENSCH.weich((f - 214) / 14)); return MENSCH.zeichne(p) + am37(MENSCH.stelle(p).haende[0]); })() : bei(0, 0, fig(g, gh, x1, gy, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12)), spiegel, 0, 1, f < 78 ? { arme: [{ von: HAENGT, nach: { winkel: [60, 40] }, t: MENSCH.weich((f - 50) / 8), hand: "offen" }, HAENGT] } : {}) + koffer(g, gh, x1, gy, spiegel, f < 60 ? mische(G * 0.86, G, ab(f, 50, 8)) : mische(G, G * 0.86, ab(f, 200, 12))))) : "");
+}, { standard: "zwei Uhren werden gleich gestellt", "elf-und-neun": "elf und neun Uhr, der Anschluss ist weg" });
+
+/* ---- 766 und 767 Unter den beiden Uhren ------------------------------------
+   Der leere Bahnsteig, die Uhren hängen nebeneinander. Erst stellt sie jemand gleich, später zeigen beide dieselbe Zeit,
+   und zwei Leute mit Koffern zeigen in verschiedene Richtungen. */
+const UX = [810, 1110], UY = 176;
+const uhr37 = (x, w, gr, st = 0) => strich(`M${x} 44V${UY - 78}`, 10) + bei(x, UY, kiste(-92, -92, 184, 184, WEISS, 5) + strich([...Array(12)].map((_, i) => { const a = i * PI2 / 12, r = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return linie([Math.cos(a) * 64 * r, Math.sin(a) * 64 * r], [Math.cos(a) * 77 * r, Math.sin(a) * 77 * r]); }).join(""), 3.5)
+  + bei(0, 0, strich("M0 10V-44", gr ? 20 : 13) + (gr ? strich("M0 6V-40", 11, GRUEN) : ""), w / 12 + 330) + bei(0, 0, strich("M0 14V-66", gr ? 18 : 11) + (gr ? strich("M0 10V-62", 10, GRUEN) : ""), w) + kreis(0, 0, 8, INK, 2), st);
+const steig37 = () => himmel(100, 250) + [[150, 1], [470, 2], [930, 3], [1420, 5], [1760, 6]].map(([x, i]) => i % 2 ? baum(x, 716, 290, i) : haus37(x, 716, 230, 200, i)).join("") + kiste(-20, 716, W + 40, 60, WEISS, 5) + strich("M-20 742H1940", 5) + strich([...Array(33)].map((_, i) => linie([i * 60, 716], [i * 60 - 8, 742])).join(""), 3.5)
+  + kiste(-20, 18, W + 40, 28, WEISS, 3.5) + strich("M-20 32H1940", 3) + [40, 960, 1880].map(x => (x === 960 ? "" : kiste(x - 14, 46, 28, 700, WEISS, 3.5)) + (x === 960 ? "" : strich(`M${x} 160L${x - 90} 46M${x} 160L${x + 90} 46`, 5))).join("")
+  + form("M-20 760H1940V930H-20Z", PAPIER, 3.5) + strich("M-20 788H1940", 5) + strich([...Array(9)].map((_, i) => linie([i * 240, 800], [i * 240 - 40, 930])).join(""), 2.6) + form("M-20 930H1940V960H-20Z", RA, 3.5);
+const puls37 = (f, a) => f >= a && f < a + 12 ? UX.map(x => { const u = (f - a) / 12; return strich([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([p, q]) => linie([x + p * (108 + 20 * u), UY + q * (78 + 24 * u)], [x + p * (130 + 34 * u), UY + q * (92 + 34 * u)])).join(""), 5); }).join("") : "";
+const p37stellen = motiv(176, f => {
+  const Y = 862, li = f * 0.06, dr = mische(-720, 0, ab(f, 84, 40)), gleich = f >= 124, x = 1222, mb = GM * 1.04, heb = ab(f, 70, 12) * (1 - ab(f, 128, 12)), froh = MENSCH.weich((f - 138) / 14);
+  // der Blick geht von der einen Uhr zur anderen und zurück; die ferne liegt flacher als die nahe
+  const neig = mische(mische(mische(0, -9, ab(f, 6, 9)), -20, ab(f, 26, 9)), -9, ab(f, 46, 9)), kopf = f < 66 ? neig : mische(-9, -20, ab(f, 66, 8)) * (1 - 0.8 * ab(f, 134, 10));
+  const faust = [x - 25 * mb, Y - mische(47, 73, heb) * mb], lang = 566, zeiger = dreh([0, -60], li + dr), ruhe = [faust[0], Y - lang], spitze = [mische(ruhe[0], UX[1] + zeiger[0], heb), mische(ruhe[1], UY + zeiger[1], heb)];
+  const l = Math.hypot(faust[0] - spitze[0], faust[1] - spitze[1]), fuss = [0, 1].map(i => spitze[i] + (faust[i] - spitze[i]) / l * lang);
+  const wer = MENSCH.zeichne({ x, y: Y, g: mb, wer: "brille", blick: 270, lid: MENSCH.lid(f, 6), kopf: { neig: kopf }, ...(froh > 0.5 ? { augen: "froh", mund: "froh" } : heb > 0.1 ? { mund: "gepresst" } : f > 34 ? { mund: "schief", brauen: "skeptisch" } : { mund: "ruhig" }),
+    arme: [{ zu: [faust[0] + (spitze[0] - faust[0]) * 0.09, faust[1] + (spitze[1] - faust[1]) * 0.09], hand: "faust" }, { von: { zu: faust, hand: "faust" }, nach: { winkel: [72, 78], hand: "daumen" }, t: froh, hand: froh > 0.5 ? "daumen" : "faust" }], ding: "@" });
+  const stange = strich(linie(fuss, spitze), 5) + bei(spitze[0], spitze[1], strich("M-14 10L0 -6L14 10", 5), Math.atan2(spitze[1] - fuss[1], spitze[0] - fuss[0]) * 180 / Math.PI + 90);
+  return steig37() + uhr37(UX[0], li, gleich) + uhr37(UX[1], li + dr, gleich, f >= 84 && f < 124 ? 1.3 * Math.sin(f * 1.4) : 0) + puls37(f, 124) + wer.replace("@", stange);
+});
+const p37richtung = motiv(168, f => {
+  const Y = 862, li = 6 + f * 0.06, g = GM * 1.04, X = [730, 1190];
+  // Beide sehen zur Uhr hinauf und nicken, dann zeigt jede Person in ihre Richtung, sieht zurück und zeigt noch einmal
+  const weg37 = ab(f, 36, 14) - ab(f, 82, 14) + ab(f, 108, 14), zeigt = ab(f, 44, 10) - ab(f, 78, 10) + ab(f, 116, 9), nick = f < 34 ? -14 * ab(f, 4, 8) * (1 - ab(f, 26, 8)) + (f > 14 && f < 28 ? 4 * Math.sin((f - 14) * 0.9) : 0) : 0, fest = f > 108;
+  const leute = [0, 1].map(i => { const r = i ? 1 : -1, tipp = zeigt > 0.9 ? 3 * Math.sin((f + i * 9) * 0.42) * (f < 78 || f < 150 ? 1 : 0) : 0;
+    const p = { x: X[i], y: Y, g, wer: i ? "hut" : "zopf", lid: MENSCH.lid(f, 3 + i * 5), kopf: { neig: nick }, lehne: (fest ? 7 : 3) * zeigt, brauen: f < 36 ? undefined : fest ? "tief" : "hoch", mund: f < 36 ? "ruhig" : zeigt > 0.5 ? "sprechen" : "schief", arme: [{ winkel: [6, 14] }, { von: { winkel: [6, 14] }, nach: { winkel: [82 + tipp, 6], hand: "zeigen" }, t: zeigt, hand: zeigt > 0.3 ? "zeigen" : "locker" }] };
+    return MENSCH.zeichne(i ? MENSCH.wendet(p, 270, 90, weg37) : MENSCH.wendet(p, 90, 270, weg37)); }).join("");
+  const koffer = x => strich(`M${x - 22} ${Y - 92}V${Y - 112}H${x + 22}V${Y - 92}`, 6) + kiste(x - 62, Y - 92, 124, 92, RA, 5) + strich(`M${x - 32} ${Y - 92}V${Y}M${x + 32} ${Y - 92}V${Y}`, 3.5);
+  return steig37() + uhr37(UX[0], li, true) + uhr37(UX[1], li, true) + leute + koffer(X[0] + 118) + koffer(X[1] - 118);
 });
 
 /* ---- 460 Straße aus der Tube ----------------------------------------------
@@ -575,5 +611,138 @@ const p37tube = motiv(238, f => {
     + (druck ? strang(n1[0] - 4, n1[1] + 4, spitze - 14, yS(spitze) - 14, 26 - 6 * p) : "") + tu1 + tropfen + fig(k1, h1, x1, y1, G, false, w1) + (f >= 112 ? tu2 + fig(k2, h2, x2, Y + 6, G, true) : "");
 });
 
-Object.assign(EFFEKTE, { p37zug, p37probe, p37tandem, p37schule, p37parkuhr, p37ampel, p37stuetz, p37reifen, p37bahnsteig, p37tube });
+/* Motiv mit Fassungen: bild(f, fassung) */
+const fassungen37 = (n, varianten, bild) => { const m = motiv(n, () => ""); return { n, varianten, baue(svg, v) { m.baue.call(this, svg); this.v = v || Object.keys(varianten)[0]; }, zeige(f) { JETZT = f; setze(this.g, bild(f, this.v)); } }; };
+
+/* ---- 723 Fahrrad zu dritt -------------------------------------------------
+   Drei Personen auf einem langen Rad. Mit drei Lenkern will an der Gabelung jede woandershin, mit einem nehmen alle dieselbe Kurve.
+   Das Rad steht in schräger Aufsicht: hx und hz sind die Anteile der Fahrtrichtung nach rechts und in die Tiefe. */
+const TIEF = 0.35;
+const p37drei = fassungen37(212, { "drei-lenker": "Jede lenkt in eine andere Richtung", "ein-lenker": "Ein Lenker, alle nehmen dieselbe Kurve" }, (f, v) => {
+  const drei = v === "drei-lenker", Y = 800, WER3 = ["afro", "vollbart", "dutt"], AB = 236;
+  // Weg: erst die Straße entlang, dann (mit einem Lenker) den Abzweig hinauf
+  const s = drei ? 520 * aus(anteil(f, 0, 66)) : f < 20 ? 9 * f : 180 + 940 * (1 - Math.pow(1 - anteil(f, 20, 150), 1.7)), kn = 560, R = 760, W0 = 0.36;
+  const wk = drei ? 0 : klemme((s - kn) / R * 1.15, 0, W0), X0 = 470;
+  const ort = t => { if (t <= kn) return [X0 + t, Y]; const a = Math.min((t - kn) / R, W0), rest = Math.max(t - kn - W0 * R, 0); return [X0 + kn + R * Math.sin(a) + rest * Math.cos(W0), Y - R * (1 - Math.cos(a)) - rest * Math.sin(W0)]; };
+  const [x, y] = ort(s), sx = Math.cos(wk), sy = Math.sin(wk) / TIEF, m = Math.hypot(sx, sy), hx = sx / m, hz = sy / m, psi = 90 + Math.atan2(hz, hx) * 180 / Math.PI;
+  const G = 1.04 - 0.1 * anteil(wk, 0, W0), g = GM, dreht = i => drei ? [-58, 0, 62][i] * ab(f, 60 + i * 5, 10) * (1 + 0.12 * Math.sin((f - 60) * 0.4 + i) * ab(f, 72, 6) * (1 - ab(f, 150, 18))) : 26 * ab(f, 62, 20) * (1 - ab(f, 128, 22));
+  const ruckt = drei ? ab(f, 72, 8) * (1 - ab(f, 144, 18)) : 0, kipp = drei ? ruckt * 1.6 * Math.sin((f - 72) * 0.42) : -4.5 * ab(f, 62, 18) * (1 - ab(f, 126, 24)), wr = s / (80 * G), tritt = s / (62 * G);
+  const eb = (u, h, l = 0) => [u * hx + l * hz, -h - (u * hz - l * hx) * TIEF], flach = svg => `<g transform="matrix(${hx.toFixed(4)} ${(-hz * TIEF).toFixed(4)} 0 1 0 0)">${svg}</g>`;
+  // Räder: das vordere steht in seiner eigenen Lenkrichtung
+  const radan = (u, w) => { const a = (psi - 90 + w) * Math.PI / 180, c = eb(u, 80); return `<g transform="matrix(${Math.max(Math.cos(a), 0.16).toFixed(4)} ${(-Math.sin(a) * TIEF).toFixed(4)} 0 1 ${r1(c[0])} ${r1(c[1])})">${rad(0, 0, 80, wr, { speichen: 10, nabe: 9, reifen: 11 })}</g>`; };
+  const TY = 82, pedal = (i, k) => { const a = tritt + i * 0.5 + k * Math.PI; return [-AB + i * AB + 14 + Math.cos(a) * 21, TY - Math.sin(a) * 21]; };
+  const sitz = [0, 1, 2].map(i => -AB + i * AB), hin = [], vor = [], lenk = [];
+  for (let i = 0; i < 3; i++) {
+    const w = dreht(i), eigen = drei || i === 2, blick = psi - w * 0.72, u0 = sitz[i] + 104, a = (psi - 90 - w) * Math.PI / 180, lx = Math.cos(a), lz = Math.sin(a), kopf = eb(u0, 238);
+    // Lenker: zwei Enden quer zur Lenkrichtung, etwas nach hinten gezogen
+    const griff = [1, -1].map(q => eigen ? [kopf[0] - 24 * lx + q * 46 * lz, kopf[1] + (24 * lz + q * 46 * lx) * TIEF] : [eb(sitz[i + 1] - 44, 236, q * 30)[0], eb(sitz[i + 1] - 44, 236, q * 30)[1]]);
+    if (eigen) lenk[i] = (d => strich(d, 15) + strich(d, 8, GRUEN === INK ? WEISS : i === 2 ? GRUEN : WEISS))(linie(griff[0], [kopf[0] + 8 * lx, kopf[1] - 8 * lz * TIEF], griff[1])) + griff.map(q => kreis(q[0], q[1], 9, INK, 0)).join(""); else lenk[i] = "";
+    const nahe = Math.abs(((blick % 360) + 360) % 360 - 180) < 180 ? 1 : 1, st = eb(sitz[i], 152), miene = drei ? (f < 62 ? { mund: "froh" } : f < 150 ? STRENG : { augen: "gross", brauen: "hoch", mund: "klein" }) : f < 62 || f > 150 ? { mund: "froh", augen: "froh" } : { mund: "lachen" };
+    const zu = [0, 1].map(k => ({ zu: griff[k], hand: "faust" })), pe = [1, -1].map((q, k) => { const [u, h] = pedal(i, k); return { fuss: eb(u, h, q * 12), winkel: 6 }; });
+    const [h, n] = rittlings({ x: st[0], y: 0, g, strich: 5 / G, wer: WER3[i], blick, sitz: st, lehne: 12 * hx * nahe, kopf: { neig: -3 }, lid: MENSCH.lid(f, i * 3 + 2), ...miene, arme: zu, beine: pe });
+    hin.push(h); vor.push(n);
+  }
+  const U = sitz[0] - 150, V = sitz[2] + 186, sattel = q => form(`M${q - 34} -152Q${q} -162 ${q + 34} -152Q${q + 30} -136 ${q} -138Q${q - 30} -136 ${q - 34} -152Z`, INK, 3);
+  const kurbel = (i, k) => { const [u, h] = pedal(i, k), c = sitz[i] + 14; return strich(linie([c, -TY], [u, -h]), 9) + strich(linie([u - 15, 3 - h], [u + 15, 3 - h]), 8); };
+  const rahmen = flach(rohr(linie([U, -80], [sitz[0], -138], [V - 52, -150]), 11) + rohr(linie([U, -80], [sitz[2] + 14, -80], [V - 48, -164]), 12) + sitz.map((q, i) => rohr(linie([q + 14, -80], [q, -146]), 11) + (i < 2 && !drei ? "" : rohr(linie([q + (i < 2 ? 84 : 104), i < 2 ? -142 : -156], [q + 104, -232]), 9)) + (i < 2 ? rohr(linie([q + 14, -80], [q + 118, -141]), 9) : "")).join("") + rohr(linie([V, -80], [V - 48, -158], [V - 56, -190]), 11) + strich(linie([sitz[0] + 14, -106], [sitz[2] + 14, -106]) + linie([sitz[0] + 14, -58], [sitz[2] + 14, -58]), 2.5));
+  const vorn = flach(sitz.map((q, i) => kreis(q + 14, -TY, 22, WEISS, 3.5) + kurbel(i, 0) + sattel(q)).join(""));
+  const reih = hz > 0.25 ? [2, 1, 0] : [0, 1, 2];
+  const bike = bei(x, y, radan(U, 0) + radan(V, -dreht(2)) + flach(sitz.map((_, i) => kurbel(i, 1)).join("")) + reih.map(i => hin[i]).join("") + rahmen + vorn + reih.map(i => (hz > 0.25 ? lenk[i] + vor[i] : vor[i] + lenk[i])).join(""), kipp, G);
+  // Straße mit zwei Abzweigen: ein Band mit Rand, die Flächen verschmelzen
+  const B = 176, ast = r => `M700 ${Y + 20}H${X0 + kn}` + (r < 0 ? `Q1330 ${Y + 20} 2010 ${Y - 262}` : `Q1330 ${Y + 20} 2010 ${Y + 300}`), wege = [`M-60 ${Y + 20}H2000`, ast(-1), ...(drei ? [ast(1)] : [])];
+  const boden = wege.map(d => strich(d, B + 10)).join("") + wege.map(d => strich(d, B, WEISS)).join("") + strich([90, 350, 610, 870, 1500, 1760].map(q => `M${q} ${Y + 62}h120`).join(""), 5);
+  return himmel(s * 0.4, 70) + baum(1120, Y - 74, 250, 4) + baum(300, Y - 74, 290, 2) + haus37(560, Y - 74, 230, 190, 2) + boden + bike + (drei ? [[72, 0], [90, 1], [110, 0]].map(([a]) => staub(x - 10, Y, f, a, 12, 0.7)).join("") : "");
+});
+
+/* ---- 724 Der Fahrschulwagen, Teil 1 und 3 zu 349 -------------------------- */
+kann("p37-dutt", "dutt", HALTUNG["p37-lehrer"]);
+kann("p37-duckt", "hut", { duckt: i => ({ sitz: [0, -9], fuesse: [{ fuss: [25, -2] }, { fuss: [22, -2] }], lehne: 26 + 1.2 * Math.sin(i * 0.5), kopf: { neig: 16 }, augen: "zu", brauen: "sorge", mund: "welle", arme: [A(108, 122, "offen"), A(100, 118, "offen")] }) });
+/* Der aufgeschnittene Wagen wie in 349; insasse(x, y) zeichnet, wer hinten sitzt */
+function wagen37(f, X, Y, { nick = 0, wr = 0, insasse, druck = null, wach = false, blick = 7, lenkt = 0, dach = "", dunkel = false, freut = false }) {
+  const lid = f % 47 > 43 && !wach, auge = a => wach ? kiste(a - 15, -26, 30, 34, INK, 2) + `<rect x="${a - 8}" y="-20" width="10" height="10" fill="${WEISS}"/>` : lid ? strich(`M${a - 12 + blick} -8h24`, 5) : kiste(a - 10 + blick, -20, 20, 24, INK, 2);
+  const kopf = bei(150, -330, kiste(-86, -76, 172, 140, WEISS, 5) + kiste(-68, -60, 136, 108, PAPIER, 3.5) + auge(-30) + auge(30) + (wach ? kiste(-11, 20, 22, 18, INK, 2) : strich(`M${-18 + blick} ${freut ? 20 : 24}Q${blick} ${freut ? 46 : 38} ${18 + blick} ${freut ? 20 : 24}`, 5)) + strich("M0 -76V-104", 3.5) + kiste(-9, -120, 18, 18, WEISS, 3.5));
+  const lx = 330, ly = -226, greif = [-1, 1].map(q => { const p = [lx + Math.sin((lenkt + 22) * Math.PI / 180) * -q * 34 - 6, ly + q * 44]; return strich(linie([192, -210 + q * 16], [256, -196 + q * 26], p), 17) + strich(linie([192, -210 + q * 16], [256, -196 + q * 26], p), 8, WEISS) + kiste(p[0] - 13, p[1] - 13, 26, 26, WEISS, 3.5); }).join("");
+  const rumpf = kiste(108, -256, 84, 130, RA, 3.5) + kiste(132, -270, 36, 16, WEISS, 3.5), lenkrad = strich("M340 -100L330 -226", 10) + bei(lx, ly, strich("M0 -66V66", 17), 22 + lenkt);
+  const sitz = x => form(`M${x - 74} -110V-126Q${x - 74} -146 ${x - 50} -146H${x + 40}V-110ZM${x - 70} -140L${x - 106} -330Q${x - 88} -346 ${x - 70} -330L${x - 40} -140Z`, RA, 3.5);
+  const innen = form("M-606 -112V-240L-560 -262L-470 -270L-400 -500H170L392 -276L560 -248Q606 -236 606 -180V-112Z", PAPIER, 5), kante = form("M-620 -112H620V-62H506A106 106 0 0 0 294 -62H-274A106 106 0 0 0 -486 -62H-620Z", RA, 5) + strich("M392 -276V-112M-470 -270V-112", 3.5);
+  const motor = kiste(430, -214, 128, 86, WEISS, 3.5) + strich("M430 -186H558M430 -158H558M456 -214V-236H500V-214", 3.5) + kiste(590, -206, 26, 40, dunkel ? INK : WEISS, 3.5) + kiste(-616, -214, 18, 42, WEISS, 3.5);
+  const pedal = druck === null ? "" : strich(`M-160 -96L${r1(-118 + druck * 10)} -150`, 5) + bei(-132 + druck * 12, -140, kiste(-13, -62, 26, 104, druck > 0.5 ? GRUEN : WEISS, 3.5) + strich("M-13 -40H13M-13 -18H13M-13 4H13M-13 26H13", 3), 14 + druck * 8);
+  return bei(X, Y, innen + motor + sitz(-250) + sitz(140) + insasse(-262, -104) + pedal + lenkrad + rumpf + kopf + greif + kante + form("M-412 -500H182L170 -476H-392Z", WEISS, 5) + dach + strich("M176 -486L392 -276", 5), nick) + [-380, 400].map(x => rad(X + x, Y - 88, 88, wr, { speichen: 5, reifen: 24, nabe: 20 })).join("");
+}
+const PFEIL37 = form("M-84 0L-70 -62H70L84 0Z", WEISS, 5) + strich("M-34 -31H26M10 -47L28 -31L10 -15", 5);
+/* Krake nach der Vorlage in project/assets/wesen, mit acht Armen: sieben winken, der achte hält den Tee. Fuß bei (0, 0) */
+function krake37(f, winkt) {
+  const w = i => 9 * Math.sin(f * 0.21 + i * 1.7) * winkt, arm = (i, x0, y0, x1, y1, x2, y2) => { const q = w(i), ex = x2 + q, ey = y2 + q * 0.3, d = `M${x0},${y0}C${r1(x1)},${r1(y1)} ${r1(ex - (x2 - x1) * 0.1 - q * 0.4)},${r1(ey + 16)} ${r1(ex)},${r1(ey)}q${r1(3 * Math.sign(x2))},-7 ${r1(-4 * Math.sign(x2))},-9`; return strich(d, 11) + strich(d, 7.4, WEISS); };
+  const L = [[-20, -40, -46, -36, -50, -78], [-19, -36, -56, -24, -66, -58], [-16, -33, -52, -8, -70, -30], [20, -40, 46, -36, 48, -82], [19, -36, 56, -24, 66, -62], [16, -33, 52, -8, 72, -34], [-8, -31, -30, 6, -54, -8]], hoch = 1 - winkt;
+  const tee = strich("M8,-31C14,-10 34,4 44,-14", 11) + strich("M8,-31C14,-10 34,4 44,-14", 7.4, WEISS) + bei(48, -20, strich("M10,-6h5v9h-5", 2) + form("M-10,-10H10L8,8H-8Z", WEISS, 2) + strich(`M-4,-15q${r1(2 * Math.sin(f * 0.2))},-4 0,-8M4,-15q${r1(-2 * Math.sin(f * 0.2))},-4 0,-8`, 1.6));
+  const auge = x => `<circle cx="${x}" cy="-53" r="9" fill="${WEISS}" stroke="${INK}" stroke-width="2.4"/>` + (MENSCH.lid(f, 3) > 0.5 ? strich(`M${x - 6},-53h12`, 2.4) : `<circle cx="${x - 3.4}" cy="-52" r="4.4" fill="${INK}"/>`);
+  return L.map((a, i) => arm(i, a[0], a[1], mische(a[2], a[2] * 0.8, hoch), mische(a[3], -10, hoch), mische(a[4], a[4] * 0.62, hoch), mische(a[5], -6, hoch))).join("") + `<path d="M-25,-42 C-27,-63 -14,-76 0,-76 C14,-76 27,-63 25,-42 C25,-34 14,-29 0,-29 C-14,-29 -25,-34 -25,-42 Z" fill="${WEISS}" stroke="${INK}" stroke-width="2.6"/>` + auge(-10) + auge(10) + strich("M-18,-66C-14,-69 -8,-69 -4,-66M4,-66C8,-69 14,-69 18,-66", 1.8) + strich("M-6,-39Q0,-34 6,-39", 1.8) + tee;
+}
+const p37wagen = fassungen37(212, { verbot: "Ein Verbotsschild klappt hoch, der Motor läuft", bestanden: "Auf dem Dach steht BESTANDEN, die Krake winkt", "ohne-licht": "Der Rechner fährt ohne Licht vorbei", briefkasten: "Die zweite Bremse hält den Wagen vor dem Briefkasten" }, (f, v) => {
+  const TEXTE = { dach: "BESTANDEN" }, Y = 850, G = 0.98, sitzt = (k, plan) => (x, y) => fig(k, haltung(k, plan, f), x, y, G);
+  if (v === "ohne-licht") {
+    // Der Wagen kommt von links und rollt vorbei, die Lampe bleibt schwarz
+    const X = -780 + 17.6 * f, r = MENSCH.weich((f - 34) / 12), nachher = MENSCH.weich((f - 96) / 26), px = 1500, py = Y + 176;
+    const mond = bei(330, 210, `<path d="M26,-74A78,78 0 1 0 74,30A62,62 0 0 1 26,-74Z" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`);
+    const p = MENSCH.zeichne({ x: px, y: py, g: 5.4, wer: "dutt", blick: 315 + 90 * nachher, lid: MENSCH.lid(f, 4), arme: [{ von: HAENGT, nach: { winkel: [128 + 5 * Math.sin(f * 0.3), 24], hand: "offen" }, t: r * (1 - MENSCH.weich((f - 122) / 18)) }, HAENGT], ...(f < 34 ? { mund: "ruhig" } : f < 120 ? { augen: "gross", brauen: "hoch", mund: "o" } : { brauen: "skeptisch", mund: "gerade" }) });
+    return mond + NATUR.wolke(1180, 180, 260, { form: 1, strich: 3.5 }) + kulisse(0, Y, 300, 620) + strasse(0, Y) + (X < 2700 ? wagen37(f, X, Y, { nick: 0.6 * Math.sin(f * 0.5), wr: X / 88, insasse: (x, y) => fig("p37-duckt", ["duckt", f], x, y, G), dunkel: true, lenkt: 8 * Math.sin(f * 0.14), dach: "" }) : "") + p;
+  }
+  const br = { verbot: 62, bestanden: 66, briefkasten: 84 }[v], V = v === "bestanden" ? 11 : 13, l = v === "bestanden" ? 34 : 24, t = klemme(f - br, 0, l), s = V * Math.min(f, br) + V * (t - t * t / (2 * l)), S = V * br + V * l / 2, X = v === "bestanden" ? 700 : 760, sanfter = v === "bestanden" ? 0.35 : 1;
+  const laeuft = f > br + l ? 1 : 0, nick = f < br ? 0.5 * Math.sin(f * 0.55) : sanfter * (2.4 * ab(f, br, 7) * (1 - ab(f, br + l - 1, 5)) + 1.3 * nach(f, br + l + 1, 5, -0.7)), welt = x => x + S - s;
+  const quietsch = v !== "bestanden" && f > br && f < br + 24 ? strich([-380, 400].map(x => [0, 1, 2].map(i => linie([X + x - 96 - i * 26 - (f % 3) * 7, Y - 14 - i * 20], [X + x - 150 - i * 34 - (f % 3) * 7, Y - 18 - i * 24])).join("")).join(""), 5) : "";
+  const himmelUnd = himmel(s, 60) + (v === "bestanden" ? haus37(welt(1420), Y - HINTEN, 470, 400, 1) + baum(welt(1230), Y - HINTEN, 340, 1) + baum(welt(420), Y - HINTEN, 300, 2) : kulisse(s, Y, 300, 620)) + strasse(s, Y);
+  if (v === "verbot") {
+    // Das Schild liegt flach auf der Straße und klappt vor dem Kühler hoch
+    const u = f < 48 ? 0 : 1 + nach(f, 57, 7, 0.55) * 0.16, auf = f < 57 ? fall(anteil(f, 48, 9)) : u, sx = welt(1560), schild = `<g transform="translate(${r1(sx)} ${Y + 6}) scale(1 ${Math.max(auf, 0.03).toFixed(3)})">` + kiste(-12, -300, 24, 300, WEISS, 5) + kiste(-120, -560, 240, 240, WEISS, 5) + `<circle cx="0" cy="-440" r="78" fill="${WEISS}" stroke="${INK}" stroke-width="26"/>` + strich("M-54 -494L54 -386", 26) + "</g>" + kiste(sx - 60, Y, 120, 16, INK, 0);
+    const puff = laeuft || f > br ? [0, 1, 2].map(i => { const a = ((f - br + i * 12) % 36) / 36; return f - br + i * 12 < 36 && i ? "" : NATUR.wolke(X - 660 - 150 * aus(a), Y - 90 - 70 * a, 46 + 86 * a, { form: i % 3, strich: 3.5 }); }).join("") : "";
+    return himmelUnd + quietsch + puff + strich(linie([X - 600, Y - 76], [X - 650, Y - 76]), 17) + wagen37(f, X, Y + (laeuft ? 2.2 * Math.sin(f * 1.9) : 0), { nick, wr: s / 88, wach: f >= 56 && f < 128, blick: f < 128 ? 7 : 3 * Math.round(Math.sin(f * 0.07) * 2), druck: null, lenkt: f < br ? 6 * Math.sin(f * 0.16) : 0, insasse: sitzt("p37-lehrer", [[0, "sitzt"], [br - 4, "bremst"], [br + 6, "ruckt"], [br + 34, "atmet"]]), dach: bei(-120, -500, PFEIL37) }) + schild;
+  }
+  if (v === "briefkasten") {
+    const kx = welt(X + 670), zuck = nach(f, br + l, 6, 0.8) * 5, kasten = bei(kx, Y - 10, kiste(61, -190, 28, 190, WEISS, 5) + bei(0, -190, kiste(-10, -210, 170, 220, WEISS, 5) + kiste(20, -170, 110, 20, INK, 0) + strich("M20 -110H130M20 -80H96", 5) + kiste(-24, -232, 198, 24, WEISS, 5), 0), zuck);
+    const plan = [[0, "sitzt"], [br - 34, "zeigt"], [br - 6, "bremst"], [br + 5, "ruckt"], [br + 34, "atmet"]];
+    return himmelUnd + quietsch + kasten + wagen37(f, X, Y, { nick, wr: s / 88, wach: f >= br + 3 && f < br + 74, druck: ab(f, br - 5, 5), lenkt: f < br ? 7 * Math.sin(f * 0.16) : 0, insasse: sitzt("p37-dutt", plan), dach: "" });
+  }
+  // Bestanden: Das Dachschild kippt um, die Krake neben der Tür winkt
+  const k = anteil(f, br + l - 4, 14), c = Math.abs(Math.cos(Math.PI * k)), neu = form("M-196 0L-182 -84H182L196 0Z", GRUEN, 5) + wort(TEXTE.dach, 0, -42, 56), pl = 1 + 0.12 * nach(f, br + l + 8, 6, 0.7);
+  const schild = `<g transform="translate(-116 -500) scale(${pl.toFixed(3)} ${Math.max(k < 0.5 ? c : c * pl, 0.03).toFixed(3)})">${k < 0.5 ? PFEIL37 : neu}</g>`;
+  return himmelUnd + bei(welt(1610), Y - 20, krake37(f, ab(f, 20, 14)), 0, 3.5) + wagen37(f, X, Y, { nick, wr: s / 88, freut: k > 0.5, blick: 7, druck: null, lenkt: f < br ? 4 * Math.sin(f * 0.16) : 0, insasse: (x, y) => { const q = figur("p37-lehrer", ["sitzt", f], x, y, G), w = ab(f, br + l + 10, 10); return MENSCH.zeichne({ ...q, ...(w > 0.4 ? STOLZ : {}), arme: [q.arme[0], { von: q.arme[1], nach: { winkel: [62, 96 + 14 * Math.sin(f * 0.4)], hand: "offen" }, t: w }] }); }, dach: schild });
+});
+
+/* ---- 725 Das Schild an der Ampel, Teil 1 bis 3 zu 409 --------------------- */
+const p37mast = fassungen37(212, { folie: "Auf der Ampel klebt noch die Schutzfolie", schrauben: "Jemand schraubt vier Angaben an den Mast", lesen: "Sie liest, nickt und geht bei Grün" }, (f, v) => {
+  const TEXTE = { schild: ["WAS", "WARUM", "WER", "WANN"] }, G = 6, Y = 880, MX = 1330, lesen = v === "lesen", GR = 128, gruen = lesen && f >= GR;
+  const mann = (geht, an) => { const c = an ? (geht ? GRUEN : WEISS) : "none", w = an ? 0 : 3, r = `stroke="${an ? "none" : WEISS}" stroke-width="${w}"`; return `<circle cx="0" cy="-58" r="17" fill="${c}" ${r}/>` + (geht ? `<path d="M-14 -36H12L38 -6L28 4L10 -14V8L34 56H16L-4 20L-22 56H-40L-14 6V-14L-30 6L-40 -2Z" fill="${c}" ${r}/>` : `<path d="M-26 -36H26V14H16V58H-16V14H-26Z" fill="${c}" ${r}/>`); };
+  const oben = 836, feld = (y, geht, an) => kiste(-92, y, 184, 180, INK, 3.5) + bei(0, y + 92, mann(geht, an), 0, 1), licht = kiste(-118, -oben, 236, 414, WEISS, 5) + feld(-oben + 18, false, !gruen) + feld(-oben + 214, true, gruen) + [18, 214].map(y => form(`M-100 ${y - oben + 2}L-122 ${y - oben - 22}H122L100 ${y - oben + 2}Z`, RA, 3.5)).join("");
+  // Folie: ein Umriss um den Kasten, Glanzstriche, unten hängt eine Ecke lose und flattert
+  const fl = 20 * Math.sin(f * 0.23) + 9 * Math.sin(f * 0.61), folie = v !== "folie" ? "" : strich(`M-134 ${-oben - 26}H136V${-oben + 330}M-134 ${-oben - 26}V${-oben + 430}H30`, 3.5) + strich(`M-64 ${-oben + 150}L40 ${-oben + 46}M-64 ${-oben + 178}L68 ${-oben + 46}M-64 ${-oben + 362}L52 ${-oben + 246}M-36 ${-oben + 362}L70 ${-oben + 256}`, 5, WEISS) + form(`M136 ${-oben + 330}L30 ${-oben + 430}Q${r1(86 + fl * 0.5)} ${r1(-oben + 440 + fl * 0.4)} ${r1(150 + fl)} ${r1(-oben + 452 + fl * 0.6)}Q${r1(168 + fl * 0.8)} ${r1(-oben + 392)} 136 ${-oben + 330}Z`, WEISS, 3.5) + strich(`M${r1(74 + fl * 0.3)} ${-oben + 420}L${r1(136 + fl * 0.5)} ${-oben + 364}`, 3);
+  const mast = kiste(-13, -424, 26, 424, WEISS, 5) + kiste(-46, -14, 92, 14, WEISS, 5);
+  // Schild: hängt erst an einer Schraube und pendelt, dann sitzt die zweite
+  const SCH = [40, 116], an_ = v === "schrauben" ? MENSCH.weich((f - 8) / 18) : 1, haengt = v !== "schrauben" ? 0 : f < 72 ? 0 : 0, SW = 250, SH = 268, SY = -396, sch = v === "folie" ? "" : (() => {
+    const schief = v === "schrauben" ? (f < 66 ? -7 : 19 * Math.exp(-(f - 66) / 26) * Math.cos((f - 66) * 0.24) * (1 - MENSCH.weich((f - 96) / 12)) - 7 * Math.exp(-(f - 66) / 5)) : 0, zeilen = TEXTE.schild.map((t, i) => wort(t, 0, 52 + i * 58, 46)).join("");
+    return bei((v === "schrauben" ? mische(190, 0, an_) : 0), SY + (v === "schrauben" ? mische(60, 0, an_) : 0), kiste(-SW / 2, 0, SW, SH, WEISS, 5) + zeilen + [[-SW / 2 + 20, 20], [SW / 2 - 20, 20]].map(([a, b], i) => v !== "schrauben" || f > SCH[1 - i] + (i ? 14 : 14) ? kreis(a, b, 9, WEISS, 3) + strich(linie([a - 6, b - 6], [a + 6, b + 6]), 3) : `<circle cx="${a}" cy="${b}" r="5" fill="${INK}"/>`).join(""), schief);
+  })();
+  // die neue Person
+  let p, x = v === "folie" ? 620 : v === "lesen" ? 900 : 560; const kopfl = 45 * MENSCH.weich((f - 20) / 6) * (1 - MENSCH.weich((f - 58) / 6)), weit = MENSCH.weich((f - 34) / 8) * (1 - MENSCH.weich((f - 52) / 6)), uhr = MENSCH.weich((f - 92) / 9) * (1 - MENSCH.weich((f - 124) / 9));
+  const grund = { y: Y, g: G, wer: "locken", lid: MENSCH.lid(f, 2) };
+  if (v === "folie") { const oben_ = MENSCH.weich((f - 142) / 10); p = MENSCH.zeichne({ ...grund, x, blick: 90 - kopfl - 50 * weit, arme: [{ von: HAENGT, nach: { winkel: [32, 104], hand: "faust" }, t: uhr }, HAENGT], kopf: { neig: 12 * uhr - 9 * oben_ }, seh: [0.6 * oben_, -0.5 * oben_], mund: uhr > 0.5 ? "gerade" : oben_ > 0.5 ? "schief" : "ruhig", augen: kopfl > 5 ? "gross" : "punkt" }); }
+  else if (v === "schrauben") { const nickt = f > 150 ? 7 * Math.abs(Math.sin((f - 150) * 0.2)) * (f < 182 ? 1 : 0) : 0; p = MENSCH.zeichne({ ...grund, x, blick: 90, arme: [HAENGT, HAENGT], kopf: { neig: nickt - 5 }, seh: [0.7, -0.3], mund: f > 140 ? "froh" : "ruhig", brauen: f > 26 && f < 120 ? "hoch" : "keine" }); }
+  else {
+    const zeile = f > 16 && f < 92 ? Math.floor((f - 16) / 19) : 0, u = ((f - 16) % 19) / 19, liest = f > 12 && f < 92, nickt = f > 94 && f < 124 ? 9 * Math.abs(Math.sin((f - 94) * 0.21)) : 0, geht_ = MENSCH.gang(f, { von: x, bis: 1650, y: Y, ab: GR + 8, g: G, takt: 7, schritt: 26 });
+    p = MENSCH.zeichne({ ...grund, x, blick: 90, arme: [HAENGT, HAENGT], ...(f >= GR + 8 ? { ...geht_, g: G, wer: "locken" } : {}), lehne: liest ? 7 * MENSCH.weich((f - 6) / 10) : f < 104 && f > 90 ? 7 * (1 - MENSCH.weich((f - 92) / 10)) : 0, kopf: { neig: nickt }, seh: liest ? [0.3 + 0.7 * u, -0.6 + 0.35 * zeile] : [0.6, f > 122 && f < 140 ? -0.6 : 0], mund: f > 94 ? "froh" : "ruhig" });
+  }
+  // Wer schraubt, steht rechts vom Mast und blickt nach links
+  let helfer = ""; if (v === "schrauben") {
+    const hx = MX + 236, dreht = a => f > a && f < a + 24 ? Math.sin((f - a) * 0.9) : 0, ziel = f < 30 ? [MX + mische(190, 0, an_) + 128, Y + SY + mische(60, 0, an_) + 60] : null, e1 = [MX - 105 + 28, Y + SY + 26], e2 = [MX + 105 + 26, Y + SY + 20], weg_ = MENSCH.weich((f - 30) / 9), weg2 = MENSCH.weich((f - 70) / 14), fertig = MENSCH.weich((f - 146) / 12);
+    // erst die linke Schraube über das Schild hinweg, dann die rechte
+    const w1 = [mische(MX + 150, e1[0], weg_), mische(Y - 250, e1[1], weg_)], w = weg2 > 0 ? [mische(e1[0], e2[0], weg2), mische(e1[1], e2[1], weg2) - 30 * Math.sin(Math.PI * weg2)] : w1, hd = fertig > 0 ? [mische(w[0], hx - 40, fertig), mische(w[1], Y - 170, fertig)] : w, dr = dreht(SCH[0] - 1) + dreht(SCH[1] - 1);
+    const zieher = bei(hd[0], hd[1], strich(`M-6 0H-46`, 6) + kiste(-10, -11, 46, 22, INK, 0), 14 * dr + (fertig ? 50 * fertig : 0));
+    const haelt = f < 66 ? [MX + mische(190, 0, an_) + 122, Y + SY + mische(60, 0, an_) + 190] : f < 96 ? null : [MX + 122, Y + SY + 200], arm2 = haelt ? { zu: haelt, hand: "offen" } : HAENGT;
+    const a2 = f >= 60 && f < 72 ? { von: { zu: [MX + 122, Y + SY + 190], hand: "offen" }, nach: HAENGT, t: MENSCH.weich((f - 60) / 12) } : f >= 72 && f < 104 ? { von: HAENGT, nach: { zu: [MX + 122, Y + SY + 200], hand: "offen" }, t: MENSCH.weich((f - 90) / 14) } : f >= 146 ? { von: { zu: [MX + 122, Y + SY + 200], hand: "offen" }, nach: HAENGT, t: fertig } : arm2;
+    helfer = MENSCH.zeichne({ x: hx, y: Y, g: G, wer: "schieber", blick: 270, lid: MENSCH.lid(f, 7), lehne: 6 * weg_ * (1 - weg2) , seh: [-0.7, -0.2], arme: [{ zu: hd, hand: "faust" }, a2], mund: f > 70 && f < 96 ? "o" : f > 146 ? "froh" : "ruhig", brauen: f > 70 && f < 96 ? "hoch" : "keine" }) + zieher;
+  }
+  const bx = -160 + f * 14 - (v === "folie" ? 700 : 9e4), bu = (((bx + 60) % 330) + 330) % 330 / 330, ball = v !== "folie" ? "" : bei(bx, Y - 78 - huepf2(klemme(bu), 70), kreis(0, 0, 50, WEISS, 3.5) + strich([0, 1, 2, 3, 4, 5, 6].map(i => { const a = i * 0.9; return `M${r1(Math.cos(a) * 50)} ${r1(Math.sin(a) * 50)}Q${r1(Math.cos(a + 2) * 34)} ${r1(Math.sin(a + 2) * 34)} ${r1(Math.cos(a + 2.7) * 50)} ${r1(Math.sin(a + 2.7) * 50)}`; }).join(""), 3), bx * 1.1);
+  const risse = strich(`M250 ${Y + 34}l90 -14l46 22M760 ${Y - 20}l80 10l36 -12M940 ${Y + 36}l110 -12l60 16M1180 ${Y - 16}l70 14M1500 ${Y + 30}l90 -16l70 14M390 ${Y - 26}l60 12`, 3), halm = (a, b) => strich([-2, -1, 0, 1, 2].map(j => linie([a + j * 4, b], [a + j * 13, b - 34 + Math.abs(j) * 8])).join(""), 3);
+  return NATUR.platte(110, 1810, Y, { tiefe: 150, dicke: 20 }) + risse + halm(240, Y - 40) + halm(1690, Y - 30) + halm(1010, Y - 54) + ball + bei(MX, Y, mast + licht + folie + sch) + helfer + p;
+});
+Object.assign(EFFEKTE, { p37drei, p37wagen, p37mast, p37zug, p37probe, p37tandem, p37schule, p37parkuhr, p37ampel, p37stuetz, p37reifen, p37bahnsteig, p37tube, p37stellen, p37richtung });
 }

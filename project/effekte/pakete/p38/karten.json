@@ -147,5 +147,38 @@
    "gruen": true,
    "zweck": "langer Atem"
   }
+ },
+ {
+  "id": "tuetchen-an-der-schnur",
+  "nr": 765,
+  "js": "p38schnur",
+  "name": "Tütchen an der Schnur",
+  "text": "Ein Samentütchen wird über den Zaun gereicht. Es hängt aber noch an einer Schnur, und auf der anderen Seite hält jemand das Ende fest.",
+  "kategorie": "themenbilder",
+  "film": {
+   "lauf": "einmal",
+   "ende": 162,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Lizenz mit Bedingungen"
+  }
+ },
+ {
+  "id": "halber-schirm",
+  "js": "p38halb",
+  "nr": 841,
+  "name": "Halber Schirm",
+  "kategorie": "themenbilder",
+  "text": "Eine Person steht im Regen unter einem halben Schirm. Eine Hälfte von ihr bleibt trocken, die andere wird nass. Dann kommt jemand mit der zweiten Hälfte, und zusammen ist es ein Schirm. Es passt zu halben Plänen, denen die Beteiligten fehlen. Das Ende „halb“ hört vor der zweiten Hälfte auf.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "ganz": 300,
+    "halb": 112
+   },
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "halber Plan, zweite Hälfte"
+  }
  }
 ]

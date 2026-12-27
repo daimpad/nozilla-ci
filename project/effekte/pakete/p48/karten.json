@@ -24,6 +24,10 @@
   "film": {
    "lauf": "einmal",
    "ende": 276,
+   "enden": {
+    "schluss": 276,
+    "luecke": 282
+   },
    "danach": "steht",
    "gruen": true,
    "zweck": "Wissen vor Ort"
@@ -147,6 +151,130 @@
    "danach": "steht",
    "gruen": true,
    "zweck": "Kooperation"
+  }
+ },
+ {
+  "id": "ballon-windstoss",
+  "js": "p48Windstoss",
+  "nr": 920,
+  "name": "Windstoß am Ballon",
+  "kategorie": "themenbilder",
+  "text": "Ein Windstoß reißt am Ballon mit der Idee. Die Person wickelt den Faden zweimal um das Handgelenk und geht auf Zehenspitzen weiter. Es passt zu Vorhaben, die nur an einer Person hängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "zweck": "eine Idee hängt an einer Person, und es weht"
+  }
+ },
+ {
+  "id": "ballon-zimmer",
+  "js": "p48Zimmer",
+  "nr": 921,
+  "name": "Ballon, groß wie ein Zimmer",
+  "kategorie": "themenbilder",
+  "text": "Der Ballon wächst in drei Zügen, bis er über den Bildrand reicht. Der Faden ist derselbe geblieben, und die Person steht auf Zehenspitzen. Es passt zu Vorhaben, die größer werden als ihre Absicherung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 150,
+   "danach": "steht",
+   "zweck": "das Vorhaben wächst, der Halt nicht"
+  }
+ },
+ {
+  "id": "ballon-waechst",
+  "js": "p48Waechst",
+  "nr": 922,
+  "name": "Ballon wächst über den Kopf",
+  "kategorie": "themenbilder",
+  "text": "Eine Person hält einen kleinen Ballon und stellt dabei ihre Tasse ab. Dann wächst er, sie braucht beide Hände, und das eine beschriebene Blatt hängt klein daran. Es passt zu Wissen, das nur im Kopf einer Person steckt.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "gross": 212,
+    "klein": 60
+   },
+   "danach": "steht",
+   "zweck": "Wissen im Kopf ist größer als das Blatt"
+  }
+ },
+ {
+  "id": "ballon-haken",
+  "js": "p48Haken",
+  "nr": 923,
+  "name": "Acht Fäden, acht Haken",
+  "kategorie": "themenbilder",
+  "text": "Der Ballon schwebt über dem Dach, an der Kante sitzen acht leere Haken. Acht Fäden fallen herab, drei werden verknotet, und die Person lässt den eigenen Faden los. Es passt zu Vorhaben, die an mehreren Stellen verankert werden.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "drei": 288,
+    "leer": 38,
+    "faeden": 138
+   },
+   "danach": "steht",
+   "zweck": "Verankerung an mehreren Stellen"
+  }
+ },
+ {
+  "id": "ballon-urlaub",
+  "js": "p48Urlaub",
+  "nr": 924,
+  "name": "Urlaub ohne Ballon",
+  "kategorie": "themenbilder",
+  "text": "Der Ballon hängt an acht Fäden am Dach und strahlt. Die Person kommt mit dem Koffer aus der Tür, dreht sich einmal um, winkt und geht. Der Ballon bleibt, wo er ist. Es passt zu Vorhaben, die ohne eine einzelne Person bestehen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 284,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "das Vorhaben hält ohne die eine Person"
+  }
+ },
+ {
+  "id": "ballon-aufblasen",
+  "js": "p48Aufblasen",
+  "nr": 925,
+  "name": "Aufblasen, bis der Kaffee fertig ist",
+  "kategorie": "themenbilder",
+  "text": "Während die Kaffeemaschine läuft, bläst die Person nebenbei einen Ballon auf. Als die Tasse voll ist, ist er so groß wie die Tür. Es passt zu Vorhaben, die nebenbei wachsen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "zweck": "ein Vorhaben wächst nebenbei"
+  }
+ },
+ {
+  "id": "ballon-am-tisch",
+  "js": "p48Tisch",
+  "nr": 926,
+  "name": "Ballon, am Tisch festgeknotet",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen am Tisch, der Faden des Ballons wird an der Platte festgeknotet. Niemand muss ihn mehr halten, und er beginnt zu strahlen. Es passt zu Aufgaben, die eine Gruppe übernimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 180,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "die Gruppe trägt das Vorhaben"
+  }
+ },
+ {
+  "id": "ballon-platz",
+  "js": "p48Platz",
+  "nr": 927,
+  "name": "Platz für den Ballon",
+  "kategorie": "themenbilder",
+  "text": "Der Ballon schwebt allein. Dann klappen ein Türschild, ein Serverschrank und ein Regal um ihn auf, er weicht aus und zwängt sich in die letzte Lücke. Es passt zu Vorhaben, die in eine bestehende Organisation müssen.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "platz": 212,
+    "allein": 40
+   },
+   "danach": "steht",
+   "zweck": "ein Vorhaben sucht seinen Platz"
   }
  }
 ]

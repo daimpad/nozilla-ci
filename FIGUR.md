@@ -401,8 +401,9 @@ die Haltung, und das Gesicht bleibt mild (siehe
 
 Die Webseite nutzt nur diese zwei. Weitere Haltungen stehen im Baukasten
 [Ausdruck und Gestik](#ausdruck-und-gestik): Die Figur darf zeigen und gehen.
-Aus dem Baukasten rennt sie nicht und hält nichts in der Hand: Seine Haltungen
-sind fertig gezeichnet und greifen nicht auf einen Punkt. In einem Motiv
+Aus dem Baukasten rennt sie nicht und greift nicht: Seine Haltungen sind fertig
+gezeichnet. Was sie schon in der Hand hat, hält sie die ganze Szene
+([Etwas halten](#etwas-halten)). In einem Motiv
 ([`EFFEKTE.md`](EFFEKTE.md)) rechnet `MENSCH` jedes Bild aus Gelenken, dort
 greift, trägt und läuft sie. Wenn eine Szene mit der Figur aus dem Baukasten sagen soll, dass
 jemand etwas tut, steht die Figur neben der Sache, und die Sache bewegt sich.
@@ -778,7 +779,7 @@ Arme, Stehen, Gehen, Sitzen, Reaktionen) zusammengesetzt.
   Zeichen.
 * **Keine einzelnen Finger.** Die Hand ist ein runder Ballen mit Daumen.
   Zustimmung zeigt die Faust mit dem Daumen nach oben und grünem Häkchen. Dinge stehen neben der Figur
-  aus dem Baukasten, sie hält nichts; Präsentieren heißt, zum Ding daneben zu weisen.
+  aus dem Baukasten, oder sie hält eines ([Etwas halten](#etwas-halten)); Präsentieren heißt, zum Ding daneben zu weisen.
 * **Zeigen und Gehen sind erlaubt**, mit gestrecktem Arm und mit
   schwingenden Armen im Schritt. Die Figur aus dem Baukasten rennt nicht.
 * **Gesten stehen mit ruhigem Gesicht**, damit die Geste allein spricht.
@@ -887,6 +888,23 @@ Entschieden am 23. 12. 2026. Ausdruck, Geste, Mimik und Sitzen ruft eine Szene a
 
 Proben: `project/kamera/haltung.json`, Bogen `project/assets/kamera/kamera-haltung.svg`;
 `project/kamera/bildregeln.json` (Regung, Zwischengröße, Karte, die wieder geht).
+
+### Etwas halten
+
+Seit dem 27. 12. 2026 hält die Figur an jedem Ort und auf jeder Bühne etwas in der Hand:
+`"haelt": "karton"` an der Figur. Das Ding ist von Bild 0 an da und bleibt die ganze Szene, auch beim
+Gehen und Sitzen. Es liegt im Raum der Figur und stimmt in allen acht Richtungen; von
+hinten verdeckt es der Körper.
+
+- **In beiden Händen:** `blatt`, `stapel`, `mappe`, `klemmbrett`, `buch`, `karton`, `laptop`. Dazu geht nur `mimik`.
+- **In einer Hand:** `tasse`, `handy` vor der Brust, `koffer` am Griff. Der andere Arm bleibt frei für eine
+  einarmige Geste. Schräg und im Profil hält die nahe Hand.
+- Ein Blatt, ein Buch oder eine Mappe wendet sich im Profil zum Betrachter, sonst bliebe ein Strich.
+- Aufschriften trägt es nicht, sie wären in diesem Maß nicht zu lesen. Soll jemand ein Wort sehen, steht es als
+  Einblendung daneben oder die große Hand hält das Ding aus der Nähe.
+- **Nehmen, abstellen, weiterreichen** ist eine Handlung ([`HANDLUNG.md`](HANDLUNG.md)).
+
+Dinge und Maße: `scripts/halten.py`. Probe: `project/kamera/halten.json`.
 
 ## Was die Figur nicht hat
 

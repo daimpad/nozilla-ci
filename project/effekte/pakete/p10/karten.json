@@ -64,6 +64,7 @@
       "zweck": "Pflege von Gemeingütern"
     }
   },
+  {"id": "alle-pumpen-mit", "js": "p10Mitpumpen", "nr": 891, "name": "Alle pumpen mit", "kategorie": "themenbilder", "text": "Zwei gießen Bäumchen, und eine Person pumpt allein. Dann stellen die beiden ihre Eimer ab und nehmen das andere Ende des Hebels. Der Strahl steigt. Es passt zu gemeinsamer Finanzierung und geteilter Pflege.", "film": {"lauf": "einmal", "ende": 335, "danach": "steht", "gruen": false, "zweck": "Pflege, die sich mehrere teilen"}},
   {
     "id": "flickenteppich", "nr": 104,
     "js": "p10Flicken",
