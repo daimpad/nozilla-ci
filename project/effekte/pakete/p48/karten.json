@@ -1,152 +1,20 @@
 [
- {
-  "id": "ballon-am-faden",
-  "js": "p48Ballon",
-  "nr": 322,
-  "name": "Ballon an einem Faden",
-  "kategorie": "themenbilder",
-  "text": "Eine Person lässt den Ballon mit der Idee los und fährt in den Urlaub. Die anderen springen nach dem Seil und halten ihn schließlich zu zweit. Es passt zu Vorhaben, die nur an einer Person hängen.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 240,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "eine Idee hängt an einer Person"
-  }
- },
- {
-  "id": "puzzleteil",
-  "js": "p48Puzzle",
-  "nr": 355,
-  "name": "Das letzte Puzzleteil",
-  "kategorie": "themenbilder",
-  "text": "Zwei suchen überall nach dem letzten Teil. Es steckt in der Tasche der Person, die sich meldet und die niemand fragt. Es passt zum Wissen vor Ort und zu Beteiligung.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 276, "enden": {"schluss": 276, "luecke": 282},
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Wissen vor Ort"
-  }
- },
- {
-  "id": "eimerkette",
-  "js": "p48Eimer",
-  "nr": 356,
-  "name": "Eimerkette mit Lücke",
-  "kategorie": "themenbilder",
-  "text": "Hand reicht an Hand, nur an einer Stelle fehlt jemand, und dort platscht es jedes Mal. Erst als eine Person näher rückt, kommt das Wasser an. Es passt zu Medienbrüchen.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 316,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Medienbruch"
-  }
- },
- {
-  "id": "menschenturm",
-  "js": "p48Turm",
-  "nr": 363,
-  "name": "Menschenturm",
-  "kategorie": "themenbilder",
-  "text": "Allein sieht jede Person nur die Mauer. Zu dritt übereinander sehen sie das Meer dahinter. Es passt zur Zusammenarbeit über Zuständigkeiten hinweg.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 258,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Zusammenarbeit"
-  }
- },
- {
-  "id": "schritt-zur-seite",
-  "js": "p48Seite",
-  "nr": 385,
-  "name": "Schritt zur Seite",
-  "kategorie": "themenbilder",
-  "text": "Eine Figur steht lesend im Weg. Sie geht einen Schritt beiseite, und hinter ihr kommt eine endlose Reihe in Gang. Es passt zu kleinen Änderungen mit großer Wirkung.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 112,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "kleine Änderung, große Wirkung"
-  }
- },
- {
-  "id": "fremde-schuhe",
-  "js": "p48Schuhe",
-  "nr": 406,
-  "name": "In fremden Schuhen",
-  "kategorie": "themenbilder",
-  "text": "Jemand vom Amt steigt in die Schuhe der Antragstellerin. Unter den Sohlen kleben Formulare, und nach zwei Schritten ist Schluss. Es passt zum Perspektivwechsel und zu Tests mit Nutzenden.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 310,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Perspektivwechsel"
-  }
- },
- {
-  "id": "kaugummi",
-  "js": "p48Kaugummi",
-  "nr": 411,
-  "name": "Kaugummi am Schuh",
-  "kategorie": "themenbilder",
-  "text": "Die Figur geht los, und der alte Rechner zieht sich als langer Faden hinterher, bis er zurückschnellt. Es passt zu Altlasten, die jeden Aufbruch begleiten.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 136,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Altlasten"
-  }
- },
- {
-  "id": "zwei-enden-einer-bank",
-  "js": "p48Bank",
-  "nr": 434,
-  "name": "Zwei Enden einer Bank",
-  "kategorie": "themenbilder",
-  "text": "Eine Person sitzt links außen, eine setzt sich rechts außen. Dann rücken beide Stück für Stück zusammen und teilen einen Becher. Es passt zu Begegnung und zu Dritten Orten.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 300,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Begegnung, Dritte Orte"
-  }
- },
- {
-  "id": "rucksack",
-  "js": "p48Rucksack",
-  "nr": 454,
-  "name": "Rucksack voller Steine",
-  "kategorie": "themenbilder",
-  "text": "An jeder Station kommt ein Stein dazu. Vor der Felskante kippt die Figur den Rucksack aus, und aus den Steinen wird eine Treppe. Es passt zu Berichtspflichten, die am Ende selbst nützen.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 312,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Berichtspflichten nutzen"
-  }
- },
- {
-  "id": "regentropfen",
-  "js": "p48Tropfen",
-  "nr": 456,
-  "name": "Zwei Regentropfen",
-  "kategorie": "themenbilder",
-  "text": "Zwei Tropfen kriechen nebeneinander die beschlagene Scheibe hinab. Sie treffen sich und sind zusammen schneller als alle anderen. Es passt zu Kooperation.",
-  "film": {
-   "lauf": "einmal",
-   "ende": 250,
-   "danach": "steht",
-   "gruen": true,
-   "zweck": "Kooperation"
-  }
- }
+ {"id": "ballon-am-faden", "js": "p48Ballon", "nr": 322, "name": "Ballon an einem Faden", "kategorie": "themenbilder", "text": "Eine Person lässt den Ballon mit der Idee los und fährt in den Urlaub. Die anderen springen nach dem Seil und halten ihn schließlich zu zweit. Es passt zu Vorhaben, die nur an einer Person hängen.", "film": {"lauf": "einmal", "ende": 240, "danach": "steht", "gruen": true, "zweck": "eine Idee hängt an einer Person"}},
+ {"id": "puzzleteil", "js": "p48Puzzle", "nr": 355, "name": "Das letzte Puzzleteil", "kategorie": "themenbilder", "text": "Zwei suchen überall nach dem letzten Teil. Es steckt in der Tasche der Person, die sich meldet und die niemand fragt. Es passt zum Wissen vor Ort und zu Beteiligung.", "film": {"lauf": "einmal", "ende": 276, "enden": {"schluss": 276, "luecke": 282}, "danach": "steht", "gruen": true, "zweck": "Wissen vor Ort"}},
+ {"id": "eimerkette", "js": "p48Eimer", "nr": 356, "name": "Eimerkette mit Lücke", "kategorie": "themenbilder", "text": "Hand reicht an Hand, nur an einer Stelle fehlt jemand, und dort platscht es jedes Mal. Erst als eine Person näher rückt, kommt das Wasser an. Es passt zu Medienbrüchen.", "film": {"lauf": "einmal", "ende": 316, "danach": "steht", "gruen": true, "zweck": "Medienbruch"}},
+ {"id": "menschenturm", "js": "p48Turm", "nr": 363, "name": "Menschenturm", "kategorie": "themenbilder", "text": "Allein sieht jede Person nur die Mauer. Zu dritt übereinander sehen sie das Meer dahinter. Es passt zur Zusammenarbeit über Zuständigkeiten hinweg.", "film": {"lauf": "einmal", "ende": 258, "danach": "steht", "gruen": true, "zweck": "Zusammenarbeit"}},
+ {"id": "schritt-zur-seite", "js": "p48Seite", "nr": 385, "name": "Schritt zur Seite", "kategorie": "themenbilder", "text": "Eine Figur steht lesend im Weg. Sie geht einen Schritt beiseite, und hinter ihr kommt eine endlose Reihe in Gang. Es passt zu kleinen Änderungen mit großer Wirkung.", "film": {"lauf": "einmal", "ende": 112, "danach": "steht", "gruen": true, "zweck": "kleine Änderung, große Wirkung"}},
+ {"id": "fremde-schuhe", "js": "p48Schuhe", "nr": 406, "name": "In fremden Schuhen", "kategorie": "themenbilder", "text": "Jemand vom Amt steigt in die Schuhe der Antragstellerin. Unter den Sohlen kleben Formulare, und nach zwei Schritten ist Schluss. Es passt zum Perspektivwechsel und zu Tests mit Nutzenden.", "film": {"lauf": "einmal", "ende": 310, "danach": "steht", "gruen": true, "zweck": "Perspektivwechsel"}},
+ {"id": "kaugummi", "js": "p48Kaugummi", "nr": 411, "name": "Kaugummi am Schuh", "kategorie": "themenbilder", "text": "Die Figur geht los, und der alte Rechner zieht sich als langer Faden hinterher, bis er zurückschnellt. Es passt zu Altlasten, die jeden Aufbruch begleiten.", "film": {"lauf": "einmal", "ende": 136, "danach": "steht", "gruen": true, "zweck": "Altlasten"}},
+ {"id": "zwei-enden-einer-bank", "js": "p48Bank", "nr": 434, "name": "Zwei Enden einer Bank", "kategorie": "themenbilder", "text": "Eine Person sitzt links außen, eine setzt sich rechts außen. Dann rücken beide Stück für Stück zusammen und teilen einen Becher. Es passt zu Begegnung und zu Dritten Orten.", "film": {"lauf": "einmal", "ende": 300, "danach": "steht", "gruen": true, "zweck": "Begegnung, Dritte Orte"}},
+ {"id": "rucksack", "js": "p48Rucksack", "nr": 454, "name": "Rucksack voller Steine", "kategorie": "themenbilder", "text": "An jeder Station kommt ein Stein dazu. Vor der Felskante kippt die Figur den Rucksack aus, und aus den Steinen wird eine Treppe. Es passt zu Berichtspflichten, die am Ende selbst nützen.", "film": {"lauf": "einmal", "ende": 312, "danach": "steht", "gruen": true, "zweck": "Berichtspflichten nutzen"}},
+ {"id": "regentropfen", "js": "p48Tropfen", "nr": 456, "name": "Zwei Regentropfen", "kategorie": "themenbilder", "text": "Zwei Tropfen kriechen nebeneinander die beschlagene Scheibe hinab. Sie treffen sich und sind zusammen schneller als alle anderen. Es passt zu Kooperation.", "film": {"lauf": "einmal", "ende": 250, "danach": "steht", "gruen": true, "zweck": "Kooperation"}},
+ {"id": "ballon-windstoss", "js": "p48Windstoss", "nr": 920, "name": "Windstoß am Ballon", "kategorie": "themenbilder", "text": "Ein Windstoß reißt am Ballon mit der Idee. Die Person wickelt den Faden zweimal um das Handgelenk und geht auf Zehenspitzen weiter. Es passt zu Vorhaben, die nur an einer Person hängen.", "film": {"lauf": "einmal", "ende": 256, "danach": "steht", "zweck": "eine Idee hängt an einer Person, und es weht"}},
+ {"id": "ballon-zimmer", "js": "p48Zimmer", "nr": 921, "name": "Ballon, groß wie ein Zimmer", "kategorie": "themenbilder", "text": "Der Ballon wächst in drei Zügen, bis er über den Bildrand reicht. Der Faden ist derselbe geblieben, und die Person steht auf Zehenspitzen. Es passt zu Vorhaben, die größer werden als ihre Absicherung.", "film": {"lauf": "einmal", "ende": 150, "danach": "steht", "zweck": "das Vorhaben wächst, der Halt nicht"}},
+ {"id": "ballon-waechst", "js": "p48Waechst", "nr": 922, "name": "Ballon wächst über den Kopf", "kategorie": "themenbilder", "text": "Eine Person hält einen kleinen Ballon und stellt dabei ihre Tasse ab. Dann wächst er, sie braucht beide Hände, und das eine beschriebene Blatt hängt klein daran. Es passt zu Wissen, das nur im Kopf einer Person steckt.", "film": {"lauf": "einmal", "enden": {"gross": 212, "klein": 60}, "danach": "steht", "zweck": "Wissen im Kopf ist größer als das Blatt"}},
+ {"id": "ballon-haken", "js": "p48Haken", "nr": 923, "name": "Acht Fäden, acht Haken", "kategorie": "themenbilder", "text": "Der Ballon schwebt über dem Dach, an der Kante sitzen acht leere Haken. Acht Fäden fallen herab, drei werden verknotet, und die Person lässt den eigenen Faden los. Es passt zu Vorhaben, die an mehreren Stellen verankert werden.", "film": {"lauf": "einmal", "enden": {"drei": 288, "leer": 38, "faeden": 138}, "danach": "steht", "zweck": "Verankerung an mehreren Stellen"}},
+ {"id": "ballon-urlaub", "js": "p48Urlaub", "nr": 924, "name": "Urlaub ohne Ballon", "kategorie": "themenbilder", "text": "Der Ballon hängt an acht Fäden am Dach und strahlt. Die Person kommt mit dem Koffer aus der Tür, dreht sich einmal um, winkt und geht. Der Ballon bleibt, wo er ist. Es passt zu Vorhaben, die ohne eine einzelne Person bestehen.", "film": {"lauf": "einmal", "ende": 284, "danach": "steht", "gruen": true, "zweck": "das Vorhaben hält ohne die eine Person"}},
+ {"id": "ballon-aufblasen", "js": "p48Aufblasen", "nr": 925, "name": "Aufblasen, bis der Kaffee fertig ist", "kategorie": "themenbilder", "text": "Während die Kaffeemaschine läuft, bläst die Person nebenbei einen Ballon auf. Als die Tasse voll ist, ist er so groß wie die Tür. Es passt zu Vorhaben, die nebenbei wachsen.", "film": {"lauf": "einmal", "ende": 240, "danach": "steht", "zweck": "ein Vorhaben wächst nebenbei"}},
+ {"id": "ballon-am-tisch", "js": "p48Tisch", "nr": 926, "name": "Ballon, am Tisch festgeknotet", "kategorie": "themenbilder", "text": "Drei Personen am Tisch, der Faden des Ballons wird an der Platte festgeknotet. Niemand muss ihn mehr halten, und er beginnt zu strahlen. Es passt zu Aufgaben, die eine Gruppe übernimmt.", "film": {"lauf": "einmal", "ende": 180, "danach": "steht", "gruen": true, "zweck": "die Gruppe trägt das Vorhaben"}},
+ {"id": "ballon-platz", "js": "p48Platz", "nr": 927, "name": "Platz für den Ballon", "kategorie": "themenbilder", "text": "Der Ballon schwebt allein. Dann klappen ein Türschild, ein Serverschrank und ein Regal um ihn auf, er weicht aus und zwängt sich in die letzte Lücke. Es passt zu Vorhaben, die in eine bestehende Organisation müssen.", "film": {"lauf": "einmal", "enden": {"platz": 212, "allein": 40}, "danach": "steht", "zweck": "ein Vorhaben sucht seinen Platz"}}
 ]

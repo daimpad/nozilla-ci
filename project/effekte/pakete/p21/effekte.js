@@ -507,5 +507,51 @@ const sekunden = {
     const h = handZeichnen({ haltung: handMischen("stift", "offen", klemme(los * 2.4)), ansicht: "seite", g: 0.74, dreh: -34, strich: 6 }); return s + stiftBei(sp[0], sp[1], w) + `<g transform="translate(${r1(sp[0] - S0[0] + 1000 * los)} ${r1(sp[1] - S0[1] + 620 * los)})">` + h.ganz + "</g>";
   }
 };
+/* ---- Fassungen für einzelne Folgen, mit den Hilfen aus Paket 48 in einem eigenen Block ---- */
+const fassungen = (() => {
+const linie = (w = 4) => ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
+const rechteck = (x, y, b, h, fill = WEISS, w = 5, mehr = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(b)}" height="${r1(h)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const vieleck = (p, fill = WEISS, w = 5, mehr = "") => `<polygon points="${ecken(p)}" fill="${fill}"${w ? linie(w) : ""}${mehr}/>`;
+const strich = (d, w = 5, mehr = "") => `<path d="${d}" fill="none"${linie(w)}${mehr}/>`;
+const am = (x, y, innen, mehr = "") => `<g transform="translate(${r1(x)} ${r1(y)})${mehr}">${innen}</g>`;
+function setze(g, svg) { if (g.bild !== svg) { g.bild = svg; g.innerHTML = svg; } }
+const grund = (id, innen = "") => `<defs>${RASTER(id)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/>${innen}`;
+const weich = (f, ab, n) => { const u = anteil(f, ab, n); return u * u * (3 - 2 * u); };
+const weichU = u => MENSCH.weich(u);
+const strahlen = (x, y, r, l, n, von = 0, bis = 360, w = 6) => { let d = ""; for (let i = 0; i < n; i++) { const a = (von + (bis - von) * i / (bis - von < 360 ? n - 1 : n)) * Math.PI / 180; d += `M${ecken([[x + r * Math.cos(a), y + r * Math.sin(a)]])}L${ecken([[x + (r + l) * Math.cos(a), y + (r + l) * Math.sin(a)]])}`; } return strich(d, w); };
+const steh = MENSCH.stand;
+
+/* ---- 938 Ein Nicken, dreimal (Fortsetzung von 247) ------------------------------
+   Eine Person nickt kurz. Wie ein Tor wird es aus drei Blickwinkeln wiederholt: von vorn ganz nah, von schräg hinten, von der Seite. */
+const p21nicken = {
+  n: 262, NICK: 26, SCHNITT: [54, 112, 170, 228],
+  baue(svg) { svg.innerHTML = grund("p21n", "<g></g><g></g>"); [this.bild, this.rand] = [...svg.children].slice(-2); },
+  /* Tiefe des Nickens zum Zeitpunkt t zwischen 0 und 1: holt ein wenig nach oben aus, geht hinunter und zurück */
+  tiefe: t => t <= 0 || t >= 1 ? 0 : t < .22 ? -.22 * Math.sin(Math.PI * t / .22) : Math.sin(Math.PI * weichU((t - .22) / .78)),
+  figur(x, y, g, blick, q, f, w = 5) {
+    const s = Math.sin(blick * Math.PI / 180), v = Math.cos(blick * Math.PI / 180);
+    // von der Seite neigt sich der Kopf, von vorn sinkt er und die Augen gehen nach unten
+    return MENSCH.zeichne({ wer: "wellen", x, y, g, blick, strich: w, beine: steh(x, y, blick, g), lid: q > .45 ? 1 : MENSCH.lid(f, 5), mund: "laecheln", seh: [0, .8 * Math.max(q, 0)], kopf: { neig: 17 * q * s, dy: 5.4 * q * Math.max(Math.abs(v), .35) * (v < 0 ? .7 : 1) }, kruemme: 5 * Math.max(q, 0) * Math.abs(s), arme: [{ winkel: [4, 12] }, { winkel: [4, 12] }] });
+  },
+  zeige(f) {
+    const { NICK, SCHNITT: [A, B, C, D], tiefe } = this; let g = "", z = "";
+    const tisch = (x0, x1, y, h) => rechteck(x0 + 26, y, 18, h, WEISS, 5) + rechteck(x1 - 44, y, 18, h, WEISS, 5) + rechteck(x0, y - 18, x1 - x0, 22, WEISS, 5), becher = (x, y, k = 1) => am(x, y, strich("M20,-34q24,0 24,14t-24,14", 5) + `<path d="M-24,-44H24L20,0H-20Z" fill="${WEISS}"${linie(5)}/>`, ` scale(${k})`);
+    const totale = (q) => NATUR.platte(330, 1600, 850, { tiefe: 74, dicke: 22 }) + this.figur(800, 850, 4.3, 45, q, f) + tisch(1010, 1400, 610, 240) + becher(1120, 592) + am(1270, 592, rechteck(-60, -14, 120, 14, WEISS, 5) + rechteck(-52, -28, 104, 14, INK, 5));
+    if (f < A) g = totale(tiefe((f - NICK) / 16));
+    else if (f < B) { const u = (f - A) / (B - A); g = this.figur(960, 1460 + 10 * u, 10.5 + .5 * u, 0, tiefe((u - .12) / .76), f, 7); }
+    else if (f < C) { const u = (f - B) / (C - B), q = tiefe((u - .12) / .76); g = `<rect width="${W}" height="${H}" fill="url(#p21n)"/>` + rechteck(240, 90, 1440, 800, PAPIER, 6) + strich("M240,290H1680M240,690H1680M720,90V890M1200,90V890", 3.5) + this.figur(960 - 14 * u, 1400, 9, 225, q, f, 7); }
+    else if (f < D) { const u = (f - C) / (D - C), q = tiefe((u - .12) / .76), x = 830 + 14 * u; g = this.figur(x, 1370, 9.4, 90, q, f, 7);
+      // Messbogen neben dem Kopf: wie tief es war
+      const m = weich(u, .5, .2), c = [x + 40, 760]; if (m > 0) g += strich(`M${r1(c[0] + 330)},${c[1] - 250}h96M${r1(c[0] + 330)},${c[1] - 250 + 62 * m}h96M${r1(c[0] + 378)},${c[1] - 250}v${r1(62 * m)}`, 8); }
+    else { const u = weich(f, D, 14); g = totale(0) + ""; if (u > 0) g += strahlen(800, 444, 118, 34 * (1 - anteil(f, D + 8, 16)), 9, -170, -10, 8); }
+    if (f >= A && f < D) z = vieleck([[150, 70], [150, 130], [98, 100]], INK, 3) + vieleck([[212, 70], [212, 130], [160, 100]], INK, 3) + strich("M50,110V40H120M1870,110V40H1800M50,790V860H120M1870,790V860H1800", 8);
+    setze(this.bild, g); setze(this.rand, z);
+  }
+};
+
+return { p21nicken };
+})();
+
+Object.assign(EFFEKTE, fassungen);
 Object.assign(EFFEKTE, { p21sekunden: sekunden, p21nachbild: nachbild, p21schleife: schleife, p21tempo: tempo, p21leben: leben, p21klappe: klappenwechsel, p21daumen: daumenkino, p21zeitlupe: zeitlupe, p21takt: takt, p21form: form, p21aussetzer: aussetzer, p21choreo: choreo });
 }

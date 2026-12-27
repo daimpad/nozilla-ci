@@ -615,10 +615,16 @@ const p15Kabel = {
 
 /* ---- 131 Der schrumpfende Stapel ------------------------------------------ */
 const ELLE = [1, -1];
+/* Teppich unter dem Stapel (nur Folge 4, Variante teppich): erst schaut nichts hervor, frei liegend breitet er sich aus, die Fransen schwingen nach */
+function p15teppich(u, S, r, l) {
+  const t = weg(u, 38, 16), q = mische(.7, 1.42, t) + .05 * Math.sin((u - 50) * .8) * Math.exp(-Math.max(u - 50, 0) / 8) * (u > 50), m = ipw(r, l, 0, S), z = (a, b) => ecken([[m[0] + q * S * 24 * (a - b), m[1] + q * S * 12 * (a + b)]]), raute = (a, b, w = 0) => [[-a, -b], [a, -b], [a, b], [-a, b]].map(([x, y]) => z(x + w, y)).join(" ");
+  let f = ""; for (let i = 0; i < 9; i++) { const b = -.72 + i * .18, s = .13 * t + .04 * Math.sin(u * .4 + i) * (1 - weg(u, 60, 24)); f += `M${z(-.95, b)}L${z(-.95 - s, b + .03)}M${z(.95, b)}L${z(.95 + s, b + .03)}`; }
+  return strich(f, 5) + `<polygon points="${raute(.95, .75)}" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><polygon points="${raute(.82, .62)}" fill="none" stroke="${WEISS}" stroke-width="3.5"/>` + [-.52, 0, .52].map((w, i) => `<polygon points="${z(w - .22, 0)} ${z(w, -.36)} ${z(w + .22, 0)} ${z(w, .36)}" fill="${i === 1 ? GRUEN : WEISS}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`).join("");
+}
 const p15Stapel = {
   n: 330,
-  baue(svg) {
-    this.s = streifen(svg, "p15a-r", [1, 2, 3, 4].map(i => kraeftig(szene("p15-stapel", "p15a" + i))), 130); this.S = MASS["p15-stapel"].s;
+  baue(svg, variante) {
+    this.teppich = variante === "teppich"; this.s = streifen(svg, "p15a-r", [1, 2, 3, 4].map(i => kraeftig(szene("p15-stapel", "p15a" + i))), 130); this.S = MASS["p15-stapel"].s;
     this.p = this.s.folgen.map(g => { const w = weltIn(g); return { st: neu(w, "", ding(w, "tisch")), flug: neu(w, ""), fig: neu(w, "") }; });
     this.menge = [13, 9, 5, 1];
   },
@@ -629,7 +635,8 @@ const p15Stapel = {
       const u = i < k ? 78 : i > k ? 0 : t, n = this.menge[i], ab = [18, 38], zahl = i === 3 ? 1 : 2; let weg_ = 0; for (let a = 0; a < zahl; a++) if (u >= ab[a]) weg_++;
       let g = ""; const kipp = i === 0 ? 1.6 * Math.sin(u * 0.22) : 0; for (let j = 0; j < n - weg_; j++) g += `<g transform="translate(${r1(kipp * j * 0.5)} 0)">${mappe(j, R0, L0, j * hh)}</g>`;
       // Fällt eine Mappe weg, bleibt der Boden frei: am Ende ein grünes Häkchenfeld
-      if (i === 3 && u >= 40) { const q = weg(u, 40, 9), m = ipw(R0 + 1, L0 + 0.8, 0, S), z = (a, b) => ecken([[m[0] + q * S * 24 * (a - b), m[1] + q * S * 12 * (a + b)]]); g += `<polygon points="${z(-0.8, -0.8)} ${z(0.8, -0.8)} ${z(0.8, 0.8)} ${z(-0.8, 0.8)}" fill="${GRUEN}" stroke="${INK}" stroke-width="5"/>` + (q > 0.6 ? strich(`M${z(-0.45, 0.05)}L${z(0.02, 0.42)}L${z(0.3, -0.55)}`, 13) : ""); }
+      if (i === 3 && this.teppich) g = p15teppich(u, S, R0 + 1, L0 + .8) + g;
+      if (i === 3 && !this.teppich && u >= 40) { const q = weg(u, 40, 9), m = ipw(R0 + 1, L0 + 0.8, 0, S), z = (a, b) => ecken([[m[0] + q * S * 24 * (a - b), m[1] + q * S * 12 * (a + b)]]); g += `<polygon points="${z(-0.8, -0.8)} ${z(0.8, -0.8)} ${z(0.8, 0.8)} ${z(-0.8, 0.8)}" fill="${GRUEN}" stroke="${INK}" stroke-width="5"/>` + (q > 0.6 ? strich(`M${z(-0.45, 0.05)}L${z(0.02, 0.42)}L${z(0.3, -0.55)}`, 13) : ""); }
       setze(p.st, g);
       let fl = ""; for (let a = 0; a < zahl; a++) { const v = anteil(u, ab[a], 18); if (u < ab[a] || v >= 1) continue; const A = ipw(R0 + 0.95, L0 + 0.75, (n - 1 - a) * hh, S), B = ipw(5.75, 3.6, 46, S), x = mische(A[0], B[0], v), y = mische(A[1], B[1], v) - 130 * 4 * v * (1 - v), gr = v < 0.6 ? 1 : mische(1, 0.3, (v - 0.6) / 0.4), [mx, my] = ipw(0.95, 0.75, 0, S); fl += `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(24 * v)}) scale(${gr.toFixed(3)}) translate(${r1(-mx)} ${r1(-my)})">${kasten(0, 0, 0, 1.9, 1.5, hh, S, WEISS, WEISS, WEISS, 3.6)}</g>`; }
       const da = [ab[0] + 18, ab[1] + 18].slice(0, zahl).find(q => u >= q && u < q + 8); if (da) { const B = ipw(5.75, 3.6, 46, S); fl += `<g transform="translate(${r1(B[0])} ${r1(B[1])})">${ausrufe(70, 96, -150, -30, 5, 7)}</g>`; }
@@ -807,11 +814,13 @@ const p15Konfetti = {
     });
   }
 };
-Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
 /* Fassungen der einzelnen Folgen; im Streifen aller vier Folgen gibt es sie nicht */
 EFFEKTE.p15Konfetti1.varianten = { mauer: "Stein auf eine kleine Mauer", stein: "der allererste Stein, das Konfetti fällt darauf" };
 EFFEKTE.p15Konfetti2.varianten = { haus: "die Wände stehen", ablage: "drei Steine, darauf verschwindet das erste Blatt im Kasten" };
 EFFEKTE.p15Konfetti3.varianten = { haus: "Wände und Fenster stehen", schreibtisch: "ein einziges Blatt, das Konfetti biegt die Tischplatte" };
 EFFEKTE.p15Konfetti4.varianten = { haus: "die Kanone knallt nach dem letzten Schlag", fahne: "Haus mit Fahne, die Kanone zögert, drei sehen sie an" };
+Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 150]));
+EFFEKTE.p15Stapel4.varianten = { haken: "grünes Häkchenfeld", teppich: "Teppich unter dem Stapel" };
+Object.assign(EFFEKTE, einzelfolgen("p15Kabel", p15Kabel, [78, 78, 78, 96]), einzelfolgen("p15Stapel", p15Stapel, [66, 66, 66, 96]), einzelfolgen("p15Stuhl", p15Stuhl, [70, 70, 82, 150]), einzelfolgen("p15Konfetti", p15Konfetti, [120, 120, 120, 200]));
 Object.assign(EFFEKTE, { p15Schimmel, p15Elefant, p15Bank, p15Faden, p15Tunnel, p15Zeugin, p15Handwerker1, p15Handwerker2, p15Handwerker3, p15Handwerker4, p15Kabel, p15Stapel, p15Stuhl, p15Konfetti });
 }
