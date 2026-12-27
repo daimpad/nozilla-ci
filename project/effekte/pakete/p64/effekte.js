@@ -135,7 +135,7 @@ function geht(f, { von, bis, pfad, lang, ab = 0, takt = 13, lauf = false, schrit
 }
 const setze = (g, svg) => { if (g.alt !== svg) { g.alt = svg; g.innerHTML = svg; } };
 /* Film: male(f) gibt [Kamera, Welt, weitere Punkte, davor] oder fertiges SVG */
-const film = (id, n, male, mehr = "") => ({ n, baue(svg) { svg.innerHTML = grund(id, mehr); this.g = svg.querySelector("rect ~ g"); this.S = {}; }, zeige(f) { setze(this.g, male.call(this, f, `url(#${id})`, `url(#${id}d)`, this.S)); } });
+const film = (id, n, male, mehr = "", varianten) => ({ n, ...(varianten ? { varianten } : {}), baue(svg, v) { this.v = v; svg.innerHTML = grund(id, mehr); this.g = svg.querySelector("rect ~ g"); this.S = {}; }, zeige(f) { setze(this.g, male.call(this, f, `url(#${id})`, `url(#${id}d)`, this.S)); } });
 /* gemerkt: feste Welten nur einmal bauen */
 const welt3 = tun => { const w = new Welt(); tun(w); return w; }, fest = (S, name, tun) => S[name] || (S[name] = welt3(tun).bauen());
 /* Bewegliches: eigene kleine Welt als Punkt in einer grossen */
@@ -149,8 +149,15 @@ function flieger(W1, ort, vor, hoch, l, siegel = 0) {
   return W1;
 }
 
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 /* ---- 616 Flug mit dem Antrag ---- */
-const p64flug = film("p64fl", 270, function (f, R, D, S) {
+/* Fassungen eines Motivs, das aus einem Baustein mit fertigem Ablauf entsteht: mach(v) liefert je Fassung ein eigenes Motiv; ohne Angabe gilt die erste */
+const fassungen = (varianten, mach) => { const F = Object.fromEntries(Object.keys(varianten).map(v => [v, mach(v)])), erste = Object.values(F)[0]; return { n: erste.n, varianten, baue(el, v) { this.e = Object.create(F[v] || erste); this.e.baue(el); }, zeige(f) { this.e.zeige(f); } }; };
+const p64TEXTE = { ablage: "ABLAGE" };
+const p64flug = { ...fassungen({ briefkasten: "Landet im eigenen Briefkasten", ablage: "Landet in der Ablage, in der schon andere liegen", bericht: "Landet in einem aufgeschlagenen Bericht" }, art => film("p64fl", 270, function (f, R, D, S) {
+  // In den Fassungen ablage und bericht endet der Flug nach dem Stempel auf einem Schreibtisch im selben Büro
+  const buero = art !== "briefkasten", LAND = buero ? 186 : 234;
   const w = fest(S, "w", w => {
     /* Straße vor dem Amt, Fassade mit Tür, Briefschlitz und offenem Fenster */
     const wand = (a, b, c, d, k, deko = []) => w.flaeche([[a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]], { kanten: k, deko: deko.map(e => ({ ...e, p: e.p.map(q => [q[0], q[1], 0]) })) }), fe = (x, y) => [feld(x, y, 74, 92, R, 4), lin([[x + 37, y], [x + 37, y + 92]], 3)], N = [false, false, false, false], S0 = [46, 70, 90], F0 = [728, 866, 240, 350];
@@ -178,6 +185,17 @@ const p64flug = film("p64fl", 270, function (f, R, D, S) {
     w.flaeche([[1060, 200, 16], [1060, 200, 640], [1060, 400, 640], [1060, 400, 16]], { innen: [1069, 300, 300], w: 4 });
     for (const [x, z] of [[230, 520], [420, 520], [610, 520], [330, 400], [540, 400]]) { w.quader([x - 58, x + 58], [238, 243], [z - 28, z + 28], { w: 4 }); for (const a of [-55, 50]) for (const b of [-25, 20]) w.quader([x + a, x + a + 5], [200, 238], [z + b, z + b + 5], { w: 3 }); const n = Math.floor(x / 10); w.quader([x - 48, x - 18], [243, 247 + 12 * zufall(n)], [z - 14, z + 16], { w: 4, deko: { v: [1, 2].map(k => lin([[0, k * 5], [30, k * 5]], 1.6)).slice(0, Math.floor(12 * zufall(n) / 5)) } }).quader([x + 8, x + 44], [250, 270], [z + 17, z + 21], { w: 4, deko: { v: [feld(3, 3, 30, 14, INK)] } }).quader([x + 22, x + 30], [243, 250], [z + 17, z + 21], { w: 3 }); }
     w.quader([980, 1056], [200, 330], [420, 620], { deko: { l: [0, 1, 2].flatMap(r => [lin([[0, 43 * r], [200, 43 * r]], 4), ...Array.from({ length: 12 }, (_, k) => feld(6 + k * 16, 43 * r + 3, 12, 26 + 8 * zufall(k + r * 13), zufall(k * 7 + r) > .6 ? R : WEISS, 3))]) } });
+    /* Schreibtisch am Fenster: Ablage mit älteren Fliegern oder ein aufgeschlagener Bericht */
+    if (buero) {
+      const X = 806, Z = 318, t = 243; w.quader([X - 74, X + 74], [238, t], [Z - 40, Z + 40], { w: 4 }); for (const a of [-71, 66]) for (const b of [-37, 32]) w.quader([X + a, X + a + 5], [200, 238], [Z + b, Z + b + 5], { w: 3 });
+      if (art === "ablage") {
+        w.quader([X - 40, X + 40], [t, t + 3], [Z - 28, Z + 28], { w: 4 }).quader([X - 40, X - 37], [t + 3, t + 20], [Z - 28, Z + 28], { w: 4 }).quader([X + 37, X + 40], [t + 3, t + 20], [Z - 28, Z + 28], { w: 4 }).quader([X - 37, X + 37], [t + 3, t + 20], [Z - 28, Z - 25], { w: 4 }).quader([X - 37, X + 37], [t + 3, t + 20], [Z + 25, Z + 28], { w: 4 });
+        for (const [x, y, z, a, b] of [[-14, 14, -6, 40, .3], [16, 17, 4, 250, -.3], [-8, 22, 8, 160, .2], [18, 25, -8, 320, .25]]) flieger(w, [X + x, t + y, Z + z], [Math.cos(a * RAD), .06, Math.sin(a * RAD)], eins([b, 1, 0]), 34);
+      } else {
+        w.quader([X - 58, X + 58], [t, t + 2], [Z - 36, Z + 36], { w: 4, fuell: INK });
+        for (const q of [-1, 1]) { const P = (u, v) => [X + q * u, t + 3 + 5 * Math.sin(Math.PI * Math.min(u / 54, 1) ** .6) , Z - v], U = [0, 7, 16, 30, 54]; for (let i = 0; i < 4; i++) w.flaeche([P(U[i], -33), P(U[i + 1], -33), P(U[i + 1], 33), P(U[i], 33)], { w: 4, innen: [X, 0, Z], kanten: q > 0 ? [true, i === 3, true, i === 0] : [true, i === 3, true, i === 0], deko: i === 3 ? (q < 0 ? [22, 14, 6, -2, -10, -18, -26].map(v => ({ p: [P(32, v), P(48, v)], w: 3 })) : [[33, 12], [38, 22], [43, 34], [48, 48]].map(([u, h]) => ({ p: [P(u, -24), P(u + 3.4, -24), P(u + 3.4, -24 + h), P(u, -24 + h)], zu: true, fuell: INK, w: 2 }))) : i === 2 && q < 0 ? [22, 14, 6, -2, -10, -18].map(v => ({ p: [P(18, v), P(30, v)], w: 3 })) : i === 2 ? [{ p: [P(18, -24), P(30, -24)], w: 3 }] : [] }); }
+      }
+    }
     /* der eigene Briefkasten */
     const bx = [-178, -128], bz = [-347, -313]; w.quader([-157, -149], [0, 48], [-334, -326], { w: 4 }); const g = bogen(-330, 72, 17, 17, 0, 180, 8); const pr = [[bz[1], 48], ...g, [bz[0], 48]];
     for (let i = 0; i < pr.length; i++) { const p = pr[i], q = pr[(i + 1) % pr.length], rund = i > 0 && i < pr.length - 2; w.flaeche([[bx[0], p[1], p[0]], [bx[1], p[1], p[0]], [bx[1], q[1], q[0]], [bx[0], q[1], q[0]]], { innen: [-150, 66, -330], kanten: [!rund || i === 1, true, !rund, true], rueck: INK }); }
@@ -185,26 +203,30 @@ const p64flug = film("p64fl", 270, function (f, R, D, S) {
     w.flaeche([[-128, 48, -347], [-128, 48, -313], [-104, 40, -313], [-104, 40, -347]], { w: 4 });
   });
   /* Bahn des Fliegers */
-  const FL = [[14, [-52, 92, -366]], [30, [-22, 94, -190]], [45, [0, 80, 0]], [58, [0, 96, 120]], [76, [0, 226, 330]], [88, [26, 276, 452]], [100, [130, 274, 506]], [115, [400, 261, 510]], [132, [590, 270, 500]], [144, [716, 290, 440]], [153, [790, 296, 300]], [165, [798, 296, 0]], [176, [752, 270, -160]], [189, [590, 200, -290]], [206, [300, 104, -334]], [220, [60, 74, -330]], [234, [-131, 69, -330]]];
-  const ort = e => bahn(e, FL, true), vor = e => eins(plus(ort(Math.min(e + 1, 234)), ort(Math.min(e, 233) - 1), -1)), neig = e => { const a = vor(Math.max(e - 6, 15)), b = vor(Math.min(e + 6, 233)); return klemm(kreuz(a, b)[1] * 1.5, -.9, .9); };
+  const FL = buero ? [[14, [-52, 92, -366]], [30, [-22, 94, -190]], [45, [0, 80, 0]], [58, [0, 96, 120]], [76, [0, 226, 330]], [88, [26, 276, 452]], [100, [130, 274, 506]], [115, [400, 261, 510]], [132, [590, 274, 500]], [150, [742, 290, 452]], [168, [812, 280, 388]], [LAND, art === "ablage" ? [806, 275, 322] : [800, 256, 322]]] : [[14, [-52, 92, -366]], [30, [-22, 94, -190]], [45, [0, 80, 0]], [58, [0, 96, 120]], [76, [0, 226, 330]], [88, [26, 276, 452]], [100, [130, 274, 506]], [115, [400, 261, 510]], [132, [590, 270, 500]], [144, [716, 290, 440]], [153, [790, 296, 300]], [165, [798, 296, 0]], [176, [752, 270, -160]], [189, [590, 200, -290]], [206, [300, 104, -334]], [220, [60, 74, -330]], [234, [-131, 69, -330]]];
+  const ort = e => bahn(e, FL, true), vor = e => eins(plus(ort(Math.min(e + 1, LAND)), ort(Math.min(e, LAND - 1) - 1), -1)), neig = e => { const a = vor(Math.max(e - 6, 15)), b = vor(Math.min(e + 6, LAND - 1)); return klemm(kreuz(a, b)[1] * 1.5, -.9, .9); };
   const stoss = f >= 116 ? 3.2 * Math.exp(-(f - 116) / 5) * Math.sin((f - 116) * .9) : 0;
-  let P = f < 14 ? ort(14) : ort(f), V = f < 15 ? eins([.12, .1, 1]) : vor(Math.min(f, 232)); const hd = f < 14 ? bahn(f, [[0, [-60, 80, -378]], [7, [-66, 82, -392]], [13, [-54, 88, -368]]]) : P; if (f < 14) P = plus(hd, [0, 3, 3]);
-  const mehr = [], ri = eins(kreuz([0, 1, 0], V)), nk = neig(f), hoch = eins(plus([0, Math.cos(nk), 0], ri, Math.sin(nk))), innen = f >= 226 ? weich((f - 226) / 8) : 0;
-  if (f < 222) mehr.push([plus(P, V, -4), K => { const w2 = new Welt(); flieger(w2, plus(P, [0, stoss * 1.4 - innen * 2, 0]), V, hoch, 38, f >= 116 ? 1 : 0); return w2.malen(K); }]);
+  let P = f < 14 ? ort(14) : ort(f), V = f < 15 ? eins([.12, .1, 1]) : vor(Math.min(f, LAND - 2)); const hd = f < 14 ? bahn(f, [[0, [-60, 80, -378]], [7, [-66, 82, -392]], [13, [-54, 88, -368]]]) : P; if (f < 14) P = plus(hd, [0, 3, 3]);
+  const mehr = [], ri = eins(kreuz([0, 1, 0], V)), nk = neig(f) * (buero ? 1 - weich((f - 166) / 18) : 1), hoch = eins(plus([0, Math.cos(nk), 0], ri, Math.sin(nk))), innen = !buero && f >= 226 ? weich((f - 226) / 8) : 0;
+  if (f < LAND - 12) mehr.push([plus(P, V, -4), K => { const w2 = new Welt(); flieger(w2, plus(P, [0, stoss * 1.4 - innen * 2, 0]), V, hoch, 38, f >= 116 ? 1 : 0); return w2.malen(K); }]);
   /* Antragsteller am Briefkasten */
-  if (f < 60 || f > 178) { const o = f < 60 ? [-92, 0, -396] : [-92, 0, -396], arm = f < 14 ? { zu: hd, hand: "faust" } : f < 40 ? { von: { zu: [-54, 88, -368], hand: "offen" }, nach: { winkel: [4, 14] }, t: weich((f - 18) / 16) } : { winkel: [4, 14] }, fr = weich((f - 236) / 10);
+  if (f < 60 || f > 178 && !buero) { const o = f < 60 ? [-92, 0, -396] : [-92, 0, -396], arm = f < 14 ? { zu: hd, hand: "faust" } : f < 40 ? { von: { zu: [-54, 88, -368], hand: "offen" }, nach: { winkel: [4, 14] }, t: weich((f - 18) / 16) } : { winkel: [4, 14] }, fr = weich((f - 236) / 10);
     mehr.push([plus(o, [0, 14, 0]), K => mensch(K, o, f < 60 ? { blick: 150, wer: "dutt", arme: [{ winkel: [4, 14] }, arm] } : { blick: mische(100, 136, weich((f - 212) / 20)), wer: "dutt", lid: MENSCH.lid(f, 3), augen: f > 206 ? "gross" : "punkt", brauen: f > 236 ? "hoch" : "keine", mund: f > 238 ? "staunen" : "ruhig", arme: [{ winkel: [4, 14] }, { von: { winkel: [4, 14] }, nach: { winkel: [44, 96], hand: "offen" }, t: fr }], kopf: { neig: 9 * fr } })]); }
   /* im Büro: eine sieht hoch, einer stempelt im Vorbeiflug */
-  if (f > 84 && f < 160) { const a = [246, 200, 566], b = [430, 200, 560], ph = bahn(f, [[92, 0], [110, 1], [113, 1], [116, 0], [124, .55], [134, .1]]), z = mix([402, 265, 512], [420, 296, 528], ph);
+  if (f > 84 && f < (buero ? 210 : 160)) { const a = [246, 200, 566], b = [430, 200, 560], ph = bahn(f, [[92, 0], [110, 1], [113, 1], [116, 0], [124, .55], [134, .1]]), z = mix([402, 265, 512], [420, 296, 528], ph);
     mehr.push([plus(a, [0, 14, 0]), K => mensch(K, a, { mass: 1.2, blick: mische(-30, 50, weich((f - 98) / 12)), wer: "lockenmaehne", augen: "gross", mund: f > 100 ? "staunen" : "ruhig", kopf: { neig: -5 }, arme: [{ winkel: [30, 60] }, { winkel: [30, 60] }] })]);
     mehr.push([plus(b, [0, 14, 0]), K => mensch(K, b, { mass: 1.2, blick: mische(-24, 34, weich((f - 112) / 12)), wer: "runde-brille", mund: "ruhig", arme: [{ winkel: [24, 50] }, { zu: plus(z, [0, 11, 2]), hand: "faust", haelt: true }] })]);
     mehr.push([plus(z, [0, 2, -3]), K => { const w2 = new Welt(); w2.walze(z[0], z[2], 11, z[1] - 3, z[1] + 2, { n: 12, w: 4 }).walze(z[0], z[2], 4, z[1] + 2, z[1] + 16, { n: 8, w: 4 }); return w2.malen(K); }]); }
   /* Kamera: hängt hinter dem Flieger */
   const kf = bahn(f, [[26, 14], [44, 35], [60, 51], [90, 81], [165, 157], [206, 197], [236, 212], [252, 213]]), start = 1 - weich((f - 6) / 34), auf = bahn(f, [[30, 16], [47, 3], [56, 1], [66, 12], [90, 18], [156, 15], [168, 4], [180, 6], [196, 24], [232, 34]]);
   let o = plus(ort(Math.max(kf, 14)), [0, auf, 0]), z = plus(ort(bahn(f, [[14, 20], [60, 64], [165, 170], [210, 216], [232, 230]])), [0, 4, 0]); o = mix(o, [28, 124, -600], start); z = mix(z, [-14, 92, -120], start); const e = weich((f - 206) / 34); z = mix(z, [-122, 66, -345], e); o = mix(o, [40, 128, -432], e);
-  let welt1 = w; if (f >= 222) { welt1 = new Welt(); flieger(welt1, plus(P, [0, -innen * 2, 0]), V, hoch, 38, 1); welt1.l = w.l.concat(welt1.l); welt1.punkte = w.punkte; }
-  return welt1.malen(auge({ ort: o, ziel: z, roll: -nk * 16 * (1 - e) * (f < 40 ? 0 : 1) }, { F: 1000, mass: 3.4, nah: 3 }), mehr);
-});
+  // Büro: Die Kamera folgt bis zum Tisch und bleibt schräg über ihm stehen
+  if (buero && f > 100) { const u = weich((f - 146) / 46), k2 = bahn(f, [[90, 81], [150, 139], [186, 166]]); o = mix(plus(ort(k2), [0, 14, 0]), art === "ablage" ? [788, 334, 462] : [806, 352, 444], u); z = mix(plus(ort(bahn(f, [[100, 104], [150, 156], [180, LAND]])), [0, 4, 0]), [806, art === "ablage" ? 255 : 246, art === "ablage" ? 318 : 322], u); }
+  const rollt = buero ? 1 - weich((f - 146) / 30) : 1 - e;
+  let welt1 = w; if (f >= LAND - 12) { welt1 = new Welt(); flieger(welt1, plus(P, [0, -innen * 2, 0]), V, hoch, 38, 1); welt1.l = w.l.concat(welt1.l); welt1.punkte = w.punkte; }
+  if (art === "ablage" && f > 150) mehr.push([[806, 253, 347], K => { const [x, y, m] = K.p([806, 252, 346.4]); return K.tief([806, 252, 346]) < 40 ? "" : wort(p64TEXTE.ablage, x, y, r1(13 * m)); }]);
+  return welt1.malen(auge({ ort: o, ziel: z, roll: -nk * 16 * rollt * (f < 40 ? 0 : 1) }, { F: 1000, mass: 3.4, nah: 3 }), mehr);
+})), TEXTE: p64TEXTE };
 
 /* ---- 617 Immer weiter hinaus ---- */
 const p64hinaus = film("p64hi", 240, function (f, R, D, S) {
@@ -453,7 +475,7 @@ const p64turm = film("p64tu", 246, function (f, R, D, S) {
 
 /* ---- 623 Fahrt durchs Ohr ---- */
 const p64ohr = film("p64oh", 264, function (f, R, D, S) {
-  const OHR = [-3, 80, 0], REIN = 62, RAUS = 172;
+  const griff = this.v === "handgriff", OHR = [-3, 80, 0], REIN = 62, RAUS = 172;
   /* Die Fahrt läuft gleichmäßig im Maßstab: u wächst beim Hineinfahren und nimmt beim Hinausfahren wieder ab; bei u = 0 füllt der Gehörgang das Bild */
   const u = f < 118 ? bahn(f, [[0, -1], [16, -1], [REIN, 0], [92, .72], [116, 1]]) : bahn(f, [[132, 1], [152, .72], [RAUS, 0], [204, -.86], [222, -.9]]), drin = u > 0;
   /* ---- im Kopf ---- z läuft in den Kopf hinein, der Gang endet bei z = 420 im Archiv */
@@ -473,7 +495,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
     const mehr = [], o = [86, 120, 930], fund = f >= 112, dre = weich((f - 112) / 12), such = [[70, [66, 204, 968]], [82, [106, 214, 968]], [90, [96, 178, 968]], [100, [44, 206, 968]], [110, [36, 201, 962]]], hd = bahn(f, such);
     const zeigt = plus(o, [-2, 37, -30]), karte = f < 100 ? null : mix([30, 200, 960], zeigt, weich((f - 104) / 18)), dk = -Math.cos(Math.PI * weich((f - 106) / 14));
     mehr.push([plus(o, [0, 14, 0]), K => mensch(K, o, { mass: .92, blick: mische(180, 366, dre), wer: "dutt", lid: MENSCH.lid(f, 7), augen: "gross", mund: "froh", kopf: { neig: 0 }, arme: karte ? [-1, 1].map(k => ({ zu: mix(k < 0 ? hd : plus(hd, [4, -8, 0]), plus(karte, [k * dk * 14, -5, 0]), weich((f - 100) / 5)), hand: "faust" })) : [{ zu: hd }, { winkel: [10, 30] }] })]);
-    if (karte) mehr.push([plus(karte, [0, 0, -6]), K => { const [x, y, g] = K.p(karte), t = klemm((f - 104) / 16, 0, 1), b = 30 * g * mische(.55, 1.1, t) * Math.max(.12, Math.abs(Math.cos(Math.PI * weich((f - 106) / 14)))), h = 40 * g * mische(.55, 1.1, t), s = b / (30 * g); return `<g transform="translate(${zahl(x)} ${zahl(y)}) scale(${r1(g * 100) / 100})"><g transform="scale(${Math.round(s * 1000) / 1000} ${Math.round(h / g / 40 * 1000) / 1000})"><path d="M-15,-20H15V20H-15Z" fill="${GRUEN}"${stift(K.w(g) / g)}/>${f > 112 ? `<circle cx="0" cy="3" r="10.5" fill="#fff"${stift(1)}/><path d="M-10.6,-1C-10,-14 10,-14 10.6,-1Z" fill="#fff"${stift(1)}/><circle cx="0" cy="-13.4" r="3" fill="#fff"${stift(1)}/><circle cx="-3.4" cy="4" r="1.3"/><circle cx="3.4" cy="4" r="1.3"/><path d="M-3.6,8.4Q0,11 3.6,8.4" fill="none"${stift(1)}/>` : ""}</g></g>`; }]);
+    if (karte) mehr.push([plus(karte, [0, 0, -6]), K => { const [x, y, g] = K.p(karte), t = klemm((f - 104) / 16, 0, 1), b = 30 * g * mische(.55, 1.1, t) * Math.max(.12, Math.abs(Math.cos(Math.PI * weich((f - 106) / 14)))), h = 40 * g * mische(.55, 1.1, t), s = b / (30 * g); return `<g transform="translate(${zahl(x)} ${zahl(y)}) scale(${r1(g * 100) / 100})"><g transform="scale(${Math.round(s * 1000) / 1000} ${Math.round(h / g / 40 * 1000) / 1000})"><path d="M-15,-20H15V20H-15Z" fill="${GRUEN}"${stift(K.w(g) / g)}/>${f > 112 && griff ? `<path d="M-3,15V4L-9,-7" fill="none"${stift(3.4)}/><circle cx="-9.4" cy="-9" r="3.6" fill="#fff"${stift(1.1)}/><path d="M-10,15H5V9H-10Z" fill="#fff"${stift(1.1)}/><path d="M-3,-14Q7,-13 9.4,-2M9.8,-1.6l-5,-2.6M9.8,-1.6l2.6,-5" fill="none"${stift(1.5)}/>` : f > 112 ? `<circle cx="0" cy="3" r="10.5" fill="#fff"${stift(1)}/><path d="M-10.6,-1C-10,-14 10,-14 10.6,-1Z" fill="#fff"${stift(1)}/><circle cx="0" cy="-13.4" r="3" fill="#fff"${stift(1)}/><circle cx="-3.4" cy="4" r="1.3"/><circle cx="3.4" cy="4" r="1.3"/><path d="M-3.6,8.4Q0,11 3.6,8.4" fill="none"${stift(1)}/>` : ""}</g></g>`; }]);
     const cz = bahn(v, [[0, -92], [.35, 150], [.72, 420], [1, 640]]), K = auge({ ort: [26 * Math.sin(cz / 95) * (1 - weich((v - .5) * 3)) + 60 * weich((v - .6) / .4), 100 + bahn(v, [[0, 0], [.5, 10], [1, 62]]), cz], ziel: [mische(20 * Math.sin((cz + 120) / 95), 64, weich((v - .3) / .5)), bahn(v, [[0, 100], [.6, 130], [1, 166]]), cz + 300] }, { F: 1150, mass: 3 });
     return w.malen(k1 ? k1(K) : K, mehr);
   };
@@ -482,8 +504,8 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   const t = -u, zur = f > 118, weg = mische(0, zur ? 1 : 1, t), dist = 15.5 + 9 * Math.exp(weg * Math.log(zur ? 25 : 23)) , licht = f > 188, auf = weich((f - 188) / 10);
   const dr = 0, mit = mix([OHR[0], OHR[1], 0], [34, 55, 0], weich((t - .35) / .6)), ort = [mit[0] + Math.sin(dr * RAD) * dist, mit[1] + 14 * weich(t * 1.4 - .4), -Math.cos(dr * RAD) * dist], K = auge({ ort, ziel: mit }, { F: 1300, mass: 4.2 });
   const gruss = 1 - weich((f - 20) / 14), druck = weich((f - 192) / 14), hand = [34, 54 + 3.4 * Math.sin((f - 206) / 2.6) * weich((f - 206) / 5) * (1 - weich((f - 226) / 12)), 0];   /* beide geben die rechte Hand: links ist es der nahe Arm, rechts der ferne */
-  const A = mensch(K, [0, 0, 0], { blick: 90, wer: "", lid: MENSCH.lid(f, 3), augen: licht ? "froh" : "punkt", brauen: licht ? "hoch" : f > 6 ? "sorge" : "keine", mund: licht ? "lachen" : "schief", seh: licht ? [0, 0] : [.2, -.8], kopf: { neig: 0 }, arme: [{ von: { winkel: [4, 14] }, nach: { zu: hand, hand: "offen" }, t: druck }, { von: { winkel: [44, 128], hand: "offen" }, nach: { winkel: [4, 14] }, t: auf }] });
-  const BB = mensch(K, [69, 0, 0], { blick: 270, wer: "bommelmuetze", lid: MENSCH.lid(f, 9), mund: licht && f > 196 ? "lachen" : "froh", augen: "punkt", arme: [{ von: { winkel: [4, 14] }, nach: { zu: plus(hand, [1, -1, 0]), hand: "offen" }, t: druck }, { von: { winkel: [4, 14] }, nach: { winkel: [96 + 9 * Math.sin(f / 4) * gruss, 34], hand: "offen" }, t: gruss }] });
+  const A = mensch(K, [0, 0, 0], { blick: 90, wer: griff ? "schirmmuetze" : "", lid: MENSCH.lid(f, 3), augen: licht ? "froh" : "punkt", brauen: licht ? "hoch" : f > 6 ? "sorge" : "keine", mund: licht ? "lachen" : "schief", seh: licht ? [0, 0] : [.2, -.8], kopf: { neig: 0 }, arme: [{ von: { winkel: [4, 14] }, nach: griff ? { winkel: [54, 92 + 5 * Math.sin(f / 4)], hand: "zeigen" } : { zu: hand, hand: "offen" }, t: druck, ...(griff && druck > .4 ? { hand: "zeigen" } : {}) }, { von: { winkel: [44, 128], hand: "offen" }, nach: { winkel: [4, 14] }, t: auf }] });
+  const BB = mensch(K, [69, 0, 0], { blick: 270, wer: griff ? "pferdeschwanz" : "bommelmuetze", lid: MENSCH.lid(f, 9), mund: licht && f > 196 ? "lachen" : "froh", augen: "punkt", arme: [{ von: { winkel: [4, 14] }, nach: griff ? { winkel: [4, 14] } : { zu: plus(hand, [1, -1, 0]), hand: "offen" }, t: druck }, griff ? { winkel: [4, 14] } : { von: { winkel: [4, 14] }, nach: { winkel: [96 + 9 * Math.sin(f / 4) * gruss, 34], hand: "offen" }, t: gruss }] });
   /* das Ohr: Muschel mit zwei Bögen, in der Mitte der Gehörgang; dreht sich mit dem Kopf */
   const [x, y, g] = K.p([OHR[0], OHR[1], -15]), c = Math.cos(dr * RAD), q = (a, b) => `${zahl(x + a * g * c)},${zahl(y - b * g)}`, lw = K.w(g, 5), rho = 1.55 * g;
   let ohr = `<path d="M${q(2.8, 1.2)}C${q(3.6, 5.6)} ${q(-1, 7.6)} ${q(-3.6, 5)}C${q(-6, 2.4)} ${q(-4.2, -1.4)} ${q(-2.4, -3.4)}C${q(-1, -5)} ${q(1.4, -5.6)} ${q(2, -3.4)}C${q(2.3, -2.2)} ${q(1.4, -1.6)} ${q(2.6, -.9)}Z" fill="#fff"${stift(lw)}/><path d="M${q(1.6, 3.2)}C${q(.6, 5.4)} ${q(-2.8, 4.8)} ${q(-3.2, 2)}C${q(-3.4, .2)} ${q(-2.2, -1.2)} ${q(-1.5, -2.6)}" fill="none"${stift(lw * .8)}/>`;
@@ -491,7 +513,7 @@ const p64ohr = film("p64oh", 264, function (f, R, D, S) {
   if (rho > 40) { const s = rho / 1110; ohr += `<g clip-path="url(#p64oh-g)">${innen(0, E => { const N = { ...E, q: e => { const [a, b, m] = E.q(e); return [x + (a - 960) * s * c, y + (b - 540) * s, m * s]; }, w: (m, b = 5) => E.w(m / s, b) * s }; N.p = p => N.q(N.v(p)); return N; })}</g>`; }
   ohr += `<ellipse cx="${zahl(x)}" cy="${zahl(y)}" rx="${zahl(rho * c)}" ry="${zahl(rho)}" fill="none"${stift(lw * .8)}/>`;
   return BB + A + ohr;
-});
+}, "", { standard: "ein Name fällt ein", handgriff: "ein Handgriff fällt ein" });
 
 /* ---- 624 Würfel mit sechs Zimmern ---- */
 const p64wuerfel = film("p64wu", 258, function (f, R, D, S) {

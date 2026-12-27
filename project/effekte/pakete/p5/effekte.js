@@ -384,11 +384,12 @@ const p5schatten = {
 
 /* ---- 26 Faxgerät als Fossil ---------------------------------------------- */
 const p5fossil = {
-  n: 260,
-  baue(svg) {
+  n: 260, varianten: { ohne: "Ohne Schmuck", girlande: "Mit Girlande, druckt eine Anmeldung" },
+  baue(svg, v) {
+    const TEXTE = { zahl: "1", wort: "ANMELDUNG" }; this.texte = TEXTE; this.girlande = v === "girlande";
     const s = this.s = 3.4, p = this.p = (r, l, z) => ipw(r, l, z, s), T = this.T = 26, [r0, l0, r1_, l1] = [2, 1.6, 8, 6.4];
     const o = [p(r0, l0, 0), p(r1_, l0, 0), p(r1_, l1, 0), p(r0, l1, 0)];
-    svg.innerHTML = blatt0("p5f2", `<clipPath id="p5f2-grube"><path d="${linie(...o)}Z"/></clipPath><clipPath id="p5f2-fig"><path d="M-2000,-2000H2000V${r1(o[1][1])}L${r1(o[1][0])},${r1(o[1][1])}L${r1(o[2][0])},${r1(o[2][1])}L${r1(o[3][0])},${r1(o[3][1])}L-2000,${r1(o[3][1])}Z"/></clipPath><g transform="translate(870 270)"></g>`); const w = svg.lastElementChild;
+    svg.innerHTML = blatt0("p5f2", `<clipPath id="p5f2-grube"><path d="${linie(...o)}Z"/></clipPath><clipPath id="p5f2-fig"><path d="M-2000,-2000H2000V${r1(o[1][1])}L${r1(o[1][0])},${r1(o[1][1])}L${r1(o[2][0])},${r1(o[2][1])}L${r1(o[3][0])},${r1(o[3][1])}L-2000,${r1(o[3][1])}Z"/></clipPath><g transform="translate(870 270)"></g>`); const w = this.w = svg.lastElementChild;
     // Schichten an den beiden hinteren Wänden der Grube
     const L = [0, -5, -12, -19, -T], fu = [WEISS, "url(#p5f2)", WEISS, "url(#p5f2l)"], wel = (q, z, i) => Array.from({ length: 13 }, (_, k) => q(k / 12, z + (z === 0 || z === -T ? 0 : 1.3 * Math.sin(k * 1.7 + i * 2.3))));
     const wand = (q, fuell) => L.slice(0, 4).map((z, i) => flaeche([...wel(q, z, i), ...wel(q, L[i + 1], i + 1).reverse()], fuell[i], 2.6)).join("");
@@ -406,11 +407,16 @@ const p5fossil = {
     const s = this.s, p = this.p, T = this.T, M = [5.7, 3.6], fr = f < 14 ? 0 : haus(anteil(f, 14, 84)), ring = f >= 124 && f < 148 ? Math.sin(f * 2.4) * 5 * (1 - anteil(f, 140, 8)) : 0, W = 0.95;
     // Papier kommt oben heraus
     const raus = weg(f, 150, 34), pa = quer => { const h = 27 * raus; if (h < 0.5) return ""; return quader(s, { m: [M[0] - 0.5 * Math.cos(W), M[1] - 0.5 * Math.sin(W)], w: W, z: -T + 19, a: 0.02, b: 1.05, h, oben: 1, seiten: 1, strich: 3.6, male: { vorn: q => raus > 0.9 ? "" : "" } }); };
-    const fax = quader(s, { m: M, w: W, z: -T, a: 1.9, b: 2.2, h: 19, raster: "url(#p5f2)", male: { vorn: q => feld(q, 0.12, 0.2, 0.52, 0.42, INK, 2) + [0, 1, 2, 3, 4, 5].map(i => feld(q, 0.62 + (i % 3) * 0.1, 0.25 + Math.floor(i / 3) * 0.25, 0.69 + (i % 3) * 0.1, 0.42 + Math.floor(i / 3) * 0.25, WEISS, 2)).join("") + feld(q, 0.12, 0.62, 0.52, 0.82, PAPIER, 2.4) } });
+    // Mit Girlande: breites Blatt mit der einen Anmeldung, das Bild fährt näher heran
+    const blattVoll = () => { const h = 50 * raus; if (h < 0.5) return ""; return quader(s, { m: [M[0] - 0.5 * Math.cos(W), M[1] - 0.5 * Math.sin(W)], w: W, z: -T + 19, a: 0.02, b: 2, h, oben: 1, seiten: 1, strich: 3.2, male: { vorn: q => { const o = q(0, 1), r = q(1, 1), k = [(r[0] - o[0]) / 200, (r[1] - o[1]) / 200], y = [0, 1]; return `<clipPath id="p5f2-pa"><path d="M${ecken([q(0, 0), q(1, 0), q(1, 1), q(0, 1)]).replace(/ /g, "L")}Z"/></clipPath><g clip-path="url(#p5f2-pa)"><g transform="matrix(${k[0].toFixed(4)} ${k[1].toFixed(4)} ${y[0]} ${y[1]} ${r1(o[0])} ${r1(o[1])})"><rect x="78" y="58" width="44" height="7" fill="${GRUEN}"/><text x="100" y="54" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="52">${this.texte.zahl}</text><text x="100" y="98" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="30">${this.texte.wort}</text></g></g>`; } } }); };
+    const wimpel = q => { const n_ = 6, P = u => q(u, 1.06 - 0.9 * u * (1 - u)); let t = strich(linie(...Array.from({ length: 15 }, (_, i) => P(i / 14))), 3); for (let i = 0; i < n_; i++) { const u = (i + 0.5) / n_, a = P(u - 0.072), b = P(u + 0.072), m = P(u); t += flaeche([a, b, [m[0] + 2 * Math.sin(f * 0.2 + i), m[1] + 29]], [WEISS, INK, WEISS, "url(#p5f2l)"][i % 4], 2.6); } return t; };
+    const naeher = this.girlande ? haus(anteil(f, 132, 34)) : 0;
+    if (this.girlande) { const k = 1 + 0.62 * naeher, mp = p(...M, -T + 30); this.w.setAttribute("transform", `translate(${r1(mische(870, 930 - mp[0] * k, naeher))} ${r1(mische(270, 490 - mp[1] * k, naeher))}) scale(${k.toFixed(4)})`); }
+    const fax = quader(s, { m: M, w: W, z: -T, a: 1.9, b: 2.2, h: 19, raster: "url(#p5f2)", male: { vorn: q => feld(q, 0.12, 0.2, 0.52, 0.42, INK, 2) + [0, 1, 2, 3, 4, 5].map(i => feld(q, 0.62 + (i % 3) * 0.1, 0.25 + Math.floor(i / 3) * 0.25, 0.69 + (i % 3) * 0.1, 0.42 + Math.floor(i / 3) * 0.25, WEISS, 2)).join("") + feld(q, 0.12, 0.62, 0.52, 0.82, PAPIER, 2.4) + (this.girlande ? wimpel(q) : "") } });
     const c = Math.cos(W), n = Math.sin(W), an = (x, y) => [M[0] + x * c - y * n, M[1] + x * n + y * c];
     const hoerer = quader(s, { m: an(0.1, 0.72), w: W, z: -T + 19, a: 1.5, b: 0.42, h: 5, raster: "url(#p5f2)" });
-    let haken_ = ""; if (raus > 0.75) { const q = p(...an(-0.5, 0), -T + 19 + 27 * raus - 11), k = weg(f, 178, 8); haken_ = k > 0 ? `<g transform="translate(${ecken([q]).replace(",", " ")}) scale(${r1(k * 10) / 10})">${rechteck(-19, -19, 38, 38, GRUEN, 3.6)}${strich("M-10,0L-3,8L11,-8", 5)}</g>` : ""; }
-    setze(this.fax, `<g transform="translate(${r1(ring)} 0)">${pa()}${haken_}${fax}${hoerer}</g>`);
+    let haken_ = ""; if (raus > 0.75 && !this.girlande) { const q = p(...an(-0.5, 0), -T + 19 + 27 * raus - 11), k = weg(f, 178, 8); haken_ = k > 0 ? `<g transform="translate(${ecken([q]).replace(",", " ")}) scale(${r1(k * 10) / 10})">${rechteck(-19, -19, 38, 38, GRUEN, 3.6)}${strich("M-10,0L-3,8L11,-8", 5)}</g>` : ""; }
+    setze(this.fax, `<g transform="translate(${r1(ring)} 0)">${this.girlande ? blattVoll() : pa()}${haken_}${fax}${hoerer}</g>`);
     // Erde: ein Hügel, der Strich für Strich kleiner wird
     const H = 27 * (1 - fr), B = 1.75 - 0.35 * fr; let g = "";
     if (fr < 1) {
@@ -493,8 +499,9 @@ const p5post = {
 
 /* ---- 57 Streik der Geräte -------------------------------------------------- */
 const p5streik = {
-  n: 330,
-  baue(svg) {
+  n: 330, varianten: { ohne: "nur die Geräte", papier: "ein Blatt Papier liegt daneben und streikt nicht" },
+  baue(svg, v) {
+    this.papier = v === "papier";
     const s = this.s = 3.2, p = (r, l, z) => ipw(r, l, z, s); svg.innerHTML = blatt0("p5k", `<g transform="translate(690 330)"></g>`); const w = svg.lastElementChild;
     w.innerHTML = platte5(s, "p5k", 11.6, 5.8) + kasten(2.6, 0.9, 0, 8.2, 1.9, 22, s, "url(#p5k)") + strich([5.33, 8.07].map(r => linie(p(r, 2.8, 0), p(r, 2.8, 22))).join(""), 3);
     this.ger = neu(w, ""); this.kiste = neu(w, `<g>${teil("p5-werkzeugkiste", "p5k")}</g>`); this.fig = neu(w, ""); this.vor = neu(w, ""); this.ks = teil("p5-werkzeugkiste", "p5k");
@@ -529,6 +536,10 @@ const p5streik = {
       const d = i === 0 ? drucker(s, "p5k", m, w, 22, q => augen(q, 0.5, 0.66, 13, { zu, ab: 0.19, brauen: froh ? "" : f > 14 ? "aerger" : "" }), { a: 1.3, b: 1.7, h: 20 }).replace(/$/, "") : i === 1 ? laptop(s, "p5k", m, w, 22, q => au(q, 0.62)) : telefon(s, "p5k", m, w, 22, q => augen(q, 0.5, 0.55, 12, { zu, ab: 0.22, brauen: froh ? "" : f > 14 ? "aerger" : "" }));
       g += schild + `<g transform="translate(0 ${r1(-hopp)})">${d}</g>`;
     });
+    if (this.papier) { // Das Blatt liegt die ganze Zeit offen auf dem Tresen, mit Zeilen und einer Büroklammer
+      const q = (r, l) => p(7.72 + r, 1 + l, 22.4), L = (r, a, b) => linie(q(r, a), q(r, b));
+      g = `<polygon points="${ecken([q(0.04, 0.12), q(0.62, 0.12), q(0.62, 1.56), q(0.04, 1.56)])}" fill="${WEISS}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>${strich([0.14, 0.26, 0.38, 0.5].map((r, i) => L(r, 0.3, i === 3 ? 0.9 : 1.38)).join(""), 2.6)}` + g;
+    }
     setze(this.ger, g);
     const P = this.wer(f), q = f < 199 ? this.bo : f < 293 ? this.kasten(f, P) : this.ti, frei = f < 199 || f >= 293, ks = `<g transform="translate(${r1(q[0])} ${r1(q[1])})">${this.ks}</g>`;
     setze(this.kiste, frei ? ks : ""); setze(this.fig, mal(frei ? P : { ...P, ding: ks }));

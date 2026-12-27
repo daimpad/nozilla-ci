@@ -544,8 +544,9 @@ const p60rohr = (() => {
 })();
 
 /* ---- 577 Straße der Fristen ---------------------------------------------- */
-const p60tore = (() => {
-  const id = "p60i", B = 215, HO = 420, OB = 92, OH = 215, HALT = 3600, TOR = HALT + 250;
+/* rad: dieselbe Straße mit dem Fahrrad (889); vor dem letzten Tor wird abgestiegen und das Rad abgestellt */
+const p60tore_ = rad => {
+  const TEXTE = { frist: "FRIST" }, id = rad ? "p60irad" : "p60i", B = 215, HO = 420, OB = 92, OH = 215, HALT = 3600, TOR = HALT + 250;
   /* Tore: anfangs weit, dann immer dichter */
   const TORE = [760, 1360, 1880, 2330, 2710, 3030, 3300, 3530];
   const tor = (K, z, voll, x0 = 0, nr = 0) => {
@@ -564,6 +565,7 @@ const p60tore = (() => {
     if (!voll) for (let r = 0; r < 4; r++) for (const x of [-196, 152]) f0(x, -OH + 26 + r * 48 - 8);
     s += linie(d, r1(K.dick(z, 3.4)));
     if (voll) { const a = P(-196 + 3 * 57.5 - 6, -340 + 104 - 6), b = P(-196 + 3 * 57.5 + 50, -340 + 104 + 40); s += eck(a[0], a[1], b[0] - a[0], b[1] - a[1], GRUEN, r1(w)); }
+    if (voll && rad) { const [a, b] = P(-72, -194), [c, d] = P(72, -112), m = c - a; s += eck(a, b, m, d - b, WEISS, r1(w)) + [-1, 1].map(q => kreis((a + c) / 2 + q * m * .42, b + m * .07, m * .022, INK, 0)).join("") + `<text x="${r1((a + c) / 2)}" y="${r1((b + d) / 2 + m * .1)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="${r1(m * .27)}">${TEXTE.frist}</text>`; }
     return s;
   };
   return {
@@ -571,7 +573,7 @@ const p60tore = (() => {
     baue(svg) { svg.innerHTML = `<defs>${ton(id + "1", 0.8)}${ton(id + "2", 1.2)}${ton(id + "3", 1.8)}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g>`; this.g = svg.lastElementChild; },
     zeige(f) {
       const STOP = 134, BR = 104, V = 34, ort = t => { t = klemm(t, 0, STOP); const a = 6 * t + (V - 6) * t * t / (2 * BR), sb = 6 * BR + (V - 6) * BR / 2; if (t <= BR) return a; const u = t - BR, T = STOP - BR; return sb + V * u - V * u * u / (2 * T); }, weg0 = ort(STOP), z = HALT - weg0 + ort(f), v = f < BR ? 6 + (V - 6) * f / BR : f < STOP ? V * (1 - (f - BR) / (STOP - BR)) : 0;
-      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + 420 * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP;
+      const cam = z - 330 - 1.6 * (v - 6 > 0 ? v - 6 : 0) + (rad ? 96 : 420) * weg(f, 158, 72), K = kamera({ y: -168, z: cam, F: 900, vy: 440, x: 0 }), FERN = cam + 5200, bremst = f >= BR && f < STOP;
       let s = "";
       s += K.fl([[-120, 0, cam], [120, 0, cam], [120, 0, FERN], [-120, 0, FERN]], `url(#${id}1)`, 0) + K.li([-120, 0, cam], [-120, 0, FERN], 5) + K.li([120, 0, cam], [120, 0, FERN], 5);
       for (let i = Math.floor(cam / 120); i * 120 < cam + 2600; i++) { const a = i * 120; if (a + 60 - cam > 26) s += K.fl([[-5, 0, a], [5, 0, a], [5, 0, a + 60], [-5, 0, a + 60]], WEISS, a - cam < 900 ? 3 : 0); }
@@ -579,14 +581,32 @@ const p60tore = (() => {
       const zW = HALT, zA = HALT + 34, G1 = { ab: 146, dauer: 32, von: zA, bis: TOR - 26, schritt: 34, x: 0, x2: 0 }, G2 = { ab: 184, dauer: 44, von: TOR - 26, bis: TOR + 230, schritt: 30, x: 0, x2: 0, eile: 0.8 };
       let zf = f < 180 ? zA : TOR - 26, P, vor = 0;
       if (f >= 146) { P = f < 184 ? tiefgang(K, f, G1) : tiefgang(K, f, G2); zf = P.tief; }
-      const torZ = Math.max(TOR, f >= 184 ? zf + 26 : 0), dinge = TORE.map((q, i) => [q, () => tor(K, q, false, 0, i)]).filter(q => K.vorn(q[0]));
+      const torZ = Math.max(TOR, f >= 184 && !rad ? zf + 26 : 0), dinge = TORE.map((q, i) => [q, () => tor(K, q, false, 0, i)]).filter(q => K.vorn(q[0]));
       dinge.push([torZ, () => tor(K, torZ, true)]);
       // Karren: Brett auf zwei Rädern, rechts der Bremshebel
       const zieht = MENSCH.weich(anteil(f, 92, 12)), los = anteil(f, 138, 8), hebel = mische(26, -16, weg(f, 102, 10)), kippt = bremst ? 3.4 * Math.sin((f - BR) / (STOP - BR) * Math.PI) : 0, rattert = v > 1 ? 1.1 * Math.sin(f * 2.1) * Math.min(1, v / 20) : 0;
       const wagen = teil => { const y = -20 + rattert; if (!K.vorn(z)) return ""; if (teil === 0) return [-1, 1].map(i => K.fl([[i * 34 - 5, 0, z + 40], [i * 34 + 5, 0, z + 40], [i * 34 + 5, -26, z + 40], [i * 34 - 5, -26, z + 40]], INK, 4)).join("") + K.fl([[-40, y, z - 6], [40, y, z - 6], [40, y, z + 52], [-40, y, z + 52]], WEISS, 6); 
         const [hx, hy] = K.p([31, y, z + 14]), a = hebel * Math.PI / 180, l = 46 * K.g(z + 14), e = [hx + l * Math.sin(a) * 0.35, hy - l * Math.cos(a * 0.8)]; this.griff = e; const k = K.g(z + 14); if (teil === 1) return zug([[hx, hy], e], 5 * k + 7, INK) + zug([[hx, hy], e], 5 * k - 4, WEISS) + kreis(e[0], e[1], 5.5 * k, WEISS, 6);
         return K.fl([[-40, y, z - 6], [40, y, z - 6], [40, y + 9, z - 6], [-40, y + 9, z - 6]], WEISS, 6) + [-1, 1].map(i => K.fl([[i * 34 - 6, 0, z - 10], [i * 34 + 6, 0, z - 10], [i * 34 + 6, -29, z - 10], [i * 34 - 6, -29, z - 10]], WEISS, 6) + [-7, -14, -21].map(h => K.li([i * 34 - 6, h - ((ort(f) * 0.12) % 7) * 0.9, z - 10], [i * 34 + 6, h - ((ort(f) * 0.12) % 7) * 0.9, z - 10], 3)).join("")).join(""); };
-      dinge.push([z, () => {
+      // Fahrrad von hinten: vorn das Hinterrad mit Schutzblech, dahinter Sattel, Lenker und Vorderrad; steht es, lehnt es auf dem Ständer
+      const fahrrad = teil => {
+        if (!K.vorn(z)) return ""; const n = weg(f, 152, 10) * 7, k = n * Math.PI / 180, q = (x, y, t) => [x * Math.cos(k) - y * Math.sin(k), Math.min(x * Math.sin(k) + y * Math.cos(k), 0), z + t], gz = t => K.g(z + t), reifen = (t, w, h) => K.fl([q(-w, 0, t), q(w, 0, t), q(w, -h, t), q(-w, -h, t)], INK, 4), rohr = (a, b, w) => zug([K.p(a), K.p(b)], w * gz(a[2] - z) + 7, INK) + zug([K.p(a), K.p(b)], Math.max(w * gz(a[2] - z) - 2, 2), WEISS);
+        if (teil === 0) return reifen(58, 2.6, 35) + rohr(q(0, -34, 52), q(0, -60, 44), 3) + rohr(q(-21, -58, 40), q(21, -58, 40), 2.6) + [-1, 1].map(i => rohr(q(i * 16, -58, 40), q(i * 23, -58, 40), 4.4)).join("");
+        const ritz = v > 1 ? (ort(f) * .16) % 7 : 0;
+        return (n > .1 ? rohr(q(2, -14, 6), [15 * n / 7 + 3, 0, z + 6], 1.8) : "") + [-1, 1].map(i => rohr(q(i * 5.4, -18, 4), q(i * 3.4, -44, 10), 1.8)).join("") + reifen(-10, 3.4, 36) + [0, 1, 2, 3, 4].map(j => { const h = 3 + (j * 7 + 7 - ritz) % 35; return K.li(q(-3.4, -h, -10), q(3.4, -h, -10), 2.4).replaceAll(INK, WEISS); }).join("") + K.fl([q(-5, -30, -11), q(5, -30, -11), q(5, -40, -11), q(-5, -40, -11)], WEISS, 5) + K.fl([q(-3, -33, -11), q(3, -33, -11), q(3, -37, -11), q(-3, -37, -11)], INK, 0) + K.fl([q(-10, -44, 0), q(10, -44, 0), q(6, -50, 4), q(-6, -50, 4)], WEISS, 5);
+      };
+      if (rad) dinge.push([z, () => {
+        let t = fahrrad(0);
+        if (f < 146) {
+          const ab_ = weg(f, 136, 10), tz = z + 12, g = K.g(mische(tz, zA, ab_)), [SX, SY] = K.p([0, -45 + rattert, tz]), [BX, BY] = K.p([30, 0, zA]), X = mische(SX, BX, ab_), tritt = ort(Math.min(f, STOP)) * .062, fern = q => { const [x, y] = K.p([(q ? -1 : 1) * 9, -11 - 6 * Math.sin(tritt + q * Math.PI) - (bremst || f >= STOP ? 0 : 0), z + 22]); return { fuss: [mische(x, BX + (q ? -7.5 : 7.5) * g, ab_), mische(y, BY, ab_) - 26 * Math.sin(Math.PI * ab_) * (q ? 1 : .2)] }; };
+          const lenk = i => { const [x, y] = K.p([(i ? -1 : 1) * 20, -58 + rattert, z + 40]); return { zu: [x, y], hand: "faust", lage: "hinten" }; }, y0 = mische(SY + 30 * g, BY, ab_);
+          t += stelle({ wer: "dutt", x: X, y: y0, g, blick: 180, ...(ab_ < .5 ? { sitz: [X, SY] } : {}), beine: [fern(0), fern(1)], vor: ab_ > 0 ? 0 : bremst ? 0 : .1 * Math.min(1, v / 20), arme: [0, 1].map(i => los <= 0 ? lenk(i) : { von: lenk(i), nach: { winkel: [24, 14] }, t: MENSCH.weich(los) }), kopf: { neig: kippt + (v > 1 ? 1.4 * Math.sin(tritt) : 0) }, strich: 5 }).svg;
+        }
+        t += fahrrad(2);
+        if (bremst) { const [a, b] = K.p([0, 0, z - 10]); t += funken(a, b - 6, 34 + 8 * ((f * 5) % 3), 66 + 12 * ((f * 7) % 3), 0.02, 0.48, 5, 5) + funken(a, b - 6, 34 + 8 * ((f * 4) % 3), 66 + 12 * ((f * 5) % 3), Math.PI - .48, Math.PI - .02, 5, 5); }
+        return t;
+      }]);
+      else dinge.push([z, () => {
         let t = wagen(0) + wagen(1);
         if (f < 146) {
           const auf = weg(f, 138, 8), [X, Y] = K.p([-4, mische(-20 + rattert, 0, auf) - 10 * Math.sin(Math.PI * auf), mische(z + 16, zA, auf)]), g = K.g(mische(z + 16, zA, auf)), hl = weg(f, 104, 10);
@@ -597,7 +617,9 @@ const p60tore = (() => {
         if (bremst) for (const i of [-1, 1]) { const [a, b] = K.p([i * 34, 0, z - 10]); t += funken(a, b - 6, 34 + 8 * ((f * 5) % 3), 66 + 12 * ((f * 7) % 3), 0.02, 0.48, 5, 5); }
         return t;
       }]);
-      if (f >= 146) dinge.push([zf, () => {
+      // Mit dem Rad: zu Fuß bis vor das Tor, hinaufsehen, umdrehen. Das Tor bleibt zu, die Frist hat noch Platz.
+      if (rad && f >= 146) { const G3 = { ab: 160, dauer: 34, von: zA, bis: TOR - 84, schritt: 30, x: 30, x2: 74 }, q = tiefgang(K, f < 160 ? 159 : f, G3); dinge.push([q.tief, () => stelle({ ...(f < 198 ? { ...q, arme: q.arme.map(a => ({ von: { winkel: [24, 14] }, nach: a, t: MENSCH.weich(anteil(f, 145, 10)) })) } : spiel(f, { ...q, beine: undefined, arme: HAENGT }, [[198, 9, { kopf: { neig: -5, dy: 2 } }], [222, 14, { blick: 20, augen: "punkt", kopf: { neig: 0 } }], [238, 10, { ...MIENE.froh, arme: hueften(q.x, q.y, q.g) }]])), wer: "dutt", strich: r1(K.dick(q.tief, 6)) }).svg]); }
+      if (!rad && f >= 146) dinge.push([zf, () => {
         const g = P.g, an = f < 176 ? 0 : anteil(f, 176, 8) * (1 - anteil(f, 220, 9)), hand = [0, 1].map(i => ({ zu: [P.x + (i ? -1 : 1) * 25 * g, P.y - 72 * g], hand: "offen", lage: "hinten" }));
         let Q = { ...P, wer: "dutt", strich: r1(K.dick(zf, 6)) };
         if (f < 156) Q.arme = P.arme.map(q => ({ von: { winkel: [24, 14] }, nach: q, t: MENSCH.weich(anteil(f, 145, 10)) }));
@@ -610,7 +632,8 @@ const p60tore = (() => {
       this.g.innerHTML = s;
     }
   };
-})();
+};
+const p60tore = p60tore_(false), p60torerad = p60tore_(true);
 
 /* ---- 578 Von unten durch den Gully --------------------------------------- */
 const p60gully = (() => {
@@ -738,5 +761,49 @@ const p60seiten = (() => {
   };
 })();
 
+/* ---- 843 Gullydeckel anheben: Schnitt durch die Straße ------------------------------
+   Oben heben zwei Leute den Deckel, dann fährt der Blick den Schacht hinunter; unten blinzeln vier Unterlagen ins Licht */
+const p60deckel = (() => {
+  const id = "p60m", Y = 800, X = 960, KY = 1500, BO = 1940;
+  const auge = (x, y, r, zu, bx = 0, by = -0.5) => zu ? linie(`M${r1(x - r)},${r1(y)}h${2 * r}`, 6) : kreis(x, y, r, WEISS, 5) + kreis(x + bx * r * 0.5, y + by * r * 0.5, r * 0.42, INK, 0);
+  const fuesse = (x, b) => linie(`M${x - b},${BO - 34}V${BO}h-20M${x + b},${BO - 34}V${BO}h20`, 7);
+  return {
+    n: 250,
+    baue(svg) {
+      let s = "";
+      // Haus hinter der Straße, flach
+      s += eck(250, 250, 420, Y - 250, WEISS, 5) + vieleck([[220, 250], [700, 250], [640, 130], [280, 130]], `url(#${id}2)`, 5) + eck(310, 330, 110, 140) + linie("M365,330v140M310,400h110", 4) + eck(500, 330, 110, 140) + linie("M555,330v140M500,400h110", 4) + eck(395, 560, 130, Y - 560, WEISS, 5) + kreis(500, 690, 7, INK, 0) + eck(1560, 420, 14, Y - 420, WEISS, 5) + vieleck([[1530, 420], [1604, 420], [1590, 350], [1544, 350]], WEISS, 5) + NATUR.wolke(1240, 190, 330, { strich: 5 });
+      // Straße im Schnitt: Belag, Erdreich mit Steinen, Schacht, Kammer
+      s += eck(-10, Y, 1940, 1400, `url(#${id}1)`, 5) + eck(-10, Y, 1940, 46, WEISS, 5); for (let i = 0; i < 24; i++) { const x = 60 + zufall(i * 7 + 1) * 1800, y = Y + 90 + zufall(i * 3 + 2) * 560; if (Math.abs(x - X) > 230) s += eck(x, y, 34 + 40 * zufall(i), 22 + 22 * zufall(i * 5), WEISS, 4); }
+      s += eck(X - 176, Y, 352, KY - Y + 10, WEISS, 5); for (let y = Y + 46, i = 0; y < KY; y += 58, i++) s += linie(`M${X - 176},${y}h36M${X + 140},${y}h36`, 4);
+      s += eck(230, KY, 1460, BO - KY + 40, WEISS, 6);
+      svg.innerHTML = `<defs>${ton(id + "1", 1.1)}${ton(id + "2", 1.4)}<clipPath id="${id}k"><path d="M${X - 140},${Y}H${X + 140}V${KY + 40}H1650V${BO}H270V${KY + 40}H${X - 140}Z"/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${s}<g></g></g>`;
+      this.cam = svg.lastElementChild; this.g = this.cam.lastElementChild;
+    },
+    zeige(f) {
+      const HEB = 40, u = weg(f, HEB, 34), cam = 1080 * (() => { const t = klemm((f - 116) / 58, 0, 1); return t * t * (3 - 2 * t); })(), da = f >= HEB + 6; let s = "";
+      this.cam.setAttribute("transform", `translate(0 ${r1(-cam)})`);
+      // Schacht und Kammer: schwarz, solange der Deckel liegt; danach fällt Licht hinein
+      s += `<path d="M${X - 140},${Y}H${X + 140}V${KY + 40}H1650V${BO}H270V${KY + 40}H${X - 140}Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>`;
+      if (da) { const t = klemm((f - HEB - 6) / 16, 0, 1), y1 = mische(Y, BO, t); s += `<g clip-path="url(#${id}k)"><rect x="${X - 140}" y="${Y}" width="280" height="${r1(Math.min(y1, KY + 40) - Y)}" fill="${PAPIER}"/>${y1 > KY + 40 ? `<polygon points="${ecken([[X - 140, KY + 40], [X + 140, KY + 40], [X + mische(140, 690, (y1 - KY) / (BO - KY)), y1], [X - mische(140, 690, (y1 - KY) / (BO - KY)), y1]])}" fill="${PAPIER}"/>` : ""}</g>`; }
+      for (let y = Y + 100; y < KY + 30; y += 84) s += eck(X - 58, y, 116, 14, WEISS, 4);
+      // vier Unterlagen stehen in einer Reihe
+      const zu = (i, k) => f < 178 + i * 7 || (f > 192 + i * 7 && f < 198 + i * 7) || (f > 206 + i * 5 && f < 211 + i * 5) || k, a = (x, y, r, i) => auge(x - r * 1.35, y, r, zu(i), (X - x) / 500) + auge(x + r * 1.35, y, r, zu(i), (X - x) / 500);
+      if (da) {
+        s += fuesse(440, 66) + eck(320, 1650, 240, 256, WEISS, 6) + eck(320, 1650, 240, 44, INK, 6) + [344, 372, 400].map(x => kreis(x, 1672, 8, WEISS, 0)).join("") + a(440, 1770, 24, 0) + linie("M356,1850h168M356,1876h110", 5);
+        s += fuesse(780, 66) + vieleck([[650, 1676], [736, 1654], [824, 1676], [910, 1654], [910, 1884], [824, 1906], [736, 1884], [650, 1906]], WEISS, 6) + linie("M736,1654v230M824,1676v230", 4) + linie("M652,1862q60,-40 84,-10t88,-20t86,-20", 5) + eck(846, 1700, 34, 34, GRUEN, 5) + a(780, 1756, 24, 1);
+        s += fuesse(1130, 80); for (let i = 0; i < 6; i++) s += eck(1004 + [0, 10, -6, 8, -4, 4][i], 1866 - i * 32, 252, 32, WEISS, 5); s += vieleck([[1012, 1706], [1262, 1706], [1230, 1640], [1044, 1640]], WEISS, 5) + linie("M1090,1690v-28h48v28M1138,1676h56", 4) + a(1130, 1790, 24, 2);
+        s += fuesse(1470, 60) + eck(1370, 1590, 200, 316, INK, 6) + eck(1566, 1604, 44, 290, WEISS, 5) + linie("M1578,1606v286M1590,1606v286M1600,1606v286", 3) + eck(1404, 1626, 132, 54, WEISS, 0) + a(1470, 1760, 24, 3);
+      }
+      // Deckel und die beiden, die ihn heben
+      const dy = Y - 4 - 168 * u, wack = u > 0 && u < 1 ? 1.6 * Math.sin(f * 0.8) : 0, g = 4.2, lehn = mische(16, 3, u), arme = q => [0, 1].map(i => ({ zu: [X + q * (172 - 8 * i), dy + 8], hand: "faust" })), M = f < HEB ? MIENE.ernst : u < 0.95 ? MIENE.muehe : f < 104 ? MIENE.staunt : MIENE.froh, seh = f < HEB ? [0.5, 0.6] : u < 0.95 ? undefined : [0.6, 0.9];
+      const p = (wer, q, saat) => { const x = X + q * 262, h = (1 - u) * 24; return stelle({ wer, x, y: Y + 6, g, blick: q < 0 ? 90 : 270, ...M, seh, arme: arme(q), lehne: lehn, kruemme: mische(30, 4, u), huefte: [-q * h * -0.25, h], beine: fussstand(x, Y + 6, g, q < 0 ? 90 : 270), kopf: { neig: 8 }, lid: MENSCH.lid(f, saat) }).svg; };
+      s += p("grau-gewellt", -1, 2) + p("locs", 1, 5) + `<g transform="rotate(${r1(wack)} ${X} ${r1(dy)})">${eck(X - 172, dy - 4, 344, 30, INK, 5)}${linie(`M${X - 120},${r1(dy + 11)}h240`, 0)}${[-96, -32, 32, 96].map(d => eck(X + d - 16, dy + 6, 32, 10, WEISS, 0)).join("")}</g>`;
+      this.g.innerHTML = s;
+    }
+  };
+})();
+
 Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60gully, p60zebra, p60seiten });
+Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60torerad, p60gully, p60zebra, p60seiten, p60deckel });
 }

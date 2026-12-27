@@ -33,6 +33,7 @@ build-kamera.py lädt dieses Modul.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -233,6 +234,16 @@ def vorbereiten(sz):
     return x
 
 
+def _gestalt(art):
+    """Zeichnung eines Fabelwesens oder Tiers (wesen:biber, tier:hund) als Ding einer Handlung."""
+    ordner, name = {"wesen": "wesen", "tier": "tiere"}[art.split(":")[0]], art.replace(":", "-") + ".svg"
+    pfad = os.path.join(CI, "project", "assets", ordner, name)
+    if not re.fullmatch(r"(wesen|tier):[a-z-]+", art) or not os.path.exists(pfad):
+        raise ValueError(f"effekt: „{art}“ gibt es nicht (WESEN.md, TIERE.md)")
+    with open(pfad, encoding="utf-8") as fh:
+        return fh.read()
+
+
 def _stueck(sz, x):
     """Eine Handlung (HANDLUNG.md): prüft die Felder; Länge und Zeiten kommen mit plane."""
     s = x["stueck"]
@@ -251,6 +262,12 @@ def _stueck(sz, x):
         grund = sz.aussehen_pruefen(f.get("aussehen", []))
         if grund:
             raise ValueError(f"effekt: {f.get('id')}: {grund}")
+    arten = {q.get("art", "") for q in s.get("dinge", [])}
+    gestalten = {a: _gestalt(a) for a in sorted(arten) if a.startswith(("wesen:", "tier:"))}
+    if len([q for q in s.get("dinge", []) if q.get("art", "").startswith("wesen:")]) > 1:
+        raise ValueError("effekt: höchstens ein Fabelwesen je Bild (WESEN.md)")
+    if gestalten:
+        x["stueck"] = s = dict(s, gestalten=gestalten)
     # ab 0, damit alles, was vor dem Plan nach dem Effekt fragt, eine Zahl findet
     x.update(ab=0, _ende=1, _danach="steht", _hoch=(0, False), _e=dict(x["_e"], gruen="gruen" in s))
     return x

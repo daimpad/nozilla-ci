@@ -28,6 +28,7 @@ Die Szene hat keine `buehne`, keinen `ort` und keine Kamera, wohl aber `stimme` 
 | `sicht` | `seite` (Vorgabe): Figuren, rund 570 hoch, auf dem Boden bei y 868. `nah`: große Hand, Dinge 3,4-mal so groß wie ihr Maß |
 | `buehne` | von der Seite `platte` (Vorgabe, dazu `von`, `bis`), `zimmer`, `draussen`, `frei`; aus der Nähe `frei` (Vorgabe), `tisch` (von oben), `kante` (Tischkante von vorn) |
 | `dinge` | `id`, `art`; `x`, `y` (aus der Nähe die Mitte) oder `auf` / `in` einem anderen Ding; `text`, `rueck` (Rückseite), `groesse`, `dreh`, `hinten: true` (liegt verkehrt herum), `werte`, `da: false` (kommt erst später), `haelt` (anderer Griff), `vorn: true` (vor den Figuren) |
+| `art` mit Vorsatz | `wesen:biber` oder `tier:hund` stellt ein Fabelwesen oder Tier hin (WESEN.md, TIERE.md; Zweck und Höchstzahl gelten), `spiegel: true` schaut nach links |
 | `figuren` | höchstens drei: `id`, `x`, `blick` (`vorn`, `rechts`, `links`, `hinten`), `aussehen` (Namen wie an jeder Figur, höchstens einer), `miene`, `haelt` (ein Ding), `hinter` (Tisch oder Tresen), `g` (Größe, Vorgabe 6) |
 | `tut` | die Handlungen der Reihe nach |
 | `gruen` | das Ding, das die eine grüne Stelle trägt; sonst `stift`, `haken` oder `strich`. Ohne Angabe trägt nichts Grün |
@@ -53,6 +54,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | oeffnet, schliesst, dreht_um | `was` |
 | drueckt, klopft | `auf`, `werte` (was sich am Ding dadurch ändert) |
 | liest | `was`, `dauer` |
+| telefoniert | mit `handy` oder Hörer in der Hand; `dauer`, `miene`; `hoert: true` hört nur zu, `bleibt: true` legt nicht auf |
 | schreibt | `auf`, `text` oder `zeichen`: haken, kreuz, linie, strich, pfeil, fragezeichen, kreis, unterstrich |
 | sagt, denkt | `text` (höchstens drei Wörter), `bleibt: true` |
 | nickt, schuettelt, zuckt, winkt, freut, klatscht, stemmt, gruebelt, haengt | `dauer`; Gesten nur mit freien Armen |

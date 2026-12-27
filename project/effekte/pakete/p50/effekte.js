@@ -305,23 +305,33 @@ const p50funke = {
 
 /* ---- 470 Luft in der Übergabe ---- */
 const p50uebergabe = {
-  n: 246, baue: bauen("p50h"),
+  n: 246, varianten: { standard: "darunter ist nichts", fisch: "darunter steht das Becken eines Goldfischs" },
+  baue(svg, v) { this.v = v; bauen("p50h").call(this, svg); },
   zeige(f) {
     const R = "url(#p50h)", los = MENSCH.weich(anteil(f, 0, 18)), ende = anteil(f, 200, 22), fall = ende * ende, blickt = MENSCH.weich(anteil(f, 206, 14));
-    const K = kamera(fahrt(f, [[24, { x: 0, y: 70, z: -150, dreh: 0, my: 530 }], [84, { x: 0, y: 53, z: -8, dreh: 0, my: 500 }], [120, { x: 4, y: 52, z: 150, dreh: 12, my: 500 }], [148, { x: 34, y: 50, z: 330, dreh: 128, my: 440 }], [178, { x: 0, y: 40, z: 400, dreh: 180, my: 400 }]]), { nah: 8 });
+    const becken = this.v === "fisch", nass = becken ? anteil(f, 207, 26) : 0;
+    const K = kamera(fahrt(f, [[24, { x: 0, y: 70, z: -150, dreh: 0, my: 530 }], [84, { x: 0, y: 53, z: -8, dreh: 0, my: 500 }], [120, { x: 4, y: 52, z: 150, dreh: 12, my: 500 }], [148, { x: 34, y: 50, z: 330, dreh: 128, my: 440 }], [178, becken ? { x: 0, y: 30, z: 330, dreh: 180, my: 340 } : { x: 0, y: 40, z: 400, dreh: 180, my: 400 }]]), { nah: 8 });
     const l = [];
     // Zwei getrennte Pfeiler, dazwischen nichts
     for (const s of [-1, 1]) { const X = s < 0 ? [-250, -30] : [30, 250]; l.push([[s * 140, -10, 0], quader(K, X, [-420, 0], [-46, 46], { s: R }) + (K.z > 46 || K.z < -46 ? [0, 1, 2, 3, 4, 5].map(i => { const z = K.z > 0 ? 46 : -46, y = -44 - i * 48; return K.linie([[X[0], y, z], [X[1], y, z]], 3.5) + [0, 1, 2, 3].map(k => { const x = X[0] + 28 + k * 55 + (i % 2 ? 26 : 0); return x < X[1] ? K.linie([[x, y, z], [x, Math.max(y - 48, -420), z]], 3.5) : ""; }).join(""); }).join("") : "")]); }
+    // Von vorn schließt eine Mauer die Lücke ab; erst von der anderen Seite ist zu sehen, was dahinter steht
+    if (becken) {
+      l.push([[0, -10, -42], quader(K, [-30, 30], [-420, -7], [-46, -40], { s: R }) + (K.z < -46 ? [0, 1, 2, 3, 4, 5].map(i => K.linie([[-30, -44 - i * 48, -46], [30, -44 - i * 48, -46]], 3.5)).join("") : "")]);
+      l.push([[0, -10, -12], () => {
+        const [x, y, g] = K.p([0, -10, 0]), k = r1(g * 100) / 100, um = q => q.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r1(Math.max(w * 2, 3) / g / 0.62 * 100) / 100}"`), sx = 4 * Math.sin(f * 0.07), weich = 9 * nass, i5 = r1(500 / g) / 100, i3 = r1(350 / g) / 100;
+        const spritz = f > 208 && f < 226 ? [-1, -0.5, 0.3, 1].map((d, i) => { const u = (f - 208) / 18; return `<circle cx="${r1(d * 24 * u)}" cy="${r1(12 - (34 + 10 * (i % 2)) * 3.2 * u * (1 - u))}" r="${r1(2.6 - u)}" fill="${WEISS}" stroke="${INK}" stroke-width="${i3}"/>`; }).join("") : "", w = 1.2 + 2.4 * Math.exp(-Math.max(f - 208, 0) / 12) * (f > 208 ? 1 : 0), welle = `M-27,12` + [-18, -9, 0, 9, 18, 27].map((q, i) => `Q${q - 4.5},${r1(12 + w * (i % 2 ? 1 : -1))} ${q},12`).join("");
+        return quader(K, [-20, 20], [-420, -106], [-14, 14], { s: R }) + `<g transform="translate(${r1(x)} ${r1(y)}) scale(${k})"><rect x="-27" y="0" width="54" height="94" fill="${WEISS}" stroke="${INK}" stroke-width="${i5}"/><path d="${welle}" fill="none" stroke="${INK}" stroke-width="${i3}"/><g transform="translate(${r1(sx + 2)} ${r1(55 - weich + 1.2 * Math.sin(f * 0.11))}) scale(.72)">${um(TEILE["p50-fisch"])}</g>${spritz}</g>`; }]);
+    }
     // Die Tür, zu der der Schlüssel gehört, steht dahinter auf ihrem eigenen Pfeiler
     l.push([[0, 0, 560], K.dreh < 100 ? quader(K, [-60, 60], [-420, 0], [500, 620], { s: R }) + quader(K, [-36, 36], [0, 112], [548, 566], { s: R }) + K.flaeche([[-29, 0, 547], [29, 0, 547], [29, 105, 547], [-29, 105, 547]], PAPIER) + K.flaeche([[13, 40, 546], [25, 40, 546], [25, 62, 546], [13, 62, 546]], WEISS, 3.5) + kugel(K, [19, 54, 545], 2, INK, 2) + K.linie([[19, 54, 545], [19, 47, 545]], 5) : ""]);
     [[560, 60, 380, 230, 0], [430, 10, 150, 170, 1], [-520, 90, -330, 210, 2]].forEach(([x, y, z, b, form]) => l.push([[x, y, z], () => { const p = K.p([x, y, z]); return NATUR.wolke(p[0], p[1], b * p[2], { form, strich: K.w(p[2]) }); }]));
-    const ab = [0, 62 - 520 * fall, 0];
+    const ab = [0, becken ? Math.max(62 - 520 * fall, -16 - 52 * MENSCH.weich(nass)) : 62 - 520 * fall, 0];
     // Beide schauen weg: links ins Telefon, rechts in die Ferne
     const A = [-51, 0, 0], B = [51, 0, 0], greif = 5 * (1 - los);
     l.push([[-51, 0, .1], () => mensch(K, A, { blick: 90, wer: "runde-brille", kopf: { neig: 6 + 12 * blickt }, mund: blickt > .5 ? "o" : "laecheln", augen: blickt > .5 ? "gross" : "zu", brauen: blickt > .5 ? "hoch" : undefined, lehne: 4 + 6 * blickt, arme: [{ zu: [-19 + greif, 62 - 8 * blickt, 0], hand: "offen" }, { winkel: [6, 12] }] })]);
     l.push([[51, 0, .1], () => mensch(K, B, { blick: 270, wer: "dutt", kopf: { neig: -8 + 26 * blickt }, mund: blickt > .5 ? "o" : "laecheln", augen: blickt > .5 ? "gross" : "zu", brauen: blickt > .5 ? "hoch" : undefined, lehne: 4 + 6 * blickt, arme: [{ winkel: [6, 12] }, { zu: [19 - greif * .4, 62 - 8 * blickt, 0], hand: "offen" }] })]);
     // Schlüsselbund: Ring mit drei Schlüsseln, steht im Raum und dreht sich mit der Fahrt
-    const rg = ring(ab, [0, 0, 1], 5.5, 24), dr = 1.6 * fall;
+    const rg = ring(ab, [0, 0, 1], 5.5, 24), dr = becken ? 0 : 1.6 * fall;
     l.push([[0, 0, 0], K.tief(ab) > K.nah + 4 ? () => {
       let g = K.linie([...rg, rg[0]], 9) + K.linie([...rg, rg[0]], 3.4, WEISS);
       [-.5, .1, .75].forEach((w, i) => { const a = w + dr, u = [Math.sin(a), -Math.cos(a), 0], v = [Math.cos(a), Math.sin(a), 0], P = (x, y, z = 0) => plus(plus(plus(ab, u, 5.5 + x), v, y), [0, 0, 1], z + (i - 1) * 1.2), kopf = Array.from({ length: 18 }, (_, k) => { const q = k * PI2 / 18; return P(3.6 - 4.4 * Math.cos(q), 4.4 * Math.sin(q)); }); g += K.flaeche([[7, -1.2], [20, -1.2], [20, 3.8], [17.6, 3.8], [17.6, 1.6], [16, 1.6], [16, 3.4], [13.6, 3.4], [13.6, 1.2], [7, 1.2]].map(p => P(...p)), i === 1 ? GRUEN : WEISS) + K.flaeche(kopf, i === 1 ? GRUEN : WEISS) + K.flaeche(kopf.map(p => plus(P(2, 0), plus(p, P(3.6, 0), -1), .32)), PAPIER, 3.5); });
@@ -440,5 +450,31 @@ const p50muenze = {
   }
 };
 
-Object.assign(EFFEKTE, { p50kaffee, p50gully, p50hand, p50blatt, p50taste, p50regen, p50funke, p50uebergabe, p50torte, p50tuer, p50pfuetze, p50muenze });
+/* ---- 883 Die fünfte Karte -------------------------------------------------
+   Verwandt mit 474: Vier Karten liegen zwei zu zwei, die Münze steht dazwischen in der Luft. Mit der fünften Karte braucht es sie nicht mehr. */
+const p50karte = {
+  n: 270, baue: bauen("p50m"),
+  zeige(f) {
+    const R = "url(#p50m)", los = anteil(f, 0, 20), t = 1 - (1 - los) ** 2, LEGT = 176, KIPPT = LEGT + 18, OBEN = 46;
+    const w = -24 + 192 * weg(f, 20, 116), K = kamera({ ...umkreis([0, 0], mische(320, 262, Math.sin(Math.PI * weg(f, 20, 116))), w, 92 + 84 * weg(f, 108, 50)), my: 470 - 520 * weg(f, 108, 50) });
+    const l = [[9000, quader(K, [-170, 170], [-9, 0], [-110, 110], { s: R })]], faellt = f >= KIPPT, da = f > KIPPT + 22;
+    for (const [s, wer] of [[-1, "dutt"], [1, "runde-brille"]]) { const o = [s * 106, 0, s * 26]; l.push([o, () => mensch(K, o, { blick: s < 0 ? 78 : 258, wer, mund: da ? "laecheln" : "gerade", augen: "punkt", brauen: da ? undefined : "hoch", kopf: { neig: -8 + 20 * weg(f, 108, 50) }, arme: [{ winkel: [8, 14] }, { winkel: [8, 14] }] })]); }
+    const tisch = quader(K, [-20, 20], [0, 38], [-20, 20], { s: R }) + quader(K, [-64, 64], [38, OBEN], [-52, 52], { s: R });
+    // Karte flach auf dem Tisch oder im Anflug; Zeichen: Haken oder Kreuz, von der letzten Kamera aus lesbar
+    const wa = 168 * Math.PI / 180, rv = [Math.cos(wa), 0, Math.sin(wa)], hv = [-Math.sin(wa), 0, Math.cos(wa)];
+    const karte = (m, ja, dreh = 0) => { const c = Math.cos(dreh), s = Math.sin(dreh), a = rv.map((v, i) => v * c + hv[i] * s), b = hv.map((v, i) => v * c - rv[i] * s), P = (x, y) => plus(plus(m, a, x), b, y); return K.flaeche([P(-12, -16), P(12, -16), P(12, 16), P(-12, 16)], WEISS, 5) + (ja ? K.linie([P(-7, 0), P(-2, -6), P(8, 7)], 11) : K.linie([P(-6, -6), P(6, 6)], 11) + K.linie([P(-6, 6), P(6, -6)], 11)); };
+    const ort = (x, y) => plus(plus([0, OBEN + .8, 0], rv, x), hv, y), vier = [[-44, 21, 1], [44, 21, 0], [-44, -21, 0], [44, -21, 1]].map(([x, y, ja]) => karte(ort(x, y), ja)).join("");
+    // die fünfte kommt von vorn herein, dreht sich dabei ein und schlägt auf
+    const u = anteil(f, LEGT, 16), v = 1 - (1 - u) ** 2, ruck = f >= LEGT + 16 ? Math.exp(-(f - LEGT - 16) / 5) * Math.sin((f - LEGT - 16) * 1.1) : 0, Z = ort(0, -31), S = plus(ort(0, -150), [0, 1, 0], 34), fuenf = u > 0 ? karte([0, 1, 2].map(i => mische(S[i], Z[i], v) + (i === 1 ? 14 * Math.sin(Math.PI * v) : 0)), 1, mische(-1.5, 0, v)) : "";
+    // Münze: dreht sich, steht still in der Luft, fällt nach dem Aufschlag der Karte um und liegt oben in der Mitte
+    const r = 21, dreh = mische(-540, 0, t) * Math.PI / 180, hoehe = mische(OBEN + 14, 112, t), kipp = anteil(f, KIPPT, 13), k2 = kipp * kipp, prall = f > KIPPT + 13 ? .5 * Math.exp(-(f - KIPPT - 13) / 6) * Math.abs(Math.sin((f - KIPPT - 13) * .5)) : 0, wip = f > KIPPT + 13 ? .16 * Math.exp(-(f - KIPPT - 13) / 7) * Math.cos((f - KIPPT - 13) * .8) : 0;
+    const M0 = [0, hoehe, 0], M1 = plus([0, OBEN + 3, 0], hv, 12), m = [0, 1, 2].map(i => mische(M0[i], M1[i], i === 1 ? k2 : kipp) + (i === 1 ? 6 * prall : 0)), liegt = Math.min(k2 * 1.0, 1);
+    const n0 = [Math.sin(dreh), 0, -Math.cos(dreh)], n = eins([mische(n0[0], wip * rv[0], liegt), liegt, mische(n0[2], wip * rv[2], liegt)]), a = plus(m, n, -2.2), b = plus(m, n, 2.2);
+    const muenze = () => { let g = walze(K, a, b, r, r, GRUEN, GRUEN); const s = n[0] * (K.x - m[0]) + n[1] * (K.y - m[1]) + n[2] * (K.z - m[2]) > 0 ? 1 : -1, c = plus(m, n, s * 2.3), quer = eins(kreuz([0, 1, 1e-6], n[1] > .9 ? hv : n)), hochk = kreuz(n, quer), P = (x, y) => plus(plus(c, quer, x), hochk, y), rg = ring(c, n, r * .8, 32); return g + K.linie([...rg, rg[0]], 3.5) + K.linie([P(-7.5, -7.5), P(7.5, 7.5)], 12) + K.linie([P(-7.5, 7.5), P(7.5, -7.5)], 12); };
+    const schlagt = f >= LEGT + 16 && f < LEGT + 24 ? [-1, 1].map(s => [-10, 6].map(y => { const q = 16 + (f - LEGT - 16); return K.linie([plus(ort(s * q, -31 + y), [0, 1, 0], .4), plus(ort(s * (q + 6), -31 + y * 1.3), [0, 1, 0], .4)], 5); }).join("")).join("") : "";
+    l.push([[0, 0, 0], () => tisch + vier + (kipp >= .7 ? muenze() + fuenf : fuenf && u >= 1 ? fuenf + muenze() : muenze() + fuenf) + schlagt]);
+    setze(this.g, malen(K, l));
+  }
+};
+Object.assign(EFFEKTE, { p50karte, p50kaffee, p50gully, p50hand, p50blatt, p50taste, p50regen, p50funke, p50uebergabe, p50torte, p50tuer, p50pfuetze, p50muenze });
 }

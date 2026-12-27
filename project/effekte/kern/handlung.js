@@ -19,7 +19,7 @@ const HANDLUNG = (() => {
     skeptisch: { brauen: "skeptisch", mund: "schief" }, traurig: { brauen: "sorge", mund: "runter" }, stolz: { augen: "sanft", mund: "froh" }, muede: { augen: "halb", mund: "gerade" }, schwindel: { augen: "kneifen", mund: "welle" } };
   const KLANG = { legt: "ablegen", stellt: "abstellen", nimmt: "greifen", klopft: "klopfen", stempelt: "stempel", klingelt: "klingel", faellt: "aufprall", schreibt: "schreiben", zeichnet: "schreiben", tippt: "klick", drueckt: "klick", reisst: "reissen", kippt: "aufprall" };
 
-  const FELDER = new Set("i wer tut was auf in an x y wem nach von text zeichen werte wert miene dauer ab wort mit bleibt feld bei blick lauf vor danach schwer auf_wert tempo seite hoch tief dreh schief weit gleichmaessig schrift links dick gruen klang".split(" "));
+  const FELDER = new Set("i wer tut was auf in an x y wem nach von text zeichen werte wert miene dauer ab wort mit bleibt feld bei blick lauf vor danach schwer auf_wert tempo seite hoch tief dreh schief weit gleichmaessig schrift links dick gruen klang hoert".split(" "));
 
   /* Ein Wert über die Zeit: Anfang, dann [ab, Dauer, Ziel, Kurve]. Ein Ziel kann selbst von f abhängen */
   class Spur {
@@ -32,6 +32,7 @@ const HANDLUNG = (() => {
 
   function plane(stueck, { ab: soll = [], viertel = [] } = {}) {
     const fehler = [], melde = m => { if (!fehler.includes(m)) fehler.push(m); }, nah = stueck.sicht === "nah", KANTE = nah && stueck.buehne === "kante", GRUND = KANTE ? 880 : nah ? 560 : stueck.boden ?? BODEN, G = stueck.g ?? 6;
+    for (const [n, svg] of Object.entries(stueck.gestalten || {})) REQUISIT[n] ??= requisitGestalt(n, svg);
     const dinge = {}, figuren = {}, haende = {}, reihe = [], kratzer = [], buehne = stueck.buehne ?? (nah ? "frei" : "platte");
     const pfad = (d, fuell, w = 5) => `<path d="${d}" fill="${fuell}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 
@@ -56,7 +57,7 @@ const HANDLUNG = (() => {
     const hoehe = (d, f) => (d.R.hoch ? d.R.hoch(angabe(d, f)) : d.R.h) * d.k, breite = (d, f) => (d.R.breit ? d.R.breit(angabe(d, f)) : d.R.b) * d.k;
     const lage = (d, f) => { const [x, y, w = 0] = d.ort.bei(f); let v = w; for (const [ab, n, a, t] of d.wackel) if (f >= ab && f < ab + n) v += a * (1 - (f - ab) / n) * Math.sin((f - ab) * t); return [x, y, v]; };
     /* Punkt auf dem Ding (Maß des Requisits) im Bild */
-    const punkt = (d, p, f) => { const [x, y, w] = lage(d, f), m = d.k * d.mass.bei(f), s = Math.cos(Math.PI * d.wende.bei(f)), q = dreh([p[0] * m * (Math.abs(d.wende.bei(f) % 1) > 0.001 ? s : 1), p[1] * m], w); return [x + q[0], y + q[1]]; };
+    const punkt = (d, p, f) => { const [x, y, w] = lage(d, f), m = d.k * d.mass.bei(f), s = Math.cos(Math.PI * d.wende.bei(f)), q = dreh([p[0] * m * (d.R.spiegelt || Math.abs(d.wende.bei(f) % 1) > 0.001 ? s : 1), p[1] * m], w); return [x + q[0], y + q[1]]; };
     const obenauf = (t, f) => (t.R.auf && !t.R.hoch ? t.R.auf[0] * t.k : -hoehe(t, f));
     const auf = (d, t, x) => { const dx = x === undefined ? 0 : x - lage(t, 0)[0]; return f => { const [X, Y, w] = lage(t, f); return [X + dx, Y + obenauf(t, f), w]; }; };
     const hinein = (d, t) => { if (!t.R.in) melde(`In „${t.id}“ passt nichts hinein`); const b = t.R.in || [0, 0], nr = t.drin = (t.drin ?? -1) + 1, v = nr ? (nr % 2 ? 1 : -1) * Math.min((b[1] * t.k - breite(d, 0)) / 2, 26 * t.k) * (nr > 2 ? 0.5 : 1) : 0; return f => { const [X, Y, w] = lage(t, f), q = dreh([Math.sign(v) * Math.max(Math.abs(v), 0), b[0] * t.k], w); return [X + q[0], Y + q[1], w]; }; };
@@ -68,7 +69,7 @@ const HANDLUNG = (() => {
       if (m < 0.03) return "";
       const z = requisitStift(d.k * m, { nah, gruen: stueck.gruen === d.id, name: d.id, melde: m > 0.97 ? melde : undefined }), svg = d.R.zeichne(z, { ...angabe(d, f), hinten, gruen: stueck.gruen === d.id });
       let schrift = ""; if (!hinten) for (const s of d.schrift) schrift += schreibzug(s, f, z);
-      const [h, v] = Array.isArray(svg) ? svg : ["", svg], sx = Math.max(Math.abs(kipp), 0.02), riss = d.riss && f >= d.riss[0] ? d.riss : null, tr = `translate(${r1(x)} ${r1(y)})${w ? ` rotate(${r1(w)})` : ""}${sx < 0.999 ? ` scale(${Math.round(sx * 1e3) / 1e3} 1)` : ""}`;
+      const [h, v] = Array.isArray(svg) ? svg : ["", svg], sx = Math.max(Math.abs(kipp), 0.02) * (hinten && d.R.spiegelt ? -1 : 1), riss = d.riss && f >= d.riss[0] ? d.riss : null, tr = `translate(${r1(x)} ${r1(y)})${w ? ` rotate(${r1(w)})` : ""}${sx < 0.999 ? ` scale(${Math.round(sx * 1e3) / 1e3} 1)` : ""}`;
       if (riss) return zerrissen(d, f, v + schrift, x, y);
       if (!innen) return `<g transform="${tr}">${h}${v}${schrift}</g>`;
       return (h ? `<g transform="${tr}">${h}</g>` : "") + innen + `<g transform="${tr}">${v}${schrift}</g>`;
@@ -124,7 +125,7 @@ const HANDLUNG = (() => {
       const BLICK = { vorn: 0, rechts: 90, hinten: 180, links: 270 }, blick = typeof q.blick === "number" ? q.blick : BLICK[q.blick ?? "vorn"] ?? 0, von = q.x === "links" ? -170 : q.x === "rechts" ? 2090 : q.x ?? 960;
       const p = figuren[id] = { id, q, g: q.g ?? G, wer: q.aussehen ? q.aussehen.join("+") : q.wer ?? "", saat: Object.keys(figuren).length + 2, x: von, y: q.y ?? GRUND, blick, grund: [], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0), seh: new Spur([0, 0]), miene: [[-1e9, q.miene ?? "freundlich"]], blasen: [], frei: 0, hat: null, arme: [armSpur(), armSpur()] };
       p.grund.push({ ab: -1e9, pose: () => steht(p, von, blick) });
-      if (q.haelt) { const d = dinge[q.haelt]; if (!d) melde(`„${id}“ hält „${q.haelt}“, das kommt nicht vor`); else { p.hat = d; d.ort = ortSpur(traegt(p, d)); d.wo.push([-1e9, { art: "hand", id }]); fasst(p, d, -1e9, 0); } }
+      if (q.haelt) { const d = dinge[q.haelt]; if (!d) melde(`„${id}“ hält „${q.haelt}“, das kommt nicht vor`); else { p.hat = d; p.armHat = nahe(seiteVon(blick)); d.ort = ortSpur(traegt(p, d)); d.wo.push([-1e9, { art: "hand", id }]); fasst(p, d, -1e9, 0); } }
       reihe.push(p); return p;
     }
     const steht = (p, x, blick) => ({ x, y: p.y, g: p.g, blick, beine: MENSCH.stand(x, p.y, blick, p.g), arme: Math.abs(Math.sin(blick * RAD)) > 0.5 ? [{ winkel: [4, 14] }, { winkel: [-3, 12] }] : [{ winkel: [9, 6] }, { winkel: [9, 6] }] });
@@ -141,10 +142,11 @@ const HANDLUNG = (() => {
     const seiteVon = blick => { const s = Math.sin(blick * RAD); return Math.abs(s) > 0.5 ? Math.sign(s) : 0; }, nahe = s => s < 0 ? 1 : 0;
     /* Wo ein Ding in den Händen liegt: Fußpunkt aus dem Körper. Quer zum Blick wandert es von vor dem Bauch neben die Figur */
     function traegt(p, d, wie = d.art) {
+      const arm = p.hat === d ? p.armHat : nahe(seiteVon(p.blick));   // von vorn liegt es auf der Seite des Arms, der es hält
       return f => {
-        const K = koerper(p, f), g = p.g, s = Math.sin(K.blick * RAD), b = breite(d, f) / g, h = hoehe(d, f) / g, an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k / g), t = dinge[p.q.hinter], kante = t ? (K.y - lage(t, f)[1] - obenauf(t, f)) / g + 1 : 0, yy = u => K.y + (K.huefte[1] - u) * g, xx = u => K.x + u * g;
-        if (wie === "henkel") return [xx(s * 3 + (1 - Math.abs(s)) * -20) - an[0] * g * 1, yy(Math.max(26, -an[1] + 1.5) + an[1]), 0];
-        if (wie === "stiel") return [xx(s * 21 + (1 - Math.abs(s)) * 17 * (s < 0 ? -1 : 1) - an[0]), yy(43 + an[1]), 0];
+        const K = koerper(p, f), g = p.g, s = Math.sin(K.blick * RAD), auf_ = (arm ? 1 : -1) * (Math.cos(K.blick * RAD) < 0 ? -1 : 1) * (1 - Math.abs(s)), b = breite(d, f) / g, h = hoehe(d, f) / g, an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k / g), t = dinge[p.q.hinter], kante = t ? (K.y - lage(t, f)[1] - obenauf(t, f)) / g + 1 : 0, yy = u => K.y + (K.huefte[1] - u) * g, xx = u => K.x + u * g;
+        if (wie === "henkel") return [xx(s * 3 + auf_ * 20) - an[0] * g * 1, yy(Math.max(26, -an[1] + 1.5) + an[1]), 0];
+        if (wie === "stiel") return [xx(s * 21 + auf_ * 17 - an[0]), yy(43 + an[1]), 0];
         if (wie === "hoch") return [xx(s * 20 - an[0]), yy(70 + an[1]), 0];
         if (wie === "arm") return [xx(s * 2), yy(31), 0];
         if (wie === "vor") return [xx(0), yy(Math.max(24, kante + 3, 62 - h)), 0];
@@ -153,15 +155,15 @@ const HANDLUNG = (() => {
     }
     /* Wo eine Hand das Ding fasst; gilt vom Greifen bis zum Loslassen in jedem Bild */
     function griffAn(p, d, i, f, wie = d.art) {
-      const K = koerper(p, f), s = seiteVon(K.blick), g = p.g, b = breite(d, f), h = hoehe(d, f), [x, y] = lage(d, f), nah_ = nahe(s) === i;
+      const K = koerper(p, f), s = seiteVon(K.blick), g = p.g, b = breite(d, f), h = hoehe(d, f), [x, y] = lage(d, f), nah_ = nahe(s) === i, wort = d.R.duenn && (d.q.text || d.q.rueck) && b < 46 * g && h < 24 * g;   // ein Wort bleibt lesbar: die Hände fassen die Unterkante
       if (["stiel", "henkel", "hoch"].includes(wie)) { const P = punkt(d, d.R.an || [0, -d.R.h / 2], f); return { zu: wie === "hoch" && !nah_ ? [P[0], P[1] - 9 * g] : P, hand: "faust", haelt: wie === "stiel" && !s ? true : undefined }; }
       if (wie === "arm") return { zu: [x + s * 4 * g, y - 1.5 * g], hand: "offen" };
-      if (!s) { const v = Math.cos(K.blick * RAD) < 0 ? -1 : 1; return { zu: [x + (i ? 1 : -1) * v * Math.min(b / 2 - 1.2 * g, 24 * g), y - Math.min(h * 0.4, 12 * g)], hand: "locker", haelt: true }; }
+      if (!s) { const v = Math.cos(K.blick * RAD) < 0 ? -1 : 1; return { zu: [x + (i ? 1 : -1) * v * Math.min(b / 2 + (wort ? -2 : -1.2) * g, 24 * g), wort ? y + 1.4 * g : y - Math.min(h * 0.4, 12 * g)], hand: "locker", haelt: true }; }
       const kante = x - s * b / 2, tief = d.R.duenn ? Math.min(h * 0.3, 7 * g) : 2.5 * g;
-      return nah_ ? { zu: [kante + s * Math.min((d.R.duenn ? 4 : 5) * g, b * 0.6), y - tief], hand: "locker" } : { zu: [kante + s * Math.min(b * 0.8, 14 * g), y - (d.R.duenn ? 3 * g : 1.5 * g)], hand: "locker", lage: "hinten" };
+      return nah_ ? { zu: [kante + s * Math.min((d.R.duenn ? 4 : 5) * g, b * 0.6), wort ? y + 1.4 * g : y - tief], hand: "locker" } : { zu: [kante + s * Math.min(b * 0.8, 14 * g), y - (d.R.duenn ? 3 * g : 1.5 * g)], hand: "locker", lage: "hinten" };
     }
     const beideHaende = wie => !["stiel", "henkel", "arm"].includes(wie);
-    function fasst(p, d, ab, n, wie = d.art) { const s0 = f => nahe(seiteVon(koerper(p, f).blick)); for (const i of [0, 1]) if (beideHaende(wie) || i === s0(ab + n)) p.arme[i].setze(ab, n, f => griffAn(p, d, i, f, wie)); }
+    function fasst(p, d, ab, n, wie = d.art) { p.armHat = nahe(seiteVon(p.blick)); const s0 = f => nahe(seiteVon(koerper(p, f).blick)); for (const i of [0, 1]) if (beideHaende(wie) || i === s0(ab + n)) p.arme[i].setze(ab, n, f => griffAn(p, d, i, f, wie)); }
     const laesst = (p, ab, n = 11) => { for (const a of p.arme) if (a.l.length > 1 && a.l[a.l.length - 1][2](ab) !== null) a.setze(ab, n, () => null); };
     /* Wie tief sich die Figur bücken muss, damit ihre Hände hinreichen: [Tiefe, Knie] */
     function tiefe(p, x, blick, ziele) {
@@ -173,7 +175,7 @@ const HANDLUNG = (() => {
       return rest > 6 ? { t: best, zuWeit: rest } : { t: best };
     }
     /* Arme, die nichts halten */
-    const freieArme = p => !p.hat ? [0, 1] : beideHaende(p.hat.art) ? [] : [1 - nahe(seiteVon(p.blick))];
+    const freieArme = p => !p.hat ? [0, 1] : beideHaende(p.hat.art) ? [] : [1 - p.armHat];
     /* Gehen und Drehen; geben das Bild zurück, in dem die Figur steht */
     function dreht(p, ab, blick, n = 12) {
       const a = p.blick; if (Math.abs(((blick - a + 540) % 360) - 180) < 8) return ab; const x = p.x, A = steht(p, x, a), B = steht(p, x, blick);
@@ -345,6 +347,16 @@ const HANDLUNG = (() => {
       klatscht(p, a, t, w) { const ab = imTakt(Math.max(p.frei, w ?? t), 10), n = a.dauer ?? 43; for (const i of [0, 1]) { p.arme[i].setze(ab, 8, f => { const K = koerper(p, f), s = seiteVon(K.blick), u = Math.abs(Math.sin((f - ab - 10) * Math.PI / 10.7)), v = (i ? 1 : -1) * (1.6 + 8 * u); return { zu: s ? [K.x + (s * 23) * p.g, K.y - (47 + v * 0.8) * p.g] : [K.x + v * p.g, K.y - 45 * p.g], hand: "offen" }; }); p.arme[i].setze(ab + n, 11, () => null); } p.miene.push([ab, a.miene ?? "froh"], [ab + n + 8, p.q.miene ?? "freundlich"]); return [ab, ab + 10, ab + n + 11]; },
       stemmt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); [[-15.5, -1], [15.5, 1]].forEach(([x, e], i) => freieArme(p).includes(i) && p.arme[i].setze(ab, 10, f => { const K = koerper(p, f); return { zu: [K.x + x * p.g, K.y - 36 * p.g], ellbogen: e, hand: "faust" }; })); return [ab, ab + 10, ab + 14]; },
       gruebelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), s = seiteVon(p.blick), i = freieArme(p).includes(s ? nahe(s) : 1) ? (s ? nahe(s) : 1) : freieArme(p)[0] ?? 1; p.arme[i].setze(ab, 11, f => { const K = koerper(p, f); return { zu: [K.x + (s ? s * 14 : 5) * p.g, K.y - 65 * p.g], hand: "zeigen", lage: "vorn" }; }); p.neigt.setze(ab, 11, 6); p.miene.push([ab, a.miene ?? "skeptisch"]); p.seh.setze(ab, 8, () => [(s || 1) * 0.5, -0.8]); return [ab, ab + 11, ab + 22]; },
+      /* Hörer oder Handy am Ohr: Kopf und Hörer neigen sich zueinander. Wer spricht, bewegt den Mund; mit „hoert“ hört die Figur nur zu */
+      telefoniert(p, a, t, w) {
+        const d = p.hat; if (!d || d.art !== "stiel") { melde(`„${p.id}“ braucht zum Telefonieren ein Handy oder einen Hörer in der Hand`); return; }
+        let ab = hin(p, t, p.x, p.sitzt ? undefined : 0, w); ab = imTakt(ab, 12); const g = p.g, n = a.dauer ?? 60, S = p.armHat ? 1 : -1, e = ab + 12 + n, flach = d.q.art === "handy", um = flach ? 0.33 : S < 0 && d.R.spiegelt ? 1 : 0, an = [d.R.an[0] * d.k * Math.cos(Math.PI * um), d.R.an[1] * d.k];
+        const ohr = f => { const K = koerper(p, f), wn = S * 9, m = dreh(an, wn); return [K.x + S * (flach ? 17.5 : 19) * g - m[0], K.y + (K.huefte[1] - (flach ? 70 : 76)) * g - m[1], wn]; };
+        d.ort.fahre(ab, 12, ohr); if (um) d.wende.setze(ab, 12, um); p.neigt.setze(ab, 12, S * 5); p.seh.setze(ab, 8, () => [-0.5 * S, -0.25]);
+        const ruhe = a.miene ?? p.q.miene ?? "freundlich"; p.miene.push([ab, ruhe]);
+        if (!a.hoert) for (let f = ab + 14, i = 0; f < e - 6; i++) { const auf = [5, 7, 4, 6][i % 4], zu = [4, 3, 5, 9][i % 4]; p.miene.push([f, { ...MIENEN[ruhe], mund: i % 3 === 1 ? "o" : "sprechen" }], [f + auf, ruhe]); f += auf + zu; }
+        if (!a.bleibt) { d.ort.fahre(e, 12, traegt(p, d)); if (um) d.wende.setze(e, 12, 0); p.neigt.setze(e, 12, 0); schaut(p, e, null); } return [ab, ab + 12, a.bleibt ? ab + 16 : e + 12];
+      },
       haengt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); laesst(p, ab); p.neigt.setze(ab, 10, 0); schaut(p, ab, null); return [ab, ab + 8, ab + 11]; },
       klopft(p, a, t, w) { const d = ding(a, a.an ?? a.auf ?? a.was, "klopft"); if (!d) return; const [x0, y0] = lage(d, 1e6), s = Math.sign(x0 - p.x) || 1, h = Math.min(hoehe(d, 0) * 0.62, 58 * p.g), P = [x0 - s * Math.min(breite(d, 0) / 2, 60) * 0.4, y0 - h]; let ab = hin(p, t, P[0] - s * 26 * p.g, s > 0 ? 90 : 270, w); ab = imTakt(ab, 10); p.arme[nahe(s)].setze(ab, 8, f => ({ zu: [P[0] - s * (3 + 7 * Math.abs(Math.cos((f - ab - 10) * Math.PI / 10.7))) * p.g, P[1]], hand: "faust" })); p.arme[nahe(s)].setze(ab + 34, 11, () => null); d.wackel.push([ab + 10, 24, 0.5, 1.2]); return [ab, ab + 10, ab + 44]; },
       drueckt(p, a, t, w) { const d = ding(a, a.auf ?? a.was, "drueckt"); if (!d) return; const s = Math.sign(lage(d, 1e6)[0] - p.x) || 1, Z = zielpunkt({ ...a, auf: d.id, bei: a.bei ?? d.R.knopf ?? [-s * d.R.b * 0.25, -d.R.h * 0.82] }, "drueckt"), P = Z(1e6); let ab = hin(p, t, P[0] - s * 25 * p.g, s > 0 ? 90 : 270, w); const i = nahe(s), T = tiefe(p, p.x, p.blick, [0, 1].map(j => j === i ? { zu: P } : {})); ab = imTakt(ab, 11); if (T.t[0]) p.bueck.setze(ab, 11, T.t).setze(ab + 18, 12, [0, 0]); schaut(p, ab, Z); p.arme[i].setze(ab, 11, () => ({ zu: P, hand: "zeigen" })); p.arme[i].setze(ab + 18, 11, () => null); aendere(d, a.werte, ab + 11, 4); return [ab, ab + 11, ab + 28]; },

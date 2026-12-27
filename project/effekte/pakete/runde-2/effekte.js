@@ -338,9 +338,12 @@ const domino = {
 };
 
 /* ---- Riesenstempel ----------------------------------------------------- */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const stempel = {
-  n: 150,
-  baue(svg) {
+  n: 150, varianten: { haken: "Der Abdruck ist ein Haken", verboten: "Der Abdruck ist ein Verbot" }, TEXTE: { verboten: "VERBOTEN" },
+  baue(svg, v) {
+    this.verbot = v === "verboten";
     const s = this.s = MASS.platz.s;
     svg.innerHTML = szene("platz", "ste");
     this.bild = svg.querySelector("g[clip-path]"); this.bild.removeAttribute("clip-path");
@@ -348,6 +351,8 @@ const stempel = {
     const m = ipw(4.1, 4.1, 0, s), e = (r, l) => ipw(4.1 + r, 4.1 + l, 0, s);
     this.d = alle.map(d => { const b = d.getBBox(); return [d, Math.hypot(b.x + b.width / 2 - m[0], (b.y + b.height - m[1]) * 2)]; });
     this.abdruck = neu(w, `<polygon points="${ecken([e(-1.35, -1.35), e(1.35, -1.35), e(1.35, 1.35), e(-1.35, 1.35)])}" fill="none" stroke="${INK}" stroke-width="12"/><polyline points="${ecken([e(-0.62, 0.3), e(0.1, 0.52), e(0.35, -0.85)])}" fill="none" stroke="${GRUEN}" stroke-width="34"/>`, alle[0]);
+    // Fassung verboten: ein Band quer durch den Rahmen, die Schrift liegt auf dem Boden (halb so hoch wie breit)
+    if (this.verbot) { const [L, , R] = [e(-1.35, 1.35), 0, e(1.35, -1.35)], h = (R[0] - L[0]) * 0.062, k = 2 * h; this.abdruck.innerHTML = `<polygon points="${ecken([e(-1.35, -1.35), e(1.35, -1.35), e(1.35, 1.35), e(-1.35, 1.35)])}" fill="none" stroke="${INK}" stroke-width="12"/><polygon points="${ecken([L, [L[0] + k, L[1] - h], [R[0] - k, R[1] - h], R, [R[0] - k, R[1] + h], [L[0] + k, L[1] + h]])}" fill="${GRUEN}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><g transform="translate(${r1(m[0])} ${r1(m[1])}) scale(1 .62)">${wort(this.TEXTE.verboten, 0, 0, Math.round((R[0] - L[0] - 2.6 * k) / 8 / 0.6))}</g>`; }
     const g = (r, a, z, h, f) => kasten(4.1 - r, 4.1 - r, z, 2 * r, 2 * r, h, s, f), k = ipw(4.1, 4.1, 0, s);
     // Was näher an der Kamera steht als der Stempel, bleibt vor ihm
     const vorn = alle.filter(d => ["a", "d4"].includes(d.dataset.id))[0], wer = alle.find(d => d.dataset.id === "a"), bw = wer.getBBox();
@@ -391,7 +396,7 @@ const stempel = {
         a = MENSCH.wechsel(federt, halt, (n - 21) / 13); if (n > 44) a = MENSCH.wechsel(halt, kopf, (n - 44) / 13);
       }
     }
-    this.a.innerHTML = MENSCH.zeichne({ ...a, g, strich: 4.5, lid: MENSCH.lid(f, 3) });
+    this.a.innerHTML = MENSCH.zeichne({ ...a, ...(this.verbot ? { wer: "seitenscheitel" } : {}), g, strich: 4.5, lid: MENSCH.lid(f, 3) });
   }
 };
 

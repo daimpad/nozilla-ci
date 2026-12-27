@@ -103,6 +103,8 @@ const dazu = (p, q, t = 1) => ueber(p, { ...p, ...q }, t);
 /* wie lange ein Gang dauert */
 const dauer = (von, bis, g = 3, o = {}) => MENSCH.gang(0, { von, bis, g, ...o }).dauer;
 
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 /* zwei Haltungen gleicher Bauart (Arme und Beine als winkel) Zahl für Zahl mischen: Der Arm geht den Weg, den die Winkel nennen */
 const zahl = (p, q, t) => t <= 0 ? p : t >= 1 ? q : typeof p === "number" && typeof q === "number" ? mische(p, q, t) : Array.isArray(p) && Array.isArray(q) ? p.map((v, i) => zahl(v, q[i], t)) : p && q && typeof p === "object" && typeof q === "object" ? Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => [k, k in p && k in q ? zahl(p[k], q[k], t) : typeof (p[k] ?? q[k]) === "number" ? mische(p[k] ?? 0, q[k] ?? 0, t) : t < 0.5 ? p[k] : q[k]])) : t < 0.5 ? p : q;
 
@@ -112,9 +114,12 @@ const anschluss = (alt, neu, t) => { if (t >= 1) return neu; const S = MENSCH.st
 /* ---- 320 Blinder Passagier --------------------------------------------- */
 /* Blatt, auch als Programmfenster */
 const blatt46 = (b, h, z = 3, fill = WEISS) => viereck(-b / 2, -h / 2, b, h, fill) + strich(Array.from({ length: z }, (_, i) => `M${r1(-b * 0.32)},${r1(-h * 0.2 + i * h * 0.2)}h${r1(b * (i === z - 1 ? 0.4 : 0.64))}`).join(""), 3.5);
+/* der schwarze Kasten: zwei helle Augen, ein Schild; Mitte unten bei (0, 0) */
+const kasten46 = (b, h, text, { seh = [0, 0], zu = false, mund = 0 } = {}) => viereck(-b / 2, -h, b, h, INK) + [-1, 1].map(s => bei(s * b * 0.2, -h * 0.72, zu ? hell("M-15,0h30", 6) : viereck(-17, -17, 34, 34, PAPIER, 0) + viereck(-8 + 8 * seh[0], -8 + 8 * seh[1], 16, 16, INK, 0))).join("") + hell(mund > 0.3 ? `M${-b * 0.09},${r1(-h * 0.51)}Q0,${r1(-h * 0.43)} ${b * 0.09},${r1(-h * 0.51)}` : `M${-b * 0.06},${r1(-h * 0.49)}h${b * 0.12}`, 5, rund) + viereck(-b * 0.27, -h * 0.36, b * 0.54, h * 0.25, WEISS, 0) + wort(text, 0, -h * 0.235, Math.round(h * 0.2));
 const p46passagier = {
-  n: 268,
-  baue(svg) { ebenen(this, svg, "p46a-r", "platte", "hinten", "fig0", "kasten", "fig1", "vorn"); this.platte.innerHTML = NATUR.platte(180, 1810, 866, { tiefe: 70, dicke: 20 }); },
+  n: 268, varianten: { roboter: "Roboter mit Stern", kasten: "Schwarzer Kasten KI reicht den Text" },
+  TEXTE: { ki: "KI", kurs: "KURSTEXT" },
+  baue(svg, v) { this.k = v === "kasten"; ebenen(this, svg, "p46a-r", "platte", "hinten", "fig0", "kasten", "fig1", "vorn"); this.platte.innerHTML = NATUR.platte(180, 1810, 866, { tiefe: 70, dicke: 20 }); },
   zeige(f) {
     const G = 866, g = 4.5, q = g / 3.5, X = 520, L = 628, R0 = 1380, O = G - 238, B = G - 8;
     const auf = gleit(f, 28, 22), klappe = 128, hv = klappe * Math.sin(auf * 247 * Math.PI / 180), hh = klappe * 1.25 * Math.sin(auf * 112 * Math.PI / 180);
@@ -127,9 +132,15 @@ const p46passagier = {
       const arm = (s, hx, hy) => { const sx = rx + s * 88, sy = ry - 44; return schlauch(`M${sx},${r1(sy)}Q${r1(sx + s * 60)},${r1((sy + hy) / 2 + 16)} ${r1(hx)},${r1(hy)}`, 25) + kreis(hx, hy, 19); };
       const augen = [-34, 34].map(x => viereck(x - 17, -17, 34, 34, PAPIER, 3.5) + (blinzelt ? strich(`M${x - 11},0h22`, 5) : viereck(x - 7 + (winkt > 0.5 ? -7 : 0), winkt > 0.5 ? -6 : 1, 14, 14, INK, 0))).join("");
       const kopf = bei(0, -62, viereck(-14, -14, 28, 24) + bei(0, -72, strich("M0,-56V-92", 5) + flaeche("M0,-134L9,-107L36,-98L9,-89L0,-62L-9,-89L-36,-98L-9,-107Z", GRUEN) + viereck(-78, -56, 156, 112, INK) + viereck(-90, -18, 12, 36) + viereck(78, -18, 12, 36) + bei(0, -10, augen) + hell(winkt > 0.4 ? "M-24,28Q0,46 24,28" : "M-16,32h32", 5, rund), neig));
-      h += bei(rx, ry, viereck(-74, -64, 148, 130), 0, q) + bei(rx, ry, kopf, 0, q) + (winkt > 0.02 ? arm(-1, mische(rx - 40, rx - 196 + 20 * Math.sin(f * 0.6), winkt), mische(ry - 6, ry - 190, winkt)) : "");
+      const gibt = this.k ? gleit(f, 178, 14) : 0;
+      if (this.k) {
+        // Er hält ihr den fertigen Text hin, die andere Hand schreibt weiter
+        const hx = mische(rx - 118, rx - 212, gibt), hy = mische(ry + 40, ry - 176, gibt) + 3 * Math.sin(f * 0.12) * gibt, tippt_ = i => f > 116 ? 7 * Math.max(0, Math.sin(f * 1.5 + i * Math.PI)) : 0;
+        h += bei(rx, ry + 60, kasten46(236, 300, this.TEXTE.ki, { zu: blinzelt, seh: gibt > 0.4 ? [-0.9, 0.1] : [0, 0.8], mund: gibt })) + arm(1, rx + 74, ry - 2 - tippt_(1))
+          + (gibt > 0.02 ? bei(hx - 26, hy - 66, viereck(-92, -92, 184, 200, GRUEN) + wort(this.TEXTE.kurs, 0, -58, 32) + strich("M-66,-24H66M-66,2H66M-66,28H66M-66,54H66M-66,80H6", 3.5), -5) + arm(-1, hx, hy) : arm(-1, rx - 74, ry - 2 - tippt_(0)));
+      } else h += bei(rx, ry, viereck(-74, -64, 148, 130), 0, q) + bei(rx, ry, kopf, 0, q) + (winkt > 0.02 ? arm(-1, mische(rx - 40, rx - 196 + 20 * Math.sin(f * 0.6), winkt), mische(ry - 6, ry - 190, winkt)) : "");
       const tast = i => tippt ? 7 * Math.max(0, Math.sin(f * 1.5 + i * Math.PI)) : 0;
-      h += (winkt <= 0.02 ? arm(-1, rx - 62, ry - 14 - tast(0)) : "") + arm(1, rx + 62, ry - 14 - tast(1)) + bei(rx, ry + 4, flaeche("M-124,30L-112,-66H112L124,30Z") + flaeche("M0,-44L4,-34L14,-30L4,-26L0,-16L-4,-26L-14,-30L-4,-34Z", INK, 0));
+      h += this.k ? bei(rx, ry + 16, flaeche("M-124,30L-112,-46H112L124,30Z")) : (winkt <= 0.02 ? arm(-1, rx - 62, ry - 14 - tast(0)) : "") + arm(1, rx + 62, ry - 14 - tast(1)) + bei(rx, ry + 4, flaeche("M-124,30L-112,-66H112L124,30Z") + flaeche("M0,-44L4,-34L14,-30L4,-26L0,-16L-4,-26L-14,-30L-4,-34Z", INK, 0));
     }
     this.hinten.innerHTML = h;
     let k = viereck(L, O, R0 - L, B - O) + strich(`M${L + 40},${B - 24}v-52m-13,15l13,-17l13,17M${L + 84},${B - 24}v-52m-13,15l13,-17l13,17`, 5) + bei(1010, O + 150, viereck(-66, -46, 132, 92, WEISS, 3.5) + strich("M-66,-24H66M-46,-4H46M-46,16H20", 3.5) + punkt(-52, -35, 4) + punkt(-38, -35, 4) + punkt(-24, -35, 4));
@@ -141,8 +152,8 @@ const p46passagier = {
     const fasst = { arme: [{ zu: kl(0), hand: "locker" }, { zu: kl(1), hand: "locker", lage: "hinten" }], lehne: 9, kopf: { neig: 6 }, seh: [0.3, 0.5] };
     const greift = { arme: [{ zu: [L + 34, O + 34], hand: "offen" }, { zu: [L + 74, O + 40], hand: "offen" }], lehne: 24, huefte: [-3, 1], kopf: { neig: 8 }, seh: [0.3, 0.8], mund: "klein" };
     const halt = (dx, dy, m = {}) => ({ arme: [{ zu: [X + (dx - 12) * q, G + (dy + 34) * q], hand: "locker", haelt: true }, { zu: [X + (dx + 46) * q, G + (dy + 40) * q], hand: "locker" }], lehne: 0, kopf: { neig: 0 }, ...m });
-    const p = person(f, { x: X, y: G, blick: 90, g, wer: "haarbueschel", saat: 3 }, [["tu", 0, ruhig, 1], ["tu", 16, fasst, 11], ["tu", 52, greift, 10], ["tu", 66, halt(82, -200, { augen: "froh", mund: "laecheln", lehne: 2 }), 14],
-      ["tu", 100, halt(70, -184, { augen: "gross", brauen: "hoch", mund: "staunen", lehne: -8, kopf: { neig: -5 } }), 7], ["tu", 142, halt(74, -180, { seh: [0.2, 0.9], kopf: { neig: 13 }, brauen: "skeptisch", mund: "schief" }), 10], ["tu", 172, halt(74, -180, { brauen: "hoch", mund: "klein", kopf: { neig: -5 } }), 9], ["tu", 222, halt(74, -180, { brauen: "skeptisch", mund: "schief", lehne: -3, kopf: { neig: 3 }, seh: [0.6, 0] }), 10]]);
+    const p = person(f, { x: X, y: G, blick: 90, g, wer: this.k ? "stirnband" : "haarbueschel", saat: 3 }, [["tu", 0, ruhig, 1], ["tu", 16, fasst, 11], ["tu", 52, greift, 10], ["tu", 66, halt(82, -200, { augen: "froh", mund: "laecheln", lehne: 2 }), 14],
+      ["tu", 100, halt(70, -184, { augen: "gross", brauen: "hoch", mund: "staunen", lehne: -8, kopf: { neig: -5 } }), 7], ...this.k ? [["tu", 146, halt(74, -180, { brauen: "skeptisch", mund: "schief" }), 10], ["tu", 188, halt(40, -96, { brauen: "hoch", mund: "klein", kopf: { neig: -3 }, seh: [1, -0.1] }), 14], ["tu", 226, halt(40, -96, { brauen: "keine", mund: "laecheln", lehne: 5, kopf: { neig: 4 }, seh: [1, 0] }), 12]] : [], ["tu", this.k ? 999 : 142, halt(74, -180, { seh: [0.2, 0.9], kopf: { neig: 13 }, brauen: "skeptisch", mund: "schief" }), 10], ["tu", 172, halt(74, -180, { brauen: "hoch", mund: "klein", kopf: { neig: -5 } }), 9], ["tu", 222, halt(74, -180, { brauen: "skeptisch", mund: "schief", lehne: -3, kopf: { neig: 3 }, seh: [0.6, 0] }), 10]]);
     if (f >= 27 && f < 52) p.arme = fasst.arme;
     const S = MENSCH.stelle(p).haende, px = S[0][0] + 40, py = S[0][1] - 46 + 120 * (1 - gleit(f, 61, 15));
     const s = MENSCH.zeichne({ ...p, ding: f >= 61 ? bei(px, py, viereck(-58, -76, 116, 152) + strich("M-58,-46H58M-38,-20H38M-38,2H38M-38,24H10", 3.5) + punkt(-44, -61, 4) + punkt(-30, -61, 4) + punkt(-16, -61, 4), 2, 1.25) : "" });
@@ -572,5 +583,111 @@ const p46briefkasten = {
   }
 };
 
-Object.assign(EFFEKTE, { p46passagier, p46klappen, p46zoll, p46sand, p46stoeckchen, p46dolmetscher, p46garderobe, p46wagen, p46pflaster, p46briefkasten });
+/* ---- 721 An der Grenze: Teil 1 und 2 zu 338 ----------------------------- */
+/* Ein Papier auf zwei Beinen wie akte46; koerper zeichnet das Blatt, hoch ist seine Höhe */
+function laeufer46(q, haende, koerper, hoch, { mund = "ruhig", seh = 1, lid = 0, auf = 0, vorn = "", neig = 0 } = {}) {
+  const { x, y } = q, hu = y - 74 + (q.unterwegs ? 5 * Math.abs(Math.sin(q.x / 60)) : 0), my = -hoch + 74;
+  const arm = (s, h) => { const a = [x + s * 92, hu - hoch * 0.42]; return schlauch(`M${r1(a[0])},${r1(a[1])}Q${r1((a[0] + h[0]) / 2 + s * 14)},${r1(Math.max(a[1], h[1]) + 22)} ${r1(h[0])},${r1(h[1])}`, 20) + kreis(h[0], h[1], 17); };
+  const bein = i => { const s = i ? 1 : -1, F = q.beine[i].fuss, w = q.beine[i].winkel || 0, k = [x + s * 34, hu - 6], e = [F[0] - 4, F[1] - 18]; return schlauch(`M${r1(k[0])},${r1(k[1])}Q${r1((k[0] + e[0]) / 2 + 14)},${r1((k[1] + e[1]) / 2)} ${r1(e[0])},${r1(e[1])}`, 24) + bei(F[0], F[1], `<g transform="scale(${seh < 0 ? -1 : 1} 1)">` + flaeche("M-22,0V-12Q-20,-28 2,-26Q32,-22 34,-6V0Z") + "</g>", w); };
+  const auge = s => { const ax = 12 * seh + s * 30; return lid > 0.5 ? strich(`M${ax - 11},${my - 12}h22`, 5, rund) : `<ellipse cx="${r1(ax)}" cy="${my - 12}" rx="7" ry="${10 + 4 * auf}" fill="${INK}"/>` + (auf ? strich(`M${ax - 13},${my - 42}q13,-9 26,0`, 5, rund) : ""); };
+  const m = { ruhig: "m-20,0h28", froh: "m-24,-6q24,28 48,0", welle: "m-20,2q9,-10 18,0t18,0", offen: "m0,-8a11,12 0 1 0 .1,0Z" }[mund];
+  return arm(1, haende[1]) + bein(1) + bein(0) + bei(x, hu, koerper + auge(-1) + auge(1) + strich(`M${r1(6 * seh)},${my + 24}` + m, 5, rund), neig) + vorn + arm(-1, haende[0]);
+}
+const mappe46 = (h, text, g = 28) => flaeche(`M-104,0V${-h + 14}Q-104,${-h} -90,${-h}H-34L-14,${-h + 24}H90Q104,${-h + 24} 104,${-h + 38}V0Z`) + (text ? wort(text, 0, -h * 0.5, g) : "") + strich(`M-66,${r1(-h * 0.24)}H66M-66,${r1(-h * 0.12)}H14`, 5);
+const grenze46 = (o, G) => { o.platte.innerHTML = NATUR.platte(40, 1880, G, { tiefe: 80, dicke: 20 }); o.schild.innerHTML = strich("M1250,-10V92M1470,-10V92", 5) + viereck(1210, 92, 300, 96) + strich("M1280,140H1430M1398,112l32,28l-32,28", 9, rund); };
+const schlagbaum46 = (x, G, w) => viereck(x - 20, G - 224, 40, 190) + bei(x, G - 196, viereck(-50, -17, 250, 34) + [0, 1, 2, 3].map(i => flaeche(`M${4 + i * 50},-17h24v34h-24Z`, INK, 0)).join("") + kreis(0, 0, 11, WEISS, 3.5), w);
+const p46grenze = {
+  n: 246, varianten: { "ohne-papiere": "Der Koffer ist leer", abgelaufen: "Der Pass ist abgelaufen" },
+  TEXTE: { zettel: ["3", "WOCHEN"], ordnung: "KURSORDNUNG", stempel: "ABGELAUFEN" },
+  baue(svg, v) { this.pass = v === "abgelaufen"; ebenen(this, svg, "p46k-r", "platte", "schild", "zoll", "tisch", "koffer", "hand", "akte", "schranke", "vorn"); grenze46(this, this.G = 866); },
+  zeige(f) {
+    const G = this.G, g = 4.4, T = G - 214, A = 440, K = 830, Z = 1046, BR = 236, HO = 126, W_ = this.TEXTE, S0 = { x: A, y: G, beine: fuesse(A, G, 0, 5.2) }, ruhL = [Z - 62, T - 8], ruhR = [Z + 62, T - 8];
+    this.tisch.innerHTML = viereck(690, T + 26, 720, G - T - 40, "url(#p46k-r)") + viereck(660, T, 780, 28);
+    const weg3 = (t, l) => { if (t <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const u = sanft((t - l[i - 1][0]) / (l[i][0] - l[i - 1][0])); return [mische(l[i - 1][1][0], l[i][1][0], u), mische(l[i - 1][1][1], l[i][1][1], u)]; } return l[l.length - 1][1]; };
+    const zeigt = (b, x, y, s) => s > 0.02 ? `<g transform="translate(${x} ${y}) scale(${r1(s * 100) / 100}) translate(${-x} ${-y})">${b}</g>` : "";
+    const ausweis = (s = 1) => viereck(-30 * s, -42 * s, 60 * s, 84 * s, INK, 0) + bei(0, -8 * s, `<circle r="${15 * s}" fill="none" stroke="${WEISS}" stroke-width="4"/>`) + hell(`M${-16 * s},${24 * s}h${32 * s}`, 4);
+    let koffer = "", hand = "", vorn = "", HL = ruhL, HR = ruhR, haltung = {}, akte;
+    if (!this.pass) {
+      // Der Zettel soll seine Papiere zeigen, klappt den Koffer auf, und eine Motte fliegt heraus
+      const AUF = 74, auf = gleit(f, AUF, 13), offen = HO * 0.94 * Math.sin(auf * Math.PI / 2), griff = [K - BR / 2 - 4, T - HO - offen + 6];
+      koffer = auf > 0.02 ? viereck(K - BR / 2, T - HO - offen, BR, Math.max(offen, 1), "url(#p46k-r)") + viereck(K - BR / 2, T - HO, BR, HO, INK) + [-0.3, 0.3].map(q => viereck(K + q * BR - 13, T - HO * 0.78, 26, 24, WEISS, 3.5)).join("") : bei(K, T, koffer46(BR, HO));
+      const beugt = gleit(f, 96, 14) - gleit(f, 150, 12), sucht = beugt > 0.5 ? Math.sin((f - 108) * 0.16) : 0, fragt = gleit(f, 14, 8) - gleit(f, 52, 8), schaut = gleit(f, 150, 12);
+      HL = weg3(f, [[14, ruhL], [22, [Z - 74, T - 100]], [50, [Z - 74, T - 100]], [58, ruhL], [96, ruhL], [110, [K + BR / 2 - 4, T - HO + 6]], [150, [K + BR / 2 - 4, T - HO + 6]], [162, ruhL]]);
+      haltung = { x: Z - 46 * beugt, lehne: 0, kopf: { neig: -15 * beugt - 6 * fragt, dx: -4 * beugt }, seh: beugt > 0.3 ? [-0.9 + 0.3 * sucht, 0.9] : [-0.8, 0.1], mund: fragt > 0.4 ? (f % 10 < 5 ? "sprechen" : "klein") : schaut > 0.5 ? "schief" : "ruhig", brauen: fragt > 0.4 || beugt > 0.5 ? "hoch" : schaut > 0.5 ? "skeptisch" : "keine" };
+      vorn += zeigt(blase46(870, 290, 104, 90, 1000, 452) + bei(870, 288, ausweis(1.15)), 990, 440, plopp(f, 16, 9) * (1 - gleit(f, 58, 6)));
+      // Zettel: stolz, dann kleinlaut
+      const ruh = [A + 128, G - 126], hebt = gleit(f, 62, 10), los = gleit(f, 100, 12), zuckt = gleit(f, 168, 10), vo = [K - BR / 2 - 2, T - HO + 20]; let hd = f < 40 ? vo : [mische(ruh[0], vo[0], hebt), mische(ruh[1], vo[1], hebt)];
+      if (f >= 40 && f < 62) hd = [mische(vo[0], ruh[0], gleit(f, 40, 10)), mische(vo[1], ruh[1], gleit(f, 40, 10))]; if (f >= AUF) hd = [mische(griff[0], ruh[0], los), mische(griff[1], ruh[1], los)];
+      const h0 = [A - 126 - 16 * zuckt, G - 126 - 74 * zuckt]; hd = [hd[0] + 16 * zuckt, hd[1] - 74 * zuckt];
+      const koerper = viereck(-104, -330, 208, 330) + wort(W_.zettel[0], 0, -156, 84) + wort(W_.zettel[1], 0, -84, 46) + strich("M-70,-36H70", 5);
+      akte = laeufer46(S0, [h0, hd], koerper, 330, { mund: f < 88 ? "froh" : f < 168 ? "offen" : "welle", lid: MENSCH.lid(f, 2), auf: f >= 88 && f < 168 ? 1 : 0, neig: -3 * zuckt, seh: f >= 196 ? 0 : 1 });
+      const t = f - AUF - 10; if (t > 0) { const mx = K + 30 + 3.1 * t + 46 * Math.sin(t * 0.13), my = T - HO - 20 - 3.1 * t - 26 * Math.sin(t * 0.21), fl = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9)); if (my > -60) vorn += bei(mx, my, flaeche(`M0,0Q${r1(-34 * fl)},-34 ${r1(-30 * fl)},-4Q${r1(-34 * fl)},22 0,8Z`) + flaeche(`M0,0Q${r1(34 * fl)},-34 ${r1(30 * fl)},-4Q${r1(34 * fl)},22 0,8Z`) + strich("M0,-10V12M0,-10l-8,-12M0,-10l8,-12", 5, rund), 14 * Math.sin(t * 0.2)); }
+    } else {
+      // Der Pass steht aufgeschlagen auf dem Tresen; der Beamte blättert dreimal und stempelt
+      const P0 = [Z - 208, T], auf = gleit(f, 30, 12), BL = [58, 80, 102], SCHLAG = 158, st = f >= SCHLAG, b = 176, h = 232, ruck = feder(f, SCHLAG, 9, 1.1, 8), mitte = [P0[0], P0[1] + ruck * 0.4];
+      const gibt = gleit(f, 6, 16), her = [A + 176, T - 70], c = [mische(her[0], P0[0], gibt), mische(her[1], T - 116, gibt) - 60 * Math.sin(Math.PI * gibt)];
+      if (f < 30) koffer = bei(c[0], c[1], ausweis(1.9), 6 * (1 - gibt));
+      else {
+        const seite = (s, u, k) => { const w = b * u; return flaeche(`M0,0L${r1(s * w)},${r1(8 * u)}V${r1(-h + 8 * u)}L0,${-h}Z`, WEISS, 5) + (u > 0.5 ? [0, 1, 2].map(i => strich(`M${r1(s * w * 0.2)},${-h * 0.72 + i * 26}h${r1(s * w * (0.6 - 0.12 * ((i + k) % 3)))}`, 3.5)).join("") : ""); };
+        let s = bei(0, 6, flaeche(`M${-b * auf - 10},12V${-h - 6}H${b + 10}V12Z`, INK)) + seite(1, 1, 9) + (auf > 0.05 ? seite(-1, auf, 1) : "");
+        BL.forEach((ab, k) => { const u = gleit(f, ab, 14); if (u > 0 && u < 1) s += u < 0.5 ? seite(1, 1 - 2 * u, k) : seite(-1, 2 * u - 1, k + 1); });
+        if (st) s += bei(0, -h * 0.4, viereck(-150, -34, 300, 68, GRUEN, 6) + wort(W_.stempel, 0, 0, 44), -9, 1 + 0.1 * Math.exp(-(f - SCHLAG) / 4));
+        koffer = bei(mitte[0], mitte[1] - 6, s);
+      }
+      const bl = BL.reduce((a, ab) => f >= ab - 6 ? ab : a, 0), u = gleit(f, bl, 14), rand = [P0[0] + b - 14, T - h * 0.5];
+      if (f >= 30) HR = [Z + 62, T - 8]; HL = f < 30 ? weg3(f, [[8, ruhL], [22, [P0[0] + 44, T - 70]], [30, rand]]) : bl && f < bl + 16 ? [P0[0] + Math.cos(u * Math.PI) * b * 0.94, T - h * 0.5 - 60 * Math.sin(u * Math.PI)] : f < 126 ? [mische(P0[0] - b * 0.94, rand[0], gleit(f, bl + 16, 6)), rand[1]] : weg3(f, [[126, rand], [138, ruhL]]);
+      if (f < BL[0] - 6 && f >= 30) HL = rand;
+      const so = [Z + 214, T - 54], hoch = [P0[0] + 40, T - 420], tief = [P0[0] + 4, T - h * 0.4 - 112], stemp = f < 130 ? so : f < SCHLAG ? weg3(f, [[130, so], [151, hoch], [SCHLAG, tief]]) : weg3(f, [[SCHLAG + 5, tief], [SCHLAG + 14, [P0[0] + 120, T - 400]], [SCHLAG + 30, so]]);
+      const ww = f >= 130 && f < SCHLAG + 30 ? -8 * (gleit(f, 151, 6) - gleit(f, SCHLAG + 6, 8)) : 0, stempel = bei(stemp[0], stemp[1], viereck(-14, -58, 28, 74, INK) + kreis(0, -66, 25, INK, 0) + viereck(-62, 14, 124, 40, INK) + hell("M-46,34H46", 3.5), ww);
+      HR = weg3(f, [[118, ruhR], [130, [so[0], so[1] - 26]]]); if (f >= 130) HR = f < SCHLAG + 30 ? [stemp[0], stemp[1] - 26] : weg3(f, [[SCHLAG + 32, [so[0], so[1] - 26]], [SCHLAG + 44, ruhR]]);
+      if (f >= 136 && f < SCHLAG + 26) hand = stempel; else koffer += stempel;
+      const nah_ = gleit(f, 128, 16) - gleit(f, SCHLAG + 10, 16);
+      haltung = { x: Z - 60 * nah_, kopf: { neig: -5 * (1 - gleit(f, SCHLAG + 14, 10)) }, seh: f < SCHLAG + 14 ? [-0.7, 0.8] : [-0.9, 0.1], mund: f >= SCHLAG - 6 && f < SCHLAG + 6 ? "gepresst" : "ruhig", brauen: f >= SCHLAG + 14 ? "hoch" : "keine" };
+      const ruh = [A + 128, G - 126], hd = f < 22 ? [c[0] - 40, c[1] + 40] : [mische(P0[0] - 40, ruh[0], gleit(f, 22, 12)), mische(T - 76, ruh[1], gleit(f, 22, 12))], schr = f >= SCHLAG;
+      akte = laeufer46({ ...S0 }, [[A - 126, G - 126], hd], mappe46(330, W_.ordnung, 30), 306, { mund: schr ? (f < SCHLAG + 24 ? "offen" : "welle") : "froh", lid: schr ? 0 : MENSCH.lid(f, 2), auf: schr ? 1 : 0, neig: schr ? -4 * Math.exp(-(f - SCHLAG) / 12) : 0 });
+      if (f >= SCHLAG && f < SCHLAG + 9) { const q = (f - SCHLAG) * 5; vorn += strich([[-1, -0.5], [-1, 0.3], [1, -0.5], [1, 0.3]].map(([x, y]) => `M${P0[0] + x * (196 + q)},${r1(T - 100 + y * 120)}l${x * 34},${r1(y * 22)}`).join(""), 6, rund); }
+    }
+    const S = MENSCH.stelle({ x: Z, y: G - 26, blick: 0, g, wer: "schirm", arme: [{ zu: HL, hand: "locker", lage: "vorn" }, { zu: HR, hand: "locker", lage: "vorn" }], beine: fuesse(Z, G - 26, 0, g), lid: MENSCH.lid(f, 6), ...haltung, ...(haltung.x ? { huefte: [0, 0] } : {}) });
+    this.zoll.innerHTML = S.svg; this.koffer.innerHTML = koffer; this.hand.innerHTML = hand + (hand ? kreis(HR[0], HR[1], 21) : "") + (this.pass && f >= 24 && f < 128 ? kreis(HL[0], HL[1], 19) : ""); this.akte.innerHTML = akte; this.vorn.innerHTML = vorn;
+    this.schranke.innerHTML = schlagbaum46(1630, G, 0);
+  }
+};
+
+/* ---- 722 Drei Tore: Teil 3 zu 338 --------------------------------------- */
+const p46tore = {
+  n: 312, TEXTE: { akten: ["ÖFFENTLICH", "INTERN", "VERTRAULICH"], tor: "VERTRAG" },
+  baue(svg) { ebenen(this, svg, "p46l-r", "platte", "tore", "drin", "baum", "zoll", "akten", "vorn"); this.platte.innerHTML = NATUR.platte(30, 1890, this.G = 866, { tiefe: 80, dicke: 20 }); },
+  zeige(f) {
+    const G = this.G, R = G - 64, X = [1140, 1430, 1720], B = 206, H_ = 470, FRAG = [8, 96, 178], LOS = [44, 132, 230], ZIEL = [2, 1], HALT = 640, g = 4.4;
+    // Schlagbäume: für die erste Akte gehen alle auf, für die zweite nur der am Vertrag, für die dritte keiner
+    const hoch = i => (weg(f, LOS[0] - 6, 14) - weg(f, LOS[0] + 40, 12)) + (i === 1 ? weg(f, LOS[1] - 6, 14) - weg(f, LOS[1] + 36, 12) : 0);
+    this.tore.innerHTML = X.map((x, i) => viereck(x - B / 2 - 26, R - H_ - 30, B + 52, H_ + 30) + viereck(x - B / 2, R - H_ + 20, B, H_ - 20, INK) + (i === 1 ? viereck(x - 100, R - H_ - 62, 200, 66, GRUEN) + wort(this.TEXTE.tor, 0 + x, R - H_ - 29, 40) : "")).join("");
+    this.baum.innerHTML = X.map((x, i) => bei(x - B / 2 - 10, R - 128, viereck(0, -14, B + 34, 28) + [0, 1, 2, 3].map(k => `<rect x="${14 + k * 58}" y="-14" width="27" height="28" fill="${INK}"/>`).join("") + kreis(0, 0, 13, WEISS, 5), -82 * hoch(i) + (i !== 1 || f < LOS[1] ? feder(f, LOS[0] + 52, 3, 0.9) : feder(f, LOS[1] + 48, 3, 0.9)))).join("");
+    // Kontrolle: fragt jede Akte, wohin sie will
+    const dran = f < FRAG[1] - 12 ? 0 : f < FRAG[2] - 12 ? 1 : 2, fragt = Math.max(...FRAG.map(a => gleit(f, a, 7) - gleit(f, a + 24, 7))), nein = gleit(f, 208, 8) - gleit(f, 232, 8), weist = dran < 2 ? gleit(f, LOS[dran] - 10, 8) - gleit(f, LOS[dran] + 20, 10) : 0, Z = 900;
+    const V = R - 6; this.zoll.innerHTML = MENSCH.zeichne({ x: Z, y: V, blick: 0, g: 4.1, wer: "schirm", beine: fuesse(Z, V, 0, 4.1), lid: MENSCH.lid(f, 6), arme: [{ von: { winkel: [12, -8] }, nach: { zu: [Z - 92, V - 200], hand: "offen" }, t: Math.max(fragt, nein) }, { von: { winkel: [12, -8] }, nach: { zu: [Z + 104, V - 210], hand: "offen" }, t: weist }], seh: weist > 0.5 ? [0.8, 0] : [-0.8, 0.1], kopf: { neig: nein > 0.1 ? 7 * Math.sin(f * 0.7) * nein : -4 * fragt }, mund: fragt > 0.4 ? (f % 10 < 5 ? "sprechen" : "klein") : nein > 0.3 ? "klein" : "ruhig", brauen: fragt > 0.4 ? "hoch" : "keine" });
+    let hinten = "", drin = "", akten = "", vorn = "";
+    this.TEXTE.akten.forEach((text, i) => {
+      const x0 = HALT - i * 232, rueckt = [0, LOS[0] + 8, LOS[1] + 8]; let q = { x: x0, y: G, beine: fuesse(x0, G, 0, 5) }, s = 1, seh = 1, mund = "ruhig", clip = false, kw = 0;
+      for (let k = 1; k <= i; k++) if (f >= rueckt[k]) q = MENSCH.gang(f, { von: x0 + (k - 1) * 232, bis: x0 + k * 232, y: G, ab: rueckt[k] + (i - k) * 5, g: 4.4, takt: 6, schritt: 26 });
+      const da = f >= (LOS[i] ?? 999);
+      if (da && i < 2) {
+        const zx = X[ZIEL[i]], w = MENSCH.gang(f, { von: HALT, bis: zx, y: G, ab: LOS[i], g: 4.4, takt: 5, schritt: 34 }), an_ = LOS[i] + w.dauer, u = anteil(f, an_ - 4, 14);
+        q = { ...w, y: w.y - 74 * u }; q.beine = w.beine.map(b => ({ ...b, fuss: [b.fuss[0], b.fuss[1] - 74 * u] })); s = 1 - 0.14 * u; clip = u > 0.35; mund = "froh"; if (f > an_ + 24) return;
+        kw = u >= 1 ? anteil(f, an_ + 10, 12) : 0;
+      }
+      if (da && i === 2) { q = MENSCH.gang(f, { von: HALT, bis: -330, y: G, ab: LOS[2], g: 4.4, takt: 6, schritt: 34, blick: 270 }); seh = -1; mund = f > LOS[2] + 26 ? "ruhig" : "ruhig"; }
+      const offen = i === dran && !da ? gleit(f, FRAG[i] + 12, 8) - gleit(f, LOS[i] - (i === 2 ? 16 : 14), 8) : 0, hx = q.x - 134, hy = G - 150, KO = 104, w = q.unterwegs ? 3 * Math.sin(q.x / 70) : 0;
+      const koffer = bei(hx, hy - (G - (q.y ?? G)), bei(0, 22 + KO, offen > 0.03 ? viereck(-72, -KO - 78 * offen, 144, 78 * offen + 4, "url(#p46l-r)") + viereck(-46, -KO - 40 * offen, 70, 60, WEISS, 5) + strich(`M-34,${r1(-KO - 24 * offen)}h44`, 3.5) + viereck(-72, -KO, 144, KO, INK) + hell(`M-69,${-KO + 34}H69`) : koffer46(144, KO)), w);
+      if (i === 2 && f >= 206) mund = f < 224 ? "offen" : "ruhig";
+      const fig = laeufer46(q, [[hx, hy - (G - (q.y ?? G)) - (offen > 0.03 ? 0 : 0)], [q.x + 122, (q.y ?? G) - 130]], mappe46(300, text, i === 1 ? 36 : 28), 276, { mund, seh, lid: MENSCH.lid(f, i * 7 + 2), auf: i === 2 && f >= 206 && f < 226 ? 1 : 0, vorn: koffer });
+      const teil = s < 1 ? `<g transform="translate(${r1(q.x)} ${r1(q.y)}) scale(${s.toFixed(3)}) translate(${r1(-q.x)} ${r1(-q.y)})">${fig}</g>` : fig;
+      if (clip) { const x = X[ZIEL[i]]; drin += `<clipPath id="p46l-c${i}"><rect x="${x - B / 2 + 3}" y="${R - H_ + 22}" width="${B - 6}" height="${H_ - 24}"/></clipPath><g clip-path="url(#p46l-c${i})">` + (kw > 0 ? bei(0, -520 * kw * 0, teil) + `<rect x="${x - B / 2}" y="${R - H_}" width="${B}" height="${r1(H_ * kw)}" fill="${INK}"/>` : teil) + "</g>"; } else akten = teil + akten;
+    });
+    FRAG.forEach(a => { const s = plopp(f, a + 2, 9) * (1 - gleit(f, a + 28, 6)); if (s > 0.02) vorn += `<g transform="translate(870 330) scale(${r1(s * 100) / 100})">` + blase46(-96, -128, 88, 74, -10, 6) + frage46(-96, -92, 110) + "</g>"; });
+    { const s = plopp(f, 210, 8) * (1 - gleit(f, 236, 6)); if (s > 0.02) vorn += `<g transform="translate(870 330) scale(${r1(s * 100) / 100})">` + blase46(-96, -128, 88, 74, -10, 6) + strich("M-124,-160l56,56m0,-56l-56,56", 13) + "</g>"; }
+    this.drin.innerHTML = drin; this.akten.innerHTML = akten; this.vorn.innerHTML = vorn;
+  }
+};
+Object.assign(EFFEKTE, { p46grenze, p46tore, p46passagier, p46klappen, p46zoll, p46sand, p46stoeckchen, p46dolmetscher, p46garderobe, p46wagen, p46pflaster, p46briefkasten });
 }

@@ -44,4 +44,4 @@ for n, k in (("auf", {}), ("zu", dict(augen="zu")), ("links", dict(blick=-1.6)),
     b.figur("mosaik-" + n, 6.4, ("afro",), 5.2, bild=[pose(0, **k)])
 
 b.fertig(sys.argv[1] if len(sys.argv) > 1 else None)
-koepfe(HIER, {k: (k,) for k in ("halbglatze", "strohhut", "seitenscheitel", "locken-kurz", "lang-mittelscheitel", "grosse-brille")})
+koepfe(HIER, {k: (k,) for k in ("halbglatze", "strohhut", "seitenscheitel", "locken-kurz", "lang-mittelscheitel", "grosse-brille", "bauhelm")})

@@ -333,10 +333,23 @@ const bruecke = {
   faust: ([x, y], g) => `<rect x="${r1(x - 6.2 * g)}" y="${r1(y - 5 * g)}" width="${r1(12 * g)}" height="${r1(10 * g)}" rx="${r1(5 * g)}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>`
 };
 
+/* Blätter kommen einzeln aus dem Kasten (Schlitz bei x, y), rutschen nach links heraus und fallen auf den Stapel, der auf dem Boden wächst */
+function stapel(f, x, y, boden, ab = 66, takt = 13) {
+  const D = 12, B = 148; let s = "", oben = 0;
+  for (let i = 0; i < 12; i++) {
+    const t = f - ab - i * takt; if (t < 0) break;
+    const raus = Math.min(t / 11, 1), faellt = klemme((t - 11) / 7, 0, 1), schief = 9 * (zufall(i * 5 + 2) - .5) * 2, ziel = boden - (i + 1) * D;
+    const X = x - B * raus - 14 * faellt + schief * faellt, Y = mische(y, ziel, faellt * faellt), kipp = faellt < 1 ? -9 * Math.sin(Math.PI * Math.min(faellt + raus * .15, 1)) : 0;
+    const blatt = `<g transform="translate(${r1(X + B / 2)} ${r1(Y)}) rotate(${r1(kipp)})">${rechteck(-B / 2, 0, B, D, WEISS, 4)}</g>`;
+    s = faellt < 1 ? s + blatt : s + blatt; oben = i;
+  }
+  return s;
+}
 /* ---- 86 Vorne hui, hinten Kabel ------------------------------------------ */
 const kabel = {
-  n: 264,
-  baue(svg) {
+  n: 264, varianten: { kabel: "Nur Kabel", papier: "Mit Papierstapel" },
+  baue(svg, v) {
+    this.papier = v === "papier";
     const [x, y, b, h] = this.F = [-540, 110, 1080, 690], u = y + h;
     svg.innerHTML = `<defs>${RASTER("p14k-r")}</defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g></g><g></g><g></g>`;
     [this.kante, this.vorn, this.hinten] = svg.querySelectorAll("svg > g");
@@ -382,7 +395,7 @@ const kabel = {
     const zt = an ? 3 * Math.sin(f * .9) : 0, gx = 270, gy = y + 330, kab = (p, w = 5) => strich(p, w + 7, ' stroke-linecap="round"') + `<path d="${p}" fill="none" stroke="${WEISS}" stroke-width="${w}" stroke-linecap="round"/>`;
     setze(this.kabel, kab(`M${r1(dyn[0] - 30)},${r1(dyn[1])}C${r1(dyn[0] - 84)},${r1(dyn[1] - 20)} -480,${gy + 40} -470,${gy - 40 + zt}S-340,${gy - 130} -300,${gy - 200}S-60,${gy - 260 + zt} 20,${gy - 170}S${gx - 100},${gy + 30} ${gx - 30},${gy + 40}`) +
       kab(`M${gx},${gy}C${gx - 90},${gy - 60} ${gx - 60},${gy - 200 + zt} ${gx - 230},${gy - 150}S-350,${gy - 330} -350,${y + 38}`, 3) + kab(`M${gx + 60},${gy}C${gx + 30},${gy - 90} ${gx - 90},${gy - 60} ${gx - 130},${gy - 150}S${gx - 190},${gy - 230} ${gx - 190},${y + 38}`, 3) +
-      kab(`M${gx + 130},${gy + 60}C${gx + 220},${gy + 80} ${gx + 215},${gy + 180} ${gx + 150},${gy + 200}S${gx + 20},${gy + 170} ${gx + 60},${BO - 40}`, 3) + rechteck(gx + 30, BO - 44, 60, 34, INK, 5) + rechteck(gx - 30, gy, 160, 120, INK, 5) + (strich(`M${gx - 6},${gy + 26}h60M${gx - 6},${gy + 48}h40`, 5) + strich(`M${gx + 86},${gy + 26}l-18,34h26l-18,34`, an && f % 16 < 9 ? 6 : 3, ' stroke-linejoin="round"')).replaceAll(INK, WEISS) +
+      kab(`M${gx + 130},${gy + 60}C${gx + 220},${gy + 80} ${gx + 215},${gy + 180} ${gx + 150},${gy + 200}S${gx + 20},${gy + 170} ${gx + 60},${BO - 40}`, 3) + rechteck(gx + 30, BO - 44, 60, 34, INK, 5) + (this.papier ? stapel(f, gx - 30, gy + 78, BO) : "") + rechteck(gx - 30, gy, 160, 120, INK, 5) + (strich(`M${gx - 6},${gy + 26}h60M${gx - 6},${gy + 48}h40`, 5) + strich(`M${gx + 86},${gy + 26}l-18,34h26l-18,34`, an && f % 16 < 9 ? 6 : 3, ' stroke-linejoin="round"')).replaceAll(INK, WEISS) +
       // Klebeband hält den Rest
       [[-470, gy - 40, 84], [20, gy - 170, 40], [gx - 230, gy - 150, -20], [-318, gy - 206, -40]].map(q => `<g transform="translate(${q[0]} ${q[1]}) rotate(${q[2]})">${rechteck(-38, -17, 76, 34, WEISS, 5)}${strich("M-24,-17v34M24,-17v34", 3)}</g>`).join(""));
     // Lampe hinter dem Knopf der Vorderseite

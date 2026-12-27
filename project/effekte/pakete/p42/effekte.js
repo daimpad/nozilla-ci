@@ -93,7 +93,7 @@ const lauf = (f, l) => { if (f <= l[0][0]) return l[0].slice(1); for (let i = 1;
 /* Mütze und Zylinder bleiben schwarz: eigene Kopie, bevor ein anderes Paket die Hüte weiß füllt */
 const schwarz = n => { const k = "schwarz-" + n; if (!KOPF[k] && KOPF[n]) KOPF[k] = Object.fromEntries(Object.entries(KOPF[n]).map(([a, b]) => [a, Array.isArray(b) ? [...b] : b])); return k; };
 ["barett", "zylinder"].forEach(schwarz);
-const eigen = zeichne => ({ baue(svg) { ["barett", "zylinder"].forEach(schwarz); weisserHut("beanie"); svg.innerHTML = grund; this.g = svg.lastElementChild; }, zeige(f) { setze(this.g, zeichne(f)); } });
+const eigen = zeichne => ({ bild: zeichne, baue(svg) { ["barett", "zylinder"].forEach(schwarz); weisserHut("beanie"); svg.innerHTML = grund; this.g = svg.lastElementChild; }, zeige(f) { setze(this.g, zeichne(f)); } });
 const RUHT = [{}, {}], SCHWER = { brauen: "tief", mund: "gepresst" };
 
 /* ---- 315 Zelt statt Haus ------------------------------------------------
@@ -161,13 +161,18 @@ const p42zelt = { n: 360, ...eigen(f => {
 }) };
 
 /* ---- 359 Leiter ohne Sprossen ------------------------------------------- */
-const p42leiter = { n: 330, ...eigen(f => {
-  const Y = 900, X = 960, SP = 48, OB = Y - 10 * SP, HB = Y - 66, g = 3.4, hw = 26 * g, C0 = 1410;
+/* Hauswand mit der Tür weit oben, für 359, 969 und 971; offen: 0 zu, 1 auf */
+const p42haus = offen => {
+  const Y = 900, X = 960, SP = 48, OB = Y - 10 * SP, HB = Y - 66;
   let s = R(330, -60, 1260, HB + 60) + R(330, HB - 44, 1260, 44, RP) + [...Array(26)].map((_, i) => { const x = 350 + 1160 * zufall(i * 3 + 1), y = 40 + 700 * zufall(i * 5 + 2); return x > 740 && x < 1140 || y > 90 && y < 370 && (x < 670 || x > 1180 && x < 1480) ? "" : S(`M${r1(x)},${r1(y)}h44M${r1(x + 22)},${r1(y)}v18h44`, 3.5); }).join("");
   s = boden(170, 1750, Y + 10, 170) + s;
   for (const x of [440, 1260]) s += R(x, 120, 200, 210, PAPIER) + S(`M${x + 100},120v210M${x},225h200`, 3.5) + R(x - 16, 330, 232, 18) + R(x - 10, 102, 220, 18);
-  const AUFG = 252, offen = weg(f, AUFG, 12);
   s += R(X - 130, 34, 260, OB - 34, WEISS) + `<rect x="${X - 118}" y="46" width="236" height="${OB - 46}" fill="${INK}"/>` + (offen < .92 ? R(X - 118, 46, 236 * (1 - offen) + 14 * offen, OB - 46) + (offen < .05 ? R(X - 88, 74, 176, 116, WEISS, 3.5) + R(X - 88, 290, 176, 82, WEISS, 3.5) : "") + (offen < .3 ? K(X + 90, 250, 9, INK, 2) : "") : V([[X - 130, 36], [X - 200, 56], [X - 200, OB + 14], [X - 130, OB - 2]]) + K(X - 184, 240, 6, INK, 2)) + R(X - 150, OB, 300, 20);
+  return s;
+};
+const p42leiter = { n: 330, ...eigen(f => {
+  const Y = 900, X = 960, SP = 48, OB = Y - 10 * SP, g = 3.4, hw = 26 * g, C0 = 1410;
+  let s = p42haus(weg(f, 252, 12));
   const latte = (x, y, w = 0, fill = WEISS, br = 1) => G(x, y, R((-hw - 12) * br, -9, (2 * hw + 24) * br, 18, fill === WEISS ? INK : fill) + (fill === WEISS ? hell(`M${r1((-hw - 4) * br)},0H${r1((hw + 4) * br)}`) : ""), w), zeile = i => Y - i * SP;
   s += stange([X - hw, Y + 6], [X - hw, OB + 22], 12, INK) + stange([X + hw, Y + 6], [X + hw, OB + 22], 12, INK);
   const WURF = [128, 158, 188], sitz = [31, 31, 40, 40, 94, 94, 152, 182, 212];
@@ -204,6 +209,60 @@ const p42leiter = { n: 330, ...eigen(f => {
   return s + ding + pile + M.zeichne(cf) + M.zeichne(bf) + a + fliegt;
 }) };
 
+/* ---- 969 Nur die Holme --------------------------------------------------
+   Eine Person kommt, sieht hinauf, tritt auf eine Sprosse, die es nicht gibt, und denkt noch einmal nach. */
+const p42holme = { n: 212, ...eigen(f => {
+  const Y = 900, X = 960, OB = 420, g = 3.4, hw = 26 * g, PX = X - 154, FERN = Y - 3 * g;
+  const holm = x => stange([x, Y + 6], [x, OB + 22], 12, INK);
+  // Der nahe Fuß sucht die Sprosse zweimal, jedes Mal geht er ins Leere und kommt wieder herunter
+  const fuss = lauf(f, [[0, PX, Y, 0], [84, PX, Y, 0], [97, X - 84, Y - 58, 0], [105, X - 82, Y - 52, 10], [111, X - 96, Y, 0], [116, X - 96, Y, 0], [129, X - 84, Y - 74, 0], [136, X - 80, Y - 68, 12], [142, X - 96, Y, 0], [147, X - 96, Y, 0], [159, PX, Y, 0]]);
+  const h = spiel(f, { x: 300, y: Y, g, blick: 90, wer: "tuch", saat: 2, mund: "ruhig" }, [[0, "geh", PX, { takt: 7, schritt: 21 }], [50, 12, { kopf: { neig: -13 }, seh: [.5, -.9], brauen: "hoch" }], [78, 9, { kopf: { neig: 4 }, seh: [.5, .7], brauen: "keine", arme: [{}, { zu: [X - hw - 4, Y - 62 * g], hand: "faust", haelt: true }] }],
+    [106, 6, { augen: "gross", lehne: 5 }], [113, 6, { augen: "punkt", brauen: "tief", lehne: 0 }], [134, 6, { augen: "gross", brauen: "hoch", lehne: 6 }], [142, 8, { lehne: 0, mund: "klein" }], [158, 10, { arme: RUHT, kopf: { neig: 0 }, seh: [0, 0] }], [164, 12, { blick: 20 }], [178, 11, { arme: [{ winkel: [26, 78], hand: "offen" }, { winkel: [26, 78], hand: "offen" }], mund: "schief", kopf: { neig: 7 }, seh: [.3, -.8] }]]);
+  if (f >= 84 && f < 159) h.beine = [{ fuss: [fuss[0], fuss[1]], winkel: fuss[2] }, { fuss: [PX, FERN] }];
+  return p42haus(0) + holm(X + hw) + holm(X - hw) + M.zeichne(h);
+}) };
+
+/* ---- 970 Fünf Sprossen mit Wort ------------------------------------------
+   Nahaufnahme der Leiter: Von unten nach oben dreht sich ein Brett nach dem anderen um und trägt sein Wort. */
+const TEXTE = { sprossen: ["ÖFFNUNGSPOTENZIAL", "AUSWAHL", "RECHT", "ZUGANG", "FINDEN"] };
+const p42sprossen = { n: 214, ...eigen(f => {
+  const X0 = 470, X1 = 1450, H0 = 100, AB = i => 14 + i * 36, zeile = i => 742 - i * 156;
+  let s = "";
+  for (const x of [X0, X1]) s += R(x - 34, -20, 68, 1120, INK) + hell(`M${x - 20},-20V1100M${x + 20},-20V1100`, 3.5);
+  TEXTE.sprossen.forEach((wort, i) => {
+    // Halbe Drehung um die Längsachse, mit kleinem Nachschwingen; die leere Rückseite trägt Maserung
+    const u = haus(anteil(f, AB(i), 16)), w = Math.PI * u + .16 * feder(f, AB(i) + 14, 11), c = Math.cos(w), h = Math.max(Math.abs(c), .12), y = zeile(i), vorn = c < 0;
+    const innen = vorn ? `<text x="960" y="19" font-family="'Space Mono',monospace" font-weight="700" font-size="56" letter-spacing="6" text-anchor="middle" fill="${INK}">${wort}</text>` : S(`M420,-20h190q30,-14 60,0h360M540,14h420q34,14 70,0h330M400,30h90`, 3.5);
+    s += `<g transform="translate(0 ${r1(y)}) scale(1 ${Math.round(h * 1000) / 1000})">` + R(X0 - 100, -H0 / 2, X1 - X0 + 200, H0) + (h > .2 ? innen : "") + "</g>" + (h > .2 ? [X0, X1].map(x => K(x, y - 26 * h, 8, INK, 2) + K(x, y + 26 * h, 8, INK, 2)).join("") : "");
+    s += treffer(f, AB(i) + 13, X0 - 112, y, 10, 46, 3, Math.PI * .8, Math.PI * 1.2) + treffer(f, AB(i) + 13, X1 + 112, y, 10, 46, 3, -.62, .62);
+  });
+  return s;
+}) };
+
+/* ---- 971 Jede Sprosse geprüft --------------------------------------------
+   Alle Sprossen sind da. Vor jedem Schritt tippt der Fuß zweimal auf die nächste, erst dann kommt das Gewicht. */
+const p42geprueft = { n: 330, ...eigen(f => {
+  const Y = 900, X = 960, SP = 48, OB = Y - 10 * SP, g = 3.4, hw = 26 * g, AB = 54, T = 22, HOCH = AB + 11 * T, zeile = v => Y - v * SP;
+  let s = p42haus(1) + stange([X - hw, Y + 6], [X - hw, OB + 22], 12, INK) + stange([X + hw, Y + 6], [X + hw, OB + 22], 12, INK);
+  for (let i = 1; i < 10; i++) s += R(X - hw - 12, zeile(i) - 9, 2 * hw + 24, 18, i === 9 ? GRUEN : INK) + (i === 9 ? "" : hell(`M${r1(X - hw - 4)},${zeile(i)}H${r1(X + hw + 4)}`));
+  if (f < AB) return s + M.zeichne(spiel(f, { x: 470, y: Y, g, blick: 90, wer: "tuch", saat: 1, mund: "ruhig" }, [[0, "geh", X, { takt: 6, schritt: 21 }], [40, 12, { blick: 180 }]]));
+  if (f >= HOCH) return s + M.zeichne(spiel(f, { x: X, y: OB + 6, g, blick: 180, wer: "tuch", saat: 1 }, [[HOCH + 2, 12, { blick: 360 }], [HOCH + 16, 9, { mund: "laecheln", augen: "froh" }]]));
+  // Schritt k: Der Fuß hebt ab, tippt zweimal, dann ziehen Hand und Körper nach
+  const k = Math.min(Math.floor((f - AB) / T), 10), t = f - AB - k * T, hebt = weg(t, 0, 7), tipp = t >= 7 && t < 15 ? Math.abs(Math.sin((t - 7) * Math.PI / 4)) * 4.6 * g : 0, zieht = weg(t, 13, 9), greif = 4;
+  const ziel = v => Math.min(v, 10), ruht = i => k - 1 + ((k + i) % 2), steigt = i => (k + i) % 2 === 0;
+  const seite = i => i ? 1 : -1;                                   // von hinten: Seite 0 liegt rechts im Bild
+  const fy = i => { const von = Math.max(k - 1, 0), nach = k + 1; return steigt(i) ? zeile(mische(von, ziel(nach), hebt)) - tipp - 2.4 * g * Math.sin(Math.PI * hebt) : zeile(k); };
+  const breit = v => v <= 0 || v >= 10 ? 8 : 18, fx = i => steigt(i) ? mische(breit(k - 1), breit(k + 1), hebt) : breit(k);   // auf der Leiter stehen die Füße weit außen, so ist das Tippen zu sehen
+  const hoehe = mische(Math.max(k - 1, 0), k, zieht), an = weg(f, AB, 12);
+  const griffV = i => { const v = k + greif + (steigt(1 - i) ? 0 : 1); return steigt(1 - i) ? mische(v, v + 2, zieht) - 0 : v; };
+  const arm = i => { const gy = Math.max(zeile(griffV(i)), OB - 70); return { zu: [X - seite(i) * hw, gy], hand: "faust", lage: "hinten" }; };
+  const p = { x: X, y: zeile(hoehe), g, blick: 180, wer: "tuch", lid: 0, huefte: [(k % 2 ? 1 : -1) * 1.1 * Math.sin(Math.PI * zieht), 0], kopf: { neig: steigt(1) ? 5 * hebt * (1 - zieht) : -5 * hebt * (1 - zieht), dy: -.6 },
+    arme: [0, 1].map(i => an < 1 ? { von: {}, nach: arm(i), t: an } : arm(i)), beine: [0, 1].map(i => ({ fuss: [X - seite(i) * fx(i) * g, fy(i)] })) };
+  if (k === 10 && zieht > 0) p.arme = p.arme.map(q => ({ von: q, nach: {}, t: zieht }));
+  const klopf = t >= 11 && t < 13 || t >= 15 && t < 17;
+  return s + (klopf && k < 10 ? strahlen(X + (steigt(0) ? 1 : -1) * 74, zeile(k + 1), 30, 56, 2, steigt(0) ? -.35 : Math.PI * .88, steigt(0) ? .35 : Math.PI * 1.12) : "") + M.zeichne(p);
+}) };
+
 /* ---- 362 Bildhauerei ---------------------------------------------------- */
 const p42stein = (() => {
   const Y = 880, X = 1000, g = 3.8, FY = Y + 40;
@@ -224,24 +283,27 @@ const p42stein = (() => {
   const schal = [[[-190, 0], [-210, -170], [-120, -150], [-90, 0]], [[-210, -170], [-150, -270], [-130, -380], [-60, -363], [-70, -200], [-120, -150]], [[-60, -363], [10, -350], [60, -240], [20, -150], [-70, -200]], [[60, -240], [150, -190], [160, -90], [60, -80], [20, -150]], [[160, -90], [170, 0], [40, 0], [60, -80]], [[-90, 0], [-120, -150], [-70, -200], [20, -150], [60, -80], [40, 0]]];
   const stuhl = c => R(-86, -250, 28, 200, c) + R(-86, -52, 26, 52, c) + R(76, -52, 26, 52, c) + R(-86, -66, 204, 24, c);
   const hammer = (h, w, sp) => `<g transform="translate(${r1(h[0])} ${r1(h[1])}) scale(${sp} 1) rotate(${r1(w)})">` + stange([0, 26], [0, -76], 10) + R(-34, -112, 68, 42, INK) + hell("M-22,-102V-80M22,-102V-80") + "</g>", meissel = (h, sp) => G(h[0], h[1], V([[-34, -9], [54, -9], [80, 0], [54, 9], [-34, 9]], INK) + hell("M-22,0H50"), sp < 0 ? 180 : 0), STEIN = "url(#p42-s)";
-  const zeichne = f => {
+  const TEXTE = { stueck: "FAX" };
+  // Zweite Fassung: Auf dem Stück, das zuerst fällt, ist etwas eingemeißelt
+  const inschrift = (x, y) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="52" fill="${INK}" stroke="${WEISS}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${TEXTE.stueck}</text>`;
+  const zeichne = (f, fax) => {
     const n = schlag.filter(q => f >= q).length;
     let s = NATUR.moire("p42-s", 0, { tempo: 0, tinte: .8 }) + R(X - 330, Y, 660, 24), hinten = "", vorn = "";
     const block = p => V(p.map(q => [X + q[0], Y + q[1]]), STEIN) + S(`M${X + p[1][0] + 26},${Y + p[1][1] + 60}l30,18M${X - 40},${Y - 120}l40,16l-14,34M${X + 60},${Y - 60}l34,-10M${X - 130},${Y - 60}l24,20`, 3.5);
-    if (f < FERTIG) { s += block(form[Math.min(n, 6)]); if (f >= 236) s += S(schal.map(p => "M" + ecken(p.map(q => [X + q[0], Y + q[1]])).replace(/ /g, "L")).slice(0, Math.floor((f - 232) / 4)).join(""), 3.5); }
+    if (f < FERTIG) { s += block(form[Math.min(n, 6)]); if (fax && f < schlag[0]) s += inschrift(X - 194, Y - 566); if (f >= 236) s += S(schal.map(p => "M" + ecken(p.map(q => [X + q[0], Y + q[1]])).replace(/ /g, "L")).slice(0, Math.floor((f - 232) / 4)).join(""), 3.5); }
     else {
       s += G(X, Y, stuhl(f >= FERTIG + 6 ? GRUEN : WEISS)) + (f >= FERTIG + 6 && f < FERTIG + 26 ? strahlen(X + 10, Y - 150, 200, 250 + 2 * (f - FERTIG - 6), 9, -Math.PI, 0) : "");
       schal.forEach((p, i) => { const mx = p.reduce((a, q) => a + q[0], 0) / p.length, my = p.reduce((a, q) => a + q[1], 0) / p.length, q = flug(f, FERTIG, 0, my, mx / 11 + (mx > 0 ? 8 : -8), -4, 12); hinten += G(X + mx + q[0], Y + q[1], V(p.map(e => [e[0] - mx, e[1] - my]).map(e => q[3] ? [e[0] * .55, Math.min(e[1] * .3, 18)] : e), STEIN), q[3] ? 0 : q[2]); });
     }
     weg_.forEach((p, i) => { const ab = schlag[i]; if (f < ab) return; const mx = p.reduce((a, q) => a + q[0], 0) / p.length, my = p.reduce((a, q) => a + q[1], 0) / p.length, r = i < 3 && i !== 1 ? -1 : 1, q = flug(f, ab, 0, my, r * (10.5 + i * .4), -6, 6), auf = q[3] ? 1 : 0;
-      hinten += G(X + mx + q[0], Y + q[1] + (auf ? 6 : 0), V(p.map(e => [e[0] - mx, e[1] - my]).map(e => auf ? [e[0] * .5, Math.max(-16, Math.min(e[1] * .16, 12))] : e), STEIN), auf ? 0 : q[2]); });
+      hinten += G(X + mx + q[0], Y + q[1] + (auf ? 6 : 0), V(p.map(e => [e[0] - mx, e[1] - my]).map(e => auf ? [e[0] * .5, Math.max(-16, Math.min(e[1] * .16, 12))] : e), STEIN) + (fax && !i && !auf ? inschrift(-194 - mx, -566 - my) : ""), auf ? 0 : q[2]); });
     schlag.slice(0, 6).forEach((ab, i) => { vorn += spreu(f, ab, X + ort[i][0], Y + ort[i][1], 6, FY - 8, i + 3, 9, 12, 13); });
     // Die Person: erst links, dann um den Block herum nach rechts
     const xl = X - r250 - 182, xr = X + r250 + 182, m = i => [X + ort[i][0] + (i < 3 ? -70 : 70), Y + ort[i][1]], faust = { hand: "faust", haelt: true }, UM = 136, rechts = f >= UM + 6;
     const traeg = [{ winkel: [-6, 52], ...faust }, { winkel: [10, 60], ...faust }], an = i => i < 3 ? [0, 1] : [1, 0], x_ = i => i < 5 ? xr : i === 5 ? xr - 60 : xr - 94;
     const setz = (i, z) => { const c = m(i), a = [0, 0], sg = i < 3 ? 1 : -1, sx = i < 3 ? xl : x_(i), [hn, mn] = an(i); a[mn] = { zu: c, ...faust }; a[hn] = z ? { zu: [c[0] - sg * 66, c[1] + 92], ...faust } : { zu: [sx - sg * 74, FY - 78 * g], ...faust }; return a; };
     const hieb = i => [[schlag[i] - 15, 10, { arme: setz(i, 0), lehne: -6, brauen: "tief", mund: "gerade", seh: [.4, .3] }], [schlag[i] - 4, 4, { arme: setz(i, 1), lehne: 6 }]];
-    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: "schwarz-barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 5.5, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
+    const p = spiel(f, { x: xl, y: FY, g, blick: 90, wer: fax ? "dutt" : "schwarz-barett", saat: 2, mund: "ruhig", arme: setz(0, 1) }, [...[0, 1, 2].flatMap(hieb), [62, 7, { arme: traeg, lehne: 0, brauen: "keine", mund: "laecheln" }], [69, "geh", xr, { takt: 5.5, schritt: 21, arme: traeg }], [UM, 12, { blick: -90, arme: [traeg[1], traeg[0]] }], [148, 4, { arme: setz(3, 1) }], ...[3, 4].flatMap(hieb), [190, "geh", xr - 60, { takt: 5, schritt: 20, arme: setz(5, 1) }], ...hieb(5),
       [216, "geh", xr - 94, { takt: 5, schritt: 20, arme: [{ winkel: [10, 60], ...faust }, { winkel: [-6, 40], ...faust }] }], [227, 8, { arme: [{ winkel: [8, 30], ...faust }, { winkel: [30, 118], ...faust }], kopf: { neig: 7 }, brauen: "skeptisch", mund: "schief" }], ...hieb(6), [FERTIG, 7, { ...STAUNT, lehne: -6, kopf: { neig: -4 }, arme: [{ winkel: [6, 20], ...faust }, { winkel: [0, 20], ...faust }] }], [FERTIG + 22, 9, { lehne: 0, arme: RUHT, ...FROH }], [FERTIG + 32, "geh", X + 56, { takt: 7, schritt: 20, y: Y + 14 }], [FERTIG + 74, 12, { blick: 90 }], [FERTIG + 88, 16, { huefte: [-9.5, (-66) / g + 21.6], arme: [{ winkel: [34, 44] }, { winkel: [30, 48] }], lehne: 0 }], [FERTIG + 108, 10, { augen: "zu", kopf: { neig: -6 } }]].filter(q => q));
     if (f >= FERTIG + 86) p.beine = [{ fuss: [mische(X + 56, X + 70, weg(f, FERTIG + 88, 12)), Y + 14] }, { fuss: [mische(X + 56, X + 78, weg(f, FERTIG + 92, 12)), Y + 3] }];
     const st = M.stelle(p), hi = rechts ? 1 : 0, sg = rechts ? -1 : 1, LOS = FERTIG + 22; let w = -20;
@@ -252,7 +314,8 @@ const p42stein = (() => {
     schlag.forEach((q, i) => { vorn += treffer(f, q, X + ort[i][0], Y + ort[i][1], 14, 60, 6, i < 3 ? .9 : -2.2, i < 3 ? 5.3 : 2.2); });
     const zo = weg(f, FERTIG + 36, 44), gz = mische(1, 1.34, zo); return `<g transform="translate(960 ${r1(mische(930, 940, zo))}) scale(${Math.round(gz * 1000) / 1000}) translate(${r1(-mische(990, X + 10, zo))} -914)">` + boden(120, 1880, Y + 34, 120) + s + hinten + M.zeichne(p) + vorn + "</g>";
   };
-  return { n: 376, ...eigen(zeichne) };
+  return { n: 376, varianten: { block: "Ohne Aufschrift", fax: "Aufschrift FAX fällt zuerst" }, ...eigen(f => zeichne(f, false)),
+    zeige(f) { setze(this.g, zeichne(f, this.fax)); }, baue(svg, v) { this.fax = v === "fax"; eigen(zeichne).baue.call(this, svg); } };
 })();
 
 /* ---- 407 Hammer für alles ----------------------------------------------- */
@@ -529,7 +592,46 @@ const p42waage = { n: 114, ...eigen(f => {
   return boden(110, 1880, Yb - 6) + wolke(1080, 170, 260, 1) + wolke(1700, 280, 230, 2) + V([[DX - 90, Yb], [DX + 20, DY + 4], [DX + 60, DY + 4], [DX + 170, Yb]]) + S(`M${DX - 34},${DY + 124}H${DX + 114}`) + bild + M.zeichne(q) + (f >= 22 && f < 54 ? schweiss(M.stelle(q).kopf, 15.5 * g, f, .9) : "") + (mitte && f < 78 ? strahlen(DX + 710, DY - HO / 2, 270 + (f - 62) * 2, 310 + (f - 62) * 3, 2, 0, Math.PI) : "");
 }) };
 
-Object.assign(EFFEKTE, { p42zelt, p42leiter, p42stein, p42hammer, p42geruest, p42loch, p42klotz, p42klinke, p42wand, p42waage });
+/* ---- 846 Unter dem Zelt ist nur Wiese -----------------------------------
+   Das Zelt steht festlich da, drinnen wird getippt. Die Kamera fährt nach unten: Grasnarbe, kurze Heringe, darunter nichts. */
+const p42wiese = { n: 230, ...eigen(f => {
+  const Y = 880, g = 3.7, fahrt = 600 * M.weich(anteil(f, 74, 66)) - 70, wind = Math.sin(f * .13);
+  // Fahne auf der Spitze, drei Wellen laufen durch das Tuch
+  const fahne = (x, y) => { const p = [], q = [], w = i => (5 + 9 * i / 8) * Math.sin(f * .3 - i * .8); for (let i = 0; i <= 8; i++) { p.push([x + i * 19, y + w(i)]); q.unshift([x + i * 19 - (i === 8 ? 26 : 0), y + 74 + w(i) - (i === 8 ? 0 : 0)]); } return V([...p, [x + 126, y + 37 + w(7)], ...q]); };
+  let s = NATUR.wolke(250 + f * .25, 190, 300, { form: 1 }) + NATUR.wolke(1560 + f * .25, 260, 340, { form: 2 });
+  // Erde unter dem Gras: ein dünner Streifen mit Steinen und Wurzeln, dann hört es auf
+  const unten = x => Y + 150 + 15 * Math.sin(x / 90) + 9 * Math.sin(x / 37 + 1), rand = []; for (let x = 1860; x >= 60; x -= 30) rand.push([x, unten(x)]);
+  s += V([[140, Y - 46], [1780, Y - 46], [1880, Y + 44], [40, Y + 44]]) + V([[40, Y + 44], [1880, Y + 44], ...rand], RP);
+  for (let i = 0; i < 15; i++) { const x = 110 + i * 122 + 40 * zufall(i), y = Y + 74 + 34 * zufall(i + 30); s += G(x, y, D("M-20,8Q-24,-10 -4,-13Q18,-14 22,2Q20,13 0,13Q-14,13 -20,8Z", WEISS, 3.5), 40 * zufall(i + 9) - 20, .7 + .5 * zufall(i + 5)); }
+  for (let i = 0; i < 9; i++) { const x = 170 + i * 200 + 60 * zufall(i + 60), u = unten(x) - 6, l = 46 + 50 * zufall(i + 70), b = 14 * Math.sin(f * .07 + i); s += S(`M${r1(x)},${r1(u)}q${r1(12 + b * .3)},${r1(l * .5)} ${r1(b)},${r1(l)}M${r1(x + 5)},${r1(u + l * .36)}q18,8 ${r1(24 + b * .6)},${r1(l * .3)}`, 5); }
+  const halm = (x, y, i) => { const b = 7 * wind + 5 * Math.sin(f * .13 + i); return `M${r1(x - 9)},${r1(y)}q-2,-16 ${r1(-10 + b)},-28M${r1(x)},${r1(y)}q0,-22 ${r1(b)},-40M${r1(x + 9)},${r1(y)}q3,-14 ${r1(12 + b)},-25`; };
+  let gras = ""; for (let i = 0; i < 17; i++) { const x = 130 + i * 104 + 30 * zufall(i + 40); if (x < 400 || x > 1330) gras += halm(x, Y - 14 + 34 * zufall(i + 80), i); } s += S(gras, 3.5);
+  // Heringe und Leinen: sie reichen eine Handbreit in die Erde
+  const seil = (x, y, zx) => S(`M${x},${y}L${zx},${Y + 4}`, 5) + stange([zx - 5, Y - 14], [zx + 9, Y + 104], 10);
+  // Innenraum mit Tisch
+  s += V([[430, Y], [430, 470], [860, 250], [1290, 470], [1290, Y]]) + S(`M560,${Y}V420M1160,${Y}V420`, 3.5) + stange([860, 330], [860, 96], 12);
+  const t = Math.floor(f / 4) % 2 * 7, a = { x: 806, y: Y, g, blick: 90, wer: "brille", arme: [{ zu: [898, 734 - t], hand: "offen" }, { zu: [910, 727 + t], hand: "offen" }], beine: [{ fuss: [844, Y] }, { fuss: [852, Y - 8] }], sitz: [800, Y - 60], seh: [.3, .5], mund: "laecheln", lid: M.lid(f, 2) };
+  s += stange([430, Y + 20], [430, 470], 12) + stange([1290, Y + 20], [1290, 470], 12) + R(738, Y - 60, 126, 60) + S(`M738,${Y - 44}h126`, 3.5) + M.zeichne(a) + S(`M900,762V${Y}M1130,762V${Y}`, 12) + R(868, 742, 290, 20) + D("M886,740h120l46,-104h-12l-46,104z", INK) + S("M1080,742v-44h30v44");
+  s += fahne(867, 98) + zelttuch([[380, 480], [860, 235], [1340, 480]]) + seil(384, 482, 236) + seil(1336, 482, 1486);
+  // Girlande unter dem Dach
+  const P = u => [mische(436, 1284, u), 494 + 16 * 4 * u * (1 - u) + 4 * wind * Math.sin(u * 7)]; s += S("M" + [...Array(25)].map((_, i) => P(i / 24).map(r1).join(",")).join("L"), 5);
+  for (let i = 0; i < 9; i++) { const p = P((i + .5) / 9); s += G(p[0], p[1], V([[-24, 0], [24, 0], [0, 40]], i % 2 ? RP : WEISS), 6 * Math.sin(f * .12 + i)); }
+  s += S([360, 470, 640, 980, 1200, 1370].map((x, i) => halm(x, Y + 22 + 12 * zufall(i), i + 20)).join(""), 3.5);
+  return `<g transform="translate(0 ${r1(-fahrt)})">${s}</g>`;
+}) };
+
+/* ---- 847 Diesmal ein Fundament ------------------------------------------
+   Die zweite Hälfte von 315 allein: Schubkarre, Beton, Haus. An der Klingel steht, wer hier bleibt. */
+const p42fundament = (() => {
+  const TEXTE = { klingel: "VERKEHRSPLANUNG" }, VOR = 170, KLINGT = 300;
+  return { n: 190, ...eigen(f => {
+    const u = weg(f + VOR, KLINGT, 10), B = 300, x = 74, y = 588; let s = p42zelt.bild(f + VOR);
+    if (u > 0) s += G(x + B * (1 - u), y, R(0, 0, B * u, 62) + (u > .97 ? `<text x="${B / 2}" y="42" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="31" fill="${INK}">${TEXTE.klingel}</text>` : "")) + R(400, y - 6, 66, 74) + K(433, y + 31, 17) + K(433, y + 31, 6, INK, 0) + treffer(f + VOR, KLINGT + 2, 433, y + 31, 44, 66, 7, 0, PI2 * 6 / 7);
+    return s;
+  }) };
+})();
+
+Object.assign(EFFEKTE, { p42zelt, p42leiter, p42stein, p42hammer, p42geruest, p42loch, p42klotz, p42klinke, p42wand, p42waage, p42holme, p42sprossen, p42geprueft, p42wiese, p42fundament });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p42zelt = gestrafft(EFFEKTE.p42zelt, [[66, 86], [203, 214], [226, 246]]);
 EFFEKTE.p42klinke = gestrafft(EFFEKTE.p42klinke, [[4, 34], [110, 120], [175, 186], [277, 291]]);

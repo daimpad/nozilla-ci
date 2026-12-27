@@ -50,6 +50,21 @@
     }
   },
   {
+    "id": "haus-am-kran",
+    "js": "p30Haus",
+    "nr": 727,
+    "name": "Haus am Kran",
+    "kategorie": "themenbilder",
+    "text": "Ein fertiges Haus hängt noch am Kran, die Fußmatte liegt schon. Unten steht jemand mit Einkaufstaschen und sucht nach dem Schlüssel. Es passt zu Umzügen, die weiter wirken, als sie sind.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 240,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Einzug vor der Übergabe"
+    }
+  },
+  {
     "id": "weiche", "nr": 256,
     "js": "p30Weiche",
     "name": "Weiche",
@@ -77,6 +92,25 @@
     }
   },
   {
+    "id": "umweg-aus-gewohnheit",
+    "js": "p30Umweg",
+    "nr": 728,
+    "name": "Umweg aus Gewohnheit",
+    "kategorie": "themenbilder",
+    "text": "Drei Umleitungsschilder werden abgebaut. Der erste Wagen fährt aus Gewohnheit trotzdem im Bogen, der zweite geradeaus. Es passt zu alten Abläufen, die ihren Anlass überleben.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 236,
+      "enden": {
+        "bogen": 236,
+        "gerade": 320
+      },
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Gewohnheit ohne Anlass"
+    }
+  },
+  {
     "id": "hoehle", "nr": 266,
     "js": "p30Hoehle",
     "name": "Höhlenmalerei",
@@ -95,11 +129,26 @@
     "js": "p30Teppich",
     "name": "Wandteppich",
     "kategorie": "themenbilder",
-    "text": "Die Handlung läuft als langes gesticktes Band vorbei, eine Nadel stickt den Vordruck Stich für Stich nach. Es passt zur Chronik eines Vorhabens.",
+    "text": "Die Handlung läuft als langes gesticktes Band vorbei, eine Nadel stickt den Vordruck Stich für Stich nach. In der zweiten Fassung kommen vier Listen aus vier Schubladen und werden zusammengestickt. Es passt zur Chronik eines Vorhabens.",
     "film": {
       "lauf": "schleife",
       "gruen": true,
       "zweck": "Chronik eines Vorhabens"
+    }
+  },
+  {
+    "id": "gesticktes-band",
+    "js": "p30Band",
+    "nr": 731,
+    "name": "Gesticktes Band",
+    "kategorie": "themenbilder",
+    "text": "Ein gesticktes Band mit sechs Stationen vom Zweck bis zum Bericht zieht vorbei. In der zweiten Fassung näht die Nadel das Ende an den Anfang, in der dritten dreht sich das Band als Ring, und mit jeder Runde werden die Stiche feiner. Es passt zu Planung, die von vorn beginnt und genauer wird.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 288,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Kreislauf, der genauer wird"
     }
   },
   {

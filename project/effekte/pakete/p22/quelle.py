@@ -66,3 +66,5 @@ F("geht", gang(90, 2)); F("steht", [pose(90), pose(45), pose(0)]); F("vorn", fol
 teile = {"p22-" + k: teil(k, 4) for k in ("laterne", "fahrrad", "akten", "karton")}
 teile |= {"p22-" + k: teil(k, 2.2) for k in ("rathaus", "haus-gross", "baum-gross")}
 schreibe_paket(HIER, {}, {}, teile)
+from koepfe import koepfe
+koepfe(HIER, {"bob-mit-pony": ("bob-mit-pony",)})

@@ -9,4 +9,4 @@ b.zeichen("0123456789aBcDeF")
 b.fertig(sys.argv[1] if len(sys.argv) > 1 else None)
 
 # Köpfe der Personen aus MENSCH (510, 511, 513)
-koepfe(HIER, {"brille": ("runde-brille",), "schnauz": ("schnauzer",), "dutt": ("dutt",)})
+koepfe(HIER, {"brille": ("runde-brille",), "schnauz": ("schnauzer",), "dutt": ("dutt",), "locs": ("locs",)})

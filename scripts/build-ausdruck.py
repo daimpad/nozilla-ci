@@ -57,6 +57,7 @@ KO = B.KO
 sys.path.insert(0, os.path.join(CI, "scripts"))
 import aussehen as AU  # noqa: E402
 import blasen as BL  # noqa: E402
+import halten as HA  # noqa: E402
 RX, HB, HR, KOPF_Z, HUEFTE, BEIN_S = B.RX, B.HB, B.HR, B.KOPF_Z, B.HUEFTE, B.BEIN_S
 S2 = math.sqrt(2)
 SCHULTER = (15, 0.0, 57)              # Ursprung der Armpunkte in ARME
@@ -444,8 +445,11 @@ def _armform(h, theta, seite):
     Punkten oder ein Übergang ("zwischen", a, b, e)."""
     if isinstance(h, tuple) and h and h[0] == "zwischen":
         return KO.uebergang(_armform(h[1], theta, seite), _armform(h[2], theta, seite), h[3])
-    if h == "haengend":
+    if h == "haengend" or isinstance(h, tuple) and h and h[0] == "halten" and h[1] == "tief":
         return B.haengend(theta, seite)
+    if isinstance(h, tuple) and h and h[0] == "halten":
+        return KO.arm([(x - 1 if x > SCHULTER[0] else x * KO.SCHULTER[0] / SCHULTER[0], v, z)
+                       for x, v, z in halte_punkte(*h[1:], theta, seite)], "locker", "halten")
     name = h if isinstance(h, str) else None
     pts, hand = [], ARM_HAND.get(name, "locker")
     t = math.radians(round(theta / 45) * 45)
@@ -483,9 +487,9 @@ def _lage(name, xy, tf, kopf, theta):
         # vor Bauch oder Brust, geht nur der Unterarm nach vorn: Dahinter sähe er abgeschnitten aus
         # (Auftraggeber, 25. 12. 2026).
         return "kreuzt" if name in ("haende_bauch", "verschraenkt", "verschraenkt_u") and math.cos(math.radians(theta)) > 0.1 else "hinten"
-    if name in ("haende_bauch", "unterarme_vor", "daumen", "uhr") and math.cos(math.radians(round(theta / 45) * 45)) > 0.9:
+    if name in ("haende_bauch", "unterarme_vor", "daumen", "uhr", "halten") and math.cos(math.radians(round(theta / 45) * 45)) > 0.9:
         return "kreuzt"               # von vorn hängt der Ellbogen neben dem Körper, nur der Unterarm liegt davor
-    if math.cos(math.radians(theta)) < -0.3 and name in ("verschraenkt", "verschraenkt_u", "haende_bauch", "haende_brust", "kinn", "uhr"):
+    if math.cos(math.radians(theta)) < -0.3 and name in ("verschraenkt", "verschraenkt_u", "haende_bauch", "haende_brust", "kinn", "uhr", "halten"):
         # von hinten verdeckt der Körper die Hände vor Bauch, Brust und Kinn; schräg liegt der nahe Arm davor
         return "vorn" if tf[0] > 0.02 else "hinten"
     if name in ("kinn", "haengend", "locker", "ohr", "hueften", "schwingen_vor", "schwingen_zurueck") and math.cos(math.radians(round(theta / 45) * 45)) > 0.5:
@@ -662,12 +666,14 @@ def _hocker(k):
 
 def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
           neigung=0.0, kopf_dz=0.0, arme=("haengend", "haengend"), beine="stehen", lehne=0.0,
-          zeichen_=(), merkmal=None, gruen=False, augen_r=None, gruen_haken=False, aussehen=()):
+          zeichen_=(), merkmal=None, gruen=False, augen_r=None, gruen_haken=False, aussehen=(), haelt=None):
     """Die Figur aus Teilen, Fußpunkt (0, 0). arme = (links, rechts) im Bild.
     neigung: Kopf in Grad (positiv im Uhrzeigersinn), lehne: Körper in Grad zur
     Blickrichtung (sichtbar nur schräg und im Profil). Die Form
     rechnet kontur.py. aussehen: Namen aus scripts/aussehen (Haare,
-    Kleidung, Statur …); ohne Angabe ist es die Grundfigur."""
+    Kleidung, Statur …); ohne Angabe ist es die Grundfigur. haelt: ein Ding aus halten.py."""
+    if haelt:
+        arme = halte_arme(arme, haelt, theta)
     if math.sin(math.radians(theta)) < -0.1:      # nach links ist das Spiegelbild von nach rechts, auch die Neigung des Kopfes
         neigung = -neigung
     if aussehen:
@@ -679,9 +685,56 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
         with AU.masse(aussehen):
             return _figur(k * AU.skala(aussehen), theta, augen, brauen, AU.mund(aussehen, mund), blick, blick_y, neigung,
                           kopf_dz, arme, beine, lehne, zeichen_, merkmal, augen_r, gruen_haken, aussehen,
-                          bartmund=AU.bartmund(aussehen, mund))
+                          bartmund=AU.bartmund(aussehen, mund), haelt=haelt)
     return _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme, beine, lehne, zeichen_, merkmal,
-                  augen_r, gruen_haken)
+                  augen_r, gruen_haken, haelt=haelt)
+
+
+def halte_arme(arme, haelt, theta):
+    """Die Arme einer Figur, die etwas hält. Ein Ding in einer Hand liegt schräg und im Profil in der nahen, sonst
+    verschwände es hinter dem Körper; der andere Arm behält seine Geste."""
+    e = HA.HALTEN[haelt]
+    griff = ("halten", e["griff"], *e["hand"])
+    if e["griff"] == "beide":
+        return griff, griff
+    frei = next((a for a in arme[::-1] if a not in RUHEND), arme[0])
+    return (griff, frei) if math.sin(math.radians(round(theta / 45) * 45)) > 0.1 else (frei, griff)
+
+
+def halte_punkte(griff, x, z, theta, seite):
+    """Ellbogen und Handgelenk eines haltenden Arms, wie in ARME. x ist der Abstand der Hand von der Mitte."""
+    if griff == "tief":
+        return ARME["haengend"][1]
+    t = math.radians(round(theta / 45) * 45)
+    if math.cos(t) < -0.9:
+        return [(22, 0, 42), (12, 0.2, 40)]           # von hinten verdeckt der Körper die Hände
+    if griff == "eine":
+        return [(20, 0.05, 42), (x, 0.55, z)]
+    # Von vorn steht der Ellbogen weiter außen als die Hand, sonst wiese sie vom Ding weg
+    return [(max(22, x + 8), 0, z), (x, 0.4, z - 4 if x < 21 else 36)] if math.cos(t) > 0.9 else [(22, 0.15, 44), (17, 0.5, z)]
+
+
+def halte_ding(haelt, k, theta, form, arme, hebung):
+    """(hinter dem Körper, davor): das Ding in den Händen und die Hände, die es greifen."""
+    e, t = HA.HALTEN[haelt], math.radians(round(theta / 45) * 45)
+    beide = e["griff"] == "beide"
+    seite = 1 if beide else -1 if math.sin(t) > 0.1 else 1
+    g = KO._loese(_armform(arme[(seite + 1) // 2], theta, seite), seite, theta)["T"]
+    p = HA.Pinsel(KO.punkt, theta, k, f, (g[0], g[1] / KO.EINHEIT, g[2]), UMRISS, seite,
+                  wende=HA.WENDE if e.get("flach") and abs(math.cos(t)) < 0.1 else 0)
+    if math.cos(t) < -0.9 and not (e.get("breit") or e["griff"] == "tief"):
+        return "", ""                 # der Körper verdeckt es ganz
+    e["zeichne"](p)
+    hinten = math.cos(t) < -0.1 and (beide or abs(math.sin(t)) < 0.1)
+    # Von hinten rückt es tiefer: Vorn heißt im Bild auch oben, und neben dem Hals stünden sonst Ecken
+    dy = -hebung * k + (HA.HINTEN * k if math.cos(t) < -0.9 and beide else 0)
+    ding = f'<g transform="translate(0 {f(dy)})">{"".join(p.aus)}</g>' if dy else "".join(p.aus)
+    if hinten:
+        return ding, ""
+    for s in ([-1, 1] if beide and abs(math.sin(t)) < 0.1 else [-1 if math.sin(t) > 0 else 1] if beide else [seite]):
+        ding += (f'<path d="{KO.umriss_pfad(form["handformen"][s].exterior, k)}" fill="{FL}" stroke="{INK}" '
+                 f'stroke-width="{UMRISS}" stroke-linejoin="round"/>')
+    return "", ding
 
 
 def kopf_lage(k=1.0, theta=0, neigung=0.0, kopf_dz=0.0, arme=("haengend", "haengend"), beine="stehen", lehne=0.0,
@@ -699,7 +752,7 @@ def kopf_lage(k=1.0, theta=0, neigung=0.0, kopf_dz=0.0, arme=("haengend", "haeng
 
 
 def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme, beine, lehne, zeichen_, merkmal,
-           augen_r, gruen_haken, aussehen=(), _nur_lage=False, bartmund=None):
+           augen_r, gruen_haken, aussehen=(), _nur_lage=False, bartmund=None, haelt=None):
     t = math.radians(round(theta / 45) * 45)
     frei = isinstance(beine, dict)          # Beine als Punkte (Bewegungen)
     hebung = beine["hebung"] if frei else BEINE[beine][2]
@@ -727,7 +780,8 @@ def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme
         kopfteil = f'<g transform="rotate({f(neigung)} {f(hx)} {f(hy + hr * 0.95)})">{kopfteil}</g>'
     if hebung and merkmal:                # Merkmale am Körper heben und senken sich mit ihm
         m_h, m_k = (f'<g transform="translate(0 {f(-hebung * k)})">{m}</g>' if m else "" for m in (m_h, m_k))
-    s = (_hocker(k) if hocker else "") + m_h + koerper + m_k + kopfteil
+    d_h, d_v = halte_ding(haelt, k, theta, form, arme, hebung) if haelt else ("", "")
+    s = (_hocker(k) if hocker else "") + m_h + d_h + koerper + m_k + d_v + kopfteil
     # Zeichen
     sx = 1 if math.sin(t) >= -0.01 else -1
     # Ein erhobener Arm auf dieser Seite: das Zeichen wechselt die Seite

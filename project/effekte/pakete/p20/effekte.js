@@ -203,9 +203,30 @@ const schwarm = {
 
 /* ---- 184 Fließende Verwandlung ------------------------------------------ */
 const verwandlung = {
-  n: 240,
-  baue(svg) {
+  n: 240, varianten: { dinge: "Ordner, Laptop, Haus", formular: "Formular, Datei, Karteikarte, Datensatz" },
+  /* Vier flache Stationen: Umriss (Vieleck) und Innenlinien, Mitte (960, 480) */
+  blaetter() {
+    const X = 960, Y = 480, q = (x, y, b, h) => [[x, y, x + b, y], [x + b, y, x + b, y + h], [x + b, y + h, x, y + h], [x, y + h, x, y]].map(l => l.map((v, i) => v + (i % 2 ? Y : X))), z = (x, y, b) => [x + X, y + Y, x + X + b, y + Y];
+    // Formular: Kopfzeile, Felder mit Bezeichnung, zwei Kästchen, Unterschrift
+    const formular = [[[-250, -350], [250, -350], [250, 350], [-250, 350]], [z(-200, -290, 230), z(-200, -262, 150), ...[-200, -110, -20].flatMap(y => [z(-200, y - 14, 90), ...q(-200, y, 400, 48)]), ...q(-200, 80, 40, 40), z(-140, 100, 150), ...q(-200, 146, 40, 40), z(-140, 166, 190), z(20, 290, 180), z(-200, 290, 130)]];
+    // Datei: ein Blatt im Bildschirmformat mit umgeknickter Ecke und Marke
+    const datei = [[[-230, -300], [110, -300], [230, -180], [230, 300], [-230, 300]], [[X + 110, Y - 300, X + 110, Y - 180], [X + 110, Y - 180, X + 230, Y - 180], z(-160, -90, 320), z(-160, -40, 320), z(-160, 10, 220), ...q(-160, 110, 200, 110), z(-130, 145, 140), z(-130, 180, 90)]];
+    // Karteikarte: quer, mit Reiter, Kopflinie und Zeilen
+    const karte = [[[-380, -200], [-340, -262], [-120, -262], [-80, -200], [380, -200], [380, 240], [-380, 240]], [z(-310, -226, 160), z(-380, -110, 760), z(-330, -154, 260), z(-330, -40, 660), z(-330, 30, 660), z(-330, 100, 660), z(-330, 170, 420)]];
+    // Datensatz: eine Zeile einer Tabelle, vier Felder, das erste mit einer Nummer
+    const satz = [[[-620, -80], [620, -80], [620, 80], [-620, 80]], [[X - 450, Y - 80, X - 450, Y + 80], [X - 90, Y - 80, X - 90, Y + 80], [X + 300, Y - 80, X + 300, Y + 80], z(-560, -24, 50), z(-560, 0, 50), z(-560, 24, 50), z(-400, -16, 250), z(-400, 18, 160), z(-40, -16, 280), z(-40, 18, 200), z(350, -16, 200), z(350, 18, 120)]];
+    return [formular, datei, karte, satz].map(([e, l]) => {
+      // 360 Punkte gleichmäßig auf dem Umriss, vom Punkt oben über der Mitte an
+      const P = [...e, e[0]], L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), ganz = L.reduce((a, b) => a + b), an = d => { let i = 0; while (i < L.length - 1 && d > L[i]) d -= L[i++]; const u = d / L[i]; return [X + mische(P[i][0], P[i + 1][0], u), Y + mische(P[i][1], P[i + 1][1], u)]; };
+      let r = [...Array(360)].map((_, i) => an(ganz * i / 360)); const st = r.reduce((b, p, i) => { const w = Math.abs(Math.atan2(p[1] - Y, p[0] - X) + Math.PI / 2); return w < b[1] ? [i, w] : b; }, [0, 9])[0];
+      return { u: r.map((_, i) => r[(st + i) % 360]), l, d: "M" + ecken(e.map(p => [p[0] + X, p[1] + Y])) + "Z" };
+    });
+  },
+  baue(svg, variante) {
     svg.innerHTML = grund("p20v-r", "");
+    if (variante === "formular") {
+      this.b = this.blaetter(); this.f = neu(svg, `<path fill="${WEISS}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`).firstChild; this.i = neu(svg, linie("", 5)).firstChild; return;
+    }
     const namen = ["ordner", "laptop", "wohnhaus"];
     this.o = namen.map(n => {
       const o = gerueckt(svg, "p20-" + n, "p20v-r", 960, 480), u = MASS["p20-umriss"][n].map(p => [p[0] + o.dx, p[1] + o.dy]);
@@ -219,6 +240,13 @@ const verwandlung = {
     this.i = neu(svg, linie("", 4)).firstChild;
   },
   zeige(f) {
+    if (this.b) {
+      // je Station 60 Bilder: stehen, Innenlinien ziehen sich ein, Umriss fließt, Innenlinien wachsen; zuletzt steht der Datensatz
+      const k = Math.min(Math.floor(f / 60), 3), t = f - k * 60, A = this.b[k], B = this.b[Math.min(k + 1, 3)], fluss = k < 3 && t >= 22 && t < 50, u = sanft(anteil(t, 22, 28)), s = Math.sin(Math.PI * u);
+      this.f.setAttribute("d", k === 3 || t < 22 ? A.d : !fluss ? B.d : "M" + ecken(A.u.map((a, i) => { const b = B.u[i], w = i / 360 * PI2; return [mische(a[0], b[0], u) + s * 22 * Math.sin(w * 5 + t * 0.22), mische(a[1], b[1], u) + s * 22 * Math.cos(w * 4 - t * 0.2)]; })) + "Z");
+      const l = k === 3 ? A.l : t < 22 ? A.l.slice(0, Math.ceil(A.l.length * (1 - anteil(t, 14, 8)))) : t < 48 ? [] : B.l.slice(0, Math.ceil(B.l.length * anteil(t, 47, 12)));
+      this.i.setAttribute("d", l.map(q => `M${r1(q[0])},${r1(q[1])}L${r1(q[2])},${r1(q[3])}`).join("")); return;
+    }
     // je Station 80 Bilder: stehen, Innenlinien ziehen sich ein, Umriss fließt, Innenlinien wachsen
     const T = 80, k = Math.floor(f / T), t = f - k * T, A = this.o[k], B = this.o[(k + 1) % 3], steht = t < 26 || t >= 76, u = sanft(anteil(t, 34, 30)), s = Math.sin(Math.PI * u);
     this.o.forEach((o, i) => { o.g.style.display = steht && i === (t < 26 ? k : (k + 1) % 3) ? "" : "none"; });

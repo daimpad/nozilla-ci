@@ -66,6 +66,15 @@ HAND = {
     "seil-durchs-nadeloehr": 53,    # das Seil stößt an die Nadel
     "sofa-im-treppenhaus": 111,     # das Sofa steckt fest
     "solo": 196,                    # die Lücke im Notenblatt schließt sich
+    # Neue Motive vom 27. 12. 2026: Läuft die Bewegung bis zum Schluss, hielt die Messung das letzte Bild für einen Aufprall
+    "alle-pumpen-mit": 294,         # alle drei drücken zugleich
+    "boot-im-aktenmeer": 98,        # das Boot liegt frei zwischen den Akten
+    "fahrrad-zu-dritt": 74,         # der Lenker schlägt ein
+    "heisse-liste": 20,             # die Liste landet bei der Nächsten
+    "karton-an-der-kasse": 93,      # die Hand ist oben
+    "muehle-riemen": 240,           # das Brot ist fertig
+    "sehrohr-ins-eigene-dach": 190, # das Auge schaut ins Zimmer
+    "vertrag-an-faeden": 15,        # der Faden zieht den Arm hoch
 }
 
 

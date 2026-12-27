@@ -95,7 +95,7 @@
   "nr": 494,
   "name": "Nebelhorn",
   "kategorie": "themenbilder",
-  "text": "Ein Boot steckt im Nebel. Ein tiefer Ton rollt als Bögen heran und schiebt eine Gasse frei. Es passt zu Orientierung durch ein klares Signal.",
+  "text": "Ein Boot steckt im Nebel. Ein tiefer Ton rollt als Bögen heran und schiebt eine Gasse frei. In der zweiten Fassung schwimmt links und rechts davon je eine Boje mit Schild. Es passt zu Orientierung durch ein klares Signal.",
   "film": {
    "lauf": "einmal",
    "ende": 278,
@@ -117,6 +117,20 @@
    "danach": "steht",
    "gruen": true,
    "zweck": "Unsicherheit benennen"
+  }
+ },
+ {
+  "id": "gesicht-auf-der-scheibe",
+  "nr": 808,
+  "js": "p52aussen",
+  "name": "Gesicht auf der Scheibe",
+  "kategorie": "themenbilder",
+  "text": "Von draußen gesehen: Die Scheibe ist innen beschlagen. Ein Finger malt ein Gesicht hinein, und es sieht müde aus. Es passt zu schlechter Luft und langen Sitzungen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 190,
+   "danach": "steht",
+   "zweck": "Schlechte Luft im Raum"
   }
  }
 ]

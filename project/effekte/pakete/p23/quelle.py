@@ -3,6 +3,7 @@ import os, sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER + "/../../kern")
 from szenenbau import *
+from koepfe import koepfe
 
 T = [{"bild": 0, "stufe": "totale", "motive": ["buehne"]}]
 z, spur, m = {}, {}, {}
@@ -20,3 +21,4 @@ m["p23-vor"] = {"orte": [list(g.fussort("a", i)) for i in [10, *bilder]], "s": b
 teile = {"p23-" + k: teil(k, s) for k, s in {"stuhl": 4, "telefon": 6}.items()}
 schreibe(HIER, z, m, spur, teile)
 print(m)
+koepfe(HIER, {"locken": ("locken-kurz",)})

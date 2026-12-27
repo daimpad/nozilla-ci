@@ -155,8 +155,8 @@ function staub(f, ab, x, y, breit = 90, n = 6, g = 26, w = 3.5) {
 
 /* ---- 626 Kitzliges Formular ------------------------------------------------ */
 const p65Formular = {
-  n: 262, B: 640, OBEN: 84, HOCH: 760,
-  baue(svg) {
+  n: 262, B: 640, OBEN: 84, HOCH: 760, varianten: { drei: "Drei Felder bleiben", sechs: "Elf Felder, sechs fallen, fünf bleiben" },
+  baue(svg, variante) {
     svg.innerHTML = grund("p65a-r", NATUR.platte(110, 1810, 1010, { tiefe: 110 }));
     [this.feld, this.blatt, this.vorn, this.hand] = lagen(svg, 4);
     // Hand mit Stift: einmal gezeichnet, danach nur verschoben; der Nullpunkt ist die Spitze
@@ -166,6 +166,12 @@ const p65Formular = {
     // Felder: x, y, Breite, Höhe; drei bleiben am Schluss, neu geordnet
     this.felder = [[-270, 262, 250, 46], [20, 262, 250, 46], [-270, 336, 120, 46], [-130, 336, 120, 46], [20, 336, 250, 46], [-270, 410, 540, 46], [-270, 484, 170, 46], [-80, 484, 170, 46], [110, 484, 160, 46], [-270, 558, 250, 46], [20, 558, 110, 46], [150, 558, 120, 46], [-270, 632, 540, 46]];
     this.rest = [[-270, 286, 540, 78], [-270, 416, 540, 78], [-270, 546, 540, 78]];
+    this.sechs = variante === "sechs";
+    if (this.sechs) {   // elf Felder zum Nachzählen; PL: Feld, das fällt, und wo es liegen bleibt
+      this.felder = [[-270, 262, 540, 46], [-270, 336, 250, 46], [20, 336, 250, 46], [-270, 410, 250, 46], [20, 410, 250, 46], [-270, 484, 250, 46], [20, 484, 250, 46], [-270, 558, 250, 46], [20, 558, 250, 46], [-270, 632, 250, 46], [20, 632, 250, 46]];
+      this.rest = [[-270, 262, 540, 58], [-270, 352, 540, 58], [-270, 442, 540, 58], [-270, 532, 540, 58], [-270, 622, 540, 58]];
+      this.fallen = [[320, 978, -5, 2], [1600, 975, 6, 4], [640, 992, 4, 5], [1280, 990, -6, 7], [470, 930, 5, 8], [1445, 926, -5, 9]];
+    }
     this.mime = mime(["ruhig", { da: 0 }], [[34, 9, ["staunt", { bx: .9, by: .9 }]], [58, 5, ["kneift", { mk: .5 }]], [66, 6, "lacht"], [92, 5, ["lacht", { mo: .5, mb: 20 }]], [150, 8, ["froh", { bx: 0, by: 0 }]], [170, 8, ["skeptisch", { bx: .9, by: .7 }]], [186, 6, ["kneift", { mk: .2, aufl: 1 }]], [208, 8, ["staunt", { bx: -.2, by: 1, mk: .5 }]], [222, 9, ["froh", { bx: .3, by: .3 }]]], 3);
   },
   zeige(f) {
@@ -180,7 +186,7 @@ const p65Formular = {
     let fl = ""; liste.forEach(([x, y, b, h], i) => { if (y > hh + 10) return; fl += eck(x + wind(y + h / 2), y, b, h, WEISS, 4) + (neuF ? "" : linie(`M${r1(x + 4 + wind(y + h / 2))},${y - 11}h${r1(30 + 50 * zufall(i))}`, 4)); });
     // erste Zeile: der Strich des Stifts, der alles auslöst
     const zg = anteil(f, 22, 12); if (!neuF && zg > 0) fl += linie(`M${r1(-250 + wind(285))},288` + [...Array(Math.ceil(zg * 12))].map((_, i) => `l9,${i % 2 ? 14 : -14}`).join(""), 5);
-    if (neuF) fl += haken(-214, 322, 84, weich(f, 200, 12), GRUEN, 5, 28);
+    if (neuF) fl += haken(-214, this.sechs ? 292 : 322, this.sechs ? 62 : 84, weich(f, 200, 12), GRUEN, 5, this.sechs ? 21 : 28);
     q += `<clipPath id="p65a-k"><rect x="-460" y="180" width="920" height="${r1(Math.max(hh - 180, 1))}"/></clipPath><g clip-path="url(#p65a-k)">${fl}</g>`;
     q += miene(wind(110), 104, 1.75, this.mime(f), { raster: "p65a-r" });
     if (rollt > .02) { const x = wind(hh), Rr = R * rollt; q += eck(-B / 2 + x - 8, hh - Rr * .4, B + 16, Rr * 2, WEISS, 6) + linie(`M${r1(-B / 2 + x + 20)},${r1(hh + Rr * .5)}h${r1(B - 90)}M${r1(-B / 2 + x + 90)},${r1(hh + Rr * 1.05)}h${r1(B - 130)}`, 3.5) + [-1, 1].map(s => `<ellipse cx="${r1(x + s * (B / 2 + 8))}" cy="${r1(hh + Rr * .6)}" rx="${r1(11 * rollt)}" ry="${r1(Rr)}"${strichArt(5, WEISS)}/>` + `<path d="M${r1(x + s * (B / 2 + 8))},${r1(hh + Rr * .1)}a${r1(5 * rollt)},${r1(Rr * .5)} 0 1 1 -${r1(3 * rollt)},${r1(Rr * .8)}"${strichArt(3.5)}/>`).join(""); }
@@ -188,7 +194,7 @@ const p65Formular = {
     setze(this.blatt, eck(560, 34, 800, 26, WEISS, 5) + an(960, OBEN, q, dreh) + eck(842, OBEN - 40, 236, 54, INK, 5) + eck(900, OBEN - 58, 118, 26, WEISS, 5));
     // überflüssige Felder fallen aus der Rolle, prallen auf und bleiben liegen
     let ab = ""; const PL = [[430, 975, -7], [1290, 968, 9], [640, 988, 4], [1130, 985, -12], [860, 972, 6], [980, 996, -3], [300, 990, 12], [1480, 988, -6], [740, 965, -10], [1210, 1000, 3]];
-    PL.forEach(([zx, zy, w], i) => { const t0 = 96 + i * 3.1, t = f - t0; if (t < 0) return; const F = this.felder[(i * 4 + 1) % 13], b = Math.min(F[2], 250), n = 15, u = Math.min(t / 26, 1), x0 = 960 + (zufall(i) - .5) * 420, y0 = OBEN + 300, hoehe = fall(t, n, zy - 23 - y0, .16), x = mische(x0, zx, Math.min(t / 22, 1)), dr = w + (x0 < zx ? -1 : 1) * 200 * Math.max(1 - t / 22, 0) ** 1.5 * (i % 2 ? 1 : .6); ab += an(x, zy - 23 - hoehe, eck(-b / 2, -23, b, 46, WEISS, 4.5), dr); void u; });
+    (this.sechs ? this.fallen : PL).forEach(([zx, zy, w, nr], i) => { const t0 = 96 + i * (this.sechs ? 4 : 3.1), t = f - t0; if (t < 0) return; const F = this.felder[nr ?? (i * 4 + 1) % 13], b = Math.min(F[2], 250), n = 15, u = Math.min(t / 26, 1), x0 = 960 + (zufall(i) - .5) * 420, y0 = OBEN + 300, hoehe = fall(t, n, zy - 23 - y0, .16), x = mische(x0, zx, Math.min(t / 22, 1)), dr = w + (x0 < zx ? -1 : 1) * 200 * Math.max(1 - t / 22, 0) ** 1.5 * (i % 2 ? 1 : .6); ab += an(x, zy - 23 - hoehe, eck(-b / 2, -23, b, 46, WEISS, 4.5), dr); void u; });
     setze(this.feld, ab);
     // Hand: schreibt, kitzelt, weicht zurück, kommt vorsichtig wieder
     const pf = [[0, 1140, 640], [20, 710, 372], [34, 818, 372], [44, 905, 520], [50, 1010, 560], [56, 930, 600], [62, 1040, 560], [68, 960, 620], [74, 1030, 600], [92, 1420, 560], [160, 1420, 560], [184, 860, 470], [192, 800, 430], [199, 704, 408], [204, 734, 436], [212, 788, 374], [218, 806, 380], [240, 1400, 640]];
@@ -592,9 +598,12 @@ const p65Post = {
 };
 
 /* ---- 635 Geräte im Ruhestand ----------------------------------------------- */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p65Bank = {
-  n: 296, SITZ: 716, BODEN: 930,
-  baue(svg) {
+  n: 296, SITZ: 716, BODEN: 930, varianten: { handy: "Ein fast neues Handy setzt sich dazu", rechner: "Ein junger Rechner mit Kursprogramm setzt sich dazu" }, TEXTE: { rechner: "KURSPROGRAMM" },
+  baue(svg, v) {
+    this.rechner_ = v === "rechner"; this.NB = this.rechner_ ? 236 : 168; this.NH = this.rechner_ ? 262 : 316;
     const { SITZ, BODEN } = this; svg.innerHTML = grund("p65j-r"); const w = this.welt = neu(svg, "");
     neu(w, NATUR.platte(30, 1890, BODEN + 20, { tiefe: 130 }) + NATUR.wolke(420, 150, 230, { form: 0 }) + NATUR.wolke(1240, 110, 170, { form: 2 }));
     // Bank: Lehne aus drei Latten hinten, Sitz vorn; rechts ein Laternenmast mit Kalender
@@ -614,7 +623,9 @@ const p65Bank = {
   roehre(m, f) { return linie("M-40,-262L-96,-352M40,-262L88,-344", 6) + kreis(-96, -352, 8, WEISS, 5) + kreis(88, -344, 8, WEISS, 5) + eck(-166, -262, 332, 262, WEISS, 6) + `<path d="M-142,-226Q-142,-240 -128,-240Q-22,-248 82,-240Q96,-240 96,-226Q102,-134 96,-44Q96,-30 82,-30Q-22,-22 -128,-30Q-142,-30 -142,-44Q-148,-134 -142,-226Z"${strichArt(5, WEISS)}/>` + linie("M-118,-206l28,-16M-118,-184l58,-34", 4) + kreis(130, -206, 15, WEISS, 5) + kreis(130, -160, 15, WEISS, 5) + linie("M118,-104h26M118,-88h26M118,-72h26M118,-56h26", 5) + miene(-22, -150, 1.45, m, { ab: 32, mund: 45 }); },
   kassette(m, f) { const d = f * 5, spule = x => kreis(x, -56, 23, WEISS, 4.5) + an(x, -56, linie("M0,-14V14M-12,-7L12,7M-12,7L12,-7", 4.5), d); return linie("M-120,-206v-42h240v42", 9) + eck(-160, -208, 320, 208, WEISS, 6) + eck(-84, -92, 168, 72, "url(#p65j-r)", 5) + spule(-46) + spule(46) + [-122, 122].map(x => kreis(x, -56, 25, "url(#p65j-r)", 5)).join("") + miene(0, -156, 1.12, m, { ab: 33, mund: 40 }); },
   // Handy: schmal, blank, aber mit Sprüngen im Glas
-  handy(m, risse) { let s = eck(-84, -316, 168, 316, WEISS, 6) + eck(-71, -290, 142, 254, WEISS, 4.5) + eck(-18, -308, 36, 9, INK, 0) + miene(0, -188, 1.02, m, { ab: 32, mund: 45, raster: "p65j-r" }); if (risse > 0) { const w = 4 + 1.6 * Math.max(Math.sin(risse), 0); s += linie("M71,-262L38,-248L44,-232L18,-240L4,-262L-14,-256M38,-248L30,-272L44,-290M44,-232L62,-214L71,-216M18,-240L14,-228M-71,-78L-44,-92L-30,-72L-4,-82M-44,-92L-50,-116M-30,-72L-34,-50L-22,-36M-34,-50L-60,-44", w * .8); } return s; },
+  handy(m, risse) { if (this.rechner_) return this.rechner(m, risse); let s = eck(-84, -316, 168, 316, WEISS, 6) + eck(-71, -290, 142, 254, WEISS, 4.5) + eck(-18, -308, 36, 9, INK, 0) + miene(0, -188, 1.02, m, { ab: 32, mund: 45, raster: "p65j-r" }); if (risse > 0) { const w = 4 + 1.6 * Math.max(Math.sin(risse), 0); s += linie("M71,-262L38,-248L44,-232L18,-240L4,-262L-14,-256M38,-248L30,-272L44,-290M44,-232L62,-214L71,-216M18,-240L14,-228M-71,-78L-44,-92L-30,-72L-4,-82M-44,-92L-50,-116M-30,-72L-34,-50L-22,-36M-34,-50L-60,-44", w * .8); } return s; },
+  // Rechner: aufgeklappt, der Bildschirm ist das Gesicht und hat Falten auf der Stirn, um die Augen und am Mund; auf der Kante steht, was er kann
+  rechner(m, risse) { const w = 4 + (risse > .02 ? 1.2 * Math.max(Math.sin(risse), 0) : 0); return eck(-118, -262, 236, 206, WEISS, 6) + eck(-103, -248, 206, 178, PAPIER, 4.5) + miene(0, -152, 1.12, m, { ab: 36, mund: 44, raster: "p65j-r" }) + linie("M-46,-232q12,-8 23,0t23,0t23,0t23,0M-34,-219q9,-6 17,0t17,0t17,0t17,0M-92,-164l17,7M-94,-151h18M-92,-138l17,-7M92,-164l-17,7M94,-151h-18M92,-138l-17,-7M-44,-112q-9,11 -5,24M44,-112q9,11 5,24", w * .82) + eck(-124, -56, 248, 56, WEISS, 6) + wort(this.TEXTE.rechner, 0, -28, 31); },
   sitzt(x, y, koerper, f, i, { b = 300, bau = 1, neig = 0, arme = "", sx = 1, sy = 1 } = {}) { const S = this.SITZ, p = 13 * Math.sin(f * .1 + i * 1.9) * bau; const be = [-1, 1].map(q => { const hx = x + q * b * .2, fx = hx + p * (q < 0 ? 1 : -.8), L = 118 * bau; return L > 8 ? linie(`M${r1(hx)},${S + 6}q${r1(4)},${r1(L * .5)} ${r1(fx - hx)},${r1(L)}`, 7) + an(fx, S + 12 + L, `<path d="M-13,6h30q4,-15 -11,-16h-9q-10,1 -10,16Z"${strichArt(5, WEISS)}/>`, (q < 0 ? 1 : -.8) * p * -.5) : ""; }).join(""); return [an(x, y, koerper + arme, neig, sx, sy), be]; },
   zeige(f) {
     const { SITZ, BODEN } = this, zu = weich(f, 142, 26) * (1 - weich(f, 190, 20)), S = 1.08 + .36 * zu, cx = mische(960, 1150, zu), cy = mische(620, 540, zu); this.welt.setAttribute("transform", `translate(${r1(960 - cx * S)} ${r1(mische(620, 540, zu) - cy * S)}) scale(${S.toFixed(4)})`);
@@ -632,10 +643,10 @@ const p65Bank = {
       for (const s of [-1, 1]) { if (da < .5) continue; const sch = dreh_(s * b / 2, -h * .46), r0 = dreh_(...ruh(s)); let e = r0; const hfoto = s === q; if (hfoto && u > 0) e = [mische(r0[0], fx, u), mische(r0[1], fy, u)]; if (i === 2 && s === 1 && trost > 0) { const T = [1240 + 0, SITZ - 96]; e = [mische(r0[0], T[0] + 6, trost), mische(r0[1], T[1], trost)]; } const lachH = !hfoto && lachen > 0 ? 16 * Math.sin(f * .42 + i) : 0; if (hfoto && u > .02) arme += an(e[0] + 2, e[1] - 84 * u, this.foto(kerzen, f), q * 5 + 4 * Math.sin(f * .11 + i), Math.max(u, .02) * 1.24); arme += arm(sch, [e[0], e[1] + lachH], s, 7, .6, 14); }
     });
     // das neue Handy: kommt von rechts, springt hinauf, zeigt zwei Kerzen
-    if (f >= 84) { const L = 640, u = fahrt((f - 84) / 38), xw = 1980 - L * u, mm = this.neu_(f), X = 1272;
-      if (f < 124) unten += wesen({ x: xw, y: BODEN + 6, b: 168, h: 316, koerper: this.handy(mm, .01), beinl: 74, weg: L * u, S: 92, hub: 26, geht: 1 - weich(f, 119, 4), dir: -1, neig: -4, w: 7, spreiz: .2, arme: [null, null] });
-      else if (f < 138) { const v = (f - 124) / 14, x = mische(1340, X, v), y = mische(BODEN + 6 - 74, SITZ, v) - 170 * Math.sin(Math.PI * v); unten += wesen({ x, y: y + 74, b: 168, h: 316, koerper: this.handy(mm, .01), beinl: 74, neig: -8 * Math.sin(Math.PI * v), w: 7, spreiz: .2, arme: [[-120, -230], [120, -230]] }); }
-      else { const t = f - 138, sq = .09 * Math.exp(-t / 4) * Math.cos(t * .8), kopfh = weich(f, 224, 12) * (1 - weich(f, 268, 12)), nei = 5 * kopfh - 3 * weich(f, 270, 12) + 4 * hin, [o, be] = this.sitzt(X, SITZ, this.handy(mm, beug > .2 ? f * .5 : .01), f, 4, { b: 168, neig: nei, sx: 1 + sq, sy: 1 - sq }); oben += o; unten += be; const v = weich(f, 144, 10) * (1 - weich(f, 184, 10)), e = [mische(X - 98, X - 118, v), mische(SITZ - 40, SITZ - 300, v)]; if (v > .02) arme += an(e[0] + 4, e[1] - 84 * v, this.foto(2, f), -5, Math.max(v, .02) * 1.24); if (trost < .5 || v > 0) arme += arm([X - 82, SITZ - 150], e, -1, 7, .6, 14); arme += arm([X + 82, SITZ - 150], [X + 100, SITZ - 44], 1, 7, .6, 14); }
+    if (f >= 84) { const L = this.rechner_ ? 616 : 640, u = fahrt((f - 84) / 38), xw = 1980 - L * u, mm = this.neu_(f), X = this.rechner_ ? 1296 : 1272, { NB, NH } = this, sh = this.rechner_ ? 130 : 150;
+      if (f < 124) unten += wesen({ x: xw, y: BODEN + 6, b: NB, h: NH, koerper: this.handy(mm, .01), beinl: 74, weg: L * u, S: 92, hub: 26, geht: 1 - weich(f, 119, 4), dir: -1, neig: -4, w: 7, spreiz: .2, arme: [null, null] });
+      else if (f < 138) { const v = (f - 124) / 14, x = mische(X + 68, X, v), y = mische(BODEN + 6 - 74, SITZ, v) - 170 * Math.sin(Math.PI * v); unten += wesen({ x, y: y + 74, b: NB, h: NH, koerper: this.handy(mm, .01), beinl: 74, neig: -8 * Math.sin(Math.PI * v), w: 7, spreiz: .2, arme: [[-36 - NB / 2, -NH + 86], [36 + NB / 2, -NH + 86]] }); }
+      else { const t = f - 138, sq = .09 * Math.exp(-t / 4) * Math.cos(t * .8), kopfh = weich(f, 224, 12) * (1 - weich(f, 268, 12)), nei = 5 * kopfh - 3 * weich(f, 270, 12) + 4 * hin, [o, be] = this.sitzt(X, SITZ, this.handy(mm, beug > .2 ? f * .5 : .01), f, 4, { b: NB, neig: nei, sx: 1 + sq, sy: 1 - sq }); oben += o; unten += be; const v = weich(f, 144, 10) * (1 - weich(f, 184, 10)), e = [mische(X - 14 - NB / 2, X - 34 - NB / 2, v), mische(SITZ - 40, SITZ - 300, v)]; if (v > .02) arme += an(e[0] + 4, e[1] - 84 * v, this.foto(2, f), -5, Math.max(v, .02) * 1.24); if (trost < .5 || v > 0) arme += arm([X + 2 - NB / 2, SITZ - sh], e, -1, 7, .6, 14); arme += arm([X - 2 + NB / 2, SITZ - sh], [X + 16 + NB / 2, SITZ - 44], 1, 7, .6, 14); }
     }
     setze(this.geraete, oben + arme); setze(this.vorn, unten);
   }
