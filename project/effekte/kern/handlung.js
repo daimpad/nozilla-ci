@@ -32,6 +32,7 @@ const HANDLUNG = (() => {
 
   function plane(stueck, { ab: soll = [], viertel = [] } = {}) {
     const fehler = [], melde = m => { if (!fehler.includes(m)) fehler.push(m); }, nah = stueck.sicht === "nah", KANTE = nah && stueck.buehne === "kante", GRUND = KANTE ? 880 : nah ? 560 : stueck.boden ?? BODEN, G = stueck.g ?? 6;
+    for (const [n, svg] of Object.entries(stueck.gestalten || {})) REQUISIT[n] ??= requisitGestalt(n, svg);
     const dinge = {}, figuren = {}, haende = {}, reihe = [], kratzer = [], buehne = stueck.buehne ?? (nah ? "frei" : "platte");
     const pfad = (d, fuell, w = 5) => `<path d="${d}" fill="${fuell}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 
@@ -153,12 +154,12 @@ const HANDLUNG = (() => {
     }
     /* Wo eine Hand das Ding fasst; gilt vom Greifen bis zum Loslassen in jedem Bild */
     function griffAn(p, d, i, f, wie = d.art) {
-      const K = koerper(p, f), s = seiteVon(K.blick), g = p.g, b = breite(d, f), h = hoehe(d, f), [x, y] = lage(d, f), nah_ = nahe(s) === i;
+      const K = koerper(p, f), s = seiteVon(K.blick), g = p.g, b = breite(d, f), h = hoehe(d, f), [x, y] = lage(d, f), nah_ = nahe(s) === i, wort = d.R.duenn && (d.q.text || d.q.rueck) && b < 46 * g && h < 24 * g;   // ein Wort bleibt lesbar: die Hände fassen die Unterkante
       if (["stiel", "henkel", "hoch"].includes(wie)) { const P = punkt(d, d.R.an || [0, -d.R.h / 2], f); return { zu: wie === "hoch" && !nah_ ? [P[0], P[1] - 9 * g] : P, hand: "faust", haelt: wie === "stiel" && !s ? true : undefined }; }
       if (wie === "arm") return { zu: [x + s * 4 * g, y - 1.5 * g], hand: "offen" };
-      if (!s) { const v = Math.cos(K.blick * RAD) < 0 ? -1 : 1; return { zu: [x + (i ? 1 : -1) * v * Math.min(b / 2 - 1.2 * g, 24 * g), y - Math.min(h * 0.4, 12 * g)], hand: "locker", haelt: true }; }
+      if (!s) { const v = Math.cos(K.blick * RAD) < 0 ? -1 : 1; return { zu: [x + (i ? 1 : -1) * v * Math.min(b / 2 + (wort ? -2 : -1.2) * g, 24 * g), wort ? y + 1.4 * g : y - Math.min(h * 0.4, 12 * g)], hand: "locker", haelt: true }; }
       const kante = x - s * b / 2, tief = d.R.duenn ? Math.min(h * 0.3, 7 * g) : 2.5 * g;
-      return nah_ ? { zu: [kante + s * Math.min((d.R.duenn ? 4 : 5) * g, b * 0.6), y - tief], hand: "locker" } : { zu: [kante + s * Math.min(b * 0.8, 14 * g), y - (d.R.duenn ? 3 * g : 1.5 * g)], hand: "locker", lage: "hinten" };
+      return nah_ ? { zu: [kante + s * Math.min((d.R.duenn ? 4 : 5) * g, b * 0.6), wort ? y + 1.4 * g : y - tief], hand: "locker" } : { zu: [kante + s * Math.min(b * 0.8, 14 * g), y - (d.R.duenn ? 3 * g : 1.5 * g)], hand: "locker", lage: "hinten" };
     }
     const beideHaende = wie => !["stiel", "henkel", "arm"].includes(wie);
     function fasst(p, d, ab, n, wie = d.art) { const s0 = f => nahe(seiteVon(koerper(p, f).blick)); for (const i of [0, 1]) if (beideHaende(wie) || i === s0(ab + n)) p.arme[i].setze(ab, n, f => griffAn(p, d, i, f, wie)); }

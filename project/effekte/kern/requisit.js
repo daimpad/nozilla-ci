@@ -74,3 +74,10 @@ const requisitStift = (() => {
     return z;
   }, { satz, lang, schrift, rein, KLEINSTE, defs: '<pattern id="requisit-raster" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><circle cx="3" cy="3" r="1.3"/></pattern>' });
 })();
+/* Ein Fabelwesen oder Tier als Ding einer Handlung: seine Vorlage im Maß der Figur, die Linien so stark wie an ihr. Es steht, schaut nach rechts
+   und wird nicht getragen; spiegel: true schaut nach links. */
+const requisitGestalt = (name, svg) => {
+  const [x, y, b, h] = svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number), innen = svg.replace(/^[\s\S]*?<\/title>|<\/svg>\s*$/g, "");
+  return { zweck: name, gruppe: "gestalt", b: b * 4.5, h: -y * 4.5, griff: "fest", werte: {},
+    zeichne: (z, o) => `<g transform="scale(${r1(z.k * 4.5 * (o.spiegel ? -1 : 1) * 100) / 100} ${r1(z.k * 450) / 100})">${innen.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r1(w * 2 / (z.k * 4.5) * 100) / 100}"`)}</g>` };
+};
