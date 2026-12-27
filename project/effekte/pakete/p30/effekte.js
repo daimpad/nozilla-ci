@@ -157,8 +157,9 @@ const zeichenbild = [
   () => rechteck(-50, -50, 100, 100, "url(#p30a-r)", 6) + strich("M0,34V4C0,-14 -26,-6 -26,-28M0,4C0,-14 26,-6 26,-28M-36,-20L-26,-32L-14,-20M14,-20L26,-32L36,-20", 7),
 ];
 const p30Schilder = {
-  n: 246,
-  baue(svg) {
+  n: 246, varianten: { fragezeichen: "Am Ende ein Fragezeichen", zahl: "Am Ende eine Zahl" },
+  baue(svg, v) {
+    const TEXTE = { zahl: "19" }, zahl = v === "zahl";
     const s = this.s = 3.1, A = 11, B = 7, id = "p30a-r"; let d = "", g = "";
     for (let i = 0; i < 46; i++) { const r = 0.3 + 10.4 * zufall(i), l = zufall(i + 60) < 0.5 ? 0.3 + 2 * zufall(i + 90) : 4.8 + 2 * zufall(i + 90), p = ipw(r, l, 0, s); d += `M${ecken([p])}l-5,-12m5,12l3,-15m-3,15l9,-10`; }
     for (let i = 0; i < 15; i++) d += `M${ecken([ipw(0.3 + i * 0.75, 3.5, 0, s)])}L${ecken([ipw(0.65 + i * 0.75, 3.5, 0, s)])}`;
@@ -175,11 +176,11 @@ const p30Schilder = {
       const p = ipw(r, l, 0, s); schiebe(e, ...p); this.t.push({ hoch: h * s + 100 * g, e: e.firstChild, g: e, y: r + l, ab: 34 + 128 * Math.pow(v, 0.8), k: i });
     }
     // als letztes ein übergroßes Fragezeichen mitten auf dem Weg
-    { const e = neu(w, `<g></g>`), r = 6.3, l = 4.3, h = 34; e.setAttribute("clip-path", "url(#p30a-k)"); e.firstChild.innerHTML = `<path d="M0,0V${-h * s}"${linie(24)}/><path d="M0,-2V${-h * s}" stroke="${WEISS}" stroke-width="13"/><g transform="translate(0 ${-h * s - 84}) scale(2.1)">${zeichenbild[6]()}</g>`; schiebe(e, ...ipw(r, l, 0, s)); this.t.push({ hoch: h * s + 210, e: e.firstChild, g: e, y: r + l, ab: 186, k: 70 }); }
+    { const e = neu(w, `<g></g>`), r = 6.3, l = 4.3, h = 34; e.setAttribute("clip-path", "url(#p30a-k)"); e.firstChild.innerHTML = `<path d="M0,0V${-h * s}"${linie(24)}/><path d="M0,-2V${-h * s}" stroke="${WEISS}" stroke-width="13"/><g transform="translate(0 ${-h * s - 84}) scale(2.1)">${zahl ? rechteck(-62, -50, 124, 100, WEISS, 6) + `<text y="32" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="88">${TEXTE.zahl}</text>` : zeichenbild[6]()}</g>`; schiebe(e, ...ipw(r, l, 0, s)); this.t.push({ hoch: h * s + 210, e: e.firstChild, g: e, y: zahl ? 99 : r + l, ab: 186, k: 70 }); }
     this.fig = neu(w, ""); this.t.push({ g: this.fig, y: 8.1 });
     this.t.sort((a, b) => a.y - b.y).forEach(o => w.append(o.g)); this.t = this.t.filter(o => o.e);
     const g_ = 2.38, A_ = ipw(1.1, 3.5, 0, s), Z_ = ipw(4.6, 3.5, 0, s), kopf = d => [[-15, -81], [15, -81]].map(([a, b]) => ({ zu: [Z_[0] + a * g_, Z_[1] + (b + d) * g_], hand: "offen" }));
-    this.wer = person({ wer: "seitenscheitel", g: g_, x: A_[0], y: A_[1], blick: 45, wege: [{ ab: 0, geh: Z_, takt: 10, schritt: 24 }, { ab: 116, dreh: 0, n: 10 }], haltung: [
+    this.wer = person({ wer: zahl ? "lang-mittelscheitel" : "seitenscheitel", g: g_, x: A_[0], y: A_[1], blick: 45, wege: [{ ab: 0, geh: Z_, takt: 10, schritt: 24 }, { ab: 116, dreh: 0, n: 10 }], haltung: [
       [40, 8, f => ({ kopf: { neig: 0 }, brauen: "hoch", mund: "klein", seh: [0, 0] })],
       [64, 7, { kopf: { neig: -7 }, seh: [-1.6, 0] }], [80, 7, { kopf: { neig: 5 }, seh: [1.6, 0] }], [96, 7, { kopf: { neig: -5 }, seh: [-1.6, 0] }],
       [120, 9, f => ({ kopf: { neig: 4 * Math.sin((f - 120) * .22) }, seh: [0, 0], augen: "gross", brauen: "sorge", mund: "welle", arme: kopf(0) })]] });

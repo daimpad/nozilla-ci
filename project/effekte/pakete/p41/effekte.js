@@ -765,5 +765,63 @@ const p41schalter = (() => {
   };
 })();
 
-Object.assign(EFFEKTE, { p41rohrpost, p41tuer, p41umzug, p41sofa, p41klingel, p41burg, p41schild, p41fenster, p41matte, p41schalter });
+/* ---- 805 Zugbrücke von außen: dieselbe Burg, wir stehen bei den Gästen ----------------- */
+const p41aussen = (() => {
+  const id = "p41e", B = 880, G = 4.1, UFER = 690, GX = 1250, WD = 170, TOR = 420, L = GX - UFER + 34, DI = 46, FU = B + 10;
+  const zinnen = (a, b, y) => { let d = `M${a},${y}`; for (let x = a; x < b - 1; x += 88) d += `V${y - 54}H${Math.min(x + 48, b)}V${y}H${Math.min(x + 88, b)}`; return d; };
+  const kette = (a, b, durch = 0) => { const q = `M${ecken([a])}Q${ecken([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + durch]])} ${ecken([b])}`; return strich(q, 15) + `<path d="${q}" fill="none" stroke="${WEISS}" stroke-width="5.5" stroke-dasharray="15 11"/>`; };
+  /* Brücke unter dem Winkel w (0 liegt sie, 90 Grad steht sie), wack drückt ihr freies Ende nach unten */
+  const bruecke = (w, wack = 0) => { const P = (l, h) => [GX - l * Math.cos(w) - h * Math.sin(w), B - l * Math.sin(w) + h * Math.cos(w) + wack * Math.sin(Math.PI * l / L)];
+    return [eck([P(0, 0), P(L * .25, 0), P(L * .5, 0), P(L * .75, 0), P(L, 0), P(L, DI), P(L * .75, DI), P(L * .5, DI), P(L * .25, DI), P(0, DI)], INK, 6) + strich(Array.from({ length: 9 }, (_, i) => zieh([P(52 + i * 60, 3), P(52 + i * 60, DI - 3)])).join(""), 4, WEISS)
+      + [110, 290, 470].map(l => eck([P(l - 11, -7), P(l + 11, -7), P(l + 11, DI + 7), P(l - 11, DI + 7)], WEISS, 5)).join("") + ring(...P(L - 50, 0), 13, WEISS, 5) + ring(...P(0, 14), 18, WEISS, 6) + ring(...P(0, 14), 5, INK, 0), P(L - 50, 0)]; };
+  return {
+    n: 232, varianten: { wartet: "Brücke oben, drei warten", steg: "Ein Steg wird danebengelegt", kurbel: "Brücke unten, Kurbel auch außen" },
+    baue(svg, v) {
+      this.v = v || "wartet";
+      svg.innerHTML = grund(id, `<defs><pattern id="${id}d" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${INK}"/><circle cx="4.5" cy="4.5" r="1.5" fill="${WEISS}"/></pattern></defs>`) + "<g></g><g></g>";
+      this.g = svg.lastElementChild;
+      // Burgmauer im Raster, damit die hellen Fenster zu sehen sind; davor der Torturm im Schnitt
+      let s = form(zinnen(GX + WD, 2010, 300) + `V${B}H${GX + WD}Z`, `url(#${id})`, 5);
+      s += form(`M-60,${B}H${UFER}V1130H-60Z`, WEISS, 6) + form(`M${GX},${B}H2000V1130H${GX}Z`, WEISS, 6) + strich([0, 1, 2, 3, 4].map(i => `M${UFER - 40 - i * 130},${B + 60 + (i % 2) * 50}h50M${GX + 60 + i * 150},${B + 70 + (i % 2) * 40}h60`).join(""), 3.5);
+      s += form(zinnen(GX - 20, GX + WD + 20, 130) + `V196H${GX + WD}V${B - TOR}H${GX}V196H${GX - 20}Z`, WEISS, 6);
+      let z = ""; for (let i = 0; i < 9; i++) z += `M${GX + 14 + (i % 3) * 52},${220 + Math.floor(i / 3) * 58 + (i % 2) * 20}h34v18h-34z`; s += strich(z, 2.5);
+      s += kiste(GX, B - TOR, WD, TOR, `url(#${id}d)`, 6) + kiste(GX - 12, B - TOR - 14, WD + 24, 28, WEISS, 5);
+      svg.children[svg.children.length - 2].innerHTML = s;
+    },
+    fenster(f) {                                                                    // drüben brennt Licht, die Kerze flackert
+      return [[1530, 430], [1740, 430]].map(([x, y], i) => { const fl = 3 * Math.sin(f * .31 + i * 2);
+        return kiste(x - 52, y, 104, 140, WEISS, 6) + strich(`M${x},${y}V${y + 140}M${x - 52},${y + 58}H${x + 52}`, 4) + kiste(x - 9, y + 92, 18, 48, WEISS, 4) + form(`M${r1(x + fl)},${y + 58}q13,16 0,32q-13,-16 0,-32Z`, WEISS, 4) + kiste(x - 66, y + 140, 132, 16, WEISS, 5); }).join("");
+    },
+    zeige(f) {
+      const v = this.v; let s = this.fenster(f) + NATUR.wasser(id + "w", f, { oben: 1002, unten: 1130, links: UFER + 3, rechts: GX - 3, welle: 8, laenge: 150 });
+      const RO = [GX, B - TOR - 96], fig = (a, l) => stelle(spiel(f, { y: FU, blick: 90, ...MIENE.ruhig, ...a }, l)).svg;
+      const liegt = v === "kurbel", druck = [74, 100].reduce((q, a) => q + 15 * Math.max(0, Math.sin(Math.PI * anteil(f, a, 20))), 0) + (f > 136 ? 3 * Math.abs(Math.sin(f * .3)) * (1 - anteil(f, 196, 14)) : 0), [br, sp] = bruecke(liegt ? 0 : Math.PI / 2, liegt ? druck : 0);
+      s += kette(sp, RO, liegt ? 26 : 0) + kiste(GX - 6, RO[1] - 18, 46, 36, PAPIER, 5) + br;
+      if (v === "wartet") {
+        const oben = { seh: [.7, -.7], kopf: { neig: -7 } };
+        s += fig({ wer: "ein-zopf-vorn", x: 400, g: G, saat: 2, ...oben }, [[66, 14, { seh: [.4, .8], kopf: { neig: 9 } }], [128, 14, { ...oben }]])
+          + fig({ wer: "zwei-knoten", x: 200, g: 2.7, saat: 5, ...oben }, [[150, 14, { seh: [.5, -.9], kopf: { neig: -12 } }]])
+          + fig({ wer: "locken-kurz", x: 592, g: 2.9, saat: 7, ...oben }, [[30, 12, { arme: [{ winkel: [118, 6], hand: "zeigen" }, {}] }], [70, 14, { arme: HAENGT }], [150, 16, { seh: [.6, 0], kopf: { neig: 4 } }]]);
+      } else if (v === "steg") {
+        // Der Steg steht aufrecht am Ufer und wird umgelegt; er trägt zu derselben Tür
+        const LG = GX - UFER + 130, FX = UFER - 50, k = anteil(f, 44, 40), w = Math.PI / 2 * (1 - Math.pow(k, 2.4)), n = f - 84, ho = feder(n, 14, .9, 6), Q = (l, h) => [FX + l * Math.cos(w) - h * Math.sin(w) * -1, B + 26 - l * Math.sin(w) + h * Math.cos(w) - Math.max(0, ho) * l / LG];
+        const steg = eck([Q(0, -22), Q(LG, -22), Q(LG, 4), Q(0, 4)], WEISS, 6) + strich(Array.from({ length: 11 }, (_, i) => zieh([Q(34 + i * 62, -20), Q(34 + i * 62, 2)])).join(""), 3.5);
+        const an = [FX - 8, B - 42 * G], P0 = { wer: "bob-mit-pony", x: FX - 92, g: G, saat: 3, ...MIENE.ernst, arme: [{ zu: [FX - 16, B - 54 * G], hand: "offen" }, { zu: [FX - 16, B - 40 * G], hand: "offen" }] };
+        const z = fig(P0, [[28, 14, { lehne: 9, ...MIENE.muehe, arme: [{ zu: [FX + 16, B - 54 * G], hand: "offen" }, { zu: [FX + 10, B - 40 * G], hand: "offen" }] }], [56, 12, { lehne: 0, arme: [{ winkel: [66, 10], hand: "offen" }, { winkel: [58, 14], hand: "offen" }], ...MIENE.staunt }], [94, 10, { arme: HAENGT, ...MIENE.froh }], [110, "geh", GX + 84, { dauer: 84, schritt: 21 }], [196, 12, { blick: 0, ...MIENE.froh }]]);
+        s += steg + staub(n, GX + 60, B + 6, 1.6, 8, 22) + schlag(n, GX + 60, B - 4, 50, 7, -3, -.2, 40, 6) + z;
+      } else {
+        // Winde außen: Bock, Trommel, grüne Kurbel; die Kette liegt am Boden zur Brücke
+        const KX = 130, KY = 670, kn = [KX - 40, KY - 46];
+        s += kette([KX + 30, KY + 20], [UFER - 34, B + 4], 120) + eck([[KX - 62, B], [KX - 30, KY - 30], [KX + 30, KY - 30], [KX + 62, B]], WEISS, 6) + strich(`M${KX - 50},${B - 84}H${KX + 50}`, 5) + ring(KX, KY, 46, WEISS, 6) + strich([0, 1, 2, 3].map(i => `M${KX},${KY}l${r1(44 * Math.cos(i * Math.PI / 2 + .5))},${r1(44 * Math.sin(i * Math.PI / 2 + .5))}`).join(""), 4) + strich(zieh([[KX, KY], kn]), 20) + strich(zieh([[KX, KY], kn]), 10, GRUEN) + ring(...kn, 14, GRUEN, 5) + ring(KX, KY, 10, WEISS, 5);
+        const wippt = a => [[a, 8, { huefte: [0, 5], lehne: 4 }], [a + 10, 9, { huefte: [0, 0], lehne: 0 }]], sinkt = x => druck * Math.sin(Math.PI * klemm((GX - x) / L, 0, 1));
+        const q = spiel(f, { wer: "ein-zopf-vorn", x: 560, y: FU, g: G, blick: 90, saat: 2, ...MIENE.ernst, seh: [.4, .9], kopf: { neig: 9 } }, [[22, "geh", 800, { dauer: 40, schritt: 20 }], [64, 8, { arme: BREIT }], ...wippt(74), ...wippt(100), [122, 10, { arme: HAENGT, ...MIENE.froh, seh: [0, 0], kopf: { neig: 0 } }], [136, "geh", GX + 84, { dauer: 58, schritt: 21 }], [198, 12, { blick: 0 }]]);
+        if (f >= 62 && f < 136) { const h = sinkt(q.x); q.y += h; q.beine = q.beine.map(b => ({ ...b, fuss: [b.fuss[0], b.fuss[1] + h] })); }
+        s += fig({ wer: "zwei-knoten", x: 270, g: 2.7, saat: 5, seh: [.6, .3] }, [[128, 10, MIENE.froh], [146, "geh", 860, { dauer: 78, schritt: 21 }]]) + fig({ wer: "locken-kurz", x: 410, g: 2.9, saat: 7, seh: [.6, .5] }, [[120, 10, MIENE.froh], [140, "geh", 1060, { dauer: 78, schritt: 21 }]]) + stelle(q).svg;
+      }
+      setze(this.g, s);
+    }
+  };
+})();
+
+Object.assign(EFFEKTE, { p41rohrpost, p41tuer, p41umzug, p41sofa, p41klingel, p41burg, p41aussen, p41schild, p41fenster, p41matte, p41schalter });
 }

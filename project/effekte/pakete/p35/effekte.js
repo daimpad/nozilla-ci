@@ -207,18 +207,22 @@ const p35faehre = {
 
 /* ---- 361 Goldwäsche ------------------------------------------------------------- */
 const p35goldwaesche = {
-  n: 255,
-  baue(svg) {
+  n: 255, varianten: { korn: "Ein Korn bleibt", fuenf: "Kiesel mit Fragezeichen, fünf Körner bleiben", "zu-zweit": "Fünf Körner, jemand zieht mit leerer Pfanne weiter" },
+  baue(svg, v) {
+    this.fuenf = v === "fuenf" || v === "zu-zweit"; this.zweit = v === "zu-zweit";
     svg.innerHTML = blatt0("p35c", "<g></g>"); const w = this.w = svg.lastElementChild;
     let k = ""; for (let i = 0; i < 26; i++) { const x = -260 + i * 100 + 40 * zufall(i), g = 16 + 22 * zufall(i + 4); k += vieleck(`M${r1(x - g)},566q${r1(g * 0.1)},${r1(-g)} ${r1(g)},${r1(-g)}t${r1(g)},${r1(g)}Z`, i % 3 ? WEISS : "url(#p35c)", 4); }
     const berg = (x, y, b, h) => vieleck(`M${x - b},${y}L${x - b * 0.35},${y - h * 0.62}L${x - b * 0.2},${y - h * 0.56}L${x},${y - h}L${x + b * 0.28},${y - h * 0.6}L${x + b * 0.4},${y - h * 0.64}L${x + b},${y}Z`, WEISS, 5) + strich(`M${x},${y - h}L${x + b * 0.08},${y - h * 0.7}L${x - b * 0.04},${y - h * 0.5}L${x + b * 0.1},${y - h * 0.24}M${x + b * 0.42},${y - h * 0.4}L${x + b * 0.36},${y - h * 0.2}`, 3.4);
     w.innerHTML = berg(240, 560, 460, 380) + berg(1660, 560, 520, 460) + berg(1130, 560, 330, 230) + k;
-    this.fern = neu(w, ""); this.fig = neu(w, ""); this.nah = neu(w, ""); this.pfanne = neu(w, "");
+    this.fern = neu(w, ""); if (this.zweit) this.andere = neu(w, ""); this.fig = neu(w, ""); this.nah = neu(w, ""); this.pfanne = neu(w, "");
     this.St = Array.from({ length: 13 }, (_, i) => ({ g: 18 + 10 * zufall(i * 3), a: i * 2.4, r: 0.2 + 0.72 * ((i * 0.618) % 1), ab: 34 + i * 9.6 + (i > 10 ? (i - 10) * 6 : 0), s: i % 2 ? 1 : -1 })); this.St[12].r = 0.04; this.St[12].ab = 172;
+    if (this.fuenf) this.St.forEach(k => { k.g *= 1.32; });
   },
   zeige(f) {
+    // Zu zweit beginnt es, wo die andere Fassung endet: Die fünf Körner liegen schon da
+    const bild = f; if (this.zweit) f = 215 + f % 1 + Math.min(f, 39);
     // Ruhiger Zug auf die Pfanne
-    const zoom = mische(1.14, 1.6, weg(f, 150, 60)), Y = 850, X = 960; this.w.setAttribute("transform", `translate(${r1(X - X * zoom)} ${r1(mische(-30, 640 - 640 * 1.6, (zoom - 1.14) / 0.46))}) scale(${r1(zoom * 1000) / 1000})`);
+    const zoom = this.zweit ? 1.14 : mische(1.14, 1.6, weg(f, 150, 60)), Y = 850, X = 960; this.w.setAttribute("transform", `translate(${r1(X - X * zoom)} ${r1(mische(-30, 640 - 640 * 1.6, (zoom - 1.14) / 0.46))}) scale(${r1(zoom * 1000) / 1000})`);
     // Wiegen: links, rechts, im Takt der Kiesel
     const ruhig = 180, takt = 19.2, q = f < 24 ? 0 : Math.sin((f - 24) / takt * Math.PI) * (1 - anteil(f, ruhig - 12, 12)), g = 5, rx = 160, ry = 60;
     const w = q * 0.17, M_ = [X - 14 * q, 716 + 5 * Math.abs(q)], c = Math.cos(w), s = Math.sin(w), P = (x, y) => [M_[0] + x * c - y * s, M_[1] + x * s + y * c], L = P(-rx + 4, 4), R = P(rx - 4, 4);
@@ -226,17 +230,32 @@ const p35goldwaesche = {
     setze(this.fern, wasser("p35c", f, 556, { x0: -500, x1: 2400, a: 6, l: 90, v: 2.4, unten: 1300 }));
     setze(this.nah, wasser("p35c", f + 40, 730, { x0: -500, x1: 2400, a: 10, l: 150, v: 3, unten: 1300 }) + strich(`M${X - 130},752q130,26 260,0M${X - 160},${r1(778 + 4 * Math.sin(f * 0.2))}q160,30 320,0`, 4));
     // Pfanne: außen, Mulde, Riffeln
-    let t = "", drueber = ""; const kern = (x, y, g, n) => am(x, y, vieleck(`M${r1(-g)},${r1(g * 0.12)}Q${r1(-g * 0.9)},${r1(-g * 0.7)} ${r1(-g * 0.1)},${r1(-g * 0.72)}T${r1(g)},${r1(-g * 0.05)}Q${r1(g * 0.8)},${r1(g * 0.6)} ${r1(g * 0.05)},${r1(g * 0.58)}T${r1(-g)},${r1(g * 0.12)}Z`, n % 3 === 0 ? "url(#p35c)" : WEISS, 4.4));
+    let t = "", drueber = ""; const kern = (x, y, g, n) => am(x, y, vieleck(`M${r1(-g)},${r1(g * 0.12)}Q${r1(-g * 0.9)},${r1(-g * 0.7)} ${r1(-g * 0.1)},${r1(-g * 0.72)}T${r1(g)},${r1(-g * 0.05)}Q${r1(g * 0.8)},${r1(g * 0.6)} ${r1(g * 0.05)},${r1(g * 0.58)}T${r1(-g)},${r1(g * 0.12)}Z`, n % 3 === 0 && !this.fuenf ? "url(#p35c)" : WEISS, 4.4) + (this.fuenf ? `<text x="0" y="${r1(g * 0.36)}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="${r1(Math.max(g * 1.15, 28))}">?</text>` : ""));
     const lage = []; this.St.forEach((k, n) => {
       const dr = f < 24 ? 0 : (Math.min(f, 176) - 24) * 0.055, a = k.a + dr * (1.2 - k.r * 0.4), x0 = 126 * k.r * Math.cos(a) + (f >= 24 ? 26 * -q * (1 - k.r) : 0), y0 = 40 * k.r * Math.sin(a); if (f < k.ab) { lage.push([y0, kern(...P(x0, y0 - 4), k.g, n)]); return; }
       const u = (f - k.ab) / 15, von = P(x0, y0), nach = [X + k.s * (300 + 70 * zufall(n + 9)), 770 + 30 * zufall(n)]; if (u < 1) { const rand = P(k.s * rx, -10), x = mische(von[0], nach[0], u), y = mische(von[1], nach[1], u) - 340 * u * (1 - u) * (1 - 0.3 * u); drueber += am(x, y, kern(0, 0, k.g, n), ` rotate(${r1(u * 200 * k.s)})`); } else drueber += spritzer(nach[0], nach[1], (u - 1) * 15 / 18, 0.8) + (u < 3 ? `<ellipse cx="${r1(nach[0])}" cy="${r1(nach[1] + 4)}" rx="${r1(30 + (u - 1) * 50)}" ry="${r1(8 + (u - 1) * 12)}" fill="none" stroke="${INK}" stroke-width="3.5"/>` : "");
     });
     lage.sort((a, b) => a[0] - b[0]); const korn = f >= 176 ? P(0, 6) : null, winkel = r1(w * 180 / Math.PI);
     t = am(...M_, `<path d="M${-rx},0Q${-rx * 0.8},${ry * 1.9} 0,${ry * 1.95}T${rx},0Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${-rx * 0.74},${ry * 1.12}Q${-rx * 0.5},${ry * 1.62} 0,${ry * 1.66}" fill="none" stroke="${WEISS}" stroke-width="3.5" stroke-linecap="round"/><ellipse rx="${rx}" ry="${ry}" fill="${INK}" stroke="${INK}" stroke-width="5"/><ellipse rx="${rx - 14}" ry="${ry - 9}" fill="url(#p35cl)" stroke="${INK}" stroke-width="3.5"/><ellipse cy="5" rx="96" ry="31" fill="none" stroke="${INK}" stroke-width="3.5"/>`, ` rotate(${winkel})`);
-    if (korn) { const u = weg(f, 178, 12), g = 13 + 4 * u; t += am(korn[0], korn[1], vieleck(`M${-g},4L${-g * 0.5},${-g * 0.9}L${g * 0.5},${-g}L${g},0L${g * 0.4},${g * 0.8}L${-g * 0.6},${g * 0.7}Z`, GRUEN, 4)); const pu = 0.82 + 0.18 * Math.sin(f * 0.35); if (f > 184) t += strahlen(korn[0], korn[1], 27, 27 + 34 * weg(f, 184, 10) * pu, 9, 1, 4.6, -PI2 / 2 - 0.25, 0.25); }
+    if (this.fuenf && f >= 176) t += this.koerner(f, P);
+    else if (korn) { const u = weg(f, 178, 12), g = 13 + 4 * u; t += am(korn[0], korn[1], vieleck(`M${-g},4L${-g * 0.5},${-g * 0.9}L${g * 0.5},${-g}L${g},0L${g * 0.4},${g * 0.8}L${-g * 0.6},${g * 0.7}Z`, GRUEN, 4)); const pu = 0.82 + 0.18 * Math.sin(f * 0.35); if (f > 184) t += strahlen(korn[0], korn[1], 27, 27 + 34 * weg(f, 184, 10) * pu, 9, 1, 4.6, -PI2 / 2 - 0.25, 0.25); }
     // Der Goldwäscher steht im Wasser, beide Hände am Rand der Pfanne
-    const figur = M.stelle({ x: X, y: 850, g, blick: 0, wer: "stroh", lehne: 5 * q, lid: M.lid(f, 2), ...mien, arme: [{ zu: L, hand: "faust", lage: "vorn" }, { zu: R, hand: "faust", lage: "vorn" }], ding: "@@" }), [vor, haendeV] = figur.svg.split("@@");
+    const figur = M.stelle({ x: X, y: 850, g, blick: 0, wer: this.fuenf ? "mittelscheitel" : "stroh", lehne: 5 * q, lid: M.lid(f, 2), ...mien, arme: [{ zu: L, hand: "faust", lage: "vorn" }, { zu: R, hand: "faust", lage: "vorn" }], ding: "@@" }), [vor, haendeV] = figur.svg.split("@@");
+    if (this.zweit) this.zieht(bild);
     setze(this.fig, vor); setze(this.pfanne, t + lage.map(a => a[1]).join("") + haendeV + drueber);
+  },
+  /* Fünf Körner nebeneinander in der Mulde, eines nach dem anderen beginnt zu glänzen */
+  koerner(f, P) {
+    let t = ""; [[-62, 4], [-30, -14], [2, 10], [36, -12], [66, 6]].forEach(([x, y], i) => { const [a, b] = P(x, y + 4), g = 11 + 3 * weg(f, 178 + 3 * i, 10), pu = 0.8 + 0.2 * Math.sin(f * 0.35 + i * 1.3); t += am(a, b, vieleck(`M${-g},4L${-g * 0.5},${-g * 0.9}L${g * 0.5},${-g}L${g},0L${g * 0.4},${g * 0.8}L${-g * 0.6},${g * 0.7}Z`, GRUEN, 4), ` rotate(${i * 47})`); const s = weg(f, 186 + 5 * i, 8); if (s > 0) t += strahlen(a, b, 20, 20 + 17 * s * pu, 5, 1, 3.6, -Math.PI + 0.35, -0.35); });
+    return t;
+  },
+  /* Die zweite Person watet mit leerer Pfanne weiter den Bach hinauf und hält dort an */
+  zieht(f) {
+    const g = 3.1, von = 1240, bis = 1530, y = 712, p = spiel(f, { x: von, y, g, blick: 90, wer: "brille", saat: 5, mund: "ruhig", seh: [0.4, 0.7] }, [[8, 9, { blick: 90 }], [44, "geh", bis, { takt: 12, schritt: 17, arme: [{ winkel: [44, 62], hand: "faust" }, { winkel: [44, 62], hand: "faust" }] }], [150, 12, { kopf: { neig: 9 }, seh: [0.3, 0.9] }]]);
+    p.arme = [{ winkel: [44, 62], hand: "faust", lage: "vorn" }, { winkel: [44, 62], hand: "faust" }]; const h = M.stelle(p).haende, m = [(h[0][0] + h[1][0]) / 2 + 26, (h[0][1] + h[1][1]) / 2 + 2];
+    const pf = am(...m, `<path d="M-82,0Q-66,58 0,60T82,0Z" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><ellipse rx="82" ry="19" fill="${INK}" stroke="${INK}" stroke-width="4"/><ellipse rx="70" ry="13" fill="url(#p35cl)" stroke="${INK}" stroke-width="3"/>`);
+    p.ding = pf; const x = p.x;
+    setze(this.andere, M.zeichne(p) + wasser("p35c", f, 648, { x0: x - 150, x1: x + 150, a: 0, l: 90, v: 2.4, unten: 736 }) + strich(`M${r1(x - 92)},652q92,20 184,0M${r1(x - 128)},${r1(672 + 3 * Math.sin(f * 0.2))}q128,24 256,0`, 3.5));
   }
 };
 

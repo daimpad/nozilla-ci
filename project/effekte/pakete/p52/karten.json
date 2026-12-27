@@ -118,5 +118,6 @@
    "gruen": true,
    "zweck": "Unsicherheit benennen"
   }
- }
+ },
+{"id": "gesicht-auf-der-scheibe", "nr": 808, "js": "p52aussen", "name": "Gesicht auf der Scheibe", "kategorie": "themenbilder", "text": "Von draußen gesehen: Die Scheibe ist innen beschlagen. Ein Finger malt ein Gesicht hinein, und es sieht müde aus. Es passt zu schlechter Luft und langen Sitzungen.", "film": {"lauf": "einmal", "ende": 190, "danach": "steht", "zweck": "Schlechte Luft im Raum"}}
 ]

@@ -335,9 +335,9 @@ const p29Reagenz = {
 
 /* ---- 248 Tauziehen ------------------------------------------------------- */
 const p29Tauziehen = {
-  n: 252, G: 4.4, B: 850,
-  baue(svg) {
-    const { B } = this, id = "p29e-r";
+  n: 252, G: 4.4, B: 850, varianten: { ziehen: "Bis es reißt", lesen: "Beide ziehen und lesen dabei" },
+  baue(svg, v) {
+    const { B } = this, id = "p29e-r"; this.lesen = v === "lesen";
     svg.innerHTML = grund(id, `<g><g></g><g></g></g><defs><clipPath id="p29e-k"><rect/></clipPath></defs>`);
     const w = this.w = svg.querySelector("svg > g"); [this.zimmer, this.leute] = w.children; this.klip = svg.querySelector("clipPath rect");
     // Zimmer im Schnitt auf einer Platte: zwei offene Türen, oben ein Balken
@@ -345,22 +345,24 @@ const p29Tauziehen = {
     this.zimmer.innerHTML = NATUR.platte(-560, 2480, B, { tiefe: 110, dicke: 22 }) + rechteck(300, 160, 1320, B - 192, WEISS, 5) + `<g transform="translate(960 330)">${rechteck(-120, -84, 240, 168, PAPIER, 5)}<path d="M0,-84V84M-120,0H120"${linie(3.5)}/>${rechteck(-140, 84, 280, 14, WEISS, 5)}</g>` + lampe(460) + lampe(1460) + [260, 1620].map(x => rechteck(x, 150, 40, 210, `url(#${id})`, 5)).join("") + rechteck(236, 116, 1448, 44, WEISS, 5);
     // Startplätze und Rückweg: Schritt für Schritt auseinander
     this.L = { ab: 62, takt: 8, schritt: 16 }; this.weit = 1000; this.an = 62 + gangdauer(this.weit, { g: this.G, takt: 8, schritt: 16 });
+    if (this.lesen) this.L.ab = this.an = 1e6;                                    // zweite Fassung: Keiner geht, der Bericht bleibt im Raum
   },
   // Schrittstellung: der nahe Fuß stemmt sich vorn ein
   stand(x, blick, q, nah) { const { G, B } = this; return steh(x, B, blick, G).map((l, i) => ({ ...l, fuss: [l.fuss[0] + (i === nah ? 9 : -9) * q * G, l.fuss[1]] })); },
   zeige(f) {
-    const { G, B, L } = this, ZU = 208, FLUG = 13, R = 23 * G, A0 = 960 - 118 - R, ring = f >= 8 && f < 62 ? Math.sin((f - 8) * PI2 / 36) * Math.min((f - 8) / 8, (62 - f) / 8, 1) : 0;
+    const { G, B, L, lesen } = this, ZU = lesen ? 1e6 : 208, FLUG = 13, R = 23 * G, A0 = 960 - (lesen ? 190 : 118) - R, liest = lesen ? [78, 104].map(a => weich(f, a, 16)) : [0, 0], ring = lesen ? Math.sin((f - 8) * PI2 / 36) * Math.min(Math.max(f - 8, 0) / 8, 1) * (1 - .82 * weich(f, 78, 40)) : f >= 8 && f < 62 ? Math.sin((f - 8) * PI2 / 36) * Math.min((f - 8) / 8, (62 - f) / 8, 1) : 0;
     const zurueck = f < ZU ? 0 : anteil(f, ZU, FLUG), nach = f - ZU - FLUG, zug = weich(f, 4, 8) * (f < ZU ? 1 : 0);
     // seite −1 steht links und blickt nach rechts, 1 steht rechts
     const leute = [-1, 1].map(q => {
-      const blick = q < 0 ? 90 : 270, x0 = 960 + q * (960 - A0), nah = q < 0 ? 0 : 1; let p = { x: x0, y: B, blick, beine: this.stand(x0, blick, q, nah), lehne: 0, huefte: [0, 0] };
+      const lt = liest[q < 0 ? 0 : 1], blick = q < 0 ? 90 : 270, x0 = 960 + q * (960 - A0), nah = q < 0 ? 0 : 1; let p = { x: x0, y: B, blick, beine: this.stand(x0, blick, q, nah), lehne: 0, huefte: [0, 0] };
       if (f >= L.ab && f < this.an) { const z = MENSCH.gang(f, { von: [x0, B], bis: [x0 + q * this.weit, B], g: G, blick, ...L }); p = { ...p, ...z, blick }; if (f < L.ab + 6) p.beine = MENSCH.misch({ beine: this.stand(x0, blick, q, nah) }, { beine: z.beine }, (f - L.ab) / 6).beine; }
       else if (f >= this.an) { const x1 = x0 + q * this.weit; p.x = mische(x1, x0, zurueck); p.beine = this.stand(p.x, blick, q, nah); if (f < this.an + 7) { const u = (f - this.an) / 7, ende = steh(p.x, B, blick, G); p.beine = p.beine.map((l, i) => ({ fuss: [mische(ende[i].fuss[0], l.fuss[0], weichU(u)), l.fuss[1] - 4 * G * Math.sin(Math.PI * weichU(u))], winkel: 0 })); } }
       p.lehne = -15 * zug * (1 + .45 * ring * -q) - (f >= this.an && f < ZU ? 4 * Math.sin(f * .5) * anteil(f, this.an, 6) : 0); p.huefte = [-3 * zug, 2.5 * zug];
+      if (lesen) p.lehne *= 1 - .5 * lt;
       if (zurueck > 0 && zurueck < 1) { // der Zug reißt beide von den Füßen, die Beine wehen hinterher
         const h = 70 * Math.sin(Math.PI * zurueck), v = Math.sin(Math.PI * Math.min(zurueck * 1.25, 1)); p.y = B - h; p.lehne = 34 * v; p.beine = [0, 1].map(i => ({ fuss: [p.x + q * (6 + 17 * v + 4 * i) * G, B - h - (3 + 11 * v + 3 * i) * G], winkel: 62 * v })); }
       else if (nach >= 0) { const s = Math.exp(-nach / 6); p.lehne = 12 * s * Math.cos(nach * .5); p.huefte = [0, 6 * s]; }
-      return { ...p, wer: q < 0 ? "dutt" : "vollbart", g: G, lid: MENSCH.lid(f, 5 + q), kopf: { neig: -p.lehne * .5 }, arme: [{}, {}], ...(zurueck > 0 && nach < 6 ? { augen: "gross", brauen: "hoch", mund: "staunen" } : zug > .5 ? { augen: "kneifen", mund: "gepresst", brauen: "sorge" } : { mund: "klein" }), nah };
+      return { ...p, wer: q < 0 ? "dutt" : "vollbart", g: G, lid: MENSCH.lid(f, 5 + q), kopf: { neig: -p.lehne * .5 }, arme: [{}, {}], ...(zurueck > 0 && nach < 6 ? { augen: "gross", brauen: "hoch", mund: "staunen" } : zug > .5 ? { augen: "kneifen", mund: "gepresst", brauen: "sorge" } : { mund: "klein" }), ...(lt > .5 ? { augen: "punkt", brauen: f > (q < 0 ? 176 : 150) ? "hoch" : undefined, mund: f > (q < 0 ? 176 : 150) ? "staunen" : "klein", seh: [((f * .035 + (q < 0 ? 0 : .5)) % 1) * 1.4 - .5, .75] } : {}), ...(lt > 0 ? { kopf: { neig: -p.lehne * .5 + 13 * lt } } : {}), nah };
     });
     // Das Blatt reicht von Hand zu Hand; beide Hände jeder Person fassen den Rand: die nahe vorn, die ferne dahinter
     const rk = 30 * ring, x0 = leute[0].x + R + rk + (leute[0].huefte[0] - 6 * zug) * G, x1 = leute[1].x - R + rk - (leute[1].huefte[0] - 6 * zug) * G, m = (x0 + x1) / 2, breit = x1 - x0, y = B - 47 * G - 40 * Math.sin(Math.PI * zurueck);

@@ -34,6 +34,12 @@ szenerie("strasse", 1.5, ort="strasse", ohne=["laterne1", "laterne2", "bank"], k
          figuren=[{"id": "a", "ort": [4.6, 5.9], "theta": 45}, {"id": "b", "ort": [6.9, 5.0], "theta": 315}])
 
 t = {k: teil(k) for k in ("waage", "fahrrad", "koffer", "traktor", "waschmaschine")}
+t["p2-hocker"] = teil("hocker")
+def wesen(name):  # Vorlage eines Fabelwesens aus scripts/build-wesen.py, Füße bei (0, 0)
+    import importlib.util
+    s = importlib.util.spec_from_file_location("build_wesen", os.path.join(HIER, "../../../../scripts/build-wesen.py")); w = importlib.util.module_from_spec(s); sys.path.insert(0, os.path.join(HIER, "../../../../scripts")); s.loader.exec_module(w)
+    return getattr(w, name)()[0]
+t["p2-hase"] = wesen("angsthase")
 
 schreibe(HIER, z, m, {}, t)
 koepfe(HIER, {"afro": ("afro",), "brille": ("runde-brille",), "dutt": ("dutt",)})
