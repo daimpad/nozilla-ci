@@ -99,6 +99,11 @@ HAND = {
     "briefkasten-auf-briefkasten-zu": 183,
     "begruessung-mit-fehlversuchen": 155,
     "signalflaggen-auf-zwei-tuermen": 192,
+    "wand-mit-klappen": 164,
+    "klopfen-in-der-muffe": 155,
+    "pakete-im-flaschenhals": 125,
+    "ruderboot-an-der-raumstation": 164,
+    "wohnwagen-am-haus": 90,
 }
 
 
