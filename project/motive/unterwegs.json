@@ -1,0 +1,39 @@
+{
+  "id": "motiv.unterwegs",
+  "name": "Unterwegs",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen auf dem Weg, eine zeigt, wohin es geht.",
+  "bilder": 90,
+  "ort": "wanderweg",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.0,
+        3.6
+      ],
+      "theta": 315,
+      "geste": "zeigen-ding"
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.9,
+        6.0
+      ],
+      "theta": 135
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "schild2"
+      ]
+    }
+  ]
+}

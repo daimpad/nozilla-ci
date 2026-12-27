@@ -64,16 +64,44 @@ Vorlagen-Szenen für wiederkehrende Situationen: geprüft, ohne Grün und ohne E
 Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendungen).
 Übersicht: `project/assets/motive/motive-uebersicht.svg`.
 
+- `am-bahnsteig` Am Bahnsteig: Ort `bahnsteig`, 2 Figuren. Zwei Personen warten am Gleis, der Zug steht mit offenen Türen da.
+- `am-berg` Am Berg: Ort `berg`, 1 Figur. Eine Person steht vor dem Wegweiser, hinter ihr hohe Gipfel.
+- `am-container` Am Wertstoffhof: Ort `wertstoffhof`, 1 Figur. Eine Person steht vor den Behältern, ein Deckel ist offen.
 - `am-empfang` Am Empfang: Ort `empfang`, 2 Figuren. Am Empfang: Wer empfängt, sitzt hinter dem Tresen und hört zu, wer ankommt, steht davor und fragt.
+- `am-gartentor` Am Gartentor: Ort `garten`, 2 Figuren. Das Gartentor steht offen, eine Person kommt, die andere steht im Garten und grüßt.
 - `am-schalter` Am Schalter: Ort `amt`, 2 Figuren. Im Amt: Wer berät, sitzt hinter dem Tresen und hört zu, wer ein Anliegen hat, steht davor und fragt.
+- `am-start` Am Start: Ort `sportplatz`, 3 Figuren. Drei Personen stehen an der Startlinie, jede auf ihrer Spur.
+- `am-strand` Am Strand: Ort `strand`, 1 Figur. Eine Person steht am Wasser, neben ihr führt eine Spur zum Ufer.
+- `am-ufer` Im Boot: Ort `ufer`, 2 Figuren. Eine Person sitzt im Ruderboot, die andere steht am Ufer.
+- `am-zaun` Gespräch am Zaun: Ort `nachbarschaft`, 2 Figuren. Zwei Nachbarn reden über den Gartenzaun.
+- `an-der-freitreppe` An der Freitreppe: Ort `freitreppe`, 1 Figur. Eine Person steht vor den fünf Stufen, auf der ersten liegen Akten.
+- `an-der-gabelung` An der Weggabelung: Ort `gabelung`, 1 Figur. Eine Person steht dort, wo sich der Weg teilt, an jedem Ast ein Schild.
 - `an-der-haltestelle` An der Haltestelle: Ort `haltestelle`, 2 Figuren. Zwei Personen warten vor dem Wartehaus, eine blickt zur Straße, die andere fragt.
+- `an-der-kreuzung` An der Kreuzung: Ort `kreuzung`, 1 Figur. Eine Person steht auf der Kreuzung und überlegt vor dem Wegweiser.
+- `an-der-schlucht` Vor der Lücke: Ort `schlucht`, 2 Figuren. Zwei Personen stehen an den Kanten einer Schlucht, in der Brücke dazwischen fehlt ein Stück.
+- `an-der-stalltuer` An der Stalltür: Ort `stallhof`, 1 Figur. Eine Person steht vor der offenen Stalltür und wartet, wer herausschaut.
 - `ankunft` Ankunft am Haus: Ort `vorplatz`, 2 Figuren. Eine Person kommt über den Vorplatz zum Eingang, eine zweite erwartet sie vor der Tür.
 - `arbeitsplatz` Am Arbeitsplatz: Ort `buero`, 1 Figur. Eine Person sitzt im Büro an ihrem Tisch vor dem Bildschirm, der Bildschirm ist an.
+- `auf-dem-markt` Auf dem Markt: Ort `markt`, 2 Figuren. Eine Person kauft am Stand ein, die andere geht schon weiter.
 - `auf-dem-schulhof` Auf dem Schulhof: Ort `schulhof`, 2 Figuren. Zwei Personen sprechen auf dem Hof vor der Schule.
+- `auf-dem-spielplatz` Auf dem Spielplatz: Ort `spielplatz`, 1 Figur. Eine Person steht am Sandkasten, die Schaukel schwingt leer.
+- `auf-der-baustelle` Auf der Baustelle: Ort `baustelle`, 2 Figuren. Das obere Geschoss hängt am Kran, zwei Personen sehen zu.
+- `auf-der-festwiese` Auf der Festwiese: Ort `festwiese`, 3 Figuren. Drei Personen stehen an den Tischen unter der Lichterkette.
+- `auf-der-klippe` Auf der Klippe: Ort `klippe`, 1 Figur. Eine Person steht oben an der Kante und sieht aufs Wasser.
+- `auf-der-wiese` Auf der Wiese: Ort `wiese`, 2 Figuren. Zwei Personen stehen auf der Wiese neben dem Weg und sehen sich die Schilder an.
 - `ausleihe` Ausleihe: Ort `buecherei`, 2 Figuren. Wer ausleiht, steht vor dem Tresen und fragt; wer dort arbeitet, sitzt dahinter und hört zu.
 - `bach` Messen am Bach: Ort `bach`, 1 Figur. Eine Person steht draußen an der Messstelle am Bach.
 - `beratung-zu-zweit` Beratung zu zweit: Ort `beratung`, 2 Figuren. Zwei Personen sitzen sich im Beratungsraum am Tisch gegenüber: wer berät links und erklärt, wer Rat sucht rechts und hört zu.
 - `fuehrung` Führung: Ort `ausstellung`, 3 Figuren. Eine Person erklärt neben der Vitrine, zwei hören zu.
+- `im-archiv` Im Archiv: Ort `archiv`, 1 Figur. Eine Person steht zwischen Regalen und Aktenstapeln.
+- `im-depot` Im Depot: Ort `depot`, 2 Figuren. Zwei Personen stehen im Depot an einer Truhe.
+- `im-flur` Drei Türen im Flur: Ort `flur`, 1 Figur. Eine Person steht im Flur vor drei Türen, die mittlere steht offen, der Aktenwagen wartet.
+- `im-freibad` Im Freibad: Ort `freibad`, 1 Figur. Eine Person steht am Beckenrand, hinter dem Becken steht eine leere Tafel.
+- `im-jugendtreff` Am Kicker: Ort `jugendtreff`, 3 Figuren. Zwei Personen stehen am Kicker, eine sitzt auf dem Sofa.
+- `im-park` Im Park: Ort `park`, 2 Figuren. Zwei Personen begegnen sich auf dem Weg im Park.
+- `im-treppenhaus` Vor den Briefkästen: Ort `treppenhaus`, 1 Figur. Eine Person steht im Treppenhaus vor den Briefkästen, aus einem schaut ein Brief.
+- `in-der-hoehle` In der Höhle: Ort `hoehle`, 1 Figur. Eine Person steht in der Höhle vor einer Truhe.
+- `in-der-kueche` In der Küche: Ort `kueche`, 2 Figuren. Eine Person sitzt am Küchentisch, die andere steht daneben und erzählt.
 - `keller` Suche im Keller: Ort `keller`, 1 Figur. Eine Person steht im Keller vor Regalen und Kartons.
 - `kurs` Kurs mit Tafel: Ort `kursraum`, 3 Figuren. Eine Person erklärt im Kursraum neben der Tafel, zwei sitzen in den Reihen, eine davon fragt.
 - `quartier` Überblick über das Quartier: Ort `quartier`, 1 Figur. Eine Person steht auf dem Platz mitten im Quartier, größer als die meisten Häuser, wie an einem Modell.
@@ -82,8 +110,14 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `strasse` Begegnung auf der Straße: Ort `strasse`, 2 Figuren. Zwei Personen begegnen sich draußen vor den Häusern.
 - `tal` Blick ins Tal: Ort `tal`, 1 Figur. Eine Person steht draußen im Tal auf dem Feld und zeigt zum Traktor.
 - `teekueche` Gespräch in der Teeküche: Ort `teekueche`, 2 Figuren. Zwei Personen reden nebenbei in der Teeküche: eine sitzt am Tisch, die andere steht daneben und erzählt.
+- `ueber-den-zaun` Von Garten zu Garten: Ort `gaerten`, 2 Figuren. Zwei Personen reden über den Zaun zwischen ihren Gärten.
+- `unterwegs` Unterwegs: Ort `wanderweg`, 2 Figuren. Zwei Personen stehen auf dem Weg, eine zeigt, wohin es geht.
 - `vereinstreffen` Treffen im Verein: Ort `vereinsraum`, 3 Figuren. Im Vereinsraum sitzen drei Personen im Stuhlkreis: eine erzählt, zwei hören zu.
+- `vor-dem-haus` Vor dem Haus am Abend: Ort `hausfront`, 1 Figur. Es ist dunkel im Haus, nur der Keller ist hell; eine Person steht davor.
+- `vor-dem-museum` Vor dem Museum: Ort `museum`, 3 Figuren. Drei Personen stehen in einer Reihe vor dem Kassenfenster.
 - `vor-dem-rathaus` Vor dem Rathaus: Ort `rathausplatz`, 2 Figuren. Zwei Personen sprechen auf dem Platz vor den Stufen des Rathauses.
+- `vor-dem-schaufenster` Vor dem Schaufenster: Ort `ladenzeile`, 2 Figuren. Zwei Personen stehen vor dem Schaufenster eines Ladens.
+- `vor-der-sporthalle` Vor der Sporthalle: Ort `sporthalle`, 2 Figuren. Zwei Personen lesen den Aushang neben der Tür.
 - `vortrag` Vortrag im Saal: Ort `saal`, 3 Figuren. Im Saal: Eine Person steht vorn am Pult und erklärt, zwei sitzen in den Reihen und hören zu.
 - `zu-hause` Zu Hause: Ort `wohnzimmer`, 2 Figuren. Im Wohnzimmer sitzen zwei Personen: eine auf dem Sofa erzählt, die andere im Sitz unter dem Fenster hört zu.
 
@@ -111,6 +145,40 @@ Kopieren und anpassen (Aussehen der Personen, Zustände, Spur, Stimme, Einblendu
 - `werkstatt` Werkstatt (Raum): `werkbank`, `werkzeugwand`, `kiste`, `karton`, `regal`, `fahrrad`, `hocker1`, `tisch`, `geraet`, `hocker2`
 - `haltestelle` Haltestelle (draußen): `baum1`, `baum2`, `wartehaus`, `papierkorb`, `schild`, `laterne`, `bus`
 - `schulhof` Schule mit Hof (draußen): `schule`, `platte`, `bank`, `fahrrad`, `baum`
+- `flur` Flur mit Türen (Raum): `tuer1`, `schild1`, `tuer2`, `schild2`, `tuer3`, `schild3`, `aushang`, `wagen`, `pflanze`
+- `treppenhaus` Treppenhaus (Raum): `treppe`, `wohnungstuer`, `briefkaesten`, `pflanze`
+- `kueche` Private Küche (Raum): `kuehlschrank`, `herd`, `topf`, `theke`, `haengeschrank`, `tisch`, `tasse`, `stuhl`, `gegenueber`, `wandbild`, `pflanze`
+- `wanderweg` Weg im Freien (draußen): `baum1`, `baum2`, `baum3`, `schild1`, `schild2`, `fels`
+- `wiese` Weite Wiese (draußen): `baum`, `zaun1`, `zaun2`, `schild1`, `schild2`, `schild3`
+- `ufer` Ufer mit Bootssteg (draußen): `baum1`, `baum2`, `bank`, `schild`, `boot`
+- `strand` Strand (draußen): `liegestuhl`, `spuren`, `fels`, `boot`, `schild`
+- `garten` Garten mit Zaun und Tor (draußen): `haus`, `zaun1`, `zaun2`, `tor`, `zaun3`, `briefkasten`, `baum`
+- `nachbarschaft` Drei Häuser mit Zaun (draußen): `hauszeile`, `zaun1`, `zaun2`, `zaun3`, `briefkasten1`, `briefkasten2`, `briefkasten3`
+- `kreuzung` Kreuzung mit Wegweiser (draußen): `wegweiser`, `baum1`, `baum2`, `fels`, `baum3`
+- `gabelung` Weggabelung (draußen): `baum`, `schild1`, `schild2`, `baum2`, `fels`
+- `markt` Markt (draußen): `stand1`, `stand2`, `stand3`, `kiste1`, `kiste2`, `laterne`, `bank`
+- `ladenzeile` Ladenzeile (draußen): `laeden`, `laterne`, `bank`, `papierkorb`, `fahrrad`
+- `festwiese` Festwiese (draußen): `lichterkette`, `stand`, `tisch1`, `bank1`, `bank2`, `tisch2`, `bank3`, `bank4`, `baum`
+- `schlucht` Schlucht (draußen): `bruecke`, `fels1`, `schild`, `baum`, `fels2`
+- `klippe` Klippe am Wasser (draußen): `schild`, `fels`, `baum`
+- `berg` Am Berg (draußen): `wegweiser`, `fels1`, `fels2`, `fels3`, `baum`
+- `sportplatz` Sportplatz mit Laufbahn (draußen): `tor`, `huerde1`, `huerde2`, `zielband`, `bank`
+- `bahnsteig` Bahnsteig (draußen): `zug`, `tafel`, `uhr`, `bank`, `papierkorb`
+- `wertstoffhof` Wertstoffhof (draußen): `container1`, `container2`, `behaelter1`, `behaelter2`, `behaelter3`, `behaelter4`, `absperrung`, `schild`
+- `baustelle` Baustelle (draußen): `rohbau`, `kran`, `zaun1`, `zaun2`, `werkzeug`, `karton`
+- `spielplatz` Spielplatz (draußen): `schaukel`, `rutsche`, `sandkasten`, `bank`, `baum1`, `baum2`
+- `freibad` Freibad (draußen): `sprungbrett`, `tafel`, `liegestuhl1`, `liegestuhl2`, `baum`
+- `stallhof` Hof mit Stalltür (draußen): `stall`, `traktor`, `zaun`, `kiste`, `schild`
+- `sporthalle` Sporthalle von außen (draußen): `halle`, `aushang`, `bank`, `fahrrad`, `baum`
+- `museum` Museum von außen (draußen): `museum`, `absperrung`, `bank`, `laterne`
+- `depot` Depot (Raum): `regal1`, `regal2`, `regal3`, `regal4`, `truhe`, `karton1`, `karton2`, `sockel`
+- `archiv` Archiv (Raum): `regal1`, `regal2`, `regal3`, `regal4`, `regal5`, `regal6`, `akten1`, `akten2`, `akten3`, `karton1`, `karton2`, `akten4`, `wagen`
+- `jugendtreff` Jugendtreff (Raum): `kuehlschrank`, `sofa1`, `sofa2`, `sofa3`, `couchtisch`, `kicker`, `tafel`, `tisch`, `laptop`, `hocker1`, `hocker2`, `pflanze`
+- `hoehle` Höhle (Raum): `fels1`, `fels2`, `fels3`, `truhe`
+- `hausfront` Haus mit hellen Fenstern (draußen): `haus`, `bank`, `laterne`, `baum`
+- `freitreppe` Freitreppe (draußen): `treppe`, `laterne`, `bank`
+- `gaerten` Zwei Gärten (draußen): `zaun1`, `zaun2`, `zaun3`, `tisch`, `hocker1`, `hocker2`, `baum`
+- `park` Park mit Weg (draußen): `bank1`, `bank2`, `papierkorb`, `laterne`, `baum1`, `baum2`, `baum3`
 
 Stimmungen (`stimmung`): `tag`, `abend`, `regen`, `nacht`, `schnee`, `nebel`, `dunkel`. Nicht jede gilt für jeden Ort (ORTE.md).
 
@@ -225,12 +293,55 @@ stehen die Zustände (`zustand`) und, wo es sie gibt, die leisen Läufe (`leben`
 - `tischtennisplatte` Tischtennisplatte
 - `kalenderblatt` Kalenderblatt: `zwei-tage`, `ein-tag`, `stichtag`, `markiert`, `abgelaufen` (grün: marker)
 - `regionkarte` Regionkarte: `leer`, `orte`, `verbunden`, `gehoben`, `luecke` (grün: gehoben)
+- `zimmertuer` Zimmertür: `zu`, `angelehnt`, `offen`, `zwei-klinken`
+- `aktenwagen` Aktenwagen: `voll`, `halb`, `leer`
+- `fussspuren` Fußspuren: `ganz`, `halb`, `keine`
+- `schild` Schild am Pfahl: `beschriftet`, `leer`, `markiert` (grün: marker)
+- `ruderboot` Ruderboot
+- `liegestuhl` Liegestuhl
+- `gartenzaun` Gartenzaun, ein Feld
+- `gartentor` Gartentor: `zu`, `angelehnt`, `offen`, `mit-schild`, `offen-mit-schild`
+- `briefkasten` Briefkasten: `leer`, `brief` (grün: brief)
+- `herd` Herd
+- `topf` Topf
+- `haengeschrank` Hängeschrank: `zu`, `offen`
+- `marktstand` Marktstand: `voll`, `halb`, `leer`
+- `kiste` Holzkiste: `voll`, `halb`, `leer`
+- `ladenzeile` Ladenzeile
+- `biertisch` Klapptisch
+- `bierbank` Bank ohne Lehne
+- `lichterkette` Lichterkette: `an`, `aus`
+- `bruecke` Brücke: `ganz`, `luecke`
+- `felsbrocken` Felsbrocken
+- `huerde` Hürde
+- `zielband` Zielband: `gespannt`, `gerissen`
+- `fussballtor` Fußballtor
+- `zug` Zug, ein Wagen: `zu`, `offen`
+- `anzeigetafel` Anzeigetafel: `beschriftet`, `leer`, `markiert` (grün: marker)
+- `bahnhofsuhr` Uhr am Mast: `zehn`, `halb-elf`, `elf`
+- `container` Container: `voll`, `halb`, `leer`
+- `behaelter` Behälter mit Deckel: `zu`, `offen`
+- `bauzaun` Bauzaun, ein Feld
+- `rohbau` Rohbau: `steht`, `gehoben`
+- `kran` Baukran: `oben`, `unten`
+- `schaukel` Schaukel: `ruhig`, `vorn`, `hinten`
+- `rutsche` Rutsche
+- `sandkasten` Sandkasten
+- `treppe` Treppe mit Podest
+- `briefkaesten` Briefkastenanlage: `leer`, `post` (grün: post)
+- `sprungturm` Sprungbrett
+- `kicker` Tischkicker
+- `stall` Stall: `zu`, `offen`
+- `sporthalle` Sporthalle
+- `museum` Museum: `zu`, `offen`
+- `mehrhaus` Haus mit zwei Geschossen: `hell`, `offen`, `keller-hell`, `unten-hell`, `dunkel`
+- `freitreppe` Freitreppe
 
 ## Figur (`figuren`, FIGUR.md)
 
 Richtungen (`theta`): 0, 45, 90, 135, 180, 225, 270, 315. Mimik (`mimik`, nur das Gesicht): `ruhig`, `laecheln`, `brauen`, `staunen`, `zu`, `froh`.
 
-Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `sofa`, `hocker`.
+Sitze (`sitzt`, `auf`): `stuhl`, `stuhl-hinten`, `ruderboot`, `sofa`, `hocker`.
 
 Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohne das Feld steht die neutrale Figur):
 

@@ -1,0 +1,39 @@
+{
+  "id": "motiv.im-depot",
+  "name": "Im Depot",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen stehen im Depot an einer Truhe.",
+  "bilder": 90,
+  "ort": "depot",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.4,
+        5.2
+      ],
+      "theta": 45,
+      "ausdruck": "neugier"
+    },
+    {
+      "id": "b",
+      "ort": [
+        5.9,
+        3.7
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "truhe"
+      ]
+    }
+  ]
+}

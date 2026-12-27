@@ -1,0 +1,37 @@
+{
+  "id": "motiv.vor-dem-haus",
+  "name": "Vor dem Haus am Abend",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Es ist dunkel im Haus, nur der Keller ist hell; eine Person steht davor.",
+  "bilder": 90,
+  "ort": "hausfront",
+  "stimmung": "nacht",
+  "dinge": [
+    {
+      "id": "haus",
+      "zustand": "keller-hell"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.9,
+        4.6
+      ],
+      "theta": 225,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "bank"
+      ]
+    }
+  ]
+}

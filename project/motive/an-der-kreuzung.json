@@ -1,0 +1,30 @@
+{
+  "id": "motiv.an-der-kreuzung",
+  "name": "An der Kreuzung",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht auf der Kreuzung und überlegt vor dem Wegweiser.",
+  "bilder": 90,
+  "ort": "kreuzung",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        7.2,
+        4.8
+      ],
+      "theta": 225,
+      "ausdruck": "unsicherheit"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "wegweiser"
+      ]
+    }
+  ]
+}

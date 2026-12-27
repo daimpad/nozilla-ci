@@ -1,0 +1,29 @@
+{
+  "id": "motiv.im-freibad",
+  "name": "Im Freibad",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht am Beckenrand, hinter dem Becken steht eine leere Tafel.",
+  "bilder": 90,
+  "ort": "freibad",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.2,
+        7.7
+      ],
+      "theta": 135
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "liegestuhl2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "motiv.in-der-kueche",
+  "name": "In der Küche",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person sitzt am Küchentisch, die andere steht daneben und erzählt.",
+  "bilder": 90,
+  "ort": "kueche",
+  "figuren": [
+    {
+      "id": "a",
+      "sitzt": "stuhl",
+      "ausdruck": "zufriedenheit"
+    },
+    {
+      "id": "b",
+      "ort": [
+        2.0,
+        5.2
+      ],
+      "theta": 45,
+      "geste": "erklaeren"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ]
+    }
+  ]
+}

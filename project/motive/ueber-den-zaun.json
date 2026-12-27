@@ -1,0 +1,39 @@
+{
+  "id": "motiv.ueber-den-zaun",
+  "name": "Von Garten zu Garten",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Zwei Personen reden über den Zaun zwischen ihren Gärten.",
+  "bilder": 90,
+  "ort": "gaerten",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        4.5,
+        3.6
+      ],
+      "theta": 45,
+      "geste": "erklaeren"
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.4,
+        3.2
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b",
+        "tisch"
+      ]
+    }
+  ]
+}

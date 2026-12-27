@@ -532,7 +532,12 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Sitzungsraum, Beratungsraum, Kursraum, Teeküche, Keller, Bach mit
   Messstelle, Tal, Straße, Vereinsraum, Haus mit Vorplatz, Quartier von oben,
   Amt mit Schalter, Rathausplatz, Saal, Wohnzimmer, Empfang, Ausstellung,
-  Bücherei, Werkstatt, Haltestelle, Schule mit Hof), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
+  Bücherei, Werkstatt, Haltestelle, Schule mit Hof, seit dem 27. 12. 2026 auch
+  Flur, Treppenhaus, private Küche, Weg, Wiese, Ufer, Strand, Garten,
+  Nachbarschaft, Kreuzung, Gabelung, Markt, Ladenzeile, Festwiese, Schlucht,
+  Klippe, Berg, Sportplatz, Bahnsteig, Wertstoffhof, Baustelle, Spielplatz,
+  Freibad, Hof mit Stall, Sporthalle, Museum, Depot, Archiv, Jugendtreff,
+  Höhle, Haus mit hellen Fenstern, Freitreppe, zwei Gärten und Park), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
   oder Nebel, in Räumen auch dunkel (Licht aus); ein Ort trägt kein Grün
   (entschieden am 21. 12. 2026). In einem Raum geht das Licht hart aus und
   wieder an, auf Wunsch mit dem Lichtschalter neben der Tür; die Prüfung liest

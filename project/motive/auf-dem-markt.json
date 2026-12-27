@@ -1,0 +1,38 @@
+{
+  "id": "motiv.auf-dem-markt",
+  "name": "Auf dem Markt",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person kauft am Stand ein, die andere geht schon weiter.",
+  "bilder": 90,
+  "ort": "markt",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        3.8,
+        2.0
+      ],
+      "theta": 225
+    },
+    {
+      "id": "b",
+      "ort": [
+        7.8,
+        3.8
+      ],
+      "theta": 45,
+      "ausdruck": "zufriedenheit"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

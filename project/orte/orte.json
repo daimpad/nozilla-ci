@@ -1,14 +1,15 @@
 {
   "id": "orte",
   "name": "Orte als Bausatz",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "entschieden",
   "beschreibung": "Wiederkehrende Bühnen mit Boden, Wänden oder Kulisse und festen Dingen, in einer Szene per Kennung geladen (\"ort\": \"buero\"); eine Stimmung legt sich darüber (\"stimmung\": \"regen\"). Nur Papier, Weiß, Tinte und Punktraster, kein Grün: das Grün gehört dem Motiv der Szene. Regeln in ORTE.md, gezeichnet von scripts/build-orte.py, entschieden am 21. 12. 2026.",
   "regeln": {
     "wand_hoehe": 100,
     "wand_staerke": 0.25,
     "rinne_tiefe": 8,
-    "erklaerung": "Wandhöhe in Bildpunkten im Szenenmaß wie z (die Figur ist etwa 70 hoch), Wandstärke in Einheiten der Bühne; das Wasser einer Rinne liegt rinne_tiefe unter der Deckfläche."
+    "schlucht_tiefe": 56,
+    "erklaerung": "Wandhöhe in Bildpunkten im Szenenmaß wie z (die Figur ist etwa 70 hoch), Wandstärke in Einheiten der Bühne; das Wasser einer Rinne liegt rinne_tiefe unter der Deckfläche, der Grund einer Schlucht schlucht_tiefe."
   },
   "stimmungen": {
     "tag": "Vorgabe: Glas der Fenster in Papier, draußen freier Himmel.",
@@ -25,13 +26,15 @@
     "wiese": "Grasbüschel aus drei Haarlinien, nicht auf Weg, Straße, Feld und Wasser",
     "estrich": "Estrich in Feldern von 2 × 2, Fugen als Haarlinien",
     "pflaster": "Pflaster in Reihen von 0,5, Stöße versetzt, nicht unter der Straße",
-    "glatt": "Papier ohne Muster, für das Quartier in kleinem Maß"
+    "glatt": "Papier ohne Muster, für das Quartier in kleinem Maß, für Asphalt und Platten",
+    "sand": "Einzelne Punkte in Tinte, locker gestreut"
   },
   "kulissen": {
     "huegel": "Zwei Hügelreihen, Bäume auf der nahen",
     "berge": "Zwei höhere Bergreihen um ein Tal, Bäume auf der nahen",
     "umland": "Zwei flache Hügelreihen um eine Ortschaft, Bäume auf der nahen",
-    "stadt": "Zwei Reihen Häuser, hinten flache Dächer, vorn Giebel und Fenster unter den flachen Dächern"
+    "stadt": "Zwei Reihen Häuser, hinten flache Dächer, vorn Giebel und Fenster unter den flachen Dächern",
+    "gipfel": "Hohe Gipfel mit weißer Kappe, davor eine niedrige Reihe mit Bäumen"
   },
   "orte": {
     "buero": {
@@ -572,6 +575,681 @@
         {"id": "baum", "ding": "baum-gross", "ort": [8.3, 0.4, 0]}
       ],
       "figur": [5.8, 6.2]
+    },
+    "flur": {
+      "name": "Flur mit Türen",
+      "beschreibung": "Langer Flur mit drei Türen an der rechten Wand, die auf- und zugehen, je mit Türschild, Aktenwagen, Bank und Aushang, Tür am Ende.",
+      "art": "raum",
+      "platte": [12, 5],
+      "boden": "fliesen",
+      "oeffnungen": [
+        {"art": "tuer", "wand": "links", "von": 1.6, "bis": 2.8, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 2.95, "unten": 36},
+      "dinge": [
+        {"id": "tuer1", "ding": "zimmertuer", "ort": [1.4, 0.27, 0], "blick": "links"},
+        {"id": "schild1", "ding": "tuerschild", "ort": [3, 0.27, 48], "blick": "links"},
+        {"id": "tuer2", "ding": "zimmertuer", "ort": [5, 0.27, 0], "blick": "links"},
+        {"id": "schild2", "ding": "tuerschild", "ort": [6.6, 0.27, 48], "blick": "links"},
+        {"id": "tuer3", "ding": "zimmertuer", "ort": [8.6, 0.27, 0], "blick": "links"},
+        {"id": "schild3", "ding": "tuerschild", "ort": [10.2, 0.27, 48], "blick": "links"},
+        {"id": "aushang", "ding": "aushang", "ort": [0.27, 3.75, 36]},
+        {"id": "wagen", "ding": "aktenwagen", "ort": [7, 1, 0], "blick": "links"},
+        {"id": "pflanze", "ding": "pflanze", "ort": [11.1, 0.4, 0]}
+      ],
+      "figur": [4.2, 2.8]
+    },
+    "treppenhaus": {
+      "name": "Treppenhaus",
+      "beschreibung": "Treppe mit Geländer hinauf zu einer Wohnungstür, Briefkastenanlage an der linken Wand, Haustür, ein Fenster oben.",
+      "art": "raum",
+      "platte": [8, 7],
+      "boden": "fliesen",
+      "oeffnungen": [
+        {"art": "tuer", "wand": "links", "von": 5, "bis": 6.2, "oben": 80},
+        {"art": "fenster", "wand": "rechts", "von": 5.4, "bis": 7, "unten": 60, "oben": 120}
+      ],
+      "schalter": {"wand": "links", "von": 6.35, "unten": 36},
+      "wand_hoehe": 150,
+      "dinge": [
+        {"id": "treppe", "ding": "treppe", "ort": [0.25, 0.25, 0], "hinten": true},
+        {"id": "wohnungstuer", "ding": "zimmertuer", "ort": [0.55, 0.27, 54], "blick": "links"},
+        {"id": "briefkaesten", "ding": "briefkaesten", "ort": [0.27, 2.2, 34]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [7.1, 0.4, 0]}
+      ],
+      "figur": [4.6, 3.6]
+    },
+    "kueche": {
+      "name": "Private Küche",
+      "beschreibung": "Herd mit Topf, Spüle und Kühlschrank an der linken Wand, Hängeschrank darüber, Esstisch mit zwei Stühlen, Fenster, Tür.",
+      "art": "raum",
+      "platte": [7, 7],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 3, "bis": 4.8, "unten": 36, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 5.2, "bis": 6.3, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 6.42, "unten": 36},
+      "teppich": [2.3, 1.9, 4.2, 2.2],
+      "dinge": [
+        {"id": "kuehlschrank", "ding": "kuehlschrank", "ort": [0.3, 0.4, 0]},
+        {"id": "herd", "ding": "herd", "ort": [0.3, 1.35, 0]},
+        {"id": "topf", "ding": "topf", "ort": [0.5, 1.6, 36]},
+        {"id": "theke", "ding": "theke", "ort": [0.3, 2.45, 0]},
+        {"id": "haengeschrank", "ding": "haengeschrank", "ort": [0.27, 2.6, 62]},
+        {"id": "tisch", "ding": "tisch", "ort": [3.4, 2.4, 0]},
+        {"id": "tasse", "ding": "tasse", "ort": [4.2, 2.7, 24]},
+        {"id": "stuhl", "ding": "stuhl", "ort": [2.5, 2.55, 0]},
+        {"id": "gegenueber", "ding": "stuhl-hinten", "ort": [5.5, 2.55, 0]},
+        {"id": "wandbild", "ding": "wandbild", "ort": [1.4, 0.27, 44], "blick": "links"},
+        {"id": "pflanze", "ding": "pflanze", "ort": [6.1, 0.4, 0]}
+      ],
+      "figur": [4.6, 4.8]
+    },
+    "wanderweg": {
+      "name": "Weg im Freien",
+      "beschreibung": "Weg über eine Wiese mit einer Biegung, zwei Schilder am Rand, Bäume, ein Findling, Hügel als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "wege": [
+        {"punkte": [[5.2, 0], [5.2, 2.6], [6.8, 4.6], [6.8, 8]], "breite": 1.3}
+      ],
+      "pfuetzen": [[6.4, 6.2, 0.9, 0.7]],
+      "dinge": [
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.8, 1, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [8.2, 0.6, 0]},
+        {"id": "baum3", "ding": "baum-gross", "ort": [0.6, 5.6, 0]},
+        {"id": "schild1", "ding": "schild", "ort": [3.6, 0.9, 0]},
+        {"id": "schild2", "ding": "schild", "ort": [8, 3.4, 0]},
+        {"id": "fels", "ding": "felsbrocken", "ort": [2.8, 6.2, 0]}
+      ],
+      "figur": [6.6, 4.4]
+    },
+    "wiese": {
+      "name": "Weite Wiese",
+      "beschreibung": "Zwei Wiesen mit einem Feldweg dazwischen, Zaun, drei Schilder im Gras, ein Baum am Rand, viel Platz in der Mitte.",
+      "art": "draussen",
+      "platte": [12, 8],
+      "boden": "wiese",
+      "kulisse": "umland",
+      "wege": [
+        {"punkte": [[5.5, 0], [5.5, 8]], "breite": 1}
+      ],
+      "pfuetzen": [[2, 6.4, 1.1, 0.7]],
+      "dinge": [
+        {"id": "baum", "ding": "baum-gross", "ort": [0.6, 0.6, 0]},
+        {"id": "zaun1", "ding": "zaun", "ort": [4.2, 0.3, 0]},
+        {"id": "zaun2", "ding": "zaun", "ort": [4.2, 3, 0]},
+        {"id": "schild1", "ding": "schild", "ort": [2.4, 3, 0]},
+        {"id": "schild2", "ding": "schild", "ort": [7.6, 1, 0]},
+        {"id": "schild3", "ding": "schild", "ort": [10.4, 4.4, 0]}
+      ],
+      "figur": [8.4, 5.2]
+    },
+    "ufer": {
+      "name": "Ufer mit Bootssteg",
+      "beschreibung": "Wiese am See, das Wasser im Moiré, ein Steg hinaus, daran ein Ruderboot, Schild, Bank und Bäume.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "see": {"von": 5},
+      "steg": {"von": 4.4, "bis": 9.4, "l": 2.2, "breite": 1.2},
+      "pfuetzen": [[1.6, 3.6, 1, 0.8]],
+      "dinge": [
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.6, 0.8, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [0.8, 5.8, 0]},
+        {"id": "bank", "ding": "bank", "ort": [2.6, 1.4, 0]},
+        {"id": "schild", "ding": "schild", "ort": [3.6, 5.4, 0]},
+        {"id": "boot", "ding": "ruderboot", "ort": [7, 3.9, -8]}
+      ],
+      "figur": [3.6, 4.2]
+    },
+    "strand": {
+      "name": "Strand",
+      "beschreibung": "Sandstrand am Wasser mit Liegestuhl, Fußspuren zum Ufer und einem Boot im Wasser.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "sand",
+      "kulisse": "umland",
+      "see": {"von": 6, "tiefe": 4},
+      "dinge": [
+        {"id": "liegestuhl", "ding": "liegestuhl", "ort": [2.4, 1.2, 0]},
+        {"id": "spuren", "ding": "fussspuren", "ort": [4.4, 2.8, 0]},
+        {"id": "fels", "ding": "felsbrocken", "ort": [0.8, 5.8, 0]},
+        {"id": "boot", "ding": "ruderboot", "ort": [8.6, 0.9, -4]},
+        {"id": "schild", "ding": "schild", "ort": [1.4, 0.6, 0]}
+      ],
+      "figur": [3.4, 5]
+    },
+    "garten": {
+      "name": "Garten mit Zaun und Tor",
+      "beschreibung": "Haus mit Garten, Beete, davor ein Lattenzaun mit Tor und Pfosten, das Tor geht auf und zu, Briefkasten am Weg.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "wege": [
+        {"punkte": [[3.4, 4.95], [11, 4.95]], "breite": 1.2}
+      ],
+      "felder": [[5, 0.5, 2.6, 1.3], [5, 2.2, 2.6, 1.3]],
+      "pfuetzen": [[9.4, 6.4, 1, 0.8]],
+      "dinge": [
+        {"id": "haus", "ding": "haus-gross", "ort": [0.3, 0.3, 0], "hinten": true},
+        {"id": "zaun1", "ding": "gartenzaun", "ort": [8.2, 0, 0]},
+        {"id": "zaun2", "ding": "gartenzaun", "ort": [8.2, 1.45, 0]},
+        {"id": "tor", "ding": "gartentor", "ort": [8.15, 3.95, 0]},
+        {"id": "zaun3", "ding": "gartenzaun", "ort": [8.2, 5.6, 0]},
+        {"id": "briefkasten", "ding": "briefkasten", "ort": [9, 3, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [9.3, 0.4, 0]}
+      ],
+      "figur": [6.2, 4.95]
+    },
+    "nachbarschaft": {
+      "name": "Drei Häuser mit Zaun",
+      "beschreibung": "Drei Häuser in einer Zeile, jedes mit Vorgarten, Zaun und eigenem Briefkasten am Gehweg.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "wiese",
+      "kulisse": "stadt",
+      "wege": [
+        {"punkte": [[7.9, 0], [7.9, 8]], "breite": 2}
+      ],
+      "pfuetzen": [[7.4, 2, 1, 0.8]],
+      "dinge": [
+        {"id": "hauszeile", "ding": "hauszeile", "ort": [0.3, 0.4, 0], "hinten": true},
+        {"id": "zaun1", "ding": "gartenzaun", "ort": [5.6, 0.4, 0]},
+        {"id": "zaun2", "ding": "gartenzaun", "ort": [5.6, 2.8, 0]},
+        {"id": "zaun3", "ding": "gartenzaun", "ort": [5.6, 5.2, 0]},
+        {"id": "briefkasten1", "ding": "briefkasten", "ort": [6.2, 1.2, 0]},
+        {"id": "briefkasten2", "ding": "briefkasten", "ort": [6.2, 3.6, 0]},
+        {"id": "briefkasten3", "ding": "briefkasten", "ort": [6.2, 6, 0]}
+      ],
+      "figur": [7.9, 4.4]
+    },
+    "kreuzung": {
+      "name": "Kreuzung mit Wegweiser",
+      "beschreibung": "Zwei Wege kreuzen sich auf einer Wiese, an der Ecke ein Wegweiser mit mehreren Armen, Bäume und Findling.",
+      "art": "draussen",
+      "platte": [11, 9],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "wege": [
+        {"punkte": [[5.6, 0], [5.6, 9]], "breite": 1.4},
+        {"punkte": [[0, 4.9], [11, 4.9]], "breite": 1.4}
+      ],
+      "pfuetzen": [[7.6, 2.4, 1, 0.8]],
+      "dinge": [
+        {"id": "wegweiser", "ding": "wegweiser", "ort": [3.1, 2.4, 0]},
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.7, 0.8, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [8.6, 0.7, 0]},
+        {"id": "fels", "ding": "felsbrocken", "ort": [8.6, 6.8, 0]},
+        {"id": "baum3", "ding": "baum-gross", "ort": [1, 6.6, 0]}
+      ],
+      "figur": [7.8, 5]
+    },
+    "gabelung": {
+      "name": "Weggabelung",
+      "beschreibung": "Ein Weg teilt sich in zwei, an jedem Ast steht ein Schild, dazwischen ein Baum.",
+      "art": "draussen",
+      "platte": [11, 9],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "wege": [
+        {"punkte": [[9.6, 9], [6, 5.4]], "breite": 1.4},
+        {"punkte": [[6, 5.4], [5.2, 3.6], [5.2, 0]], "breite": 1.3},
+        {"punkte": [[6, 5.4], [3.6, 4.8], [0, 4.8]], "breite": 1.3}
+      ],
+      "pfuetzen": [[8.4, 1.2, 1, 0.8]],
+      "dinge": [
+        {"id": "baum", "ding": "baum-gross", "ort": [3.4, 2.6, 0]},
+        {"id": "schild1", "ding": "schild", "ort": [6, 1.6, 0]},
+        {"id": "schild2", "ding": "schild", "ort": [2, 5.7, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [8.8, 0.5, 0]},
+        {"id": "fels", "ding": "felsbrocken", "ort": [8.6, 3.2, 0]}
+      ],
+      "figur": [7.4, 7]
+    },
+    "markt": {
+      "name": "Markt",
+      "beschreibung": "Marktplatz mit drei Ständen unter gestreiften Dächern, Kisten mit Ware, Laterne, Häuser als Kulisse.",
+      "art": "draussen",
+      "platte": [12, 9],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[8.2, 6.8, 1.1, 0.7], [7.6, 3.6, 0.9, 0.6]],
+      "dinge": [
+        {"id": "stand1", "ding": "marktstand", "ort": [1.4, 0.6, 0]},
+        {"id": "stand2", "ding": "marktstand", "ort": [1.4, 4.6, 0]},
+        {"id": "stand3", "ding": "marktstand", "ort": [5.4, 0.4, 0], "blick": "links"},
+        {"id": "kiste1", "ding": "kiste", "ort": [3.5, 3, 0]},
+        {"id": "kiste2", "ding": "kiste", "ort": [3.4, 7.8, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [9.6, 0.5, 0]},
+        {"id": "bank", "ding": "bank", "ort": [10, 5.6, 0]}
+      ],
+      "figur": [6.4, 5.2]
+    },
+    "ladenzeile": {
+      "name": "Ladenzeile",
+      "beschreibung": "Zwei Läden mit Markise und breitem Schaufenster, davor Gehweg mit Bank, Laterne und Fahrrad.",
+      "art": "draussen",
+      "platte": [10, 9],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[7.8, 2.6, 1.1, 0.7]],
+      "dinge": [
+        {"id": "laeden", "ding": "ladenzeile", "ort": [0.3, 0.4, 0], "hinten": true},
+        {"id": "laterne", "ding": "laterne", "ort": [6.8, 0.4, 0]},
+        {"id": "bank", "ding": "bank", "ort": [7.6, 5.8, 0]},
+        {"id": "papierkorb", "ding": "papierkorb", "ort": [7.7, 5, 0]},
+        {"id": "fahrrad", "ding": "fahrrad", "ort": [4.2, 0.6, 0]}
+      ],
+      "figur": [4.8, 4.6]
+    },
+    "festwiese": {
+      "name": "Festwiese",
+      "beschreibung": "Zwei lange Tische mit Bänken unter einer Lichterkette, ein Stand, Bäume, Hügel als Kulisse.",
+      "art": "draussen",
+      "platte": [12, 9],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "pfuetzen": [[8.8, 6.8, 1.1, 0.7]],
+      "dinge": [
+        {"id": "lichterkette", "ding": "lichterkette", "ort": [3.3, 1.2, 0]},
+        {"id": "stand", "ding": "marktstand", "ort": [8.4, 0.3, 0], "blick": "links"},
+        {"id": "tisch1", "ding": "biertisch", "ort": [5, 1.4, 0]},
+        {"id": "bank1", "ding": "bierbank", "ort": [4.3, 1.4, 0]},
+        {"id": "bank2", "ding": "bierbank", "ort": [6.1, 1.4, 0]},
+        {"id": "tisch2", "ding": "biertisch", "ort": [5, 5.2, 0]},
+        {"id": "bank3", "ding": "bierbank", "ort": [4.3, 5.2, 0]},
+        {"id": "bank4", "ding": "bierbank", "ort": [6.1, 5.2, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [0.7, 7, 0]}
+      ],
+      "figur": [8.2, 4.6]
+    },
+    "schlucht": {
+      "name": "Schlucht",
+      "beschreibung": "Tiefer schwarzer Spalt zwischen zwei Kanten, auf beiden Seiten Boden, eine Brücke, die eine Lücke haben kann, Berge als Kulisse.",
+      "art": "draussen",
+      "platte": [10, 6],
+      "boden": "wiese",
+      "kulisse": "berge",
+      "schlucht": [3.4, 6.6],
+      "dinge": [
+        {"id": "bruecke", "ding": "bruecke", "ort": [3, 2.6, 0]},
+        {"id": "fels1", "ding": "felsbrocken", "ort": [0.6, 0.6, 0]},
+        {"id": "schild", "ding": "schild", "ort": [2.4, 4.2, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [7.8, 0.5, 0]},
+        {"id": "fels2", "ding": "felsbrocken", "ort": [8.2, 4.2, 0]}
+      ],
+      "figur": [1.8, 3.2]
+    },
+    "klippe": {
+      "name": "Klippe am Wasser",
+      "beschreibung": "Felskante hoch über dem Wasser, oben Wiese mit Weg bis an die Kante, Schild und Findling, unten Moiré.",
+      "art": "draussen",
+      "platte": [9, 6],
+      "boden": "wiese",
+      "kulisse": "umland",
+      "see": {"von": 5.6, "tiefe": 48},
+      "wege": [
+        {"punkte": [[0, 3], [5.6, 3]], "breite": 1.2}
+      ],
+      "dinge": [
+        {"id": "schild", "ding": "schild", "ort": [4.6, 1, 0]},
+        {"id": "fels", "ding": "felsbrocken", "ort": [1, 0.6, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [0.6, 3.9, 0]}
+      ],
+      "figur": [4.2, 3.2]
+    },
+    "berg": {
+      "name": "Am Berg",
+      "beschreibung": "Hochebene vor hohen Gipfeln mit weißer Kappe, ein Weg führt darauf zu, Findlinge und Wegweiser.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "gipfel",
+      "wege": [
+        {"punkte": [[3.4, 0], [4, 2.2], [5.8, 4.2], [5.8, 8]], "breite": 1.2}
+      ],
+      "pfuetzen": [[8, 3.6, 1, 0.8]],
+      "dinge": [
+        {"id": "wegweiser", "ding": "wegweiser", "ort": [7.6, 0.9, 0]},
+        {"id": "fels1", "ding": "felsbrocken", "ort": [1, 3.8, 0]},
+        {"id": "fels2", "ding": "felsbrocken", "ort": [1.2, 0.8, 0]},
+        {"id": "fels3", "ding": "felsbrocken", "ort": [8.6, 5.8, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [0.6, 6, 0]}
+      ],
+      "figur": [5.8, 5]
+    },
+    "sportplatz": {
+      "name": "Sportplatz mit Laufbahn",
+      "beschreibung": "Laufbahn mit vier Spuren, Startlinie, zwei Hürden und Zielband, dahinter Rasen mit Tor.",
+      "art": "draussen",
+      "platte": [13, 8],
+      "boden": "wiese",
+      "kulisse": "umland",
+      "bahn": {"l": [3.6, 7.4], "spuren": 4, "start": 2.6},
+      "dinge": [
+        {"id": "tor", "ding": "fussballtor", "ort": [1, 0.4, 0]},
+        {"id": "huerde1", "ding": "huerde", "ort": [4.6, 3.7, 0]},
+        {"id": "huerde2", "ding": "huerde", "ort": [7, 4.7, 0]},
+        {"id": "zielband", "ding": "zielband", "ort": [11.2, 3.5, 0]},
+        {"id": "bank", "ding": "bank", "ort": [5.6, 1.4, 0], "blick": "links"}
+      ],
+      "figur": [1.8, 6]
+    },
+    "bahnsteig": {
+      "name": "Bahnsteig",
+      "beschreibung": "Bahnsteig mit Gleis, Zug mit Türen, Anzeigetafel, Uhr und Bank.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "glatt",
+      "kulisse": "stadt",
+      "gleis": [0.6, 2.6],
+      "pfuetzen": [[8.2, 5.2, 1, 0.8]],
+      "dinge": [
+        {"id": "zug", "ding": "zug", "ort": [0.7, 0.3, -8], "hinten": true},
+        {"id": "tafel", "ding": "anzeigetafel", "ort": [6.2, 0.4, 0]},
+        {"id": "uhr", "ding": "bahnhofsuhr", "ort": [4.2, 6.6, 0]},
+        {"id": "bank", "ding": "bank", "ort": [7.8, 3.6, 0]},
+        {"id": "papierkorb", "ding": "papierkorb", "ort": [7.9, 5.8, 0]}
+      ],
+      "figur": [5, 4.4]
+    },
+    "wertstoffhof": {
+      "name": "Wertstoffhof",
+      "beschreibung": "Zwei große Container, vier Behälter mit Deckel und Schildern, Absperrung, Häuser als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "glatt",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.8, 6.2, 1.1, 0.7]],
+      "dinge": [
+        {"id": "container1", "ding": "container", "ort": [0.8, 0.4, 0]},
+        {"id": "container2", "ding": "container", "ort": [0.8, 4.3, 0]},
+        {"id": "behaelter1", "ding": "behaelter", "ort": [4.2, 0.4, 0], "blick": "links"},
+        {"id": "behaelter2", "ding": "behaelter", "ort": [5.7, 0.4, 0], "blick": "links"},
+        {"id": "behaelter3", "ding": "behaelter", "ort": [7.2, 0.4, 0], "blick": "links"},
+        {"id": "behaelter4", "ding": "behaelter", "ort": [8.7, 0.4, 0], "blick": "links"},
+        {"id": "absperrung", "ding": "absperrung", "ort": [8.8, 4.6, 0]},
+        {"id": "schild", "ding": "schild", "ort": [3.4, 3, 0]}
+      ],
+      "figur": [5.4, 4.4]
+    },
+    "baustelle": {
+      "name": "Baustelle",
+      "beschreibung": "Rohbau mit zwei Geschossen, Baukran, Bauzaun mit Band, Kiste und Werkzeug.",
+      "art": "draussen",
+      "platte": [12, 9],
+      "boden": "glatt",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.6, 7.4, 1.1, 0.7]],
+      "dinge": [
+        {"id": "rohbau", "ding": "rohbau", "ort": [0.5, 1.6, 0], "hinten": true},
+        {"id": "kran", "ding": "kran", "ort": [1.4, 7.6, 0]},
+        {"id": "zaun1", "ding": "bauzaun", "ort": [8.8, 0.4, 0]},
+        {"id": "zaun2", "ding": "bauzaun", "ort": [8.8, 3.6, 0]},
+        {"id": "werkzeug", "ding": "werkzeugkiste", "ort": [5, 0.8, 0]},
+        {"id": "karton", "ding": "karton", "ort": [5.2, 6.9, 0]}
+      ],
+      "figur": [5.6, 4.6]
+    },
+    "spielplatz": {
+      "name": "Spielplatz",
+      "beschreibung": "Schaukel, Rutsche und Sandkasten auf einer Wiese, eine Bank am Rand, Bäume.",
+      "art": "draussen",
+      "platte": [12, 9],
+      "boden": "wiese",
+      "kulisse": "stadt",
+      "pfuetzen": [[7.4, 7, 1.1, 0.8]],
+      "dinge": [
+        {"id": "schaukel", "ding": "schaukel", "ort": [1.4, 2, 0]},
+        {"id": "rutsche", "ding": "rutsche", "ort": [4.4, 1, 0]},
+        {"id": "sandkasten", "ding": "sandkasten", "ort": [7.6, 3.4, 0]},
+        {"id": "bank", "ding": "bank", "ort": [2.6, 6.4, 0]},
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.6, 5.6, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [9.8, 0.6, 0]}
+      ],
+      "figur": [5.6, 5]
+    },
+    "freibad": {
+      "name": "Freibad",
+      "beschreibung": "Schwimmbecken im Moiré mit Sprungbrett, Liegestühle auf den Platten, eine leere Tafel, Bäume.",
+      "art": "draussen",
+      "platte": [12, 9],
+      "boden": "glatt",
+      "kulisse": "huegel",
+      "becken": [3.6, 1.6, 5.4, 5],
+      "pfuetzen": [[9.8, 7, 1.1, 0.8]],
+      "dinge": [
+        {"id": "sprungbrett", "ding": "sprungturm", "ort": [1.7, 3.2, 0]},
+        {"id": "tafel", "ding": "tafel", "ort": [6, 0.3, 0], "blick": "links"},
+        {"id": "liegestuhl1", "ding": "liegestuhl", "ort": [9.7, 1, 0]},
+        {"id": "liegestuhl2", "ding": "liegestuhl", "ort": [9.7, 2.6, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [0.5, 6.6, 0]}
+      ],
+      "figur": [2, 6.6]
+    },
+    "stallhof": {
+      "name": "Hof mit Stalltür",
+      "beschreibung": "Stall mit geteilter Tür, die sich oben öffnet, Traktor, Zaun und Kisten, Hügel als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "glatt",
+      "kulisse": "huegel",
+      "pfuetzen": [[6.8, 6.4, 1.1, 0.8]],
+      "dinge": [
+        {"id": "stall", "ding": "stall", "ort": [0.3, 0.8, 0], "hinten": true},
+        {"id": "traktor", "ding": "traktor-gross", "ort": [7.4, 0.4, 0]},
+        {"id": "zaun", "ding": "zaun", "ort": [9.6, 4.6, 0]},
+        {"id": "kiste", "ding": "kiste", "ort": [3.4, 5.8, 0]},
+        {"id": "schild", "ding": "schild", "ort": [3.6, 0.9, 0]}
+      ],
+      "figur": [5.4, 5]
+    },
+    "sporthalle": {
+      "name": "Sporthalle von außen",
+      "beschreibung": "Halle mit Fensterband und Doppeltür, Aushang neben der Tür, Vorplatz mit Bank und Fahrrad.",
+      "art": "draussen",
+      "platte": [10, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.4, 3, 1, 0.7]],
+      "dinge": [
+        {"id": "halle", "ding": "sporthalle", "ort": [0.3, 0.3, 0], "hinten": true},
+        {"id": "aushang", "ding": "aushang", "ort": [2.92, 3.4, 32]},
+        {"id": "bank", "ding": "bank", "ort": [3.8, 1, 0]},
+        {"id": "fahrrad", "ding": "fahrrad", "ort": [7.4, 4.6, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [8.2, 0.4, 0]}
+      ],
+      "figur": [5.2, 5.2]
+    },
+    "museum": {
+      "name": "Museum von außen",
+      "beschreibung": "Museum mit Pfeilern und Giebel, Kassenfenster neben dem Eingang, Absperrung für eine Reihe, Platz.",
+      "art": "draussen",
+      "platte": [10, 9],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[7, 7.4, 1, 0.7]],
+      "dinge": [
+        {"id": "museum", "ding": "museum", "ort": [0.3, 0.6, 0], "hinten": true},
+        {"id": "absperrung", "ding": "absperrung", "ort": [5.4, 0.6, 0]},
+        {"id": "bank", "ding": "bank", "ort": [7.8, 5.8, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [8.4, 0.5, 0]}
+      ],
+      "figur": [5.6, 4.6]
+    },
+    "depot": {
+      "name": "Depot",
+      "beschreibung": "Lagerraum mit Regalen an beiden Wänden, Truhe in der Mitte, Kartons und Kisten, eine Tür.",
+      "art": "raum",
+      "platte": [9, 7],
+      "boden": "estrich",
+      "oeffnungen": [
+        {"art": "tuer", "wand": "links", "von": 5.3, "bis": 6.4, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 6.55, "unten": 36},
+      "dinge": [
+        {"id": "regal1", "ding": "regal", "ort": [0.3, 0.6, 0]},
+        {"id": "regal2", "ding": "regal", "ort": [0.3, 2.9, 0]},
+        {"id": "regal3", "ding": "regal", "ort": [1.4, 0.3, 0], "blick": "links"},
+        {"id": "regal4", "ding": "regal", "ort": [3.8, 0.3, 0], "blick": "links"},
+        {"id": "truhe", "ding": "truhe", "ort": [4, 3.4, 0]},
+        {"id": "karton1", "ding": "karton", "ort": [6.6, 0.5, 0]},
+        {"id": "karton2", "ding": "karton", "ort": [7.6, 0.7, 0]},
+        {"id": "sockel", "ding": "sockel", "ort": [2, 5.6, 0]}
+      ],
+      "figur": [5.8, 4.8]
+    },
+    "archiv": {
+      "name": "Archiv",
+      "beschreibung": "Vier Reihen Regale, dazwischen schmale Gänge, Aktenstapel und Kartons bis an den Rand, eine Tür.",
+      "art": "raum",
+      "platte": [10, 8],
+      "boden": "estrich",
+      "oeffnungen": [
+        {"art": "tuer", "wand": "links", "von": 6, "bis": 7.2, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 7.35, "unten": 36},
+      "dinge": [
+        {"id": "regal1", "ding": "regal", "ort": [0.3, 0.6, 0]},
+        {"id": "regal2", "ding": "regal", "ort": [0.3, 2.9, 0]},
+        {"id": "regal3", "ding": "regal", "ort": [2.8, 0.6, 0]},
+        {"id": "regal4", "ding": "regal", "ort": [2.8, 2.7, 0]},
+        {"id": "regal5", "ding": "regal", "ort": [5.3, 0.6, 0]},
+        {"id": "regal6", "ding": "regal", "ort": [5.3, 2.7, 0]},
+        {"id": "akten1", "ding": "akten", "ort": [7.6, 0.5, 0]},
+        {"id": "akten2", "ding": "akten", "ort": [8.6, 0.6, 0]},
+        {"id": "akten3", "ding": "akten", "ort": [7.7, 1.5, 0]},
+        {"id": "karton1", "ding": "karton", "ort": [8.6, 1.6, 0]},
+        {"id": "karton2", "ding": "karton", "ort": [3, 5.4, 0]},
+        {"id": "akten4", "ding": "akten", "ort": [3.1, 5.45, 26]},
+        {"id": "wagen", "ding": "aktenwagen", "ort": [6.4, 5.6, 0], "blick": "links"}
+      ],
+      "figur": [5, 6.4]
+    },
+    "jugendtreff": {
+      "name": "Jugendtreff",
+      "beschreibung": "Tischkicker, Sofa mit Couchtisch, Tafel und Kühlschrank, ein Tisch mit Rechner, zwei Fenster, Tür.",
+      "art": "raum",
+      "platte": [10, 8],
+      "boden": "dielen",
+      "oeffnungen": [
+        {"art": "fenster", "wand": "rechts", "von": 2, "bis": 3.8, "unten": 34, "oben": 82},
+        {"art": "fenster", "wand": "rechts", "von": 7.2, "bis": 9, "unten": 34, "oben": 82},
+        {"art": "tuer", "wand": "links", "von": 5.8, "bis": 7, "oben": 80}
+      ],
+      "schalter": {"wand": "links", "von": 7.15, "unten": 36},
+      "teppich": [0.4, 1.6, 3, 3.6],
+      "dinge": [
+        {"id": "kuehlschrank", "ding": "kuehlschrank", "ort": [0.3, 0.4, 0]},
+        {"id": "sofa1", "ding": "sofa", "ort": [0.3, 2, 0]},
+        {"id": "sofa2", "ding": "sofa", "ort": [0.3, 2.95, 0]},
+        {"id": "sofa3", "ding": "sofa", "ort": [0.3, 3.9, 0]},
+        {"id": "couchtisch", "ding": "couchtisch", "ort": [2.1, 2.75, 0]},
+        {"id": "kicker", "ding": "kicker", "ort": [5.6, 2.8, 0]},
+        {"id": "tafel", "ding": "tafel", "ort": [4.7, 0.3, 0], "blick": "links"},
+        {"id": "tisch", "ding": "tisch", "ort": [7.2, 0.4, 0]},
+        {"id": "laptop", "ding": "laptop", "ort": [7.8, 0.5, 24]},
+        {"id": "hocker1", "ding": "hocker", "ort": [3.6, 5.6, 0]},
+        {"id": "hocker2", "ding": "hocker", "ort": [2.2, 5, 0]},
+        {"id": "pflanze", "ding": "pflanze", "ort": [9.3, 0.4, 0]}
+      ],
+      "figur": [7.6, 5.6]
+    },
+    "hoehle": {
+      "name": "Höhle",
+      "beschreibung": "Höhle mit zackigen Felswänden und einem schwarzen Gang, eine Truhe, Findlinge.",
+      "art": "raum",
+      "platte": [9, 7],
+      "boden": "glatt",
+      "fels": true,
+      "wand_hoehe": 112,
+      "dinge": [
+        {"id": "fels1", "ding": "felsbrocken", "ort": [0.6, 0.6, 0]},
+        {"id": "fels2", "ding": "felsbrocken", "ort": [6.6, 0.5, 0]},
+        {"id": "fels3", "ding": "felsbrocken", "ort": [1, 5.4, 0]},
+        {"id": "truhe", "ding": "truhe", "ort": [3.6, 1.4, 0]}
+      ],
+      "figur": [5.2, 4.2]
+    },
+    "hausfront": {
+      "name": "Haus mit hellen Fenstern",
+      "beschreibung": "Haus mit zwei Geschossen und Keller, die Fenster werden einzeln hell oder dunkel, die Tür geht auf, davor Bank, Baum und Laterne.",
+      "art": "draussen",
+      "platte": [9, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.4, 6.0, 1.0, 0.7]],
+      "dinge": [
+        {"id": "haus", "ding": "mehrhaus", "ort": [0.3, 0.4, 0], "hinten": true},
+        {"id": "bank", "ding": "bank", "ort": [3.8, 0.7, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [7.9, 0.4, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [7.3, 2.2, 0]}
+      ],
+      "figur": [5.0, 5.2]
+    },
+    "freitreppe": {
+      "name": "Freitreppe",
+      "beschreibung": "Breite Treppe im Freien mit fünf Stufen, auf jeder hat ein Ding Platz, davor ein Platz mit Laterne und Bank.",
+      "art": "draussen",
+      "platte": [9, 8],
+      "boden": "pflaster",
+      "kulisse": "stadt",
+      "pfuetzen": [[6.4, 6.4, 1.0, 0.7]],
+      "dinge": [
+        {"id": "treppe", "ding": "freitreppe", "ort": [0.5, 1.2, 0], "hinten": true},
+        {"id": "laterne", "ding": "laterne", "ort": [6.8, 0.4, 0]},
+        {"id": "bank", "ding": "bank", "ort": [7.6, 3.0, 0]}
+      ],
+      "figur": [4.8, 4.4]
+    },
+    "gaerten": {
+      "name": "Zwei Gärten",
+      "beschreibung": "Zwei Gärten nebeneinander, dazwischen ein Lattenzaun, auf jeder Seite ein Beet, auf der einen ein Gartentisch mit Hockern.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "huegel",
+      "felder": [[1.0, 0.6, 3.0, 1.6], [7.4, 0.6, 2.8, 1.6]],
+      "pfuetzen": [[2.4, 6.2, 1.0, 0.7]],
+      "dinge": [
+        {"id": "zaun1", "ding": "gartenzaun", "ort": [5.4, 0.3, 0]},
+        {"id": "zaun2", "ding": "gartenzaun", "ort": [5.4, 2.7, 0]},
+        {"id": "zaun3", "ding": "gartenzaun", "ort": [5.4, 5.1, 0]},
+        {"id": "tisch", "ding": "tisch", "ort": [7.4, 4.2, 0]},
+        {"id": "hocker1", "ding": "hocker", "ort": [6.4, 4.4, 0]},
+        {"id": "hocker2", "ding": "hocker", "ort": [9.7, 4.4, 0]},
+        {"id": "baum", "ding": "baum-gross", "ort": [0.7, 3.6, 0]}
+      ],
+      "figur": [3.8, 5.0]
+    },
+    "park": {
+      "name": "Park mit Weg",
+      "beschreibung": "Zwei Wege kreuzen sich schräg zwischen Bäumen, zwei Bänke, Papierkorb und Laterne, Häuser als Kulisse.",
+      "art": "draussen",
+      "platte": [11, 8],
+      "boden": "wiese",
+      "kulisse": "stadt",
+      "wege": [
+        {"punkte": [[0, 6.0], [4.4, 4.6], [11, 4.6]], "breite": 1.4},
+        {"punkte": [[4.4, 4.6], [5.6, 2.4], [5.6, 0]], "breite": 1.2}
+      ],
+      "pfuetzen": [[7.8, 6.4, 1.0, 0.7]],
+      "dinge": [
+        {"id": "bank1", "ding": "bank", "ort": [7.0, 2.9, 0], "blick": "links"},
+        {"id": "bank2", "ding": "bank", "ort": [2.0, 3.2, 0], "blick": "links"},
+        {"id": "papierkorb", "ding": "papierkorb", "ort": [9.2, 3.1, 0]},
+        {"id": "laterne", "ding": "laterne", "ort": [6.6, 0.5, 0]},
+        {"id": "baum1", "ding": "baum-gross", "ort": [0.8, 0.7, 0]},
+        {"id": "baum2", "ding": "baum-gross", "ort": [2.8, 6.2, 0]},
+        {"id": "baum3", "ding": "baum-gross", "ort": [9.0, 0.5, 0]}
+      ],
+      "figur": [6.0, 4.7]
     }
   }
 }

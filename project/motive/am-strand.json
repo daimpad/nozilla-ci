@@ -1,0 +1,30 @@
+{
+  "id": "motiv.am-strand",
+  "name": "Am Strand",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht am Wasser, neben ihr führt eine Spur zum Ufer.",
+  "bilder": 90,
+  "ort": "strand",
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.2,
+        2.0
+      ],
+      "theta": 45
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "liegestuhl",
+        "spuren"
+      ]
+    }
+  ]
+}

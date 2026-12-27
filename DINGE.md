@@ -293,3 +293,27 @@ ihrer Geometrie vergrößert: `python3 scripts/build-dinge.py --video <ordner>`
 schreibt sie dorthin, in Python liefert `im_mass(name, 2)` ein einzelnes Ding.
 Kanten, Linien und Punktraster bleiben dabei wie im Szenenmaß. Als Bild
 vergrößert, würden sie doppelt so stark.
+
+Seit 27. Dezember 2026 die Dinge der neuen Orte (Lücken aus dem Abgleich der
+Szenentexte, [`ORTE.md`](ORTE.md)):
+
+- Flur und Treppenhaus: `zimmertuer` (zu, angelehnt, offen, zwei Klinken;
+  dahinter schwarz), `aktenwagen`, `treppe`, `briefkaesten`
+- Wege, Ufer, Garten: `schild` am Pfahl, `fussspuren`, `felsbrocken`,
+  `ruderboot` (ein Platz), `liegestuhl`, `gartenzaun`, `gartentor`,
+  `briefkasten`, `bruecke` (ganz oder mit Lücke)
+- Küche: `herd`, `topf`, `haengeschrank`
+- Markt und Fest: `marktstand`, `kiste`, `ladenzeile`, `biertisch`, `bierbank`,
+  `lichterkette`
+- Sport, Spiel, Bad: `huerde`, `zielband`, `fussballtor`, `schaukel`,
+  `rutsche`, `sandkasten`, `sprungturm`, `kicker`
+- Bahn und Bau: `zug`, `anzeigetafel`, `bahnhofsuhr`, `container`,
+  `behaelter`, `bauzaun`, `rohbau`, `kran`
+- Bauten von außen: `stall`, `sporthalle`, `museum`, `mehrhaus` (sieben Fenster
+  werden einzeln hell oder dunkel, die Tür geht auf), `freitreppe`
+
+Schilder, Tafeln und Fenster zeigen nur Zeilen; was man lesen soll, ist eine
+Einblendung. `fussspuren` und `bruecke` liegen flach: Wer darüber geht, steht
+immer darauf (`FLACH` und `BEGEHBAR` in `scripts/build-dinge.py`).
+Schwarz sind Öffnungen ohne Dahinter: offene Tür, leerer Container, Fenster
+des Rohbaus.

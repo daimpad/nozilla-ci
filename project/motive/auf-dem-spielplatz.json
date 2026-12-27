@@ -1,0 +1,35 @@
+{
+  "id": "motiv.auf-dem-spielplatz",
+  "name": "Auf dem Spielplatz",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht am Sandkasten, die Schaukel schwingt leer.",
+  "bilder": 90,
+  "ort": "spielplatz",
+  "dinge": [
+    {
+      "id": "schaukel",
+      "zustand": "vorn"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.6,
+        4.6
+      ],
+      "theta": 45
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "rutsche"
+      ]
+    }
+  ]
+}

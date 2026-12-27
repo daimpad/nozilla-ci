@@ -113,22 +113,40 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
   - `berge`: höhere Berge um ein Tal
   - `umland`: flache Hügel um eine Ortschaft, mit Bäumen
   - `stadt`: Häuser, hinten mit flachen Dächern, vorn Giebel und Fenster
+  - `gipfel`: hohe Gipfel mit weißer Kappe, davor eine niedrige Reihe
   Ein Bach ist eine Rinne in der Platte, das Wasser liegt 8 tiefer, mit
   Strömungslinien. Ein Steg liegt bündig mit dem Ufer und ist begehbar.
   Ein Feldweg ist ein Band mit gestrichelten Rändern, eine Straße
   eines mit Bordsteinkanten und gestrichelter Mitte. Felder sind Flächen mit
   Furchen. Auf Weg, Straße, Feld und Wasser wächst kein Gras.
+  Seit dem 27. Dezember 2026 gibt es weitere Böden, höchstens eine Senke je Ort:
+  - `see` (`von`, `tiefe`): Wasser im Moiré von r bis zum rechten Rand; ein
+    `steg` führt hinaus und steht auf Pfosten. Ab einer Tiefe über 12 wird aus
+    dem Ufer eine Klippe mit Schichten im Fels.
+  - `becken` (`[r, l, a, b]`): ein Schwimmbecken im Moiré, ringsum begehbar.
+  - `schlucht` (`[r1, r2]`): ein schwarzer Spalt, 56 tief, höchstens 3,6
+    breit; beide Kanten sind Boden. Darüber führt das Ding `bruecke`.
+  - `gleis` (`[r1, r2]`): Schwellen und zwei Schienen, 8 tief.
+  - `wege` (`punkte`, `breite`): Wege in jeder Richtung mit Knick, Kreuzung und
+    Gabelung, eine Fläche mit einem gestrichelten Rand.
+  - `bahn` (`l`, `spuren`, `start`): Laufbahn entlang r mit Startlinie.
+  Was in Wasser oder Gleis steht, trägt als z die negative Tiefe des Grunds
+  (`"ort": [7, 3.9, -8]`).
   Für ein Quartier legt `netz` mehrere Straßen über die Platte (`laengs` bei
   r, `quer` bei l, eine `breite`), an den Kreuzungen offen, und `parks` Flächen
   mit Gras und Bäumen.
-- **Bau** (`"hinten": true` am Ding, draußen höchstens einer, nicht neben einer
-  Rinne): ein Haus im Maß der Figur an der hinteren Kante der Platte. Es liegt
+- **Bau** (`"hinten": true` am Ding, höchstens einer, nicht neben Wasser oder
+  Schlucht): ein Haus im Maß der Figur an der hinteren Kante der Platte. Es liegt
   hinter allem, was vor ihm steht, und zählt nicht zum Boden: Niemand geht
-  hinein oder steigt darin auf.
+  hinein oder steigt darin auf. Auch der Zug im Gleis und die Treppe im
+  Treppenhaus sind so ein Bau.
+- **Höherer Raum und Höhle**: `wand_hoehe` (90 bis 160) hebt die Wände, etwa
+  für ein Treppenhaus. `fels: true` macht aus den Wänden Fels mit gezackter
+  Kante und einem schwarzen Gang, ohne Öffnungen und ohne Lichtschalter.
 - **Böden** (Linien in Räumen 1 px, damit der Boden hinter Figuren und Dinge
   zurücktritt, entschieden am 24. 12. 2026): Dielen, Fliesen, Estrich (Felder von 2 × 2), Pflaster (unter der
   Straße ausgespart), Wiese, glatt (Papier ohne
-  Muster, für das Quartier); dazu ein Teppich im Raum, im lichten Punktraster.
+  Muster, für Quartier, Asphalt und Platten), Sand (lose Punkte); dazu ein Teppich im Raum, im lichten Punktraster.
   Der Tisch steht in der Mitte seines Teppichs (25. 12. 2026).
 - **Stimmungen**:
   - Abend: Glas im Punktraster mit weißen Sprossen; draußen sinkt eine weiße
@@ -170,7 +188,7 @@ hinten. Ein Bildschirm blickt zu dem Stuhl, der vor ihm steht.
 Nur Papier, Weiß, Tinte und Punktraster, Striche 3, 2 und 1,5, Boden im Raum 1 (näher heran kräftiger wie alle), Ecken
 scharf. Der Boden ist Papier, im Raum auch die linke Wand: weiße Dinge und die
 Figur heben sich so vom Grund ab, ohne Schlagschatten. Auch was flach auf dem
-Boden liegt, ist Papier: Wasser, Weg, Straße, Felder, Pfützen und Steg;
+Boden liegt, ist Papier: Bach, Weg, Straße, Felder, Pfützen und Steg;
 sie trennt nur ihre Linie (entschieden am 21. 12. 2026 nach dem
 Vergleich von Bestand, Papierboden mit und ohne Schatten, lichtem Raster und
 blassen Tönen; die Töne hätten neue Farben ins CI gebracht). Regen, Gras und Striche des Wegs wachsen in einer Fahrt mit der Welt.
@@ -232,6 +250,40 @@ die Fehlerfälle.
 | `werkstatt` | Werkstatt | 9 × 8 | Estrich | Werkbank, Werkzeugwand über Kiste und Karton, Regal, Tisch mit einem Gerät zur Reparatur und zwei Hockern, Fahrrad unter dem Fenster; ein Fenster, Tür |
 | `haltestelle` | Haltestelle | 11 × 9 | Pflaster | Wartehaus mit Bank und Fahrplan, Haltestellenschild, Papierkorb, Laterne, Kleinbus auf der Straße, zwei große Bäume; Stadt als Kulisse |
 | `schulhof` | Schule mit Hof | 10 × 8 | Pflaster | Schule als Bau mit zwei Geschossen, Tischtennisplatte, Bank, Fahrrad, großer Baum; Stadt als Kulisse |
+| `flur` | Flur mit Türen | 12 × 5 | Fliesen | Langer Flur mit drei Türen an der rechten Wand, die auf- und zugehen, je mit Türschild, Aktenwagen, Bank und Aushang, Tür am Ende |
+| `treppenhaus` | Treppenhaus | 8 × 7 | Fliesen | Treppe mit Geländer hinauf zu einer Wohnungstür, Briefkastenanlage an der linken Wand, Haustür, ein Fenster oben |
+| `kueche` | Private Küche | 7 × 7 | Dielen, Teppich | Herd mit Topf, Spüle und Kühlschrank an der linken Wand, Hängeschrank darüber, Esstisch mit zwei Stühlen, Fenster, Tür |
+| `wanderweg` | Weg im Freien | 11 × 8 | Wiese | Weg über eine Wiese mit einer Biegung, zwei Schilder am Rand, Bäume, ein Findling, Hügel als Kulisse |
+| `wiese` | Weite Wiese | 12 × 8 | Wiese | Zwei Wiesen mit einem Feldweg dazwischen, Zaun, drei Schilder im Gras, ein Baum am Rand, viel Platz in der Mitte |
+| `ufer` | Ufer mit Bootssteg | 11 × 8 | Wiese | Wiese am See, das Wasser im Moiré, ein Steg hinaus, daran ein Ruderboot, Schild, Bank und Bäume |
+| `strand` | Strand | 11 × 8 | Sand | Sandstrand am Wasser mit Liegestuhl, Fußspuren zum Ufer und einem Boot im Wasser |
+| `garten` | Garten mit Zaun und Tor | 11 × 8 | Wiese | Haus mit Garten, Beete, davor ein Lattenzaun mit Tor und Pfosten, das Tor geht auf und zu, Briefkasten am Weg |
+| `nachbarschaft` | Drei Häuser mit Zaun | 10 × 8 | Wiese | Drei Häuser in einer Zeile, jedes mit Vorgarten, Zaun und eigenem Briefkasten am Gehweg |
+| `kreuzung` | Kreuzung mit Wegweiser | 11 × 9 | Wiese | Zwei Wege kreuzen sich auf einer Wiese, an der Ecke ein Wegweiser mit mehreren Armen, Bäume und Findling |
+| `gabelung` | Weggabelung | 11 × 9 | Wiese | Ein Weg teilt sich in zwei, an jedem Ast steht ein Schild, dazwischen ein Baum |
+| `markt` | Markt | 12 × 9 | Pflaster | Marktplatz mit drei Ständen unter gestreiften Dächern, Kisten mit Ware, Laterne, Häuser als Kulisse |
+| `ladenzeile` | Ladenzeile | 10 × 9 | Pflaster | Zwei Läden mit Markise und breitem Schaufenster, davor Gehweg mit Bank, Laterne und Fahrrad |
+| `festwiese` | Festwiese | 12 × 9 | Wiese | Zwei lange Tische mit Bänken unter einer Lichterkette, ein Stand, Bäume, Hügel als Kulisse |
+| `schlucht` | Schlucht | 10 × 6 | Wiese | Tiefer schwarzer Spalt zwischen zwei Kanten, auf beiden Seiten Boden, eine Brücke, die eine Lücke haben kann, Berge als Kulisse |
+| `klippe` | Klippe am Wasser | 9 × 6 | Wiese | Felskante hoch über dem Wasser, oben Wiese mit Weg bis an die Kante, Schild und Findling, unten Moiré |
+| `berg` | Am Berg | 11 × 8 | Wiese | Hochebene vor hohen Gipfeln mit weißer Kappe, ein Weg führt darauf zu, Findlinge und Wegweiser |
+| `sportplatz` | Sportplatz mit Laufbahn | 13 × 8 | Wiese | Laufbahn mit vier Spuren, Startlinie, zwei Hürden und Zielband, dahinter Rasen mit Tor |
+| `bahnsteig` | Bahnsteig | 10 × 8 | glatt | Bahnsteig mit Gleis, Zug mit Türen, Anzeigetafel, Uhr und Bank |
+| `wertstoffhof` | Wertstoffhof | 11 × 8 | glatt | Zwei große Container, vier Behälter mit Deckel und Schildern, Absperrung, Häuser als Kulisse |
+| `baustelle` | Baustelle | 12 × 9 | glatt | Rohbau mit zwei Geschossen, Baukran, Bauzaun mit Band, Kiste und Werkzeug |
+| `spielplatz` | Spielplatz | 12 × 9 | Wiese | Schaukel, Rutsche und Sandkasten auf einer Wiese, eine Bank am Rand, Bäume |
+| `freibad` | Freibad | 12 × 9 | glatt | Schwimmbecken im Moiré mit Sprungbrett, Liegestühle auf den Platten, eine leere Tafel, Bäume |
+| `stallhof` | Hof mit Stalltür | 11 × 8 | glatt | Stall mit geteilter Tür, die sich oben öffnet, Traktor, Zaun und Kisten, Hügel als Kulisse |
+| `sporthalle` | Sporthalle von außen | 10 × 8 | Pflaster | Halle mit Fensterband und Doppeltür, Aushang neben der Tür, Vorplatz mit Bank und Fahrrad |
+| `museum` | Museum von außen | 10 × 9 | Pflaster | Museum mit Pfeilern und Giebel, Kassenfenster neben dem Eingang, Absperrung für eine Reihe, Platz |
+| `depot` | Depot | 9 × 7 | Estrich | Lagerraum mit Regalen an beiden Wänden, Truhe in der Mitte, Kartons und Kisten, eine Tür |
+| `archiv` | Archiv | 10 × 8 | Estrich | Vier Reihen Regale, dazwischen schmale Gänge, Aktenstapel und Kartons bis an den Rand, eine Tür |
+| `jugendtreff` | Jugendtreff | 10 × 8 | Dielen, Teppich | Tischkicker, Sofa mit Couchtisch, Tafel und Kühlschrank, ein Tisch mit Rechner, zwei Fenster, Tür |
+| `hoehle` | Höhle | 9 × 7 | glatt | Höhle mit zackigen Felswänden und einem schwarzen Gang, eine Truhe, Findlinge |
+| `hausfront` | Haus mit hellen Fenstern | 9 × 8 | Pflaster | Haus mit zwei Geschossen und Keller, die Fenster werden einzeln hell oder dunkel, die Tür geht auf, davor Bank, Baum und Laterne |
+| `freitreppe` | Freitreppe | 9 × 8 | Pflaster | Breite Treppe im Freien mit fünf Stufen, auf jeder hat ein Ding Platz, davor ein Platz mit Laterne und Bank |
+| `gaerten` | Zwei Gärten | 11 × 8 | Wiese | Zwei Gärten nebeneinander, dazwischen ein Lattenzaun, auf jeder Seite ein Beet, auf der einen ein Gartentisch mit Hockern |
+| `park` | Park mit Weg | 11 × 8 | Wiese | Zwei Wege kreuzen sich schräg zwischen Bäumen, zwei Bänke, Papierkorb und Laterne, Häuser als Kulisse |
 
 `vereinsraum`, `vorplatz`, `quartier`, `amt` und `rathausplatz` stehen seit
 23. Dezember 2026 im CI, nach einem Musterbogen (Auftraggeber: „Alle fünf“).
@@ -259,6 +311,18 @@ lässt ihn mit `ohne` weg. In der Werkstatt sitzen Figuren auf den Hockern
 ([`DINGE.md`](DINGE.md)). Vorlagen-Szenen: `fuehrung`, `ausleihe`, `reparatur`,
 `an-der-haltestelle`, `auf-dem-schulhof`.
 
+Seit 27. Dezember 2026 kommen 34 Orte dazu (Auftraggeber: „Alles zeichnen“, die
+Lücken aus dem Abgleich der Szenentexte): `flur`, `treppenhaus`, `kueche`, `wanderweg`, `wiese`, `ufer`, `strand`, `garten`, `nachbarschaft`, `kreuzung`, `gabelung`, `markt`, `ladenzeile`, `festwiese`, `schlucht`, `klippe`, `berg`, `sportplatz`, `bahnsteig`, `wertstoffhof`, `baustelle`, `spielplatz`, `freibad`, `stallhof`, `sporthalle`, `museum`, `depot`, `archiv`, `jugendtreff`, `hoehle`,
+`hausfront`, `freitreppe`, `gaerten`, `park`.
+Was sich in ihnen ändert, sind Zustände ihrer Dinge: Türen und Tor gehen auf
+(`zimmertuer`, `gartentor`, `stall`, `zug`), die Brücke hat eine Lücke, das
+obere Geschoss des Rohbaus schwebt am Kran, das Zielband reißt, Spuren
+erscheinen Schritt für Schritt. Im Ruderboot sitzt eine Figur
+(`"sitzt": "boot"`), über die Brücke geht sie wie auf dem Boden. Neu
+gezeichnet sind 43 Dinge ([`DINGE.md`](DINGE.md)), je Ort eine Vorlagen-Szene:
+`im-flur`, `im-treppenhaus`, `in-der-kueche`, `unterwegs`, `auf-der-wiese`, `am-ufer`, `am-strand`, `am-gartentor`, `am-zaun`, `an-der-kreuzung`, `an-der-gabelung`, `auf-dem-markt`, `vor-dem-schaufenster`, `auf-der-festwiese`, `an-der-schlucht`, `auf-der-klippe`, `am-berg`, `am-start`, `am-bahnsteig`, `am-container`, `auf-der-baustelle`, `auf-dem-spielplatz`, `im-freibad`, `an-der-stalltuer`, `vor-der-sporthalle`, `vor-dem-museum`, `im-depot`, `im-archiv`, `im-jugendtreff`, `in-der-hoehle`,
+`vor-dem-haus`, `an-der-freitreppe`, `ueber-den-zaun`, `im-park`.
+
 ## Neuer Ort
 
 Den Ort in `project/orte/orte.json` eintragen und
@@ -268,6 +332,12 @@ und committen.
 
 ## Offen
 
+- Das Moiré in See und Becken steht still; in den Motiven wandert es.
+- Die Treppe im Treppenhaus und die Freitreppe sind ein Bau: Eine Figur steigt
+  sie noch nicht, Dinge stehen auf den Stufen (Stufe k auf z = 9 · k).
+- Hinter den Fenstern des Hauses (`mehrhaus`) steht niemand: Sie sind hell oder
+  dunkel, wer hineinsieht, steht davor.
+- Hat die Brücke eine Lücke, hält die Prüfung eine Figur nicht davor an.
 - Draußen ist ein Bild größer: die Probe am Bach mit rund 46 KB, ein Raum mit
   rund 31 KB. Das liegt an Gras, Pflaster und Regen.
 - Andere Stimmungen wechseln nicht in einer Szene; die Lichtspur schaltet nur

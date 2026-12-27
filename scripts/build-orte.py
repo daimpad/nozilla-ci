@@ -73,6 +73,8 @@ REGELN = REG["regeln"]
 WAND_H = REGELN["wand_hoehe"]
 WAND_T = REGELN["wand_staerke"]
 TIEF = REGELN["rinne_tiefe"]
+SCHLUCHT_T = REGELN["schlucht_tiefe"]
+MOIRE = dict(abstand=9, r=1.15, dreh=2.4, dehnung=1.035)     # Wasser (VIDEO.md §4): zwei Punktraster übereinander
 STIMMUNGEN = list(REG["stimmungen"])
 NUR_RAUM = ("dunkel",)      # Stimmungen, die es nur in Räumen gibt
 LICHT_FALL = 22             # Licht durch ein Fenster bei „dunkel“: so viele Bildpunkte Höhe je Einheit in den Raum
@@ -126,6 +128,16 @@ KULISSEN = {
         "wolken": [(-1.4, 4.6, 66, 2.1), (5.4, -1.4, 70, 1.9)],
         "sonne": ("rechts", 0.62, 40),
     },
+    "gipfel": {
+        "fern": {"links": [(0, 104), (0.12, 128), (0.2, 118), (0.34, 146), (0.5, 108), (0.62, 116), (0.82, 78), (1, 62)],
+                 "rechts": [(0, 104), (0.1, 92), (0.26, 122), (0.38, 100), (0.52, 110), (0.74, 72), (0.86, 80), (1, 56)]},
+        "nah": {"links": [(0, 52), (0.22, 66), (0.45, 44), (0.7, 54), (1, 30)],
+                "rechts": [(0, 52), (0.2, 40), (0.48, 58), (0.75, 36), (1, 28)]},
+        "baeume": [("links", 0.7), ("rechts", 0.75)],
+        "kappe": 20,
+        "wolken": [(-0.6, 4.6, 104, 2.0), (6.0, -1.0, 112, 1.8)],
+        "sonne": ("rechts", 0.62, 92),
+    },
     "stadt": {
         "fern": {"links": [(0, 66), (0.12, 66), (0.12, 84), (0.3, 84), (0.3, 62), (0.46, 62), (0.46, 92),
                            (0.58, 92), (0.58, 70), (0.78, 70), (0.78, 80), (0.92, 80), (0.92, 58), (1, 58)],
@@ -173,21 +185,62 @@ def quader(s, *a, **k):
 
 
 # ── Register ────────────────────────────────────────────────────────────────
+SENKEN = ("rinne", "see", "schlucht", "gleis")
+
+
+def senke(o):
+    """Streifen entlang l, der tiefer liegt als die Deckfläche: (r1, r2, Tiefe, Art) oder None.
+    rinne: Bach; see: Wasser bis zum rechten Rand; schlucht: schwarzer Spalt; gleis: Schienen."""
+    a = o["platte"][0]
+    if "rinne" in o:
+        return (*o["rinne"], TIEF, "rinne")
+    if "see" in o:
+        return o["see"]["von"], a, o["see"].get("tiefe", TIEF), "see"
+    if "schlucht" in o:
+        return (*o["schlucht"], SCHLUCHT_T, "schlucht")
+    if "gleis" in o:
+        return (*o["gleis"], TIEF, "gleis")
+    return None
+
+
+def hoehe(o):
+    """Höhe der Platte unter der Deckfläche: 12, unter Klippe und Schlucht reicht sie tiefer."""
+    x = senke(o)
+    return 12 if x is None or x[2] < 12 else x[2] + 8
+
+
+def wand_h(o):
+    """Wandhöhe eines Raums: die Regel, ein Treppenhaus ist höher („wand_hoehe“)."""
+    return o.get("wand_hoehe", WAND_H)
+
+
+def ohne_rechteck(g, x):
+    """Rechteck g (r0, l0, r1, l1) ohne x: die vier Streifen darum, soweit es sie gibt."""
+    r0, l0, r1, l1 = max(g[0], x[0]), max(g[1], x[1]), min(g[2], x[2]), min(g[3], x[3])
+    alle_ = [(r1, g[1], g[2], g[3]), (g[0], g[1], g[2], l0), (g[0], l1, g[2], g[3]), (g[0], g[1], r0, g[3])]
+    return [q for q in alle_ if q[2] - q[0] > 1e-9 and q[3] - q[1] > 1e-9]
+
+
 def boden_flaechen(o):
     """Wo Figuren gehen und Dinge stehen: Rechtecke (r0, l0, r1, l1) auf der Deckfläche.
     Im Raum ohne die Wände, draußen ohne die Rinne, dafür mit dem Steg, und ohne den Bau,
     der an der hinteren Kante steht („hinten“)."""
     a, b = o["platte"]
     if o["art"] == "raum":
-        return [(WAND_T, WAND_T, a, b)]
-    if "rinne" not in o:
+        innen = (WAND_T, WAND_T, a, b)
+        bau = next((x for x in o.get("dinge", []) if x.get("hinten")), None)
+        return [innen] if bau is None else ohne_rechteck(innen, grundflaeche(bau))
+    if "becken" in o:
+        r, l, a0, b0 = o["becken"]
+        return ohne_rechteck((0, 0, a, b), (r, l, r + a0, l + b0))
+    if senke(o) is None:
         bau = next((x for x in o.get("dinge", []) if x.get("hinten")), None)
         if bau is None:
             return [(0, 0, a, b)]
         r0, l0, r1, l1 = grundflaeche(bau)
         return [(r1, 0, a, b), (0, 0, a, l0), (0, l1, a, b), (0, 0, r0, b)]
-    r1, r2 = o["rinne"]
-    fl = [(0, 0, r1, b), (r2, 0, a, b)]
+    r1, r2 = senke(o)[:2]
+    fl = [(0, 0, r1, b)] + ([(r2, 0, a, b)] if r2 < a else [])
     if "steg" in o:
         st = o["steg"]
         fl.append((st["von"], st["l"], st["bis"], st["l"] + st["breite"]))
@@ -207,11 +260,22 @@ def boden_kante(o, p):
 
 
 def wasser(o, flaeche):
-    """Liegt die Grundfläche (r0, l0, r1, l1) ganz in der Rinne?"""
-    if "rinne" not in o:
-        return False
-    r1, r2 = o["rinne"]
-    return r1 <= flaeche[0] + 1e-9 and flaeche[2] <= r2 + 1e-9
+    """Liegt die Grundfläche (r0, l0, r1, l1) ganz in der Rinne, im See, im Gleis oder im Becken?"""
+    return grund(o, flaeche) is not None
+
+
+def grund(o, flaeche):
+    """Tiefe unter der Deckfläche, auf der ein Ding mit dieser Grundfläche steht, sonst None."""
+    if "becken" in o:
+        r, l, a0, b0 = o["becken"]
+        drin = (r <= flaeche[0] + 1e-9 and flaeche[2] <= r + a0 + 1e-9
+                and l <= flaeche[1] + 1e-9 and flaeche[3] <= l + b0 + 1e-9)
+        return TIEF if drin else None
+    x = senke(o)
+    if x is None:
+        return None
+    r1, r2 = x[:2]
+    return x[2] if r1 <= flaeche[0] + 1e-9 and flaeche[2] <= r2 + 1e-9 else None
 
 
 def pruefe_register():
@@ -228,8 +292,9 @@ def pruefe_register():
             fehler.append(f"{wer}: unbekannter Boden {o.get('boden')} ({', '.join(BOEDEN)})")
         a, b = o["platte"]
         erlaubt = {"name", "beschreibung", "art", "platte", "boden", "dinge", "figur"}
-        erlaubt |= {"oeffnungen", "teppich", "schalter"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen",
-                                                                                                   "netz", "parks"}
+        erlaubt |= {"oeffnungen", "teppich", "schalter", "wand_hoehe", "fels"} if o["art"] == "raum" else {"kulisse", "rinne", "steg", "weg", "strasse", "felder", "pfuetzen",
+                                                                                                   "netz", "parks", "see", "schlucht", "gleis",
+                                                                                                   "becken", "wege", "bahn"}
         for k in o:
             if k not in erlaubt:
                 fehler.append(f"{wer}: unbekanntes Feld „{k}“ für art {o['art']}")
@@ -240,17 +305,23 @@ def pruefe_register():
                     fehler.append(f"{wer}: Öffnung {n}: art fenster oder tuer, wand links oder rechts")
                 if not WAND_T + 0.2 <= x["von"] < x["bis"] <= laenge - 0.2:
                     fehler.append(f"{wer}: Öffnung {n} liegt nicht in der Wand ({WAND_T + 0.2:g} bis {laenge - 0.2:g})")
-                if x["oben"] > WAND_H - 10 or x.get("unten", 0) < 0 or x.get("unten", 0) >= x["oben"]:
-                    fehler.append(f"{wer}: Öffnung {n}: unten < oben ≤ {WAND_H - 10}")
+                if x["oben"] > wand_h(o) - 10 or x.get("unten", 0) < 0 or x.get("unten", 0) >= x["oben"]:
+                    fehler.append(f"{wer}: Öffnung {n}: unten < oben ≤ {wand_h(o) - 10}")
                 if x["art"] == "tuer" and x.get("unten", 0) != 0:
                     fehler.append(f"{wer}: Öffnung {n}: eine Tür steht auf dem Boden (unten 0)")
                 for m, y in enumerate(o.get("oeffnungen", [])[:n]):
                     if y["wand"] == x["wand"] and x["von"] < y["bis"] + 0.3 and y["von"] < x["bis"] + 0.3:
                         fehler.append(f"{wer}: Öffnungen {m} und {n} liegen zu dicht (0,3 Wand dazwischen)")
-            fehler += pruefe_schalter(wer, o)
+            if not 90 <= wand_h(o) <= 160:
+                fehler.append(f"{wer}: wand_hoehe von 90 bis 160")
+            if o.get("fels", True) is not True or (o.get("fels") and set(o) & {"oeffnungen", "schalter"}):
+                fehler.append(f"{wer}: fels ist true, eine Höhle hat keine Öffnungen und keinen Schalter")
+            if not o.get("fels"):
+                fehler += pruefe_schalter(wer, o)
         else:
             if o.get("kulisse") not in KULISSEN or o.get("kulisse") not in REG.get("kulissen", {}):
                 fehler.append(f"{wer}: draußen braucht eine Kulisse ({', '.join(KULISSEN)})")
+            fehler += pruefe_senken(wer, o)
             if "rinne" in o:
                 r1, r2 = o["rinne"]
                 if not 1 <= r1 < r2 <= a - 1 or r2 - r1 < 1:
@@ -259,8 +330,8 @@ def pruefe_register():
                     st = o["steg"]
                     if not (st["von"] < r1 - 0.2 and st["bis"] > r2 + 0.2 and 0 < st["l"] < b - st["breite"]):
                         fehler.append(f"{wer}: der Steg reicht über die Rinne, an beiden Ufern 0,2 auf")
-            elif "steg" in o:
-                fehler.append(f"{wer}: ein Steg braucht eine Rinne")
+            elif "steg" in o and "see" not in o:
+                fehler.append(f"{wer}: ein Steg braucht eine Rinne oder einen See")
             for feldname in ("weg", "strasse"):
                 if feldname in o:
                     w = o[feldname]
@@ -274,8 +345,8 @@ def pruefe_register():
             fehler += pruefe_quartier(wer, o)
         ids = set()
         hinten_ = [x["id"] for x in o.get("dinge", []) if "hinten" in x]
-        if hinten_ and (o["art"] == "raum" or "rinne" in o or len(hinten_) > 1):
-            fehler.append(f"{wer}: „hinten“ trägt draußen höchstens ein Bau, nicht neben einer Rinne")
+        if hinten_ and (len(hinten_) > 1 or any(k in o for k in ("rinne", "see", "schlucht", "becken"))):
+            fehler.append(f"{wer}: „hinten“ trägt höchstens ein Bau, nicht neben Wasser oder Schlucht")
         for x in o.get("dinge", []):
             if x.get("hinten", True) is not True:
                 fehler.append(f"{wer}: Ding {x['id']}: hinten ist true oder entfällt")
@@ -286,6 +357,38 @@ def pruefe_register():
                 fehler.append(f"{wer}: unbekanntes Ding {x['ding']}")
             if x.get("blick", "rechts") not in ("rechts", "links"):
                 fehler.append(f"{wer}: Ding {x['id']} mit Blick „{x['blick']}“ (rechts, links)")
+    return fehler
+
+
+def pruefe_senken(wer, o):
+    """See, Schlucht, Gleis, Becken, Wege und Laufbahn liegen auf der Platte."""
+    a, b = o["platte"]
+    fehler = []
+    if len([k for k in (*SENKEN, "becken") if k in o]) > 1:
+        fehler.append(f"{wer}: höchstens eines von {', '.join(SENKEN)}, becken")
+    if "see" in o:
+        x = o["see"]
+        if set(x) - {"von", "tiefe"} or not 2 <= x["von"] <= a - 1.5 or not 4 <= x.get("tiefe", TIEF) <= SCHLUCHT_T:
+            fehler.append(f"{wer}: see ist {{von: 2 bis {a - 1.5:g}, tiefe: 4 bis {SCHLUCHT_T:g}}}")
+        if "steg" in o:
+            st = o["steg"]
+            if not (st["von"] < x["von"] - 0.2 and x["von"] + 1 < st["bis"] < a and 0 < st["l"] < b - st["breite"]):
+                fehler.append(f"{wer}: der Steg liegt 0,2 am Ufer auf und endet im Wasser")
+    if "schlucht" in o and not (1.5 <= o["schlucht"][0] < o["schlucht"][1] <= a - 1.5 and o["schlucht"][1] - o["schlucht"][0] <= 3.6):
+        fehler.append(f"{wer}: die Schlucht lässt an beiden Kanten 1,5 Boden und ist höchstens 3,6 breit (Brücke)")
+    if "gleis" in o and not (0.5 <= o["gleis"][0] < o["gleis"][1] <= a - 1.5):
+        fehler.append(f"{wer}: das Gleis liegt nicht auf der Platte oder lässt keinen Bahnsteig")
+    if "becken" in o:
+        r, l, a0, b0 = o["becken"]
+        if not (1 <= r and r + a0 <= a - 0.5 and 1 <= l and l + b0 <= b - 0.5 and min(a0, b0) >= 1.5):
+            fehler.append(f"{wer}: um das Becken bleibt ein Rand (hinten 1, vorn 0,5)")
+    for n, w in enumerate(o.get("wege", [])):
+        if set(w) != {"punkte", "breite"} or len(w["punkte"]) < 2 or any(not (0 <= r <= a and 0 <= l <= b) for r, l in w["punkte"]):
+            fehler.append(f"{wer}: Weg {n} ist {{punkte: [[r, l], …] auf der Platte, breite}}")
+    if "bahn" in o:
+        x = o["bahn"]
+        if set(x) != {"l", "spuren", "start"} or not (0 <= x["l"][0] < x["l"][1] <= b) or not 0 < x["start"] < a or not 2 <= x["spuren"] <= 6:
+            fehler.append(f"{wer}: bahn ist {{l: [von, bis], spuren: 2 bis 6, start: r}}")
     return fehler
 
 
@@ -325,7 +428,7 @@ def pruefe_schalter(wer, o):
     u0, u1, z0, z1 = x["von"], x["von"] + SCHALTER_B, x["unten"], x["unten"] + SCHALTER_H
     g = lambda v: f"{v:g}".replace(".", ",")
     fehler = []
-    if not (WAND_T + 0.1 <= u0 and u1 <= laenge - 0.1 and 0 < z0 and z1 <= WAND_H - 10):
+    if not (WAND_T + 0.1 <= u0 and u1 <= laenge - 0.1 and 0 < z0 and z1 <= wand_h(o) - 10):
         fehler.append(f"{wer}: der Schalter liegt nicht in der Wand")
     neben = False
     for x2 in o.get("oeffnungen", []):
@@ -347,7 +450,9 @@ def raum(o, st, s):
     (Ebene l = T, zeigt nach links, Punktraster wie jede linke Seitenfläche). Flächen ohne
     Umriss, darüber die Kanten; die Wandstärke zeigt sich oben als Kante."""
     a, b = o["platte"]
-    T, H = WAND_T, WAND_H
+    if o.get("fels"):
+        return fels_wand(o, st, s)
+    T, H = WAND_T, wand_h(o)
     A = lambda r, l, z: ip(r, l, z, s)
     out = [poly([A(T, T, 0), A(T, b, 0), A(T, b, H), A(T, T, H)], RASTER if st == "dunkel" else BODEN),
            poly([A(T, T, 0), A(a, T, 0), A(a, T, H), A(T, T, H)], RASTER if st == "dunkel" else LICHT),
@@ -359,6 +464,31 @@ def raum(o, st, s):
     um = [A(0, 0, H), A(a, 0, H), A(a, 0, 0), A(a, T, 0), A(T, T, 0), A(T, b, 0), A(0, b, 0), A(0, b, H)]
     out.append(poly(um, "none", KANTE))
     out.append(linie([A(a, T, 0), A(a, T, H), A(T, T, H), A(T, b, H), A(T, b, 0)], KANTE))
+    out.append(linie([A(T, T, H), A(T, T, 0)], KANTE))
+    return "".join(out)
+
+
+def fels_wand(o, st, s):
+    """Höhle: zwei Rückwände aus Fels, oben gezackt, hinten der schwarze Gang; Zacken als Linien."""
+    a, b = o["platte"]
+    T, H = WAND_T, wand_h(o)
+    A = lambda r, l, z: ip(r, l, z, s)
+    zack = [(0, 0), (0.09, -9), (0.2, 3), (0.31, -13), (0.44, -4), (0.56, -17), (0.68, -6), (0.8, -22), (0.9, -12), (1, -30)]
+    links = [A(T, T + (b - T) * u, H + dz) for u, dz in zack]
+    rechts = [A(T + (a - T) * (1 - (1 - u)), T, H + dz * 1.1) for u, dz in zack]
+    dunkel = st == "dunkel"
+    out = [poly([A(T, T, 0), A(T, b, 0)] + links[::-1], RASTER if dunkel else BODEN),
+           poly([A(T, T, 0), A(a, T, 0)] + rechts[::-1], RASTER if dunkel else LICHT)]
+    # der Gang: ein schwarzes Loch in der linken Wand, dahinter ist nichts
+    m = 0.55 * b
+    out.append(poly([A(T, m + u, z) for u, z in ((-1.0, 0), (-1.1, 38), (-0.7, 60), (-0.1, 70), (0.6, 62), (1.0, 40), (0.95, 0))], INK))
+    for v, z, dv, dz in ((0.12, 62, 0.05, -16), (0.2, 24, 0.05, 14), (0.84, 50, -0.04, -18), (0.9, 20, 0.04, 12)):
+        out.append(linie([A(T, T + (b - T) * v, z), A(T, T + (b - T) * (v + dv), z + dz * 0.4), A(T, T + (b - T) * (v + dv * 0.6), z + dz)], HAAR))
+    # Tropfsteine an der Kante der rechten Wand: Zacken in Papier, geschlossen
+    for v, z, h in ((0.3, 70, 20), (0.62, 58, 26)):
+        r = T + (a - T) * v
+        out.append(poly([A(r, T, z), A(r + 0.5, T, z - 2), A(r + 0.28, T, z - h)], FL, FEIN))
+    out.append(linie([A(T, b, 0)] + links[::-1] + rechts[1:] + [A(a, T, 0), A(T, T, 0), A(T, b, 0)], KANTE))
     out.append(linie([A(T, T, H), A(T, T, 0)], KANTE))
     return "".join(out)
 
@@ -575,6 +705,18 @@ def boden(art, a, b, s, r0=0.0, l0=0.0, frei=None, wind=None):
                 if frei is None or frei(r, l + 0.25):
                     out.append(linie([A(r, l), A(r, l + 0.5)]))
                 r += 1.0
+    elif art == "sand":
+        rnd = random.Random(9)
+        r = r0 + 0.3
+        while r < a - 0.15:
+            l = l0 + 0.25 + rnd.uniform(0, 0.5)
+            while l < b - 0.15:
+                rr = r + rnd.uniform(-0.18, 0.18)
+                if frei is None or frei(rr, l):
+                    x, y = A(rr, l)
+                    out.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(1.3 * s / S0)}" fill="{INK}"/>')
+                l += 0.75 + rnd.uniform(-0.2, 0.3)
+            r += 0.5
     elif art == "wiese":
         rnd = random.Random(7)
         r = r0 + 0.35
@@ -608,6 +750,58 @@ def weg(w, s):
     e2 = [ip(r + b2, w["bis"], 0, s), ip(r + b2, w["von"], 0, s)]
     d = f"{f(10 * s / S0)} {f(8 * s / S0)}"
     return poly([e1[0], e1[1], e2[1], e2[0]], BODEN) + linie(e1, FEIN, dash=d) + linie(e2, FEIN, dash=d)
+
+
+def wege_form(o):
+    """Alle Wege eines Orts als eine Fläche (shapely) in Einheiten der Bühne."""
+    from shapely.geometry import LineString, box
+    from shapely.ops import unary_union
+    a, b = o["platte"]
+
+    def ueber(p, q):
+        """Ein Ende am Rand der Platte läuft darüber hinaus, damit der Weg nicht vor ihm endet."""
+        if 0 < p[0] < a and 0 < p[1] < b:
+            return p
+        k = 2 / math.hypot(p[0] - q[0], p[1] - q[1])
+        return [p[0] + (p[0] - q[0]) * k, p[1] + (p[1] - q[1]) * k]
+
+    def linie_(w):
+        ps = w["punkte"]
+        return LineString([ueber(ps[0], ps[1])] + ps[1:-1] + [ueber(ps[-1], ps[-2])])
+    return unary_union([linie_(w).buffer(w["breite"] / 2, cap_style=2, join_style=2)
+                        for w in o["wege"]]).intersection(box(0, 0, a, b))
+
+
+def wege(o, s):
+    """Wege in beliebiger Richtung, auch mit Knick und Gabelung: eine Fläche in Papier, der Rand
+    gestrichelt wie beim Feldweg, an Kreuzungen offen und nicht am Rand der Platte."""
+    from shapely.geometry import box
+    from shapely.ops import linemerge
+    a, b = o["platte"]
+    g = wege_form(o)
+    d = f"{f(10 * s / S0)} {f(8 * s / S0)}"
+    out = []
+    for fl in getattr(g, "geoms", [g]):
+        out.append(poly([ip(r, l, 0, s) for r, l in fl.exterior.coords[:-1]], BODEN))
+        rand = fl.boundary.intersection(box(0.01, 0.01, a - 0.01, b - 0.01))
+        rand = linemerge(rand) if rand.geom_type == "MultiLineString" else rand
+        for x in getattr(rand, "geoms", [rand]):
+            out.append(linie([ip(r, l, 0, s) for r, l in x.coords], FEIN, dash=d))
+    return "".join(out)
+
+
+def bahn(o, s):
+    """Laufbahn entlang r, gelaufen wird nach rechts vorn: Spuren in Haarlinien, außen Linien,
+    quer die Startlinie als Balken in Tinte."""
+    x, a = o["bahn"], o["platte"][0]
+    l0, l1 = x["l"]
+    out = [poly([ip(0, l0, 0, s), ip(a, l0, 0, s), ip(a, l1, 0, s), ip(0, l1, 0, s)], BODEN)]
+    for k in range(x["spuren"] + 1):
+        l = l0 + (l1 - l0) * k / x["spuren"]
+        out.append(linie([ip(0, l, 0, s), ip(a, l, 0, s)], FEIN if k in (0, x["spuren"]) else HAAR))
+    r0, r1 = x["start"] - 0.08, x["start"] + 0.08
+    out.append(poly([ip(r0, l0, 0, s), ip(r1, l0, 0, s), ip(r1, l1, 0, s), ip(r0, l1, 0, s)], INK))
+    return "".join(out)
 
 
 def strasse(w, s):
@@ -716,6 +910,7 @@ def kulisse(o, s, st="tag", wind=None):
     verschwinden. Im Wind (build-kamera.py) neigen sich die Bäume um ihren Fuß."""
     k_ = KULISSEN[o["kulisse"]]
     m = s / S0
+    tief = hoehe(o) if "see" in o else 12
     out = []
     for reihe, fill in (("fern", RASTER), ("nah", FL)):
         if st == "nacht":
@@ -725,10 +920,12 @@ def kulisse(o, s, st="tag", wind=None):
         for seite in ("links", "rechts"):
             pts = huegel_reihe(o, reihe, seite)
             oben = [kante(seite, u, z, s) for u, z in pts]
-            unten = [kante(seite, pts[-1][0], -12, s), kante(seite, 0, -12, s)]
+            unten = [kante(seite, pts[-1][0], -tief, s), kante(seite, 0, -tief, s)]
             out.append(poly(oben + unten, fill))
             if st == "schnee" and reihe == "fern":
                 out.append(poly(oben + [kante(seite, u, z - SCHNEE_KAPPE, s) for u, z in reversed(pts)], FL))
+            if k_.get("kappe") and reihe == "fern" and st != "nebel":
+                out += [schneekappe(p, seite, k_["kappe"], s) for p in zip(pts, pts[1:], pts[2:])]
             if st != "nebel":
                 out.append(linie(oben, FEIN))
             elif reihe == "nah":
@@ -749,6 +946,17 @@ def kulisse(o, s, st="tag", wind=None):
         grad = D.WIND_GRAD * wind(x, y) if wind else 0.0
         out.append(f'<g transform="rotate({f(grad)} {f(x)} {f(y)})">{baum}</g>' if abs(grad) > 1e-4 else baum)
     return "".join(out)
+
+
+def schneekappe(drei, seite, tief, s):
+    """Weiße Kappe auf einem Gipfel, der nach beiden Seiten mindestens `tief` abfällt, unten gezackt."""
+    (u0, z0), (u1, z1), (u2, z2) = drei
+    if z1 - z0 < tief * 0.9 or z1 - z2 < tief * 0.9:
+        return ""
+    links = (u1 + (u0 - u1) * tief / (z1 - z0) * 0.9, z1 - tief * 0.9)
+    rechts = (u1 + (u2 - u1) * tief / (z1 - z2) * 0.9, z1 - tief * 0.9)
+    q = lambda t, dz: (links[0] + (rechts[0] - links[0]) * t, z1 - tief * 0.9 + dz)
+    return poly([kante(seite, u, z, s) for u, z in ((u1, z1), rechts, q(0.72, 5), q(0.5, -4), q(0.28, 5), links)], FL, FEIN)
 
 
 def fenster_der_kulisse(o, s):
@@ -883,11 +1091,79 @@ def wolken_schnee(o, s):
 def platte_mit_rinne(o, h, s):
     """Platte mit einer Rinne entlang l; das Wasser liegt TIEF unter der Deckfläche, in Papier wie sie."""
     a, b = o["platte"]
-    if "rinne" not in o:
+    if "becken" in o:
+        return quader(s, 0, 0, -h, a, b, h, oben=BODEN) + becken(o, s)
+    x = senke(o)
+    if x is None:
         return quader(s, 0, 0, -h, a, b, h, oben=BODEN)
+    if x[3] != "rinne":
+        return platte_mit_senke(o, x, h, s)
     r1, r2 = o["rinne"]
     return (quader(s, 0, 0, -h, r1, b, h, oben=BODEN) + quader(s, r1, 0, -h, r2 - r1, b, h - TIEF, oben=BODEN)
             + quader(s, r2, 0, -h, a - r2, b, h, oben=BODEN))
+
+
+def moire(pts, s, name="see"):
+    """Wasser als Fläche: zwei gleiche Punktraster, das zweite leicht gedreht und gedehnt, auf Weiß
+    (VIDEO.md §4). Die Punkte gehören zur Welt, in einer Fahrt wachsen sie mit."""
+    m, out = s / S0, [poly(pts, FL)]
+    d = MOIRE["abstand"]
+    for n, t in enumerate((f"scale({m:.4f})", f"rotate({MOIRE['dreh']}) scale({m * MOIRE['dehnung']:.4f})")):
+        pid = f"@@ids@@-moire-{name}{n}"
+        out.append(f'<pattern id="{pid}" width="{d}" height="{d}" patternUnits="userSpaceOnUse" patternTransform="{t}">'
+                   f'<circle cx="{d / 2:g}" cy="{d / 2:g}" r="{MOIRE["r"]}" fill="{INK}"/></pattern>'
+                   + poly(pts, f"url(#{pid})"))
+    return "".join(out)
+
+
+def platte_mit_senke(o, x, h, s):
+    """Platte mit See, Schlucht oder Gleis: hinteres Land, die Senke, vorderes Land."""
+    a, b = o["platte"]
+    r1, r2, t, art = x
+    A = lambda r, l, z: ip(r, l, z, s)
+    out = [quader(s, 0, 0, -h, r1, b, h, oben=BODEN)]
+    if t > 12:                              # Fels: Schichten in der hellen Wand der Kante
+        rnd = random.Random(2)
+        for k in range(1, int(t // 11) + 1):
+            l = rnd.uniform(0.3, 1.2)
+            while l < b - 0.5:
+                bis = min(b - 0.2, l + rnd.uniform(0.5, 1.4))
+                out.append(linie([A(r1, l, -11 * k + 2), A(r1, (l + bis) / 2, -11 * k - 1), A(r1, bis, -11 * k + 1)], HAAR))
+                l = bis + rnd.uniform(0.6, 1.8)
+    out.append(quader(s, r1, 0, -h, r2 - r1, b, h - t, oben=INK if art == "schlucht" else BODEN))
+    grund_ = [A(r1, 0, -t), A(r2, 0, -t), A(r2, b, -t), A(r1, b, -t)]
+    if art == "schlucht":
+        out.append(poly([A(r1, 0, 0), A(r2, 0, 0), A(r2, 0, -t), A(r1, 0, -t)], INK))
+    if art == "see":
+        out += [moire(grund_, s), poly(grund_, "none", KANTE)]
+    if art == "gleis":
+        l = 0.35
+        while l < b - 0.3:
+            out.append(poly([A(r1 + 0.25, l, -t), A(r2 - 0.25, l, -t), A(r2 - 0.25, l + 0.24, -t), A(r1 + 0.25, l + 0.24, -t)], FL, HAAR))
+            l += 0.75
+        for r in (r1 + 0.55, r2 - 0.55):
+            out.append(linie([A(r, 0, -t + 2), A(r, b, -t + 2)], KANTE))
+    if r2 < a:
+        out.append(quader(s, r2, 0, -h, a - r2, b, h, oben=BODEN))
+    if art == "gleis":                      # weiße Kante des Bahnsteigs: eine Linie davor
+        out.append(linie([A(r2 + 0.4, 0, 0), A(r2 + 0.4, b, 0)], FEIN))
+    return "".join(out)
+
+
+def becken(o, s):
+    """Schwimmbecken: das Wasser liegt TIEF unter dem Rand, hinten sieht man die Wände, vorn läuft
+    ein doppelter Rand; das Wasser ist ganz Moiré, ohne Linien darin."""
+    r, l, a, b = o["becken"]
+    A = lambda u, v, z: ip(r + u, l + v, z, s)
+    oben_ = [A(0, 0, 0), A(a, 0, 0), A(a, b, 0), A(0, b, 0)]
+    wasser_ = [A(0, 0, -TIEF), A(a, 0, -TIEF), A(a, b, -TIEF), A(0, b, -TIEF)]
+    cid = "@@ids@@-becken"
+    drin = (moire(wasser_, s, "becken") + poly([A(0, 0, 0), A(0, b, 0), A(0, b, -TIEF), A(0, 0, -TIEF)], FL, FEIN)
+            + poly([A(0, 0, 0), A(a, 0, 0), A(a, 0, -TIEF), A(0, 0, -TIEF)], FL, FEIN))
+    e = 0.3
+    rand = [A(-e, -e, 0), A(a + e, -e, 0), A(a + e, b + e, 0), A(-e, b + e, 0)]
+    return (poly(rand, BODEN, FEIN) + f'<clipPath id="{cid}"><polygon points="{P(oben_)}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{drin}</g>' + poly(oben_, "none", KANTE))
 
 
 def stroemung(o, s):
@@ -906,10 +1182,13 @@ def stroemung(o, s):
     return "".join(out)
 
 
-def steg(st, s):
-    """Steg über die Rinne, bündig mit dem Ufer: Bohlen als flacher Quader, Geländer hinten."""
+def steg(st, s, tief=0):
+    """Steg über die Rinne, bündig mit dem Ufer: Bohlen als flacher Quader, Geländer hinten; in
+    einen See hinaus steht er vorn auf Pfosten (tief: so tief liegt das Wasser)."""
     r0, r1, l, br = st["von"], st["bis"], st["l"], st["breite"]
-    out = [quader(s, r0, l, -4, r1 - r0, br, 4, oben=BODEN)]
+    out = [linie([ip(r, l + br - 0.05, -2, s), ip(r, l + br - 0.05, -tief - 3, s)], KANTE)
+           for r in ((r1 - 0.12, (r0 + r1) / 2 + 0.3) if tief else ())]
+    out += [quader(s, r0, l, -4, r1 - r0, br, 4, oben=BODEN)]
     for k in range(1, int((r1 - r0) / 0.3)):
         r = r0 + 0.3 * k
         out.append(linie([ip(r, l, 0, s), ip(r, l + br, 0, s)]))
@@ -953,8 +1232,22 @@ def hinten(o, st, h, s, mit_schalter=False, wind=None):
     out.append(kulisse(o, s, st, wind))
     out.append(platte_mit_rinne(o, h, s))
 
+    wegflaeche = None
+    if "wege" in o:
+        from shapely.geometry import Point
+        wegflaeche = wege_form(o).buffer(0.18)
+
     def frei(r, l):
-        if "rinne" in o and o["rinne"][0] - 0.15 < r < o["rinne"][1] + 0.15:
+        x = senke(o)
+        if x and x[0] - 0.15 < r < x[1] + 0.15:
+            return False
+        if "becken" in o:
+            r0, l0, a0, b0 = o["becken"]
+            if r0 - 0.4 < r < r0 + a0 + 0.4 and l0 - 0.4 < l < l0 + b0 + 0.4:
+                return False
+        if "bahn" in o and o["bahn"]["l"][0] - 0.2 < l < o["bahn"]["l"][1] + 0.25:
+            return False
+        if wegflaeche is not None and wegflaeche.contains(Point(r, l)):
             return False
         for w in (o.get("weg"), o.get("strasse")):
             if w and abs(r - w["r"]) < w["breite"] / 2 + 0.15 and w["von"] - 0.2 < l < w["bis"] + 0.2:
@@ -966,6 +1259,10 @@ def hinten(o, st, h, s, mit_schalter=False, wind=None):
     out += [feld(p, s) for p in o.get("felder", [])]
     if "weg" in o:
         out.append(weg(o["weg"], s))
+    if "wege" in o:
+        out.append(wege(o, s))
+    if "bahn" in o:
+        out.append(bahn(o, s))
     if "strasse" in o:
         out.append(strasse(o["strasse"], s))
     if "netz" in o:
@@ -983,13 +1280,13 @@ def davor(o, s):
     if "steg" not in o:
         return []
     st = o["steg"]
-    return [(st["von"] + st["l"], steg(st, s))]
+    return [(st["von"] + st["l"], steg(st, s, senke(o)[2] if "see" in o else 0))]
 
 
 def oberkante(o, st, s):
     """Oberster Bildpunkt des Orts (y) in Koordinaten der Bühne, für den Rahmen der Totale."""
     if o["art"] == "raum":
-        return ip(0, 0, WAND_H, s)[1]
+        return ip(0, 0, wand_h(o), s)[1]
     y = min(p[1] for p in himmel_linie(o, s))
     if st in ("regen", "schnee"):
         y = min([y] + [wolke_mass(w, s)[1] - 14 * wolke_mass(w, s)[2] for w in KULISSEN[o["kulisse"]]["wolken"]])

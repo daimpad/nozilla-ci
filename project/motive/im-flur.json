@@ -1,0 +1,36 @@
+{
+  "id": "motiv.im-flur",
+  "name": "Drei Türen im Flur",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht im Flur vor drei Türen, die mittlere steht offen, der Aktenwagen wartet.",
+  "bilder": 90,
+  "ort": "flur",
+  "dinge": [
+    {
+      "id": "tuer2",
+      "zustand": "offen"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.8,
+        3.0
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "tuer2",
+        "aushang"
+      ]
+    }
+  ]
+}

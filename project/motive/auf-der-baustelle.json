@@ -1,0 +1,44 @@
+{
+  "id": "motiv.auf-der-baustelle",
+  "name": "Auf der Baustelle",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Das obere Geschoss hängt am Kran, zwei Personen sehen zu.",
+  "bilder": 90,
+  "ort": "baustelle",
+  "dinge": [
+    {
+      "id": "rohbau",
+      "zustand": "gehoben"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.2,
+        3.4
+      ],
+      "theta": 225,
+      "ausdruck": "ueberraschung"
+    },
+    {
+      "id": "b",
+      "ort": [
+        6.4,
+        5.4
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}
