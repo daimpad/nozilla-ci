@@ -80,6 +80,16 @@ HAND = {
     "schirm-sucht-schublade": 152,
     "kommode-greift-nach-der-figur": 237,
     "einkaufswagen-bringt-die-kasse": 212,
+    "ein-krug-sechs-glaeser": 69,
+    "muenze-bleibt-in-der-hand": 202,
+    "selbst-gesaegtes-puzzle": 166,
+    "zeilen-an-der-leine": 200,
+    "durchreiche": 103,
+    "halbes-blatt-fremdes-blatt": 182,
+    "haken-am-zaun": 172,
+    "briefkasten-auf-briefkasten-zu": 183,
+    "begruessung-mit-fehlversuchen": 155,
+    "signalflaggen-auf-zwei-tuermen": 192,
 }
 
 

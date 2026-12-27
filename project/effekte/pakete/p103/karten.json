@@ -1,0 +1,152 @@
+[
+ {
+  "id": "sechs-schalter-eine-geschichte",
+  "js": "p103schalter",
+  "nr": 1030,
+  "name": "Sechs Schalter, eine Geschichte",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur erzählt am ersten Schalter, dass der Blitz in ihr Haus eingeschlagen hat. Eine Hand schickt sie weiter, und sie erzählt dieselbe Geschichte im Laufen an fünf weiteren Schaltern. Am siebten nickt jemand und erzählt ihr den Schluss: Das Haus hat ein neues Dach. Es passt zu Angaben, die einmal aufgenommen und dann weitergegeben werden, statt sie immer wieder abzufragen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Angaben nicht immer wieder abfragen"
+  }
+ },
+ {
+  "id": "ein-krug-sechs-glaeser",
+  "js": "p103krug",
+  "nr": 1031,
+  "name": "Ein Krug, sechs Gläser",
+  "kategorie": "themenbilder",
+  "text": "Sechs Krüge gießen alle in dasselbe kleine Glas, bis es überläuft. Dann dreht sich das ganze Brett wie eine Drehbühne. Auf der Unterseite steht ein einziger Krug vor sechs Gläsern und füllt sie in einem Schwung. Es passt zu Angaben, die nur einmal aufgenommen und danach oft genutzt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 242,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "einmal erfassen, mehrfach nutzen"
+  }
+ },
+ {
+  "id": "muenze-bleibt-in-der-hand",
+  "js": "p103muenze",
+  "nr": 1032,
+  "name": "Münze bleibt in der Hand",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand wirft eine Münze in ein Sammelglas. Als sie sich öffnet, liegt die Münze noch darin. Sie wirft wieder und wieder, das Glas füllt sich, und die Hand wird nicht ärmer. Es passt zu einer Datenspende, bei der man nichts verliert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datenspende, bei der man nichts verliert"
+  }
+ },
+ {
+  "id": "gewebter-radweg",
+  "js": "p103radweg",
+  "nr": 1033,
+  "name": "Gewebter Radweg",
+  "kategorie": "themenbilder",
+  "text": "Drei Figuren werfen je einen Faden in einen Korb. Der Korb rumpelt, und heraus rollt ein gewebter Radweg, der Kamera entgegen. Von oben ist das Fahrrad im Gewebe zu sehen, und alle drei halten noch ihr Fadenende. Es passt zu freiwillig geteilten Daten, aus denen eine Planung entsteht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 224,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "viele freiwillige Beiträge ergeben Planung"
+  }
+ },
+ {
+  "id": "strassen-aus-schritten",
+  "js": "p103strassen",
+  "nr": 1034,
+  "name": "Straßen aus Schritten",
+  "kategorie": "themenbilder",
+  "text": "Ein großes leeres Blatt liegt auf dem Boden. Wer darüberläuft, zieht eine Straße hinter sich her. Drei gehen kreuz und quer, dann steigt die Kamera auf, und aus den Wegen ist ein Stadtplan geworden, in dem Häuser aufstehen. Eine Strecke leuchtet grün auf. Es passt zu vielen einzelnen Beobachtungen, die zusammen eine Karte ergeben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gemeinsam entsteht eine Karte"
+  }
+ },
+ {
+  "id": "selbst-gesaegtes-puzzle",
+  "js": "p103puzzle",
+  "nr": 1035,
+  "name": "Selbst gesägtes Puzzle",
+  "kategorie": "themenbilder",
+  "text": "Von allen Seiten schieben Hände Puzzleteile auf den Tisch, jedes anders gesägt. Zusammen ergeben sie ein Haus. Nur das letzte Teil ist an einer Stelle zu dick, und eine schwarze Feile nimmt weg, was übersteht. Dann passt es. Es passt zu Beiträgen vieler Menschen, die am Ende noch angepasst werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "viele Beiträge, die angepasst werden"
+  }
+ },
+ {
+  "id": "bach-durchs-amt",
+  "js": "p103bach",
+  "nr": 1036,
+  "name": "Bach durchs Amt",
+  "kategorie": "themenbilder",
+  "text": "Durch ein Amtsgebäude fließt ein Bach, von Zimmer zu Zimmer. Im letzten Raum schöpft eine Figur Eimer um Eimer. Die Kamera fährt den Bach hinauf bis zur Quelle, und dort steht das Wasser so hoch wie zuvor. Es passt zu einem Datenfluss, bei dem die Quelle voll bleibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datenfluss, bei dem die Quelle voll bleibt"
+  }
+ },
+ {
+  "id": "rinne-ueber-die-wiese",
+  "js": "p103rinne",
+  "nr": 1037,
+  "name": "Rinne über die Wiese",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur hat eine Rinne quer über die Wiese gelegt und öffnet den Hahn. Das Wasser läuft ein Stück, überlegt es sich und kommt als Welle zu ihr zurück. Tropfnass hebt sie die Rinne an, und jetzt fließt es in die andere Richtung. Drüben richtet sich eine welke Blume auf. Es passt zu der Frage, wohin Daten fließen sollen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Richtung eines Datenflusses planen"
+  }
+ },
+ {
+  "id": "zeilen-an-der-leine",
+  "js": "p103leine",
+  "nr": 1038,
+  "name": "Zeilen an der Leine",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur zieht Hand über Hand an einer Leine, die aus einer Wandöffnung kommt. Daran hängen Tabellenzeilen wie Wäsche, eine neben der anderen und in fester Reihenfolge. Am Ende hängt die ganze Tabelle da, und die Klappe schließt sich. Es passt zum geordneten Abruf von Daten über eine Schnittstelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 234,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "geordneter Abruf über eine Schnittstelle"
+  }
+ },
+ {
+  "id": "durchreiche",
+  "js": "p103durchreiche",
+  "nr": 1039,
+  "name": "Durchreiche",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand stellt einen Zettel mit einer Birne in die Durchreiche zur Küche. Unter der Glocke kommt eine Birne heraus. Der zweite Zettel ist leer. Die Küche dreht ihn ratlos um und liefert trotzdem, und unter der Glocke liegt nichts. Die Glocke schaut selbst nach. Es passt zu einer leeren Anfrage, auf die eine leere Antwort folgt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "leere Anfrage, leere Antwort"
+  }
+ }
+]
