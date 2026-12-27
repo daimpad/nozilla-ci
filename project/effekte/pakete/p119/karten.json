@@ -1,0 +1,152 @@
+[
+ {
+  "id": "zehn-offene-tueren",
+  "js": "p119tueren",
+  "nr": 1190,
+  "name": "Zehn offene Türen",
+  "kategorie": "themenbilder",
+  "text": "Ein Bote bekommt einen Bund mit zehn Schlüsseln und ein einziges Paket für die Nummer 7. Er rennt die Straße hinunter und schließt im Vorbeilaufen jede Tür auf. Am Abend stehen alle zehn Türen offen, das Paket hält er noch in der Hand. Es passt zu Programmen und Diensten, die mehr Rechte bekommen haben, als ihr Auftrag braucht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zu viele Rechte für einen Auftrag"
+  }
+ },
+ {
+  "id": "stuhl-ueber-die-mauer",
+  "js": "p119stuhl",
+  "nr": 1191,
+  "name": "Stuhl über die Mauer",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur wirft einen Zettel mit der Zeichnung eines Stuhls über eine hohe Mauer. Es bleibt still, sie horcht, sie zuckt mit den Schultern. Dann kommt genau dieser Stuhl über die Mauer geflogen, mit Schwung, und sie sitzt. Es passt zu einem Dienst, der auf eine Anfrage hin genau das Bestellte zurückliefert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Anfrage und genau passende Antwort"
+  }
+ },
+ {
+  "id": "tennis-gegen-die-wand",
+  "js": "p119tennis",
+  "nr": 1192,
+  "name": "Tennis gegen die Wand",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur spielt Tennis gegen eine Wand mit einem völlig unbewegten Gesicht. Was ankommt, kommt zurück, gleich schnell: der Ball, der sanfte Heber und auch der Schmetterschlag, der die Figur an der Stirn trifft. Am Ende bietet sie der Wand die Hand an. Es passt zu einem Dienst, der zuverlässig antwortet und zu nichts eine Meinung hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antwort ohne eigenes Urteil"
+  }
+ },
+ {
+  "id": "tuer-im-freien-feld",
+  "js": "p119feld",
+  "nr": 1193,
+  "name": "Tür im freien Feld",
+  "kategorie": "themenbilder",
+  "text": "Mitten auf einer Wiese steht eine Tür, ohne Haus. Eine Figur klopft, und von der anderen Seite klopft es im selben Takt zurück. Die Kamera fährt herum: Dort steht niemand. Die Figur ist zufrieden, und die Tür lächelt mit dem Briefschlitz. Es passt zu einem Dienst, der erreichbar ist und antwortet, aber noch nichts geliefert hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Dienst ist erreichbar, mehr nicht"
+  }
+ },
+ {
+  "id": "telefon-im-leeren-haus",
+  "js": "p119telefon",
+  "nr": 1194,
+  "name": "Telefon im leeren Haus",
+  "kategorie": "themenbilder",
+  "text": "In einem Haus klingelt ein Telefon. Durch das offene Fenster sieht man, dass nur der Apparat geblieben ist; an der Tapete erkennt man noch, wo Schrank, Sofa und Bilder waren. Das Telefon macht die Augen auf, sieht sich um und hüpft zum Fenster, bis das Kabel es festhält. Es passt zu einer Adresse, die stimmt, unter der aber niemand mehr antwortet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Adresse stimmt, niemand antwortet"
+  }
+ },
+ {
+  "id": "plakat-lied-und-brezel",
+  "js": "p119brezel",
+  "nr": 1195,
+  "name": "Plakat, Lied und Brezel",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur spricht eine verschlungene Linie in den Trichter einer Maschine. Heraus kommt dreimal dieselbe Schlinge: als Plakat, als Lied auf Notenlinien und als Brezel. Am Ende stößt die Maschine auf und gibt noch eine ganz kleine zurück. Es passt zu einem Inhalt, der einmal erfasst und in vielen Formen ausgegeben wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Inhalt, viele Ausgaben"
+  }
+ },
+ {
+  "id": "projektion-auf-den-schirm",
+  "js": "p119projektor",
+  "nr": 1196,
+  "name": "Projektion auf den Schirm",
+  "kategorie": "themenbilder",
+  "text": "Ein Projektor wirft eine Zeichnung mit Haus und Bäumen auf eine Wand, dann auf ein Zelt, dann auf einen aufgespannten Regenschirm. Jedes Mal sitzt sie, als wäre die Fläche dafür gemacht. Als die Figur den Schirm schließt, passt das Bild auch auf ihren Bauch. Es passt zu Inhalten, deren Darstellung sich an jedes Gerät anpasst.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Darstellung passt sich an"
+  }
+ },
+ {
+  "id": "zimmer-in-der-kiste",
+  "js": "p119zimmer",
+  "nr": 1197,
+  "name": "Zimmer in der Kiste",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur packt ein ganzes Zimmer in eine Kiste: Sessel, Lampe, Bild, Regal, den Fensterrahmen und am Ende die aufgerollte Wand. Alles passt hinein, nur die Aussicht bleibt in der Luft hängen und lässt sich nicht bewegen. Es passt zu einem Export, der alle Daten mitnimmt und den Zusammenhang zurücklässt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Export lässt den Zusammenhang zurück"
+  }
+ },
+ {
+  "id": "schrauben-am-zoll",
+  "js": "p119zoll",
+  "nr": 1198,
+  "name": "Schrauben am Zoll",
+  "kategorie": "themenbilder",
+  "text": "An der Grenze nimmt ein Zöllner jedem Möbelstück die Schrauben ab: erst dem Schrank, dann dem Tisch, dann dem Stuhl. Drüben stehen alle drei noch, aber sehr vorsichtig. Als der Schlagbaum zufällt, zittern sie, und dem Schrank fällt der Knauf ab. Es passt zu einem Wechsel des Formats, bei dem die Daten ankommen und die Verbindungen dazwischen fehlen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "beim Formatwechsel geht Halt verloren"
+  }
+ },
+ {
+  "id": "buehne-nach-liste",
+  "js": "p119liste",
+  "nr": 1199,
+  "name": "Bühne nach Liste",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur steht vor einer leeren Bühne und liest aus einer Liste vor. Mit jeder Zeile kommt etwas herein: ein Baum, ein Haus, ein Fenster, das im Haus einrastet. Die letzte Zeile bringt eine zweite Figur, die ebenfalls eine Liste hat und auch gleich vorliest. Es passt zum Rendern: Aus Daten und einer Vorlage entsteht ein sichtbares Bild, Zeile für Zeile.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus Zeilen wird ein Bild"
+  }
+ }
+]

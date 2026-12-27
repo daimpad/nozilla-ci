@@ -160,6 +160,8 @@ in Tinte, die Felge weiß, die Nabe in Tinte, ein großes Rad mit Felgenlinie,
 das Fahrrad mit schmalem Reifen und Speichen (`rad_r`). Ebenso rund sind die
 Objektive des Fernglases: Fassung in Tinte, Glas weiß (21. Dezember 2026, nach
 der Anmerkung des Auftraggebers, zwei Kästen ohne Linsen seien kein Fernglas).
+Auch Eiskugeln sind rund (Motiv 1228, Setzung vom 27. Dezember 2026); die
+Waffel bleibt eckig.
 Rund ist auch das Bullauge der Waschmaschine, ein Ring in Tinte wie ein Reifen,
 mit drei Rippen der Trommel (21. Dezember 2026).
 

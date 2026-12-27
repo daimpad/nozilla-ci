@@ -1,0 +1,152 @@
+[
+ {
+  "id": "wand-mit-klappen",
+  "js": "p105klappen",
+  "nr": 1050,
+  "name": "Wand mit Klappen",
+  "kategorie": "themenbilder",
+  "text": "Eine lange Wand hat unzählige kleine Klappen, jede mit einer Nummer. Eine große Hand klopft an die dritte, und ein ganzer Korb Äpfel rollt heraus. Sie klopft an die vierte, und es kommt genau ein Apfel. Es passt zu Adressen, von denen jede ihre eigene, feste Antwort gibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jede Adresse liefert genau eine Auskunft"
+  }
+ },
+ {
+  "id": "haus-ohne-flur",
+  "js": "p105haus",
+  "nr": 1051,
+  "name": "Haus ohne Flur",
+  "kategorie": "themenbilder",
+  "text": "Ein Haus hat keinen Flur. Wer klingelt, dem fährt das Zimmer wie eine Schublade entgegen: erst die Küche, dann ein Bad, in dem gerade jemand duscht, und zuletzt das richtige Büro. Dort wird das Blatt gleich über die Kante gereicht. Es passt zum direkten Zugang zur richtigen Stelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "direkter Zugang zur richtigen Stelle"
+  }
+ },
+ {
+  "id": "waschstrasse-fuer-tabellen",
+  "js": "p105wasch",
+  "nr": 1052,
+  "name": "Waschstraße für Tabellen",
+  "kategorie": "themenbilder",
+  "text": "Eine staubige, schiefe Tabelle fährt in eine Waschstraße ein. Die Bürsten kitzeln sie, das Gebläse drückt ihr die Spalten gerade. Hinten steht sie sauber und gerade da, und ein Feld blinkt einmal grün. Es passt zu Daten, die feste Schritte durchlaufen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten durchlaufen feste Schritte"
+  }
+ },
+ {
+  "id": "klopfen-in-der-muffe",
+  "js": "p105muffe",
+  "nr": 1053,
+  "name": "Klopfen in der Muffe",
+  "kategorie": "themenbilder",
+  "text": "Kleine Pakete rollen durch ein langes Rohr. An der dritten Muffe klopft es von innen, und alles hält an. Eine Figur legt das Ohr daran und öffnet die Klappe: Ein zerknittertes Paket schaut heraus. Am Ausgang merkt das niemand, dort läuft es aus dem Vorrat weiter. Es passt zu einer Prüfung, die anhält, während der alte Stand weiterläuft.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Prüfung hält an, der alte Stand läuft weiter"
+  }
+ },
+ {
+  "id": "breite-sanduhr-enge-mitte",
+  "js": "p105sanduhr",
+  "nr": 1054,
+  "name": "Breite Sanduhr, enge Mitte",
+  "kategorie": "themenbilder",
+  "text": "Durch einen engen Hals fällt Korn für Korn. Zwei Figuren ziehen die Sanduhr mit aller Kraft auseinander, bis sie das ganze Bild füllt. Der Hals bleibt, wie er war, und es fällt weiter Korn für Korn. Es passt zu einem Ausbau an der falschen Stelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ausbau an der falschen Stelle"
+  }
+ },
+ {
+  "id": "pakete-im-flaschenhals",
+  "js": "p105flasche",
+  "nr": 1055,
+  "name": "Pakete im Flaschenhals",
+  "kategorie": "themenbilder",
+  "text": "In einer Flasche drängen viele Pakete zum Hals. Drei wollen zugleich hinaus, verkanten sich und drücken die Gesichter aneinander. Eine große Hand dreht das mittlere gerade, und dann gleiten alle nacheinander hindurch. Es passt zu einem Stau, den eine Reihenfolge löst.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Reihenfolge löst den Stau"
+  }
+ },
+ {
+  "id": "becher-auf-der-bank",
+  "js": "p105becher",
+  "nr": 1056,
+  "name": "Becher auf der Bank",
+  "kategorie": "themenbilder",
+  "text": "Drei Figuren sitzen auf einer Bank und reichen einen dampfenden Becher weiter. Die erste schaut hinein, die zweite riecht daran, keine trinkt, keine fragt. Bei der letzten ist er noch bis zum Rand voll. Es passt zu einer Stelle, die weitergibt, ohne den Inhalt zu verändern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weitergabe, ohne den Inhalt zu verändern"
+  }
+ },
+ {
+  "id": "buch-die-fassade-hinauf",
+  "js": "p105fassade",
+  "nr": 1057,
+  "name": "Buch die Fassade hinauf",
+  "kategorie": "themenbilder",
+  "text": "Ein Buch wandert an einer Hausfassade von Fenster zu Fenster nach oben. Jede Hand nimmt es an, die zweite rückt es gerade, dann geht es weiter hinauf. Ganz oben wird es auf das Fensterbrett gestellt. Es passt zu einer Anfrage, die von Stelle zu Stelle gereicht wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "von Stelle zu Stelle gereicht"
+  }
+ },
+ {
+  "id": "ruderboot-an-der-raumstation",
+  "js": "p105andocken",
+  "nr": 1058,
+  "name": "Ruderboot an der Raumstation",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur rudert mit ruhigen Schlägen durch das Weltall. Vor ihr taucht eine riesige Raumstation auf. Ihr Boot trägt am Bug einen Ring, und der passt genau an die Station. Dann zeigt sich, was dort schon alles angelegt hat. Es passt zu einem Standard, der sehr Verschiedenes verbindet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "sehr Verschiedenes passt durch einen Standard"
+  }
+ },
+ {
+  "id": "wohnwagen-am-haus",
+  "js": "p105wohnwagen",
+  "nr": 1059,
+  "name": "Wohnwagen am Haus",
+  "kategorie": "themenbilder",
+  "text": "Ein Wohnwagen rollt rückwärts an ein Haus, drinnen brät jemand weiter Spiegeleier. Tür trifft auf Tür, die Kupplung rastet ein, beide Türen gehen auf. Dann wird die Pfanne einfach hinübergetragen an den gedeckten Tisch. Es passt zu einer Erweiterung, für die nichts umgebaut werden muss.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erweiterung ohne Umbau"
+  }
+ }
+]
