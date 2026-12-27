@@ -699,41 +699,53 @@ const p26Abfluss = {
 
 
 /* ---- 275 Periskop ------------------------------------------------------ */
-const p26Periskop = {
-  n: 240,
-  baue(svg) {
-    svg.innerHTML = grundflaeche("p26p-r");
-    // Aktenmeer: Reihen aus Heftern, die vorderen größer
+/* Aktenmeer: Reihe j (0 hinten bis 5 vorn) aus Heftern, die vorderen größer; dy verschiebt die Reihe in der Höhe */
+const aktenreihe = (svg, j, id, dy = 0) => {
     const akte = (b, h, art) => art === 0 ? flaeche(`M${-b / 2},0V${-h}H${-b * 0.12}L${-b * 0.04},${-h - 20}H${b * 0.3}L${b * 0.38},${-h}H${b / 2}V0Z`, WEISS, 5) + strich(`M${-b * 0.34},${-h + 30}H${b * 0.1}`, 5)
       : art === 1 ? viereck(-b * 0.42, -h, b * 0.84, h, WEISS, 5) + strich(`M${-b * 0.28},${-h + 26}H${b * 0.28}M${-b * 0.28},${-h + 48}H${b * 0.28}M${-b * 0.28},${-h + 70}H${b * 0.06}`, 5)
-      : viereck(-b * 0.2, -h - 14, b * 0.4, h + 14, "url(#p26p-r)", 5) + viereck(-b * 0.11, -h + 14, b * 0.22, 50, WEISS, 4);
+      : viereck(-b * 0.2, -h - 14, b * 0.4, h + 14, `url(#${id})`, 5) + viereck(-b * 0.11, -h + 14, b * 0.22, 50, WEISS, 4);
+    const g = neu(svg, ""), q = 0.62 + j * 0.13, abst = 104 * q, n = Math.ceil(2300 / abst), T = [];
+    for (let i = 0; i < n; i++) { const z = zufall(i * 7 + j * 131), art = z < 0.5 ? 0 : z < 0.8 ? 1 : 2, br = 170 + 40 * zufall(i + j * 17), hb = br * [0.5, 0.42, 0.2][art], e = neu(g, `<g transform="scale(${q.toFixed(2)})">${akte(br, 130 + 60 * zufall(i * 3 + j), art)}${j < 5 ? `<rect x="-110" y="-4" width="220" height="400" fill="${WEISS}"/>` : `<rect x="${r1(-hb)}" y="-6" width="${r1(2 * hb)}" height="200" fill="${art === 2 ? `url(#${id})` : WEISS}"/>` + strich(`M${r1(-hb)},-6V200M${r1(hb)},-6V200`, 5)}</g>`); T.push({ e, x: -180 + i * abst + 30 * zufall(i + 90), w: (zufall(i * 5 + j * 3) - 0.5) * 22 }); }
+    return { g, T, y: 540 + j * 92 + dy, a: 15 + j * 5, ph: j * 1.9 };
+};
+const wogt = (reihen, w) => { for (const r of reihen) r.T.forEach((t, i) => { const x = t.x + 26 * Math.sin(w * 2 + r.ph), y = r.y + r.a * Math.sin(w * 3 + r.ph + t.x * 0.0052); t.e.setAttribute("transform", ort(x, y, ` rotate(${r1(t.w + 5 * Math.cos(w * 3 + r.ph + t.x * 0.0052))})`)); }); };
+/* Kopf des Sehrohrs um (0, -390); Blick b in Grad: 0 nach vorn, +90 nach rechts; zu: Lidschlag */
+const sehrohrkopf = (b, zu) => {
+    const s = Math.sin(b * Math.PI / 180), c = Math.cos(b * Math.PI / 180), lx = 78 * s, rx = Math.max(58 * c, 9);
+    // Kopf: Kasten mit Haube, die Linse wandert um ihn herum, zur Seite steht der Tubus vor
+    const tub = Math.abs(s) > 0.25 ? vieleck([[40 * Math.sign(s), -446], [lx * 1.7, -452], [lx * 1.7, -328], [40 * Math.sign(s), -334]], INK, 5) : "";
+    const mx = Math.abs(s) > 0.25 ? lx * 1.7 : lx * 0.4;
+    return tub + viereck(-66, -470, 132, 160, INK, 5) + viereck(-78, -484, 156, 22, WEISS, 5) + `<ellipse cx="${r1(mx)}" cy="-390" rx="${r1(rx)}" ry="60" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + (zu ? strich(`M${r1(mx - rx)},-390h${r1(2 * rx)}`, 7) : `<ellipse cx="${r1(mx + 0.3 * rx * s)}" cy="-390" rx="${r1(rx * 0.5)}" ry="32"/><ellipse cx="${r1(mx + 0.3 * rx * s - rx * 0.16)}" cy="-402" rx="${r1(rx * 0.14)}" ry="9" fill="${WEISS}"/>`);
+};
+/* Stadt auf einer Scholle: Häuserzeile, der Rathausturm in der Mitte ist grün */
+const p26Stadt = [[-250, 110, 170, 0], [-140, 90, 250, 0], [60, 100, 210, 0], [160, 110, 150, 0]].map(([x, b, h]) => viereck(x, -h, b, h, WEISS, 5) + strich([...Array(Math.floor((h - 30) / 48))].map((_, i) => `M${x + 18},${-h + 24 + i * 48}h22v22h-22ZM${x + b - 40},${-h + 24 + i * 48}h22v22h-22Z`).join(""), 3.5)).join("") + viereck(-50, -330, 110, 330, GRUEN, 5) + vieleck([[-62, -330], [5, -420], [72, -330]], INK, 5) + viereck(-20, -296, 50, 50, WEISS, 5) + strich("M5,-288V-271H18", 5) + viereck(-18, -70, 46, 70, INK, 5) + viereck(-280, 0, 580, 40, WEISS, 5);
+
+const p26Periskop = {
+  n: 240, varianten: { blatt: "Findet ein Blatt", stadt: "Entdeckt die Stadt" },
+  baue(svg, variante) {
+    const stadt = variante === "stadt"; this.tief = stadt ? 140 : 0;
+    svg.innerHTML = grundflaeche("p26p-r");
     this.reihen = [];
     for (let j = 0; j < 6; j++) {
-      const g = neu(svg, ""), q = 0.62 + j * 0.13, abst = 104 * q, n = Math.ceil(2300 / abst), T = [];
-      for (let i = 0; i < n; i++) { const z = zufall(i * 7 + j * 131), art = z < 0.5 ? 0 : z < 0.8 ? 1 : 2, br = 170 + 40 * zufall(i + j * 17), hb = br * [0.5, 0.42, 0.2][art], e = neu(g, `<g transform="scale(${q.toFixed(2)})">${akte(br, 130 + 60 * zufall(i * 3 + j), art)}${j < 5 ? `<rect x="-110" y="-4" width="220" height="400" fill="${WEISS}"/>` : `<rect x="${r1(-hb)}" y="-6" width="${r1(2 * hb)}" height="200" fill="${art === 2 ? "url(#p26p-r)" : WEISS}"/>` + strich(`M${r1(-hb)},-6V200M${r1(hb)},-6V200`, 5)}</g>`); T.push({ e, x: -180 + i * abst + 30 * zufall(i + 90), w: (zufall(i * 5 + j * 3) - 0.5) * 22 }); }
-      this.reihen.push({ g, T, y: 540 + j * 92, a: 15 + j * 5, ph: j * 1.9 });
+      this.reihen.push(aktenreihe(svg, j, "p26p-r"));
       if (j === 2) { this.p = neu(svg, `<g class="spur"></g><g class="rohr">${viereck(-42, -330, 84, 900, INK, 5)}${viereck(-54, -190, 108, 26, WEISS, 5)}${viereck(-30, -156, 10, 700, WEISS, 0)}${viereck(-30, -300, 10, 104, WEISS, 0)}<g class="kopf"></g></g>`); this.rohr = this.p.querySelector(".rohr"); this.kopf = this.p.querySelector(".kopf"); this.spur = this.p.querySelector(".spur"); }
-      if (j === 3) { this.fund = neu(svg, `${viereck(-78, -190, 156, 210, GRUEN, 5)}${strich("M-46,-150H46M-46,-118H46M-46,-86H10", 7)}`); }
+      if (j === 3) { this.fund = neu(svg, stadt ? p26Stadt : `${viereck(-78, -190, 156, 210, GRUEN, 5)}${strich("M-46,-150H46M-46,-118H46M-46,-86H10", 7)}`); }
     }
     this.ausruf = neu(svg, "");
   },
   zeige(f) {
     const w = f / this.n * PI2;
-    for (const r of this.reihen) r.T.forEach((t, i) => { const x = t.x + 26 * Math.sin(w * 2 + r.ph), y = r.y + r.a * Math.sin(w * 3 + r.ph + t.x * 0.0052); t.e.setAttribute("transform", ort(x, y, ` rotate(${r1(t.w + 5 * Math.cos(w * 3 + r.ph + t.x * 0.0052))})`)); });
+    wogt(this.reihen, w);
     // Sehrohr: taucht auf, sieht sich um, findet, taucht ab
     const auf = weg(f, 14, 34) - weg(f, 208, 28), x = 760, y = 700 + 460 * (1 - auf) + 7 * Math.sin(w * 3);
     schiebe(this.rohr, x, y);
     // Blickrichtung in Grad: 0 nach vorn, +90 nach rechts
     let b = 0; for (const [ab, n, z] of [[50, 26, -80], [84, 40, 78], [130, 26, -40], [160, 16, 62]]) b = mische(b, z, weg(f, ab, n));
-    const s = Math.sin(b * Math.PI / 180), c = Math.cos(b * Math.PI / 180), lx = 78 * s, rx = Math.max(58 * c, 9);
-    // Kopf: Kasten mit Haube, die Linse wandert um ihn herum, zur Seite steht der Tubus vor
-    const tub = Math.abs(s) > 0.25 ? vieleck([[40 * Math.sign(s), -446], [lx * 1.7, -452], [lx * 1.7, -328], [40 * Math.sign(s), -334]], INK, 5) : "";
     const zu = f >= 118 && f < 123 || f >= 152 && f < 157;
-    const mx = Math.abs(s) > 0.25 ? lx * 1.7 : lx * 0.4;
-    this.kopf.innerHTML = tub + viereck(-66, -470, 132, 160, INK, 5) + viereck(-78, -484, 156, 22, WEISS, 5) + `<ellipse cx="${r1(mx)}" cy="-390" rx="${r1(rx)}" ry="60" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + (zu ? strich(`M${r1(mx - rx)},-390h${r1(2 * rx)}`, 7) : `<ellipse cx="${r1(mx + 0.3 * rx * s)}" cy="-390" rx="${r1(rx * 0.5)}" ry="32"/><ellipse cx="${r1(mx + 0.3 * rx * s - rx * 0.16)}" cy="-402" rx="${r1(rx * 0.14)}" ry="9" fill="${WEISS}"/>`);
+    this.kopf.innerHTML = sehrohrkopf(b, zu);
     this.spur.innerHTML = "";
     const fund = weg(f, 128, 30) - weg(f, 212, 26);
-    schiebe(this.fund, 1330, 830 - 175 * fund + 12 * Math.sin(w * 3 + 1), ` rotate(${r1(7 + 4 * Math.sin(w * 3))})`);
+    schiebe(this.fund, 1330, 830 + 3 * this.tief - (175 + 3 * this.tief) * fund + 12 * Math.sin(w * 3 + 1), ` rotate(${r1(this.tief ? 1.5 * Math.sin(w * 3) : 7 + 4 * Math.sin(w * 3))})`);
     const e = plopp(f, 178, 10) * (f < 210 ? 1 : 0);
     this.ausruf.innerHTML = e ? `<g transform="${ort(x + 40, y - 520)} scale(${e.toFixed(3)})">${strich("M0,-20V-86", 18)}<rect x="-9" y="-8" width="18" height="18"/></g>` : "";
   }
@@ -776,5 +788,62 @@ const p26Strand = {
     if (raus) { const t = f - ZUG, k = MENSCH.stelle({ ...p, ding: "@@" }).kopf, a = hals(182), L = []; for (let i = 0; i < 12; i++) { const ab = i * 0.7, v = sanft((t - ab) / 11), auf = sanft((t - 40) / 26), zx = k[0] + 92 * Math.cos(i * 1.9) * (0.45 + 0.6 * zufall(i)) - 6, zy = k[1] - 6 + 62 * Math.sin(i * 1.9) * (0.5 + 0.5 * zufall(i + 9)) - 178 * auf; if (v > 0) L.push([mische(a[0], zx, v), mische(a[1], zy, v) - 24 * Math.sin(Math.PI * v), (26 + 26 * zufall(i + 3)) * v + 3 * Math.sin(f * 0.2 + i)]); } this.wolke.innerHTML = schwaden(L, 5) + (t < 9 ? strich([[-60, -70], [-90, -20], [-20, -100]].map(([x, y]) => `M${r1(a[0] + x * (0.5 + t * 0.06))},${r1(a[1] + y * (0.5 + t * 0.06))}l${x * 0.4},${y * 0.4}`).join(""), 6, rund) : ""); } else this.wolke.innerHTML = "";
   }
 };
-Object.assign(EFFEKTE, { p26Strand, p26Wetter, p26Jahr, p26Vulkan, p26Eisberg, p26Ranke, p26Tauchgang, p26Post, p26Anker, p26Abfluss, p26Periskop });
+/* ---- 892 Boot im Aktenmeer: Alle wollen los, das Sehrohr ist noch eingefahren ---- */
+const p26Boot = {
+  n: 252,
+  baue(svg) {
+    svg.innerHTML = grundflaeche("p26b-r"); this.hinten = [0, 1, 2, 3, 4, 5].map(j => aktenreihe(svg, j, "p26b-r", -330)); this.boot = neu(svg, ""); this.vorn = [4, 5].map(j => aktenreihe(svg, j, "p26b-r", 78)); this.blasen = neu(svg, "");
+  },
+  zeige(f) {
+    const w = f / this.n * PI2, B = 770, g = 3.1; wogt([...this.hinten, ...this.vorn], w);
+    // Anlauf: Die Schraube dreht an, das Boot ruckt vor und kommt zurück; danach hebt sich das Sehrohr eine Handbreit und sinkt wieder
+    const voll = weg(f, 84, 10) - weg(f, 132, 14), x = 46 * (weg(f, 96, 12) - weg(f, 118, 26)), y = 7 * Math.sin(w * 3), nick = -1.6 * voll * Math.sin((f - 84) * .5), hub = 26 * (weg(f, 160, 9) - weg(f, 176, 5)) + (f >= 181 ? 5 * Math.exp(-(f - 181) / 4) * Math.sin((f - 181) * 1.3) : 0), dreh = f < 84 ? 0 : f < 146 ? (f - 84) * .8 * Math.max(voll, .12) : 0;
+    const sitz = q => viereck(q - 46, B - 69, 92, 18, INK, 5) + viereck(q - 12, B - 51, 24, 51, WEISS, 5), S = [650, 930, 1210];
+    const los = [{ winkel: [84, 4], hand: "zeigt" }, { winkel: [18, 60] }], still = [{ winkel: [22, 52] }, { winkel: [22, 52] }], hoch = weg(f, 162, 8), wippt = f < 84 ? Math.max(0, Math.sin(f * .42)) * 5 : 0;
+    const wer = ["pilzkopf", "cornrows", "wellen"], zeigt = [[2, 34], [22, 58], [44, 84]];
+    const leute = S.map((q, i) => { const an = weg(f, zeigt[i][0], 9) - weg(f, 86 + 3 * i, 9), ruckt = -9 * voll * Math.sin((f - 88) * .16), hochd = Math.max(0, hoch);
+      return MENSCH.zeichne({ x: q, y: B, g, blick: 90, wer: wer[i], sitz: [q, B - 69], beine: [{ fuss: [q + 17 * g, B] }, { fuss: [q + 14 * g, B - 4] }], lid: MENSCH.lid(f, 3 + i * 2), lehne: 3 + wippt * (i === 1 ? 1 : .6) + ruckt * .6, kopf: { neig: -16 * hochd }, seh: [.5, -.8 * hochd], mund: f < 90 ? "froh" : f < 150 ? "gepresst" : f < 186 ? "o" : "gerade", brauen: hochd > .5 ? "hoch" : "keine", arme: [0, 1].map(k => ({ von: still[k], nach: los[k], t: an })) }); }).join("");
+    const rumpf = [[330, 560], [430, 452], [1400, 452], [1560, 590], [1560, 680], [1440, 822], [430, 822], [330, 720]], innen = [[388, 580], [450, 496], [1376, 496], [1500, 604], [1500, 664], [1420, B + 8], [450, B + 8], [388, 702]];
+    const rohr = viereck(1052, 330 - hub, 44, B - 370, WEISS, 5) + viereck(1040, B - 170 - hub, 68, 44, INK, 5) + strich(`M1012,${r1(B - 148 - hub)}H1136`, 12);
+    const kappe = `<g transform="translate(1074 ${r1(508 - hub)}) scale(.52)">${viereck(-66, -470, 132, 110, INK, 5)}${viereck(-78, -484, 156, 22, WEISS, 5)}<ellipse cx="26" cy="-414" rx="50" ry="40" fill="${GRUEN}" stroke="${INK}" stroke-width="8"/>${strich("M-22,-414H74", 9)}</g>`;
+    const blatt_ = Math.cos(dreh), schraube = viereck(276, 626, 60, 28, WEISS, 5) + vieleck([[284, 640], [264, 640 - 96 * blatt_], [300, 640 - 84 * blatt_]], INK, 5) + vieleck([[284, 640], [264, 640 + 96 * blatt_], [300, 640 + 84 * blatt_]], INK, 5);
+    const turm = kappe + vieleck([[960, 452], [986, 346], [1162, 346], [1188, 452]], INK, 5) + viereck(970, 334, 208, 18, WEISS, 5);
+    const pult = viereck(1330, 640, 60, B - 640, WEISS, 5) + vieleck([[1310, 640], [1410, 640], [1400, 596], [1340, 596]], INK, 5) + strich("M1346,618h40", 5);
+    this.boot.innerHTML = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(nick)} 940 640)">${schraube}${turm}${vieleck(rumpf, INK, 6)}${vieleck(innen, WEISS, 5)}${rohr}${S.map(sitz).join("")}${pult}${leute}</g>`;
+    let bl = ""; for (let i = 0; i < 9; i++) { const ab = 88 + i * 6, t = (f - ab) / 34; if (t > 0 && t < 1) bl += kreis(250 - 60 * t - 26 * zufall(i), 640 - 150 * t + 60 * zufall(i + 7), (9 + 10 * zufall(i + 3)) * Math.min(1, t * 5, (1 - t) * 5), WEISS, 5); }
+    this.blasen.innerHTML = bl;
+  }
+};
+
+/* ---- 893 Sehrohr ins eigene Dach: dreht sich um, biegt sich nach unten und schaut ins eigene Rathaus ---- */
+const p26Dach = {
+  n: 270,
+  baue(svg) {
+    svg.innerHTML = grundflaeche("p26d-r") + `<defs><clipPath id="p26d-f"><rect x="842" y="560" width="396" height="222"/></clipPath></defs>`;
+    this.hinten = [0, 1, 2].map(j => aktenreihe(svg, j, "p26d-r", 30)); this.rohrH = neu(svg, ""); this.haus = neu(svg, ""); this.drin = neu(svg, ""); this.vorn = [4, 5].map(j => aktenreihe(svg, j, "p26d-r", 60)); this.reihen = [...this.hinten, ...this.vorn];
+    const fenster = (x, y) => viereck(x, y, 84, 110, `url(#p26d-r)`, 5) + strich(`M${x + 42},${y}v110M${x},${y + 55}h84`, 3.5);
+    this.fest = viereck(560, 500, 740, 520, WEISS, 6) + viereck(536, 484, 788, 26, WEISS, 5) + fenster(610, 560) + fenster(724, 560) + viereck(610, 730, 200, 300, WEISS, 5) + viereck(630, 750, 160, 280, INK, 5) + viereck(836, 554, 408, 234, WEISS, 5);
+    this.dach = vieleck([[536, 484], [620, 372], [1240, 372], [1324, 484]], `url(#p26d-r)`, 5) + viereck(806, 262, 96, 110, WEISS, 5) + vieleck([[792, 262], [854, 196], [916, 262]], INK, 5) + viereck(828, 284, 52, 52, WEISS, 5) + strich("M854,292V310H868", 5) + viereck(664, 396, 84, 30, INK, 5);
+  },
+  zeige(f) {
+    const w = f / this.n * PI2; wogt(this.reihen, w);
+    // Rohr als Linie: senkrecht aus dem Dach, ein Bogen, dann hinab durch die Luke ins Zimmer
+    const auf = weg(f, 4, 26), bieg = weg(f, 104, 50), senk = weg(f, 166, 34), R = 170, X0 = 706, Y0 = 410, h = 170 * auf, th = Math.PI * bieg, L = 345 * senk;
+    const pfad_ = [[X0, Y0], [X0, Y0 - h]]; for (let i = 1; i <= 18; i++) { const a = th * i / 18; pfad_.push([X0 + R - R * Math.cos(a), Y0 - h - R * Math.sin(a)]); }
+    const e = pfad_[pfad_.length - 1], ende = [e[0] + L * Math.sin(th), e[1] - L * Math.cos(th)]; pfad_.push(ende);
+    let b = 0; for (const [ab, n, z] of [[34, 14, 80], [60, 22, -75], [88, 16, 0]]) b = mische(b, z, weg(f, ab, n)); const zu = [52, 206, 228].some(q => f >= q && f < q + 5);
+    const seite = i => th * Math.min(Math.max(i - 1, 0), 18) / 18, glanz = pfad_.map((q, i) => [q[0] - 15 * Math.cos(seite(i)), q[1] - 15 * Math.sin(seite(i))]), linie_ = `M${ecken(pfad_)}`, k = .8;
+    const rohr = `<path d="${linie_}" fill="none" stroke="${INK}" stroke-width="62" stroke-linejoin="round"/><path d="M${ecken(glanz)}" fill="none" stroke="${WEISS}" stroke-width="7"/>` + `<g transform="translate(${r1(ende[0])} ${r1(ende[1])}) rotate(${r1(bieg * 180)}) scale(${k}) translate(0 312)">${sehrohrkopf(b, zu)}</g>`;
+    // Luke im Dach klappt auf, kurz bevor das Rohr hinabgeht
+    const lu = weg(f, 150, 14), luke = lu > 0 ? vieleck([[972, 400], [1118, 400], [1130, 446], [960, 446]], INK, 5) + vieleck([[972, 400], [1118, 400], [1128, 400 - 74 * lu + 46 * (1 - lu)], [962, 400 - 74 * lu + 46 * (1 - lu)]], WEISS, 5) : vieleck([[972, 400], [1118, 400], [1130, 446], [960, 446]], WEISS, 5);
+    const imHaus = ende[1] > 420 && bieg >= 1;
+    // vor dem Dach steht nur das Rohr, das noch nicht durch die Luke ist
+    const ueberDach = imHaus ? `<clipPath id="p26d-u"><rect x="0" y="-200" width="1920" height="628"/></clipPath><g clip-path="url(#p26d-u)">${rohr}</g>` : rohr;
+    const da = weg(f, 196, 8), P = { x: 930, y: 868, g: 2.7, blick: 45, wer: "brille", lid: MENSCH.lid(f, 4), seh: [.2 + .5 * da, .7 - 1.5 * da], kopf: { neig: 8 - 18 * da }, mund: da > .5 ? "o" : "gerade", augen: da > .5 ? "gross" : "punkt", brauen: da > .5 ? "hoch" : "keine", arme: [{ von: { winkel: [38, 70] }, nach: { winkel: [62, 100], hand: "offen" }, t: da }, { von: { winkel: [38, 70] }, nach: { winkel: [62, 100], hand: "offen" }, t: da }] };
+    this.haus.innerHTML = this.fest + this.dach + luke + ueberDach;
+    this.drin.innerHTML = `<g clip-path="url(#p26d-f)"><rect x="842" y="560" width="396" height="222" fill="${WEISS}"/>${viereck(1150, 590, 70, 60, WEISS, 3.5)}${MENSCH.zeichne(P)}${imHaus ? rohr : ""}${viereck(836, 744, 420, 60, WEISS, 5)}${[0, 1, 2, 3].map(i => viereck(1080 + (i % 2) * 6, 732 - i * 12, 120, 12, i === 3 ? GRUEN : WEISS, 5)).join("")}</g>` + viereck(842, 560, 396, 222, "none", 6);
+  }
+};
+
+Object.assign(EFFEKTE, { p26Strand, p26Wetter, p26Jahr, p26Vulkan, p26Eisberg, p26Ranke, p26Tauchgang, p26Post, p26Anker, p26Abfluss, p26Periskop, p26Boot, p26Dach });
 }

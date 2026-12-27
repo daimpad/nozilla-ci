@@ -377,6 +377,7 @@ const durchsRaster = {
     const A = spiel(f, { x: a0[0], y: a0[1], g, blick: 315, wer: "dutt", mund: "laecheln", saat: 2 }, [kommt(a0, zA, 315, 9, 98), [98, 8, { blick: 0 }], [107, 10, zufrieden]]);
     const B = spiel(f, { x: b0[0], y: b0[1], g, blick: 45, wer: "schirmmuetze", mund: "laecheln", saat: 3 }, [kommt(b0, zB, 45, 9, 118), [118, 8, { blick: 0 }], [127, 10, zufrieden]]);
     const fertigA = 12, w = f > 178 ? 1 : 0; for (const p of [A, B]) if (w) { const u = MENSCH.weich(anteil(f, 178, 10)); p.arme = [0, 1].map(i => ({ von: zufrieden.arme[i], nach: { winkel: [60, 112], hand: "offen" }, t: u })); Object.assign(p, { augen: "gross", brauen: "hoch", mund: "o" }); }
+    if (this.hoerer) this.beruhigt(f, A, B);
     setze(this.a, MENSCH.zeichne(A)); setze(this.b, MENSCH.zeichne(B));
     // Die dritte Person geht auf das erste Kästchen, springt weiter nach vorn, passt nirgends und fällt durch
     const c0 = this.ort(-6.6, 5.75), k2 = this.mitte(2), k6 = this.mitte(6), k10 = this.mitte(10); let C;
@@ -388,14 +389,36 @@ const durchsRaster = {
       if (!C) { const u = Math.min(MENSCH.weich(anteil(f, 168, 8)), 1), T = Math.max(f - 174, 0), y = k10[1] + 1.35 * T * T, z = [k10[0], y], q = fussstand(z[0], z[1], g, 45), st = T * .55; C = { x: z[0], y, g, blick: 45, beine: T > 0 ? [0, 1].map(i => ({ winkel: [14 + (i ? 1 : -1) * 16 * Math.sin(st), 26 + 14 * Math.sin(st + i)] })) : fussstand(z[0], y, g, 45), arme: [0, 1].map(i => ({ von: {}, nach: { winkel: [(i ? 118 : 150) + 12 * Math.sin(st + i * 2), i ? 30 : -6], hand: "offen", lage: i ? undefined : "hinten" }, t: u })), mund: "staunen", augen: "gross", brauen: "hoch", lid: 0 }; }
       else C.lid = MENSCH.lid(f, 5);
     }
-    setze(this.c, f > 206 ? "" : MENSCH.zeichne(C));
+    setze(this.c, this.hoerer ? this.hoerer(f, C) : f > 206 ? "" : MENSCH.zeichne(C));
     // Beschnitt: im Loch verschwindet, was unter den vorderen Kanten liegt
-    const [r, l] = this.kast[this.loch], q = P([r, l + 1.6, 0], [r + 1.6, l + 1.6, 0], [r + 1.6, l, 0]).map(e => [e[0] + this.o[0], e[1] + this.o[1]]); this.clip.setAttribute("points", ecken(f >= 175 ? [[q[0][0] - 300, -400], [q[0][0] - 300, q[0][1]], q[0], q[1], q[2], [q[2][0] + 300, q[2][1]], [q[2][0] + 300, -400]] : [[-900, -400], [2400, -400], [2400, 1400], [-900, 1400]]));
+    const [r, l] = this.kast[this.loch], q = P([r, l + 1.6, 0], [r + 1.6, l + 1.6, 0], [r + 1.6, l, 0]).map(e => [e[0] + this.o[0], e[1] + this.o[1]]); this.clip.setAttribute("points", ecken(f >= 175 && !(f > this.frei) ? [[q[0][0] - 300, -400], [q[0][0] - 300, q[0][1]], q[0], q[1], q[2], [q[2][0] + 300, q[2][1]], [q[2][0] + 300, -400]] : [[-900, -400], [2400, -400], [2400, 1400], [-900, 1400]]));
     // Zeichen über den Köpfen, Fragezeichen über dem Loch
     let v = ""; const tafel = (x, y, u, art) => u > .01 ? `<g transform="translate(${r1(x)} ${r1(y)}) scale(${u.toFixed(3)})">${rechteck(-42, -42, 84, 84, WEISS, 5)}${art}</g>` : ""; v += tafel(zA[0], zA[1] - 390, plopp(f, 114, 8), haken(-2, 2, 56, 11)) + tafel(zB[0], zB[1] - 380, plopp(f, 134, 8), haken(-2, 2, 56, 11));
     for (const [z, ab, bis] of [[k2, 88, 102], [k6, 130, 142]]) v += tafel(z[0] + 96, z[1] - 330, plopp(f, ab, 7) * (1 - weg(f, bis, 5)), kreuz(0, 0, 44, 11));
-    const fr = plopp(f, 206, 9); if (fr > .01) v += `<g transform="translate(${r1(k10[0])} ${r1(k10[1] - 52)}) scale(${fr.toFixed(3)})">${zeichen("?", 0, 0, 190)}</g>`;
+    const fr = this.hoerer ? 0 : plopp(f, 206, 9); if (fr > .01) v += `<g transform="translate(${r1(k10[0])} ${r1(k10[1] - 52)}) scale(${fr.toFixed(3)})">${zeichen("?", 0, 0, 190)}</g>`;
     setze(this.v, v);
+  }
+};
+
+/* ---- 890 Durchs Raster, aber der Hörer ist da ----
+   Bis zum Sturz wie 122. Dann kommt ein Telefonhörer an langer Schnur, holt die Person herauf und setzt sie daneben ab. */
+const hoererFaengt = {
+  ...durchsRaster, n: 306, frei: 262,
+  beruhigt(f, A, B) { const u = MENSCH.weich(anteil(f, 236, 14)); if (u > 0) for (const p of [A, B]) { p.arme = [0, 1].map(i => ({ von: { winkel: [60, 112], hand: "offen" }, nach: { winkel: [9, 8] }, t: u })); if (u > .5) Object.assign(p, { augen: "punkt", brauen: "keine", mund: "laecheln" }); } },
+  // Hörer waagerecht, die Muscheln nach oben: (x, y) ist die Mitte des Griffs, dort stehen die Füße
+  muschel(x, y, w) { const m = `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`, seite = v => `<polygon points="${ecken([[v * 74, 0], [v * 84, -46], [v * 70, -66], [v * 142, -66], [v * 128, -40], [v * 124, 18], [v * 100, 34]])}" fill="${GRUEN}" ${m}/><rect x="${v * 106 - 42}" y="-80" width="84" height="16" fill="${INK}" ${m}/>`; return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})"><polygon points="-104,0 104,0 104,34 -104,34" fill="${GRUEN}" ${m}/>${seite(-1)}${seite(1)}<path d="M-97,3H97V31H-97Z" fill="${GRUEN}"/></g>`; },
+  hoerer(f, C) {
+    const g = 3, k = this.mitte(10), z = this.mitte(11), w = MENSCH.weich, hoch = w(anteil(f, 222, 38)), rueber = w(anteil(f, 256, 26)), sitzt = w(anteil(f, 270, 16)), TIEF = k[1] + 420;
+    // erst leer ins Loch, dann mit der Person herauf und zur Seite; nach dem Ruck federt die Schnur
+    const ruck = f >= 210 ? 18 * Math.exp(-(f - 210) / 6) * Math.cos((f - 210) * .9) : 0, schwung = f >= 210 ? 9 * Math.sin((f - 210) * .13) * Math.min(1, (f - 210) / 10) * (1 - w(anteil(f, 262, 20))) : 0;
+    const X = mische(k[0], z[0], rueber) + schwung, Y = f < 210 ? mische(-60, TIEF, anteil(f, 180, 28) ** 1.4) : mische(mische(TIEF, k[1] - 70, hoch), z[1] - 60, rueber) + 60 * sitzt + ruck, kipp = -schwung * .5;
+    const an = [X + 106, Y - 82], oben = mische(k[0], z[0], rueber * .8) + 106, n = 26, weit = 5 + 5 * sitzt;
+    const schnur = `<path d="M${r1(oben)},-30` + [...Array(n)].map((_, i) => { const t = (i + 1) / n, y = mische(-30, an[1], t), x = mische(oben, an[0], t); return `Q${r1(x + (i % 2 ? 1 : -1) * weit)},${r1(y - (an[1] + 30) / n / 2)} ${r1(x)},${r1(y)}`; }).join("") + `" fill="none" stroke="${INK}" stroke-width="6"/>`;
+    const teil = schnur + this.muschel(X, Y, kipp);
+    if (f < 210) return (f < 196 ? MENSCH.zeichne(C) : "") + (f >= 180 ? teil : "");
+    const tief = 1 - w(anteil(f, 226, 30)), froh = f >= 262, hand = [an[0], Y - 212];
+    const p = { x: X, y: Y + 4, g, blick: 0, lid: MENSCH.lid(f, 5), mund: froh ? "laecheln" : "o", augen: froh ? "punkt" : "gross", brauen: froh ? "keine" : "hoch", huefte: [0, 9 * tief], lehne: kipp * .6, beine: fussstand(X, Y + 4, g, 0), arme: [{ von: { winkel: [64, 20], hand: "offen" }, nach: { winkel: [12, 10] }, t: w(anteil(f, 256, 20)) }, { zu: hand, hand: "faust", haelt: true }] };
+    return teil + MENSCH.zeichne(p);
   }
 };
 
@@ -483,5 +506,5 @@ const anprobe = {
   }
 };
 
-Object.assign(EFFEKTE, { megafon, ohneBoden, jonglage, zettelDach, protokollSchlaeft, durchsRaster, steinRollt, anprobe });
+Object.assign(EFFEKTE, { megafon, ohneBoden, jonglage, zettelDach, protokollSchlaeft, durchsRaster, hoererFaengt, steinRollt, anprobe });
 }

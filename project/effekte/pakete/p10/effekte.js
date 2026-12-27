@@ -376,6 +376,31 @@ const p10Stab = {
   }
 };
 
+/* Bewegung nach Liste, gleich in Paket 9: spiel(f, start, [[ab, dauer, { … }], [ab, "geh", x, { y, takt, schritt }], …]) */
+const fussstand = (x, y, g, blick) => MENSCH.stand(x, y, blick, g);
+function spiel(f, start, liste) {
+  let P = { g: 3, blick: 0, arme: [{}, {}], ...start };
+  for (const [ab, n, q, mehr = {}] of liste) {
+    if (f < ab) break;
+    if (n === "geh") {
+      const o = { von: [P.x, P.y], bis: [q, mehr.y ?? P.y], g: P.g, ab, ...mehr }; delete o.y; delete o.arme;
+      const s = MENSCH.gang(f, o), d = f - ab, haelt = mehr.arme;
+      if (d < s.dauer) { const an = Math.min(d / 8, (s.dauer - d) / 8, 1); return MENSCH.antritt(P, { ...s, arme: [0, 1].map(i => haelt ? haelt[i] || s.arme[i] : ({ von: P.arme[i] || {}, nach: s.arme[i], t: MENSCH.weich(an) })), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) }, d); }
+      P = { ...P, x: q, y: mehr.y ?? P.y, blick: s.blick };
+    } else {
+      const u = MENSCH.weich(anteil(f, ab, n)), Z = { ...P, ...q };
+      if (u >= 1) { P = Z; continue; }
+      const M = MENSCH.misch(P, Z, u);
+      if (Z.blick !== P.blick && !P.beine && !Z.beine) {
+        const a = fussstand(P.x, P.y, P.g, P.blick), b = fussstand(Z.x, Z.y, Z.g, Z.blick);
+        M.beine = a.map((p, i) => { const t = MENSCH.weich(anteil(f, ab + (i ? n * .4 : 0), n * .6)); return { fuss: [mische(p.fuss[0], b[i].fuss[0], t), mische(p.fuss[1], b[i].fuss[1], t) - 2.4 * P.g * Math.sin(Math.PI * t)] }; });
+      }
+      P = M;
+    }
+  }
+  return { ...P, beine: P.beine || fussstand(P.x, P.y, P.g, P.blick), lid: P.lid ?? MENSCH.lid(f, P.saat || 1) };
+}
+
 /* ---- 103 Brunnen auf dem Platz -------------------------------------------- */
 const p10Brunnen = {
   n: 240, G: 2.4, s: 4, U: [3.5, 2.3, 3.3, 3.3], MP: [2.55, 7.55], PL: [1.1, 7.75],
@@ -399,8 +424,8 @@ const p10Brunnen = {
     const { G, s, id, U: [r, l, a, b], M: [mr, ml], MP, PL } = this, S = (x, y, z = 0) => ipw(x, y, z, s), T = 24, ph = ganz(f, T) / T, hub = ph < .42 ? weichU(ph / .42) : 1 - weichU((ph - .42) / .58), nach = ganz(f - 4, T) / T, druck = Math.max(0, Math.sin(Math.PI * Math.min(nach / .8, 1)));
     setze(this.moire, NATUR.moire("p10e-m", 240 * .25 * Math.sin(PI2 * f / 240), { tinte: .8 }));
     // Pumpe: Drehpunkt oben am Stock, kurzer Arm zur Kolbenstange, langer Arm in beiden Händen
-    const q = S(MP[0], MP[1], 46), w = mische(-26, 24, hub) * Math.PI / 180, arm = 40 * G, griff = [q[0] - arm * Math.cos(w), q[1] + arm * Math.sin(w)], kurz = [q[0] + 34 * Math.cos(w), q[1] - 34 * Math.sin(w)], kopf = S(MP[0] + .36, MP[1], 6), staenge = (d, dick) => `<path d="${d}" fill="none"${linie(dick)} stroke-linecap="round"/><path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${dick - 9}" stroke-linecap="round"/>`;
-    setze(this.pumpe, kasten(MP[0] - .5, MP[1] - .4, 0, 1.1, .8, 6, s, `url(#${id})`) + `<path d="M${r1(kurz[0])},${r1(kurz[1])}V${r1(kopf[1] - 34)}"${linie(5)}/>` + vieleck([[kurz[0] - 15, kopf[1] - 44], [kurz[0] + 15, kopf[1] - 44], [kurz[0] + 15, kopf[1] + 2], [kurz[0] - 15, kopf[1] + 2]], `url(#${id})`, 5) + kasten(MP[0] - .17, MP[1] - .17, 6, .34, .34, 40, s, `url(#${id})`) + staenge(`M${ecken([griff])}L${ecken([kurz])}`, 15) + `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="8" fill="${WEISS}"${linie(4)}/>`);
+    const q = S(MP[0], MP[1], 46), w = mische(-26, 24, hub) * Math.PI / 180, arm = 40 * G, griff = [q[0] - arm * Math.cos(w), q[1] + arm * Math.sin(w)], kurz = [q[0] + 34 * Math.cos(w), q[1] - 34 * Math.sin(w)], ende = this.lang ? [q[0] + this.lang * Math.cos(w), q[1] - this.lang * Math.sin(w)] : kurz, kopf = S(MP[0] + .36, MP[1], 6), staenge = (d, dick) => `<path d="${d}" fill="none"${linie(dick)} stroke-linecap="round"/><path d="${d}" fill="none" stroke="${WEISS}" stroke-width="${dick - 9}" stroke-linecap="round"/>`;
+    setze(this.pumpe, kasten(MP[0] - .5, MP[1] - .4, 0, 1.1, .8, 6, s, `url(#${id})`) + `<path d="M${r1(kurz[0])},${r1(kurz[1])}V${r1(kopf[1] - 34)}"${linie(5)}/>` + vieleck([[kurz[0] - 15, kopf[1] - 44], [kurz[0] + 15, kopf[1] - 44], [kurz[0] + 15, kopf[1] + 2], [kurz[0] - 15, kopf[1] + 2]], `url(#${id})`, 5) + kasten(MP[0] - .17, MP[1] - .17, 6, .34, .34, 40, s, `url(#${id})`) + staenge(`M${ecken([griff])}L${ecken([ende])}`, 15) + (this.lang ? staenge(`M${ecken([[ende[0] + 46, ende[1] - 23]])}L${ecken([[ende[0] - 46, ende[1] + 23]])}`, 15) : "") + `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="8" fill="${WEISS}"${linie(4)}/>`);
     const o = S(...PL), beug = weichU(hub), stem = { wer: "schieber", g: G, x: o[0], y: o[1], blick: 90, lid: MENSCH.lid(ganz(f, 240), 3), beine: [{ fuss: [o[0] + 7 * G, o[1] + 2] }, { fuss: [o[0] - 10 * G, o[1] - 6] }], huefte: [-1 + 3 * beug, 1 + 5 * beug], lehne: mische(-3, 26, beug), kopf: { neig: mische(-2, -10, beug) }, mund: hub > .5 ? "gepresst" : "klein", augen: hub > .6 ? "zu" : "punkt", arme: [{ zu: [griff[0] + 3, griff[1]], hand: "faust", haelt: true }, { zu: [griff[0] + 17, griff[1] - 5], hand: "faust", haelt: true }] };
     setze(this.p, MENSCH.zeichne(stem));
     // Rohr zum Becken: jeder Hub läuft als Beule hindurch
@@ -408,7 +433,7 @@ const p10Brunnen = {
     for (let j = 0; j < 2; j++) { const t = (ph + j) / 2 * (L1 + L2 + 60) - 30, gr = Math.min(1, t / 26, (L1 + L2 - t) / 26); if (gr > 0) { const [x, y] = auf(t); beulen += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(12 + 15 * gr)}" ry="${r1(11 + 9 * gr)}" fill="${INK}"/>`; innen += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(7 + 15 * gr)}" ry="${r1(6 + 9 * gr)}" fill="${WEISS}"/>`; } }
     setze(this.rohr, `<path d="${rohr}" fill="none"${linie(26)}/>${beulen}<path d="${rohr}" fill="none" stroke="${WEISS}" stroke-width="16" stroke-linejoin="round"/>${innen}`);
     // vier Strahlen, ihre Weite folgt dem Hub und endet weit vor dem Beckenrand
-    const weite = .74 + .16 * druck; let st = "", ri = ""; [[-1, 0], [0, -1], [1, 0], [0, 1]].forEach(([x, y]) => { const p0 = S(mr + x * .45, ml + y * .45, 72), p1 = S(mr + x * weite * .85, ml + y * weite * .85, 88 + 12 * druck), p2 = S(mr + x * weite, ml + y * weite, 12), dd = `M${ecken([p0])}Q${ecken([p1])} ${ecken([p2])}`; st += `<path d="${dd}" fill="none"${linie(19)} stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${WEISS}" stroke-width="10" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="16 14" stroke-dashoffset="${r1(-ganz(f, 10) * 3)}"/>`; for (let j = 0; j < 2; j++) { const g = (ph + j) / 2; ri += `<g transform="${boden(mr + x * weite, ml + y * weite, 12, s)}"><circle r="${(.1 + .34 * g).toFixed(3)}" fill="none" stroke="${INK}" stroke-width="${(.035 * (1 - g) + .01).toFixed(3)}"/></g>`; } });
+    const weite = .74 + .16 * druck; let st = "", ri = ""; [[-1, 0], [0, -1], [1, 0], [0, 1]].forEach(([x, y]) => { const p0 = S(mr + x * .45, ml + y * .45, 72), p1 = S(mr + x * weite * .85, ml + y * weite * .85, 88 + 12 * druck + (this.lang ? this.mehr(f) : 0)), p2 = S(mr + x * weite, ml + y * weite, 12), dd = `M${ecken([p0])}Q${ecken([p1])} ${ecken([p2])}`; st += `<path d="${dd}" fill="none"${linie(19)} stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${WEISS}" stroke-width="10" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="16 14" stroke-dashoffset="${r1(-ganz(f, 10) * 3)}"/>`; for (let j = 0; j < 2; j++) { const g = (ph + j) / 2; ri += `<g transform="${boden(mr + x * weite, ml + y * weite, 12, s)}"><circle r="${(.1 + .34 * g).toFixed(3)}" fill="none" stroke="${INK}" stroke-width="${(.035 * (1 - g) + .01).toFixed(3)}"/></g>`; } });
     setze(this.ringe, ri); setze(this.strahl, st);
     // zwei holen Wasser und gießen damit die Bäumchen: schöpfen, gehen, gießen, zurück. Der Eimer hängt immer in derselben Hand
     const gast = (g, wer, t, W, B, wasserBei, giessBei, blicke, hand, saat) => {
@@ -426,7 +451,36 @@ const p10Brunnen = {
       const e = this.eimer(q[0], q[1], pendel + kipp, voll && !(x > 140), ein) + wasser, st_ = Math.sin(p.blick * Math.PI / 180), rueck = Math.cos(p.blick * Math.PI / 180) < -.2, nah = (hand === 0) === (st_ > 0), vorKoerper = m > .15 ? !rueck : nah;
       setze(g, MENSCH.zeichne({ ...p, ...(vorKoerper ? { ding: e } : { hinten: e }) })); return x > 130 && x < 175 ? 5 * Math.exp(-(x - 130) / 16) * Math.sin((x - 130) * .5) : 0;
     };
+    if (this.lang) return this.helfen(f, gast, ende, hub, S);
     const wa = gast(this.a, "lang", f + 30, [r + a + .62, 4.6], [r + a + .62, 2.0], [r + a - .5, 4.5, 30], [7.3, 1.1, 44, -1], [225, 135, 135, 315], 0, 4), wb = gast(this.b, "glatze", f + 54, [mr + .7, l + b + .72], [7.2, l + b + .72], [mr + .75, l + b - .55, 30], [8.12, l + b + .82, 40, 1], [135, 45, 45, 225], 0, 9);
+    setze(this.beetA, this.beet(7.1, .35, wa)); setze(this.beetB, this.beet(8.35, l + b + .5, wb));
+  }
+};
+
+/* ---- 891 Alle pumpen mit ----
+   Beginnt wie der Brunnen (103). Dann stellen die beiden ihre Eimer ab und nehmen das andere Ende des Hebels. */
+const p10Mitpumpen = {
+  ...p10Brunnen, n: 336, lang: 108,
+  mehr(f) { return 34 * MENSCH.weich(anteil(f, 200, 40)); },
+  helfen(f, gast, ende, hub, S) {
+    const { s, G, U: [r, l, a, b], M: [mr] } = this, A = [r + a + .62, 4.6], B = [mr + .7, l + b + .72], ruhe = [{ winkel: [7, 5], hand: "faust" }, { winkel: [8, 6] }], bg = f => 1 - weichU(f);
+    let wa = 0, wb = 0;
+    const hilft = (gr, wer, ab, von, blick, wege, platz, griffe, saat, linkeHand) => {
+      const p0 = { x: von[0], y: von[1], g: G, blick, wer, saat, mund: "laecheln", arme: ruhe, lehne: 0, huefte: [0, 0], kopf: { neig: 0 } }, h = MENSCH.stelle({ ...p0, beine: steh(...von, blick, G) }).haende[0], platzE = [h[0], h[1] + 27];
+      const liste = [[ab, 13, { arme: [{ zu: platzE, hand: "faust" }, ruhe[1]], lehne: 17, huefte: [0, 3], kopf: { neig: 9 } }], [ab + 15, 11, { arme: [{ winkel: [8, 6] }, { winkel: [8, 6] }], lehne: 0, huefte: [0, 0], kopf: { neig: 0 } }]];
+      let t = ab + 26, x = von[0], y = von[1], bl = blick;
+      for (const [zx, zy, wohin] of wege) { liste.push([t, 9, { blick: bl + (((wohin - bl + 540) % 360) - 180) }]); t += 9; const o = { y: zy, takt: 7.5, schritt: 22, blick: wohin }; liste.push([t, "geh", zx, o]); t += Math.ceil(MENSCH.gang(0, { von: [x, y], bis: [zx, zy], g: G, ab: 0, ...o }).dauer); [x, y, bl] = [zx, zy, wohin]; }
+      liste.push([t, 9, { blick: 270 }]); t += 9;
+      let p = spiel(f, p0, liste); const u = weichU(anteil(f, t, 12));
+      if (u > 0) { const beug = weichU(1 - hub) * u; p = { ...p, lehne: mische(0, 26, beug), huefte: [-3 * beug, 5 * beug], kopf: { neig: -10 * beug }, mund: beug > .5 ? "gepresst" : "froh", arme: griffe(ende).map((z, i) => ({ von: { winkel: [8, 6] }, nach: { zu: z, hand: "faust", haelt: true }, t: u })) }; }
+      const eimer = f < ab + 13 ? null : this.eimer(platzE[0], platzE[1], 0, false), q = MENSCH.stelle(p).haende[0];
+      setze(gr, (eimer || "") + MENSCH.zeichne(eimer ? p : { ...p, ding: this.eimer(q[0], q[1], 0, false) }));
+    };
+    const ta = f + 130, tb = f + 124;
+    if (ta < 240) wa = gast(this.a, "lang", ta, A, [r + a + .62, 2.0], [r + a - .5, 4.5, 30], [7.3, 1.1, 44, -1], [225, 135, 135, 315], 0, 4);
+    else hilft(this.a, "lang", 110, S(...A), 225, [[78, 618, 315], [-240, 388, 225]], 0, e => [[e[0] + 22, e[1] - 10], [e[0] + 38, e[1] - 19]], 4);
+    if (tb < 240) wb = gast(this.b, "glatze", tb, B, [7.2, l + b + .72], [mr + .75, l + b - .55, 30], [8.12, l + b + .82, 40, 1], [135, 45, 45, 225], 0, 9);
+    else hilft(this.b, "glatze", 116, S(...B), 135, [[-318, 424, 225]], 0, e => [[e[0] - 38, e[1] + 19], [e[0] - 22, e[1] + 11]], 9);
     setze(this.beetA, this.beet(7.1, .35, wa)); setze(this.beetB, this.beet(8.35, l + b + .5, wb));
   }
 };
@@ -559,7 +613,7 @@ const p10Markt = {
   }
 };
 
-Object.assign(EFFEKTE, { p10Stuetzen, p10Kuchen, p10Huerden, p10Stab, p10Brunnen, p10Flicken, p10Sand, p10Markt });
+Object.assign(EFFEKTE, { p10Stuetzen, p10Kuchen, p10Huerden, p10Stab, p10Brunnen, p10Mitpumpen, p10Flicken, p10Sand, p10Markt });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p10Stab = gestrafft(EFFEKTE.p10Stab, [[195, 243], [254, 275], [290, 314]]);
 EFFEKTE.p10Sand = gestrafft(EFFEKTE.p10Sand, [[4, 22], [173, 249]]);

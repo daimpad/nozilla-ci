@@ -361,23 +361,31 @@ const p40Socken = (() => {
 })();
 
 /* ---- 347 Kühlschrank der Daten ---- */
-const p40Kuehl = (() => {
+/* Beschriftungen im Bild */
+const TEXTE = { packung: "PROFIL", datum: "12.03.", name: "WEBER" };
+const [p40Kuehl, p40Profil, p40Datum] = (() => {
   const R = "url(#p40f-r)", X0 = 820, X1 = 1370, Y0 = 118, Y1 = 830, B = X1 - X0;
   const ordner = (x, y, b, h, n = 2) => eck(x, y - h, b, h, WEISS, 5) + eck(x + 8, y - h + 18, b - 16, 30, WEISS, 4) + kreis(x + b / 2, y - 28, 8, WEISS, 4) + linie(Array.from({ length: n }, (_, i) => `M${x + 14},${y - h + 28 + i * 9}H${x + b - 14}`).join(""), 3);
   const fass = (x, y, b, h) => `<path d="M${x - b / 2},${y - h}V${y - 8}Q${x},${y + 14} ${x + b / 2},${y - 8}V${y - h}" fill="${WEISS}"${st(5)}/><ellipse cx="${x}" cy="${y - h}" rx="${b / 2}" ry="13" fill="${WEISS}"${st(5)}/>` + linie([1, 2].map(i => `M${x - b / 2},${y - h + h * i / 3}Q${x},${y - h + h * i / 3 + 20} ${x + b / 2},${y - h + h * i / 3}`).join(""), 4);
   const dose = (x, y, b, h) => eck(x - b / 2, y - h, b, h, WEISS, 5) + eck(x - b / 2 - 6, y - h - 14, b + 12, 16, WEISS, 5) + linie([0.3, 0.55, 0.42].map((v, i) => `M${x - b * 0.26 + i * b * 0.26},${y - 14}v${-h * v}`).join(""), 13);
   const FACH = [292, 470, 648, 816];
   const innen = eck(X0, Y0, B, Y1 - Y0, WEISS, 7) + `<rect x="${X0 + 40}" y="${Y0 + 36}" width="${B - 80}" height="${Y1 - Y0 - 60}" fill="${INK}"/>` + linie(`M${X0},${Y0}l40,36M${X1},${Y0}l-40,36M${X0 + 40},${Y0 + 36}H${X1 - 40}V${Y1 - 24}H${X0 + 40}Z`, 4) + kreis(X1 - 90, Y0 + 62, 15, WEISS, 5) + FACH.slice(0, 3).map(y => eck(X0 + 14, y, B - 28, 14, WEISS, 5)).join("") + ordner(X0 + 52, 292, 56, 108) + ordner(X0 + 112, 292, 56, 108) + ordner(X0 + 172, 292, 50, 94) + dose(X0 + 312, 292, 96, 74) + dose(X0 + 436, 292, 80, 54) + fass(X0 + 112, 466, 116, 96) + ordner(X0 + 340, 470, 58, 116) + ordner(X0 + 402, 470, 58, 116) + ordner(X0 + 464, 470, 46, 100) + eck(X0 + 14, 678, B - 28, 146, WEISS, 5) + linie(`M${X0 + B / 2 - 60},730h120`, 9);
-  const grund = blatt0("p40f-r", zimmer(880) + bord(70, 440, 300, R) + tassen(110, 298, 3) + topfklein(370, 298, 90, 66) + eck(80, 420, 350, 14, WEISS, 5) + [120, 200, 280, 360].map((x, i) => linie(`M${x},434v${34 + i * 6}`, 5) + (i % 2 ? `<ellipse cx="${x}" cy="${494 + i * 6}" rx="22" ry="30" fill="${WEISS}"${st(5)}/>` : eck(x - 20, 468 + i * 6, 40, 56, WEISS, 5))).join("") + eck(X0 - 14, Y0 - 16, B + 28, Y1 - Y0 + 36, WEISS, 7) + eck(X0 + 20, Y1 + 20, 50, 22, WEISS, 5) + eck(X1 - 70, Y1 + 20, 50, 22, WEISS, 5) + innen);
+  const gestell = eck(X0 - 14, Y0 - 16, B + 28, Y1 - Y0 + 36, WEISS, 7) + eck(X0 + 20, Y1 + 20, 50, 22, WEISS, 5) + eck(X1 - 70, Y1 + 20, 50, 22, WEISS, 5);
+  const grund = blatt0("p40f-r", zimmer(880) + bord(70, 440, 300, R) + tassen(110, 298, 3) + topfklein(370, 298, 90, 66) + eck(80, 420, 350, 14, WEISS, 5) + [120, 200, 280, 360].map((x, i) => linie(`M${x},434v${34 + i * 6}`, 5) + (i % 2 ? `<ellipse cx="${x}" cy="${494 + i * 6}" rx="22" ry="30" fill="${WEISS}"${st(5)}/>` : eck(x - 20, 468 + i * 6, 40, 56, WEISS, 5))).join("") + gestell + innen);
+  // Tür bei Winkel win (Scharnier rechts): V(u, v) ist ein Punkt auf ihr, u von rechts nach links, v von oben nach unten
+  const tuerBei = win => {
+    const a = win * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), V = (u, v) => { const k = 1 + 0.2 * s * u, x = X1 - B * u * c * (1 + 0.1 * s * u), m = 470; return [x, m + (mische(Y0, Y1, v) - m) * k]; };
+    const aussen = c > 0, tuer = vieleck([V(0, 0), V(1, 0), V(1, 1), V(0, 1)], WEISS, 7) + (aussen ? linie(`M${V(0, 0.3).map(r1)}L${V(1, 0.3).map(r1)}`, 5) + vieleck([V(0.93, 0.36), V(0.86, 0.36), V(0.86, 0.58), V(0.93, 0.58)], INK, 6) + vieleck([V(0.93, 0.12), V(0.86, 0.12), V(0.86, 0.25), V(0.93, 0.25)], INK, 6) + vieleck([V(0.6, 0.38), V(0.3, 0.38), V(0.3, 0.6), V(0.6, 0.6)], WEISS, 4) + linie([0.43, 0.48, 0.53].map(v => `M${V(0.55, v).map(r1)}L${V(0.35, v).map(r1)}`).join(""), 4) : [0.2, 0.48, 0.76].map(v => vieleck([V(0.1, v), V(0.92, v), V(0.92, v + 0.08), V(0.1, v + 0.08)], WEISS, 5)).join(""));
+    return { V, tuer, c };
+  };
   // Pelz: gezackter Rand, der atmet
   const pelz = (x, y, a, b, f, fill = GRUEN) => { let d = ""; for (let i = 0; i < 44; i++) { const w = PI2 * i / 44, k = 1 + (i % 2 ? 0.13 : -0.03) + 0.035 * Math.sin(f * 0.4 + i * 1.9); d += (i ? "L" : "M") + r1(x + a * k * Math.cos(w)) + "," + r1(y + b * k * Math.sin(w)); } return `<path d="${d}Z" fill="${fill}"${st(6)}/>`; };
   const augen = (x, y, g, auf, dx) => [-1, 1].map(s => auf < 0.12 ? linie(`M${r1(x + s * g * 1.25 - g * 0.8)},${r1(y)}h${r1(g * 1.6)}`, 6) : `<ellipse cx="${r1(x + s * g * 1.25)}" cy="${r1(y)}" rx="${g}" ry="${r1(g * auf)}" fill="${WEISS}"${st(5)}/>` + `<circle cx="${r1(x + s * g * 1.25 + dx * g * 0.45)}" cy="${r1(y)}" r="${r1(g * 0.42 * Math.min(1, auf * 1.4))}" fill="${INK}"/>`).join("");
-  return gefilmt(306, grund, f => {
+  const bestand = gefilmt(306, grund, f => {
     // Die Figur: hin und zurück in einem Zug, mit einer Wendung ohne Halt. Auf dem Rückweg führt ihre Hand (HX) die Tür
     const G = MENSCH.weg(f, { punkte: [[600, 884], [1750, 884], [1080, 884]], ab: 146, g: 5.28, lauf: true, takt: 6.8, schritt: 36 }), HX = G.x - 150, AB_ = 189, offen_ = 104, folgt = Math.acos(Math.min(1, Math.max(-0.2419, (X1 - HX) / 440))) * 180 / Math.PI;
-    const auf = sanft(f, 22, 24), stoss = [246, 262, 282].map((q, i) => f >= q ? Math.sin((f - q) * 1.1) * Math.exp(-(f - q) / 3) * [1, 1, 0.7][i] : 0).reduce((a, b) => a + b, 0), win = (f < AB_ ? offen_ * auf : folgt) + (f >= 221 ? Math.max(0, stoss) * 5 : 0), a = win * Math.PI / 180;
-    const c = Math.cos(a), s = Math.sin(a), V = (u, v) => { const k = 1 + 0.2 * s * u, x = X1 - B * u * c * (1 + 0.1 * s * u), m = 470; return [x, m + (mische(Y0, Y1, v) - m) * k]; };
-    const aussen = c > 0, tuer = vieleck([V(0, 0), V(1, 0), V(1, 1), V(0, 1)], WEISS, 7) + (aussen ? linie(`M${V(0, 0.3).map(r1)}L${V(1, 0.3).map(r1)}`, 5) + vieleck([V(0.93, 0.36), V(0.86, 0.36), V(0.86, 0.58), V(0.93, 0.58)], INK, 6) + vieleck([V(0.93, 0.12), V(0.86, 0.12), V(0.86, 0.25), V(0.93, 0.25)], INK, 6) + vieleck([V(0.6, 0.38), V(0.3, 0.38), V(0.3, 0.6), V(0.6, 0.6)], WEISS, 4) + linie([0.43, 0.48, 0.53].map(v => `M${V(0.55, v).map(r1)}L${V(0.35, v).map(r1)}`).join(""), 4) : [0.2, 0.48, 0.76].map(v => vieleck([V(0.1, v), V(0.92, v), V(0.92, v + 0.08), V(0.1, v + 0.08)], WEISS, 5)).join(""));
+    const auf = sanft(f, 22, 24), stoss = [246, 262, 282].map((q, i) => f >= q ? Math.sin((f - q) * 1.1) * Math.exp(-(f - q) / 3) * [1, 1, 0.7][i] : 0).reduce((a, b) => a + b, 0), win = (f < AB_ ? offen_ * auf : folgt) + (f >= 221 ? Math.max(0, stoss) * 5 : 0);
+    const { V, tuer, c } = tuerBei(win);
     // Hinten im dritten Fach: erst Augen, dann der ganze Bestand
     const da = sanft(f, 74, 8), kommt = sanft(f, 118, 26), blinzel = [92, 100, 146].some(q => f >= q && f < q + 4) ? 0.05 : 1, zitt = f >= 104 && f < 122 ? 3 * Math.sin(f * 2.3) : 0, mx = X0 + 236 + 6 * Math.sin(f * 0.2) * kommt, my = 604 - 26 * kommt, ding = pelz(mx, my, mische(64, 148, kommt), mische(46, 94, kommt), f, kommt > 0 ? GRUEN : INK) + augen(mx, my - 6, mische(15, 30, kommt), da * blinzel, f < 104 ? -0.4 : -0.9);
     const fall_ = anteil(f, 124, 15), glas = f < 124 ? dose(X0 + 124 + zitt, 648, 88, 82) : f < 139 ? `<g transform="translate(${r1(mische(X0 + 124, X0 + 40, fall_))} ${r1(mische(648, 868, fall_ * fall_) - 60 * Math.sin(Math.PI * fall_))}) rotate(${r1(-100 * fall_)})">${dose(0, 0, 88, 82)}</g>` : `<g transform="translate(${X0 + 40} 878) rotate(-90)">${dose(0, 40, 88, 82)}</g>`, akten = `<g transform="translate(${r1(zitt * -1 + 70 * kommt)} 0) rotate(${r1(9 * kommt)} ${X0 + 330} 648)">${ordner(X0 + 288, 648, 56, 112)}${ordner(X0 + 348, 648, 56, 112)}</g>`;
@@ -396,6 +404,35 @@ const p40Kuehl = (() => {
     const drin = win > 1 ? (da > 0 ? ding : "") + akten + (f < 124 ? glas : "") + eck(X0 + 14, 648, B - 28, 14, WEISS, 5) : "";
     return drin + buesch + tuer + (f >= 124 ? glas : "") + nass + puppe(P) + knall;
   }, f => { const u = sanft(f, 58, 18) - sanft(f, 116, 22); return [mische(1, 1.5, u), 960, mische(540, 560, u)]; });
+  // Packung „Profil“: Mitte unten (x, y); breit unter 1 dreht sie um die Hochachse, kopf stellt sie auf den Kopf, seite: vorn oder hinten
+  const mono = (t, x, y, g) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="${g}">${t}</text>`;
+  const zettel = (t, y, w) => `<g transform="translate(0 ${y}) rotate(${w})">${eck(-62, -17, 124, 34, WEISS, 4)}${mono(t, 0, 10, 29)}</g>`;
+  const packung = (x, y, { breit = 1, kopf = 0, seite = 0, datum = false, name = false } = {}) => `<g transform="translate(${r1(x)} ${r1(y)}) translate(0 -78) rotate(${r1(kopf)}) scale(${Math.max(breit, .06).toFixed(3)} 1) translate(0 78)">${eck(-66, -122, 132, 122, WEISS, 5)}${vieleck([[-66, -122], [66, -122], [44, -146], [-44, -146]], GRUEN, 5)}${eck(-44, -160, 88, 14, WEISS, 5)}${seite ? linie("M-46,-98H46M-46,-80H30M-46,-62H46M-46,-44H12", 4) + eck(18, -32, 32, 20, INK, 0) : mono(TEXTE.packung, 0, -88, 32) + (datum ? zettel(TEXTE.datum, -56, -3) : "") + (name ? zettel(TEXTE.name, -20, 2) : "") + (datum || name ? "" : linie("M-46,-56H46M-46,-36H20", 4))}</g>`;
+  const brett = eck(X0 + 14, 648, B - 28, 14, WEISS, 5), nachbarn = dose(X0 + 300, 648, 88, 76) + ordner(X0 + 384, 648, 56, 112) + ordner(X0 + 446, 648, 56, 112);
+  // Küche mit Fenster: Dahinter steht nur eine Mauer
+  const mauer = [...Array(8)].map((_, i) => `M96,${190 + i * 42}H424` + [...Array(5)].map((_, k) => `M${130 + k * 72 + (i % 2 ? 36 : 0)},${190 + i * 42 - 42}v42`).join("")).join("");
+  const kueche = blatt0("p40f-r", zimmer(880) + eck(82, 134, 356, 392, WEISS, 6) + `<clipPath id="p40f-m"><rect x="96" y="148" width="328" height="364"/></clipPath><g clip-path="url(#p40f-m)">${linie(mauer, 3.5)}</g>` + eck(96, 148, 328, 364, "none", 5) + linie("M260,148V512", 9) + eck(62, 526, 396, 20, WEISS, 5) + gestell + innen);
+  const PX = X0 + 180, steht = { x: 742, y: 884, m: 1.32, wer: "dutt" };
+  const profil = gefilmt(276, kueche, f => {
+    const { V, tuer } = tuerBei(104 * sanft(f, 22, 24)), nimmt = sanft(f, 50, 13), holt = sanft(f, 66, 18), hat = f >= 64;
+    // drehen: Rückseite, auf den Kopf, wieder nach vorn. Gesucht wird das Datum
+    const um = Math.PI * (sanft(f, 98, 14) + sanft(f, 166, 14)), kopf = 180 * (sanft(f, 128, 14) - sanft(f, 150, 12)), heb = 34 * (sanft(f, 98, 10) - sanft(f, 180, 12));
+    const cx = mische(PX, steht.x + 84, holt), cy = mische(648, 706, holt) - 40 * Math.sin(Math.PI * holt) - heb, B2 = 62, bild = f < 50 ? "45ruhig" : f < 98 ? "45runter" : f < 166 ? "45zweifel" : f < 200 ? "45sorge" : "45links";
+    const P = { ...steht, bild, blick: 45, haelt: hat };
+    if (f < 48) P.b = ab_(V(0.9, 0.47), f < 34 ? sanft(f, 8, 12) : 1 - sanft(f, 34, 13));
+    else if (!hat) P.b = ab_([PX - 56, 590], nimmt);
+    else { P.b = [mische(PX - 56, cx + B2, holt), cy - mische(58, 16, holt)]; P.a = ab_([cx - B2, cy - 16], sanft(f, 70, 12), { haelt: true }); P.vb = P.va = "vorn"; P.davor = packung(cx, cy, { breit: Math.abs(Math.cos(um)), seite: Math.cos(um) < 0, kopf }); }
+    // Am Fenster: ein Blick über die Schulter, dann gilt alle Aufmerksamkeit der Mauer
+    const schielt = sanft(f, 116, 9) - sanft(f, 136, 7), zehen = sanft(f, 214, 10), Q = { x: 262 - 16 * sanft(f, 150, 14), y: 872, m: 1.2, wer: "wellen", bild: "180" + (schielt > .4 ? "rechts" : "ruhig"), blick: 180 - 62 * schielt, mehr: { huefte: [0, -3.2 * zehen], kopf: { neig: 5 * sanft(f, 150, 14) } } };
+    return nachbarn + (hat ? "" : packung(PX, 648)) + brett + tuer + puppe(Q) + puppe(P);
+  }, () => [1, 960, 540]);
+  const datum = gefilmt(228, kueche, f => {
+    const { tuer } = tuerBei(104), weg_ = (ab, y) => { const hin = sanft(f, ab, 16), da = f >= ab + 20, zur = sanft(f, ab + 22, 13); return { hin, da, zur, ort: [mische(steht.x + 90, PX - 60, hin), mische(640, y, hin)] }; };
+    const A = weg_(14, 592), C = weg_(66, 628), an = f < 52 ? A : C, traegt = !an.da && f >= (f < 52 ? 6 : 56), P = { ...steht, bild: f < 104 ? "45runter" : "45froh", blick: 45 };
+    if (f < 104) { const t = f < 52 ? 1 - A.zur : sanft(f, 54, 8) * (1 - C.zur); P.b = ab_(an.ort, t, { haelt: true }); P.vb = "vorn"; if (traegt) P.davor = `<g transform="translate(${r1(an.ort[0] + 60)} ${r1(an.ort[1])})">${zettel(f < 52 ? TEXTE.datum : TEXTE.name, 0, f < 52 ? -3 : 2)}</g>`; }
+    return nachbarn + packung(PX, 648, { datum: A.da, name: C.da }) + brett + tuer + puppe(P);
+  }, f => { const u = sanft(f, 112, 26); return [mische(1, 1.7, u), mische(960, 960, u), mische(540, 560, u)]; });
+  return [bestand, profil, datum];
 })();
 
 /* ---- 446 Öffner in der Kiste ---- */
@@ -509,5 +546,5 @@ const p40Rezept = (() => {
   });
 })();
 
-Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept });
+Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Profil, p40Datum, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept });
 }
