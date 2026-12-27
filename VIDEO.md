@@ -488,13 +488,24 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   (entschieden am 17. 12. 2026). Ein Film zeigt ein bis zwei Wesen, keines,
   wenn keine Stelle eines trägt (entschieden am 17. 12. 2026). Ein Motiv, in dem
   ein Tier oder Wesen die Hauptsache ist ([`EFFEKTE.md`](EFFEKTE.md)), zählt mit.
-* Regie (entschieden am 25. 12. 2026): Der Alltag rahmt, die Fantasie
-  erklärt. Ein Film beginnt bei einem Menschen mit einem konkreten Problem,
-  kippt ins Übersteigerte und kehrt verändert in den Alltag zurück, wenn die
-  Geschichte es hergibt. Reine Büroarbeit abzubilden genügt nicht.
-  * Verhältnis: Etwa ein Drittel der Szenen zeigt Alltag, also einen Ort ohne
-    Motiv, vor allem am Anfang und am Ende. Titel, Leitfrage, Zusammenfassung
-    und Abspann zählen nicht mit.
+* Regie (entschieden am 25. 12. 2026, geschärft am 27. 12. 2026): Der Alltag
+  führt ein, die Fantasie erklärt. Die Fassung vom 27. 12. gilt für Szenen, die
+  von da an entstehen; vorhandene Szenen und Szenentexte bleiben.
+  * Einstieg: Der Film beginnt mit einer eher langweiligen Alltagsszene, in der
+    das Problem oder das Thema vorgestellt wird. Nichts darin ist fantastisch.
+  * Wechsel: Ein Ding aus dieser Alltagsszene kippt und führt in die Fantasie,
+    etwa ein Aktenstapel, der zum Gebirge wird. Der Übergang ist damit
+    begründet und wird zum Erkennungszeichen der Filme.
+  * Danach überwiegen Metaphern, Nahaufnahmen, quirlige Landschaften und
+    fantastische Gegenstände, sofern sie zur Sache passen. Ein Motiv trägt den
+    Satz, sonst bleibt es weg.
+  * Verhältnis: Höchstens etwa ein Fünftel der Szenen zeigt Alltag, also einen
+    Ort ohne Motiv: der Einstieg, ein bis zwei kurze Rückkehren und der
+    Schluss. Zurück geht es nur, wenn der Text wieder beim Problem oder bei der
+    Sache selbst ist. Titel, Leitfrage, Zusammenfassung und Abspann zählen
+    nicht mit.
+  * Keine Halbtotale, in der Figuren nur dastehen. Wer im Bild ist, tut etwas,
+    das die Aussage zeigt; sonst zeigt die Szene das Ding oder ein Motiv.
   * Nie zwei Innenräume hintereinander, auch nicht zwei verschiedene.
     Dazwischen steht ein anderes Bild: ein Motiv, eine Szene im Freien, eine
     leere Bühne als Podest oder eine Fläche nur mit Einblendungen. Diese
@@ -502,13 +513,18 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
     Ruhe. Eine Kapitelkarte allein trennt zwei Innenräume nicht.
   * Leitbild: Eine Metapher kehrt im Film zwei- bis dreimal wieder und hat
     sich jedes Mal verändert, etwa erst das Problem, dann die Wendung, dann
-    die Lösung. Dazu kommen einzelne Motive, wo sie passen. Bei jeder Szene
-    steht zuerst die Frage nach der Metapher, dann nach dem Ort; die
-    Motive stehen in [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md). Ein Motiv
-    trägt den Satz, sonst bleibt es weg.
+    die Lösung. Dazu kommen einzelne Motive. Bei jeder Szene steht zuerst die
+    Frage nach der Metapher, dann nach dem Ort; die Motive stehen in
+    [`KATALOG-EFFEKTE.md`](KATALOG-EFFEKTE.md).
   * Das Surreale bricht öfter in den vertrauten Raum ein, statt nur daneben
     zu spielen: Motive der Art „Szene“ verändern den Ort, an dem die
     Geschichte steht.
+  * Setzungen (27. 12. 2026, noch nicht einzeln bestätigt, rücknehmbar):
+    Kehrt der Film in den Alltag zurück, bleibt dort etwas aus der Fantasie
+    hängen. Das Leitbild ist am besten das Ding, das am Anfang gekippt ist.
+    Zwei Szenen hintereinander haben nie dieselbe Einstellungsgröße.
+    Rechtsbegriffe, Zahlen und Arbeitsschritte zeigt eine Nahaufnahme der
+    Sache selbst, nicht eine Person, die darüber spricht.
   * Überspitzung darf drastisch sein und auch Figuren treffen: Sie werden
     verschluckt, gestapelt oder weggeweht und bleiben dabei unverletzt.
     Betroffene sind ausgenommen: Wer Hilfe sucht oder benachteiligt ist, wird
