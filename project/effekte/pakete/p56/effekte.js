@@ -315,9 +315,11 @@ const p56pendel = {
 };
 
 /* ---- 532 Drei Säulen, drei Antworten ------------------------------------ */
+/* Zifferblatt ohne Ziffern in der Sprechblase: Die Figur fragt nach der Uhrzeit */
+const uhrblatt = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${WEISS}" stroke="${INK}" stroke-width="5"/>` + li([...Array(12)].map((_, i) => { const a = i * 30 * RUND, r0 = r - (i % 3 ? 11 : 17); return `M${r1(x + r0 * Math.cos(a))},${r1(y + r0 * Math.sin(a))}L${r1(x + (r - 5) * Math.cos(a))},${r1(y + (r - 5) * Math.sin(a))}`; }).join(""), 4) + li(`M${x},${y}L${x - 18},${y - 14}`, 9) + li(`M${x},${y}L${x + 8},${y - 34}`, 6) + `<circle cx="${x}" cy="${y}" r="5"/>`;
 const p56saeulen = {
-  n: 258, XS: [560, 960, 1360],
-  baue(svg) { svg.innerHTML = buehne("p56t-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
+  n: 258, XS: [560, 960, 1360], varianten: { weg: "fragt nach dem Weg", uhrzeit: "fragt nach der Uhrzeit" },
+  baue(svg, v) { this.uhr = v === "uhrzeit"; svg.innerHTML = buehne("p56t-r", 130, 1790) + "<g></g>"; this.g = svg.lastElementChild; },
   /* Eine Säule um ihren Fuß (0, 0): art 0 bärtig, 1 mit Dutt aus Stein, 2 mit Brauen; dreh −1…1 Blick, nick 0…1 */
   saeule(art, o) {
     const h = -470, b = 82, kx = o.dreh * 22, ky = o.nick * 26, auge = q => { const x = q * 32 + kx, y = h + 122 + ky; return `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="17" ry="${r1(Math.max(13 * (1 - o.zu), 0.5))}" fill="${WEISS}" stroke="${INK}" stroke-width="4.5"/>` + (o.zu < 0.6 ? `<circle cx="${r1(x + o.dreh * 7)}" cy="${r1(y + o.nick * 4)}" r="6"/>` : "") + li(`M${r1(x - 20)},${r1(y - 25)}q20,-11 40,${art === 2 ? q * -8 : 0}`, art === 2 ? 11 : 7); };
@@ -343,7 +345,7 @@ const p56saeulen = {
     });
     // Die Figur steht vorn mit dem Rücken halb zu uns, fragt und folgt jedem Fingerzeig
     const FX = 760, p = spiel(f, { x: FX, y: FY, g: 3.0, blick: 140, saat: 4, mund: "o", arme: [{}, {}] }, [[10, 10, { arme: [{ winkel: [50, 70], hand: "offen" }, {}] }], [40, 8, { arme: [{}, {}], mund: "klein" }], [56, 10, { blick: 235 }], [82, 10, { blick: 160 }], [108, 10, { blick: 110 }], [146, 12, { blick: 180 }], [212, 14, { blick: 0, mund: "schief", brauen: "skeptisch" }], [230, 10, { arme: [{ winkel: [32, 100], hand: "offen", vor: 0.2 }, { winkel: [32, 100], hand: "offen", vor: 0.2 }], brauen: "hoch", mund: "welle" }]]);
-    const t = plopp(f, 14) * (1 - sanft(f, 42, 5)), frage = t > 0 ? um(FX + 36, FY - 286, t, blase(84, -96, 84, 70, 0, 0) + fragezeichen(84, -100, 1.1, 12)) : "";
+    const t = plopp(f, 14) * (1 - sanft(f, 42, 5)), frage = t > 0 ? um(FX + 36, FY - 286, t, blase(84, -96, 84, 70, 0, 0) + (this.uhr ? uhrblatt(84, -96, 50) : fragezeichen(84, -100, 1.1, 12))) : "";
     setze(this.g, vorn + hinten + mensch(p) + frage);
   }
 };

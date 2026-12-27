@@ -18,4 +18,4 @@ teile = {"p26-" + k: teil(k, 4) for k in ("server", "regal", "karteikasten", "sc
 fertig(teile)
 
 from koepfe import koepfe
-koepfe(HIER, {"dutt": ("dutt",), "bommel": ("bommelmuetze",), "brille": ("runde-brille",), "haarbueschel": ("haarbueschel",), "schiebermuetze": ("schiebermuetze",), "bart": ("vollbart",)})
+koepfe(HIER, {"dutt": ("dutt",), "schirm": ("schirmmuetze",), "bommel": ("bommelmuetze",), "brille": ("runde-brille",), "haarbueschel": ("haarbueschel",), "schiebermuetze": ("schiebermuetze",), "bart": ("vollbart",)})

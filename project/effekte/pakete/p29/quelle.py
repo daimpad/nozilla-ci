@@ -23,4 +23,4 @@ b.ding("tisch3", "tisch", s=3)
 b.fertig(sys.argv[1] if len(sys.argv) > 1 else None)
 
 # Köpfe der Figuren aus MENSCH (alle Personen dieses Pakets)
-koepfe(HIER, {"locken": ("locken-kurz",), "dutt": ("dutt",), "vollbart": ("vollbart",), "schnauz": ("schnauzer",), "schwanz": ("pferdeschwanz",), "glatze": ("halbglatze",), "band": ("stirnband",), "runde-brille": ("runde-brille",), "bob-mit-pony": ("bob-mit-pony",), "eckige-brille": ("eckige-brille",)})
+koepfe(HIER, {"mittelscheitel": ("lang-mittelscheitel",), "locken": ("locken-kurz",), "dutt": ("dutt",), "vollbart": ("vollbart",), "schnauz": ("schnauzer",), "schwanz": ("pferdeschwanz",), "glatze": ("halbglatze",), "band": ("stirnband",), "runde-brille": ("runde-brille",), "bob-mit-pony": ("bob-mit-pony",), "eckige-brille": ("eckige-brille",)})

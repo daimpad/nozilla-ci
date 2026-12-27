@@ -198,18 +198,19 @@ const p29Start = {
 
 /* ---- 242 Umlaufbahn ------------------------------------------------------ */
 const p29Bahn = {
-  n: 300,
-  baue(svg) {
+  n: 300, varianten: { brief: "sieben Dinge, der Brief rückt nach innen", ablage: "Ablage, Kalender und Buch, die Ablage rückt nach innen" },
+  baue(svg, v) {
+    const drei = v === "ablage"; this.wer = drei ? "mittelscheitel" : "locken"; this.gruen = drei ? "ordner" : "umschlag";
     const M = this.M = [960, 520], n = this.n;
     this.bahnen = [[330, 119], [560, 202], [800, 288]];                 // Halbachsen: innen, Mitte, außen
     svg.innerHTML = grund("p29b-r", `<g transform="translate(${M})"></g>`);
     const w = svg.lastElementChild, tempo = [3, 2, 1];
     this.hinten = neu(w, ""); this.fig = neu(w, ""); this.vorn = neu(w, "");
     // [Ding, Größe, Bahn zu Beginn, Phase, Bahn nach dem Tausch]
-    this.d = [["telefon", 1.15, 0, 0.1, 2], ["kalender", 0.95, 1, 0.2, 1], ["tasse", 1.3, 1, 0.7, 1], ["umschlag", 1.35, 2, 0.05, 0], ["ordner", 1.1, 2, 0.34, 2], ["buch", 1.15, 2, 0.58, 2], ["pflanze", 0.95, 2, 0.8, 2]].map(([k, g, a, ph, b]) => {
+    this.d = (drei ? [["kalender", 1.25, 0, 0.62, 1], ["buch", 1.9, 1, 0.9, 2], ["ordner", 1.75, 2, 0.12, 0]] : [["telefon", 1.15, 0, 0.1, 2], ["kalender", 0.95, 1, 0.2, 1], ["tasse", 1.3, 1, 0.7, 1], ["umschlag", 1.35, 2, 0.05, 0], ["ordner", 1.1, 2, 0.34, 2], ["buch", 1.15, 2, 0.58, 2], ["pflanze", 0.95, 2, 0.8, 2]]).map(([k, g, a, ph, b]) => {
       const e = neu(this.vorn, `<g><g>${teil(k, "p29b-r")}</g></g>`), m = mitteVon(e.firstChild.firstChild);
       e.firstChild.firstChild.setAttribute("transform", `translate(${r1(-m[0])} ${r1(-m[1])})`);
-      if (k === "umschlag") neu(e.firstChild, `<g transform="translate(20 -14)">${rechteck(-22, -22, 44, 44, GRUEN, 4)}${haken(0, 0, 28, 5)}</g>`);
+      if (k === this.gruen) neu(e.firstChild, `<g transform="translate(20 -14)">${rechteck(-22, -22, 44, 44, GRUEN, 4)}${haken(0, 0, 28, 5)}</g>`);
       // Lage zwischen den Bahnen und aufsummierter Winkel, damit das Tempo mit der Bahn wechselt
       const lage = f => mische(a, b, weg(f, 86, 34) - weg(f, 236, 34)), winkel = [0];
       for (let f = 0; f < n; f++) { const q = lage(f + 0.5), i = Math.min(Math.floor(q), 1); winkel.push(winkel[f] + mische(tempo[i], tempo[i + 1], q - i) * PI2 / n); }
@@ -224,11 +225,11 @@ const p29Bahn = {
     const bogen = q => this.bahnen.map(([a, b]) => `<path d="M${-a},0A${a},${b} 0 0 ${q} ${a},0" fill="none"${linie(3.5)} stroke-dasharray="16 13"/>`).join("");
     setze(this.linieH, bogen(1)); setze(this.linieV, bogen(0));
     let brief = 0;
-    const folge = this.d.map(o => { const w = o.winkel[f], p = im(o.lage(f), w), t = p[1] / 288; if (o.k === "umschlag") brief = w; schiebe(o.e, p[0], p[1], ` scale(${(o.g * (1 + 0.14 * t)).toFixed(3)})`); return [p[1], o.e]; });
+    const folge = this.d.map(o => { const w = o.winkel[f], p = im(o.lage(f), w), t = p[1] / 288; if (o.k === this.gruen) brief = w; schiebe(o.e, p[0], p[1], ` scale(${(o.g * (1 + 0.14 * t)).toFixed(3)})`); return [p[1], o.e]; });
     folge.sort((a, b) => a[0] - b[0]).forEach(([y, e]) => { const z = y < 0 ? this.hinten : this.vorn; z.append(e); });
     // Die Figur steht in der Mitte aller Bahnen, folgt dem grünen Brief mit Augen und Kopf und freut sich, solange er nah ist
     const G = 4.3, x = Math.cos(brief), y = Math.sin(brief), nah = weich(f, 116, 12) * (1 - weich(f, 232, 12)), Y = 47 * G;
-    const p = { wer: "locken", g: G, x: 0, y: Y, blick: 0, lid: MENSCH.lid(f, 3), beine: steh(0, Y, 0, G), seh: [x, .7 * y], kopf: { neig: 5 * x, dx: 1.6 * x, dy: .8 * y }, huefte: [.8 * x, .4 + .4 * Math.sin(PI2 * f / 60)], arme: [{ winkel: [9, 8] }, { winkel: [9, 8] }], mund: "klein" };
+    const p = { wer: this.wer, g: G, x: 0, y: Y, blick: 0, lid: MENSCH.lid(f, 3), beine: steh(0, Y, 0, G), seh: [x, .7 * y], kopf: { neig: 5 * x, dx: 1.6 * x, dy: .8 * y }, huefte: [.8 * x, .4 + .4 * Math.sin(PI2 * f / 60)], arme: [{ winkel: [9, 8] }, { winkel: [9, 8] }], mund: "klein" };
     setze(this.fig, MENSCH.zeichne(nah > 0 ? MENSCH.misch(p, { ...p, mund: "froh", arme: [-1, 1].map(s => ({ zu: [s * 6 * G, Y - 47 * G], hand: "offen", lage: "vorn" })) }, nah) : p));
   }
 };

@@ -493,8 +493,9 @@ const p5post = {
 
 /* ---- 57 Streik der Geräte -------------------------------------------------- */
 const p5streik = {
-  n: 330,
-  baue(svg) {
+  n: 330, varianten: { ohne: "nur die Geräte", papier: "ein Blatt Papier liegt daneben und streikt nicht" },
+  baue(svg, v) {
+    this.papier = v === "papier";
     const s = this.s = 3.2, p = (r, l, z) => ipw(r, l, z, s); svg.innerHTML = blatt0("p5k", `<g transform="translate(690 330)"></g>`); const w = svg.lastElementChild;
     w.innerHTML = platte5(s, "p5k", 11.6, 5.8) + kasten(2.6, 0.9, 0, 8.2, 1.9, 22, s, "url(#p5k)") + strich([5.33, 8.07].map(r => linie(p(r, 2.8, 0), p(r, 2.8, 22))).join(""), 3);
     this.ger = neu(w, ""); this.kiste = neu(w, `<g>${teil("p5-werkzeugkiste", "p5k")}</g>`); this.fig = neu(w, ""); this.vor = neu(w, ""); this.ks = teil("p5-werkzeugkiste", "p5k");
@@ -529,6 +530,10 @@ const p5streik = {
       const d = i === 0 ? drucker(s, "p5k", m, w, 22, q => augen(q, 0.5, 0.66, 13, { zu, ab: 0.19, brauen: froh ? "" : f > 14 ? "aerger" : "" }), { a: 1.3, b: 1.7, h: 20 }).replace(/$/, "") : i === 1 ? laptop(s, "p5k", m, w, 22, q => au(q, 0.62)) : telefon(s, "p5k", m, w, 22, q => augen(q, 0.5, 0.55, 12, { zu, ab: 0.22, brauen: froh ? "" : f > 14 ? "aerger" : "" }));
       g += schild + `<g transform="translate(0 ${r1(-hopp)})">${d}</g>`;
     });
+    if (this.papier) { // Das Blatt liegt die ganze Zeit offen auf dem Tresen, mit Zeilen und einer Büroklammer
+      const q = (r, l) => p(7.72 + r, 1 + l, 22.4), L = (r, a, b) => linie(q(r, a), q(r, b));
+      g = `<polygon points="${ecken([q(0.04, 0.12), q(0.62, 0.12), q(0.62, 1.56), q(0.04, 1.56)])}" fill="${WEISS}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>${strich([0.14, 0.26, 0.38, 0.5].map((r, i) => L(r, 0.3, i === 3 ? 0.9 : 1.38)).join(""), 2.6)}` + g;
+    }
     setze(this.ger, g);
     const P = this.wer(f), q = f < 199 ? this.bo : f < 293 ? this.kasten(f, P) : this.ti, frei = f < 199 || f >= 293, ks = `<g transform="translate(${r1(q[0])} ${r1(q[1])})">${this.ks}</g>`;
     setze(this.kiste, frei ? ks : ""); setze(this.fig, mal(frei ? P : { ...P, ding: ks }));

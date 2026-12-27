@@ -241,13 +241,18 @@ const nadeloehr = effekt(330, f => {
 });
 
 /* ---- 556 Schnittmuster auf Reisen -------------------------------------------- */
-const schnitt = effekt(310, f => {
+/* Bis Bild 302 wie gehabt; danach wirft die dritte Person den Bogen zurück, er segelt über die Köpfe und liegt wieder auf dem ersten Tisch */
+const schnitt = effekt(376, f => {
   const T = 730, plaetze = [520, 960, 1400], ab = [8, 104, 206], NAEHT = 48;                    // je Platz: nähen, weitergeben, hochheben
   const tisch = x => re(x - 160, T, 320, 24) + re(x - 142, T + 24, 20, B - T - 24) + re(x + 122, T + 24, 20, B - T - 24);
   const bogen = (x, y, w = 0) => um(x, y, w, `${re(-62, -44, 124, 88, WEISS, 4.5)}<path d="M-42 28V-20Q-21 -34 0 -20Q21 -34 42 -20V28Z" fill="none" stroke="${INK}" stroke-width="3.4" stroke-dasharray="9 7"/>${lin("M0 -20V28", 3)}`);
   /* Weg des Bogens: steht links auf dem Tisch, geht von Hand zu Hand zum nächsten Platz */
   const steht1 = i => [plaetze[i] + (i ? -92 : 92), T - 46], mitte = i => [(plaetze[i] + plaetze[i + 1]) / 2, 610], gib = i => ab[i] + NAEHT + (i ? 20 : 4);
   let ort = steht1(0); for (const i of [0, 1]) { const g = gib(i); if (f >= g) { const t1 = sanft(f, g, 18), t2 = sanft(f, g + 22, 16), a = i ? [plaetze[i] + 34, 640] : steht1(0), m = mitte(i), z = steht1(i + 1), p = t2 > 0 ? [mische(m[0], z[0], t2), mische(m[1], z[1], t2)] : [mische(a[0], m[0], t1), mische(a[1], m[1], t1) - 40 * Math.sin(Math.PI * t1)]; ort = p; } if (i === 1 && f >= g - 16 && f < g) { const u = sanft(f, g - 16, 14), a = steht1(1); ort = [mische(a[0], plaetze[1] + 34, u), mische(a[1], 640, u)]; } }
+  const HOLT = 306, WIRFT = 326, LANDET = 358, holt = sanft(f, HOLT, 9), aus = sanft(f, HOLT + 9, 9), schwung = sanft(f, WIRFT - 3, 5), WURF = [1216, 470], ZIEL = [636, T - 46]; let kippt = 0;
+  if (f >= HOLT + 9) { ort = [mische(1308, 1318, aus), mische(T - 46, 560, aus)]; if (f >= WIRFT - 3) ort = [mische(1318, WURF[0], schwung), mische(560, WURF[1], schwung)]; kippt = 16 * aus - 34 * schwung; }
+  if (f >= WIRFT + 2) { const u = klemme((f - WIRFT - 2) / (LANDET - WIRFT - 2), 0, 1), k = 1 - (1 - u) ** 1.25; ort = [mische(WURF[0], ZIEL[0], k), mische(WURF[1], ZIEL[1], u * u) - 900 * u * (1 - u) * (1 - .35 * u) + 14 * Math.sin(u * 13) * (1 - u)]; kippt = -18 * (1 - u) + 13 * Math.sin(u * 13) * (1 - u); }
+  const fliegt = f >= WIRFT + 2 && f < LANDET, blick = f < HOLT ? 0 : sanft(f, HOLT + 4, 10);
   /* Mantel, Zelt, Drachen: oben an den Händen, dieselbe grüne Naht in der Mitte; beim Nähen flach auf dem Tisch */
   const naht = (d, t) => faden(d, t, 6);
   const stueck = [
@@ -256,19 +261,20 @@ const schnitt = effekt(310, f => {
     g => `${fl("M0 -92L86 6L0 150L-86 6Z", PUNKT)}${lin("M-86 6H86", 4)}${naht("M0 -88V146", g)}<path d="M0 150q22 22 0 44" fill="none" stroke="${INK}" stroke-width="3.5"/>${fl("M0 194l-18 -10v20zl18 -10v20z", WEISS, 3)}`], griffe = [[62, 6], [46, 30], [76, 6]], hoehe = [634, 652, 690];
   const person = (i, name, saat) => {
     const X = plaetze[i], naeht = f >= ab[i] && f < ab[i] + NAEHT, g = gib(i), hebt = i < 2 ? gib(i) + 28 : ab[i] + NAEHT + 6, h = sanft(f, hebt, 18), r = Math.sin(f * .75 + i), da = pop(f, ab[i] - 6, 10), teil = klemme((f - ab[i] - 4) / (NAEHT - 6), 0, 1), oben = mische(T - 16, hoehe[i], h), flach = mische(.13, 1, h);
-    const S = da < .02 ? "" : `<g transform="translate(${X + 20 * (1 - h)} ${r1(oben)}) scale(${(da * mische(.86, 1, h)).toFixed(3)} ${(da * flach).toFixed(3)})">${stueck[i](teil)}</g>`;
+    const platz = i ? 0 : -74 * sanft(f, 322, 20), S = da < .02 ? "" : `<g transform="translate(${platz ? r1(X + platz) : X + 20 * (1 - h)} ${r1(oben)}) scale(${(da * mische(.86, 1, h)).toFixed(3)} ${(da * flach).toFixed(3)})">${stueck[i](teil)}</g>`;
     const ruhe = [{ zu: [X - 70, T - 10], lage: "vorn" }, { zu: [X + 74, T - 10], lage: "vorn" }];
     let a = ruhe.map(q => ({ ...q }));
     if (naeht || (f >= ab[i] - 8 && f < ab[i] + NAEHT + 8)) { const t = sanft(f, ab[i] - 8, 8) * (1 - sanft(f, ab[i] + NAEHT, 8)); a = [{ von: ruhe[0], nach: { zu: [X - 8 - 6 * r, T - 22] }, t, lage: "vorn" }, { von: ruhe[1], nach: { zu: [X + 44 + 8 * r, T - 24 - 12 * Math.abs(r)] }, t, lage: "vorn", haelt: true }]; }
     if (i < 2 && f >= g - 20 && f < g + 36) { const t = sanft(f, g - 5, 6) * (1 - sanft(f, g + 22, 12)); a[1] = { von: a[1], nach: { zu: [Math.min(ort[0] - 40, X + 176), ort[1] + 24] }, t, lage: "vorn" }; if (i) a[0] = { von: a[0], nach: { zu: [ort[0] - 50, ort[1] + 24] }, t: sanft(f, g - 20, 5) * (1 - sanft(f, g - 1, 6)), lage: "vorn" }; }
     if (i > 0) { const g0 = gib(i - 1); if (f >= g0 + 8 && f < g0 + 50) { const t = sanft(f, g0 + 8, 12) * (1 - sanft(f, g0 + 40, 8)); a[0] = { von: a[0], nach: { zu: [Math.max(ort[0] + 46, X - 160), ort[1] + 22] }, t, lage: "vorn" }; } }
-    if (h > 0) a = [-1, 1].map((s, j) => ({ von: a[j], nach: { zu: [X + s * griffe[i][0], oben + griffe[i][1] * flach + 6] }, t: sanft(f, hebt - 6, 7), lage: "vorn" }));
+    if (h > 0) a = [-1, 1].map((s, j) => ({ von: a[j], nach: { zu: [X + s * griffe[i][0] + platz, oben + griffe[i][1] * flach + 6] }, t: sanft(f, hebt - 6, 7), lage: "vorn" }));
+    if (i === 2 && f >= HOLT) { const los = sanft(f, WIRFT + 3, 12), griff1 = [ort[0] + 40, ort[1] + 26]; a[0] = { von: a[0], nach: { zu: f < WIRFT + 2 ? griff1 : [WURF[0] + 40, WURF[1] + 26] }, t: holt * (1 - los), lage: "vorn" }; }
     const nadel = naeht ? lin(`M${P(X + 42 + 8 * r, T - 28 - 12 * Math.abs(r))}L${P(X + 22 + 8 * r, T - 12 - 12 * Math.abs(r))}`, 5) : "", gibt = i < 2 && f >= g - 6 && f < g + 26, nimmt = i > 0 && f >= gib(i - 1) + 2 && f < gib(i - 1) + 44;
-    const k = steht(X, 0, { y: B - 14, arme: a, seh: naeht ? [.1, .8] : gibt ? [.8, .2] : nimmt ? [-.8, .2] : h > .5 ? [0, 0] : [i && f < ab[i] ? -.6 : 0, .2], ...(f >= 272 ? froh : h > .4 ? { mund: "laecheln" } : { mund: "ruhig" }) });
-    const B1 = ort[0] > X - 220 && ort[0] <= X + 220 && (i === 0 ? f < gib(0) + 22 : i === 1 ? f >= gib(0) + 22 && f < gib(1) + 22 : f >= gib(1) + 22) ? bogen(...ort) : "";
+    const k = steht(X, 0, { y: B - 14, arme: a, seh: blick > .5 && f < LANDET + 14 ? [klemme((ort[0] - X) / 260, -1, 1), klemme((ort[1] - 420) / 260, -1, 1)] : naeht ? [.1, .8] : gibt ? [.8, .2] : nimmt ? [-.8, .2] : h > .5 ? [0, 0] : [i && f < ab[i] ? -.6 : 0, .2], ...(f >= 272 ? froh : h > .4 ? { mund: "laecheln" } : { mund: "ruhig" }) });
+    const B1 = fliegt || f >= WIRFT ? (i === 0 && f >= LANDET ? bogen(...ort) : "") : f >= HOLT ? (i === 2 ? bogen(...ort, kippt) : "") : ort[0] > X - 220 && ort[0] <= X + 220 && (i === 0 ? f < gib(0) + 22 : i === 1 ? f >= gib(0) + 22 && f < gib(1) + 22 : f >= gib(1) + 22) ? bogen(...ort) : "";
     return wer(f, saat, { ...k, wer: name, ding: tisch(X) + B1 + S + nadel });
   };
-  return boden(240, 1680) + person(2, "p58-schnauzer", 3) + person(1, "p58-afro", 2) + person(0, "p58-dutt", 1);
+  return boden(240, 1680) + person(2, "p58-schnauzer", 3) + person(1, "p58-afro", 2) + person(0, "p58-dutt", 1) + (f >= WIRFT && f < LANDET ? bogen(...ort, kippt) : "");
 });
 
 /* ---- 557 Klettverschluss ------------------------------------------------------ */

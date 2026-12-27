@@ -419,9 +419,12 @@ const p26Ranke = {
 };
 
 /* ---- 271 Tauchgang ----------------------------------------------------- */
+/* Aufschrift des Ordners in der zweiten Fassung */
+const p26TEXTE = { ordner: "VERSCHIEDENES" };
 const p26Tauchgang = {
-  n: 262,
-  baue(svg) {
+  n: 300, varianten: { akte: "holt eine Akte", ordner: "holt einen Ordner mit Aufschrift, darin steckt der Vertrag" },
+  baue(svg, v) {
+    this.ordner = v === "ordner"; this.wer = this.ordner ? "schirm" : "brille";
     // Welt: Schubladenwand 1920 breit und 2700 hoch, oben links eine Empore mit Schreibtisch
     const B = 192, HB = 132; this.z = [7 * B, 15 * HB];              // die gesuchte Schublade
     let wand = "", griffe = ""; for (let j = -1; j < 21; j++) for (let i = 0; i < 10; i++) { const x = i * B, y = j * HB; wand += `M${x + 8},${y + 8}h${B - 16}v${HB - 16}h${16 - B}Z`; griffe += `M${x + 62},${y + 40}h${B - 124}v26h${124 - B}ZM${x + 78},${y + 90}h${B - 156}`; }
@@ -429,6 +432,7 @@ const p26Tauchgang = {
       <g class="empore">${viereck(-20, -200, 800, 960, PAPIER)}${viereck(-20, 740, 820, 40)}${viereck(90, 110, 210, 210)}${strich("M195,110V320M90,215H300", 3.5)}${viereck(74, 320, 242, 16)}
         ${viereck(100, 582, 22, 158)}${viereck(368, 582, 22, 158)}${viereck(80, 560, 330, 22)}</g><g class="treibt"></g><g class="see"></g><g class="blasen"></g><g class="fig"></g></g>`;
     for (const k of ["mo", "w", "fach", "treibt", "see", "blasen", "fig"]) this[k] = svg.querySelector("." + k);
+    this.akte = document.createElementNS(NS, "g"); if (this.ordner) this.w.insertBefore(this.akte, this.fig);
     this.treibt.innerHTML = `<g>${viereck(-60, -78, 120, 74)}${strich("M-36,-54h50M-36,-36h70", 3.5)}${vieleck([[-76, -4], [76, -4], [66, 8], [-66, 8]])}</g><g>${viereck(-15, -34, 30, 34)}${strich("M15,-27h13v18h-13")}</g>`;
   },
   zeige(f) {
@@ -443,7 +447,7 @@ const p26Tauchgang = {
     [[215, 0.5], [350, 0.8]].forEach(([x, q], i) => { const h = heb; this.treibt.children[i].setAttribute("transform", ort(x + (h ? 14 * wo * q + h * 0.12 * (i ? 1 : -0.4) : 0), 552 - h + (h ? 6 * Math.sin(f * 0.2 + i * 2) : 0), ` rotate(${r1(h ? 9 * Math.sin(f * 0.11 + i) : 0)})`)); });
     // Haltung: stehen, erschrecken, Luft holen; dann gestreckt schwimmen; am Ende aufrecht vor der Schublade
     const um = gleit(f, AB, 16), an = gleit(f, AN - 12, 22), dreh = (rich + 90) * um * (1 - an) + 8 * an, k = (f - AB) * 0.42, zug = (f - AB) % 40 / 40;
-    const hier = { x: 0, y: C, blick: 90, g, wer: "brille", strich: 5, lid: 0 }, stand = fuesse(0, C, 90, g);
+    const hier = { x: 0, y: C, blick: 90, g, wer: this.wer, strich: 5, lid: 0 }, stand = fuesse(0, C, 90, g);
     let q;
     if (f < AB) q = person(f, { ...hier, saat: 5, mund: "ruhig", arme: [{ winkel: [6, 10] }, { winkel: [16, 14], hand: "faust" }] }, [["tu", 24, { augen: "gross", brauen: "hoch", mund: "staunen", kopf: { neig: 14 }, seh: [0.2, 0.9], arme: [{ winkel: [24, 40] }, { winkel: [34, 40], hand: "faust" }] }, 8], ["tu", 54, { augen: "gross", brauen: "keine", mund: "gepresst", kopf: { neig: -8 }, lehne: -5, arme: [{ winkel: [10, 14] }, { winkel: [70, 24], hand: "faust" }] }, 12], ["tu", 80, { augen: "gross", mund: "gepresst", lehne: 14, kruemme: 8, huefte: [-2, 4], arme: [{ winkel: [-34, 10] }, { winkel: [96, 14], hand: "faust" }] }, 12]]);
     else {
@@ -465,7 +469,11 @@ const p26Tauchgang = {
     this.mo.innerHTML = NATUR.moire("p26t-w", f, { tinte: 1 + 0.35 * gleit(f, AB, 60), grund: "none" });
     const see = { oben: wasser, welle: 11, laenge: 230, tempo: 1.4 }; let d = ""; for (let x = -20; x <= 1940; x += 20) d += `${d ? "L" : "M"}${x},${r1(NATUR.wellenhoehe(f, x, see))}`;
     this.see.innerHTML = `<mask id="p26t-m" maskUnits="userSpaceOnUse" x="-20" y="-300" width="1960" height="3300"><rect x="-20" y="-300" width="1960" height="3300" fill="#fff"/>${licht > 0.02 ? `<polygon points="${ecken([K(-1.2, 16), K(-0.34, 620 * licht), K(-0.18, 680 * licht), K(0, 700 * licht), K(0.18, 680 * licht), K(0.34, 620 * licht), K(1.2, 16)])}" fill="#000"/>${an > 0.02 ? `<circle cx="${r1(lx + 40)}" cy="${r1(ly + 60)}" r="${r1(170 * an)}" fill="#000"/>` : ""}` : ""}</mask><path d="${d}V2800H-20Z" fill="url(#p26t-w)" mask="url(#p26t-m)"/>${wasser > cam - 60 ? strich(d, 5) : ""}`;
-    this.fach.innerHTML = auf > 0 ? `${viereck(zx + 8, zy + 8, B - 16, HB - 16, INK, 3.5)}${bei(akte[0], akte[1], viereck(0, -22, 112, 92, GRUEN) + strich("M18,4h62M18,24h46", 3.5))}<g transform="translate(${r1(-26 * auf)} ${r1(34 * auf)})">${viereck(zx + 8, zy + 8, B - 16, HB - 16)}${viereck(zx + 62, zy + 40, B - 124, 26, WEISS, 3)}${strich(`M${zx + 78},${zy + 90}h${B - 156}`, 3)}</g>` : "";
+    this.fach.innerHTML = auf > 0 ? `${viereck(zx + 8, zy + 8, B - 16, HB - 16, INK, 3.5)}${this.ordner ? "" : bei(akte[0], akte[1], viereck(0, -22, 112, 92, GRUEN) + strich("M18,4h62M18,24h46", 3.5))}<g transform="translate(${r1(-26 * auf)} ${r1(34 * auf)})">${viereck(zx + 8, zy + 8, B - 16, HB - 16)}${viereck(zx + 62, zy + 40, B - 124, 26, WEISS, 3)}${strich(`M${zx + 78},${zy + 90}h${B - 156}`, 3)}</g>` : "";
+    if (this.ordner) { // liegt erst im Fach, kommt mit der Hand heraus und wird groß; dann steigt der Vertrag heraus
+      const gross = gleit(f, 246, 16), k = 1 + 1.5 * gross, zeigt = gleit(f, 266, 14), s = 3.5 / Math.sqrt(k), blatt = `<g transform="translate(0 ${r1(-54 * zeigt)})">${viereck(16, -16, 78, 74, WEISS, s)}${strich("M26,-4h34M26,6h56M26,16h48", s)}</g>`;
+      this.akte.innerHTML = auf > 0 ? `<g clip-path="url(#p26t-f)">${bei(akte[0] + 6 - 6 * k, akte[1] + 20 - 20 * k, `<g transform="scale(${k.toFixed(3)})">${vieleck([[0, -22], [38, -22], [46, -14], [112, -14], [112, 70], [0, 70]], GRUEN, s)}${zeigt > 0 ? blatt : ""}${viereck(0, 2, 112, 68, GRUEN, s)}${viereck(8, 38, 96, 24, WEISS, s * 0.8)}<text x="56" y="54" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="11.6">${p26TEXTE.ordner}</text></g>`)}</g><clipPath id="p26t-f"><path d="M-20,-300H1960V3300H-20Z${heraus < 0.99 ? `M${zx - 60},${zy + 116}V${zy + 400}H${zx + 300}V${zy + 116}Z` : ""}" clip-rule="evenodd"/></clipPath>` : "";
+    }
     // Luftblasen steigen vom Mund auf
     let b = "";
     for (let i = 0; i < 27; i++) { const t0 = 78 + i * 7, e = (f - t0) / 40; if (e <= 0 || e >= 1) continue; const o = t0 < AB ? [X0 + 50, Y0 - 86 * g] : P(sanft((t0 - AB) / (AN - AB))), x = o[0] + 46 + 22 * Math.sin(e * 8 + i), y = o[1] - 260 * e - (t0 > AN ? 110 : 20); if (y < wasser + 14) continue; b += kreis(x, y, 7 + 10 * zufall(i) + 5 * e, WEISS, 3.5); }

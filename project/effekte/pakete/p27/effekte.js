@@ -131,8 +131,9 @@ const p27Mixer = {
 
 /* ---- 224 Sieb ---------------------------------------------------------- */
 const p27Sieb = {
-  n: 225,
-  baue(svg) {
+  n: 225, varianten: { eins: "ein Blatt bleibt liegen", drei: "drei Blätter bleiben liegen, eines davon grün" },
+  baue(svg, v) {
+    this.drei = v === "drei";
     const Y = this.Y = 470, X = 960;
     svg.innerHTML = grundflaeche("p27i-r") + NATUR.platte(420, 1500, 990, { tiefe: 90 }) + `<g class="haufen"></g><g class="unten"></g><g class="s"><g class="h"></g><g class="drin"></g><g class="v"></g></g><g class="oben"></g><g class="zeichen"></g>`;
     for (const k of ["haufen", "unten", "s", "h", "drin", "v", "oben", "zeichen"]) this[k] = svg.querySelector("." + k);
@@ -157,11 +158,17 @@ const p27Sieb = {
     }
     // Das Wesentliche: ein Blatt, zu groß für die Maschen
     const u = anteil(f, 12, 22), hoch = weg(f, 172, 22), b = u < 1 ? mische(-120, 40, u * u) : 40 - 14 * k * Math.abs(Math.sin(f * 0.62));
+    /* Zweite Fassung: links und rechts davon bleiben zwei weiße Blätter liegen; sie fallen kurz nacheinander und heben sich beim Rütteln versetzt */
+    let mit = ""; const seiten = this.drei ? [[-250, 16, -9, 21], [252, 26, 11, 27]].map(([x, tief, w, ab]) => {
+      const q = anteil(f, ab, 22), y = q < 1 ? mische(-120, 40, q * q) : 40 - 12 * k * Math.abs(Math.sin(f * 0.62 + x));
+      return { da: q >= 1, faellt: f >= ab && q < 1, svg: `<g transform="${ort(x * mische(0.62, 1, q < 1 ? q : 1) + 9 * k * Math.sin(f * 0.9 + x), y + tief - 126 * hoch)} rotate(${r1(mische(w + 5 * k * Math.sin(f * 0.8 + x), 0, hoch))}) scale(${mische(0.94, 1.2, hoch).toFixed(3)})">${viereck(-74, -96, 148, 184, WEISS, 5)}${strich("M-44,-62H44M-44,-34H44M-44,-6H30M-44,22H44M-44,50H10", 5)}</g>` };
+    }) : [];
+    for (const s of seiten) if (s.da) mit += s.svg;
     const blattWeg = `<g transform="${ort(0 + 10 * k * Math.sin(f * 0.9), b + 34 - 150 * hoch)} rotate(${r1(mische(-14 + 6 * k * Math.sin(f * 0.8), 0, hoch))}) scale(${mische(1, 1.35, hoch).toFixed(3)})">${viereck(-74, -96, 148, 184, GRUEN, 5)}${strich("M-44,-62H44M-44,-34H44M-44,-6H12", 5)}${haken(8, 48, 44, 10)}</g>`;
     this.unten.innerHTML = unten; this.haufen.innerHTML = liegt;
-    this.drin.innerHTML = f < 12 ? drin : u < 1 ? "" + drin : drin + blattWeg;
-    this.oben.innerHTML = oben + (f >= 12 && u < 1 ? `<g transform="translate(960 ${Y})">${blattWeg}</g>` : "");
-    const z = weg(f, 186, 10); this.zeichen.innerHTML = z > 0 ? strich([-60, -30, 0, 30, 60].map(a => { const w = (a - 90) * Math.PI / 180, r0 = 180, r2 = 180 + 60 * z; return `M${r1(960 + r0 * Math.cos(w))},${r1(390 + r0 * Math.sin(w))}L${r1(960 + r2 * Math.cos(w))},${r1(390 + r2 * Math.sin(w))}`; }).join(""), 8) : "";
+    this.drin.innerHTML = f < 12 ? drin : u < 1 ? "" + drin : drin + mit + blattWeg;
+    this.oben.innerHTML = oben + (f >= 12 && u < 1 ? `<g transform="translate(960 ${Y})">${blattWeg}</g>` : "") + seiten.filter(s => s.faellt).map(s => `<g transform="translate(960 ${Y})">${s.svg}</g>`).join("");
+    const z = weg(f, 186, 10); this.zeichen.innerHTML = z > 0 ? strich((this.drei ? [-24, -8, 8, 24] : [-60, -30, 0, 30, 60]).map(a => { const w = (a - 90) * Math.PI / 180, r0 = 180, r2 = 180 + 60 * z; return `M${r1(960 + r0 * Math.cos(w))},${r1(390 + r0 * Math.sin(w))}L${r1(960 + r2 * Math.cos(w))},${r1(390 + r2 * Math.sin(w))}`; }).join(""), 8) : "";
     if (k > 0.3) this.zeichen.innerHTML += strich(`M150,470q-20,46 0,92M118,480q-16,36 0,72M1770,470q20,46 0,92M1802,480q16,36 0,72`, 5);
   }
 };

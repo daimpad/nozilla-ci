@@ -12,7 +12,7 @@ const klemme = (v, a, b) => Math.min(Math.max(v, a), b), weich = t => { t = klem
 const raster = `<defs>${RASTER("p59r")}<pattern id="p59s" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><rect width="3" height="9"/></pattern></defs>`, GRAU = "url(#p59r)", STREIF = "url(#p59s)";
 const blatt = s => `${raster}<rect width="${W}" height="${H}" fill="${PAPIER}"/>${s}`;
 const wer = (f, saat, o) => MENSCH.zeichne({ y: B, g: G, strich: 4.3, lid: MENSCH.lid(f, saat), ...o });
-const effekt = (n, bild) => ({ n, baue(svg) { this.svg = svg; }, zeige(f) { this.svg.innerHTML = blatt(`<g transform="translate(960 900) scale(1.24) translate(-960 ${-(B + 8)})">${bild(f)}</g>`); } });
+const effekt = (n, bild, varianten) => ({ n, ...(varianten && { varianten }), baue(svg, v) { this.svg = svg; this.v = v; }, zeige(f) { this.svg.innerHTML = blatt(`<g transform="translate(960 900) scale(1.24) translate(-960 ${-(B + 8)})">${bild(f, this.v)}</g>`); } });
 
 /* ---- Bühne ---- */
 /* Stange mit Pfannen und Kellen an der Rückwand; schwing kippt alles, was hängt */
@@ -78,8 +78,8 @@ const vorbereitet = effekt(290, f => {
 
 /* ---- 559 Drei Löffel, drei Gesichter ------------------------------------- */
 const rezept = (x, y, g, an) => um(x, y, 0, `${re(-130, -110, 260, 200)}${kr(0, -98, 8, INK, 3)}${um(-66, 6, 0, topf(0, 40, 78, 52), .9)}${lin("M10 -50H104M10 -24H88M10 2H104M10 28H72", 6)}${an > .02 ? um(96, 58, 0, haken(0, 0, 1), an) : ""}`, g);
-const verkostung = effekt(250, f => {
-  const X = [540, 960, 1380], namen = ["p59-afro", "p59-schnauzer", "p59-dutt"], zoom = sanft(f, 176, 40), z = 1 + 1.05 * zoom, cx = 960, cy = 330;
+const verkostung = effekt(250, (f, v) => {
+  const X = [540, 960, 1380], namen = v === "locken" ? ["p59-locken", "p59-dutt", "p59-schirm"] : ["p59-afro", "p59-schnauzer", "p59-dutt"], zoom = sanft(f, 176, 40), z = 1 + 1.05 * zoom, cx = 960, cy = 330;
   const leute = X.map((x, i) => {
     const s = i === 0 ? -1 : 1, seite = i === 0 ? 0 : 1, m = mund(x), tief = [x + s * 34, T - 74], hand0 = [x + s * 78, T - 128], hoch = sanft(f, 26 + 3 * i, 22), zurueck = sanft(f, 74 + 3 * i, 16);
     const bogen = Math.sin(Math.PI * hoch) * 26, sp = [mische(tief[0], m[0] + s * 10, hoch) + s * bogen, mische(tief[1], m[1] + 6, hoch)], ha = [mische(hand0[0], m[0] + s * 86, hoch) + s * bogen, mische(hand0[1], m[1] + 62, hoch)];
@@ -103,7 +103,7 @@ const verkostung = effekt(250, f => {
     return [wer(f, i, k), extra + schuessel(x, T, 170, 74)];
   });
   return `<g transform="translate(${r1(960 - cx * z)} ${r1(mische(0, 520 - cy * z, zoom) + 0)}) scale(${z.toFixed(3)})">${rezept(cx, cy, 1, pop(f, 216))}${boden()}${leute.map(l => l[0]).join("")}${tresen()}${leute.map(l => l[1]).join("")}</g>`;
-});
+}, { afro: "Afro strahlt, Schnauzer schüttelt sich, Dutt salzt nach", locken: "Locken strahlt, Dutt schüttelt sich, Schirmmütze salzt nach" });
 
 /* ---- 560 Geheime Zutat ---------------------------------------------------- */
 /* Topfumriss als 40 Punkte: 0 = Topf, 1 = Zacken, dazwischen gemischt */

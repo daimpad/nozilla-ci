@@ -192,9 +192,12 @@ const p4tasten = {
 };
 
 /* ---- 20 Tür ins Weite --------------------------------------------------- */
+/* Schild am Wegrand in der zweiten Fassung, 28 Bildpunkte hoch, sobald die Kamera nah ist */
+const p4weiteTEXTE = { schild: ["QUELLE", "NENNEN"] };
 const p4weite = {
-  n: 270,
-  baue(svg) {
+  n: 270, varianten: { offen: "Landschaft ohne Schild", schild: "Schild am Wegrand, Person mit Locken" },
+  baue(svg, v) {
+    this.wer = v === "schild" ? "locken" : "";
     const s = this.s = 3.15, p = (r, l, z) => ipw(r, l, z, s);
     svg.innerHTML = blatt0("p4w", `<g transform="translate(905 420)"></g>`);
     const w = this.w = svg.lastElementChild; this.muster = [...svg.querySelectorAll("pattern")];
@@ -216,6 +219,7 @@ const p4weite = {
       <path d="M-120,330C-70,220 40,180 26,136C16,104 -46,92 -30,60C-22,42 8,38 12,22L22,23C22,46 2,52 -6,66C-14,92 74,100 92,140C120,200 90,250 110,330Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.4"/>
       ${baum(-96, 40, 0.6)}${baum(-72, 34, 0.5)}${baum(118, 30, 0.6)}${baum(-128, 60, 0.9)}${baum(136, 118, 1.3, GRUEN)}
       <g transform="translate(56 14)"><path d="M-9,0L-5,-40H5L9,0Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.4"/><g class="rad"></g></g>`);
+    if (v === "schild") this.land.insertAdjacentHTML("beforeend", dehnbar(`<path d="M120,190h12v34h-12Z" fill="${WEISS}" stroke="${INK}" stroke-width="3"/><rect x="81" y="134" width="90" height="56" fill="${WEISS}" stroke="${INK}" stroke-width="3.6"/>${p4weiteTEXTE.schild.map((t, i) => `<text x="126" y="${157 + i * 23}" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="20.5">${t}</text>`).join("")}`));
     this.wolken = this.land.querySelector(".wolken"); this.rad = this.land.querySelector(".rad");
     this.wolken.innerHTML = dehnbar([[-120, -118, 1], [120, -86, 0.8], [330, -128, 0.9]].map(([x, y, g]) => `<path transform="translate(${x} ${y}) scale(${g})" d="M-38,14A15,15 0 0 1 -34,-15A20,20 0 0 1 2,-22A17,17 0 0 1 32,-11A13,13 0 0 1 36,14Z" fill="${WEISS}" stroke="${INK}" stroke-width="${3.4 / g}"/>`).join(""));
     this.drin = neu(w, "", null); this.drin.setAttribute("clip-path", "url(#p4w-o)"); this.drin.innerHTML = "<g></g>";
@@ -238,7 +242,7 @@ const p4weite = {
     });
     // Die Person staunt, geht hinein und den Weg hinauf
     const rein = f >= 178, G = 2.6, P0 = p(M - 0.1, 3.4, 0), P1 = p(M - 0.1, 1.05, 5);
-    if (!rein) setze(this.fig, dehnbar(mensch(f < 132 ? spielt(f, { x: P0[0], y: P0[1], g: G, blick: 135, saat: 4, mund: "laecheln" }, [[30, 9, { lehne: -11, huefte: [3, 2.5], arme: [{ winkel: [74, 62], hand: "offen" }, { winkel: [74, 62], hand: "offen" }] }], [64, 14, { lehne: 0, huefte: [0, 0], arme: HAENGT }], [88, 12, { blick: 0, augen: "froh", brauen: "hoch", mund: "lachen", arme: [{ winkel: [118, 26], hand: "offen" }, { winkel: [118, 26], hand: "offen" }] }], [116, 12, { blick: 135, arme: HAENGT, mund: "laecheln", augen: "punkt", brauen: "keine" }]]) : { ...MENSCH.gang(f, { von: P0, bis: P1, g: G, ab: 132, takt: 11, schritt: 24, blick: 135 }), g: G })));
+    if (!rein) setze(this.fig, dehnbar(mensch({ wer: this.wer, ...(f < 132 ? spielt(f, { x: P0[0], y: P0[1], g: G, blick: 135, saat: 4, mund: "laecheln" }, [[30, 9, { lehne: -11, huefte: [3, 2.5], arme: [{ winkel: [74, 62], hand: "offen" }, { winkel: [74, 62], hand: "offen" }] }], [64, 14, { lehne: 0, huefte: [0, 0], arme: HAENGT }], [88, 12, { blick: 0, augen: "froh", brauen: "hoch", mund: "lachen", arme: [{ winkel: [118, 26], hand: "offen" }, { winkel: [118, 26], hand: "offen" }] }], [116, 12, { blick: 135, arme: HAENGT, mund: "laecheln", augen: "punkt", brauen: "keine" }]]) : { ...MENSCH.gang(f, { von: P0, bis: P1, g: G, ab: 132, takt: 11, schritt: 24, blick: 135 }), g: G }) })));
     zeig(this.fig, !rein); zeig(this.drin, rein && f < 256);
     if (rein) {
       // Weg in der Landschaft: Stützpunkte [x, y, Größe]; ein Schritt ist in jeder Entfernung gleich viele Körperlängen weit
@@ -246,7 +250,7 @@ const p4weite = {
       if (!this.weg0) { this.weg0 = [[0, 0]]; let sum = 0, alt = W0[0]; for (let i = 1; i <= 200; i++) { const x = i / 50, k = Math.min(Math.floor(x), 3), q = [0, 1, 2].map(n => mische(W0[k][n], W0[k + 1][n], x - k)); sum += Math.hypot(q[0] - alt[0], q[1] - alt[1]) / q[2]; this.weg0.push([sum, x]); alt = q; } }
       const L = this.weg0.at(-1)[0], g = MENSCH.gang(f, { von: [0, 0], bis: [0, -L], g: G, ab: 178, takt: 6, schritt: 21, blick: 180 }), i = Math.max(1, this.weg0.findIndex(q => q[0] >= -g.y - .01)), a = this.weg0[i - 1], b = this.weg0[i], x = mische(a[1], b[1], klemme((-g.y - a[0]) / (b[0] - a[0]), 0, 1)), k = Math.min(Math.floor(x), 3), q = [0, 1, 2].map(n => mische(W0[k][n], W0[k + 1][n], x - k));
       const an = 178 + g.dauer, m = f < an ? { ...g, g: G } : spielt(f, { x: 0, y: -L, g: G, blick: 180 }, [[an, 6, { blick: 0, augen: "froh", mund: "lachen", arme: [{}, { winkel: [150, 30 + 14 * Math.sin(f * .35)], hand: "offen" }] }]]);
-      setze(this.drin.firstChild, dehnbar(mensch({ ...m, strich: 5 / Math.pow(q[2], .8) }))); this.drin.firstChild.setAttribute("transform", `translate(${r1(q[0])} ${r1(q[1])}) scale(${q[2].toFixed(3)}) translate(0 ${r1(-m.y)})`);
+      setze(this.drin.firstChild, dehnbar(mensch({ ...m, wer: this.wer, strich: 5 / Math.pow(q[2], .8) }))); this.drin.firstChild.setAttribute("transform", `translate(${r1(q[0])} ${r1(q[1])}) scale(${q[2].toFixed(3)}) translate(0 ${r1(-m.y)})`);
     }
     // Vor der Schwelle verdeckt der Türflügel die Person nicht
     const vorne = f < 172; if (vorne !== this.v) { this.v = vorne; this.tueren.parentNode.insertBefore(this.tueren, vorne ? this.post : null); }
