@@ -598,6 +598,42 @@ const p40Kartoffel = (() => {
   });
 })();
 
+/* ---- 840, 851 Heiße Liste: ohne Landung und mit Topflappen ----
+   Dieselbe Küche wie 371; statt der Akte dampft eine Liste auf einem Klemmbrett */
+const heisseListe = id => ({
+  R: `url(#${id})`,
+  grund: blatt0(id, kacheln(0, 1920, 340, 740, 80) + linie("M0,340H1920", 5) + bord(110, 600, 230, `url(#${id})`) + topfklein(230, 228, 130, 90) + tassen(340, 228, 3) + eck(780, 60, 360, 190, WEISS, 6) + vieleck([[780, 250], [1140, 250], [1220, 330], [700, 330]], INK, 6) + linie("M820,100h280M820,130h280", 4) + bord(1330, 1820, 230, `url(#${id})`) + tellerhoch(1390, 228, 5) + topfklein(1680, 228, 140, 80)),
+  brett: ([x, y], w) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${eck(-98, -72, 196, 144, WEISS, 6)}${eck(-34, -88, 68, 28, INK, 5)}${[-34, 0, 34].map((q, i) => eck(-74, q - 9, 18, 18, WEISS, 3.5) + linie(`M-42,${q}h${[104, 76, 92][i]}`, 5)).join("")}</g>`
+});
+const p40Ohne = (() => {
+  const L = heisseListe("p40l-r"), X = [430, 960, 1490], HY = 690, T = 96, FL = 15, WER = ["grau", "locs", "halboffen"], RUNDE = [[4, 0, 1], [28, 1, 2], [52, 2, 1], [76, 1, 0]], WEGE = [-T, 0, T].flatMap(z => RUNDE.map(([a, p, q]) => [a + z, p, q]));
+  return effekt(T, L.grund, f => {
+    let ort = [X[0], HY], dreh = 0, bei = 0, flug = false, an = -99;
+    for (const [ab, p, q] of WEGE) { if (f < ab) break; const u = anteil(f, ab, FL); if (u < 1) { flug = true; bei = -1; ort = [mische(X[p], X[q], u), HY - 1120 * u * (1 - u)]; dreh = 360 * u * Math.sign(q - p); } else { flug = false; bei = q; an = ab + FL; ort = [X[q] + 6 * Math.sin(f * 2.4), HY + 26 * Math.sin(Math.PI * anteil(f, an, 9))]; dreh = 0; } }
+    const P = X.map((x, j) => {
+      const heiss = bei === j, los = WEGE.filter(q => q[1] === j && f >= q[0] && f < q[0] + 22).map(q => 1 - (f - q[0]) / 22)[0] || 0, wartet = WEGE.find(q => q[2] === j && f >= q[0] - 4 && f < q[0] + FL), p = { wer: WER[j], bild: "0" + (heiss ? "muehe" : wartet ? "staunt" : los > .4 ? "sorge" : ort[0] > x ? "rechts" : "links"), x, y: 960, m: 1.2 }, wedel = 22 * Math.sin(f * 2.1) * los;
+      if (heiss) { p.a = [ort[0] - 104, ort[1] + 24]; p.b = [ort[0] + 104, ort[1] + 24]; }
+      else if (wartet) { const u = sanft(f, wartet[0] - 4, 12); p.a = ab_([x - 104, HY + 24], u); p.b = ab_([x + 104, HY + 24], u); }
+      else if (los > 0) { const u = Math.min(1, los * 2); p.a = ab_({ zu: [x - 122 + wedel, HY - 60], hand: "offen" }, u); p.b = ab_({ zu: [x + 122 + wedel, HY - 60], hand: "offen" }, u); }
+      return p;
+    });
+    return dampf(ort[0], ort[1] - 96, f, { n: 2, breit: 190, hoch: 150, w: 6 }) + P.map(puppe).join("") + platte(752, 878, L.R) + L.brett(ort, dreh) + (bei >= 0 ? finger(P[bei]) + (f - an < 7 ? funken(ort[0], ort[1] + 30, 134, 166, 0.06, 0.44, 5, 7) : "") : "");
+  });
+})();
+const p40Lappen = (() => {
+  const L = heisseListe("p40m-r"), X = 960, HY = 668, FANG = 58, STEHT = 112, LOS = 124;
+  const lappen = ([x, y], w) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${eck(-42, -42, 84, 84, GRUEN, 5)}${linie("M-42,-14H42M-42,14H42M-14,-42V42M14,-42V42", 3.5)}${linie("M42,-42q17,-15 21,2t-21,-2", 5)}</g>`;
+  return effekt(190, L.grund, f => {
+    // Die Liste kommt im Bogen von links oben, sinkt in die Hände, dann auf den Untersetzer
+    const u = anteil(f, 22, FANG - 22), da = f >= FANG, fed = da ? 34 * Math.sin(Math.PI * anteil(f, FANG, 12)) * (1 - anteil(f, FANG, 12) * .4) : 0, senkt = sanft(f, STEHT - 26, 22), ort = da ? [X, mische(HY + fed, 762, senkt)] : [mische(-240, X, u), HY - 1500 * u * (1 - u) + 120 * (1 - u)], dreh = da ? 0 : 540 * (u - 1);
+    const heb = sanft(f, 26, 20), los = sanft(f, LOS, 14), fasst = [[ort[0] - 112, ort[1] + 22], [ort[0] + 112, ort[1] + 22]], ruht = [[X - 168, 806], [X + 168, 806]], bereit = [[X - 128, HY + 14], [X + 128, HY + 14]];
+    const haende = [0, 1].map(i => f < FANG ? punkt(ruht[i], punkt(bereit[i], [X + (i ? 112 : -112), HY + 22], sanft(f, FANG - 6, 6)), heb) : punkt(fasst[i], ruht[i], los));
+    const P = { wer: "halboffen", bild: "0" + (f < 24 ? "ruhig" : f < FANG ? "links" : f < STEHT ? "runter" : f < LOS + 8 ? "runter" : "froh"), x: X, y: 960, m: 1.2, a: haende[0], b: haende[1] }, H2 = MENSCH.stelle(mensch(P)).haende;
+    const untersetzer = `<ellipse cx="${X}" cy="840" rx="142" ry="22" fill="${WEISS}"${st(5)}/><ellipse cx="${X}" cy="840" rx="92" ry="12" fill="none"${st(4)}/>`, kalt = 1 - sanft(f, LOS + 4, 36) * .8;
+    return dampf(ort[0], ort[1] - 96, f, { n: 2, breit: 190, hoch: 150, w: 6, staerke: kalt }) + puppe(P) + platte(752, 878, L.R) + untersetzer + (f >= 20 ? L.brett(ort, dreh) : "") + ueber(P, 752) + lappen(H2[0], 8) + lappen(H2[1], -8) + finger(P) + (f >= FANG && f < FANG + 7 ? funken(X, ort[1], 170, 206, 0.56, 0.94, 6, 7) : "");
+  });
+})();
+
 /* ---- 408 Rezept ohne Mengen ---- */
 const p40Rezept = (() => {
   const R = "url(#p40j-r)", BODEN_ = 858, TX = [1560, 1790], TY = 226;
@@ -628,5 +664,5 @@ const p40Rezept = (() => {
   });
 })();
 
-Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Profil, p40Datum, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept, p40DreiDeckel, p40Ruecken });
+Object.assign(EFFEKTE, { p40Karte, p40Deckel, p40Torte, p40Glas, p40Socken, p40Kuehl, p40Profil, p40Datum, p40Oeffner, p40Abwasch, p40Kartoffel, p40Rezept, p40DreiDeckel, p40Ruecken, p40Ohne, p40Lappen });
 }

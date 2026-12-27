@@ -155,8 +155,8 @@ function staub(f, ab, x, y, breit = 90, n = 6, g = 26, w = 3.5) {
 
 /* ---- 626 Kitzliges Formular ------------------------------------------------ */
 const p65Formular = {
-  n: 262, B: 640, OBEN: 84, HOCH: 760,
-  baue(svg) {
+  n: 262, B: 640, OBEN: 84, HOCH: 760, varianten: { drei: "Drei Felder bleiben", sechs: "Elf Felder, sechs fallen, fünf bleiben" },
+  baue(svg, variante) {
     svg.innerHTML = grund("p65a-r", NATUR.platte(110, 1810, 1010, { tiefe: 110 }));
     [this.feld, this.blatt, this.vorn, this.hand] = lagen(svg, 4);
     // Hand mit Stift: einmal gezeichnet, danach nur verschoben; der Nullpunkt ist die Spitze
@@ -166,6 +166,12 @@ const p65Formular = {
     // Felder: x, y, Breite, Höhe; drei bleiben am Schluss, neu geordnet
     this.felder = [[-270, 262, 250, 46], [20, 262, 250, 46], [-270, 336, 120, 46], [-130, 336, 120, 46], [20, 336, 250, 46], [-270, 410, 540, 46], [-270, 484, 170, 46], [-80, 484, 170, 46], [110, 484, 160, 46], [-270, 558, 250, 46], [20, 558, 110, 46], [150, 558, 120, 46], [-270, 632, 540, 46]];
     this.rest = [[-270, 286, 540, 78], [-270, 416, 540, 78], [-270, 546, 540, 78]];
+    this.sechs = variante === "sechs";
+    if (this.sechs) {   // elf Felder zum Nachzählen; PL: Feld, das fällt, und wo es liegen bleibt
+      this.felder = [[-270, 262, 540, 46], [-270, 336, 250, 46], [20, 336, 250, 46], [-270, 410, 250, 46], [20, 410, 250, 46], [-270, 484, 250, 46], [20, 484, 250, 46], [-270, 558, 250, 46], [20, 558, 250, 46], [-270, 632, 250, 46], [20, 632, 250, 46]];
+      this.rest = [[-270, 262, 540, 58], [-270, 352, 540, 58], [-270, 442, 540, 58], [-270, 532, 540, 58], [-270, 622, 540, 58]];
+      this.fallen = [[320, 978, -5, 2], [1600, 975, 6, 4], [640, 992, 4, 5], [1280, 990, -6, 7], [470, 930, 5, 8], [1445, 926, -5, 9]];
+    }
     this.mime = mime(["ruhig", { da: 0 }], [[34, 9, ["staunt", { bx: .9, by: .9 }]], [58, 5, ["kneift", { mk: .5 }]], [66, 6, "lacht"], [92, 5, ["lacht", { mo: .5, mb: 20 }]], [150, 8, ["froh", { bx: 0, by: 0 }]], [170, 8, ["skeptisch", { bx: .9, by: .7 }]], [186, 6, ["kneift", { mk: .2, aufl: 1 }]], [208, 8, ["staunt", { bx: -.2, by: 1, mk: .5 }]], [222, 9, ["froh", { bx: .3, by: .3 }]]], 3);
   },
   zeige(f) {
@@ -180,7 +186,7 @@ const p65Formular = {
     let fl = ""; liste.forEach(([x, y, b, h], i) => { if (y > hh + 10) return; fl += eck(x + wind(y + h / 2), y, b, h, WEISS, 4) + (neuF ? "" : linie(`M${r1(x + 4 + wind(y + h / 2))},${y - 11}h${r1(30 + 50 * zufall(i))}`, 4)); });
     // erste Zeile: der Strich des Stifts, der alles auslöst
     const zg = anteil(f, 22, 12); if (!neuF && zg > 0) fl += linie(`M${r1(-250 + wind(285))},288` + [...Array(Math.ceil(zg * 12))].map((_, i) => `l9,${i % 2 ? 14 : -14}`).join(""), 5);
-    if (neuF) fl += haken(-214, 322, 84, weich(f, 200, 12), GRUEN, 5, 28);
+    if (neuF) fl += haken(-214, this.sechs ? 292 : 322, this.sechs ? 62 : 84, weich(f, 200, 12), GRUEN, 5, this.sechs ? 21 : 28);
     q += `<clipPath id="p65a-k"><rect x="-460" y="180" width="920" height="${r1(Math.max(hh - 180, 1))}"/></clipPath><g clip-path="url(#p65a-k)">${fl}</g>`;
     q += miene(wind(110), 104, 1.75, this.mime(f), { raster: "p65a-r" });
     if (rollt > .02) { const x = wind(hh), Rr = R * rollt; q += eck(-B / 2 + x - 8, hh - Rr * .4, B + 16, Rr * 2, WEISS, 6) + linie(`M${r1(-B / 2 + x + 20)},${r1(hh + Rr * .5)}h${r1(B - 90)}M${r1(-B / 2 + x + 90)},${r1(hh + Rr * 1.05)}h${r1(B - 130)}`, 3.5) + [-1, 1].map(s => `<ellipse cx="${r1(x + s * (B / 2 + 8))}" cy="${r1(hh + Rr * .6)}" rx="${r1(11 * rollt)}" ry="${r1(Rr)}"${strichArt(5, WEISS)}/>` + `<path d="M${r1(x + s * (B / 2 + 8))},${r1(hh + Rr * .1)}a${r1(5 * rollt)},${r1(Rr * .5)} 0 1 1 -${r1(3 * rollt)},${r1(Rr * .8)}"${strichArt(3.5)}/>`).join(""); }
@@ -188,7 +194,7 @@ const p65Formular = {
     setze(this.blatt, eck(560, 34, 800, 26, WEISS, 5) + an(960, OBEN, q, dreh) + eck(842, OBEN - 40, 236, 54, INK, 5) + eck(900, OBEN - 58, 118, 26, WEISS, 5));
     // überflüssige Felder fallen aus der Rolle, prallen auf und bleiben liegen
     let ab = ""; const PL = [[430, 975, -7], [1290, 968, 9], [640, 988, 4], [1130, 985, -12], [860, 972, 6], [980, 996, -3], [300, 990, 12], [1480, 988, -6], [740, 965, -10], [1210, 1000, 3]];
-    PL.forEach(([zx, zy, w], i) => { const t0 = 96 + i * 3.1, t = f - t0; if (t < 0) return; const F = this.felder[(i * 4 + 1) % 13], b = Math.min(F[2], 250), n = 15, u = Math.min(t / 26, 1), x0 = 960 + (zufall(i) - .5) * 420, y0 = OBEN + 300, hoehe = fall(t, n, zy - 23 - y0, .16), x = mische(x0, zx, Math.min(t / 22, 1)), dr = w + (x0 < zx ? -1 : 1) * 200 * Math.max(1 - t / 22, 0) ** 1.5 * (i % 2 ? 1 : .6); ab += an(x, zy - 23 - hoehe, eck(-b / 2, -23, b, 46, WEISS, 4.5), dr); void u; });
+    (this.sechs ? this.fallen : PL).forEach(([zx, zy, w, nr], i) => { const t0 = 96 + i * (this.sechs ? 4 : 3.1), t = f - t0; if (t < 0) return; const F = this.felder[nr ?? (i * 4 + 1) % 13], b = Math.min(F[2], 250), n = 15, u = Math.min(t / 26, 1), x0 = 960 + (zufall(i) - .5) * 420, y0 = OBEN + 300, hoehe = fall(t, n, zy - 23 - y0, .16), x = mische(x0, zx, Math.min(t / 22, 1)), dr = w + (x0 < zx ? -1 : 1) * 200 * Math.max(1 - t / 22, 0) ** 1.5 * (i % 2 ? 1 : .6); ab += an(x, zy - 23 - hoehe, eck(-b / 2, -23, b, 46, WEISS, 4.5), dr); void u; });
     setze(this.feld, ab);
     // Hand: schreibt, kitzelt, weicht zurück, kommt vorsichtig wieder
     const pf = [[0, 1140, 640], [20, 710, 372], [34, 818, 372], [44, 905, 520], [50, 1010, 560], [56, 930, 600], [62, 1040, 560], [68, 960, 620], [74, 1030, 600], [92, 1420, 560], [160, 1420, 560], [184, 860, 470], [192, 800, 430], [199, 704, 408], [204, 734, 436], [212, 788, 374], [218, 806, 380], [240, 1400, 640]];

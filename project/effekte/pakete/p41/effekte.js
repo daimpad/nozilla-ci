@@ -257,29 +257,37 @@ const p41tuer = (() => {
 })();
 
 /* ---- 330 Umzug vor fremdem Schloss -------------------------------------- */
+/* Haus mit Schaufenster und Umzugswagen, für 330, 852 und 853; leer: Zimmer ausgeräumt, der Wagen beladen */
+function umzugshaus(id, leer = false) {
+  const B = 910, TX = 760, TB = 230;
+  let s = steg(40, 2100, B - 36, B + 48);
+  s += eck([[60, 210], [1160, 210], [1080, 70], [140, 70]], `url(#${id})`, 6) + kiste(100, 210, 1020, B - 210, WEISS, 6);
+  // Schaufenster mit den Möbeln
+  s += kiste(170, 400, 500, 400, PAPIER, 6) + kiste(150, 800, 540, 26, WEISS, 5) + eck([[150, 330], [690, 330], [720, 400], [120, 400]], WEISS, 5) + strich("M228,330L212,400M306,330L304,400M384,330L396,400M462,330L488,400M540,330L580,400M618,330L664,400", 4);
+  if (!leer) {
+    s += bei(400, 800, form("M-150,-70V-150Q-150,-172 -128,-172H128Q150,-172 150,-150V-70Z") + strich("M0,-172V-80", 4) + kiste(-172, -122, 40, 100) + kiste(132, -122, 40, 100) + kiste(-132, -84, 264, 58) + strich("M0,-84V-26M-146,-20V0M146,-20V0", 5));
+    s += bei(228, 800, strich("M0,0V-262", 5) + eck([[-34, -262], [34, -262], [52, -330], [-52, -330]].map(q => [q[0], q[1]]), WEISS, 5) + strich("M-26,0H26", 7));
+    s += bei(604, 800, eck([[-30, 0], [30, 0], [40, -74], [-40, -74]], WEISS, 5) + form("M0,-74C-10,-150 -60,-170 -56,-214C-16,-206 0,-160 0,-74C4,-180 44,-220 62,-248C74,-190 40,-130 0,-74Z", WEISS, 5));
+  }
+  // Tür
+  s += kiste(TX - 26, 356, TB + 52, B - 356, WEISS, 6);
+  s += kiste(TX + 40, 250, TB - 80, 74, WEISS, 5) + strich(`M${TX + 66},300q22,-40 46,0t46,0`, 5);
+  s += strich("M160,936h100M620,936h80M1240,940h100M1760,936h80", 3.5);
+  // Umzugswagen, Laderaum offen und leer
+  s += kiste(1330, 250, 700, 560, WEISS, 6) + kiste(1372, 296, 700, 470, `url(#${id})`, 5) + strich("M1372,766H1920M1372,640h548M1372,470h548", 3) + kiste(1310, 806, 720, 34, WEISS, 6) + ring(1690, 860, 62, WEISS, 6) + ring(1690, 860, 24, WEISS, 5) + eck([[1330, 820], [1330, 846], [1140, B], [1110, B]], WEISS, 5) + strich("M1286,838l8,14M1240,858l8,14M1194,878l8,14", 4);
+  if (leer) s += bei(1530, 766, kiste(-130, -300, 210, 300) + strich("M-25,-300V0M-44,-160v30M-6,-160v30", 5)) + bei(1740, 766, kiste(-110, -120, 220, 120) + strich("M-110,-86H110M-18,-120v34h36v-34", 4) + kiste(-80, -226, 170, 106) + strich("M-80,-196H90", 4)) + bei(1880, 766, strich("M0,0V-330", 5) + eck([[-34, -330], [34, -330], [52, -398], [-52, -398]], WEISS, 5));
+  return s;
+}
+const schluessel = (g = 1) => `<g transform="scale(${g})">${ring(0, 0, 40, GRUEN, 6)}${ring(0, 0, 15, WEISS, 5)}${form("M-10,38V150H10V128H34V108H10V92H28V74H10V38Z", GRUEN, 6)}</g>`;
+/* große Hand von oben: Daumen und Zeigefinger halten den Schlüsselring */
+const greifer = (x, y, ding) => { const h = handZeichnen({ haltung: "greift", ansicht: "seite", an: "zeigefinger", x: x + 4, y: y - 2, g: 0.62, dreh: 196, strich: 6, vor: ["daumen"] }); return h.ganz + bei(x, y, ding) + h.vorn; };
 const p41umzug = (() => {
   const id = "p41u", B = 910, TX = 760, TB = 230, G = 4.39;
-  const schluessel = (g = 1) => `<g transform="scale(${g})">${ring(0, 0, 40, GRUEN, 6)}${ring(0, 0, 15, WEISS, 5)}${form("M-10,38V150H10V128H34V108H10V92H28V74H10V38Z", GRUEN, 6)}</g>`;
-  /* große Hand von oben: Daumen und Zeigefinger halten den Schlüsselring */
-  const GREIFER = (x, y, ding) => { const h = handZeichnen({ haltung: "greift", ansicht: "seite", an: "zeigefinger", x: x + 4, y: y - 2, g: 0.62, dreh: 196, strich: 6, vor: ["daumen"] }); return h.ganz + bei(x, y, ding) + h.vorn; };
   return {
     n: 250,
     baue(svg) {
       [this.a, this.g] = lagen(svg, id, 2);
-      let s = steg(40, 2100, B - 36, B + 48);
-      s += eck([[60, 210], [1160, 210], [1080, 70], [140, 70]], `url(#${id})`, 6) + kiste(100, 210, 1020, B - 210, WEISS, 6);
-      // Schaufenster mit den Möbeln
-      s += kiste(170, 400, 500, 400, PAPIER, 6) + kiste(150, 800, 540, 26, WEISS, 5) + eck([[150, 330], [690, 330], [720, 400], [120, 400]], WEISS, 5) + strich("M228,330L212,400M306,330L304,400M384,330L396,400M462,330L488,400M540,330L580,400M618,330L664,400", 4);
-      s += bei(400, 800, form("M-150,-70V-150Q-150,-172 -128,-172H128Q150,-172 150,-150V-70Z") + strich("M0,-172V-80", 4) + kiste(-172, -122, 40, 100) + kiste(132, -122, 40, 100) + kiste(-132, -84, 264, 58) + strich("M0,-84V-26M-146,-20V0M146,-20V0", 5));
-      s += bei(228, 800, strich("M0,0V-262", 5) + eck([[-34, -262], [34, -262], [52, -330], [-52, -330]].map(q => [q[0], q[1]]), WEISS, 5) + strich("M-26,0H26", 7));
-      s += bei(604, 800, eck([[-30, 0], [30, 0], [40, -74], [-40, -74]], WEISS, 5) + form("M0,-74C-10,-150 -60,-170 -56,-214C-16,-206 0,-160 0,-74C4,-180 44,-220 62,-248C74,-190 40,-130 0,-74Z", WEISS, 5));
-      // Tür
-      s += kiste(TX - 26, 356, TB + 52, B - 356, WEISS, 6);
-      s += kiste(TX + 40, 250, TB - 80, 74, WEISS, 5) + strich(`M${TX + 66},300q22,-40 46,0t46,0`, 5);
-      s += strich("M160,936h100M620,936h80M1240,940h100M1760,936h80", 3.5);
-      // Umzugswagen, Laderaum offen und leer
-      s += kiste(1330, 250, 700, 560, WEISS, 6) + kiste(1372, 296, 700, 470, `url(#${id})`, 5) + strich("M1372,766H1920M1372,640h548M1372,470h548", 3) + kiste(1310, 806, 720, 34, WEISS, 6) + ring(1690, 860, 62, WEISS, 6) + ring(1690, 860, 24, WEISS, 5) + eck([[1330, 820], [1330, 846], [1140, B], [1110, B]], WEISS, 5) + strich("M1286,838l8,14M1240,858l8,14M1194,878l8,14", 4);
-      this.a.innerHTML = s;
+      this.a.innerHTML = umzugshaus(id);
     },
     zeige(f) {
       let s = "";
@@ -298,7 +306,7 @@ const x1 = 1081;
       // Hand mit dem Schlüssel
       const hub = 150 * weg(f, 162, 7) - 70 * sanft((f - 176) / 10) + 130 * weg(f, 189, 7) - 26 * sanft((f - 204) / 14), ky = -640 + 905 * weg(f, 118, 30) - hub, kx = 980 - 14 * sanft((f - 160) / 40);
       const pend = f > 118 ? 15 * Math.sin((f - 118) * 0.17) * Math.exp(-lin(f, 130, 60) * 1.6) + feder(f - 163, 13, 0.4, 14) + feder(f - 190, 13, 0.4, 14) : 0;
-      if (f >= 116) s += GREIFER(kx, ky, bei(0, 0, ring(0, 26, 26, "none", 7) + bei(0, 90, schluessel(1.05)) + bei(8, 46, form("M0,0L34,18L62,92L10,110L-16,38Z", WEISS, 5) + ring(10, 24, 5, WEISS, 4) + strich("M40,56q-20,-8 -22,14q2,22 26,12M10,62l22,-8M14,74l20,-6", 4.5), dreh(-28)), dreh(pend)));
+      if (f >= 116) s += greifer(kx, ky, bei(0, 0, ring(0, 26, 26, "none", 7) + bei(0, 90, schluessel(1.05)) + bei(8, 46, form("M0,0L34,18L62,92L10,110L-16,38Z", WEISS, 5) + ring(10, 24, 5, WEISS, 4) + strich("M40,56q-20,-8 -22,14q2,22 26,12M10,62l22,-8M14,74l20,-6", 4.5), dreh(-28)), dreh(pend)));
       // Sie: zerrt, sucht, staunt, streckt sich, springt
       const Y = B + 14, GR = [{ zu: [griffP[0] + 6, griffP[1] + 20], hand: "faust" }, { zu: [griffP[0] + 4, griffP[1] - 12], hand: "faust" }], HOCH = (a, b) => [{ zu: [x1 - 70, Y - b * G], hand: "offen" }, { zu: [x1 - 84, Y - a * G], hand: "offen" }];
       const P = spiel(f, { wer: "zwei-knoten", x: 1230, y: Y, g: G, blick: 270, saat: 2, ...MIENE.froh, augen: "punkt" }, [[6, "geh", x1, { dauer: 20 }], [27, 8, { arme: GR }], [37, 6, MIENE.muehe], [84, 8, { arme: HAENGT, ...MIENE.ratlos }], [93, 8, { blick: 0, seh: [0, 0.8], kopf: { neig: 5 } }],
@@ -312,6 +320,57 @@ const x1 = 1081;
     }
   };
 })();
+/* ---- 852 Ausgezogen: Leitbild 330, letzter Teil -------------------------- */
+const p41leer = (() => {
+  const id = "p41v", B = 910, TX = 760, TB = 230, TEXTE = { eins: "K", zwei: "R" };
+  return {
+    n: 230,
+    baue(svg) { [this.a, this.g] = lagen(svg, id, 2); this.a.innerHTML = umzugshaus(id, true) + eck([[TX, 380], [TX + TB, 380], [TX + TB, B], [TX, B]], INK, 6) + eck([[TX, 380], [TX - 92, 410], [TX - 92, B + 26], [TX, B]], PAPIER, 6) + kiste(TX - 6, B - 8, TB + 12, 18, WEISS, 5) + kiste(TX - 30, B + 10, TB + 60, 22, WEISS, 5); },
+    zeige(f) {
+      let s = "";
+      // Der Schlüssel hängt noch oben, die Hand wippt ein paarmal auffordernd, niemand greift danach
+      const ruck = [58, 74, 132].reduce((v, ab) => v + feder(f - ab, 16, 0.4, 12), 0), kx = 990, ky = 252 + 0.9 * ruck, pend = 5 * Math.sin(f * 0.11) + 1.2 * ruck;
+      s += greifer(kx, ky, bei(0, 0, ring(0, 26, 26, "none", 7) + bei(0, 90, schluessel(1.05)) + bei(8, 46, form("M0,0L34,18L62,92L10,110L-16,38Z", WEISS, 5) + ring(10, 24, 5, WEISS, 4) + strich("M40,56q-20,-8 -22,14q2,22 26,12M10,62l22,-8M14,74l20,-6", 4.5), dreh(-28)), dreh(pend)));
+      // Eisrest: sinkt zusammen, Pfütze wächst, die beiden Buchstaben stehen immer weiter heraus
+      const u = sanft(lin(f, 6, 200)), X = 1110, Y = B + 62, h = mische(190, 58, u), b = mische(128, 150, u), pf = mische(150, 250, u);
+      s += NATUR.moire(id + "m", f, { tempo: 0.5 }) + `<ellipse cx="${X}" cy="${Y - 2}" rx="${r1(pf)}" ry="${r1(pf * 0.13)}" fill="url(#${id}m)" stroke="${INK}" stroke-width="4"/>`;
+      const T = (c, x, y, w) => `<text transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="150" fill="${WEISS}" stroke="${INK}" stroke-width="5" stroke-linejoin="round">${c}</text>`;
+      const kipp = sanft(lin(f, 146, 14)) * 20 + feder(f - 160, 14, 0.5, 6) * 0.3;
+      const eis = `M${r1(X - b)},${Y}Q${r1(X - b - 6)},${r1(Y - h * 0.8)} ${r1(X - b * 0.62)},${r1(Y - h * 0.94)}Q${r1(X - b * 0.2)},${r1(Y - h * 1.08)} ${r1(X + b * 0.12)},${r1(Y - h * 0.9)}T${r1(X + b * 0.7)},${r1(Y - h * 0.84)}Q${r1(X + b + 8)},${r1(Y - h * 0.7)} ${r1(X + b)},${Y}Z`;
+      s += form(eis, WEISS, 6) + T(TEXTE.eins, X - 52, Y - 14, -8) + T(TEXTE.zwei, X + 54, Y - 12, 7 + kipp) + `<clipPath id="${id}k"><path d="${eis}"/></clipPath><g clip-path="url(#${id}k)">` + strich(`M${X - 104},${r1(Y - 24)}l54,-60M${X - 84},${r1(Y - 18)}l30,-34M${X + 20},${r1(Y - 20)}l24,-28l26,12`, 3.5) + strich(`M${X - 160},${Y - 26}q40,-14 80,0t80,0t80,0t80,0`, 4) + "</g>";
+      for (let j = 0; j < 4; j++) { const t = (f + j * 11) % 44, y = Y - h * 0.7 + t * t * 0.16; if (y < Y - 8 && t > 4) s += form(`M0,-15C5,-7 9,-3 9,2A9,9 0 0 1 -9,2C-9,-3 -5,-7 0,-15Z`, WEISS, 3.5).replace("<path", `<path transform="translate(${r1(X + [-118, 100, -20, 124][j])} ${r1(y)})"`); }
+      setze(this.g, s);
+    }
+  };
+})();
+/* ---- 853 Zollstock am Schlüssel: Leitbild 330, zweiter Teil --------------- */
+const p41zoll = (() => {
+  const id = "p41w", B = 910, TX = 760, TB = 230, G = 4.39;
+  return {
+    n: 230,
+    baue(svg) {
+      [this.a, this.g] = lagen(svg, id, 2);
+      this.a.innerHTML = umzugshaus(id) + kiste(TX, 380, TB, B - 380, PAPIER, 6) + kiste(TX + 34, 420, TB - 68, 150, "none", 4) + kiste(TX + 34, 740, TB - 68, 130, "none", 4) + kiste(TX - 30, 602, TB + 60, 34, WEISS, 5) + strich(`M${TX - 14},619h1M${TX + TB + 14},619h1`, 9) + strich(`M${TX + TB - 46},652v68`, 9) + ring(TX + TB - 34, 686, 11, WEISS, 5)
+        + bei(TX + 96, 620, form("M-46,20V-20A46,46 0 0 1 46,-20V20H26V-20A26,26 0 0 0 -26,-20V20Z", INK) + kiste(-76, 16, 152, 128, INK, 7) + `<rect x="-64" y="28" width="128" height="104" fill="none" stroke="${WEISS}" stroke-width="3.5"/>` + ring(0, 66, 17, WEISS, 0) + form("M-8,70H8L14,112H-14Z", WEISS, 0));
+    },
+    zeige(f) {
+      // Sechs Glieder klappen nacheinander nach oben; dann rückt die Hand eine Handbreit höher, und ein siebtes kommt dazu
+      const X = 1130, Y = B + 14, GL = 100, AB = [20, 32, 44, 56, 68, 80, 158], hub = 96 * sanft(lin(f, 122, 12)), kx = 1010, ky = 268 - hub, pend = 4 * Math.sin(f * 0.12) + feder(f - 124, 14, 0.4, 14); let s = "";
+      s += greifer(kx, ky, bei(0, 0, ring(0, 26, 26, "none", 7) + bei(0, 90, schluessel(1.05)) + bei(8, 46, form("M0,0L34,18L62,92L10,110L-16,38Z", WEISS, 5) + ring(10, 24, 5, WEISS, 4) + strich("M40,56q-20,-8 -22,14q2,22 26,12M10,62l22,-8M14,74l20,-6", 4.5), dreh(-28)), dreh(pend)));
+      let y = Y, stab = "";
+      AB.forEach((ab, i) => { if (f < ab) return; const u = sanft(lin(f, ab, 9)), x = X - 34 + (i % 2) * 9, w = 180 * (1 - u); let d = kiste(-11, -GL, 22, GL, WEISS, 4.5); for (let k = 1; k < 10; k++) d += strich(`M-11,${-k * 10}h${k === 5 ? 14 : 8}`, 2.5); stab = bei(x, y, d + ring(0, 0, 4, INK, 0), dreh(-w)) + stab; y -= GL; });
+      // was noch nicht aufgeklappt ist, liegt als Päckchen in der Hand
+      const rest = AB.filter(ab => f < ab).length; for (let i = 0; i < rest; i++) stab += kiste(X - 40 - i * 9, Y - 74 * G, 9, GL, WEISS, 3.5);
+      const halt = [{ zu: [X - 26, Y - 46 * G], hand: "faust" }, { zu: [X - 26, Y - 62 * G], hand: "faust" }];
+      const P = spiel(f, { wer: "grau-gewellt", x: X + 74, y: Y, g: G, blick: 270, saat: 2, ...MIENE.ernst, arme: halt }, [[24, 40, { kopf: { neig: -14 }, seh: [0.4, -0.7] }], [98, 8, { ...MIENE.ruhig, augen: "punkt", mund: "laecheln" }], [130, 7, MIENE.staunt], [146, 9, { ...MIENE.ernst, mund: "gerade" }], [176, 12, { ...MIENE.ratlos }]]);
+      const M = stelle({ ...P, ding: stab }); s += M.svg;
+      if ((f >= 90 && f < 98) || (f >= 168 && f < 176)) s += schlag((f >= 168 ? f - 168 : f - 90), X - 30, y, 34, 5, -2.9, -0.2, 20);
+      setze(this.g, s);
+    }
+  };
+})();
+Object.assign(EFFEKTE, { p41leer, p41zoll });
+
 /* ---- 364 Sofa im Treppenhaus -------------------------------------------- */
 const p41sofa = (() => {
   const MY = 706, id = "p41s", U = 940, O = 462, D = 36, L0 = 740, L1 = 1150, MX = 945, G = 3.44, LG = 476, HO = 190;

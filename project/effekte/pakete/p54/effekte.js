@@ -511,5 +511,44 @@ const p54Karte = {
   }
 };
 
+/* ---- 842 Festgefroren: dieselbe Seite aus Eis, ohne Lampe -------------------------
+   schieben: Eine Person drückt gegen einen Buchstaben, keiner bewegt sich. hauchen: Tief im Eis steht ein Wort mit Tippfehler. */
+const p54Fest = {
+  n: 210, TEXTE: { fehler: "KRUSPLAN" },
+  baue(svg, variante) {
+    const id = "p54f-r", B = 900, h = this.haucht = variante === "hauchen", x0 = h ? 300 : 380, x1 = h ? 1180 : 1060, top = 130;
+    this.x1 = x1; this.wer = {}; let s = NATUR.platte(150, 1790, B, { tiefe: 130 });
+    const vorn = `M${x0},${B + 20}V${top + 40}Q${x0},${top} ${x0 + 40},${top}H${x1 - 40}Q${x1},${top} ${x1},${top + 40}V${B + 20}Z`; s += `<path d="${vorn}" transform="translate(40 -26)"${strichArt(5, `url(#${id})`)}/><path d="${vorn}"${strichArt(6, WEISS)}/>`;
+    const X = x1 - 40; s += linie(`M${x0 + 40},270l80,-94M${x0 + 40},324l126,-148M${X - 60},470l58,-68M${X - 94},556l92,-108M${x0 + 34},830l84,-98M${x0 + 330},176l30,38l-22,40M${x0 + 420},850l36,-34l34,20`, 3.5);
+    svg.innerHTML = grund(id, s + "<g></g><g></g>"); [this.innen, this.g] = [...svg.children].filter(q => q.tagName === "g").slice(-2);
+  },
+  zeige(f) {
+    const B = 924, G = 256, x1 = this.x1; let s = "", v = "";
+    if (!this.haucht) {
+      const D = [34, 74, 114], druck = D.reduce((a, d) => a + (f >= d && f < d + 24 ? Math.sin(Math.PI * (f - d) / 24) : 0), 0), zitt = i => 1.8 * Math.sin(f * 1.9 + i * 2) * ((f + 9 * i) % 40 < 20 ? 1 : 0), schaut = weich(f, 12, 8);
+      [["a", 500, 350, -12], ["B", 690, 380, 8], ["c", 860, 340, -7], ["D", 510, 660, 11], ["e", 700, 690, -15]].forEach(([c, x, y, w], i) => { s += an(x + zitt(i), y + 0.3 * G, zeichenwesen(c, G, { bx: 0.9 * schaut, by: 0.2 * schaut, zu: blinzelt(f, i), gross: 1.1 }), w); });
+      // der letzte schaut halb aus dem Eis heraus und sitzt trotzdem fest
+      v += an(x1 - 34 + 1.5 * druck * Math.sin(f * 2.2), 700, zeichenwesen("F", 300, { bx: 0.9 * schaut, by: -0.2, zu: druck > 0.3 || blinzelt(f, 7), gross: 1.1 }), 4) + linie(`M${x1 - 128},726q30,-16 62,-4t66,-8M${x1 - 118},492q34,14 60,2t58,6`, 4);
+      const XP = x1 + 186, g = 4.3, hand = [[x1 + 62, 600], [x1 + 58, 648]], Y = B + 26;
+      this.wer.a ??= person({ wer: "locs", g, x: XP, y: Y, blick: 270, saat: 4, haltung: [[0, 0, { augen: "punkt", mund: "laecheln", arme: hand.map(zu => ({ zu, hand: "offen" })) }], ...D.flatMap(d => [[d, 8, { lehne: 15, augen: "kneifen", mund: "gepresst", brauen: "tief" }], [d + 24, 8, { lehne: 5, augen: "punkt", mund: "o", brauen: "sorge" }]]), [142, 12, { lehne: 0, arme: [{ winkel: [8, 14] }, { winkel: [8, 14] }], mund: "gerade", brauen: undefined }], [168, 12, { arme: [{ winkel: [32, 74], hand: "offen" }, { winkel: [32, 74], hand: "offen" }], augen: "punkt", brauen: "hoch", mund: "schief", seh: [0.6, -0.2] }]], wege: [{ ab: 154, dreh: 330, n: 14 }] });
+      v += mal(this.wer.a(f)) + D.map(d => f >= d + 4 && f < d + 18 ? linie(`M${x1 + 40},530l22,-30M${x1 + 72},548l34,-18M${x1 + 10},516l4,-36`, 5) : "").join("");
+    } else {
+      // das Wort liegt tief: versetzte Kontur dahinter, davor Risse im Eis
+      const T = (dx, dy, art) => `<text x="${740 + dx}" y="${590 + dy}" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="150" letter-spacing="4" ${art}>${this.TEXTE.fehler}</text>`;
+      s += T(16, -11, `fill="url(#p54f-r)" stroke="${INK}" stroke-width="3"`) + T(0, 0, `fill="${WEISS}" stroke="${INK}" stroke-width="5"`) + linie("M380,440l64,44l-14,40M1000,700l-60,-34l-46,22M600,720l34,-30l50,16", 3.5);
+      const XP = x1 + 170, g = 4.8, Y = B + 26, H1 = 44, mund = [XP - 88, Y - 62 * g];
+      // Hauch: Wölkchen ziehen zum Eis, dort bleibt kurz ein Beschlag, der wieder verschwindet
+      for (let i = 0; i < 4; i++) { const t = (f - H1 - i * 6) / 24; if (t > 0 && t < 1) v += NATUR.wolke(mische(mund[0], x1 - 30, t), mund[1] + 14 * i * t - 10, 40 + 62 * t, { strich: 4 }); }
+      const b = weich(f, H1 + 20, 16) * (1 - weich(f, 116, 40)); if (b > 0.3) s += [[1040, 610, 86], [968, 650, 62], [1096, 560, 64], [1090, 668, 58]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r1(r * b)}" fill="${INK}"/>`).join("") + [[1040, 610, 86], [968, 650, 62], [1096, 560, 64], [1090, 668, 58]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r1(Math.max(r * b - 4, 0))}" fill="${PAPIER}"/>`).join("");
+      if (f > 150) { const t = f - 150, y = 700 + 0.5 * t * t; if (y < B - 10) s += tropfen(1030, y, 11); else if (f < 182) s += linie(`M1004,${B - 8}l-14,-16M1056,${B - 8}l14,-16M1030,${B - 14}v-20`, 5); }
+      this.wer.b ??= person({ wer: "locs", g, x: XP, y: Y, blick: 270, saat: 4, wege: [{ ab: 172, dreh: 330, n: 14 }], haltung: [[0, 0, { mund: "ruhig", seh: [0.6, 0] }], [18, 14, { lehne: -5, kopf: { neig: -10 }, mund: "o", brauen: "hoch" }], [H1 - 4, 10, { lehne: 13, kopf: { neig: 4 }, mund: "staunen", augen: "zu", brauen: undefined }], [84, 14, { lehne: 0, kopf: { neig: 0 }, mund: "gerade", augen: "punkt", seh: [0.6, 0] }], [104, 14, { arme: [{ zu: [XP - 16.5 * g * 0.3, Y - 36 * g], hand: "faust" }, { winkel: [8, 14] }] }], [150, 8, { seh: [0.5, 0.8], kopf: { neig: 8 } }], [172, 14, { seh: [0, 0], kopf: { neig: 0 }, mund: "schief", brauen: "hoch", arme: [{ winkel: [8, 14] }, { winkel: [8, 14] }] }]] });
+      v += mal(this.wer.b(f));
+    }
+    setze(this.innen, s); setze(this.g, v);
+  },
+  varianten: { schieben: "Person schiebt an einem Buchstaben", hauchen: "Wort mit Tippfehler tief im Eis" }
+};
+Object.assign(EFFEKTE, { p54Fest });
+
 Object.assign(EFFEKTE, { p54Goldfisch, p54Balken, p54Eis, p54Deckel, p54Laufrad, p54Entlassung, p54Loeffel, p54Schublade, p54Karte });
 }

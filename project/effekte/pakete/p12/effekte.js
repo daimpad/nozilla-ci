@@ -187,8 +187,8 @@ const p12Suppe = {
 
 /* ---- 78 Turm auf einem Klötzchen -------------------------------------------- */
 const p12Turm = {
-  n: 220,
-  baue(svg) {
+  n: 220, varianten: { ganz: "Turm, Klötzchen und Person", oben: "Nur der Turm, worauf er steht, bleibt unter dem Bild" },
+  baue(svg, variante) {
     const s = this.s = 3.3, R1 = "url(#p12t-r)";
     svg.innerHTML = blatt0("p12t-r", `<g class="u" transform="translate(1040 830)">${kasten(-2.4, -2.4, -8, 4.8, 4.8, 8, s, R1, PAPIER, WEISS, 5)}</g><g class="f"></g><g class="k" transform="translate(1040 830)"></g><g class="t"></g><g class="z"></g>`);
     for (const k of "fktz") this[k] = svg.querySelector("." + k);
@@ -209,9 +209,13 @@ const p12Turm = {
     this.lagen = lagen;
     this.l = neu(this.t, lagen.map(() => "<g></g>").join("")).children;
     lagen.forEach((q, i) => { this.l[i].innerHTML = q[1]; });
+    this.oben = variante === "oben";
+    if (this.oben) { this.k.remove(); svg.querySelector(".u").remove(); this.t.setAttribute("transform", "translate(-912 -178) scale(1.8)"); }
   },
   zeige(f) {
     const s = this.s;
+    // Von unten abgeschnitten: Der Turm wackelt leicht, ohne Windstoß, die Schleife schließt nach 220 Bildern
+    if (this.oben) { const w = 1.5 * Math.sin(PI2 * f / 110) + .8 * Math.sin(PI2 * f / 44); [...this.l].forEach((g, i) => { const h = this.lagen[i][0]; schiebe(g, 1040 + w * h * 0.05, 830 - 22 * s, ` rotate(${r1(w * 0.62 * 10) / 10})`); }); return; }
     // Wanken: leise, dann ein Windstoß, dann gefangen; am Ende wieder leise (die Schleife schließt)
     const wind = weg(f, 56, 16) * (1 - weg(f, 112, 60)), w = 1.1 * Math.sin(PI2 * f / 70) + wind * 5.2 * Math.sin(PI2 * (f - 56) / 42);
     [...this.l].forEach((g, i) => { const h = this.lagen[i][0]; schiebe(g, 1040 + w * h * 0.05, 830 - 22 * s, ` rotate(${r1(w * 0.62 * 10) / 10})`); });
@@ -224,6 +228,33 @@ const p12Turm = {
     // Anstrengung wie ein Springbrunnen: Tropfen fliegen auf beiden Seiten des Kopfs im Bogen heraus
     if (stark > .5) for (const q of [-1, 1]) for (let k = 0; k < 4; k++) { const u = (f / 22 + k / 4) % 1, x = S.kopf[0] + q * (17 + 34 * u + 7 * (k % 2)) * G * .82, y = S.kopf[1] - (12 + 62 * u - 74 * u * u) * G * .8, w0 = q * (20 + 130 * u); if (u > .04 && u < .92) z += `<path d="M0,-13q-10,14 0,20q10,-6 0,-20Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w0)})" fill="${WEISS}"${st(4)}/>`; }
     setze(this.z, z);
+  }
+};
+
+/* ---- 845 Sechs Paar Hände -----------------------------------------------------
+   Der Fuß desselben Turms aus der Nähe: Ein Paar Hände hält den Baustein, fünf weitere greifen nacheinander zu, der Turm steht still. */
+const p12Haende = {
+  n: 210,
+  baue(svg) {
+    svg.innerHTML = blatt0("p12u-r", `<g class="h"></g><g class="t"></g>`); for (const k of "ht") this[k] = svg.querySelector("." + k);
+    // Turm um den Baustein: Mitte unten bei (0, 0)
+    let t = eck(-300, -1000, 600, 700, WEISS, 6) + `<rect x="-297" y="-1000" width="70" height="697" fill="url(#p12u-r)"/>` + linie("M-226,-1000V-300", 3.5);
+    for (let i = 0; i < 4; i++) { const y = -400 - i * 118; t += eck(-190, y, 440, 74, WEISS, 5) + linie(`M-160,${y + 26}h${[190, 120, 230, 160][i]}M-160,${y + 48}h${[90, 170, 110, 200][i]}`, 5) + `<circle cx="214" cy="${y + 37}" r="9" fill="${WEISS}"${st(3.5)}/>`; }
+    this.turm = t + eck(-430, -300, 860, 70, WEISS, 6) + eck(-150, -230, 300, 230, GRUEN, 6);
+    // Paare: [Beginn, zwei Hände]; Hand: Fingerkuppe am Baustein, Drehung. Die Arme laufen strahlenförmig aus dem Bild, keiner kreuzt einen anderen
+    this.paare = [[-30, [-74, 4, 27], [-20, 6, 9]], [34, [20, 6, -9], [74, 4, -27]], [54, [-154, -196, 90], [-154, -128, 76]], [72, [154, -196, -90], [154, -128, -76]], [92, [-154, -62, 60], [-140, 2, 44]], [112, [154, -62, -60], [140, 2, -44]]];
+    // Jede Hand wird einmal gezeichnet und danach nur verschoben; später dazukommende liegen dahinter
+    this.haende = []; this.paare.forEach(([ab, ...zwei], n) => zwei.forEach(([dx, dy, d], i) => { this.haende.unshift({ n, ab: ab + i * 5, dx, dy, d }); }));
+    this.haende.forEach(q => { q.g = neu(this.h, handZeichnen({ haltung: "flach", ansicht: "seite", x: 0, y: 0, g: .46, dreh: q.d, links: q.d < 0, an: "mittelfinger", arm: 3600, strich: 6 }).ganz); });
+  },
+  zeige(f) {
+    // Jedes Paar nimmt dem Wackeln etwas weg
+    const ruhe = this.paare.slice(1).reduce((a, p) => a + weg(f, p[0] + 10, 12), 0) / 5, w = 2.1 * (1 - ruhe) * Math.sin(PI2 * f / 46), X = 960, Y = 700, zit = (1 - ruhe) * 3 * Math.sin(f * 1.7);
+    for (const { n, ab, dx, dy, d, g } of this.haende) {
+      const u = weg(f, ab, 14), r = d * Math.PI / 180, fern = 900 * (1 - u), z = n ? zit * .4 : zit; g.setAttribute("display", u > 0 ? "inline" : "none");
+      g.setAttribute("transform", `translate(${r1(X + dx - Math.sin(r) * fern - w * dy * .03)} ${r1(Y + dy + Math.cos(r) * fern + z)})`);
+    }
+    setze(this.t, `<g transform="translate(${X} ${r1(Y + zit * .4)}) rotate(${r1(w * 10) / 10})">${this.turm}</g>`);
   }
 };
 
@@ -556,7 +587,7 @@ const p12Toaster = {
   }
 };
 
-Object.assign(EFFEKTE, { p12Suppe, p12Turm, p12Zerlegt, p12Schraube, p12Gabel, p12Rad, p12Toaster });
+Object.assign(EFFEKTE, { p12Suppe, p12Turm, p12Haende, p12Zerlegt, p12Schraube, p12Gabel, p12Rad, p12Toaster });
 /* Ruhige Strecken laufen doppelt so schnell; Bildnummern oben im Code gelten vor dem Straffen */
 EFFEKTE.p12Schraube = gestrafft(EFFEKTE.p12Schraube, [[106, 123], [259, 282]]);
 }

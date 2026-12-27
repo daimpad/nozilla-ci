@@ -761,5 +761,49 @@ const p60seiten = (() => {
   };
 })();
 
-Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60torerad, p60gully, p60zebra, p60seiten });
+/* ---- 843 Gullydeckel anheben: Schnitt durch die Straße ------------------------------
+   Oben heben zwei Leute den Deckel, dann fährt der Blick den Schacht hinunter; unten blinzeln vier Unterlagen ins Licht */
+const p60deckel = (() => {
+  const id = "p60m", Y = 800, X = 960, KY = 1500, BO = 1940;
+  const auge = (x, y, r, zu, bx = 0, by = -0.5) => zu ? linie(`M${r1(x - r)},${r1(y)}h${2 * r}`, 6) : kreis(x, y, r, WEISS, 5) + kreis(x + bx * r * 0.5, y + by * r * 0.5, r * 0.42, INK, 0);
+  const fuesse = (x, b) => linie(`M${x - b},${BO - 34}V${BO}h-20M${x + b},${BO - 34}V${BO}h20`, 7);
+  return {
+    n: 250,
+    baue(svg) {
+      let s = "";
+      // Haus hinter der Straße, flach
+      s += eck(250, 250, 420, Y - 250, WEISS, 5) + vieleck([[220, 250], [700, 250], [640, 130], [280, 130]], `url(#${id}2)`, 5) + eck(310, 330, 110, 140) + linie("M365,330v140M310,400h110", 4) + eck(500, 330, 110, 140) + linie("M555,330v140M500,400h110", 4) + eck(395, 560, 130, Y - 560, WEISS, 5) + kreis(500, 690, 7, INK, 0) + eck(1560, 420, 14, Y - 420, WEISS, 5) + vieleck([[1530, 420], [1604, 420], [1590, 350], [1544, 350]], WEISS, 5) + NATUR.wolke(1240, 190, 330, { strich: 5 });
+      // Straße im Schnitt: Belag, Erdreich mit Steinen, Schacht, Kammer
+      s += eck(-10, Y, 1940, 1400, `url(#${id}1)`, 5) + eck(-10, Y, 1940, 46, WEISS, 5); for (let i = 0; i < 24; i++) { const x = 60 + zufall(i * 7 + 1) * 1800, y = Y + 90 + zufall(i * 3 + 2) * 560; if (Math.abs(x - X) > 230) s += eck(x, y, 34 + 40 * zufall(i), 22 + 22 * zufall(i * 5), WEISS, 4); }
+      s += eck(X - 176, Y, 352, KY - Y + 10, WEISS, 5); for (let y = Y + 46, i = 0; y < KY; y += 58, i++) s += linie(`M${X - 176},${y}h36M${X + 140},${y}h36`, 4);
+      s += eck(230, KY, 1460, BO - KY + 40, WEISS, 6);
+      svg.innerHTML = `<defs>${ton(id + "1", 1.1)}${ton(id + "2", 1.4)}<clipPath id="${id}k"><path d="M${X - 140},${Y}H${X + 140}V${KY + 40}H1650V${BO}H270V${KY + 40}H${X - 140}Z"/></clipPath></defs><rect width="${W}" height="${H}" fill="${PAPIER}"/><g>${s}<g></g></g>`;
+      this.cam = svg.lastElementChild; this.g = this.cam.lastElementChild;
+    },
+    zeige(f) {
+      const HEB = 40, u = weg(f, HEB, 34), cam = 1080 * (() => { const t = klemm((f - 116) / 58, 0, 1); return t * t * (3 - 2 * t); })(), da = f >= HEB + 6; let s = "";
+      this.cam.setAttribute("transform", `translate(0 ${r1(-cam)})`);
+      // Schacht und Kammer: schwarz, solange der Deckel liegt; danach fällt Licht hinein
+      s += `<path d="M${X - 140},${Y}H${X + 140}V${KY + 40}H1650V${BO}H270V${KY + 40}H${X - 140}Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>`;
+      if (da) { const t = klemm((f - HEB - 6) / 16, 0, 1), y1 = mische(Y, BO, t); s += `<g clip-path="url(#${id}k)"><rect x="${X - 140}" y="${Y}" width="280" height="${r1(Math.min(y1, KY + 40) - Y)}" fill="${PAPIER}"/>${y1 > KY + 40 ? `<polygon points="${ecken([[X - 140, KY + 40], [X + 140, KY + 40], [X + mische(140, 690, (y1 - KY) / (BO - KY)), y1], [X - mische(140, 690, (y1 - KY) / (BO - KY)), y1]])}" fill="${PAPIER}"/>` : ""}</g>`; }
+      for (let y = Y + 100; y < KY + 30; y += 84) s += eck(X - 58, y, 116, 14, WEISS, 4);
+      // vier Unterlagen stehen in einer Reihe
+      const zu = (i, k) => f < 178 + i * 7 || (f > 192 + i * 7 && f < 198 + i * 7) || (f > 206 + i * 5 && f < 211 + i * 5) || k, a = (x, y, r, i) => auge(x - r * 1.35, y, r, zu(i), (X - x) / 500) + auge(x + r * 1.35, y, r, zu(i), (X - x) / 500);
+      if (da) {
+        s += fuesse(440, 66) + eck(320, 1650, 240, 256, WEISS, 6) + eck(320, 1650, 240, 44, INK, 6) + [344, 372, 400].map(x => kreis(x, 1672, 8, WEISS, 0)).join("") + a(440, 1770, 24, 0) + linie("M356,1850h168M356,1876h110", 5);
+        s += fuesse(780, 66) + vieleck([[650, 1676], [736, 1654], [824, 1676], [910, 1654], [910, 1884], [824, 1906], [736, 1884], [650, 1906]], WEISS, 6) + linie("M736,1654v230M824,1676v230", 4) + linie("M652,1862q60,-40 84,-10t88,-20t86,-20", 5) + eck(846, 1700, 34, 34, GRUEN, 5) + a(780, 1756, 24, 1);
+        s += fuesse(1130, 80); for (let i = 0; i < 6; i++) s += eck(1004 + [0, 10, -6, 8, -4, 4][i], 1866 - i * 32, 252, 32, WEISS, 5); s += vieleck([[1012, 1706], [1262, 1706], [1230, 1640], [1044, 1640]], WEISS, 5) + linie("M1090,1690v-28h48v28M1138,1676h56", 4) + a(1130, 1790, 24, 2);
+        s += fuesse(1470, 60) + eck(1370, 1590, 200, 316, INK, 6) + eck(1566, 1604, 44, 290, WEISS, 5) + linie("M1578,1606v286M1590,1606v286M1600,1606v286", 3) + eck(1404, 1626, 132, 54, WEISS, 0) + a(1470, 1760, 24, 3);
+      }
+      // Deckel und die beiden, die ihn heben
+      const dy = Y - 4 - 168 * u, wack = u > 0 && u < 1 ? 1.6 * Math.sin(f * 0.8) : 0, g = 4.2, lehn = mische(16, 3, u), arme = q => [0, 1].map(i => ({ zu: [X + q * (172 - 8 * i), dy + 8], hand: "faust" })), M = f < HEB ? MIENE.ernst : u < 0.95 ? MIENE.muehe : f < 104 ? MIENE.staunt : MIENE.froh, seh = f < HEB ? [0.5, 0.6] : u < 0.95 ? undefined : [0.6, 0.9];
+      const p = (wer, q, saat) => { const x = X + q * 262, h = (1 - u) * 24; return stelle({ wer, x, y: Y + 6, g, blick: q < 0 ? 90 : 270, ...M, seh, arme: arme(q), lehne: lehn, kruemme: mische(30, 4, u), huefte: [-q * h * -0.25, h], beine: fussstand(x, Y + 6, g, q < 0 ? 90 : 270), kopf: { neig: 8 }, lid: MENSCH.lid(f, saat) }).svg; };
+      s += p("grau-gewellt", -1, 2) + p("locs", 1, 5) + `<g transform="rotate(${r1(wack)} ${X} ${r1(dy)})">${eck(X - 172, dy - 4, 344, 30, INK, 5)}${linie(`M${X - 120},${r1(dy + 11)}h240`, 0)}${[-96, -32, 32, 96].map(d => eck(X + d - 16, dy + 6, 32, 10, WEISS, 0)).join("")}</g>`;
+      this.g.innerHTML = s;
+    }
+  };
+})();
+
+Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60gully, p60zebra, p60seiten });
+Object.assign(EFFEKTE, { p60brunnen, p60regal, p60tueren, p60kasten, p60tisch, p60auge, p60server, p60rohr, p60tore, p60torerad, p60gully, p60zebra, p60seiten, p60deckel });
 }

@@ -109,9 +109,9 @@ function raumgang(f, { pt, L, ab, g, takt, schritt, blick }) {
   return { ...s, x: o[0], y: o[1], blick, weg: s.x, beine: s.beine.map((e, i) => { const p = pt(e.fuss[0]); return { fuss: [p[0] + (i ? 1 : -1) * q, p[1] + e.fuss[1]], winkel: e.winkel }; }) };
 }
 const p1rand = {
-  n: 230,
-  baue(svg) {
-    this.s = MASS.p1steg.s;
+  n: 230, varianten: { auf: "Rand fährt auf", handbreit: "Eine Handbreit, mehr nicht" },
+  baue(svg, variante) {
+    this.s = MASS.p1steg.s; this.knapp = variante === "handbreit";
     svg.innerHTML = `<defs>${RASTER("p1ra-r")}<clipPath id="p1ra-c"><rect x="90" y="70" height="850"/></clipPath></defs><rect width="${W}" height="${H}" fill="${WEISS}"/><rect width="${W}" height="${H}" fill="url(#p1ra-r)"/>
       <g clip-path="url(#p1ra-c)"><rect width="${W}" height="${H}" fill="${PAPIER}"/><g transform="translate(0 50)">${szene("p1steg", "p1ra")}</g><g></g></g><g></g>`;
     // Die Person geht vor allen Möbeln entlang: Sie liegt deshalb über der ganzen Szene
@@ -119,6 +119,7 @@ const p1rand = {
     this.o = versatz(weltIn(svg));
   },
   zeige(f) {
+    if (this.knapp) return this.handbreit(f);
     const g = 2.12, o = this.o, a = ipw(1.5, 3, 0, this.s), b = ipw(2.5, 3, 0, this.s), dx = b[0] - a[0], dy = b[1] - a[1], pt = d => [a[0] + o[0] + d, a[1] + o[1] + 50 + d * dy / dx];
     const D1 = 2.1 * dx, D2 = 2.7 * dx, AN = 14, blick = 72, M = MENSCH, k1 = raumgang(f, { pt, L: D1, ab: AN, g, takt: 7, schritt: 21, blick }), HIN = AN + k1.dauer, LOS = HIN + 38;
     const vor = 35 * g, druck = weg(f, HIN + 22, 12), k2 = raumgang(f, { pt: d => pt(D1 + d), L: D2, ab: LOS, g, takt: 9, schritt: 13, blick }), FREI = LOS + k2.dauer, los = weg(f, FREI, 8);
@@ -140,6 +141,28 @@ const p1rand = {
     this.c.setAttribute("width", r1(rand - 90));
     this.rahmen.innerHTML = `<rect x="90" y="70" width="${r1(rand - 90)}" height="850" fill="none" stroke="${INK}" stroke-width="12"/><path d="M${r1(rand + 14)},84V934H104" fill="none" stroke="${INK}" stroke-width="16"/>`;
   }
+};
+
+/* Fassung handbreit: Der Rand gibt einmal kurz nach und steht dann fest. Die Figur drückt weiter, lässt los und sieht ihn an */
+p1rand.handbreit = function (f) {
+  const g = 2.12, o = this.o, a = ipw(1.5, 3, 0, this.s), b = ipw(2.5, 3, 0, this.s), dx = b[0] - a[0], dy = b[1] - a[1], pt = d => [a[0] + o[0] + d, a[1] + o[1] + 50 + d * dy / dx], M = MENSCH, blick = 72;
+  const D1 = 2.1 * dx, HAND = 58, k1 = raumgang(f, { pt, L: D1, ab: 14, g, takt: 7, schritt: 21, blick }), HIN = 14 + k1.dauer, LOS = HIN + 38, k2 = raumgang(f, { pt: d => pt(D1 + d), L: HAND, ab: LOS, g, takt: 12, schritt: 14, blick }), FEST = LOS + k2.dauer, AUS = FEST + 34;
+  const vor = 35 * g, R0 = pt(D1)[0] + vor, prall = (ab, n, h) => f >= ab && f < ab + n ? h * Math.exp(-(f - ab) / 5) * Math.sin((f - ab) * .9) : 0, drueckt = f >= FEST && f < AUS ? 2.5 * Math.sin(f * 1.7) * weg(f, FEST, 6) : 0;
+  const rand = (f < LOS ? R0 : k2.x + vor) + prall(HIN - 3, 19, 9) + prall(FEST, 14, 12) + drueckt, basis = { ...(f < LOS ? k1 : k2), g, strich: 3.6, mund: "ruhig", lid: M.lid(f, 2) };
+  let h = basis;
+  if (f >= HIN - 8) {
+    const st = Math.sin(Math.PI * anteil(f, HIN - 4, 16)), staunt = { ...basis, lehne: f < HIN + 2 ? 17 * weg(f, HIN - 8, 8) : 17 - 26 * weg(f, HIN + 2, 5) + 9 * weg(f, HIN + 9, 10), kopf: { neig: -10 * st }, augen: f < HIN + 6 ? "kneifen" : "gross", brauen: "hoch", mund: "klein", lid: 0, ...(f >= HIN ? { arme: [{}, {}] } : {}) };
+    const fest = weg(f, FEST, 8), greift = [-46, -58].map((q, i) => ({ zu: [rand - 17, basis.y + q * g], hand: "offen", handwinkel: -30, lage: i ? "hinten" : "vorn" }));
+    const last = { ...basis, lehne: 13 + 6 * fest + 2 * Math.sin(f * .35), kruemme: 0, huefte: [-9 - 3 * fest, 1.5 + 1.5 * fest], arme: greift, kopf: { neig: 2 + 6 * fest, dx: -2 }, augen: "kneifen", brauen: "aerger", mund: "gepresst", lid: 0 };
+    // Ausatmen, einen Blick auf den Rand, die Schultern sinken
+    const muede = { ...basis, arme: [{}, {}], blick: 60, lehne: 3 - 2 * weg(f, AUS + 14, 12), kruemme: 5, huefte: [0, 1], kopf: { neig: 5 }, seh: [.7, -.1], augen: "halb", brauen: "sorge", mund: "schief", lid: M.lid(f, 2) };
+    if (f < LOS) { const t = weg(f, HIN + 22, 12); h = { ...M.misch({ ...staunt, arme: [{}, {}] }, last, t), arme: [0, 1].map(i => ({ von: f < HIN ? basis.arme[i] : {}, nach: greift[i], t })) }; }
+    else if (f < AUS) h = last;
+    else { const t = M.weich(anteil(f, AUS, 14)); h = { ...M.misch({ ...last, arme: [{}, {}] }, muede, t), arme: [0, 1].map(i => ({ von: {}, nach: greift[i], t: 1 - t })) }; }
+  }
+  this.fig.innerHTML = M.zeichne(h);
+  this.c.setAttribute("width", r1(rand - 90));
+  this.rahmen.innerHTML = `<rect x="90" y="70" width="${r1(rand - 90)}" height="850" fill="none" stroke="${INK}" stroke-width="12"/><path d="M${r1(rand + 14)},84V934H104" fill="none" stroke="${INK}" stroke-width="16"/>`;
 };
 
 /* ---- 17 Klappbuch ------------------------------------------------------ */

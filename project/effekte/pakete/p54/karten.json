@@ -44,6 +44,7 @@
       "zweck": "Scan in Text umwandeln"
     }
   },
+ {"id": "festgefroren", "js": "p54Fest", "nr": 842, "name": "Festgefrorene Buchstaben", "text": "Buchstaben stecken gut lesbar in einer Seite aus Eis. Eine Person schiebt an einem, keiner bewegt sich. Die Variante „hauchen“ zeigt ein Wort mit Tippfehler tief im Eis: Die Person haucht dagegen und wartet. Es passt zu Formaten, die sich lesen, aber nicht bearbeiten lassen.", "kategorie": "themenbilder", "film": {"lauf": "einmal", "ende": 200, "danach": "steht", "gruen": false, "zweck": "lesbar, aber nicht änderbar"}},
   {
     "id": "deckel-zu",
     "js": "p54Deckel",

@@ -523,37 +523,42 @@ const p27Greifer = {
 
 /* ---- 240 Kartenhaus ---------------------------------------------------- */
 const p27Karten = {
-  n: 255,
-  baue(svg) {
-    const BO = this.BO = 900, L = 176, HK = 150, D = [58, -30]; this.D = D;
+  n: 255, varianten: { leer: "Leere Karten, alles fällt", beschriftet: "STANDARDS, ABLÄUFE, RECHT, das Haus hält" },
+  baue(svg, variante) {
+    // Stichworte im Bild: in jeder Lage trägt die rechte Karte eines, das letzte kommt mit der letzten Karte
+    const TEXTE = { standards: "STANDARDS", ablaeufe: "ABLÄUFE", recht: "RECHT" }, mit = this.mit = variante === "beschriftet";
+    const BO = this.BO = 900, L = mit ? 236 : 176, HK = mit ? 196 : 150, D = mit ? [196, -34] : [58, -30]; this.D = D;
     svg.innerHTML = grundflaeche("p27k-r") + NATUR.platte(70, 1860, 910, { tiefe: 130 }) + `<g class="a"></g><g class="b"></g><g class="hand"></g><g class="k"></g><g class="finger"></g><g class="blatt"></g>`;
     for (const k of ["a", "b", "k", "blatt", "hand", "finger"]) this[k] = svg.querySelector("." + k);
     // Karte als Strecke von p nach q, nach hinten verlängert um D: [px, py, qx, qy, Reihenfolge]
-    const K = this.K = [], X = 930; const N = 4;
+    const K = this.K = [], X = mit ? 850 : 930; const N = mit ? 3 : 4;
     for (let e = 0; e < N; e++) {
       const n = N - e, y = BO - e * (HK + 12), x0 = X - (n * L) / 2;
       for (let i = 0; i < n; i++) { K.push({ p: [x0 + i * L + 12, y], q: [x0 + i * L + L / 2, y - HK], e, i }); K.push({ p: [x0 + (i + 1) * L - 12, y], q: [x0 + i * L + L / 2, y - HK], e, i, r: 1 }); }
       for (let i = 0; i < n - 1; i++) K.push({ p: [x0 + i * L + L / 2 - 12, y - HK - 6], q: [x0 + (i + 1) * L + L / 2 + 12, y - HK - 6], e, i, liegt: 1 });
     }
+    if (mit) [[0, 2, TEXTE.standards], [1, 1, TEXTE.ablaeufe], [2, 0, TEXTE.recht]].forEach(([e, i, t]) => { K.find(k => k.e === e && k.i === i && k.r).text = t; });
     this.letzte = K.findIndex(k => k.e === N - 1 && k.r); this.oben = [X, BO - (N - 1) * (HK + 12) - HK];
     K.forEach((k, j) => { k.m = [(k.p[0] + k.q[0]) / 2, (k.p[1] + k.q[1]) / 2]; k.w = Math.atan2(k.q[1] - k.p[1], k.q[0] - k.p[0]); k.l = Math.hypot(k.q[0] - k.p[0], k.q[1] - k.p[1]); const z = zufall(j + 3); k.zx = X + (k.m[0] - X) * 1.35 + (z - 0.5) * 260; k.zx = Math.min(Math.max(k.zx, 480), 1390); k.zy = BO + 16 - 40 * zufall(j + 40) - 12 * k.e; k.zw = (zufall(j + 70) - 0.5) * 0.35 + (k.w < -1.6 ? Math.PI : 0) * (z > 0.5 ? 1 : -1); k.ab = 176 + (N - 1 - k.e) * 3 + 6 * z; });
   },
-  karte(m, w, l) {
+  karte(m, w, l, text) {
     const [dx, dy] = this.D, c = Math.cos(w) * l / 2, s = Math.sin(w) * l / 2, P = [[m[0] - c, m[1] - s], [m[0] + c, m[1] + s]], q = (u, v) => [P[0][0] + (P[1][0] - P[0][0]) * u + dx * v, P[0][1] + (P[1][1] - P[0][1]) * u + dy * v];
     let z = ""; for (const [a, b] of [[0.2, 0.82], [0.38, 0.6], [0.56, 0.82], [0.74, 0.5]]) z += "M" + ecken([q(a, 0.18)]) + "L" + ecken([q(a, b)]);
+    // Schrift folgt der Karte: Zeile nach hinten, Höhe an der Schräge entlang
+    if (text) { const n = Math.hypot(dx, dy), o = q(.5, .5); z = ""; return vieleck([q(0, 0), q(1, 0), q(1, 1), q(0, 1)], WEISS, 5) + `<text transform="matrix(${[dx / n, dy / n, -Math.cos(w), -Math.sin(w), ...o].map(v => Math.round(v * 1000) / 1000).join(" ")})" text-anchor="middle" y="11" font-family="Space Mono" font-weight="700" font-size="31" fill="${INK}">${text}</text>`; }
     return vieleck([q(0, 0), q(1, 0), q(1, 1), q(0, 1)], WEISS, 5) + strich(z, 3.5);
   },
   zeige(f) {
     // Ankunft der letzten Karte, Stille, ein Blatt landet, alles fällt
-    const kommt = weg(f, 6, 40), da = f >= 50, land = 150, wank = f < 50 ? 0 : f < 72 ? 2.4 * Math.sin((f - 50) * 0.9) * Math.exp(-(f - 50) / 9) : f < land ? 0 : f < 176 ? (0.6 + (f - land) * 0.26) * Math.sin((f - land) * 0.55) : 0;
+    const kommt = weg(f, 6, 40), da = f >= 50, land = 150, mit = this.mit, wank = mit && f >= land ? 3.4 * Math.sin((f - land) * 0.5) * Math.exp(-(f - land) / 15) : f < 50 ? 0 : f < 72 ? 2.4 * Math.sin((f - 50) * 0.9) * Math.exp(-(f - 50) / 9) : f < land ? 0 : f < 176 ? (0.6 + (f - land) * 0.26) * Math.sin((f - land) * 0.55) : 0;
     let g = "", griff = null;
     const reihe = this.K.map((k, j) => [k, j]).sort((a, b) => (a[0].e - b[0].e) || ((a[0].liegt || 0) - (b[0].liegt || 0)) || (a[0].i - b[0].i) || ((a[0].r || 0) - (b[0].r || 0)));
     for (const [k, j] of reihe) {
       let m = k.m, w = k.w; const h = (this.BO - k.m[1]) / 640;
       if (j === this.letzte && !da) { m = [mische(k.m[0] + 300, k.m[0], kommt), mische(k.m[1] - 460, k.m[1], kommt)]; w = mische(k.w + 0.4, k.w, kommt); }
-      else if (f >= k.ab) { const t = Math.min((f - k.ab) / (13 + 12 * h), 1), n = f - k.ab - 13 - 12 * h; m = [mische(k.m[0], k.zx, t), mische(k.m[1], k.zy, t * t) - 40 * Math.sin(Math.PI * t) * zufall(j) - (n > 0 && n < 8 ? 10 * Math.sin(Math.PI * n / 8) : 0)]; w = mische(k.w, k.zw, t) + (1 - t) * t * 3 * (zufall(j + 9) - 0.5); }
+      else if (!mit && f >= k.ab) { const t = Math.min((f - k.ab) / (13 + 12 * h), 1), n = f - k.ab - 13 - 12 * h; m = [mische(k.m[0], k.zx, t), mische(k.m[1], k.zy, t * t) - 40 * Math.sin(Math.PI * t) * zufall(j) - (n > 0 && n < 8 ? 10 * Math.sin(Math.PI * n / 8) : 0)]; w = mische(k.w, k.zw, t) + (1 - t) * t * 3 * (zufall(j + 9) - 0.5); }
       else m = [k.m[0] + wank * 7 * h, k.m[1]], w = k.w + wank * 0.006 * (k.liegt ? 0 : 1);
-      g += this.karte(m, w, k.l);
+      g += this.karte(m, w, k.l, k.text);
       if (j === this.letzte) griff = [m, w];
     }
     this.k.innerHTML = g;
@@ -565,12 +570,12 @@ const p27Karten = {
       this.hand.innerHTML = h.ganz; this.finger.innerHTML = h.vorn;
     }
     // Das Blatt segelt herab
-    const [ox, oy] = this.oben, t = anteil(f, 84, land - 84), nach = f >= 176 ? Math.min((f - 176) / 26, 1) : 0, sw = (1 - t) * Math.sin(t * 13), x = ox + 30 + 230 * sw + 120 * nach, y = mische(-90, oy - 24, t) + 26 * Math.abs(sw) + nach * nach * (this.BO - oy - 60);
-    this.blatt.innerHTML = f >= 80 ? `<g transform="${ort(x + (f < 176 ? wank * 8 : 0), y)} rotate(${r1(24 * (1 - t) * Math.cos(t * 13) + 160 * nach * (1 - nach))})">${vieleck([[-74, 12], [44, 12], [84, -22], [-34, -22]], GRUEN, 5)}${strich("M-34,2H30M-16,-10H46", 3.5)}</g>` : "";
+    const [ox, oy] = this.oben, t = anteil(f, 84, land - 84), nach = f >= 176 && !mit ? Math.min((f - 176) / 26, 1) : 0, sw = (1 - t) * Math.sin(t * 13), x = ox + 30 + 230 * sw + 120 * nach, y = mische(-90, oy - 24, t) + 26 * Math.abs(sw) + nach * nach * (this.BO - oy - 60);
+    this.blatt.innerHTML = f >= 80 ? `<g transform="${ort(x + (f < 176 || mit ? wank * 8 : 0), y)} rotate(${r1(24 * (1 - t) * Math.cos(t * 13) + 160 * nach * (1 - nach))})">${vieleck([[-74, 12], [44, 12], [84, -22], [-34, -22]], GRUEN, 5)}${strich("M-34,2H30M-16,-10H46", 3.5)}</g>` : "";
     // Zwei Leute halten den Atem an und schauen dem Blatt nach
     [["a", 250, 50, ""], ["b", 1690, 310, "dutt"]].forEach(([n, px, blick, wer], i) => {
       const s = i ? -1 : 1, Y = 910, G = 3.1, ab = i * 5, hebt = 1.2 * Math.sin(Math.PI * anteil(f, 12 + ab, 20)), auge = f < 84 ? [0.35 * s, -0.45] : [0.35 * s, mische(-0.7, -0.35, anteil(f, 100, 50))];
-      const plan = [[0, { h: RUHT, blick, brauen: "keine" }], [12 + ab, { h: [[-4 + 4 * s, -54], [4 + 4 * s, -51]], blick, augen: "gross", brauen: "hoch", mund: "gepresst" }, 14], [178 + ab, { h: RAUFT, blick: blick > 180 ? 340 : 20, augen: "gross", brauen: "sorge", mund: "staunen" }, 9]];
+      const plan = [[0, { h: RUHT, blick, brauen: "keine" }], [12 + ab, { h: [[-4 + 4 * s, -54], [4 + 4 * s, -51]], blick, augen: "gross", brauen: "hoch", mund: "gepresst" }, 14], mit ? [182 + ab, { h: RUHT, blick, augen: "punkt", brauen: "hoch", mund: "klein" }, 16] : [178 + ab, { h: RAUFT, blick: blick > 180 ? 340 : 20, augen: "gross", brauen: "sorge", mund: "staunen" }, 9]];
       setze(this[n], MENSCH.zeichne({ x: px, y: Y, g: G, wer, seh: f < 178 ? auge : [0.3 * s, 0.3 * weg(f, 178, 20)], ...haltung(f, plan, [px, Y, G]), lid: f > 84 && f < 178 ? 0 : MENSCH.lid(f, 3 + i), kopf: { dy: -hebt } }));
     });
   }
