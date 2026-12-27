@@ -1,0 +1,152 @@
+[
+ {
+  "id": "zug-ueber-den-fussweg-tragen",
+  "js": "p123zug",
+  "nr": 1230,
+  "name": "Zug über den Fußweg tragen",
+  "kategorie": "themenbilder",
+  "text": "Ein Triebwagen hält auf freier Strecke, denn die Schiene geht in einen Fußweg über. Drei Figuren steigen aus, fassen an der Stange unter der Tür an und tragen den Zug samt grünem Paket hinüber, eine liest dabei Zeitung. Auf der anderen Seite steigen sie ein und fahren weiter, und schon hält der nächste. Es passt zu Medienbrüchen, an die sich alle gewöhnt haben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Medienbruch, an den sich alle gewöhnt haben"
+  }
+ },
+ {
+  "id": "wasserglas-zwischen-zwei-rohren",
+  "js": "p123glas",
+  "nr": 1231,
+  "name": "Wasserglas zwischen zwei Rohren",
+  "kategorie": "themenbilder",
+  "text": "Eine Leitung hat in der Mitte eine Lücke. Eine Figur fängt das Wasser am linken Rohr in einem Glas auf, läuft hinüber, gießt es in das rechte Rohr und läuft zurück, während es weiter auf den Boden läuft. Dann setzt sie sich zur Pause auf ein Rohrstück mit grünem Band, das genau in die Lücke passt, und trinkt das Glas aus. Es passt zu Lücken im Ablauf, die jemand Tag für Tag von Hand überbrückt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Lücke im Ablauf, von Hand überbrückt"
+  }
+ },
+ {
+  "id": "aufgemalter-trittstein",
+  "js": "p123stein",
+  "nr": 1232,
+  "name": "Aufgemalter Trittstein",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur springt über Trittsteine durch einen Bach. Der vierte Stein ist nur mit grüner Farbe auf das Wasser gemalt, der Farbtopf steht noch am anderen Ufer. Der Fuß tastet, tippt und tritt dann doch auf, und die Figur sinkt ein. Die Farbe zerreißt und schließt sich wieder, jetzt um ihren Bauch. Es passt zu Datenlücken, die überdeckt statt benannt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "überdeckte Datenlücke"
+  }
+ },
+ {
+  "id": "zahnluecke-im-diagramm",
+  "js": "p123zahn",
+  "nr": 1233,
+  "name": "Zahnlücke im Diagramm",
+  "kategorie": "themenbilder",
+  "text": "Ein Balkendiagramm bekommt Augen und lächelt mit seinen Balken in eine Kamera mit Selbstauslöser. Die Zunge findet die Lücke, wo ein Balken fehlt, und im letzten Moment legt sich eine kleine Hand davor. Es blitzt, und das Bild kommt aus der Kamera. Es passt zu fehlenden Werten, die lieber verdeckt als benannt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 230,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "fehlender Wert, verschämt verdeckt"
+  }
+ },
+ {
+  "id": "griff-in-den-kaktus",
+  "js": "p123kaktus",
+  "nr": 1234,
+  "name": "Griff in den Kaktus",
+  "kategorie": "themenbilder",
+  "text": "Jeden Morgen greift eine verschlafene Figur mit geschlossenen Augen ins selbe Fach und findet ihre Tasse. Jede Nacht stellt sich das Regal auf die Füße und schleicht ein kleines Stück weiter. Eines Morgens steht an der gewohnten Stelle der Kaktus. Es passt zu Änderungen, die niemand ankündigt und die erst auffallen, wenn etwas sticht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schleichende Änderung, plötzlicher Fehler"
+  }
+ },
+ {
+  "id": "zahn-zu-viel",
+  "js": "p123rad",
+  "nr": 1235,
+  "name": "Zahn zu viel",
+  "kategorie": "themenbilder",
+  "text": "Zwei Zahnräder laufen rund, das kleine hat ein Gesicht und schreibt mit einem Stift eine gerade Linie. Nachts, als alles steht, wächst dem großen ein grüner Zahn. Seit dem Morgen hüpft das kleine Rad bei jeder Umdrehung, und jeder Hüpfer steht als Zacke im Papier. Es passt zu kleinen Änderungen an der Quelle, die niemand angekündigt hat und die alles Weitere stören.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleine Änderung stört das Zusammenspiel"
+  }
+ },
+ {
+  "id": "wegweiser-zeigen-aufeinander",
+  "js": "p123wegweiser",
+  "nr": 1236,
+  "name": "Wegweiser zeigen aufeinander",
+  "kategorie": "themenbilder",
+  "text": "Auf einer großen Wiese folgt eine Figur einem Wegweiser und steht vor dem nächsten, der zurückzeigt. Die Kamera steigt auf: Beide Schilder zeigen aufeinander, und dazwischen ist längst ein Pfad ausgetreten. In der Mitte treffen sich zwei und zeigen einander den Weg, jede in die falsche Richtung. Es passt zu Verweisen, die nur auf andere Verweise führen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Verweise, die nirgendwo hinführen"
+  }
+ },
+ {
+  "id": "tuer-in-den-himmel",
+  "js": "p123tuer",
+  "nr": 1237,
+  "name": "Tür in den Himmel",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur kommt die letzten Stufen herauf, tritt sich auf der grünen Fußmatte gründlich die Füße ab und öffnet die Tür. Dahinter ist nur Himmel. Aus der Entfernung steht die Treppe allein in der Landschaft, eine Wolke zieht durch die Tür, und die nächste Person kommt schon herauf. Es passt zu Verweisen auf eine Adresse, unter der nichts mehr liegt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Adresse ohne Ziel"
+  }
+ },
+ {
+  "id": "klinken-auf-der-anderen-seite",
+  "js": "p123klinken",
+  "nr": 1238,
+  "name": "Klinken auf der anderen Seite",
+  "kategorie": "themenbilder",
+  "text": "Nachts schlägt eine Türklinke die Augen auf, löst sich und kriecht auf die andere Seite der Tür; die Nachbarinnen tun es ihr nach. Morgens stehen drei Figuren vor ihren Türen, greifen wie immer zu und fassen in die Luft. Eine entdeckt die Klinke schließlich auf der falschen Seite. Es passt zu einer Änderung, von der niemand etwas gesagt hat und nach der nichts mehr geht wie gewohnt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Änderung ohne Ankündigung"
+  }
+ },
+ {
+  "id": "schoenere-steckdose",
+  "js": "p123dose",
+  "nr": 1239,
+  "name": "Schönere Steckdose",
+  "kategorie": "themenbilder",
+  "text": "Vor einem Haus wird eine neue, verzierte Steckdose enthüllt. Die alte Leiste fällt ab, die Stecker springen heraus, und Fenster für Fenster geht das Licht aus. Zwei aus dem Haus stehen mit ihren Steckern davor, aber die neue Dose hat sternförmige Löcher, und der Einbauer reibt zufrieden über den Rahmen. Es passt zu Neuerungen, mit denen alles Bisherige nicht mehr funktioniert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Neues schließt alle Bisherigen aus"
+  }
+ }
+]

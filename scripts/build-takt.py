@@ -66,6 +66,20 @@ HAND = {
     "seil-durchs-nadeloehr": 53,    # das Seil stößt an die Nadel
     "sofa-im-treppenhaus": 111,     # das Sofa steckt fest
     "solo": 196,                    # die Lücke im Notenblatt schließt sich
+    # Motive aus dem Glossar (ab Nr. 1000): Höhepunkt, wie ihn die Zeichnung setzt
+    "zug-ueber-den-fussweg-tragen": 182,
+    "wasserglas-zwischen-zwei-rohren": 211,
+    "aufgemalter-trittstein": 124,
+    "griff-in-den-kaktus": 190,
+    "zahn-zu-viel": 129,
+    "klinken-auf-der-anderen-seite": 196,
+    "schoenere-steckdose": 62,
+    "klavier-fuer-ein-lied": 245,
+    "nussknacker-und-ziffernberg": 207,
+    "stempel-am-schnellen-band": 148,
+    "schirm-sucht-schublade": 152,
+    "kommode-greift-nach-der-figur": 237,
+    "einkaufswagen-bringt-die-kasse": 212,
 }
 
 
