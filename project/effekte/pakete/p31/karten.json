@@ -46,6 +46,21 @@
     }
   },
   {
+    "id": "kasten-im-verhoer",
+    "js": "p31Kasten",
+    "nr": 730,
+    "name": "Der Kasten im Verhör",
+    "kategorie": "themenbilder",
+    "text": "Drei Szenen unter derselben Lampe: Ein Blatt redet, obwohl niemand fragt. Der schwarze Kasten schweigt, und drei Blätter sagen aus. Oder er schwitzt und druckt lange Antworten, bis eine Frage kommt, auf die er nur einen sehr kurzen Streifen hat. Es passt zu Quellen und Grenzen von KI-Antworten.",
+    "film": {
+      "lauf": "einmal",
+      "ende": 240,
+      "danach": "steht",
+      "gruen": true,
+      "zweck": "Quellen und Grenzen von KI-Antworten"
+    }
+  },
+  {
     "id": "spuren", "nr": 279,
     "js": "p31Spuren",
     "name": "Fußspuren",

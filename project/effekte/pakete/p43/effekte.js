@@ -543,9 +543,13 @@ const p43drachen = {
 
 /* ---- 429 Trockenschwimmen ------------------------------------------------
    Drei liegen auf Hockern und üben die Armzüge. Das Bild fährt auf: Zehn Schritte weiter liegt der See. */
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
 const p43schwimmen = {
-  n: 216,
-  baue(svg) {
+  n: 216, varianten: { trocken: "Drei üben auf Hockern, weit weg vom See", ufer: "Sie tragen die Hocker ans Ufer, ein Fuß geht ins Wasser", schwimmt: "Die Ersten schwimmen, ein Hocker schwimmt hinterher" },
+  TEXTE: { schild: ["4 WOCHEN,", "JE 2 STUNDEN"] },
+  baue(svg, v) {
+    this.v = v === "ufer" || v === "schwimmt" ? v : "";
     let g = ""; for (const [x, h] of [[-250, 330], [-60, 260], [120, 340], [330, 270], [560, 330], [800, 280], [980, 220]]) g += tanne(x, 372, h);
     // Berge hinter dem See, Ufer, Wasser
     g += `<path d="M1000,372L1230,190L1370,292L1560,130L1760,300L1850,240L2100,372Z" fill="${WEISS}" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/>` + strich("M1560,130L1530,190L1562,214L1540,262M1230,190L1214,236L1240,256", 3);
@@ -556,12 +560,58 @@ const p43schwimmen = {
     g += strich("M1548,560q0,-34 26,-34t26,34V770M1604,560q0,-34 26,-34t26,34V770M1600,640h56M1600,680h56M1600,720h56", 7) + strich("M1096,600V330", 8) + `<g></g>`;
     // zehn Trittsteine
     for (let i = 0; i < 10; i++) { const x = 752 + i * 28, y = 712 - i * 4 + (i % 2 ? 22 : -6); g += `<polygon points="${ecken([[x - 13, y - 5], [x + 9, y - 8], [x + 15, y + 2], [x + 4, y + 8], [x - 12, y + 6]])}" fill="${PAPIER}" stroke="${INK}" stroke-width="3"/>`; }
-    svg.innerHTML = grund("p43schwimmen-r", `<g>${g}</g>`); this.w = svg.lastElementChild;
+    // Schild am Steg: wie lange und wie oft
+    if (this.v) g += strich("M1318,588V500M1482,588V500", 9) + rechteck(1238, 396, 324, 132, WEISS, 5) + wort(this.TEXTE.schild[0], 1400, 436, 40) + wort(this.TEXTE.schild[1], 1400, 488, 40);
+    svg.innerHTML = grund("p43schwimmen-r", (this.v ? `<defs>${[0, 1, 2].map(i => `<clipPath id="p43schwimmen-c${i}"><rect x="-600" y="-900" width="1200" height="900"/></clipPath>`).join("")}</defs>` : "") + `<g>${g}</g>`); this.w = svg.lastElementChild;
     const G = [...this.w.children].filter(e => e.tagName === "g"); this.wellen = G[0]; this.fahne = G[1];
     const hocker = (x, y) => rechteck(x - 46, y - 104, 13, 108) + rechteck(x + 33, y - 104, 13, 108) + rechteck(x - 40, y - 44, 80, 9, WEISS, 3) + rechteck(x - 62, y - 118, 124, 17);
     this.ort = [[545, 560], [270, 735], [545, 922]]; this.hocker = hocker(0, 0); this.fi = this.ort.map(() => neu(this.w, ""));
   },
+  /* Fahne, Wellen und Bildausschnitt der beiden Fassungen am Ufer */
+  rahmen(f, x, y, k) { setze(this.wellen, NATUR.moire("p43schwimmen-w", f)); const w = 7 * Math.sin(f * 0.24); setze(this.fahne, vieleck([[1100, 332], [1160, 340 + w * 0.5], [1222, 334 + w], [1222, 384 + w], [1160, 388 + w * 0.5], [1100, 382]], GRUEN)); kamera(this.w, x, y, k); },
+  ringe: (x, y, f, ab, gross = 1) => [0, 1, 2].map(i => { const t = ((f - ab) / 40 + i / 3) % 1; return f < ab || (f - ab) / 40 < i / 3 ? "" : `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1((26 + 74 * t) * gross)}" ry="${r1((9 + 25 * t) * gross)}" fill="none" stroke="${INK}" stroke-width="${r1(4.4 - 2.6 * t)}"/>`; }).join(""),
+  /* Alle drei kommen mit ihren Hockern ans Ufer und stellen sie ab; eine hält den Fuß hinein */
+  ufer(f) {
+    const g = 3.07, WER = ["runde-brille", "dutt", "schnauzer"], ZIEL = [[640, 612], [1038, 742], [610, 884]], AB = [6, 0, 12], WEG_ = 520, n = 74;
+    [0, 1, 2].forEach(j => {
+      const [zx, y] = ZIEL[j], an = AB[j] + n, stellt = weg(f, an + 4, 16), hoch = weg(f, an + 20, 14), b = stellt - hoch;
+      const p = spiel(f, { x: zx - WEG_, y, g, blick: 90, wer: WER[j], mund: "ruhig" }, [[AB[j], "geh", zx, { dauer: n }]]), beugt = b > 0 ? MENSCH.beuge(0.62 * b) : {}, x = p.x, hebt = stellt <= 0 ? 4 * Math.abs(Math.sin(f * 0.34 + j)) * (f > AB[j] && f < an ? 1 : 0) : 0;
+      // Der Hocker hängt vor dem Bauch und steht am Ende neben ihr; wer ins Wasser will, stellt ihn hinter sich ab
+      const vor = [x + 84, y - 44 - hebt], steht = [x + 112, y + 2], hk = [mische(vor[0], steht[0], stellt), mische(vor[1], steht[1], stellt)], griff = [[hk[0] - 46, hk[1] - 104], [hk[0] + 6, hk[1] - 122]], los = weg(f, an + 20, 12), ruhe = [{ winkel: [6, 10] }, { winkel: [6, 10] }];
+      const q = { ...p, ...beugt, saat: j + 2, lid: MENSCH.lid(f, j + 2), arme: [0, 1].map(i => los <= 0 ? { zu: griff[i], hand: "faust" } : { von: { zu: griff[i], hand: "faust" }, nach: ruhe[i], t: los, hand: los > 0.5 ? "locker" : "faust" }) };
+      let ding_ = "@@", nach = "", wasser = "";
+      if (j === 1) {
+        // Fuß hinein, zurück, noch einmal hinein
+        const T1 = 112, T2 = 158, tief = weg(f, T1, 14) * (1 - weg(f, T1 + 20, 6)) + weg(f, T2, 18), hebt_ = weg(f, T1 - 8, 12) * (1 - weg(f, T1 + 22, 10)) + weg(f, T2 - 10, 12), S_ = MENSCH.stand(x, y, 90, g), hx = 74;
+        if (f >= T1 - 8) { q.beine = [{ ...S_[0], fuss: [mische(S_[0].fuss[0], x + hx, hebt_), mische(S_[0].fuss[1], y - 34, hebt_) + 52 * tief], winkel: 14 * hebt_ * (1 - tief) }, S_[1]]; const arm = { winkel: [64, 12], hand: "offen" }; q.arme = [{ von: { winkel: [6, 10] }, nach: { winkel: [-58, -12], hand: "offen" }, t: hebt_ }, { von: { winkel: [6, 10] }, nach: arm, t: hebt_ }]; q.lehne = -9 * hebt_; const kalt = f >= T1 + 13 && f < T1 + 34; Object.assign(q, kalt ? { augen: "kneifen", mund: "gepresst", brauen: "sorge" } : f >= T2 + 16 ? { mund: "froh", brauen: "keine", seh: [0.5, 0.8] } : { seh: [0.5, 0.9], mund: "klein", brauen: "hoch" }); }
+        wasser = this.ringe(x + hx + 8, y + 16, f, T1 + 12, tief > 0.4 ? 1 : 0.8) + (tief > 0.55 ? "" : "");
+      } else if (f > 118) { const u = weg(f, 118 + 6 * j, 12); q.seh = [0.8 * u, 0.3 * u]; q.kopf = { neig: 5 * u }; if (f > 126) Object.assign(q, { brauen: "hoch", mund: f > 172 ? "froh" : "klein" }); }
+      const hinter = j === 1 ? stellt : 0, HK = [hk[0] - 262 * weg(f, an + 6, 18) * (j === 1 ? 1 : 0), hk[1] - 34 * Math.sin(Math.PI * weg(f, an + 6, 18)) * (j === 1 ? 1 : 0)];
+      if (j === 1 && f >= an + 4 && f < an + 34) { const u = weg(f, an + 24, 10); q.arme = [0, 1].map(i => ({ von: { zu: [HK[0] + (i ? 6 : -46), HK[1] - (i ? 122 : 104)], hand: "faust" }, nach: ruhe[i], t: u, hand: u > 0.5 ? "locker" : "faust" })); Object.assign(q, { blick: 90, huefte: undefined, lehne: 0, kruemme: 0 }); }
+      const hocker_ = `<g transform="translate(${r1(HK[0])} ${r1(HK[1])})">${this.hocker}</g>`, vorne = j !== 1 || f < an + 4;
+      setze(this.fi[j], wasser + (vorne ? "" : hocker_) + MENSCH.zeichne({ ...q, ding: vorne ? hocker_ : "" }) + nach);
+    });
+    this.rahmen(f, 1010, 640, 1.3);
+  },
+  /* Zwei schwimmen, ein Hocker treibt mit den Beinen nach oben hinterher; am Ufer winkt die dritte Person */
+  schwimmt(f) {
+    const g = 3.07, zyklus = this.zyklus, wert = (u, k) => { let i = 1; while (u > zyklus[i][0]) i++; const a = zyklus[i - 1], b = zyklus[i]; return mische(a[k], b[k], MENSCH.weich((u - a[0]) / (b[0] - a[0]))); };
+    const bahn_ = f - 24 * weg(f, 176, 48) * Math.max(f - 176, 0) / 48, hub = (x, y, j) => 5 * Math.sin(f * 0.13 + j * 2), nass = (x, y, b, j, s) => { const r = (d, k) => `<ellipse cx="${r1(d)}" cy="${r1(4 + 3 * Math.sin(f * 0.2 + j))}" rx="${r1(b * k)}" ry="${r1(17 * k)}" fill="none" stroke="${INK}" stroke-width="${k > 1 ? 3 : 4}"/>`; return `<g transform="translate(${r1(x)} ${r1(y)})">${r(0, 1.16)}<g clip-path="url(#p43schwimmen-c${j})">${s}</g><path d="M${r1(-b)},2Q${r1(-b * 0.5)},${r1(9 + 3 * Math.sin(f * 0.3))} 0,2T${r1(b)},2" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></g>`; };
+    [[0, 1500, 812, 1.1], [1, 1385, 952, 1.5]].forEach(([j, x0, y, v], i) => {
+      const halt = 170 + 8 * i, T = 36, u = f >= halt + 0 ? 0 : ganz((f + j * 13 - ganz(halt + j * 13, T)) / T, 1), arm = d => ({ winkel: [wert(ganz(u + d, 1), 1), wert(ganz(u + d, 1), 2)], hand: "offen" }), bein = d => ({ winkel: [wert(u, 3) + d, wert(u, 4) + d], fusswinkel: 50 }), x = x0 + v * bahn_ + 10 * Math.sin(u * PI2);
+      const s = MENSCH.zeichne({ wer: j ? "dutt" : "runde-brille", x: 0, y: 0, g, blick: 90, saat: j + 2, lid: MENSCH.lid(f, j + 2), arme: [{ ...arm(0), lage: "vorn" }, { ...arm(0.03), lage: "hinten" }], beine: [bein(0), bein(5)], kopf: { neig: -64 }, mund: u > 0.5 && u < 0.85 ? "o" : "froh" });
+      const teil_ = nass(x, y + hub(x, y, j), 170, j, `<g transform="translate(${r1(-62 * g)} -2) rotate(90)">${s}</g>`);
+      // Der Hocker hängt eine Schwimmerlänge zurück
+      const hx = x - 288, h = i ? "" : nass(hx, y + 26 + hub(hx, y, 5), 84, 2, `<g transform="translate(${r1(4 * Math.sin(f * 0.1))} -112) rotate(${r1(171 + 7 * Math.sin(f * 0.11))}) translate(0 0)"><g transform="translate(0 0) scale(1.15)">${this.hocker}</g></g>`);
+      setze(this.fi[i ? 2 : 1], h + teil_);
+    });
+    const wink = weg(f, 30, 14), q = { x: 905, y: 742, g, blick: 60, wer: "schnauzer", lid: MENSCH.lid(f, 4), beine: MENSCH.stand(905, 742, 60, g), seh: [0.6, 0], mund: "froh", brauen: "hoch", arme: [{ winkel: [6, 10] }, { von: { winkel: [6, 10] }, nach: { winkel: [140, 16 + 16 * Math.sin(f * 0.3) * (1 - weg(f, 180, 20))], hand: "offen" }, t: wink, hand: "offen" }] };
+    setze(this.fi[0], `<g transform="translate(700 800)">${this.hocker}</g>` + MENSCH.zeichne(q));
+    this.rahmen(f, 1235, 650, 1.32);
+  },
+  zyklus: [[0, 168, 4, 2, 4], [0.36, 96, 14, 2, 4], [0.62, 58, 118, 44, 96], [0.8, 110, 96, 30, 60], [1, 168, 4, 2, 4]],
   zeige(f) {
+    if (this.v) return this[this.v](f);
     // Brustschwimmen: strecken, zur Seite ziehen, anhocken. Der ferne Arm liegt hinter dem Hocker, der nahe davor
     const g = 3.07, zyklus = [[0, 168, 4, 2, 4], [0.36, 96, 14, 2, 4], [0.62, 58, 118, 44, 96], [0.8, 110, 96, 30, 60], [1, 168, 4, 2, 4]], wert = (u, k) => { let i = 1; while (u > zyklus[i][0]) i++; const a = zyklus[i - 1], b = zyklus[i]; return mische(a[k], b[k], MENSCH.weich((u - a[0]) / (b[0] - a[0]))); };
     this.ort.forEach(([x, y], j) => {

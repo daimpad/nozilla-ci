@@ -198,17 +198,30 @@ function wege(f, l) {
   }
   return k;
 }
-const gesalzen = effekt(300, f => {
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
+/* Fassungen eines Motivs, das aus einem Baustein mit fertigem Ablauf entsteht: mach(v) liefert je Fassung ein eigenes Motiv; ohne Angabe gilt die erste */
+const fassungen = (varianten, mach) => { const F = Object.fromEntries(Object.keys(varianten).map(v => [v, mach(v)])), erste = Object.values(F)[0]; return { n: erste.n, varianten, baue(el, v) { this.e = Object.create(F[v] || erste); this.e.baue(el); }, zeige(f) { this.e.zeige(f); } }; };
+const GESALZEN = { dienste: ["A", "B", "C"], dienst: "DIENST", rezept: "REZEPT" };
+/* Salzfass mit Aufschrift und das Rezept an der Wand: drei Zutaten, das Salz ist durchgestrichen */
+const dienstfass = (x, y, w, t) => um(x, y, w, `${fl("M-56 48V-30Q-56 -56 -30 -56H30Q56 -56 56 -30V48Z", WEISS, 4.5)}${[-16, 0, 16].map(q => kr(q, -44, 2.4, INK, 1)).join("")}${lin("M-56 -30H56", 3)}${wort(GESALZEN.dienst, 0, -10, 28)}${wort(t, 0, 26, 38)}`);
+const rezeptblatt = (x, y) => um(x, y, -2, `${re(-104, -150, 208, 300)}${kr(0, -136, 6, INK, 1)}${wort(GESALZEN.rezept, 0, -98, 36)}${lin("M-80 -72H80", 3.5)}${[-40, 4].map((v, i) => `${kr(-62, v, 7, INK, 1)}${lin(`M-38 ${v}H${i ? 44 : 76}`, 6)}`).join("")}${um(-6, 82, 0, fl("M-22 48V-24Q-22 -48 0 -48Q22 -48 22 -24V48Z", WEISS, 4.5) + lin("M-22 -20H22", 3), .92)}${lin("M-62 122L52 40", 9)}`);
+const gesalzen = { ...fassungen({ ohne: "Ein Salzfass, keine Absprache", dienste: "Drei Salzfässer mit Aufschrift, ein Rezept ohne Salz" }, art => effekt(300, f => {
+  const drei = art === "dienste";
   const PX = 960, SX = 1132, salz = [4, 72, 140], stark = sanft(f, 12, 18) + sanft(f, 80, 18) + sanft(f, 148, 18), an = salz.findIndex(a => f >= a - 4 && f < a + 36);
   const nimmt = an < 0 ? 0 : sanft(f, salz[an], 9) * (1 - sanft(f, salz[an] + 26, 9)), sx = mische(SX, PX + 118, nimmt), sy = mische(T - 48, T - 226, nimmt) + (nimmt > .95 ? 11 * Math.sin(f * 1.1) : 0), sw = -128 * nimmt;
   const leute = [["p59-afro", 1, [{ ab: 48, von: 960, bis: 1760 }, { ab: 158, von: 1760, bis: 1320 }]], ["p59-schnauzer", 2, [{ ab: 0, von: 160, bis: 960 }, { ab: 116, von: 960, bis: 160 }, { ab: 176, von: 160, bis: 600 }]], ["p59-dutt", 3, [{ ab: 60, von: 1760, bis: 960 }]]];
   leute[1][2][0].ab = 68 - 9 - MENSCH.gang(0, { von: 160, bis: 960, y: B, g: G, takt: 9, schritt: 24 }).dauer; leute[2][2][0].ab = leute[1][2][0].ab + 68;
+  // Fassung dienste: jede Person bringt ihr eigenes Fass mit und trägt es wieder fort; die erste und die dritte salzen von rechts, die zweite von links
+  const ort = [], nimm = drei ? leute.map(([, , w], i) => { const k = wege(f, w), v = sanft(f, salz[i], 9) * (1 - sanft(f, salz[i] + 26, 9)), s = i === 1 ? -1 : 1, geht = Math.abs(k.x - PX) > 2, ende = i < 2 && f > w[w.length - 1].ab, an_ = i ? 1 - sanft(Math.abs(k.x - PX), 0, 120) : 1 - sanft(Math.abs(k.x - PX), 0, 120), hx = k.x + s * 96, ziel = [1452, 452, 0][i], ab = ende ? sanft(f, w[w.length - 1].ab + 26, 20) : 0; const x0 = mische(hx, PX + s * 176, an_), y0 = mische(T - 116, T - 48, an_); ort[i] = [mische(mische(x0, PX + s * 158, v), ziel, ab), mische(mische(y0, T - 236, v), T - 48, ab) + (v > .95 ? 11 * Math.sin(f * 1.1) : 0), -128 * s * v, v, k.x]; return v; }) : null;
   const essen = 214, bilder = leute.map(([name, saat, w], i) => {
     let k = wege(f, w); const x = [1320, 600, 960][i], s = [-1, 1, 1][i], seite = s > 0 ? 1 : 0, ruhe = { winkel: [7, 14] };
     let lo = "";
-    if (an === i) { k = { ...k, blick: 0, arme: [ruhe, { zu: nimmt > 0 ? [sx + 14 * nimmt, sy + 8] : [SX, T - 40], haelt: true }], seh: [.4, .6], mund: "schmunzeln", ding: salzer(sx, sy, sw) }; const v = sanft(f, salz[i] - 4, 5) * (1 - sanft(f, salz[i] + 33, 4)); if (v < 1) k.arme[1] = { von: ruhe, nach: k.arme[1], t: v }; }
+    if (drei && i !== an && f < 200) { const [x_, y_, , , kx] = ort[i], s_ = i === 1 ? 1 : 0, nah = 1 - sanft(Math.abs(Math.abs(x_ - kx) - 96), 10, 40); if (nah > .02) k = { ...k, arme: k.arme.map((a, n) => n === (i === 1 ? 0 : 1) ? { von: a, nach: { zu: [x_ - (s_ ? -30 : 30), y_ + 20], haelt: true }, t: nah } : a) }; }
+    if (drei && an === i) { const [x_, y_, , v_] = ort[i], q = i === 1 ? 0 : 1, sq = q ? 1 : -1, v = sanft(f, salz[i] - 4, 5) * (1 - sanft(f, salz[i] + 33, 4)), A = { zu: [x_ - sq * 30 * (1 - v_) + sq * 34 * v_, y_ + 14], haelt: true }; k = { ...k, blick: 0, seh: [sq * .4, .6], mund: "schmunzeln", arme: [0, 1].map(n => n === q ? { von: ruhe, nach: A, t: v } : ruhe) }; }
+    if (!drei && an === i) { k = { ...k, blick: 0, arme: [ruhe, { zu: nimmt > 0 ? [sx + 14 * nimmt, sy + 8] : [SX, T - 40], haelt: true }], seh: [.4, .6], mund: "schmunzeln", ding: salzer(sx, sy, sw) }; const v = sanft(f, salz[i] - 4, 5) * (1 - sanft(f, salz[i] + 33, 4)); if (v < 1) k.arme[1] = { von: ruhe, nach: k.arme[1], t: v }; }
     if (f >= 200) { /* alle drei am Topf: Löffel hinein, probieren, das Gesicht zieht sich zusammen */
-      const da = sanft(f, 200 + 3 * i, 12), hoch = sanft(f, essen + 8, 16), runter = sanft(f, essen + 48, 14), m = mund(x), t1 = [PX + [70, -70, 16][i], T - 150], h1 = [x + s * [150, 150, 92][i], T - 170 + [0, 0, 30][i]], h2 = [x + s * 84, m[1] + 62], t2 = [m[0] + s * 10, m[1] + 6], h3 = [x + s * 100, T - 60], t3 = [x + s * 200, T - 96];
+      const da = sanft(f, 200 + 3 * i, 12), hoch = sanft(f, essen + 8, 16), runter = sanft(f, essen + 48, 14), m = mund(x), t1 = [PX + [70, -70, 16][i], T - 150], h1 = [x + s * [150, 150, 92][i], T - 170 + [0, 0, 30][i]], h2 = [x + s * 84, m[1] + 62], t2 = [m[0] + s * 10, m[1] + 6], h3 = [x + s * 100, T - (drei ? 150 : 60)], t3 = [x + s * 200, T - (drei ? 196 : 96)];
       const mi = (a, b, t, c = 0) => [mische(a[0], b[0], t) + s * c * Math.sin(Math.PI * t), mische(a[1], b[1], t)], ha = mi(mi(h1, h2, hoch, 20), h3, runter, 24), sp = mi(mi(t1, t2, hoch, 20), t3, runter, 24), start = i === 2 ? [x + 110, T - 20] : [x + s * 90, T - 40], ha0 = mi(start, ha, da), sp0 = mi([start[0] + s * 100, start[1] - 40], sp, da);
       k = { ...k, blick: k.blick, arme: [ruhe, ruhe], seh: f < essen + 24 ? [i === 2 ? 0 : s * .7, .5] : [0, 0] };
       if (f >= w[w.length - 1].an + 9) k.blick = 0;
@@ -218,10 +231,11 @@ const gesalzen = effekt(300, f => {
     }
     return wer(f, saat, { ...k, wer: name });
   });
-  const koerner = nimmt > .95 ? Array.from({ length: 16 }, (_, j) => { const q = (f / 12 + j / 16) % 1; return kr(sx - 40 - 26 * q + 26 * (zufall(j) - .5), sy + 30 + (T - 150 - 22 * stark - sy - 20) * q * q, 3, INK, 1); }).join("") : "";
+  const koerner = drei ? (an >= 0 && nimm[an] > .95 ? Array.from({ length: 16 }, (_, j) => { const q = (f / 12 + j / 16) % 1, s = an === 1 ? -1 : 1; return kr(ort[an][0] - s * (74 + 24 * q) + 26 * (zufall(j) - .5), ort[an][1] + 50 + (T - 150 - 22 * stark - ort[an][1] - 40) * q * q, 3, INK, 1); }).join("") : "") : nimmt > .95 ? Array.from({ length: 16 }, (_, j) => { const q = (f / 12 + j / 16) % 1; return kr(sx - 40 - 26 * q + 26 * (zufall(j) - .5), sy + 30 + (T - 150 - 22 * stark - sy - 20) * q * q, 3, INK, 1); }).join("") : "";
   const berg = um(PX, T - 131, 0, `<path d="M-92 4Q-60 -18 -30 -50Q0 -86 32 -48Q62 -18 92 4Z"${st(5, WEISS)}/>${Array.from({ length: 15 }, (_, j) => kr(-66 + 132 * zufall(j + 3), -6 - 34 * zufall(j + 40) * (1 - Math.abs(zufall(j + 3) - .5) * 1.6), 2.2, INK, 1)).join("")}`, `1 ${(.06 + .36 * stark).toFixed(3)}`);
+  if (drei) return regal() + rezeptblatt(300, 372) + boden() + bilder.join("") + tresen() + platte(PX) + (stark > .02 ? berg : "") + topf(PX, T - 9, 210, 122) + [2, 0, 1].map(i => dienstfass(ort[i][0], ort[i][1], ort[i][2], GESALZEN.dienste[i])).join("") + koerner;
   return regal() + boden() + bilder.join("") + tresen() + platte(PX) + (stark > .02 ? berg : "") + topf(PX, T - 9, 210, 122) + (an < 0 ? salzer(SX, T - 48, 0) : "") + koerner;
-});
+})), TEXTE: GESALZEN };
 
 /* ---- 564 Fertiggericht ----------------------------------------------------- */
 const festmahl = `${fl("M-62 44H62L44 58H-44Z", WEISS, 3.5)}${fl("M-46 44Q-50 4 -8 0Q38 -2 46 44Z", WEISS, 3.5)}${fl("M30 14Q56 -22 66 -14Q76 -20 78 -8Q88 -4 78 4Q60 14 46 32Z", WEISS, 3.5)}${lin("M-30 26Q-14 12 4 18", 3)}${[[-58, 34], [-48, 24], [-66, 22]].map(q => kr(...q, 11, GRAU, 3)).join("")}${lin("M-24 -14Q-32 -26 -24 -36T-24 -56M0 -16Q-8 -28 0 -38T0 -58M24 -14Q16 -26 24 -36T24 -56", 3)}`;

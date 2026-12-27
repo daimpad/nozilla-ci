@@ -591,7 +591,35 @@ const p63baum = legetrick("p63h", 252, { bild: ["eiche"], papier: ["punkte", "pa
 });
 
 /* ---- 614 Schreibmaschine tippt Stadt ---- */
-const p63tippt = legetrick("p63i", 234, { bild: ["tipp", "wagen", "taste"], papier: ["pack", "karo"] }, (f, id) => {
+/* Stichwort im Bild (EFFEKTE.md): Space Mono Bold in Versalien, Mitte bei (x, y) */
+const wort = (t, x, y, g = 32, fill = INK, mehr = "") => `<text x="${r1(x)}" y="${r1(y + g * 0.35)}" font-family="'Space Mono',monospace" font-weight="700" font-size="${g}" text-anchor="middle" fill="${fill}"${mehr}>${t}</text>`;
+/* Fassungen eines Motivs, das aus einem Baustein mit fertigem Ablauf entsteht: mach(v) liefert je Fassung ein eigenes Motiv; ohne Angabe gilt die erste */
+const fassungen = (varianten, mach) => { const F = Object.fromEntries(Object.keys(varianten).map(v => [v, mach(v)])), erste = Object.values(F)[0]; return { n: erste.n, varianten, baue(el, v) { this.e = Object.create(F[v] || erste); this.e.baue(el); }, zeige(f) { this.e.zeige(f); } }; };
+const p63TEXTE = { schild: "ZUSCHUSS" };
+/* Fassung zuschuss: sechs Anschläge ohne Fehler, auf dem letzten Haus ein Schild; hinter der Tür ist nichts */
+const tipptZuschuss = (f, id) => {
+  const OX = 960, OY = 772, OBEN = -390, PL = [-300, -212, -124, -36, 56, 236], AN = [12, 27, 42, 57, 72, 90], TASTE = [[1, 3], [2, 6], [0, 4], [3, 8], [1, 7], [2, 2]], HEIM = 102, TUER = 162;
+  let off = -PL[0]; AN.forEach((t, i) => { if (f >= t + 3) off = mische(off, i < 5 ? -PL[i + 1] : -PL[5], reihe(f, t + 3, [.7, 1.06, 1])); }); if (f >= HEIM) off = mische(off, -60, reihe(f, HEIM, [.16, .5, .88, 1.05, .99, 1]));
+  const auf = t => reihe(f, t, [.3, 1.18, .93, 1.03, 1]), steht = (i, svg) => f < AN[i] ? "" : lage(svg, { x: PL[i], y: OBEN + 16, mass: [1 + (1 - auf(AN[i])) * .5, auf(AN[i])] });
+  // das Haus mit dem Schild; die Tür schwingt um ihre rechte Kante nach vorn, dahinter ist es schwarz
+  const o = Math.min(Math.max((f - TUER) / 15, 0), 1), w = o * 118 * Math.PI / 180, TX = -46, B_ = 68, H_ = 108, kante = [B_ / 2 - B_ * Math.cos(w), 20 * Math.sin(w)];
+  const haus_ = kasten(-92, -176, 184, 176, WEISS, 5) + vieleck([[-110, -176], [110, -176], [0, -234]], INK, 5) + kasten(-88, -168, 176, 46, GRUEN, 4.5) + wort(p63TEXTE.schild, 0, -145, 33) + lage(kasten(-B_ / 2, -H_, B_, H_, INK, 4.5) + vieleck([[B_ / 2, -H_], [B_ / 2, 0], [kante[0], kante[1]], [kante[0], -H_ + kante[1]]], WEISS, 4.5) + (o < .5 ? kreis(mische(-B_ / 2 + 12, kante[0] + 8, o), -56 + kante[1], 4, INK, 1) : ""), { x: TX }) + kasten(24, -92, 40, 40, WEISS, 3.5) + zug("M44,-92v40M24,-72h40", 2.5);
+  const stadt = steht(0, hausZ(78, 104, { w: 4.5 })) + steht(1, baumZ(54, 4.5)) + steht(2, hausZ(78, 172, { w: 4.5, fenster: 2 })) + steht(3, baumZ(48, 4.5)) + steht(4, hausZ(82, 126, { w: 4.5 })) + steht(5, haus_);
+  // kleine Figur: geht über den Wagen, liest das Schild, öffnet, sieht hinein und dreht sich um
+  const g = 1.72, Y = OBEN + 14, HALT = 106, griff = [PL[5] + TX + kante[0] + 6, OBEN + 16 - 56 + kante[1]];
+  let p = spiel(f, { x: -372, y: Y, blick: 90, g, wer: "pferdeschwanz", strich: 4.4, mund: "froh", brauen: "weit", kopf: { neig: 0 }, lehne: 0 }, [
+    [57, "geh", HALT, { takt: 6, schritt: 21 }], [147, 6, { kopf: { neig: -10 }, seh: [.5, -.8], mund: "lachen" }], [TUER - 6, 5, { kopf: { neig: 0 }, seh: [.6, 0], mund: "froh", arme: [{ winkel: [12, 20] }, { zu: griff, hand: "faust" }] }],
+    [TUER + 9, 5, { arme: [{ winkel: [20, 40] }, { winkel: [30, 50], hand: "offen" }], mund: "o", augen: "gross", brauen: "hoch" }], [TUER + 21, 6, { lehne: 17, kopf: { neig: 8 } }], [TUER + 39, 6, { lehne: -5, kopf: { neig: 0 }, mund: "klein" }], [TUER + 48, 9, { blick: 15, lehne: 0, seh: [0, 0], augen: "punkt", mund: "schief", brauen: "skeptisch", arme: [{ winkel: [36, 88], hand: "offen" }, { winkel: [36, 88], hand: "offen" }] }]]);
+  if (f >= TUER && f < TUER + 9) p.arme = [p.arme[0], { zu: griff, hand: "faust" }];
+  const wagen = lage(stadt + lage(`<use href="#${id}-wagen"/>`, { x: -409, y: -398.7 }) + mensch(p), { x: OX + off, y: OY });
+  let tasten = ""; const druck = AN.findIndex(t => f >= t - 3 && f < t + 3);
+  [-30, 11, 53, 94].forEach((y, r) => { for (let i = 0; i < 10; i++) { const an = druck >= 0 && TASTE[druck][0] === r && TASTE[druck][1] === i; tasten += `<use href="#${id}-taste" x="${r1(OX + (i - 4.5) * 57 + (r % 2 ? 9 : -9) - 23.5)}" y="${r1(OY + y - 24 + (an ? 13 : 0))}"/>`; } });
+  const hebel = AN.map((t, n) => { if (f < t - 6 || f >= t + 6) return ""; const l = 176; return lage(zug(`M0,0V-${l}`, 15) + `<path d="M0,0V-${l}" stroke="${WEISS}" stroke-width="7" stroke-linecap="round"/>` + kasten(-17, -l - 22, 34, 30, WEISS, 5), { x: OX - 2, y: OY - 118, dreh: (n % 2 ? -1 : 1) * reihe(f, t - 6, [58, 26, 0, 34]) }); }).join("");
+  const ruck = AN.some(t => f >= t && f < t + 3) || f === HEIM + 9 ? 4 : 0, glocke = zug(`M${OX + 372},${OY - 232}H${OX + 398}V${OY - 270}`, 7) + form(`M${OX + 366},${OY - 270}Q${OX + 368},${OY - 316} ${OX + 398},${OY - 318}Q${OX + 428},${OY - 316} ${OX + 430},${OY - 270}Z`, WEISS, 5);
+  const kling = f >= HEIM - 3 && f < HEIM + 9 ? [-56, -28, 0, 28, 56].map(q => lage(zug(`M0,-44V-${r1(62 + (f - HEIM + 3) * 2)}`, 5), { x: OX + 398, y: OY - 300, dreh: q })).join("") : "", leiste = kasten(OX - 338, OY + 112, 676, 30, WEISS, 5) + zug(`M${OX - 322},${OY + 127}H${OX + 322}`, 3);
+  return lage(NATUR.platte(420, 1500, OY + 92, { tiefe: 76, dicke: 20 }) + lage(wagen + glocke + `<use href="#${id}-tipp" x="${OX - 362}" y="${r1(OY - 339.6)}"/>` + tasten + leiste + hebel + kling, { y: ruck }), { um: [OX, 880], x: OX, y: 872, mass: 1.15 });
+};
+const p63tippt = { ...fassungen({ tor: "Ein Tippfehler, die Rücktaste und ein Tor", zuschuss: "Auf dem letzten Haus ein Schild, hinter der Tür nichts" }, art => legetrick("p63i", 234, { bild: ["tipp", "wagen", "taste"], papier: ["pack", "karo"] }, art === "zuschuss" ? tipptZuschuss : (f, id) => {
   const OX = 960, OY = 772, OBEN = -390, SCHRITT = 92;
   // Anschläge: [Bild, Platz auf dem Wagen, Taste]; ZURUECK ist die Rücktaste
   const AN = [[12, -230, [1, 3]], [27, -138, [2, 6]], [42, -46, [0, 4]], [57, 46, [3, 8]], [120, 46, [2, 2]], [138, 138, [1, 7]], [156, 230, [3, 5]]], ZURUECK = 102, HEIM = 180;
@@ -631,7 +659,7 @@ const p63tippt = legetrick("p63i", 234, { bild: ["tipp", "wagen", "taste"], papi
   const glocke = zug(`M${OX + 372},${OY - 232}H${OX + 398}V${OY - 270}`, 7) + form(`M${OX + 366},${OY - 270}Q${OX + 368},${OY - 316} ${OX + 398},${OY - 318}Q${OX + 428},${OY - 316} ${OX + 430},${OY - 270}Z`, WEISS, 5);
   const leiste = kasten(OX - 338, OY + 112, 676, 30, WEISS, 5) + zug(`M${OX - 322},${OY + 127}H${OX + 322}`, 3);
   return lage(NATUR.platte(420, 1500, OY + 92, { tiefe: 76, dicke: 20 }) + lage(wagen + glocke + `<use href="#${id}-tipp" x="${OX - 362}" y="${r1(OY - 339.6)}"/>` + tasten + leiste + hebel + kling, { y: ruck }), { um: [OX, 880], x: OX, y: 872, mass: 1.15 });
-});
+})), TEXTE: p63TEXTE };
 
 /* ---- 615 Denkmal steigt ab ---- */
 const p63denkmal = legetrick("p63j", 264, { bild: ["dkopf", "dleib", "darmnah", "darmfern", "dbeinfern", "dbeinnah"], papier: ["punkte"] }, (f, id) => {

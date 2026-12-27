@@ -434,12 +434,12 @@ const p48Seite = {
 
 /* ---- 406 In fremden Schuhen ------------------------------------------------ */
 const p48Schuhe = {
-  n: 320, G: 4, B: 930,
-  baue(svg) {
-    const id = this.id = "p48f-r"; svg.innerHTML = grund(id, `<g></g>`); this.w = svg.querySelector("svg > g"); this.teile_ = [0, 1, 2, 3].map(() => neu(this.w, "")); [this.flur, this.hinten, this.leute, this.vorn] = this.teile_;
+  n: 320, G: 4, B: 930, varianten: { amt: "Jemand vom Amt in den Schuhen der Antragstellerin", leitung: "Seitenscheitel in den Schuhen von Bob mit Pony" },
+  baue(svg, v) {
+    const L = v === "leitung", id = this.id = "p48f-r"; svg.innerHTML = grund(id, `<g></g>`); this.w = svg.querySelector("svg > g"); this.teile_ = [0, 1, 2, 3].map(() => neu(this.w, "")); [this.flur, this.hinten, this.leute, this.vorn] = this.teile_;
     const { G, B } = this;
-    this.A = person({ wer: "eckig", g: G, x: 250, y: B, blick: 90, saat: 4, wege: [{ ab: 6, geh: 470, takt: 8, schritt: 17 }], haltung: [[0, 0, { mund: "schmunzeln" }], [30, 10, { arme: [{ winkel: [14, 40], hand: "faust" }, { winkel: [14, 40], hand: "faust" }], seh: [.3, .6], kopf: { neig: 8 } }]] });
-    this.Bw = person({ wer: "zopf", g: G, x: 1500, y: B, blick: 270, saat: 9, wege: [{ ab: 230, geh: 836, lauf: true }], haltung: [[2, 12, { arme: [undefined, { winkel: [58, 8], hand: "zeigen" }], mund: "sprechen" }], [32, 12, { arme: [undefined, {}], mund: "ruhig" }], [84, 14, { arme: [{ winkel: [24, 104], hand: "faust" }, { winkel: [24, 104], hand: "faust" }], brauen: "skeptisch", mund: "schief" }], [200, 8, { arme: [{ winkel: [62, 40], hand: "offen" }, { winkel: [62, 40], hand: "offen" }], brauen: "hoch", mund: "staunen", augen: "gross" }], [230, 10, { arme: [null, null], brauen: "sorge", mund: "klein", augen: "punkt" }]] });
+    this.A = person({ wer: L ? "scheitel" : "eckig", g: G, x: 250, y: B, blick: 90, saat: 4, wege: [{ ab: 6, geh: 470, takt: 8, schritt: 17 }], haltung: [[0, 0, { mund: "schmunzeln" }], [30, 10, { arme: [{ winkel: [14, 40], hand: "faust" }, { winkel: [14, 40], hand: "faust" }], seh: [.3, .6], kopf: { neig: 8 } }]] });
+    this.Bw = person({ wer: L ? "bob" : "zopf", g: G, x: 1500, y: B, blick: 270, saat: 9, wege: [{ ab: 230, geh: 836, lauf: true }], haltung: [[2, 12, { arme: [undefined, { winkel: [58, 8], hand: "zeigen" }], mund: "sprechen" }], [32, 12, { arme: [undefined, {}], mund: "ruhig" }], [84, 14, { arme: [{ winkel: [24, 104], hand: "faust" }, { winkel: [24, 104], hand: "faust" }], brauen: "skeptisch", mund: "schief" }], [200, 8, { arme: [{ winkel: [62, 40], hand: "offen" }, { winkel: [62, 40], hand: "offen" }], brauen: "hoch", mund: "staunen", augen: "gross" }], [230, 10, { arme: [null, null], brauen: "sorge", mund: "klein", augen: "punkt" }]] });
   },
   /* Schnürstiefel im Profil, Boden unter dem Knöchel bei (0, 0); an den Sohlen kleben Formulare. w Liniendicke, zug: so weit ist die Sohle vom Boden gelöst */
   schuh(x, y, dreh, w0, fern, offen = 0) { const w = w0 / .85;

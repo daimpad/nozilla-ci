@@ -671,5 +671,41 @@ const p26Periskop = {
 };
 
 
-Object.assign(EFFEKTE, { p26Wetter, p26Jahr, p26Vulkan, p26Eisberg, p26Ranke, p26Tauchgang, p26Post, p26Anker, p26Abfluss, p26Periskop });
+/* ---- 729 Post am Strand ---------------------------------------------------
+   Eine Welle spült vier Flaschen an. Aus der ersten kommt keine Nachricht, sondern eine Wolke. */
+const p26Strand = {
+  n: 252, XF: [690, 885, 1080, 1275],
+  baue(svg) {
+    ebenen(this, svg, "p26s-r", "fern", "see", "land", "zunge", "liegt", "fig", "wolke");
+    const Y = this.Y = 800; this.see0 = { oben: Y + 12, welle: 13, laenge: 260, tempo: 1.2 };
+    // Strand im Schnitt: steigt aus dem Wasser und liegt rechts flach
+    this.hang = x => x > 1000 ? 742 : 742 + 92 * Math.pow((1000 - x) / 420, 1.5); let d = "M-40,1100"; for (let x = -40; x <= 1000; x += 20) d += `L${x},${r1(this.hang(x))}`;
+    this.land.innerHTML = flaeche(d + "H1980V1100Z", WEISS, 5) + strich("M1080,790h70M1240,840h50M1420,800h80M1620,850h64M1760,796h52M960,850h54M1130,900h60M1500,910h70", 3.5, rund) + [[1190, 806], [1560, 796], [1340, 876]].map(([x, y]) => kreis(x, y, 6, WEISS, 3)).join("") + flaeche("M1700,742q-6,-34 22,-40q36,-4 40,40Z", "url(#p26s-r)", 5);
+    this.fern.innerHTML = [[300, 170, 230, 0], [980, 120, 190, 1], [1620, 190, 250, 2]].map(([x, y, b, k]) => NATUR.wolke(x, y, b, { form: k })).join("");
+  },
+  /* Flasche, Mitte bei (0, 0), Hals nach rechts; zu: mit Korken */
+  flasche: (zu, brief = true) => flaeche("M-140,-46H56C92,-46 96,-22 122,-20H176V20H122C96,22 92,46 56,46H-140C-158,46 -166,36 -166,22V-22C-166,-36 -158,-46 -140,-46Z", WEISS, 7) + (zu ? viereck(176, -15, 34, 30, INK, 3) : "") + (brief ? viereck(-126, -28, 150, 56, WEISS, 5) + strich("M-108,-10h80M-108,8h110", 5) : ""),
+  zeige(f) {
+    const { Y, XF } = this, schub = f < 66 ? sanft((f - 4) / 40) : 1 - sanft((f - 66) / 50), vorn = mische(520, 1330, schub), s0 = 0.56;
+    this.see.innerHTML = NATUR.wasser("p26s-w", f, { ...this.see0, links: -40, rechts: 760, unten: 1130 });
+    // Zunge der Welle auf dem Hang, mit rundem Schaumrand
+    let o = "", u = ""; if (schub > 0.02) { for (let x = 600; x <= vorn; x += 22) { const dick = 34 * Math.min((vorn - x) / 150, 1) + 5 * Math.sin(x * 0.045 - f * 0.35) * Math.min((vorn - x) / 90, 1); o += `L${x},${r1(this.hang(x) - dick - 4)}`; u = `L${x},${r1(this.hang(x) + 2)}` + u; } }
+    this.zunge.innerHTML = o ? flaeche("M" + o.slice(1) + `L${r1(vorn)},${r1(this.hang(vorn) - 4)}` + u + "Z", WEISS, 5) + [0, 1, 2, 3].map(i => kreis(vorn - 10 - i * 26, this.hang(vorn) - 12 - 7 * (i % 2), 15 - i, WEISS, 4)).join("") : "";
+    // Flaschen reiten auf der Welle und bleiben liegen
+    const NIMM = 128, ZUG = 176, lage = XF.map((x, i) => { const ab = Math.min(vorn - 90 - (3 - i) * 195, x), da = f > 44 ? x : ab, w = f > 44 ? [-7, 6, -4, 5][i] * (1 - 0) + 9 * Math.exp(-(f - 44) / 9) * Math.sin((f - 44) * 0.5) : 10 * Math.sin(f * 0.3 + i); return [da, this.hang(da) - 30 - (f > 44 ? 0 : 16), w]; });
+    this.liegt.innerHTML = lage.map(([x, y, w], i) => x < 420 && f < 40 || (i === 3 && f >= NIMM) ? "" : bei(x, y, this.flasche(true), w, s0)).join("");
+    // Sie geht zur vordersten Flasche, bückt sich und hebt sie auf
+    const g = 4.4, x0 = 1720, x1 = 1428, S = 742, p0 = person(f, { x: x0, y: S, blick: 270, g, wer: "brille", saat: 3, mund: "ruhig" }, [["tu", 8, { mund: "froh", brauen: "hoch" }, 10], ["geh", 50, x1, 0]]);
+    const bz = sanft((f - 108) / 18) * (1 - sanft((f - NIMM - 4) / 20)), hoch = sanft((f - NIMM - 4) / 22), liegt = [XF[3] + 30, S - 34], vorB = [x1 - 92, S - 236], fl = [mische(liegt[0], vorB[0], hoch), mische(liegt[1], vorB[1], hoch), mische(5, -78, hoch)], zieht = sanft((f - ZUG + 16) / 16), raus = f >= ZUG;
+    const c = Math.cos(fl[2] * Math.PI / 180), si = Math.sin(fl[2] * Math.PI / 180), hals = q => [fl[0] + c * q * s0, fl[1] + si * q * s0], greift = sanft((f - 110) / 16), hB = hals(-20), kork = hals(196), KO = raus ? [kork[0] + 46 + 30 * Math.min((f - ZUG) / 5, 1), kork[1] - 52] : [kork[0] + 3 * Math.sin(f * 1.6) * zieht, kork[1] - 4 * zieht];
+    const beugt = MENSCH.beuge(0.82 * bz), stutzt = raus ? Math.exp(-(f - ZUG) / 26) : 0, frei = { winkel: [6, 12] };
+    let p = p0; if (f >= 108) { p = { ...p0, ...beugt, lehne: (beugt.lehne || 0) - 11 * stutzt - (raus ? 3 : 0), arme: [frei, { von: frei, nach: { zu: hB, hand: "faust" }, t: greift }] }; if (f > 152) p.arme[0] = { von: frei, nach: { zu: KO, hand: "faust" }, t: sanft((f - 152) / 10) }; }
+    const flasche = f >= NIMM ? bei(fl[0], fl[1], this.flasche(false), fl[2], s0) + bei(...(raus ? KO : kork), viereck(-13, -14, 26, 28, INK, 3), raus ? 40 : 0, 0.8) : "";
+    if (f > 150) Object.assign(p, raus ? { augen: "zu", brauen: "sorge", mund: "gepresst", lid: 0 } : { mund: "froh", brauen: "hoch", seh: [-0.4, 0.5] }); if (f > 218) Object.assign(p, { augen: "gross", brauen: "hoch", mund: "schief" });
+    this.fig.innerHTML = MENSCH.zeichne({ ...p, ding: flasche });
+    // Die Wolke fährt aus dem Hals ins Gesicht; danach hängt sie über dem Kopf
+    if (raus) { const t = f - ZUG, k = MENSCH.stelle({ ...p, ding: "@@" }).kopf, a = hals(182), L = []; for (let i = 0; i < 12; i++) { const ab = i * 0.7, v = sanft((t - ab) / 11), auf = sanft((t - 40) / 26), zx = k[0] + 92 * Math.cos(i * 1.9) * (0.45 + 0.6 * zufall(i)) - 6, zy = k[1] - 6 + 62 * Math.sin(i * 1.9) * (0.5 + 0.5 * zufall(i + 9)) - 178 * auf; if (v > 0) L.push([mische(a[0], zx, v), mische(a[1], zy, v) - 24 * Math.sin(Math.PI * v), (26 + 26 * zufall(i + 3)) * v + 3 * Math.sin(f * 0.2 + i)]); } this.wolke.innerHTML = schwaden(L, 5) + (t < 9 ? strich([[-60, -70], [-90, -20], [-20, -100]].map(([x, y]) => `M${r1(a[0] + x * (0.5 + t * 0.06))},${r1(a[1] + y * (0.5 + t * 0.06))}l${x * 0.4},${y * 0.4}`).join(""), 6, rund) : ""); } else this.wolke.innerHTML = "";
+  }
+};
+Object.assign(EFFEKTE, { p26Strand, p26Wetter, p26Jahr, p26Vulkan, p26Eisberg, p26Ranke, p26Tauchgang, p26Post, p26Anker, p26Abfluss, p26Periskop });
 }
