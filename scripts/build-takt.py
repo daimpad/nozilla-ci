@@ -75,6 +75,30 @@ HAND = {
     "muehle-riemen": 240,           # das Brot ist fertig
     "sehrohr-ins-eigene-dach": 190, # das Auge schaut ins Zimmer
     "vertrag-an-faeden": 15,        # der Faden zieht den Arm hoch
+    # Motive aus dem Glossar (ab Nr. 1000): Höhepunkt, wie ihn die Zeichnung setzt
+    "zug-ueber-den-fussweg-tragen": 182,
+    "wasserglas-zwischen-zwei-rohren": 211,
+    "aufgemalter-trittstein": 124,
+    "griff-in-den-kaktus": 190,
+    "zahn-zu-viel": 129,
+    "klinken-auf-der-anderen-seite": 196,
+    "schoenere-steckdose": 62,
+    "klavier-fuer-ein-lied": 245,
+    "nussknacker-und-ziffernberg": 207,
+    "stempel-am-schnellen-band": 148,
+    "schirm-sucht-schublade": 152,
+    "kommode-greift-nach-der-figur": 237,
+    "einkaufswagen-bringt-die-kasse": 212,
+    "ein-krug-sechs-glaeser": 69,
+    "muenze-bleibt-in-der-hand": 202,
+    "selbst-gesaegtes-puzzle": 166,
+    "zeilen-an-der-leine": 200,
+    "durchreiche": 103,
+    "halbes-blatt-fremdes-blatt": 182,
+    "haken-am-zaun": 172,
+    "briefkasten-auf-briefkasten-zu": 183,
+    "begruessung-mit-fehlversuchen": 155,
+    "signalflaggen-auf-zwei-tuermen": 192,
 }
 
 

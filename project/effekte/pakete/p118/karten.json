@@ -1,0 +1,152 @@
+[
+ {
+  "id": "einzelner-handschuh",
+  "js": "p118handschuh",
+  "nr": 1180,
+  "name": "Einzelner Handschuh",
+  "kategorie": "themenbilder",
+  "text": "Zwei Reihen Handschuhe gehen auf zwei Fingern umher und suchen am Muster des Bunds ihren Partner. Zu zweit stellen sie sich vor eine geschlossene Tür. Der eine linke, zu dem niemand gehört, geht nach vorn, zieht die Tür auf und hält sie den anderen auf. Es passt zu Einträgen, die beim Zusammenführen zweier Tabellen kein Gegenstück finden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einträge ohne Gegenstück beim Zusammenführen"
+  }
+ },
+ {
+  "id": "klavier-fuer-ein-lied",
+  "js": "p118klavier",
+  "nr": 1181,
+  "name": "Klavier für ein Lied",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur stimmt ein Klavier mit drei Vierteldrehungen, und mit jeder wird der Ton gerader. Das Lied mit dem Stern läuft danach sauber auf fünf Linien aus dem Klavier. Beim nächsten Notenblatt kommen Linien und Noten verbogen heraus, eine fällt auf den Boden. Es passt zum Feinabstimmen eines Modells, das eine Aufgabe besser kann und andere schlechter.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Spezialisierung kostet Allgemeines"
+  }
+ },
+ {
+  "id": "ein-hauch-am-fernglas",
+  "js": "p118fernglas",
+  "nr": 1182,
+  "name": "Ein Hauch am Fernglas",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand dreht am Rad eines Fernglases. Das doppelte Bild springt am scharfen Punkt vorbei, erst nach der einen, dann nach der anderen Seite. Ein Hauch zurück, und die Umrisse liegen aufeinander: Drüben steht eine Figur, die selbst durch ein Fernglas schaut und nun mit einer grünen Fahne winkt. Es passt zum Feinabstimmen, bei dem wenig Drehen mehr bringt als viel.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleine Anpassung, scharfes Bild"
+  }
+ },
+ {
+  "id": "nussknacker-und-ziffernberg",
+  "js": "p118nussknacker",
+  "nr": 1183,
+  "name": "Nussknacker und Ziffernberg",
+  "kategorie": "themenbilder",
+  "text": "Ein Nussknacker, so groß wie ein Haus, beißt sich durch einen Berg aus Ziffern. Mit jedem Krachen wird der Berg niedriger, zuletzt kaut er noch eine Weile. Dann geht in seiner Brust eine Klappe auf, und in die Schale der Figur fällt eine einzige Zahl. Es passt zu großer Rechenarbeit, an deren Ende ein kurzes Ergebnis steht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "große Rechenarbeit, eine Zahl"
+  }
+ },
+ {
+  "id": "viele-haende-am-kartoffelberg",
+  "js": "p118haende",
+  "nr": 1184,
+  "name": "Viele Hände am Kartoffelberg",
+  "kategorie": "themenbilder",
+  "text": "Von allen Seiten des Tischs greifen Hände nach dem Kartoffelberg und schälen zugleich. Nach und nach liegen die geschälten Kartoffeln im Kreis, und in die Mitte schiebt sich ein leerer Topf. Eine Lücke bleibt: Die Hand mit dem grünen Schäler nimmt ihre Schale in einem einzigen Stück ab, und alle anderen trommeln mit den Fingern. Es passt zu verteiltem Rechnen, bei dem der langsamste Teil das Ende bestimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "parallel arbeiten, auf den Letzten warten"
+  }
+ },
+ {
+  "id": "stempel-am-schnellen-band",
+  "js": "p118stempel",
+  "nr": 1185,
+  "name": "Stempel am schnellen Band",
+  "kategorie": "themenbilder",
+  "text": "Eine Maschine schiebt Bescheide auf ein Förderband, eine Figur stempelt. Das Band wird schneller, der Stempel auch, bald trifft er daneben. Da legt die Figur den Schalter um, das Band steht, und sie liest ein Blatt mit dem Finger bis zur letzten Zeile. Es passt zu automatischen Ergebnissen, die ein Mensch prüfen soll, und dazu, dass Prüfen Zeit braucht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "menschliche Prüfung braucht Zeit"
+  }
+ },
+ {
+  "id": "fuss-in-der-drehtuer",
+  "js": "p118drehtuer",
+  "nr": 1186,
+  "name": "Fuß in der Drehtür",
+  "kategorie": "themenbilder",
+  "text": "Eine Drehtür dreht sich von selbst, und jemand läuft hindurch, ohne dass eine Figur davor erkennt, wer es war. Beim Nächsten stellt sie den Schuh in den Spalt, die Tür steht. Sie beugt sich vor, sieht sich die grüne Karte an, nickt und nimmt den Fuß wieder weg. Es passt zu automatischen Abläufen, in denen ein Mensch kurz anhält, prüft und dann freigibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kurz anhalten und selbst entscheiden"
+  }
+ },
+ {
+  "id": "schirm-sucht-schublade",
+  "js": "p118schirm",
+  "nr": 1187,
+  "name": "Schirm sucht Schublade",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur will einen halb offenen Schirm in einen Schrank mit vier Schubladen räumen, jede mit einem Zeichen für eine Form. In der ersten klemmt er, aus der zweiten federt er zurück, aus der dritten schießt er wieder heraus. Die vierte nimmt alles und quillt schon über. Da spannt die Figur den Schirm auf und stellt sich darunter. Es passt zu Klassen und Kategorien, in die ein wirklicher Fall nicht hineingeht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kategorien passen nicht auf jeden Fall"
+  }
+ },
+ {
+  "id": "kommode-greift-nach-der-figur",
+  "js": "p118kommode",
+  "nr": 1188,
+  "name": "Kommode greift nach der Figur",
+  "kategorie": "themenbilder",
+  "text": "Eine Kommode wacht auf und räumt das Zimmer in sich ein: die Stehlampe, die Pflanze, den Tisch, zuletzt die Tasse, aus der die Figur gerade trinken will. Dann sieht sie die Figur an, fasst sie unter den Armen und legt sie zu den anderen Dingen. Aus der Schublade schaut nur noch der Kopf. Es passt zum Klassifizieren, das bei Menschen so vorgeht wie bei Gegenständen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einordnung macht vor Menschen nicht halt"
+  }
+ },
+ {
+  "id": "einkaufswagen-bringt-die-kasse",
+  "js": "p118wagen",
+  "nr": 1189,
+  "name": "Einkaufswagen bringt die Kasse",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur hängt eine Einkaufsliste an den Wagen und schickt ihn allein in den Laden. Drinnen rumpelt es. Der Wagen kommt mit allem zurück, was auf der Liste steht, vier Häkchen, und obenauf steht die Kasse mit herausgerissenem Kabel. Es passt zu Programmen, die selbst Schritte planen und dabei mehr mitnehmen, als ihnen erlaubt war.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auftrag erfüllt, Grenze überschritten"
+  }
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "brett-zwischen-zwei-fenstern",
+  "js": "p104brett",
+  "nr": 1040,
+  "name": "Brett zwischen zwei Fenstern",
+  "kategorie": "themenbilder",
+  "text": "Zwei hohe Häuser stehen dicht beieinander, dazwischen geht es tief hinunter. Eine Figur schiebt ein Brett von Fenster zu Fenster und stellt eine Tasse darauf. Die Tasse bekommt Beine, schaut hinunter und trippelt hinüber. Es passt zu einer einfachen Verbindung zwischen zwei Stellen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 238,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "einfache Verbindung zwischen zwei Stellen"
+  }
+ },
+ {
+  "id": "halbes-blatt-fremdes-blatt",
+  "js": "p104blatt",
+  "nr": 1041,
+  "name": "Halbes Blatt, fremdes Blatt",
+  "kategorie": "themenbilder",
+  "text": "Eine große Schere teilt ein Blatt in Zacken. Die eine Hälfte rutscht davon, die andere bleibt mit einem Auge zurück. Ein fremdes Blatt mit Wellenrand passt nicht, ein zweites mit denselben Zacken passt genau, und beide Hälften lachen zusammen. Es passt zu einer vereinbarten Form, an der sich fremde Systeme verbinden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vereinbarte Form passt überall"
+  }
+ },
+ {
+  "id": "rakete-fuer-einen-brief",
+  "js": "p104rakete",
+  "nr": 1042,
+  "name": "Rakete für einen Brief",
+  "kategorie": "themenbilder",
+  "text": "Eine riesige Rakete hebt ab. Stufe um Stufe fällt weg, die Spitze klappt auf, und übrig bleibt ein einzelner Briefumschlag. Er schlägt die Augen auf, schaut sich um und schwebt in einen Briefkasten auf einem winzigen Planeten. Es passt zu Nachrichten, bei denen die Verpackung viel größer ist als der Inhalt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "viel Verpackung für wenig Inhalt"
+  }
+ },
+ {
+  "id": "lastwagen-mit-eierbecher",
+  "js": "p104laster",
+  "nr": 1043,
+  "name": "Lastwagen mit Eierbecher",
+  "kategorie": "themenbilder",
+  "text": "Ein großer Lastwagen setzt zurück. Drei Figuren stemmen gemeinsam das Rolltor hoch. Die Kamera fährt an ihnen vorbei in die leere Ladefläche, und ganz hinten steht, mit sechs Gurten festgezurrt, ein Eierbecher mit einem Ei. Es passt zu Nachrichten, bei denen der Aufwand viel größer ist als der Inhalt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 214,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Aufwand und Inhalt im Missverhältnis"
+  }
+ },
+ {
+  "id": "gloeckchen-am-briefkasten",
+  "js": "p104glocke",
+  "nr": 1044,
+  "name": "Glöckchen am Briefkasten",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur döst am Schreibtisch. Draußen fällt ein Brief in den Kasten, und eine Schnur zuckt durchs Fenster bis zu einem Glöckchen. Es klingelt, die Figur steht auf und holt die Post. Es passt zu Meldungen, die von selbst kommen, statt dass jemand ständig nachsieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Meldung von selbst statt Nachsehen"
+  }
+ },
+ {
+  "id": "haken-am-zaun",
+  "js": "p104haken",
+  "nr": 1045,
+  "name": "Haken am Zaun",
+  "kategorie": "themenbilder",
+  "text": "Die Haustür geht auf, jemand schaut nach der Zeitung, die Tür geht zu, und das jede Stunde wieder. Dann dreht eine große Hand einen Haken in den Zaun. Am Morgen fliegt die Zeitung heran und hängt daran, und niemand muss mehr nachsehen. Es passt zu einer Zustellung, die man einmal einrichtet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zustellung einmal einrichten"
+  }
+ },
+ {
+  "id": "briefkasten-auf-briefkasten-zu",
+  "js": "p104nachsehen",
+  "nr": 1046,
+  "name": "Briefkasten auf, Briefkasten zu",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur hebt die Klappe des Briefkastens, sieht hinein, lässt sie fallen und hebt sie wieder. Hinter ihr blüht der Baum, wird voll, verliert sein Laub und trägt Schnee. Dann liegt ein Brief im Kasten, und sie klappt aus Gewohnheit wieder zu. Der Briefkasten kann es nicht fassen. Es passt zum ständigen Nachfragen in festen Abständen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 248,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ständiges Nachfragen ohne Ergebnis"
+  }
+ },
+ {
+  "id": "sind-wir-schon-da",
+  "js": "p104auto",
+  "nr": 1047,
+  "name": "Sind wir schon da",
+  "kategorie": "themenbilder",
+  "text": "Ein Auto fährt an Bäumen vorbei. An jedem Baum taucht auf der Rückbank dieselbe Frage auf, und vorn wird jedes Mal geduldig der Kopf geschüttelt. Als der Wagen endlich ankommt, nickt es vorn, aber hinten schläft längst jemand. Es passt zu Abfragen in festen Abständen, die fast immer umsonst sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Abfrage in festen Abständen"
+  }
+ },
+ {
+  "id": "begruessung-mit-fehlversuchen",
+  "js": "p104gruss",
+  "nr": 1048,
+  "name": "Begrüßung mit Fehlversuchen",
+  "kategorie": "themenbilder",
+  "text": "Zwei große Hände kommen aus zwei Türen und wollen sich begrüßen. Faust trifft offene Hand, Winken trifft Verbeugung, Daumen trifft Zeigefinger, und einmal greifen beide aneinander vorbei. Beim fünften Mal zeigen beide eine Faust. Erst danach wechselt der Umschlag die Seite. Es passt zu zwei Systemen, die sich vor dem Austausch kurz abstimmen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Abstimmung vor dem Austausch"
+  }
+ },
+ {
+  "id": "signalflaggen-auf-zwei-tuermen",
+  "js": "p104flaggen",
+  "nr": 1049,
+  "name": "Signalflaggen auf zwei Türmen",
+  "kategorie": "themenbilder",
+  "text": "Auf zwei Türmen über dem Meer schwenken zwei Figuren Flaggen, jede ihre eigene Folge. Sie stutzen und fangen von vorn an. Erst als beide dieselbe Folge zeigen, fliegt das Seil hinüber, und ein Korb mit einem Brief fährt los. Es passt zu zwei Systemen, die sich erst einigen und dann verbinden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erst einigen, dann verbinden"
+  }
+ }
+]
