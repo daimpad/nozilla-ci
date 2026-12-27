@@ -311,6 +311,8 @@ Szenentexte, [`ORTE.md`](ORTE.md)):
   `behaelter`, `bauzaun`, `rohbau`, `kran`
 - Bauten von außen: `stall`, `sporthalle`, `museum`, `mehrhaus` (sieben Fenster
   werden einzeln hell oder dunkel, die Tür geht auf), `freitreppe`
+- Hof und Dach: `waescheleine` (bis zu fünf Socken, gemischt oder nach Größe),
+  `dachfirst`, `schornstein`, `dachluke` (klappt auf)
 
 Schilder, Tafeln und Fenster zeigen nur Zeilen; was man lesen soll, ist eine
 Einblendung. `fussspuren` und `bruecke` liegen flach: Wer darüber geht, steht

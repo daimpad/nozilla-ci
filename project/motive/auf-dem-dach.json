@@ -1,0 +1,35 @@
+{
+  "id": "motiv.auf-dem-dach",
+  "name": "Auf dem Dach",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person steht neben der offenen Luke auf dem Dach und sieht zum First.",
+  "bilder": 90,
+  "ort": "dach",
+  "dinge": [
+    {
+      "id": "luke",
+      "zustand": "offen"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        5.6,
+        4.4
+      ],
+      "theta": 225
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "luke"
+      ]
+    }
+  ]
+}

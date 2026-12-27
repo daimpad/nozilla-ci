@@ -3166,6 +3166,57 @@ def freitreppe(regel=True):
     return s, (t * n, b), st * n
 
 
+SOCKEN = ((0, 26), (1, 16), (2, 34), (3, 20), (4, 30))      # Platz auf der Leine und Länge, gemischt
+
+
+def waescheleine(regel=True, stuecke=5.0, sortiert=0.0):
+    """Wäscheleine zwischen zwei Pfosten, daran bis zu fünf einzelne Socken. stuecke: 0 bis 5, so
+    viele hängen; sortiert: 0 bis 1, sie rücken von der gemischten Folge in die nach Größe."""
+    b, z0, m = 5.0, 70, 0.3
+    s = "".join(quader(0.1, l, 0, 0.4, 0.4, 4, regel=regel) + stab((m, l + 0.2, 4), (m, l + 0.2, z0 + 4)) for l in (0, b - 0.4))
+    s += strecke([(m, 0.2, z0), (m, b / 2, z0 - 5), (m, b - 0.2, z0)], KANTE)
+    rang = {k: n for n, (k, _) in enumerate(sorted(SOCKEN, key=lambda x: x[1]))}
+    lagen = [(k + (rang[k] - k) * sortiert, h) for k, h in SOCKEN if stuecke > k + 0.5]
+    for platz, h in sorted(lagen):
+        l, w, fuss = 0.72 + platz * 0.86, h / 68, h / 90
+        z = z0 - 5 * (1 - abs(l + w / 2 - b / 2) / (b / 2 - 0.2)) - 1
+        s += vieleck([(m, l, z), (m, l + w, z), (m, l + w, z - h), (m, l - fuss, z - h), (m, l - fuss, z - h * 0.66), (m, l, z - h * 0.58)], FL, KANTE)
+        s += strecke([(m, l, z - h * 0.18), (m, l + w, z - h * 0.18)], 1.5) + strecke([(m, l + w / 2, z + 3), (m, l + w / 2, z - 3)], KANTE)
+    return s, (0.6, b), z0 + 4
+
+
+def dachfirst(regel=True):
+    """Ein flaches Satteldach, das aus dem Dach eines Hauses aufsteigt; auf dem First (z = 50)
+    sitzt ein Tier oder liegt ein Ding."""
+    a, b, h = 3.0, 5.6, 14
+    return quader(0, 0, 0, a, b, h, regel=regel) + satteldach(a, b, h, 36, 3), (a, b), h + 36
+
+
+def schornstein(regel=True):
+    """Schornstein auf dem Dach: gemauert, oben ein Kranz mit schwarzer Öffnung."""
+    a, h = 1.0, 54
+    s = quader(0, 0, 0, a, a, h, regel=regel)
+    for z in (14, 27, 40):
+        s += strecke([(a, 0, z), (a, a, z)], 1.5)
+    for k, z in enumerate((0, 14, 27, 40)):
+        s += strecke([(a, 0.5 if k % 2 else 0.3, z), (a, 0.5 if k % 2 else 0.3, z + 13)], 1.5)
+    s += quader(-0.1, -0.1, h, a + 0.2, a + 0.2, 6, regel=regel) + oben(0.2, 0.2, h + 6, a - 0.4, a - 0.4, fill=INK)
+    return s, (a, a), h + 6
+
+
+def dachluke(regel=True, offen=0.0):
+    """Ausstieg auf das Dach: ein niedriger Kasten mit Deckel. offen: 0 bis 1, der Deckel klappt
+    nach hinten auf, darunter ist es schwarz."""
+    a, b, h = 1.4, 1.6, 10
+    s = quader(0, 0, 0, a, b, h, regel=regel)
+    w = math.radians(100) * offen
+    r1, z1 = a * math.cos(w), h + 1 + a * 40 * math.sin(w)
+    deckel = [(0, 0, h + 1), (r1, 0, z1), (r1, b, z1), (0, b, h + 1)]
+    if offen > 0.005:
+        return vieleck(deckel, FL) + s + oben(0.12, 0.12, h, a - 0.24, b - 0.24, fill=INK), (a, b), max(h, z1)
+    return s + vieleck(deckel, FL) + strecke([(a - 0.25, b / 2 - 0.2, h + 1), (a - 0.25, b / 2 + 0.2, h + 1)], KANTE), (a, b), h + 1
+
+
 # Flach am Boden: Wer darüber geht, steht immer darauf (build-kamera.py). Begehbar: trägt eine
 # Figur auch dort, wo der Boden des Orts endet.
 FLACH = ("fussspuren", "bruecke")
@@ -3322,6 +3373,10 @@ DINGE = [
     ("museum", "Museum", museum),
     ("mehrhaus", "Haus mit zwei Geschossen", mehrhaus),
     ("freitreppe", "Freitreppe", freitreppe),
+    ("waescheleine", "Wäscheleine", waescheleine),
+    ("dachfirst", "Dach mit First", dachfirst),
+    ("schornstein", "Schornstein", schornstein),
+    ("dachluke", "Dachluke", dachluke),
 ]
 
 

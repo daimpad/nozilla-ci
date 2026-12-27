@@ -1,0 +1,36 @@
+{
+  "id": "motiv.im-innenhof",
+  "name": "Im Innenhof",
+  "version": "0.1.0",
+  "status": "experimentell",
+  "beschreibung": "Eine Person sieht sich die Socken auf der Leine an, sie hängen nach Größe.",
+  "bilder": 90,
+  "ort": "innenhof",
+  "dinge": [
+    {
+      "id": "leine",
+      "zustand": "sortiert"
+    }
+  ],
+  "figuren": [
+    {
+      "id": "a",
+      "ort": [
+        6.0,
+        4.2
+      ],
+      "theta": 225,
+      "ausdruck": "neugier"
+    }
+  ],
+  "kamera": [
+    {
+      "bild": 0,
+      "stufe": "halbtotale",
+      "motive": [
+        "a",
+        "leine"
+      ]
+    }
+  ]
+}

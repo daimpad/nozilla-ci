@@ -553,7 +553,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Nachbarschaft, Kreuzung, Gabelung, Markt, Ladenzeile, Festwiese, Schlucht,
   Klippe, Berg, Sportplatz, Bahnsteig, Wertstoffhof, Baustelle, Spielplatz,
   Freibad, Hof mit Stall, Sporthalle, Museum, Depot, Archiv, Jugendtreff,
-  Höhle, Haus mit hellen Fenstern, Freitreppe, zwei Gärten und Park), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
+  Höhle, Haus mit hellen Fenstern, Freitreppe, zwei Gärten, Park,
+  Innenhof, Dach und Kellertreppe), mit Stimmung Tag, Abend, Regen, Nacht, Schnee
   oder Nebel, in Räumen auch dunkel (Licht aus); ein Ort trägt kein Grün
   (entschieden am 21. 12. 2026). In einem Raum geht das Licht hart aus und
   wieder an, auf Wunsch mit dem Lichtschalter neben der Tür; die Prüfung liest
