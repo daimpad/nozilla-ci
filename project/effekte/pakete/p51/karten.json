@@ -203,5 +203,6 @@
    "danach": "steht",
    "zweck": "Mensch-Prüfung (Captcha), als Collage"
   }
- }
+ },
+{"id": "blatt-im-eingabefeld", "nr": 807, "js": "p51feld", "name": "Blatt im Eingabefeld", "kategorie": "themenbilder", "text": "Die Figur legt ein Blatt in ein gezeichnetes Eingabefeld. Eine fotografierte Hand greift ins Bild und nimmt es mit, den leeren Rahmen rückt die Figur noch zweimal zurecht. Es passt zu Angaben, die man aus der Hand gibt.", "film": {"lauf": "einmal", "ende": 240, "danach": "steht", "gruen": true, "zweck": "Eingaben verlassen das Haus"}}
 ]

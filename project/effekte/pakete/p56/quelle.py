@@ -6,4 +6,4 @@ from koepfe import koepfe
 
 if __name__ == "__main__":
     schreibe(HIER, {})
-    koepfe(HIER, {"p56-dutt": ("dutt",), "p56-knoten": ("zwei-knoten",), "p56-schnauz": ("schnauzer",)})
+    koepfe(HIER, {"p56-dutt": ("dutt",), "p56-knoten": ("zwei-knoten",), "p56-schnauz": ("schnauzer",), "p56-kappe": ("schirmmuetze",)})

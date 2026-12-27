@@ -134,22 +134,28 @@ const p44Mikrofon = effekt(240, blatt0("p44a-r", buehnenboden("url(#p44a-r)")), 
 });
 
 /* ---- 373 Riesenrad mit Pedalen ---- */
-const p44Riesenrad = (() => {
-  const R = "url(#p44i-r)", NX = 1240, NY = 376, RR = 270, F = 884, HALT = 138, KX = 486, KY = 786, m = 1.16;
-  const grund = blatt0("p44i-r", `<clipPath id="p44i-k"><rect x="-140" y="-80" width="280" height="260"/></clipPath>` + wiese() + zelt(1700, 800, 280, 200, R) + zelt(800, 800, 260, 180, R) + wimpel(-20, 10, 1000, -20, 40, 13));
-  const kabine = (x, y, w, innen, haende) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${linie("M0,-4V14M-66,30V150M66,30V150", 5)}<g clip-path="url(#p44i-k)">${innen}</g><path d="M-78,140H78L62,228H-62Z" fill="${WEISS}"${st(5)}/>${linie("M-73,164H73", 4)}${haende}${vieleck([[-92, 32], [0, -10], [92, 32]], WEISS, 5)}${[0, 1, 2, 3].map(i => `<path d="M${-92 + i * 46},32h46q-23,32 -46,0Z" fill="${i % 2 ? R : WEISS}"${st(4)}/>`).join("")}</g>`;
-  return effekt(270, grund, f => {
-    const lauf = q => q < HALT - 24 ? q : HALT - 24 + 24 * (1 - Math.pow(1 - anteil(q, HALT - 24, 28), 2)) * 0.58, t = lauf(f), w = -2.97 + t * 0.0232, k = t * 0.2, steht = f >= HALT + 4;
+/* Fassungen: "" und kappe allein; klappt und gondel zu zweit (eigenes Motiv, dieselbe Zeichnung) */
+const p44Rad = (I, n, varianten) => {
+  const R = `url(#${I}-r)`, NX = 1240, NY = 376, RR = 270, F = 884, KX = 486, KY = 786, m = 1.16;
+  const grund = blatt0(I + "-r", `<clipPath id="${I}-k"><rect x="-140" y="-80" width="280" height="260"/></clipPath>` + wiese() + zelt(1700, 800, 280, 200, R) + zelt(800, 800, 260, 180, R) + wimpel(-20, 10, 1000, -20, 40, 13));
+  const kabine = (x, y, w, innen, haende) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${linie("M0,-4V14M-66,30V150M66,30V150", 5)}<g clip-path="url(#${I}-k)">${innen}</g><path d="M-78,140H78L62,228H-62Z" fill="${WEISS}"${st(5)}/>${linie("M-73,164H73", 4)}${haende}${vieleck([[-92, 32], [0, -10], [92, 32]], WEISS, 5)}${[0, 1, 2, 3].map(i => `<path d="M${-92 + i * 46},32h46q-23,32 -46,0Z" fill="${i % 2 ? R : WEISS}"${st(4)}/>`).join("")}</g>`;
+  // Zweiter Platz: klappt hinten am Gestell herunter, Kurbel und Sattel wie vorn
+  const DX = -262, GELENK = [352, 736], KX2 = KX + DX;
+  // Das Rad läuft, solange einer allein tritt, in Stößen; zu zweit läuft es ruhig
+  const zuZweit = f => { let q = 0; for (let i = 0; i < f; i++) q += mische(0.34 + 0.34 * Math.sin(i * 0.19), 0.7, weg(i, 138, 26)); return q; };
+  const bild = (f, v) => {
+    const zwei = v === "klappt" || v === "gondel", steigt = v === "klappt", HALT = zwei ? 1e6 : 138;
+    const lauf = q => q < HALT - 24 ? q : HALT - 24 + 24 * (1 - Math.pow(1 - anteil(q, HALT - 24, 28), 2)) * 0.58, t = steigt ? zuZweit(f) : zwei ? 0.7 * f : lauf(f), w = -2.97 + t * 0.0232, k = t * 0.2, steht = f >= HALT + 4;
     const nach = f > HALT - 10 ? 7 * Math.sin((f - HALT + 10) * 0.2) * Math.exp(-(f - HALT + 10) / 34) : 0, gemerkt = f >= 178;
     // Rad
     let sp = "", ring = ""; for (let i = 0; i < 16; i++) { const a = w + i * PI2 / 16; sp += `M${NX},${NY}L${r1(NX + RR * Math.cos(a))},${r1(NY + RR * Math.sin(a))}`; const b = a + PI2 / 16; ring += `M${r1(NX + (RR - 46) * Math.cos(a))},${r1(NY + (RR - 46) * Math.sin(a))}L${r1(NX + RR * Math.cos(b))},${r1(NY + RR * Math.sin(b))}M${r1(NX + RR * Math.cos(a))},${r1(NY + RR * Math.sin(a))}L${r1(NX + (RR - 46) * Math.cos(b))},${r1(NY + (RR - 46) * Math.sin(b))}`; }
     const rad = linie(sp, 8) + kreis(NX, NY, RR - 23, "none", 50) + hell(linie(ring, 3.4));
     const bock = linie(`M${NX},${NY}L${NX - 210},${F}M${NX},${NY}L${NX + 210},${F}`, 22) + linie(`M${NX - 122},690H${NX + 122}`, 10) + eck(NX - 260, F - 6, 520, 22, INK, 6);
     const kab = Array.from({ length: 6 }, (_, i) => {
-      const a = w + i * PI2 / 6, x = NX + RR * Math.cos(a), y = NY + RR * Math.sin(a), pend = nach + 2.5 * Math.sin(f * 0.11 + i), g = i === 4 ? "afro" : i === 5 ? "vollbart" : null; let innen = "", haende = "";
+      const a = w + i * PI2 / 6, x = NX + RR * Math.cos(a), y = NY + RR * Math.sin(a), pend = nach + (steigt ? mische(6, 1.5, weg(f, 138, 30)) : 2.5) * Math.sin(f * 0.11 + i), g = v === "gondel" ? (i === 4 ? "schirmmuetze" : null) : steigt ? (i === 5 ? "vollbart" : null) : i === 4 ? (v ? "dutt" : "afro") : i === 5 ? "vollbart" : null; let innen = "", haende = "";
       if (g !== null) {
         // In der Kabine: eine Hand am Rand, die andere winkt, bis das Rad steht
-        const s = i === 4 ? 0 : 1, ruht = weg(f, HALT + 6, 12), wink = 14 * Math.sin(f * 0.42 + i), rand_ = q => ({ zu: [q ? 34 : -34, 141], hand: "faust", haelt: true, lage: "vorn" }), Q = { x: 0, y: 256, g: 2.15, strich: 4, blick: 0, wer: g, lid: MENSCH.lid(f, i * 7), ...miene(f, [[0, "froh"], [HALT + 4, "staunt"], [164 + i, "ruhig", { seh: [0, 0.8], kopf: { neig: 6 } }]]) };
+        const s = i === 4 ? 0 : 1, ruht = weg(f, HALT + 6, 12), wink = 14 * Math.sin(f * 0.42 + i), rand_ = q => ({ zu: [q ? 34 : -34, 141], hand: "faust", haelt: true, lage: "vorn" }), Q = { x: 0, y: 256, g: 2.15, strich: 4, blick: 0, wer: g, lid: MENSCH.lid(f, i * 7), ...miene(f, zwei ? [[0, v === "gondel" ? "staunt" : "froh"], [54, "froh"]] : [[0, "froh"], [HALT + 4, "staunt"], [164 + i, "ruhig", { seh: [0, 0.8], kopf: { neig: 6 } }]]) };
         Q.arme = [0, 1].map(q => q === s ? { von: { winkel: [138 + wink, 14], hand: "offen" }, nach: rand_(q), t: ruht, hand: ruht > 0.6 ? "faust" : "offen", haelt: ruht > 0.6 } : rand_(q)); Q.ding = "@@";
         [innen, haende] = stelle(Q).svg.split("@@");
       }
@@ -160,19 +166,37 @@ const p44Riesenrad = (() => {
     const riemen = linie(`M${o0.map(r1)}L${o1.map(r1)}M${u1.map(r1)}L${u0.map(r1)}`, 14) + `<path d="M${o0.map(r1)}L${o1.map(r1)}" fill="none" stroke="${WEISS}" stroke-width="6" stroke-dasharray="26 14" stroke-dashoffset="${r1(-lauf_)}"/><path d="M${u1.map(r1)}L${u0.map(r1)}" fill="none" stroke="${WEISS}" stroke-width="6" stroke-dasharray="26 14" stroke-dashoffset="${r1(-lauf_)}"/>`;
     const nabe = kreis(NX, NY, r1_ + 6, INK, 7) + kreis(NX, NY, 16, WEISS, 6) + linie([0, 1, 2].map(i => `M${T(NX, NY, 18, w * 1 + i * PI2 / 3).map(r1)}L${T(NX, NY, 46, w + i * PI2 / 3).map(r1)}`).join(""), 5).replaceAll(INK, WEISS);
     // Tretbock und Person
-    const pa = T(KX, KY, 29, k), pb = T(KX, KY, 29, k + Math.PI), an = f >= 186, muede = weg(f, HALT + 6, 14), schnauf = steht ? 4 * Math.sin((f - HALT) * 0.3) * Math.exp(-(f - HALT) / 60) : 0;
+    const pa = T(KX, KY, 29, k), pb = T(KX, KY, 29, k + Math.PI), an = zwei ? v === "gondel" : f >= 186, muede = weg(f, HALT + 6, 14), schnauf = steht && !zwei ? 4 * Math.sin((f - HALT) * 0.3) * Math.exp(-(f - HALT) / 60) : 0;
     // Sitzt auf dem Sattel, die Füße gehen mit den Pedalen, beide Hände am Lenker
-    const g = 5, sitz = [430, 698 + schnauf * 0.5], wisch = weg(f, HALT + 12, 14) - weg(f, 176, 14), griff = [582, 566];
-    const P = { x: sitz[0], y: sitz[1] + 26 * g, g, blick: 90, wer: "dutt", ...miene(f, [[0, "ernst", { brauen: undefined }], [56, "muehe"], [HALT, "muehe", { augen: "zu", mund: "staunen" }], [176, "ruhig"], [206, "ruhig", { seh: [0.4, -0.7], brauen: "hoch", kopf: { neig: -14 } }]]), lehne: 17 - 9 * muede + (steht ? 0 : 1.6 * Math.sin(k * 2)), kruemme: 10 * muede * (1 - weg(f, 176, 16)), lid: MENSCH.lid(f, 1) };
+    const g = 5, sitz = [430, 698 + schnauf * 0.5], wisch = zwei ? 0 : weg(f, HALT + 12, 14) - weg(f, 176, 14), griff = [582, 566];
+    const P = { x: sitz[0], y: sitz[1] + 26 * g, g, blick: 90, wer: v === "gondel" ? "afro" : v ? "schirmmuetze" : "dutt", ...miene(f, zwei ? steigt ? [[0, "muehe"], [50, "staunt"], [76, "muehe"], [146, "froh"]] : [[0, "froh"]] : [[0, "ernst", { brauen: undefined }], [56, "muehe"], [HALT, "muehe", { augen: "zu", mund: "staunen" }], [176, "ruhig"], [206, "ruhig", { seh: [0.4, -0.7], brauen: "hoch", kopf: { neig: -14 } }]]), lehne: 17 - 9 * muede + (steht && !zwei ? 0 : 1.6 * Math.sin(k * 2)), kruemme: 10 * muede * (1 - weg(f, 176, 16)), lid: MENSCH.lid(f, 1) };
     P.beine = [pa, pb].map((q, i) => ({ fuss: [q[0] - 4, q[1] - 7], winkel: 10 * Math.sin(k + i * Math.PI) }));
     const stirn = stelle({ ...P, ding: "" }).kopf; P.arme = [{ von: { zu: griff, hand: "faust" }, nach: { zu: [stirn[0] + 58, stirn[1] - 40], hand: "locker" }, t: wisch, hand: wisch > 0.2 ? "locker" : "faust", lage: "vorn" }, { zu: [griff[0] + 6, griff[1] - 2], hand: "faust" }];
     const pedal = (p, z) => linie(`M${KX},${KY}L${p.map(r1)}`, 13) + eck(p[0] - 26, p[1] - 6, 52, 13, WEISS, 5);
     const scheibe = kreis(KX, KY, r0, an ? GRUEN : WEISS, 7) + linie([0, 1, 2, 3, 4].map(i => `M${T(KX, KY, 20, k + i * PI2 / 5).map(r1)}L${T(KX, KY, 60, k + i * PI2 / 5).map(r1)}`).join(""), 5) + kreis(KX, KY, 16, WEISS, 5);
     const gestell = linie(`M430,730L${KX},${KY}L612,600M430,730L596,690M430,730L372,${F + 6}M612,600L668,${F + 6}`, 22) + linie(`M612,600L596,566H560`, 14) + vieleck([[384, 716], [476, 716], [462, 738], [398, 738]], INK, 6) + eck(318, F + 2, 404, 24, INK, 6);
-    const tropfen = f > 70 && f < 176 ? [0, 1].map(i => { const v = ((f + i * 13) % 26) / 26, q = [stirn[0] - 82 - 40 * v, stirn[1] - 50 + 110 * v * v - 30 * v]; return `<path d="M${r1(q[0])},${r1(q[1])}q-9,14 0,18q9,-4 0,-18Z" fill="${WEISS}"${st(4)}/>`; }).join("") : "";
-    return bock + rad + riemen + nabe + kab + gestell + pedal(pb) + scheibe + pedal(pa) + stelle(P).svg + tropfen;
-  });
-})();
+    const tropfen = (steigt ? f < 128 : !zwei && f > 70 && f < 176) ? [0, 1].map(i => { const v = ((f + i * 13) % 26) / 26, q = [stirn[0] - 82 - 40 * v, stirn[1] - 50 + 110 * v * v - 30 * v]; return `<path d="M${r1(q[0])},${r1(q[1])}q-9,14 0,18q9,-4 0,-18Z" fill="${WEISS}"${st(4)}/>`; }).join("") : "";
+    let hinten = "", dazu = "";
+    if (zwei) {
+      // Klappplatz: liegt erst senkrecht am Rücken des Gestells, fällt, federt zweimal nach
+      const ab = steigt ? 40 : -99, kipp = 92 * (1 - fall(f, ab, 15)), dq = [DX, 0], pc = [pa[0] + DX, pa[1]], pd = [pb[0] + DX, pb[1]], tritt = (p, z = 0) => linie(`M${KX2},${KY}L${p.map(r1)}`, 13) + eck(p[0] - 26, p[1] - 6, 52, 13, WEISS, 5);
+      const platz = linie(`M${GELENK}L168,730L${KX2},${KY}L${GELENK}M168,730L118,${F + 6}`, 22) + vieleck([[122, 716], [214, 716], [200, 738], [136, 738]], INK, 6) + tritt(pd) + kreis(KX2, KY, r0 * 0.8, steigt && f >= 146 ? GRUEN : WEISS, 7) + linie([0, 1, 2, 3, 4].map(i => `M${T(KX2, KY, 20, k + i * PI2 / 5).map(r1)}L${T(KX2, KY, 47, k + i * PI2 / 5).map(r1)}`).join(""), 5) + kreis(KX2, KY, 14, WEISS, 5);
+      const kette = kipp < 1 ? linie(`M${KX2},${KY - 40}L${KX},${KY - 40}M${KX2},${KY + 40}L${KX},${KY + 40}`, 6) : "";
+      hinten = kette + linie(`M400,730L332,592h-30`, 14) + `<g transform="rotate(${r1(kipp)} ${GELENK})">${platz}${kipp > 1 ? tritt(pc) : ""}</g>` + (steigt && f >= 55 && f < 68 ? funken(118, F, 26, 60, 0.5, 1, 5, 6) : "");
+      const griff2 = [310, 592], sitz2 = { x: 168, y: 698 + 26 * g, g, blick: 90, lehne: 13 + 1.6 * Math.sin(k * 2), beine: [pc, pd].map((q, i) => ({ fuss: [q[0] - 4, q[1] - 7], winkel: 10 * Math.sin(k + i * Math.PI) })), arme: [{ zu: griff2, hand: "faust", lage: "vorn" }, { zu: [griff2[0] + 6, griff2[1] - 2], hand: "faust" }] };
+      if (!steigt) dazu = stelle({ ...sitz2, wer: "runde-brille", ...MIENE.froh, lid: MENSCH.lid(f, 4) }).svg;
+      else if (f >= 66) {
+        const auf = weg(f, 122, 18), q = spiel(f, { wer: "afro", x: -150, y: F + 6, g, blick: 90, saat: 4, ...MIENE.ruhig }, [[66, "geh", 150, { dauer: 48, schritt: 20 }]]);
+        const m_ = auf > 0 ? { ...MENSCH.misch({ ...q, arme: q.arme || HAENGT }, sitz2, auf), blick: 90 } : q; if (auf > 0 && auf < 1) { m_.y -= 34 * Math.sin(Math.PI * auf); m_.beine = m_.beine.map((b, i) => ({ ...b, fuss: [b.fuss[0], b.fuss[1] - (i ? 60 : 34) * Math.sin(Math.PI * auf)] })); }
+        dazu = stelle({ ...m_, wer: "afro", ...(f >= 146 ? MIENE.froh : MIENE.ruhig), lid: MENSCH.lid(f, 4) }).svg;
+      }
+      dazu += kipp < 1 ? tritt(pc) : "";
+    }
+    return bock + rad + riemen + nabe + kab + hinten + dazu + gestell + pedal(pb) + scheibe + pedal(pa) + stelle(P).svg + tropfen;
+  };
+  return { n, varianten, baue(svg, v) { this.v = v === "dutt" ? "" : v || (varianten.dutt ? "" : Object.keys(varianten)[0]); svg.innerHTML = grund + "<g></g>"; this.g = svg.lastElementChild; }, zeige(f) { this.g.innerHTML = bild(f, this.v); } };
+};
+const p44Riesenrad = p44Rad("p44i", 270, { dutt: "Mit Dutt", kappe: "Mit Schirmmütze" }), p44RadZuZweit = p44Rad("p44z", 252, { klappt: "Zweites Paar Pedale klappt herunter", gondel: "Zwei treten, die Schirmmütze sitzt in der Gondel" });
 
 /* ---- 386 Zaubertrick von hinten ---- */
 const p44Zaubertrick = (() => {
@@ -474,5 +498,5 @@ const p44Triangel = (() => {
   });
 })();
 
-Object.assign(EFFEKTE, { p44Mikrofon, p44Enthuellung, p44Vorhang, p44Triangel, p44Zaubertrick, p44Reihe, p44Seiltanz, p44Lukas, p44Riesenrad, p44Karussell });
+Object.assign(EFFEKTE, { p44Mikrofon, p44Enthuellung, p44Vorhang, p44Triangel, p44Zaubertrick, p44Reihe, p44Seiltanz, p44Lukas, p44Riesenrad, p44RadZuZweit, p44Karussell });
 }

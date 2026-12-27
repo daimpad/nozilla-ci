@@ -625,5 +625,43 @@ const p43schwimmen = {
     const e = weg(f, 92, 44); kamera(this.w, mische(440, 960, e), mische(616, 540, e), mische(1.72, 1, e));
   },
 };
-Object.assign(EFFEKTE, { p43sprint, p43stuhl, p43elf, p43schiri, p43trainer, p43wippe, p43schaukel, p43schach, p43drachen, p43schwimmen });
+/* ---- 806 Internetseite als Drachen ---------------------------------------
+   Die Seite steht am Himmel, ihre Schnur ist das Netzkabel. Eine Bö zieht den Stecker halb heraus, die Seite wird leer und sackt ab;
+   das Kabel wird schlaff, der Stecker rutscht zurück, und alles steht wieder da. */
+const p43seite = {
+  n: 252,
+  baue(svg) {
+    let g = wolke(1560, 200, 1.1) + wolke(300, 210, 0.9, 1) + tanne(210, 740, 200) + tanne(330, 740, 150) + tanne(1700, 740, 230) + tanne(1590, 740, 170);
+    g += vieleck([[100, 734], [1820, 734], [1900, 940], [20, 940]], WEISS, 5) + rechteck(20, 940, 1880, 22, WEISS, 5);
+    svg.innerHTML = grund("p43seite-r", g); this.g = neu(svg, ""); this.halm = Array.from({ length: 30 }, (_, i) => [90 + 1740 * zufall(i + 311), 770 + 150 * zufall(i + 351)]).filter(([x]) => Math.abs(x - 1235) > 130);
+  },
+  /* Fenster der Seite um (0, 0), 440 breit, 300 hoch; an sagt, ob sie geladen ist */
+  seite(an) {
+    let s = rechteck(-220, -150, 440, 300, WEISS, 6) + strich("M-220,-104H220", 5) + [-196, -170, -144].map(x => rechteck(x - 7, -134, 14, 14, WEISS, 4)).join("") + rechteck(-116, -138, 312, 22, WEISS, 3.5);
+    if (an) s += rechteck(-196, -82, 170, 122, `url(#p43seite-r)`, 4.5) + strich("M-190,34L-140,-26L-104,8L-74,-18L-32,34", 4.5) + strich("M0,-70H190", 12) + strich("M0,-38H176M0,-12H190M0,14H150", 5) + strich("M-196,68H-20M-196,94H-50M-196,120H-30", 4.5) + rechteck(40, 62, 150, 56, GRUEN, 5) + strich("M72,90H158", 6);
+    else s += strich("M-24,-6V20", 7) + strich("M24,-6V20", 7) + strich("M-34,66Q0,42 34,66", 7);
+    return s;
+  },
+  zeige(f) {
+    const boe = weg(f, 62, 26) * (1 - weg(f, 104, 20)), aus = f >= 92 && f < 146, sack = weg(f, 96, 34) * (1 - weg(f, 148, 34)), nach = f >= 182 ? 10 * Math.sin((f - 182) * .3) * Math.exp(-(f - 182) / 16) : 0;
+    const x = 700 - 150 * boe + 60 * sack + 16 * Math.sin(f * .07), y = 330 - 70 * boe + 190 * sack + 12 * Math.sin(f * .11) + nach, w = -9 - 9 * boe + 24 * sack + 3 * Math.sin(f * .09 + 1), wr = w * Math.PI / 180, P = (a, b) => [x + a * Math.cos(wr) - b * Math.sin(wr), y + a * Math.sin(wr) + b * Math.cos(wr)];
+    // Schwanz mit Schleifen wie am Papierdrachen
+    const s0 = P(-220, 150), sw = [s0]; for (let j = 1; j <= 8; j++) { const q = 13 * Math.sin(j * .95 - f * .45) * Math.min(j / 3, 1); sw.push([s0[0] - j * (17 - 9 * sack) + q * .8, s0[1] + j * (15 + 8 * sack) + q * .5]); }
+    let s = strich(kurve(sw), 3.8); for (const j of [2, 4, 6, 8]) { const q = sw[j], b = Math.atan2(q[1] - sw[j - 1][1], q[0] - sw[j - 1][0]) * 57.3; s += `<g transform="translate(${r1(q[0])} ${r1(q[1])}) rotate(${r1(b)})">${vieleck([[0, 0], [-11, -19], [11, -19]], INK, 2)}${vieleck([[0, 0], [-11, 19], [11, 19]], INK, 2)}</g>`; }
+    // Steckdose an einem Pfosten, zwei Plätze; rechts ist frei
+    const SX = 1180, SY = 700, zieht = 34 * weg(f, 84, 7) * (1 - anteil(f, 138, 6) ** 2), dose = (dx) => `<circle cx="${SX + dx}" cy="${SY}" r="40" fill="${WEISS}" stroke="${INK}" stroke-width="5"/><circle cx="${SX + dx - 14}" cy="${SY}" r="6" fill="${INK}"/><circle cx="${SX + dx + 14}" cy="${SY}" r="6" fill="${INK}"/>`;
+    s += rechteck(SX + 25, SY + 50, 60, 190, WEISS, 6) + rechteck(SX - 60, SY - 62, 230, 124, WEISS, 6) + dose(0) + dose(110);
+    // Stecker und Kabel: Der Stecker rutscht schräg nach oben aus der Dose
+    const st_ = [SX - .5 * zieht, SY - zieht], kab = [st_[0] - 16, st_[1] - 42], m = P(0, 150), straff = boe, durch = mische(150, 14, straff) + 170 * sack;
+    s += (zieht > 2 ? strich(`M${SX - 14},${SY}L${r1(st_[0] - 14)},${r1(st_[1])}M${SX + 14},${SY}L${r1(st_[0] + 14)},${r1(st_[1])}`, 7) : "") + `<path d="M${r1(m[0])},${r1(m[1])}C${r1(mische(m[0], kab[0], .3))},${r1(mische(m[1], kab[1], .3) + durch)} ${r1(mische(m[0], kab[0], .75))},${r1(Math.min(mische(m[1], kab[1], .75) + durch, 850))} ${r1(kab[0])},${r1(kab[1])}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`
+      + `<g transform="translate(${r1(st_[0])} ${r1(st_[1])})">${vieleck([[-32, 26], [32, 26], [32, -20], [2, -40], [-32, -40]], WEISS, 6)}${strich("M-16,12V-14M0,12V-14M16,12V-14", 4)}</g>`;
+    if (f >= 144 && f < 154) s += strich(`M${SX - 78},${SY - 30}l-26,-14M${SX - 80},${SY + 4}h-30M${SX - 74},${SY + 38}l-24,14`, 5);
+    s += `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(w)})">${this.seite(!aus)}</g>`;
+    // Wind, das Gras legt sich mit
+    let wi = ""; for (let j = 0; j < 4; j++) { const q = ganz(f * (12 + j * 2) + j * 610, 2500), wx = 2150 - q, wy = 170 + j * 120 + 20 * Math.sin(q * .004 + j); wi += `M${r1(wx)},${r1(wy)}q-50,-16 -100,0t-100,0`; }
+    let h = ""; this.halm.forEach(([hx, hy]) => { const b = 9 + 9 * boe + 4 * Math.sin(f * .2 + hx * .01); h += `M${r1(hx)},${r1(hy)}q-2,-14 ${r1(-b)},-22m${r1(b + 9)},22q0,-10 ${r1(-b * .7)},-17`; });
+    setze(this.g, strich(wi, 3) + strich(h, 2.6) + s);
+  },
+};
+Object.assign(EFFEKTE, { p43seite, p43sprint, p43stuhl, p43elf, p43schiri, p43trainer, p43wippe, p43schaukel, p43schach, p43drachen, p43schwimmen });
 }
