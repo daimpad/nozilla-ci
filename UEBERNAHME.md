@@ -198,3 +198,4 @@ hängt.
 | 7. August 2026 | `HAUSREGELN.md`, die 29 Regeln | standen nur in der Webseite |
 | 13. Dezember 2026 | die Hausfigur: `FIGUR.md`, Abschnitt 07 Menschen, `ci/menschen.html`, 18 Vorlagen aus `scripts/build-figur.py`, Hausregeln 30 und 31 | Sessel und Szenen der Webseite (`sessel.py`, `szenen-bau.ts`) |
 | 13. Dezember 2026 | acht Blickrichtungen der Hausfigur, Gesicht auf der Kugel, sieben Gruppen, zehn weitere Vorlagen | Auftrag: Figuren sollen sich ansehen können |
+| 28. Dezember 2026 | Hausregel 30 neu gefasst: ein Gegenstand je Seite statt einer Szene mit Figuren; dazu, was `FIGUR.md`, das Dokument und `ci/menschen.html` über die Figuren der Webseite sagen | 94 Gegenstände auf 105 Seiten der Webseite, vom Auftraggeber freigegeben |

@@ -3,9 +3,10 @@
 **Gute digitale Dienste.**
 
 Wo bei nozilla ein Mensch gezeichnet wird, ist es diese Figur. Sie steht in
-den Szenen der Webseite, im Sessel auf der Startseite, in der Werkzeugrolle,
-bei „Leinen los" und auf allen Unterseiten. Diese Datei beschreibt sie so
-genau, dass jemand sie ohne die Webseite nachzeichnen kann: in einer
+den Erklärfilmen und auf der Startseite der Webseite: im Sessel, in der
+Werkzeugrolle und bei „Leinen los". Die Unterseiten tragen seit dem
+28. Dezember 2026 Gegenstände statt Figuren (Hausregel 30). Diese Datei
+beschreibt sie so genau, dass jemand sie ohne die Webseite nachzeichnen kann: in einer
 Präsentation, auf einem Plakat, in einer neuen Szene.
 
 Die Vorlagen liegen unter [`project/assets/figur/`](project/assets/figur/). Sie
@@ -30,15 +31,12 @@ Menschen aus Fotoschnipseln auf ([`COLLAGE.md`](COLLAGE.md), Auftraggeber,
 
 Die Figur entstand am 1. Dezember 2026 für den Sessel im Kopf der Startseite.
 Seit dem 5. Dezember 2026 ersetzt sie auf allen Seiten die Kegelfiguren, die
-bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie zweimal:
+bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie in
+`konzept/entwuerfe/figur.py`, für Sessel, Werkzeugrolle und „Leinen los". Die
+zweite Fassung für die Unterseiten (`Bau.figur()`) ist am 28. Dezember 2026 mit
+deren Szenen entfallen.
 
-| Wo | Maß | Wofür |
-| --- | --- | --- |
-| `konzept/entwuerfe/sessel.py` | 1,0 | Sessel, Werkzeugrolle, Leinen los |
-| `web/src/lib/szenen-bau.ts`, `Bau.figur()` | 0,72 × `mass` | alle übrigen Szenen |
-
-Beide rechnen mit denselben Formeln. Dieses Repository rechnet sie ein drittes
-Mal nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
+Dieses Repository rechnet mit denselben Formeln nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
 2026), und das Skript hier wird nachgezogen. Ausgenommen ist die Fassung
 „Gliederfigur“ (Auftraggeber, 24. Dezember 2026): Die Form der Figur gilt hier,
 die Webseite wird nachgezogen. Sie löst die Fassung „Guss“ vom 23. Dezember 2026
@@ -451,8 +449,7 @@ haben, zeigt sie weniger Menschen.
   einer kleinen Szene nur bis ins Profil, wie ein Schauspieler, der zum
   Publikum offen bleibt. Den Rücken zeigt sie nur, wo die Szene ihn braucht:
   im Vortrag, vor einer Tafel, vorn an einem Platz. Ohne diese Grenze zeigten
-  im Kreis der Webseite zwei von drei den Rücken. In der Webseite heißt das
-  `Bau.figur(B, b, { zu })`, die Ausnahme `ruecken: true`.
+  im Kreis zwei von drei den Rücken.
 * **Im Kreis schaut jede zur Mitte.** Wer vorn im Kreis steht, zeigt den
   Rücken; dann ist die Mitte des Kreises die Sache, um die es geht.
 * **Linien zu einem Tisch** beginnen in Höhe der Hände, im Szenenmaß 0,72 bei
@@ -479,7 +476,7 @@ wenn sie sich freut. Sonst steht sie.
   dieser Stelle. Mit der Hausfigur geht es ohne (Auftraggeber).
 * **Kein Zwischenbild.** Die Arme schwingen nicht hoch, sie sind hoch. Zwei
   Fassungen liegen übereinander, und die Deckkraft schaltet um. Das hält jeden
-  Schritt unter 180 ms (Hausregel 30), ohne dass die Geste verwischt.
+  Schritt unter 180 ms, ohne dass die Geste verwischt.
 * **Das Schlussbild ist die ruhige Figur.** Wer weniger Bewegung eingestellt
   hat, sieht nur sie.
 
@@ -573,16 +570,9 @@ Platte; eine Figur auf einer Platte der Höhe `h` steht bei `z = h`.
 
 ## Wie man eine Figur setzt
 
-**In der Webseite:**
-
-```ts
-const b = new Bau();
-b.figur(iso(T, 1.8, 0.9), ein(400, FALL));            // Standardgröße
-b.figur(iso(T, 5.6, 2.4), ein(520, FALL));
-b.figur(iso(T, 3.0, 4.0), ein(640, FALL), { mass: 0.8 });
-b.figur(iso(T, 4.0, 1.0), ein(700, FALL), { zu: iso(T, 2.5, 2.5) }); // dreht sich zum Ziel
-return b.fertig();                               // setzt den Zeitpunkt der Freude
-```
+**In der Webseite:** Neue Seiten bekommen keine Figur, sondern einen Gegenstand
+(Hausregel 30). Die Figuren der Startseite kommen aus den Skripten unter
+`konzept/entwuerfe/`.
 
 **In einer Präsentation oder einem Plakat:** Die SVG-Dateien aus
 `project/assets/figur/` einsetzen, ohne sie zu verzerren. Eine Figur, die
