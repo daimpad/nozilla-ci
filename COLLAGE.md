@@ -1,6 +1,6 @@
 # Collagefiguren
 
-Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 44 fertige Figuren und ein Baukasten aus fast 400 Teilen.
+Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 57 fertige Figuren und ein Baukasten aus fast 400 Teilen.
 Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026).
 
 - Ansehen: [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
@@ -50,6 +50,27 @@ Zu beachten:
 - **Wer ein Ding anfasst, das nicht an ihm hängt** (Tür, Schrank, Griff), bewegt sich fließend statt alle drei Bilder. Sonst löst sich die Hand vom Griff.
 - Im Dunkeln (`wer: "licht"`) behält die Collage ihr Papier und steht hell vor Schwarz.
 - In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch, und dort ist Alltag.
+
+## Fertiges Motiv
+
+Jedes Motiv aus [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), das dort „Collage“ nennt, gibt es in zwei Fassungen: gezeichnet und mit Collagefiguren (entschieden am 28. 12. 2026).
+Ohne Angabe bleibt es gezeichnet. Die Szene wählt mit `collage`:
+
+```json
+"effekt": {"art": "triangel", "wort": [1, 2], "collage": {"vollbart": "riese"}}
+```
+
+| Angabe | Wirkung |
+|---|---|
+| `true` | alle Figuren des Motivs werden Collagefiguren; wer für wen einspringt, steht in `project/effekte/besetzung.json` |
+| `"riese"` | diese Figur, wo das Motiv nur eine hat |
+| `{"vollbart": "riese", "dutt": true}` | nur die genannten, die übrigen bleiben gezeichnet; `ohne` heißt die Figur ohne Merkmal |
+| `{"helm": "riese", "helm#2": "bob"}` | derselbe Kopf steht mehrmals im Bild: Der zweite heißt `helm#2`, ohne Angabe bekommt er die Vorgabe |
+
+- Für die Wahl gelten die Regeln unter „Wann“. Am besten trifft eine Collagefigur auf die Hausfigur, darum ist die dritte Form der Normalfall. Eine Figur, die im Film wiederkehrt, bekommt immer denselben Namen.
+- Bewegung, Dinge, Takt und Klang bleiben gleich. Die Figur bewegt sich fließend wie das Motiv, nicht im Legetrick, sonst löst sich die Hand vom Ding.
+- Gezeichnet bleiben Figuren unter 150 Bildpunkten Höhe, isometrische Figuren, große Hände und Motive auf der Szene des Films. Den Grund nennt die Meldung.
+- Neue oder geänderte Motive misst `python3 scripts/build-besetzung.py`. Ihre Collagefassung wird danach angesehen; trägt sie nicht, steht das Motiv mit Grund in `NICHT`.
 
 ## Mimik
 
@@ -112,5 +133,7 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 | `project/effekte/kern/collage-stile.js` | die 57 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
 | `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
+| `project/effekte/kern/tausch.js` | setzt Collagefiguren in ein fertiges Motiv |
+| `scripts/build-besetzung.py` | misst, welche Figuren welcher Motive sich ersetzen lassen, schreibt `besetzung.json` |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |
 | `scripts/build-collage.py` | prüft Figuren und Quellen, schreibt Katalog und Musterbogen |

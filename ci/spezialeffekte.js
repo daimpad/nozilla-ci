@@ -18,6 +18,10 @@ let kern;
 const geladen = {};
 const lade = p => geladen[p] ||= (kern ||= [...DATEN.kern, "szenen.js"].reduce((p, d) => p.then(() => skript("kern/" + d)), skript("kern/kern.js")))
   .then(() => DATEN.szenen.includes(p) && skript(`pakete/${p}/szenen.js`)).then(() => skript(`pakete/${p}/effekte.js`));
+/* Schnipsel der Collagefiguren (COLLAGE.md) laden erst, wenn jemand die Fassung sehen will: zusammen rund 12 MB */
+const STUFEN = ["gross", "mittel", "klein"];
+let schnipsel;
+const ladeCollage = () => schnipsel ||= Promise.all(STUFEN.map(async s => COLLAGE.lade(s, await (await fetch(`${ORT}collage/teile-${s}.json`)).json()))).catch(x => { schnipsel = null; throw x; });
 const sicht = new IntersectionObserver(l => l.forEach(x => { const p = x.target.spieler; p.sichtbar = x.isIntersecting; if (p.sichtbar) p.auf(); else p.zu(); }), { rootMargin: "400px" });
 
 /* Angaben für die Szene: worauf der Effekt liegt, wie lange er dauert, was sie nennen muss */
@@ -30,6 +34,7 @@ function angaben(e) {
   if (v && v.motive) a.push(v.motive.length + " Motive");
   if (v && v.zu) a.push("führt in die nächste Szene");
   if (e.gruen) a.push("trägt das Grün");
+  if (e.collage) a.push("auch mit Collagefiguren");
   return a.join(" · ");
 }
 
@@ -42,7 +47,7 @@ for (const kat of document.querySelectorAll("[data-kategorie]")) for (const [k, 
   s.dataset.suche = [e.nr, k, e.name, e.text, e.zweck].join(" ").toLowerCase();
   kat.append(s);
   const b = s.querySelector(".se-bild"), knopf = s.querySelector("button"), regler = s.querySelector("input");
-  const p = { e: null, f: 0, v: Object.keys(e.varianten || {})[0] || "", an: !ruhig, sichtbar: false, fertig: false, regler, gang: 0 };
+  const p = { e: null, f: 0, v: Object.keys(e.varianten || {})[0] || "", an: !ruhig, collage: false, sichtbar: false, fertig: false, regler, gang: 0 };
   const schrift = () => { knopf.textContent = p.an ? "Anhalten" : "Abspielen"; };
   const baue = async () => {
     const gang = ++p.gang;
@@ -50,7 +55,14 @@ for (const kat of document.querySelectorAll("[data-kategorie]")) for (const [k, 
     const el = p.e.leinwand ? Object.assign(document.createElement("canvas"), { width: W, height: H }) : document.createElementNS(NS, "svg");
     if (!p.e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);
     el.setAttribute("role", "img"); el.setAttribute("aria-label", e.name);
+    if (e.collage) TAUSCH.besetze(p.e, p.collage ? e.collage : null);
     b.replaceChildren(el);
+    if (p.collage) {
+      const d = document.createElementNS(NS, "svg");
+      d.style.cssText = "position:absolute;width:0;height:0"; d.setAttribute("aria-hidden", "true");
+      d.innerHTML = `<defs>${COLLAGE.defs(Object.values(e.collage).flatMap(w => STUFEN.map(s => [w, s])))}</defs>`;
+      b.append(d);
+    }
     /* jeder Bau auf einer eigenen Kopie: Ein Effekt merkt sich in sich selbst, was er gebaut hat */
     await p.e.baue(el, p.v, { ...p.e.vorlage });
     if (gang !== p.gang) return;
@@ -69,6 +81,16 @@ for (const kat of document.querySelectorAll("[data-kategorie]")) for (const [k, 
     q.addEventListener("click", () => { s.querySelectorAll("[data-v]").forEach(r => r.setAttribute("aria-pressed", r === q)); p.v = v; if (p.e) baue(); });
     s.querySelector(".se-leiste").append(q);
   });
+  if (e.collage) {
+    const q = Object.assign(document.createElement("button"), { type: "button", textContent: "Collage" });
+    q.setAttribute("aria-pressed", false);
+    q.addEventListener("click", async () => {
+      q.disabled = true;
+      try { if (!p.e) await p.auf(); await ladeCollage(); p.collage = !p.collage; q.setAttribute("aria-pressed", p.collage); baue(); } catch { q.textContent = "Collage lädt nicht"; }
+      q.disabled = false;
+    });
+    s.querySelector(".se-leiste").append(q);
+  }
   knopf.addEventListener("click", () => { p.an = !p.an; schrift(); });
   regler.addEventListener("input", () => { p.an = false; schrift(); p.f = +regler.value; if (p.fertig) p.e.zeige(p.f, 1); });
   schrift();

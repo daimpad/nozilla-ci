@@ -62,7 +62,7 @@ const COLLAGE = (() => {
     const G = stil(wer).gesamt || 1, t = v => v && [v[0] / G, v[1] / G], a = v => [v[0] * G, v[1] * G];
     const r = baue(wer, { ...p, mass: (p.mass || 1) * G, x: p.x / G, tief: (p.tief || 0) / G, sitz: t(p.sitz), beine: p.beine.map(b => ({ ...b, fuss: t(b.fuss) })), arme: p.arme.map(q => q.zu ? { ...q, zu: t(q.zu) } : q) });
     const g = s => !s || G === 1 ? s : `<g transform="scale(${G})">${s}</g>`;
-    return { svg: g((r.tief || "") + r.hinten + r.vorn), tief: g(r.tief || ""), hinten: g(r.hinten), vorn: g(r.vorn), haende: r.haende.map(a), H: a(r.H), kopf: a(r.kopf), schulter: r.schulter.map(a) };
+    return { svg: g((r.tief || "") + r.hinten + r.vorn), tief: g(r.tief || ""), hinten: g(r.hinten), vorn: g(r.vorn), haende: r.haende.map(a), hand: r.hand.map(g), H: a(r.H), kopf: a(r.kopf), schulter: r.schulter.map(a) };
   }
   function baue(wer, p) {
     const c = stil(wer), st = p.stufe || stufe(p.mass || 1), T = n => teil(st, n), N = n => `#cf-${st[0]}-${n}`, wk = p.zittern || (() => 0), [RB, RH] = c.rumpfMass || [1, 1], [BL, BD] = c.beinMass || [1, 1], [, AD0] = c.armMass || [1, 1], AD = AD0 * SCHLANK, SM = c.schuhMass || 1, HM = (c.handMass || 1) * klemm(AD0, 0.84, 1.1), NAH = [15 * Math.max(RB, BD), 0], FERN = [-13 * Math.max(RB, BD), -2];
@@ -126,8 +126,8 @@ const COLLAGE = (() => {
     const boden = s => { if (!p.sitz || !s) return s; const u = Math.max(...p.beine.map(b => b.fuss[1])); return `<svg x="${z(H[0] - 2000)}" y="${z(u - 4000)}" width="4000" height="4000">${`<g transform="translate(${z(2000 - H[0])} ${z(4000 - u)})">${s}</g>`}</svg>`; };
     const halsteil = HL ? lege(c.hals, plus(setz, dreh([0, 14], hw)), hw - 90, false, (HL + 34) / l(c.hals), c.halsDick || 1) : "", kragen = c.kragen ? pass(c.kragen, T(c.kragen).p.tr, [amR(R.g[2]), amR(R.g[1])], c.kragenMass) : "";
     /* von hinten: Ein Arm, der nach vorn greift, liegt hinter dem Körper */
-    if (p.hinten) { const weg = i => p.arme[i].rel && (p.arme[i].fest || 0) > 0.4, a = i => A[i].ganz; return { tief: [1, 0].filter(weg).map(a).join(""), hinten: (weg(1) ? "" : a(1)) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: weg(0) ? "" : a(0), haende, H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) }; }
-    return { hinten: (p.fernVorn ? A[1].aermel : A[1].ganz) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: (p.fernVorn ? A[1].hand : "") + A[0].ganz, haende, H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) };
+    if (p.hinten) { const weg = i => p.arme[i].rel && (p.arme[i].fest || 0) > 0.4, a = i => A[i].ganz; return { tief: [1, 0].filter(weg).map(a).join(""), hinten: (weg(1) ? "" : a(1)) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: weg(0) ? "" : a(0), haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) }; }
+    return { hinten: (p.fernVorn ? A[1].aermel : A[1].ganz) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: (p.fernVorn ? A[1].hand : "") + A[0].ganz, haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) };
   }
 
   /* Die große Hand für Nahaufnahmen (HAND.md) aus Papier. art: offen, zeigt, greift, legt; zu: [x, y] der Fingerspitze oder des Griffs; dreh: Richtung des Unterarms in Grad,
@@ -157,12 +157,12 @@ const COLLAGE = (() => {
   const HANDFORM = { locker: "locker", offen: "offen", zeigen: "zeigt", faust: "greift", daumen: "daumen", greift: "greift" }, KLAPPT = [0, 12, 5, 14, 2, 9, 13, 4];
   const festheit = a => !a ? 0 : a.zu ? 1 : a.von || a.nach ? festheit(a.von) + (festheit(a.nach) - festheit(a.von)) * klemm(a.t ?? 1, 0, 1) : 0;
   function figur({ P, S, wer, m, seite, f = 0, schmal = 1, redet = false, haelt = false, saat = 0, hebt = 0, ding = "", fernVorn = false }) {
-    const g = P.g, v = -seite, M = masse(wer), nah = seite < 0 ? 1 : 0, reihe = [nah, 1 - nah], lok = q => [(q[0] - P.x) * v / m, (q[1] - P.y) / m], quer = Math.abs(Math.sin((P.blick || 0) * RAD)), hinten = Math.cos((P.blick || 0) * RAD) < -0.35 && quer < 0.6, L = 33.6 * g;
+    const g = P.g, v = -seite, M = masse(wer), nah = seite < 0 ? 1 : 0, reihe = [nah, 1 - nah], lok = q => [(q[0] - P.x) * v / m, (q[1] - P.y) / m], quer = Math.abs(Math.sin((P.blick || 0) * RAD)), hinten = Math.cos((P.blick || 0) * RAD) < -0.5, L = 33.6 * g;
     const beine = reihe.map(i => ({ fuss: lok(P.beine?.[i]?.fuss || S.fuesse[i]), winkel: (typeof P.beine?.[i]?.winkel === "number" ? P.beine[i].winkel : 0) * 0.8 }));
     const arme = reihe.map((i, k) => {
       const a = P.arme?.[i] || {}, s = S.schulter[i], h = S.haende[i], e = S.ellbogen[i], rel = [(h[0] - s[0]) * v / L, (h[1] - s[1]) / L], knick = v * ((h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0])) / L / L;
       const fest = festheit(a), form = HANDFORM[a.hand || a.nach?.hand || (a.t < 0.5 ? a.von?.hand : "") || "locker"] || "locker";
-      if (hinten && !haelt && rel[1] > 0.5) return { winkel: k ? [-7, 14] : [5, 12], hand: form };        // von hinten hängen die Arme neben dem Körper (FIGUR.md, Bewegung)
+      if (hinten && !haelt && fest < 0.5 && rel[1] > 0.5) return { winkel: k ? [-7, 14] : [5, 12], hand: form };        // von hinten hängen die Arme neben dem Körper (FIGUR.md, Bewegung)
       return { rel, fest, bei: klemm((0.98 - Math.hypot(...rel)) / 0.08, 0, 1), zu: lok(a.zu || h), ellbogen: Math.abs(knick) < 0.03 ? -1 : Math.sign(knick), hand: haelt && fest > 0.5 && form === "locker" ? "greift" : form };
     });
     const vor = P.vor || 0, mund = P.mund, weitauf = /staunen|^o$/.test(mund) ? 15 : /lachen|sprechen/.test(mund) ? 8 : 0, F = Math.floor(f / 3);
@@ -170,8 +170,8 @@ const COLLAGE = (() => {
       kopf: { neig: (P.kopf?.neig || 0) + 9 * (P.seh?.[1] || 0) + 5 * (P.seh?.[0] || 0) * (quer > 0.5 ? seite : 1), dy: (P.kopf?.dy || 0) * g / m }, kiefer: redet ? KLAPPT[(F + saat) % 8] : weitauf, staunen: P.augen === "gross" ? 1 : 0,
       miene: { mund: redet && !/lacht|spricht/.test(stil(wer).eigen) ? "spricht" : LIPPEN[mund], brauen: P.brauen, lid: (P.lid || 0) > 0.6 || P.augen === "zu" || P.augen === "sanft" ? "zu" : P.augen === "kneifen" ? "kneift" : 0 },
       zittern: i => (zufall(Math.floor(f / 6) * 13 + i * 7.7 + saat * 3.1) - 0.5) * 1.1 });
-    const welt = q => [P.x + q[0] * m * v, P.y + q[1] * m], lage = s => s && `<g transform="translate(${z(P.x)} ${z(P.y - hebt)}) scale(${Math.round(m * v * schmal * 1e4) / 1e4} ${Math.round(m * 1e4) / 1e4})">${s}</g>`, haende = []; reihe.forEach((i, k) => { haende[i] = welt(r.haende[k]); });
-    return { svg: (r.tief ? lage(r.tief) + ding + lage(r.hinten) : lage(r.hinten) + ding) + lage(r.vorn), haende, kopf: welt(r.kopf), rand: M.ohr * m * 0.95 };
+    const welt = q => [P.x + q[0] * m * v, P.y + q[1] * m], lage = s => s && `<g transform="translate(${z(P.x)} ${z(P.y - hebt)}) scale(${Math.round(m * v * schmal * 1e4) / 1e4} ${Math.round(m * 1e4) / 1e4})">${s}</g>`, haende = [], hand = []; reihe.forEach((i, k) => { haende[i] = welt(r.haende[k]); hand[i] = lage(r.hand[k]); });
+    return { svg: (r.tief ? lage(r.tief) + ding + lage(r.hinten) : lage(r.hinten) + ding) + lage(r.vorn), haende, hand, kopf: welt(r.kopf), rand: M.ohr * m * 0.95 };
   }
   return { stelle, figur, festheit, hand, handDefs, defs, masse, lade, stufe, stil, teile, TEILE: T_ };
 })();
