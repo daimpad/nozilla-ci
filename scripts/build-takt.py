@@ -230,6 +230,8 @@ HAND = {
     "tabelle-als-beet": 193,
     "staub-auf-den-zahlen": 150,
     "hand-aus-der-kommode": 206,
+    "eckiges-ersatzrad": 172,
+    "im-durchschnitt-knietief": 164,
 }
 
 
