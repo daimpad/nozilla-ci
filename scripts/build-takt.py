@@ -132,6 +132,12 @@ HAND = {
     "leiter-regal-zaun": 124,
     "zwei-marktstaende": 60,
     "karton-mit-klingel": 112,
+    "efeu-an-der-tuer": 66,
+    "messer-und-gabel-getrennt": 206,
+    "automat-legt-sich-hin": 84,
+    "decke-fuer-den-kasten": 76,
+    "promenade-um-die-pfuetze": 205,
+    "geige-ohne-saitenkontakt": 194,
 }
 
 

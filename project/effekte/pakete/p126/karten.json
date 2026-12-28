@@ -1,0 +1,107 @@
+[
+ {
+  "id": "efeu-an-der-tuer",
+  "js": "p126efeu",
+  "nr": 1260,
+  "name": "Efeu an der Tür",
+  "kategorie": "themenbilder",
+  "text": "Zwei Leute kommen zur selben Tür und bitten einander mit derselben Geste hindurch. Einmal gehen beide zugleich los, erschrecken und fangen von vorn an. Dann wird es Nacht, es schneit, und der Efeu wächst ihnen bis zur Schulter. Die Tür schaut hin und her, gähnt und schläft ein. Es passt zu Abläufen, die jeweils auf den anderen warten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "beide warten aufeinander"
+  }
+ },
+ {
+  "id": "messer-und-gabel-getrennt",
+  "js": "p126besteck",
+  "nr": 1261,
+  "name": "Messer und Gabel getrennt",
+  "kategorie": "themenbilder",
+  "text": "Zwei Leute sitzen vor einem dampfenden Braten. Der eine hält das einzige Messer, die andere die einzige Gabel. Beide halten die freie Hand hin, keiner gibt her, und so warten sie, bis der Dampf weg ist und die Kerze zum Stummel brennt. Die Kerze beugt sich hinüber und nimmt einen Bissen. Es passt zu Abläufen, von denen jeder festhält, was der andere braucht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeder hält, was der andere braucht"
+  }
+ },
+ {
+  "id": "automat-legt-sich-hin",
+  "js": "p126automat",
+  "nr": 1262,
+  "name": "Automat legt sich hin",
+  "kategorie": "themenbilder",
+  "text": "Ein Automat gähnt, watschelt in die Mitte des Flurs und legt sich hin. Die Leute schauen kurz, springen auf ihn, laufen über ihn hinweg und werfen im Vorbeigehen weiter Münzen ein. Die letzte Münze fällt nicht mehr hinein, sie tanzt auf dem Atem des Schlafenden. Es passt zu Diensten, die ausgefallen sind und um die alle herumarbeiten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ausfall, um den alle herumarbeiten"
+  }
+ },
+ {
+  "id": "decke-fuer-den-kasten",
+  "js": "p126decke",
+  "nr": 1263,
+  "name": "Decke für den Kasten",
+  "kategorie": "themenbilder",
+  "text": "Ein großer Kasten mit müdem Gesicht sackt in drei Schüben zusammen. Eine Figur deckt ihn zu, eine andere hebt das Kabel an, fühlt den Puls und schaut auf die Taschenuhr. Ein Fuß ragt noch unter der Decke hervor, zittert und wird hineingezogen. Es passt zu Systemen, die am Boden liegen und Pflege brauchen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erschöpftes System braucht Pflege"
+  }
+ },
+ {
+  "id": "promenade-um-die-pfuetze",
+  "js": "p126promenade",
+  "nr": 1264,
+  "name": "Promenade um die Pfütze",
+  "kategorie": "themenbilder",
+  "text": "Ein Hahn tropft in eine Pfütze. Jemand schaut hinauf, schaut hinunter und geht außen herum. Hinter den Schritten legt sich Pflaster, dann kommen Geländer, Laterne und Bank, die Wolken rasen. Zuletzt hängt ein Spaziergänger seinen Hut an den Hebel des Hahns und geht weiter. Seitdem tropft es schneller. Es passt zu Umwegen, die ausgebaut werden, während die Ursache bleibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Umweg ausgebaut, Ursache bleibt"
+  }
+ },
+ {
+  "id": "geige-ohne-saitenkontakt",
+  "js": "p126geige",
+  "nr": 1265,
+  "name": "Geige ohne Saitenkontakt",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur spielt mit geschlossenen Augen Geige, und in der ersten Reihe fließen Tränen. Aus der Nähe fährt der Bogen eine Handbreit über den Saiten durch die Luft, an denen schon ein Spinnennetz hängt. Eine geworfene Rose trifft die Saiten und macht den einzigen Ton des Abends. Nach einem Schreck geht das Konzert weiter wie vorher. Es passt zu stillen Fehlern, die niemand meldet, weil alles richtig aussieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fehler, den niemand meldet"
+  }
+ },
+ {
+  "id": "fluesternder-rauchmelder",
+  "js": "p126melder",
+  "nr": 1266,
+  "name": "Flüsternder Rauchmelder",
+  "kategorie": "themenbilder",
+  "text": "Ein Rauchmelder schaut sich um und flüstert hinter vorgehaltener Hand. Unten wird es langsam wärmer: Butter, Kerze und Topfpflanze geben nach, jemand fächelt sich Luft zu. Schaut die Figur hoch, pfeift der Melder unschuldig vor sich hin. Am Ende tropft er selbst und flüstert weiter, seine Leuchte bleibt grün. Es passt zu Fehlern, von denen niemand erfährt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Warnung, die niemand hören soll"
+  }
+ }
+]
