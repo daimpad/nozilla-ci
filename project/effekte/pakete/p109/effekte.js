@@ -278,9 +278,9 @@ const p109kaffee = (() => {
       this.q = q;
     }
     /* Tasse: steht, wird gehoben, getrunken, abgestellt */
-    const TP = [TX, TI + 12], heb = sanft(lin(f, TRINK - 6, 8)) * (1 - sanft(lin(f, 212, 9))), kipp = sanft(lin(f, TRINK + 4, 6)) * (1 - sanft(lin(f, 206, 6))), kopfY = B + 54 - 74 * G, C = [mische(TP[0], nx - 40, heb), mische(TP[1], kopfY + 40, heb)], cw = 22 * kipp;
+    const TP = [TX, TI - 8], heb = sanft(lin(f, TRINK - 6, 8)) * (1 - sanft(lin(f, 212, 9))), kipp = sanft(lin(f, TRINK + 4, 6)) * (1 - sanft(lin(f, 206, 6))), kopfY = B + 54 - 74 * G, C = [mische(TP[0], nx - 40, heb), mische(TP[1], kopfY + 40, heb)], cw = 22 * kipp;
     if (f >= NEU) {
-      const q = this.q, gr = sanft(lin(f, TRINK - 16, 9)) * (1 - sanft(lin(f, 222, 9))), frag = sanft(lin(f, 226, 9)); if (f > 154) { q.arme = [{ von: {}, nach: { zu: [C[0] - 44, C[1] - 40], hand: "offen" }, t: gr }, { von: {}, nach: { zu: [C[0] + 62, C[1] - 40], hand: "faust" }, t: gr }]; if (frag) q.arme = [{ von: {}, nach: { zu: [TX + 6, TI - 110], hand: "zeigen" }, t: frag }, {}]; }
+      const q = this.q, gr = sanft(lin(f, TRINK - 16, 9)) * (1 - sanft(lin(f, 222, 9))), frag = sanft(lin(f, 226, 9)); if (f > 154) { q.arme = [{}, { von: {}, nach: { zu: [C[0] + 82, C[1] - 40], hand: "faust" }, t: gr }]; if (frag) q.arme = [{ von: {}, nach: { zu: [TX + 6, TI - 110], hand: "zeigen" }, t: frag }, {}]; }
       if (kipp) q.kopf = { neig: -10 * kipp }; s += stelle(q).svg;
     }
     /* wer einschenkt: jeden Morgen, auch wenn niemand kommt */
@@ -291,7 +291,7 @@ const p109kaffee = (() => {
     s += stelle(a).svg;
     /* Tisch */
     s += kiste(330, TI, 1180, 32, INK, 5) + form(`M370,${TI + 32}H1470V${B + 90}H370Z`, WEISS, 5.5) + strich([560, 760, 960, 1160, 1330].map((x, i) => `M${x},${TI + 32}q${i % 2 ? 12 : -10},110 ${i % 2 ? -6 : 8},${B + 60 - TI - 32}`).join(""), 3.5);
-    s += form(`M${TX - 84},${TI - 6}H${TX + 84}L${TX + 60},${TI + 4}H${TX - 60}Z`, WEISS, 5);
+    s += form(`M${TX - 88},${TI - 20}H${TX + 88}L${TX + 56},${TI - 4}H${TX - 56}Z`, WEISS, 5);
     /* Spinnfaden an der Tasse, nach dem dritten Morgen */
     const web = sanft(lin(f, 112, 10)) * (f < 166 ? 1 : 0);
     /* Kanne und Strahl */
@@ -299,9 +299,9 @@ const p109kaffee = (() => {
     const zapf = (() => { const r = kw * Math.PI / 180, x = 158, y = -60; return [K[0] + x * Math.cos(r) - y * Math.sin(r), K[1] + x * Math.sin(r) + y * Math.cos(r)]; })();
     if (fliesst) s += strich(`M${r1(zapf[0])},${r1(zapf[1])}Q${r1(zapf[0] + 16)},${r1(zapf[1] + 20)} ${r1(zapf[0] + 16)},${TI - 78}`, 11);
     const voll = f >= 26 && kipp < 0.5 && f < 206; s += dampf(f, C[0], C[1] - 104, voll && heb < 0.1 ? GUSS.reduce((m, [x, y]) => Math.max(m, f >= x + 6 ? 1 - lin(f, y + (y === 176 ? 40 : 6), 14) : 0), 0) : 0) + tasse(C[0], C[1], cw, f, R, voll);
-    if (web) s += strich(`M${TX + 50},${TI - 76}Q${TX + 86},${TI - 60} ${TX + 104},${TI}M${TX + 62},${TI - 66}Q${TX + 66},${TI - 30} ${TX + 92},${TI - 32}M${TX + 78},${TI - 52}Q${TX + 74},${TI - 14} ${TX + 101},${TI - 14}`, 2.6);
+    if (web) s += strich(`M${TX + 50},${TI - 76}Q${TX + 86},${TI - 70} ${TX + 104},${TI}M${TX + 62},${TI - 66}Q${TX + 66},${TI - 30} ${TX + 92},${TI - 32}M${TX + 78},${TI - 52}Q${TX + 74},${TI - 14} ${TX + 101},${TI - 14}`, 2.6);
     s += kanne + rundform([[-5, -4], [5, -5], [6.5, 3], [0, 6.5], [-6.5, 3]].map(([x, y]) => [K[0] + x * G, K[1] + y * G]), WEISS, 5);
-    if (heb > 0 && f >= NEU) stelle({ ...this.q, ding: "@@" }).haende.forEach(h => { s += rundform([[-5, -4], [5, -5], [6.5, 3], [0, 6.5], [-6.5, 3]].map(([x, y]) => [h[0] + x * G, h[1] + y * G]), WEISS, 5); });
+    if (heb > 0 && f >= NEU) stelle({ ...this.q, ding: "@@" }).haende.slice(1).forEach(h => { s += rundform([[-5, -4], [5, -5], [6.5, 3], [0, 6.5], [-6.5, 3]].map(([x, y]) => [h[0] + x * G, h[1] + y * G]), WEISS, 5); });
     /* Frage: Wer hat hier vorher gesessen? */
     const n = f - 224; if (n > 0) { const v = haus(klemme(n / 10)); s += `<g transform="translate(1090 560) scale(${r1((0.2 + 0.8 * v) * 100) / 100}) translate(-1090 -560)">` + form("M1080,300H1300V470H1160L1106,520L1118,470H1080Z", WEISS, 5.5) + strich("M1122,440V340H1172V440M1122,396H1172", 6) + strich("M1216,352q4,-24 26,-22t18,30q-4,14 -18,20v16M1242,414v3", 8) + "</g>"; }
     return kamera(...kam, s);
@@ -554,9 +554,9 @@ const p109block = (() => {
     if (f >= RISS[3]) { const n = f - RISS[3], u = lin(f, RISS[3], 7), k = 1 - 0.78 * u; if (n < 7) vorn += gedreht(mische(BX, AX - 60, u), mische(BY, 610, u), -30 * u, blatt(3, 1, R), k); else { const v = klemme((n - 7) / 15), x = mische(AX - 60, 960, v), y = mische(610, TI - 30, v * v) - 160 * Math.sin(Math.PI * v), n2 = f - RISS[3] - 22, x2 = x + (n2 > 0 ? 46 * haus(lin(n2, 0, 12)) : 0); vorn += gedreht(x2, y, n * 16 * (n2 > 12 ? 0 : 1), eck([[-28, -12], [-8, -30], [18, -26], [32, -4], [22, 22], [-6, 30], [-28, 16]], WEISS, 5) + strich("M-18,-10L4,-4L16,-18M4,-4L-4,18M4,-4L20,10", 3.5)); } }
     /* große Hand holt die vorige Fassung zurück */
     if (f >= HOL - 24 && f < DRAUF + 22) {
-      const H1 = grosshand(this.S, "zieht", { haltung: "greift", ansicht: "seite", dreh: -112, g: 0.5, an: "zeigefinger", links: true, strich: 6, arm: 3200, vor: ["daumen"] }), rein = haus(lin(f, HOL - 24, 20)), rueck = sanft(lin(f, HOL + 6, DRAUF - HOL - 8)), weg_ = Math.pow(lin(f, DRAUF + 2, 18), 2), P0 = [OX + 100, TI - 380], P1 = [BX + 110, BY - 130];
-      let P = [mische(P0[0] + 420, P0[0], rein), mische(P0[1] - 520, P0[1], rein) + zieh * 1.5]; if (f >= HOL + 6) P = [mische(P0[0], P1[0], rueck), mische(P0[1] - 21, P1[1], rueck) - 150 * Math.sin(Math.PI * rueck)]; P = [P[0] + 700 * weg_, P[1] - 700 * weg_];
-      const halt = f >= HOL + 6 && f < DRAUF; vorn += bei(P[0], P[1], H1.ganz) + (halt ? gedreht(P[0] - 100, P[1] + 120, -5 * Math.sin(Math.PI * rueck), blatt(2, 1, R)) : "") + bei(P[0], P[1], H1.vorn);
+      const H1 = grosshand(this.S, "zieht", { haltung: "greift", ansicht: "seite", dreh: 180, g: 0.5, an: "zeigefinger", strich: 6, arm: 3200, vor: ["daumen"] }), rein = haus(lin(f, HOL - 24, 20)), rueck = sanft(lin(f, HOL + 6, DRAUF - HOL - 8)), weg_ = Math.pow(lin(f, DRAUF + 2, 18), 2), P0 = [OX + 9, TI - 400], P1 = [BX, BY - 138];
+      let P = [mische(P0[0] + 120, P0[0], rein), mische(P0[1] - 520, P0[1], rein) + zieh * 1.5]; if (f >= HOL + 6) P = [mische(P0[0], P1[0], rueck), mische(P0[1] - 21, P1[1], rueck) - 150 * Math.sin(Math.PI * rueck)]; P = [P[0] + 160 * weg_, P[1] - 900 * weg_];
+      const halt = f >= HOL + 6 && f < DRAUF; vorn += bei(P[0], P[1], H1.ganz) + (halt ? gedreht(P[0], P[1] + 138, -5 * Math.sin(Math.PI * rueck), blatt(2, 1, R)) : "") + bei(P[0], P[1], H1.vorn);
     }
     s += kiste(330, TI, 1210, 34, INK, 5) + form(`M370,${TI + 34}H1500V1120H370Z`, WEISS, 5.5) + strich([560, 780, 1000, 1200, 1380].map((x, i) => `M${x},${TI + 34}q${i % 2 ? 12 : -10},110 ${i % 2 ? -6 : 8},240`).join(""), 3.5);
     s += vorn;

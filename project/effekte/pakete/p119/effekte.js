@@ -402,10 +402,10 @@ const p119stuhl = (() => {
   const zettel = (k, w) => kiste(-11 * k, -17 * k, 22 * k, 34 * k, WEISS, w) + bei(0, 11 * k, `<g transform="scale(${r1(k * 80) / 100})"><path d="M-5,-9V-35H5V-9M-3,-9V-22H3V-9" fill="${WEISS}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M0,-32.5L2.8,-28.6L0,-24.7L-2.8,-28.6Z" fill="${INK}"/><rect x="-6" y="-10.5" width="12" height="2.6" fill="${GRUEN}" stroke="${INK}" stroke-width="1"/><path d="M-5,-7.9V1.5M5,-7.9V1.5" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/></g>`);
   /* Der Stuhl im Raum: Ursprung unter der Sitzmitte am Boden, Lehne bei großem z */
   const stuhl = (q, T) => q.bei({ T }, q => {
-    for (const x of [-15, 12]) for (const z of [-13, 11]) q.quader([x, x + 3], [0, 19], [z, z + 3], { w: 4, ohne: "o" });
-    q.quader([-16, 16], [19, 22], [-14, 15], { ohne: "", w: 5 });
-    q.quader([-14.5, 14.5], [22, 25.5], [-14, 11], { fuell: GRUEN, w: 4, ohne: "u" });
-    const raute = () => [{ p: [[15, 80], [23, 91], [15, 102], [7, 91]], zu: true, fuell: INK, w: 0 }, RAUM.lin([[5, 0], [5, 74], [25, 74], [25, 0]], 3)]; q.quader([-15, 15], [22, 128], [11.6, 14.6], { w: 5, ohne: "u", deko: { v: raute(), h: raute() } });
+    for (const x of [-15, 12]) for (const z of [-13, 11]) q.quader([x, x + 3], [0, 11], [z, z + 3], { w: 4, ohne: "o" });
+    q.quader([-16, 16], [11, 14], [-14, 15], { ohne: "", w: 5 });
+    q.quader([-14.5, 14.5], [14, 17.5], [-14, 11], { fuell: GRUEN, w: 4, ohne: "u" });
+    const raute = () => [{ p: [[15, 78], [23, 89], [15, 100], [7, 89]], zu: true, fuell: INK, w: 0 }, RAUM.lin([[5, 0], [5, 74], [25, 74], [25, 0]], 3)]; q.quader([-15, 15], [14, 124], [11.6, 14.6], { w: 5, ohne: "u", deko: { v: raute(), h: raute() } });
   });
   return RAUM.film(id, 270, function (f, hell, dunkel, S) {
     const K = RAUM.auge({ ort: RAUM.bahn(f, [[0, [44, 72, -345]], [30, [40, 72, -345]], [62, [78, 70, -520]], [84, [78, 74, -520]], [112, [84, 84, -430]], [140, [70, 86, -430]], [168, [56, 96, -590]], [190, [44, 92, -560]], [216, [60, 78, -452]], [262, [96, 84, -430]]]),
@@ -433,7 +433,7 @@ const p119stuhl = (() => {
     const zuck = { winkel: [30, 78], hand: "offen" }, ohr = { zu: ort_(9, -19, 80), hand: "offen" };
     if (!sitzt) q.arme = f < WURF + 10 ? [{ zu: h0, hand: f < WURF ? "faust" : "offen", lage: blick > 100 ? undefined : "vorn" }, {}] : f < 90 ? [{ von: { zu: h0, hand: "offen" }, nach: {}, t: senk, hand: "offen" }, {}] : f < 138 ? [greif(ohr.zu, lauscht, { hand: "offen" }), {}] : [{ von: {}, nach: zuck, t: klemme(zuckt), hand: "offen" }, { von: {}, nach: zuck, t: klemme(zuckt), hand: "offen" }];
     else {
-      const hoch = weg(f, DA - 1, 5) - weg(f, DA + 14, 12), g = [ -1, 1 ].map(d => ({ fuss: [d * 8.5, 3 + 21 * hoch, cz - 25 - 12 * hoch] })); q.sitz = [FX, 25 + .6 * kipp, cz - 3 + kipp * .3]; q.beine = [g[0], g[1]];
+      const hoch = weg(f, DA - 1, 5) - weg(f, DA + 14, 12), g = [ -1, 1 ].map(d => ({ fuss: [d * 8.5, 3 + 21 * hoch, cz - 25 - 12 * hoch] })); q.sitz = [FX, 17 + .6 * kipp, cz - 3 + kipp * .3]; q.beine = [g[0], g[1]];
       const ruh = weg(f, DA + 20, 14), fr = [{ winkel: [118, 14], hand: "offen" }, { winkel: [118, 14], hand: "offen" }], kn = [-1, 1].map(d => ({ zu: [d * 12, 33, cz - 14], hand: "offen", lage: "vorn" }));
       q.arme = [0, 1].map(i => ruh <= 0 ? { von: {}, nach: fr[i], t: weg(f, DA - 1, 5), hand: "offen" } : { von: fr[i], nach: kn[i], t: ruh, hand: "offen", lage: "vorn" }); q.lehne = 0;
     }

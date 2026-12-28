@@ -2,6 +2,7 @@
 Stilregeln zurück. python3 quelle.py <schlüssel>/<stil> … druckt die Formen der Zeichnung (zum Bauen)."""
 import importlib.util
 import os
+import re
 import sys
 from types import SimpleNamespace
 
@@ -31,9 +32,15 @@ def _regt_markiert(name, svg, drehen=None, schieben=None):
     return f'<g data-regt="{name};s;{schieben[0]},{schieben[1]}">{svg}</g>'
 
 
+_PUNKT = re.compile(r'<circle cx="([^"]*)" cy="([^"]*)" r="[^"]*" fill="' + BH.SP.WS.FL + r'"/>(?=(?:</g>)*$)')
+
+
 def _glubsch_markiert(alt):
     def glubsch(*a, blick=None, **k):
         s = alt(*a, blick=blick, **k) if blick is not None else alt(*a, **k)
+        # Die Modelle zählen die Formen der Zeichnung; ihr Auge hat zwei Glanzpunkte. Seit jedes Auge nur
+        # noch einen trägt, steht der zweite unsichtbar im ersten, so bleiben die Nummern gültig.
+        s = _PUNKT.sub(lambda m: m[0] + f'<circle cx="{m[1]}" cy="{m[2]}" r="0.1" fill="{BH.SP.WS.FL}"/>', s or "")
         if blick and s:
             return f'<g data-blick="{blick[0]};{blick[1]},{blick[2]}">{s}</g>'
         return s

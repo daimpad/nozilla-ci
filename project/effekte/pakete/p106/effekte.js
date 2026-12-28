@@ -408,12 +408,12 @@ const p106teppich = (() => {
     /* Kaffeetisch: Hocker und Tisch reiten über die Beule, niemand unterbricht den Schluck */
     const reit = (x, breit) => { const a = h(x - breit), c = h(x + breit), m = Math.max((a + c) / 2, h(x) * 0.94); return [m, Math.atan2(a - c, 2 * breit) * 180 / Math.PI * 0.55]; };
     const Y = V - 58, gast = (x, blick, wer_, takt, saat) => {
-      const [m, w] = reit(x, 40), f_ = blick < 180 ? 1 : -1, sy = Y - 20 * G, tr = 0.5 - 0.5 * Math.cos(PI2 * klemme(ganz(f + takt, 74) / 34, 0, 1)), u = sanft(tr);
+      const [m, w] = reit(x, 40), f_ = blick < 180 ? 1 : -1, sy = Y - 16 * G, tr = 0.5 - 0.5 * Math.cos(PI2 * klemme(ganz(f + takt, 74) / 34, 0, 1)), u = sanft(tr);
       const p = { wer: wer_, x, y: Y, g: G, blick, sitz: [x, sy], beine: [0, 1].map(i => ({ fuss: [x + f_ * (15 + 3 * i) * G, Y + (i ? -4 : 2)], winkel: 0 })), augen: u > 0.5 ? "froh" : "punkt", mund: "ruhig", lid: MENSCH.lid(f, saat), arme: [{}, {}], kopf: { neig: -9 * u } };
       const k = stelle({ ...p, ding: "@@" }).kopf, unten = [x + f_ * 24 * G, sy - 26 * G], mund = [k[0] + f_ * 17.5 * G, k[1] + 5.5 * G], t = punkt(unten, mund, u), nah = blick < 180 ? 0 : 1;
       p.arme[nah] = { zu: [t[0] + f_ * 1.5 * G, t[1] + 2 * G], hand: "faust", haelt: true }; p.arme[1 - nah] = { zu: [x + f_ * 15 * G, sy - 7 * G] };
       p.ding = gedreht(t[0], t[1], -f_ * 34 * u, form("M-20,-22H20L15,18H-15Z", WEISS, 4.5) + strich(f_ > 0 ? "M-19,-14q-17,2 -13,14q3,9 16,8" : "M19,-14q17,2 13,14q-3,9 -16,8", 4.5));
-      const hocker = kiste(x - 40, sy + 4, 80, 14, WEISS, 5) + strich(`M${x - 30},${sy + 18}L${x - 36},${Y}M${x + 30},${sy + 18}L${x + 36},${Y}M${x - 33},${sy + 44}H${x + 33}`, 5);
+      const hocker = kiste(x - 40, sy + 4, 80, 14, WEISS, 5) + strich(`M${x - 30},${sy + 18}L${x - 36},${Y}M${x + 30},${sy + 18}L${x + 36},${Y}M${x - 33},${sy + 36}H${x + 33}`, 5);
       return gedreht(x, Y - m, w, bei(-x, -Y, hocker + stelle(p).svg));
     };
     const [mt, wt] = reit(960, 70), kanne = bei(0, -150, form("M-26,0L-34,-52Q-30,-74 0,-76Q30,-74 34,-52L26,0Z", WEISS, 4.5) + strich("M33,-50q26,0 20,24q-4,16 -24,16M-33,-44q-22,-6 -28,-24", 5) + kiste(-7, -88, 14, 12, INK, 2));
@@ -463,9 +463,9 @@ const p106tunnel = (() => {
     const wipp = 14 * Math.sin(zug * Math.PI), h = (links, ph) => { const t = ganz(zug / 2 + ph, 1), auf = t < 0.5 ? 1 - sanft(t * 2) : sanft(t * 2 - 1), hoch = t < 0.5 ? 0 : 46 * Math.sin(Math.PI * (t * 2 - 1)); return [auf, hoch]; };
     const [a, ah] = h(true, 0), [b, bh] = h(false, 0.5);
     const T = [1050 + 10 * wipp / 14, 640 + 90 * (1 - b)];
-    s += gedreht(T[0], T[1], -4 + 3 * Math.sin(zug * 3), `<g>${eck([[-150, 0], [150, 0], [172, 178], [-172, 178]], INK, 7) + strich("M-158,72H158", 7, WEISS) + strich("M-48,0V-40H48V0", 12) + kiste(-26, 50, 52, 46, GRUEN, 6)}</g>`, 0.94 + 0.12 * (1 - b));
-    if (!S.hl) { S.hl = handZeichnen({ haltung: "flach", ansicht: "ruecken", links: true, g: 0.62, arm: 1500, strich: 7, dreh: 10 }).ganz; S.hr = handZeichnen({ haltung: "flach", ansicht: "ruecken", g: 0.62, arm: 1500, strich: 7, dreh: -8 }).ganz; }
-    return s + bei(620 + 26 * (1 - a), 700 + 150 * (1 - a) - ah, S.hl, ` scale(${r1(100 * (0.82 + 0.26 * (1 - a))) / 100})`) + gedreht(1196 + 8 * (1 - b), 860 + 90 * (1 - b), 0, S.hr, 0.9 + 0.14 * (1 - b));
+    s += gedreht(T[0], T[1], -4 + 3 * Math.sin(zug * 3), `<g>${eck([[-150, 0], [150, 0], [172, 178], [-172, 178]], INK, 7) + strich("M-158,72H158", 7, WEISS) + strich("M-64,0V-40H64V0", 14) + kiste(-26, 50, 52, 46, GRUEN, 6)}</g>`, 0.94 + 0.12 * (1 - b));
+    if (!S.hl) { S.hl = handZeichnen({ haltung: "flach", ansicht: "ruecken", links: true, g: 0.62, arm: 1500, strich: 7, dreh: 10 }).ganz; S.hr = handZeichnen({ haltung: "griff", ansicht: "ruecken", an: "griff", g: 0.56, arm: 1500, strich: 7, dreh: -26 }).ganz; }
+    return s + bei(620 + 26 * (1 - a), 700 + 150 * (1 - a) - ah, S.hl, ` scale(${r1(100 * (0.82 + 0.26 * (1 - a))) / 100})`) + gedreht(T[0], T[1] - 38, 0, S.hr, 0.94 + 0.12 * (1 - b));
   };
   return film("p106n", 264, function (f, R, S) {
     if (f >= INNEN && f < RAUS) return innen(f, R, S);
@@ -479,7 +479,7 @@ const p106tunnel = (() => {
       if (w > 0) { const g0 = MENSCH.gang(f, { von: x0, bis: 470, y: steht, ab: REIN + 12, g: G, schritt: 15, takt: 5, blick: 90 }); p = { ...p, x: g0.x, beine: g0.beine }; }
       const be = MENSCH.beuge(u, 1.15 + 0.2 * w); if (u > 0) Object.assign(p, be, { huefte: [be.huefte[0], be.huefte[1] + 5 * w] });
       Object.assign(p, miene(f, [[0, "ernst"], [REIN, "muehe"]]));
-      const tr = koerperpunkt(p, p.blick > 80 && p.blick < 100 ? 0 : -17, 6, 25); p.arme = [{ zu: u > 0 ? [mische(tr[0], p.x + 24 * G, u), mische(tr[1], steht - 31 * G, u)] : tr, hand: "faust" }, u > 0 ? greif([p.x + 42 * G, steht - 14 * G], u, { hand: "offen" }) : {}];
+      const tr = koerperpunkt(p, p.blick > 80 && p.blick < 100 ? 0 : -17, 6, 25); p.arme = [{ zu: u > 0 ? [mische(tr[0], p.x + 66 * G, u), mische(tr[1], steht - 23 * G, u) - 5 * G * Math.sin(Math.PI * u)] : tr, hand: "faust" }, u > 0 ? greif([p.x + 42 * G, steht - 14 * G], u, { hand: "offen" }) : {}];
       const q = stelle(p); vorn = `<clipPath id="p106tl"><path d="M-400,-200H${EIN[0]}V${EIN[1] - R_}A${R_ * 0.4},${R_} 0 0 1 ${EIN[0]},${EIN[1] + R_}V1300H-400Z"/></clipPath><g clip-path="url(#p106tl)">${stelle({ ...p, vorn: mappe(q.haende[0][0], q.haende[0][1] + 11) }).svg}</g>`;
     } else {
       const u = 1 - sanft(lin(f, RAUS + 18, 18)), w = lin(f, RAUS, 34), g0 = MENSCH.gang(f, { von: 1440, bis: 1654, y: steht, ab: RAUS - 6, g: G, schritt: 15, takt: 6, blick: 90 }), DA = RAUS + 40;
@@ -487,13 +487,13 @@ const p106tunnel = (() => {
       if (f >= DA) p = spiel(f, { wer: "melone", x: 1654, y: steht, g: G, blick: 90, saat: 4, arme: [{}, {}] }, [[DA, 9, { blick: 40 }]]);
       const be = MENSCH.beuge(u, 1.3); if (u > 0) Object.assign(p, be, { huefte: [be.huefte[0], be.huefte[1] + 5 * u] });
       Object.assign(p, miene(f, [[0, "muehe"], [RAUS + 30, "ernst"], [DA + 12, "froh"]]));
-      const tr = koerperpunkt(p, f >= DA ? -17 : 0, 6, 25), rad = Math.sin(lin(f, DA + 8, 14) * Math.PI * 3) * 5 * (1 - lin(f, DA + 8, 14)); p.arme[0] = { zu: u > 0 ? [mische(tr[0], p.x + 24 * G, u), mische(tr[1], steht - 31 * G, u)] : tr, hand: "faust" };
+      const tr = koerperpunkt(p, f >= DA ? -17 : 0, 6, 25), rad = Math.sin(lin(f, DA + 8, 14) * Math.PI * 3) * 5 * (1 - lin(f, DA + 8, 14)); p.arme[0] = { zu: u > 0 ? [mische(tr[0], p.x + 66 * G, u), mische(tr[1], steht - 23 * G, u) - 5 * G * Math.sin(Math.PI * u)] : tr, hand: "faust" };
       if (u > 0) p.arme[1] = greif([p.x + 30 * G, steht - 18 * G], u, { hand: "offen" }); else if (f >= DA + 6 && f < DA + 26) p.arme[1] = greif([p.x + 3 * G, steht - 44 * G + rad], sanft(lin(f, DA + 6, 6)) * (1 - sanft(lin(f, DA + 20, 6))), { hand: "offen" });
       const q = stelle(p); vorn = `<clipPath id="p106tr"><path d="M2400,-200H${AUS[0]}V${AUS[1] - R_}A${R_ * 0.4},${R_} 0 0 0 ${AUS[0]},${AUS[1] + R_}V1300H2400Z"/></clipPath><g clip-path="url(#p106tr)">${stelle({ ...p, vorn: mappe(q.haende[0][0], q.haende[0][1] + 11) }).svg}</g>`;
     }
     /* Passantin mit Eis: schlendert hinter dem Tunnel vorbei, später steht sie am Ausgang */
     const eis = (x, y) => gedreht(x, y, 0, form("M-9,-6L0,26L9,-6Z", WEISS, 3.5) + ring(0, -15, 13, WEISS, 4) + ring(0, -33, 11, INK, 3));
-    { const steh = f >= RAUS, schl = steh && ganz(f - RAUS, 44) < 20 ? Math.sin(Math.PI * ganz(f - RAUS, 44) / 20) : 0, gx = f < INNEN ? 1010 + f * 2.3 : 1838;
+    { const steh = f >= RAUS, schl = steh && ganz(f - RAUS, 44) < 20 ? Math.sin(Math.PI * ganz(f - RAUS, 44) / 20) : 0, gx = f < INNEN ? 1010 + f * 2.3 : 1866;
       let p = { wer: "zwei-knoten", g: steh ? 3 : 2.5, x: gx, y: steh ? 850 : 640, blick: steh ? 270 : 90, lid: MENSCH.lid(f, 9), arme: [{}, {}] };
       if (!steh) { const g0 = MENSCH.gang(f, { von: 1010, bis: 1200, y: 640, ab: -4, g: 2.5, takt: 11, blick: 90 }); p = { ...p, x: g0.x, beine: g0.beine, arme: g0.arme.map(q => ({ ...q })) }; } else p.beine = fussstand(p.x, p.y, p.g, 270);
       Object.assign(p, steh ? miene(f, [[0, "ruhig"], [RAUS + 20, "staunt"], [RAUS + 44, "ruhig"]]) : MIENE.froh);

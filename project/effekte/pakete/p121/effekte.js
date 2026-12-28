@@ -412,7 +412,7 @@ const p121haube = (() => {
       const haende = [0, 1].map(j => { let q = f < STEHT ? punkt([ort[0] + (j ? 150 : -150), ort[1] + 10], [ort[0] + (j ? 150 : -150), ort[1] + 10], 1) : punkt([X + (j ? 150 : -150), YP + 10], ruhe[j], sanft(lin(f, STEHT + 1, 9))); return q; });
       HAUBEN.forEach((g, i) => {
         const a = AB[i], j = i % 2 ? 0 : 1; if (i && f < AB[i - 1]) return; // die nächste steckt darunter
-        const u = sanft(lin(f, a, HUB)), v = haus(lin(f, a + HUB, WEG)), hoch = [X + (j ? 1 : -1) * 60 * u, YP - 4 - (170 + 90 * g) * u], ab = [X + (j ? 1 : -1) * 215, mische(YP, ZIEL[i][1], 0.4)]; const w1 = Math.min(1, v * 1.6), w2 = klemme((v - 0.45) / 0.55);
+        const u = sanft(lin(f, a, HUB)), v = haus(lin(f, a + HUB, WEG)), hoch = [X + (j ? 1 : -1) * 120 * u, YP - 4 - (110 + 40 * g) * u], ab = [X + (j ? 1 : -1) * 215, mische(YP, ZIEL[i][1], 0.4)]; const w1 = Math.min(1, v * 1.6), w2 = klemme((v - 0.45) / 0.55);
         let o = f < a ? [ort[0], ort[1] - 4] : f < a + HUB ? hoch : [mische(mische(hoch[0], ab[0], w1), ZIEL[i][0], w2), mische(mische(hoch[1], ab[1], w1), ZIEL[i][1], w2)];
         const z = haube(o[0], o[1], g, R, (j ? 9 : -9) * Math.sin(Math.PI * Math.min(1, u * 0.5 + v * 0.5))); if (f < a + HUB) vor = z + vor; else t += z;
         const greift = sanft(lin(f, a - 8, 7)), los = sanft(lin(f, a + HUB + 4, 8)); if (greift > 0 && los < 1) { const kn = knauf(o[0], o[1], g), q = los > 0 ? punkt(knauf(...ab, g), ruhe[j], los) : kn; haende[j] = greift < 1 ? punkt(ruhe[j], kn, greift) : q; }
@@ -605,9 +605,9 @@ const p121staub = (() => {
         a = { ...P, ort: o, blick: f > 140 ? 176 : mische(110, 150, dr) - 26 * sanft(lin(f, KOPF, 10)), ...miene(f, [[0, "ruhig"], [RAUS, "staunt"], [66, "ruhig"], [KOPF + 6, "froh"]]), lehne: -6 * schreck, kopf: { neig: 0, dx: 0.9 * wohl * Math.sin(f * 0.62), dy: 1.4 * wohl }, arme: [0, 1].map(i => ({ von: {}, nach: { winkel: [48, 74], hand: "offen" }, t: schreck, hand: schreck > 0.4 ? "offen" : "faust" })) }; if (wohl > 0.5) a.lid = 1; }
       mehr.push([[a.ort[0], 14, a.ort[2]], () => mensch(K, a.ort, a)]); }
     /* Wer das Bild pflegt: steht hinter der Wand auf dem Tritt */
-    { const o = [-12, 52, 27], raus = sanft(lin(f, ZIEHT, 8)) * (1 - sanft(lin(f, REIN - 8, 8))), kl = KLOPF.reduce((a, t) => a + Math.sin(Math.PI * lin(f, t - 4, 7)), 0), sch = drin && f > KOPF ? kreisel / 7 : 0, vorn3 = [HX + 1.2 * sch, HY + 0.8 * sch, 8], frei = [36, 98 - 7 * kl, 50], zu = [0, 1, 2].map(i => mische(vorn3[i], frei[i], raus));
+    { const o = [-12, 52, 27], raus = sanft(lin(f, ZIEHT, 8)) * (1 - sanft(lin(f, REIN - 8, 8))), kl = KLOPF.reduce((a, t) => a + Math.sin(Math.PI * lin(f, t - 4, 7)), 0), sch = drin && f > KOPF ? kreisel / 7 : 0, vorn3 = [HX + 1.2 * sch, HY + 0.8 * sch, 8], frei = [22, 100 - 7 * kl, 48], zu = [0, 1, 2].map(i => mische(vorn3[i], frei[i], raus));
       const q = { wer: "baskenmuetze", blick: mische(0, -34, sanft(lin(f, ZIEHT + 2, 9)) * (1 - sanft(lin(f, REIN - 9, 8)))) + 10, ...miene(f, [[0, "ruhig"], [ZIEHT + 4, "muehe"], [REIN - 6, "froh"]]), lid: MENSCH.lid(f, 7), kopf: { neig: 0, dx: 0.7 * sch }, arme: [{}, {}] };
-      const nah = 0; q.arme[nah] = { zu, hand: "faust", haelt: true }; q.arme[1 - nah] = { zu: [-25.5, 88, 25], ellbogen: ort[2] > 60 ? 1 : -1, hand: "faust" };
+      q.arme[1] = { zu, hand: "faust", haelt: true };
       mehr.push([[o[0], 64, o[2]], () => ort[2] < -6 && ort[0] < X1 ? "" : (raus > 0.35 ? "" : "") + mensch(K, o, q)]);
       if (raus > 0.05 && f >= ZIEHT + 3 && f < REIN - 1) { const h = zu, sp = plus(h, [6 + 3 * kl, STIEL * (0.95 - 0.12 * kl), 4 + 5 * kl], mische(0.4, 1, raus)); mehr.push([plus(h, [0, 0, -2]), () => ort[2] < 0 ? "" : wedel(K, h, sp, f)]); }
     }
@@ -616,7 +616,7 @@ const p121staub = (() => {
 })();
 /* ---- 1215 Brotkorb am Seil ----------------------------------------------- */
 const p121korb = (() => {
-  const G = 3.1, YF = 930, WAND = 900, TX = 1240, ROLLE = [1300, 506], SEIL = 0.105, FX = 1392, HANG = 176, RAND = 0, AN = [44, 88, 122, 164], GREIF = [51, 92, 126, 213], WEG = [62, 98, 132, 226], NACHT = [[74, 82], [106, 114], [140, 148]], NAH = [174, 190, 200, 212], REGAL = 700, SX = 1590;
+  const G = 3.1, YF = 930, WAND = 900, TX = 1240, ROLLE = [1300, 506], SEIL = 0.105, FX = 1392, HANG = 176, RAND = 0, AN = [44, 90, 124, 164], GREIF = [51, 94, 128, 213], WEG = [61, 97, 131, 226], WURF = 7, FLUG = 11, NACHT = [[79, 84], [115, 120], [149, 154]], NAH = [174, 190, 200, 212], REGAL = 700, SX = 1590;
   const seilY = x => ROLLE[1] - (ROLLE[0] - x) * SEIL;
   /* Ware mit Boden bei (0, 0) */
   const ware = t => t === 0 ? form("M-88,-6C-108,-44 -74,-92 0,-94C74,-92 108,-44 88,-6Q0,4 -88,-6Z", WEISS, 5) + strich("M-46,-78Q-30,-58 -36,-34M-8,-84Q8,-62 2,-36M32,-80Q46,-60 40,-38", 5)
@@ -645,7 +645,7 @@ const p121korb = (() => {
     /* Zimmer im Schnitt: Boden, Decke, Wand mit Fensteröffnung */
     s += ohne(WAND, 130, 1300, 800, nacht ? R : WEISS) + kiste(WAND - 22, 100, 1340, 34, INK, 0) + kiste(WAND - 22, YF, 1340, 34, INK, 0) + kiste(WAND - 22, 100, 34, 330, INK, 0) + kiste(WAND - 22, 818, 34, 140, INK, 0) + kiste(WAND - 46, 800, 82, 20, WEISS, 5);
     s += form(`M${WAND + 14},430H${WAND + 130}V812H${WAND + 14}`, "none", 0) + kiste(WAND + 14, 418, 150, 12, WEISS, 4) + form(`M${WAND + 24},430Q${WAND + 70},600 ${WAND + 24},770Z`, WEISS, 4);
-    /* Regal: jeden Morgen ein Stück mehr */
+    /* Regal: Jedes Stück fliegt in hohem Bogen hinauf */
     s += kiste(SX, REGAL, 560, 20, WEISS, 5) + kiste(SX + 40, REGAL + 20, 16, 40, INK, 3) + kiste(SX + 480, REGAL + 20, 16, 40, INK, 3);
     const PLATZ = [420, 280, 172], stueck = t => bei(SX + PLATZ[t], REGAL - 2, `<g transform="scale(${[0.72, 0.72, 0.78][t]})">${ware(t)}</g>`);
     for (let t = 0; t < tag; t++) s += stueck(t);
@@ -660,12 +660,14 @@ const p121korb = (() => {
     const sw = f < an ? (i === 0 ? 9 - 4 * Math.sin(f * 0.3) : 9) * (1 - 0.6 * lin(f, an - 8, 8)) : feder(f - an, i === 3 ? 7 : 12, 0.42, 9) - 9 * lin(f, ab - 3, 5) * (i < 3 ? 1 : 0);
     const korb_ = f >= an - dn ? korb(bx, sw, genommen ? null : i) : "";
     /* Figur */
-    const p = i < 3 ? spiel(f, { wer: "zwei-flechtzoepfe", x: FX, y: YF, g: G, blick: i ? 270 : 262, saat: 4, arme: [{}, {}] }, [[WEG[i], 9, { blick: 62 }]]) : spiel(f, { wer: "zwei-flechtzoepfe", x: FX, y: YF, g: G, blick: 270, saat: 4, arme: [{}, {}] }, [[WEG[3], "geh", 1578, { dauer: 17 }], [WEG[3] + 29, 11, { blick: 34, x: 1526 }]]);
-    const zuKorb = [[TX + 74, seilY(TX) + HANG - 8], [TX + 60, seilY(TX) + HANG - 30]], g0 = GREIF[i];
+    const p = i < 3 ? spiel(f, { wer: "zwei-flechtzoepfe", x: FX, y: YF, g: G, blick: i ? 270 : 262, saat: 4, arme: [{}, {}] }, [[WEG[i], 7, { blick: 62 }]]) : spiel(f, { wer: "zwei-flechtzoepfe", x: FX, y: YF, g: G, blick: 270, saat: 4, arme: [{}, {}] }, [[WEG[3], "geh", 1578, { dauer: 17 }], [WEG[3] + 29, 11, { blick: 34, x: 1526 }]]);
+    let fliegt = ""; const zuKorb = [[TX + 74, seilY(TX) + HANG - 8], [TX + 60, seilY(TX) + HANG - 30]], g0 = GREIF[i];
     if (i < 3) {
       Object.assign(p, miene(f, [[0, "ruhig"], [an - 10, "froh"]]));
-      const u = sanft(lin(f, g0 - 7, 7)), z = sanft(lin(f, g0 + 4, 8)), kp = koerperpunkt(p, 0, 23, 40), tr = [mische(TX, kp[0], z), mische(seilY(TX) + HANG + 14, kp[1] + 34, z)], griffe = [[tr[0] + (i === 2 ? 14 : 58), tr[1] - 18], [tr[0] - (i === 2 ? 14 : 52) * z + 58 * (1 - z), tr[1] - 34]];
-      if (u > 0) p.arme = griffe.map(q => greif(q, u, { hand: "faust", haelt: true }, {})); if (genommen) p.ding = bei(tr[0], tr[1], ware(i));
+      const u = sanft(lin(f, g0 - 7, 7)), z = sanft(lin(f, g0 + 4, 6)), kp = koerperpunkt(p, 0, 23, 40), ab_ = WEG[i] + WURF, holt = sanft(lin(f, ab_ - 6, 4)) * (1 - lin(f, ab_ - 2, 2)), wirft = lin(f, ab_ - 2, 3), WO = [FX + 96, YF - 70 * G], tr = punkt([mische(TX, kp[0], z) - 10 * holt, mische(seilY(TX) + HANG + 14, kp[1] + 34, z) + 26 * holt], WO, wirft), geworfen = f >= ab_, griffe = [[tr[0] + (i === 2 ? 14 : 58), tr[1] - 18], [tr[0] - (i === 2 ? 14 : 52) * z + 58 * (1 - z), tr[1] - 34]];
+      if (u > 0 && !geworfen) p.arme = griffe.map(q => greif(q, u, { hand: "faust", haelt: true }, {})); if (genommen && !geworfen) p.ding = bei(tr[0], tr[1], ware(i));
+      if (geworfen) { const r = 1 - sanft(lin(f, ab_ + 4, 9)), v = lin(f, ab_, FLUG), zl = [SX + PLATZ[i], REGAL - 2], g = mische(1, [0.72, 0.72, 0.78][i], v), dreht = 360 * v; p.arme = [[8, 6], [-4, -16]].map(q => greif([WO[0] + q[0], WO[1] + q[1]], r, { hand: "offen" }, {})); if (r <= 0) p.arme = [{}, {}];
+        fliegt = gedreht(mische(WO[0], zl[0], v), mische(WO[1], zl[1], v) - 190 * 4 * v * (1 - v) - 40 * g * Math.sin(Math.PI * v), dreht, bei(0, 0, ware(i)), g) + (v >= 1 ? schlag(f - ab_ - FLUG, zl[0], zl[1] - 40, 74, 5, -2.8, -0.3, 26, 6) : ""); }
     } else {
       Object.assign(p, miene(f, [[0, "ruhig"], [an - 12, "froh"], [an + 4, "staunt"], [NAH[2], "ratlos"], [GREIF[3] - 2, "ernst"], [250, "froh"]]));
       const vorb = sanft(lin(f, an - 12, 9)) * (1 - sanft(lin(f, an + 6, 8))), neig = sanft(lin(f, an + 4, 9)) * (1 - sanft(lin(f, GREIF[3] + 6, 8))); if (neig > 0 && f < WEG[3]) { const be = MENSCH.beuge(0.42 * neig, 0.5); p.lehne = be.lehne; p.huefte = be.huefte; p.seh = [0.4, -0.8 * neig]; }
@@ -677,7 +679,7 @@ const p121korb = (() => {
         if (f >= GREIF[3] + 2) { const im = f < 250 ? [h[0] + (f < WEG[3] ? -17 : 19), h[1] - 8] : [teller[0] + 7, teller[1] - 12]; p.ding = bei(im[0], im[1] + (f < 250 ? 6 : 0), `<g transform="scale(1.25)">${ware(3)}</g>`); }
       }
     }
-    const fig = stelle(p).svg;
+    const fig = stelle(p).svg + fliegt;
     s += i < 3 ? (genommen ? korb_ + fig : fig + korb_) : (genommen ? korb_ + fig : fig + korb_);
     if (f < 90 || i === 3) s += schlag(f - an, ROLLE[0], ROLLE[1] - 4, 36, 5, -1.9, 0.6, 30, 6);
     /* Glasglocke über dem Krümel */
@@ -961,13 +963,12 @@ ruhig("p121meer", [
 ]);
 ruhig("p121staub", [
   ["halbglatze", "reicht0", 0, 25],
-  ["baskenmuetze", "reicht1", 132, 135],
   ["halbglatze", "ganz", 136, 145],
 ]);
 ruhig("p121korb", [
-  ["zwei-flechtzoepfe", "ganz", 77, 86],
-  ["zwei-flechtzoepfe", "ganz", 109, 118],
-  ["zwei-flechtzoepfe", "ganz", 143, 152],
+  ["zwei-flechtzoepfe", "ganz", 80, 88],
+  ["zwei-flechtzoepfe", "ganz", 116, 124],
+  ["zwei-flechtzoepfe", "ganz", 150, 158],
   ["zwei-flechtzoepfe", "hand0", 218, 226],
   ["zwei-flechtzoepfe", "hand1", 221, 230],
 ]);

@@ -486,7 +486,7 @@ const p120mikro = (() => {
 
 /* ---- 1202 Zahl auf dem Knie ------------------------------------------------------ */
 const p120knie = (() => {
-  const id = "p120kn", B = 912, G = 6.4, FX = 838, SY = B - 150, NX = 1072, NY = SY - 22, K = .74, TISCH = 566;
+  const id = "p120kn", B = 912, G = 6.4, FX = 838, SY = B - 108, NX = 1072, NY = SY - 22, K = .74, TISCH = 566;
   const TAUSCH = 166, KIPPT = 184;
   const rede = (t, s = 0) => .12 + .88 * Math.abs(Math.sin(t * .56 + s) * Math.cos(t * .21 + s));
   /* Neun mit einem Loch, das der Mund ist */
@@ -509,7 +509,7 @@ const p120knie = (() => {
       // Tischchen, Hocker, Koffer der Zahl
       s += strich(`M${TISCH},730V${B - 6}M${TISCH - 44},${B - 4}H${TISCH + 44}`, 9) + kiste(TISCH - 84, 716, 168, 15, WEISS, 5.5);
       s += kiste(1252, B - 112, 150, 104, INK, 5.5) + kiste(1300, B - 130, 54, 20, WEISS, 5) + kiste(1262, B - 84, 130, 8, WEISS, 0) + kiste(1318, B - 92, 18, 24, WEISS, 4);
-      s += strich(`M${FX - 62},${SY + 22}L${FX - 82},${B}M${FX + 62},${SY + 22}L${FX + 82},${B}M${FX - 72},${SY + 96}H${FX + 72}`, 9) + kiste(FX - 92, SY + 4, 184, 20, INK, 5);
+      s += strich(`M${FX - 62},${SY + 22}L${FX - 82},${B}M${FX + 62},${SY + 22}L${FX + 82},${B}M${FX - 72},${SY + 72}H${FX + 72}`, 9) + kiste(FX - 92, SY + 4, 184, 20, INK, 5);
       // Das Glas: Tisch, ihr Mund, seine Hand, sein Mund
       const mundF = [FX + 66, SY - 350], mundN = zu(-70, -330), tisch = [TISCH + 10, 662], ueber_ = [NX - 130, SY - 170];
       const greift = weg(f, 104, 10) - weg(f, TAUSCH + 2, 10), t1 = weg(f, 114, 12), t2 = weg(f, 150, 13), t3 = weg(f, TAUSCH + 4, 12), t4 = weg(f, 208, 12);
@@ -927,7 +927,7 @@ const p120menue = (() => {
     /* ---- Kellner ---- stellt Gang 2 und 3 hin; dann will er noch etwas sagen */
     const KP = [74, 0, -38], stellt = [27, 59].map(a => sanft(lin(f, a, 5)) * (1 - sanft(lin(f, a + 7, 7)))), st = Math.max(...stellt), winkt = sanft(lin(f, 122, 9));
     if (f < 190) {
-      const tab = [54, 66, -60], hand = punkt3(punkt3([62, 48, -58], [38, TY + 6, -48], st), [48, 106, -56], winkt);
+      const tab = [54, 66, -60], hand = punkt3(punkt3([62, 36, -48], [38, TY + 6, -48], st), [48, 106, -56], winkt);
       mehr.push([[KP[0], 20, KP[2]], K => RAUM.mensch(K, KP, { wer: "lang-gewellt", blick: -62, lehne: 14 * st, lid: MENSCH.lid(f, 6), ...miene(f, [[0, "ruhig", { seh: [.2, .3] }], [100, "staunt", { seh: [.4, 0], mund: "ruhig" }], [122, "ruft", { brauen: "hoch", seh: [.4, 0] }], [146, "ratlos", { seh: [.3, 0] }]]), arme: [{ zu: hand, hand: winkt > .5 ? "zeigen" : "faust", lage: "vorn" }, { zu: [90, 58, -50], hand: "offen", lage: "vorn" }] })]);
       mehr.push([[88, 63, -66], K => oval(K, [88, 62, -58], 25, INK) + oval(K, [88, 63.5, -58], 22, WEISS, 3) + (f < 29 ? teller(K, [80, 64, -58], 2, true) : "") + (f < 61 ? teller(K, [f < 29 ? 98 : 88, 64, -60], 3, true) : "")]);
     }

@@ -26,7 +26,7 @@
    "stil": "umriss",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/yeti-umriss.svg",
-   "sha256": "794d4d0966cc303d49c1edfeb893709842d1aa1fe5cc5bd3b8e99c732cbb5454"
+   "sha256": "cd69e5fc9524d40e0be4f77adcecb7a55d24a3df3d7294047b24c98cbfbad61d"
   },
   {
    "schluessel": "yeti",
@@ -36,7 +36,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/yeti-flaechig.svg",
-   "sha256": "de8fe14ccd8a3d8db54d4526bc1760ec91a67f28a179d300ec9be929c7f5f5e6"
+   "sha256": "e3b804d6f6b26feae8532c5111c2568aaa14ade4438289290f4cb74e3fabe690"
   },
   {
    "schluessel": "gorilla",
@@ -46,7 +46,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/gorilla-flaechig.svg",
-   "sha256": "7eb8219f7afb4d67c965495cd981c77a41d6d3bdb3a4b9bb59bdb1814fee3d99"
+   "sha256": "f3fe374be4ead432470e858865e54cd3e9be2b00baa26577e0d28526a20622d7"
   },
   {
    "schluessel": "ideenvogel",
@@ -56,7 +56,7 @@
    "stil": "umriss",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/ideenvogel-umriss.svg",
-   "sha256": "7b2851b7393035f1f373371453eb2c3711342a4145ff5ec91b60df3711c4e559"
+   "sha256": "07a079053ea6c927f2b680f147c47a8ef2e6721634bb5615eb2f46cd6b38030a"
   },
   {
    "schluessel": "ideenvogel",
@@ -66,7 +66,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/ideenvogel-flaechig.svg",
-   "sha256": "bbd1680724cca8f2c5c2bb58edea0c4e41431a0e0ede83ff0a3ce8c57ed959f6"
+   "sha256": "5402210990d19e2494941d3a15accc1aea839adbe5d413b5d553cdafd3f5f9ac"
   },
   {
    "schluessel": "schnecke",
@@ -76,7 +76,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/schnecke-verfeinert.svg",
-   "sha256": "e030bbe5e1bff4636631de472580d97fe79db7a3e8c9bec8de3350250f57e35c"
+   "sha256": "c757db4900bc7c45f8fdd7e7dbd7d1fa40fb50af85be455271d3176025b5c3d7"
   },
   {
    "schluessel": "eule",
@@ -86,7 +86,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/eule-verfeinert.svg",
-   "sha256": "b62c9138561ede65673cba8a63ac653db863e08f0c029bc225e2d00d7206a504"
+   "sha256": "6ea8f9a5a8006f9460d221d53a373fea611b6db6aad43207589868926f7d50a9"
   },
   {
    "schluessel": "eule",
@@ -96,7 +96,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/eule-flaechig.svg",
-   "sha256": "020fd1acd3bf860aee882d571edd5f4ca3414c9ae6fad26594b945d41cf0decf"
+   "sha256": "ced1efab59dde1730d261d0a831be9045960341d028e9be17ef61e783c3922cd"
   },
   {
    "schluessel": "datenhamster",
@@ -106,7 +106,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/datenhamster-verfeinert.svg",
-   "sha256": "2b9a5894baa8c1b15668967245df6a5138fcf501c882ce3bbf9139ab572382c6"
+   "sha256": "b5dcb4c6ce862c4d28a0a1a289e8779d050af2c523998cb5c080e435ad23542a"
   },
   {
    "schluessel": "datenhamster",
@@ -116,7 +116,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/datenhamster-flaechig.svg",
-   "sha256": "32c3bbddc8367293a61f1c823a4c7385979cd900bf7bebc73b1c50cc97cda1a0"
+   "sha256": "c670ac420c960bd7c60e45602199027b5580f4b4272e8f9bfc762a5fb567b2fb"
   },
   {
    "schluessel": "goldfisch",
@@ -126,7 +126,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/goldfisch-verfeinert.svg",
-   "sha256": "9d514d68b5fe3f10b4d2bc709948d6f723d54c981ae3475aea20ed111fccbbc1"
+   "sha256": "368792f55ed6158cd0c77c2ea2607904a6e9edc48d4e52bedf657010e092c40a"
   },
   {
    "schluessel": "krake",
@@ -136,7 +136,7 @@
    "stil": "bestand",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/krake-bestand.svg",
-   "sha256": "449446f70c651e2a08f2d27ffb55914720dcef2d5ff21cec4ed651a065f5edac"
+   "sha256": "c756d822ef5db35bd9b49d0f59bff968658030770caca385f138f34e0aae20bd"
   },
   {
    "schluessel": "krake",
@@ -146,7 +146,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/krake-flaechig.svg",
-   "sha256": "9cab3be6f9542e791f412f6afee502af22ceec8a00092b423b1575c9d146e289"
+   "sha256": "fc68d17a633fed6e9f6080d99cd1e3e6a5fe9ec6b70751afdfa3f4e7b1223890"
   },
   {
    "schluessel": "papagei",
@@ -156,7 +156,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/papagei-verfeinert.svg",
-   "sha256": "858bdc7862a74ae9007a005470f36b2f082555f6e47147862a81c1b6cf67401a"
+   "sha256": "6529b8b7f9c2bb7e715e7155ebb23bc012839102126ff04ac100fe084de147c2"
   },
   {
    "schluessel": "papagei",
@@ -166,7 +166,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/papagei-flaechig.svg",
-   "sha256": "89b8f9356b711e55b483c8fb6941ab06384e18694355ac84a002ea2a38ce40f9"
+   "sha256": "eda8ce8a3755cd23409b6661361a59ac8a91ba31a1e9c7131bb44ae53809b83a"
   },
   {
    "schluessel": "strauss",
@@ -186,7 +186,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/faultier-verfeinert.svg",
-   "sha256": "2b6d594c5c4c06a904a3f9219a4928f2336a67372fe1b66b70eb495ce9ffdfa6"
+   "sha256": "a3a56218115aa7610009d6e58ae82b2132806308ac538e5abc38d1dbe5423b05"
   },
   {
    "schluessel": "schatzdrache",
@@ -196,7 +196,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/schatzdrache-verfeinert.svg",
-   "sha256": "71e0dbfb3ecb3acc1853a5a86f9640e40b4fb6bf81ed62df2d23c93c130dfce2"
+   "sha256": "2c32ce85ac07f99d1b82ad30271a9651a9fa11dbc6a2f5b3f8fc0da94d24a1d3"
   },
   {
    "schluessel": "schatzdrache",
@@ -206,7 +206,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/schatzdrache-flaechig.svg",
-   "sha256": "617982a8218e43e385b65bc98409e2ec4bfb1550c004adac9627264544f22d20"
+   "sha256": "5b2b0e21f51008af2db79977995c6fd996c3ae06b4b8672a88674c56a1419e45"
   },
   {
    "schluessel": "hydra",
@@ -216,7 +216,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/hydra-verfeinert.svg",
-   "sha256": "6fdbcb8a31c0c2226c7c2c435abf7c04b76a24ba2d1371d9d5e57575218c2623"
+   "sha256": "d77efb82f5a49499fc90e7c609876e82be80a1f45dd89d8f88b0b53cb0fa3e7e"
   },
   {
    "schluessel": "hydra",
@@ -226,7 +226,7 @@
    "stil": "verfeinert-flaechig",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/hydra-verfeinert-flaechig.svg",
-   "sha256": "e5696bb2d7244a50770512325c726d3b19de4450aabff84164deda08769f12ff"
+   "sha256": "6dd7202fc6813595de46d7ab0afa235552f17e0f73d2486768850a1049d4a9ee"
   },
   {
    "schluessel": "chamaeleon",
@@ -236,7 +236,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/chamaeleon-verfeinert.svg",
-   "sha256": "264a64472a549b2c90002c36f78bb82112e03dd36143a2fc0d809aee54d86104"
+   "sha256": "30617c97d28ccd8c6d470956429a823281605e4847becd6b5ec7c82c59c05374"
   },
   {
    "schluessel": "chamaeleon",
@@ -246,7 +246,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/chamaeleon-flaechig.svg",
-   "sha256": "e7a26538fa163bd03633169b8436f662cdae2187f9b34b1e2db9aa25c0c03b88"
+   "sha256": "c33c5c451a93759fceb62fe8a4bb3fb66b8e3b59c8ee4c1b0dfd4471e569a701"
   },
   {
    "schluessel": "lemminge",
@@ -256,7 +256,7 @@
    "stil": "bestand",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/lemminge-bestand.svg",
-   "sha256": "022f441e17c9f177aadfceb15d5405102f123bf3cfcd867f4162d7fd97542a18"
+   "sha256": "d67b6d602e43413a789fd8d294fcd4ebf896800eef2aed608d797f4b75ed3463"
   },
   {
    "schluessel": "lemminge",
@@ -266,7 +266,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/lemminge-flaechig.svg",
-   "sha256": "d0320f4abf140cd641500be79482c3b19bb6fe6ee5d540892654b95eb95adc96"
+   "sha256": "1918b7521747aa7220ece57b1b4277b98b5c6f1fcc7ce98fdda75cdc0a35f932"
   },
   {
    "schluessel": "biber",
@@ -276,7 +276,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/biber-verfeinert.svg",
-   "sha256": "59b7fc997425164e81156d1e6d588cd93897e34d14ad7ab23744fa09bb00ac45"
+   "sha256": "ed40c12831d541770593d5cb0ae62ca92f100416bbfb43bd82b0cefd5d4d880c"
   },
   {
    "schluessel": "pfau",
@@ -296,7 +296,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/angsthase-verfeinert.svg",
-   "sha256": "7e5ebb413d5fd80337f79a8bd880297d029d56a5cf5f69c60eed39fa9e2a1d1f"
+   "sha256": "fdfc9d7e0d6c87a1eba39ded010bddff0d67bdd1ddfbe85765ce7955f93a2e00"
   },
   {
    "schluessel": "angsthase",
@@ -306,7 +306,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/angsthase-flaechig.svg",
-   "sha256": "d395d68aca543fd99dd1dce01fc520553a7f5110f8218780ff8e566cca6e3f26"
+   "sha256": "da2a96cdc7aa85e27d49be6ebca970ef9f5e614fd116770e4e042dcbd825a4ce"
   },
   {
    "schluessel": "kugelfisch",
@@ -316,7 +316,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/kugelfisch-verfeinert.svg",
-   "sha256": "236027b030b625eca79aad293fc31c239acd0937a19d108c1ede21c8a09be3cc"
+   "sha256": "02e8a5e97cfffd5acf4e30d9b8fa82314b122ea2417149aebc8735387d3dee7b"
   },
   {
    "schluessel": "kugelfisch",
@@ -326,7 +326,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/kugelfisch-flaechig.svg",
-   "sha256": "042d82b39f1a82406239d4f6f3be2f2a4694ba407ddecad5e0fec7605af9863a"
+   "sha256": "2d4b91c50b218fc84fab06739696e85eeb68a49541e68c57e56c0fa6043f0372"
   },
   {
    "schluessel": "bedenkentraeger",
@@ -336,7 +336,7 @@
    "stil": "verfeinert",
    "zeichnung": "verfeinert",
    "datei": "project/assets/wesen/fassungen/bedenkentraeger-verfeinert.svg",
-   "sha256": "2fc03f867c4fc6e06ec0dd4a926de40d3d11b7247b7bf943c99182422fe1be62"
+   "sha256": "5d2d1e15c066c3be0ad801f65455798b7e4813ec07958ac41d31d8c7b7c26565"
   },
   {
    "schluessel": "bedenkentraeger",
@@ -346,7 +346,7 @@
    "stil": "flaechig",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/bedenkentraeger-flaechig.svg",
-   "sha256": "a9b5e9e6e4920d5f892a36fdde6f5e4a813c0bbb07495d944ffd93cf7d82f0ed"
+   "sha256": "3c3115069c9f5052e9a2b49b0b4265710639bf4b6fc89c3dcc24cf69ac247c80"
   },
   {
    "schluessel": "erdmaennchen",
@@ -356,7 +356,7 @@
    "stil": "bestand",
    "zeichnung": "bestand",
    "datei": "project/assets/wesen/fassungen/erdmaennchen-bestand.svg",
-   "sha256": "411b4dc2cb01bced8f3854064da60a80a505ce704a728e111d47122b7d044ea4"
+   "sha256": "dd2ae8072d015db4dc75dd35bd26f298a44333ea253c4ae827a117c48862be03"
   },
   {
    "schluessel": "tier:taube",

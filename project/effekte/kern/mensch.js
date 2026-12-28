@@ -15,11 +15,12 @@
                     { winkel: [a, b] }       a Oberarm (0 hängt, 90 waagerecht nach vorn oder außen, 180 hoch), b Beugung;
                                              quer: [a, b] gilt daneben, solange die Figur von vorn oder hinten zu sehen ist
                     { von: …, nach: …, t }   Übergang zwischen zwei Armen auf einem Weg, den ein Arm gehen kann
-          dazu      hand: locker, offen, zeigen, faust, daumen; handwinkel; ellbogen (−1 bis 1); lage: hinten, zwischen,
+          dazu      hand: locker, offen, zeigen, faust, daumen; handwinkel; ellbogen (−1 bis 1, nie gegen das Gelenk); lage: hinten, zwischen,
                     vorn, kreuzt; haelt: die Hand schließt sich über `ding`
    beine  je Seite  { fuss: [X, Y], winkel }  Sohle an diesen Punkt, winkel: Ferse hoch positiv, Spitze hoch negativ
                     { winkel: [a, b], fusswinkel }   a Oberschenkel nach vorn, b Knie
-   huefte [dx, dy] in Einheiten; sitz: [X, Y] setzt das Gesäß auf diesen Punkt
+   huefte [dx, dy] in Einheiten; sitz: [X, Y] setzt das Gesäß auf diesen Punkt; die Sitzfläche liegt
+          14 bis 17 Einheiten über dem Boden und die Füße stehen davor, sonst sieht Sitzen wie Stehen aus
    lehne  Rumpf um die Hüfte, kruemme  Rundung des Rückens, beides in Grad nach vorn; vor: von vorn oder hinten gebeugt, 0 bis 1
    kopf   { neig, dx, dy }; augen, brauen, mund wie in FIGUR.md; seh: [x, y] von −1 bis 1; lid: 0 offen, 1 zu
    ding   liegt vor dem Körper und hinter dem nahen Arm; hinten, vorn: ganz hinter oder vor der Figur
@@ -111,6 +112,9 @@ const MENSCH = (() => {
     const w = winkelVon(S, T, seite);          // 0 unten, 90 außen, ±180 oben, negativ innen
     return seite * (w < -100 ? 1 : w < 20 ? -1 : w < 62 ? -1 + 2 * weich((w - 20) / 42) : 1);
   }
+  /* Ein Ellbogen beugt nie nach innen (Auftraggeber, 28. 12. 2026): Eine Angabe wirkt nur, wo beide Seiten möglich sind (weit draußen,
+     schräge Ansicht) oder den Arm flacher macht. Widerspricht sie dem Gelenk, gilt das Gelenk. bahn: Zwischenlage einer Drehung */
+  const ellbogen = (a, c) => a.ellbogen === undefined ? c : a.bahn || a.ellbogen * c > 0 ? a.ellbogen : c + (a.ellbogen - c) * (1 - Math.min(Math.abs(c), 1));
   /* seite: zu welcher Seite des Bilds „außen“ liegt. Von hinten gesehen sind die Seiten vertauscht, die Arme hängen auch dort neben dem Körper */
   function arm(a, S, seite, st, f, welt, nah) {
     const vorn = Math.abs(st) > .5 ? f : seite;
@@ -120,7 +124,7 @@ const MENSCH = (() => {
     }
     let r;
     if (a.zu) {
-      const T = welt(a.zu), c = a.ellbogen ?? ellbogenseite(S, T, seite, st, f), k = knochen(S, T, OBERARM, UNTERARM + HANDTIEFE, c);
+      const T = welt(a.zu), c = ellbogen(a, ellbogenseite(S, T, seite, st, f)), k = knochen(S, T, OBERARM, UNTERARM + HANDTIEFE, c);
       let o = winkelVon(S, k.E, vorn), u = winkelVon(k.E, k.T, vorn);
       if (o < -115) o += 360;                  // nach hinten hebt sich ein Arm höchstens bis 115 Grad
       const l1 = Math.hypot(k.E[0] - S[0], k.E[1] - S[1]), l2 = Math.hypot(k.T[0] - k.E[0], k.T[1] - k.E[1]) - HANDTIEFE;
@@ -158,10 +162,32 @@ const MENSCH = (() => {
     return [von.length && nach.length ? Math.round((nach[0][0] - von[0][0]) * 4) / 4 : 0, von.length ? Math.round(seh[1] * .22 * R * 4) / 4 * .8 : 0];
   }
   const wandert = (x, y, dx, dy) => { const k = Math.max(1 - (x * x + y * y) / (R * 1.07) ** 2, 0) ** .95; return [x + dx * k, y + dy * k]; };
-  /* Hinter Gläsern sitzen die Augen mitten im Glas der gespeicherten Richtung und wandern mit ihm; der Blick rückt sie darin nur wenig (build-ausdruck.py, BRILLE_BLICK) */
-  function glasaugen(p, th, augen) {
-    const n = Math.round(th / 45) * 45 * RAD, seh = p.seh || [0, 0], d = versatz(p, th), profil = Math.abs(Math.sin(n)) > .9;
-    return augenplatz(n, augen, [0, 0]).pos.map(([ex, c]) => { const [x, y] = wandert(profil ? Math.sign(ex) * 10.3 : ex, -.12 * R, ...d); return [x + .6 * seh[0], c, y + .12 * R + .7 * seh[1]]; });
+  /* Brille aus starren Gläsern (grund.py, Gestell): Jedes Glas ist eine Scheibe vor dem Gesicht, die zur Seite nur schmaler
+     wird; im Profil steht allein das nahe Glas vor dem Gesicht. seh rückt das Gestell mit dem Gesicht, die Augen darin nur wenig */
+  function glaeser(p, th) {
+    const G = KOPF[p.wer].glas, t = th * RAD, c = Math.cos(t), st = Math.sin(t), [dx, dy] = versatz(p, th).map(v => v * .8), aus = [];
+    for (const q of [-1, 1]) {
+      const tief = G.vor * c - q * G.cx * st, quer = Math.max(Math.abs(Math.cos(t + q * G.woelb)), G.schmal / G.rx);
+      if (c > -.55) aus.push({ q, tief, x: q * G.cx * c + G.vor * st + dx * Math.abs(c), dy, quer });
+    }
+    aus.sort((a, b) => a.tief - b.tief); return Math.abs(st) > .9 ? aus.slice(-1) : aus;
+  }
+  function brille(p, th, w) {
+    const G = KOPF[p.wer].glas, l = glaeser(p, th); if (!l.length) return "";
+    const st = Math.sin(th * RAD), c = Math.cos(th * RAD), breit = v => z1(v / 2.5 * w), y = G.y + l[0].dy, rand = (e, a) => [e.x + a * G.rx * e.quer, y], f = st < 0 ? -1 : 1;
+    const zug = (...q) => `<path d="${offen(q)}" fill="none" stroke="${INK}" stroke-width="${breit(G.w)}" stroke-linecap="round"/>`;
+    let s = Math.abs(st) > .2 ? zug(rand(l[l.length - 1], -f * .92), [-f * 14.6 * Math.abs(c), G.y - .7]) : l.map(e => zug(rand(e, e.q * .92), [e.q * 15.2 * c, G.y - .5])).join("");
+    if (l.length > 1) { const [a, b] = [...l].sort((a, b) => a.x - b.x), xa = a.x + G.rx * a.quer, xb = b.x - G.rx * b.quer; if (xb - xa > .3) s += zug([xa, y + .6], [(xa + xb) / 2, y - .6], [xb, y + .6]); }
+    for (const e of l) for (const t of G.formen) if (t.q === e.q) {
+      const q = []; for (let i = 0; i < t.p.length; i += 2) q.push([e.x + t.p[i] * e.quer, e.dy + t.p[i + 1]]);
+      const d = t.hart ? "M" + q.map(P).join("L") + (t.zu ? "Z" : "") : t.zu ? rund(q) : offen(q);
+      s += `<path d="${d}" fill="${t.f}" stroke="${t.c}" stroke-width="${breit(t.w)}" stroke-linejoin="${t.hart ? "miter" : "round"}" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+  function glasaugen(p, th) {
+    const G = KOPF[p.wer].glas, st = Math.sin(th * RAD), seh = p.seh || [0, 0], profil = Math.abs(st) > .9, rand = G.frei ? 11.8 : 99; if (G.dunkel || Math.cos(th * RAD) < -.2) return [];
+    return glaeser(p, th).sort((a, b) => a.x - b.x).map(e => { const r = profil ? 1.5 : Math.min(2.35, G.rx * e.quer * .48); return [klemme(e.x - (profil ? 4.6 * Math.sign(st) : 0), -rand, rand) + .6 * seh[0], Math.min(1, 3 * r / 7), G.auge + e.dy + .12 * R + .7 * seh[1], r]; });
   }
   /* Ein unbekannter Name ließe Auge, Braue oder Mund einfach weg: lieber ein Fehler in der Probe. augen „keine“ ist für Motive, die die Augen selbst zeichnen */
   const NAMEN = { augen: ["keine", "punkt", "gross", "klein", "froh", "sanft", "zu", "halb", "kneifen"], brauen: ["keine", "hoch", "weit", "gerade", "tief", "sorge", "aerger", "skeptisch"],
@@ -172,12 +198,12 @@ const MENSCH = (() => {
     const dy = seh[1] * .22 * R, Y = v => dy + v * R, wm = w * .74, wf = w * .82;
     const zieh = (d, b = wm) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, linie = (a, b, c, d, br) => zieh(`M${P([a, b])}L${P([c, d])}`, br), bogen = (a, b, c, d, e, g, br) => zieh(`M${P([a, b])}Q${P([c, d])} ${P([e, g])}`, br);
     let { mx, pos } = augenplatz(t, augen, seh), bz = 0, s = "";
-    const glas = KOPF[p.wer]?.glas; if (glas) pos = glasaugen(p, th, augen);
+    const glas = KOPF[p.wer]?.glas; if (glas) pos = glasaugen(p, th);
     for (const [ex, c] of pos) bz = Math.max(bz, Math.abs(ex) + .16 * R * Math.max(c, .35) - innen(-.55 + seh[1] * .22) * R);
     bz *= Math.sign(mx);
-    pos.forEach(([ex, c, dg = dy], i) => {
-      const Y = v => dg + v * R, eng = glas ? .6 : .7, nach = pos.length === 1 ? (st < 0 ? 1 : -1) : mx > ex + .01 ? 1 : -1, b = .17 * R * Math.max(c, .35), r = { punkt: .15, gross: glas ? .165 : .19, klein: .1 }[augen];
-      if (r) s += `<ellipse cx="${z1(ex)}" cy="${z1(Y(-.12))}" rx="${z1(r * R * (c > .98 ? 1 : Math.max(c, eng)))}" ry="${z1(r * R * (1 - lid))}" fill="${INK}"/>`;
+    pos.forEach(([ex, c, dg = dy, breit = 99], i) => {
+      const Y = v => dg + v * R, eng = .7, nach = pos.length === 1 ? (st < 0 ? 1 : -1) : mx > ex + .01 ? 1 : -1, b = .17 * R * Math.max(c, .35), r = { punkt: .15, gross: glas ? .165 : .19, klein: .1 }[augen];
+      if (r) s += `<ellipse cx="${z1(ex)}" cy="${z1(Y(-.12))}" rx="${z1(Math.min(r * R * (glas || c > .98 ? 1 : Math.max(c, eng)), breit))}" ry="${z1(r * R * (1 - lid))}" fill="${INK}"/>`;
       else if (augen === "froh") s += bogen(ex - b, Y(-.06), ex, Y(-.3), ex + b, Y(-.06), wf);
       else if (augen === "sanft") s += bogen(ex - b, Y(-.18), ex, Y(.04), ex + b, Y(-.18), wf);
       else if (augen === "zu") s += linie(ex - b, Y(-.12), ex + b, Y(-.12), wf);
@@ -299,10 +325,13 @@ const MENSCH = (() => {
       const z = l => { const o = []; for (let j = 0; j < l.length; j += 2) o.push(plus(a.H, dreh([l[j], l[j + 1] * q], wl))); return o; }, zug = (l, b, c) => `<path d="${offen(l)}" fill="none" stroke="${c}" stroke-width="${z1(b)}" stroke-linecap="round" stroke-linejoin="round"/>`, F = z(fi), D = z(da);
       return zug(F, 2 * r + w, INK) + zug(D, 4.4 + w, INK) + zug(F, 2 * r - w, WEISS) + zug(D, 4.4 - w, WEISS);
     };
+    /* Von der Seite halten beide Hände ein Ding: Zu sehen ist nur die nahe, die ferne liegt dahinter (Auftraggeber, 28. 12. 2026) */
+    const beidhaendig = seitlich > .75 && p.ding && A.every(a => a.wie.zu) && Math.hypot(A[0].M[0] - A[1].M[0], A[0].M[1] - A[1].M[1]) < 40;
     const lagen = { hinten: "", kreuzt: "", zwischen: "", haelt: "", vorn: "" };
     for (const i of nah ? [0, 1] : [1, 0]) {
       const a = A[i], s = i ? 1 : -1, nahe = s * st < 0, innen = Math.abs(a.M[0] - auf(45)[0]) < 14 && a.M[1] < H[1] + 6 && a.M[1] > K[1] + 12, amKopf = Math.hypot(a.M[0] - K[0], a.M[1] - K[1]) < R + 3 && a.M[1] > K[1] - 5;
       let lage = a.wie.lage || (seitlich > .5 ? (nahe ? "vorn" : "hinten") : ct < 0 ? "hinten" : innen ? "kreuzt" : amKopf ? "vorn" : "hinten"), l = gebogen([a.S, a.E, a.H]), h = hand(a, i);
+      if (beidhaendig && !nahe) { lagen.hinten += teil(rohr(l, ARM_R)) + h; continue; }
       /* Der abgewandte Arm sitzt hinter der Brust: Seine Schulter ist nie zu sehen, auch wenn die Hand vor einem Ding liegt */
       if (lage === "vorn" && seitlich > .5 && !nahe) {
         if (Math.abs(a.M[0] - auf(45)[0]) < 9 && a.M[1] < H[1] + 4 && a.M[1] > K[1] + 15) lage = "kreuzt";
@@ -328,7 +357,7 @@ const MENSCH = (() => {
       else { lagen[lage] += teil(rohr(l, ARM_R)); lagen[a.wie.haelt && lage !== "vorn" ? "haelt" : lage] += h; }
     }
     const [haarH, haarV] = aussehen(p, th, w), kopfgruppe = s => s && `<g transform="translate(${P(K)}) rotate(${z1(kw / RAD)})">${s}</g>`, haar = s => s && `<g transform="scale(${1 / 3})">${s}</g>`;
-    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + (KOPF[p.wer]?.glas ? haar(haarV) : "") + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + (KOPF[p.wer]?.glas ? "" : haar(haarV)) + (KOPF[p.wer]?.bart ? bartmund(p, th) : ""));
+    const kopf = kopfgruppe(`<circle r="${R}" fill="${WEISS}" stroke="${INK}" stroke-width="${z1(w)}"/>` + (KOPF[p.wer]?.glas ? haar(haarV) + brille(p, th, w) : "") + gesicht(KOPF[p.wer]?.mund ? { ...p, mund: "keiner" } : p, th, w) + (KOPF[p.wer]?.glas ? "" : haar(haarV)) + (KOPF[p.wer]?.bart ? bartmund(p, th) : ""));
     const beine = [...B].sort((a, b) => a.nahe - b.nahe).map(b => b.svg).join(""), einheiten = s => `<g transform="translate(${r1(p.x)} ${r1(p.y)}) scale(${g})">${s}</g>`;
     const koerper = p.beineVorn ? teil(rumpf) + beine : beine + teil(rumpf);
     const svg = (p.hinten || "") + einheiten(kopfgruppe(haar(haarH)) + lagen.hinten + koerper + (vor > .3 && ct < 0 ? "" : lagen.zwischen + kopf)) + (p.ding || "") + einheiten(lagen.haelt + lagen.vorn) + (p.vorn || "");
@@ -442,7 +471,7 @@ const MENSCH = (() => {
   const wende = (a, b, g) => { const w = a.blick || 0, d = drehung(0, (b.blick || 0) - w, 1), s = Math.sin(w * RAD) * Math.sin((b.blick || 0) * RAD); if (s > -.1) return null; const v = (Math.ceil(Math.min(w, w + d) / 180) * 180 - w) / d; return [v, stelle({ ...misch(a, b, v, false), g, ding: "@@" })]; };
   const armeGerade = (a, b, A, B, u, g) => {
     const W = wende(a, b, g), [P, Q, v] = !W ? [A, B, u] : u < W[0] ? [A, W[1], u / W[0]] : [W[1], B, (u - W[0]) / (1 - W[0])];
-    return [0, 1].map(i => { const q = ((u < .5 ? a : b).arme || [])[i] || {}; return { zu: mischp(P.haende[i], Q.haende[i], v), ellbogen: mische(beugt(P, i, g), beugt(Q, i, g), v), hand: q.hand, lage: q.lage, haelt: q.haelt, handwinkel: q.handwinkel, daumen: q.daumen }; });
+    return [0, 1].map(i => { const q = ((u < .5 ? a : b).arme || [])[i] || {}; return { zu: mischp(P.haende[i], Q.haende[i], v), ellbogen: mische(beugt(P, i, g), beugt(Q, i, g), v), bahn: true, hand: q.hand, lage: q.lage, haelt: q.haelt, handwinkel: q.handwinkel, daumen: q.daumen }; });
   };
   function misch(a, b, t, gerade = true) {
     if (t <= 0) return a; if (t >= 1) return b;

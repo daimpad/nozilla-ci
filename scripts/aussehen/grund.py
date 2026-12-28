@@ -262,8 +262,8 @@ def ringe(g):
 class Druck:
     """Zeichnung der Vorderansicht auf dem Kopfrund; zug folgt den Augen im Profil."""
 
-    def __init__(s, *formen, r=None, zug=False, um=0, offen=False, rand=False):
-        s.offen, s.rand = offen, rand
+    def __init__(s, *formen, r=None, zug=False, um=0, offen=False):
+        s.offen = offen
         s.f, s.r, s.zug, s.um = formen, r, zug, um
 
     def __call__(s, th):
@@ -284,9 +284,6 @@ class Druck:
                         continue
                     a = seite(a, mitte)
                     q = min(1, max(0, (a * (1 if sn(th) >= 0 else -1) - 50) / 40)) if s.offen else 0
-                    if s.rand:  # schräg reicht das ferne Glas bis an den Umriss statt als zweite Linie daneben
-                        t = min(1, max(0, (abs(a) - 60) / 28))
-                        q = t * t * (3 - 2 * t) * abs(sn(2 * th)) / 1.4
                     pts.append((rr * sn(a) * (1 - 0.3 * abs(sn(th)) * (1 - 1.4 * q) if s.zug else 1), p.y))
                 if sicht < (n * 0.12 if art else 3):
                     continue
@@ -305,6 +302,70 @@ class Druck:
                             zug = []
             if teile:
                 yield 100, Form(U(*teile), f.fuell, f.strich, f.hart, f.farbe, f.rund)
+
+
+class Gestell:
+    """Brille aus starren Gläsern (Auftraggeber, 28. 12. 2026): Ein Glas ist eine feste Scheibe vor dem Gesicht. Es
+    verformt sich nicht mit der Rundung des Kopfs, sondern wird zur Seite nur schmaler; im Profil steht allein das nahe
+    Glas vor dem Gesicht. Steg und Bügel sind gerade Stücke dazwischen.
+
+    formen: Zeichnung der Vorderansicht; was links der Mitte liegt, gehört zum linken Glas. y: Höhe der Bügel"""
+
+    VOR, WOELB, SCHMAL = 15.6, 0.2, 1.9
+
+    def __init__(s, *formen, y=-3, w=2, auge=None):
+        s.y, s.w, s.teile = y, w, []
+        for f in formen:
+            for g in getattr(f.g, "geoms", [f.g]):
+                s.teile.append((1 if g.centroid.x > 0 else -1, g, f))
+        x0, y0, x1, y1 = U(*[g for q, g, _ in s.teile if q > 0]).bounds
+        s.cx, s.rx, s.auge, s.frei = (x0 + x1) / 2, (x1 - x0) / 2, (y0 + y1) / 2 if auge is None else auge, auge is not None
+        s.dunkel = any(f.fuell == INK and g.area > 40 for _, g, f in s.teile)  # Sonnenbrille: kein Auge zu sehen
+
+    def glaeser(s, th):
+        """Sichtbare Gläser von hinten nach vorn: (Seite, Mitte x, Streckung quer)."""
+        t, aus = math.radians(th), []
+        for q in (-1, 1):
+            tief = s.VOR * math.cos(t) - q * s.cx * math.sin(t)
+            quer = math.cos(t + q * s.WOELB)
+            quer = math.copysign(max(abs(quer), s.SCHMAL / s.rx), quer if abs(quer) > 0.05 else q)
+            if math.cos(t) > -0.55:  # von schräg hinten verdeckt der Kopf die Gläser
+                aus.append((tief, q, q * s.cx * math.cos(t) + s.VOR * math.sin(t), quer))
+        aus.sort()
+        return [a[1:] for a in (aus[-1:] if abs(math.sin(t)) > 0.9 else aus)]
+
+    def augen(s, th):
+        """Platz der Augen: (x, y, halbe Breite) von links nach rechts. Im Profil liegt das Auge hinter dem Glas."""
+        if math.cos(math.radians(th)) < -0.2:
+            return []
+        n = math.sin(math.radians(th))
+        rand = 11.8 if s.frei else 99  # über einer Lesebrille bleibt das Auge auf dem Kopf
+        rueck = 4.6 * math.copysign(1, n) if abs(n) > 0.9 else 0
+        return sorted((max(-rand, min(rand, x - rueck)), s.auge, 1.5 if rueck else min(2.35, s.rx * abs(quer) * 0.48)) for _, x, quer in s.glaeser(th))
+
+    def __call__(s, th):
+        g = s.glaeser(th)
+        if not g:
+            return
+        t, yb = math.radians(th), s.y
+        zug = lambda *p: linien(LineString(p), w=s.w)  # noqa: E731
+        rand = lambda q, x, quer, a: (x + a * s.rx * abs(quer), yb)  # noqa: E731
+        if abs(math.sin(t)) > 0.2:
+            f = math.copysign(1, math.sin(t))
+            yield 100, zug(rand(*g[-1], -f * 0.92), (-f * 14.6 * abs(math.cos(t)), yb - 0.7))
+        else:
+            for e in g:
+                yield 100, zug(rand(*e, e[0] * 0.92), (e[0] * 15.2, yb - 0.5))
+        if len(g) > 1:
+            a, b = sorted(g, key=lambda e: e[1])
+            xa, xb = a[1] + s.rx * abs(a[2]), b[1] - s.rx * abs(b[2])
+            if xb - xa > 0.3:
+                yield 100, zug((xa, yb + 0.6), ((xa + xb) / 2, yb), (xb, yb + 0.6))
+        for q, x, quer in g:
+            for seite_, g_, f in s.teile:
+                if seite_ == q:
+                    h = affinity.translate(affinity.scale(g_, abs(quer), 1, origin=(q * s.cx, 0)), x - q * s.cx, 0)
+                    yield 100, Form(h, f.fuell, f.strich, f.hart, f.farbe, f.rund)
 
 
 class Scheibe:

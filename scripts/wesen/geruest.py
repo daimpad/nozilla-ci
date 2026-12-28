@@ -890,7 +890,7 @@ class Kugelauge(Teil):
         else:
             pup = f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="{f(rx)}" ry="{f(rp)}" fill="#000000"/>'
         s = (ns.kreis(X, Y, r, ns.FL, self.strich) + pup
-             + ns.glanz(cx + rx * 0.38, cy - rp * 0.38, rp * 0.32) + ns.glanz(cx - rx * 0.35, cy + rp * 0.4, rp * 0.16))
+             + ns.glanz(cx + rx * 0.38, cy - rp * 0.38, rp * 0.32))
         s = f'<g data-auge="1">{s}</g>'
         tief = self.lid
         if POSE.get("lid") is not None and (tief is None or POSE["lid"] > tief):

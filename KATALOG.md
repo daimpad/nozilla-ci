@@ -362,7 +362,7 @@ Aussehen (`aussehen`, je Person genau ein Merkmal, keine Kleidung, FIGUR.md; ohn
 - Augenpartie: `wimpern`, `buschige-brauen`, `eine-braue`
 - Zähne: `zahnluecke`
 - Frisur: `haarbueschel`, `eine-locke`, `kurz`, `seitenscheitel`, `stoppelschnitt`, `halbglatze`, `ueberkaemmt`, `locken-kurz`, `afro`, `bob-mit-pony`, `lang-mittelscheitel`, `lang-gewellt`, `pferdeschwanz`, `dutt`, `zwei-knoten`, `zwei-flechtzoepfe`, `ein-zopf-vorn`, `irokese`, `igel`, `tolle`, `locs`, `cornrows`, `pilzkopf`, `undercut`, `zerzaust`, `grau-gewellt`, `halb-offen`, `vokuhila`, `lockenmaehne`, `glatze-mit-glanz`
-- Bart: `vollbart`, `langer-bart`, `kinnbart`, `ziegenbart`, `schnauzer`, `zwirbelbart`, `walrossbart`, `henriquatre`, `dreitagebart`, `koteletten`, `geflochtener-bart`
+- Bart: `vollbart`, `langer-bart`, `schnauzer`, `zwirbelbart`, `walrossbart`, `dreitagebart`, `koteletten`
 - Brille: `runde-brille`, `eckige-brille`, `grosse-brille`, `halbrandbrille`, `schmetterlingsbrille`, `sonnenbrille`, `lesebrille`, `monokel`
 - Kopfbedeckung: `bommelmuetze`, `beanie`, `schirmmuetze`, `schiebermuetze`, `fedora`, `strohhut`, `zylinder`, `melone`, `baskenmuetze`, `bauhelm`, `fahrradhelm`, `kopftuch`, `kopftuch-gemustert`, `turban`, `kippa`, `stirnband`, `haarreif-mit-schleife`, `kochmuetze`, `kopfhoerer`
 - Arm: `taetowierung`

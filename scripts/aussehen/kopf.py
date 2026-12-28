@@ -67,37 +67,24 @@ vb = haarbart(25.6, 4.6, 0.34, 2.4)
 z("Vollbart", vb, straehnen(vb, [(16, 13), (18, 15.4), (18, 18)], [(46, 13), (46, 14.6), (44, 16.4)]), mund_haar=True)
 lb = haarbart(38, 6.4, 0.6, 5)
 z("Langer Bart", lb, straehnen(lb, [(17, 14), (20, 20), (20, 26)], [(47, 14), (46, 17.6), (44, 21)]), mund_haar=True)
-z("Kinnbart", Strang([(0, 12.4, 11.6), (0, 14.6, 13), (0, 17.4, 13.4)], r=(4, 2.8)))
-z("Ziegenbart", Strang([(0, 12, 12), (0.6, 17, 13.4), (-1, 26, 13.6)], r=(3.4, 0.4)))
 # Schnauzbärte sind Volumen vor der Oberlippe, keine Zeichnung auf dem Kopfrund: Im Profil sitzen sie unter der
-# Nase, stehen über den Umriss des Gesichts vor und bleiben so buschig wie von vorn (Auftraggeber, 25. 12. 2026)
+# Nase, stehen über den Umriss des Gesichts vor und bleiben so buschig wie von vorn (Auftraggeber, 25. 12. 2026).
+# Sie liegen immer unter den Augen, auch ihre Spitzen (Auftraggeber, 28. 12. 2026); der geschlossene Mund liegt dahinter
 zwei = lambda *p: [list(p), [(-x, y, q) for x, y, q in p]]  # noqa: E731
 z(
     "Schnauzer",
-    Strang(*zwei((0, 2.6, 14.8), (3.6, 2.9, 14), (7.4, 4.2, 11.8), (10.4, 6.2, 8.8), (12, 8.2, 6.4)), r=(2.5, 3.1, 3.1, 2.2, 0.8)),
+    Strang(*zwei((0, 5.2, 14.4), (3.6, 5.5, 13.7), (7.2, 6.7, 11.6), (10, 8.6, 8.8), (11.4, 10.4, 6.6)), r=(2.4, 2.9, 2.9, 2.1, 0.8)),
+    mund_haar=True,
 )
 z(
     "Zwirbelbart",
-    Strang(*zwei((0, 2.8, 15), (5, 3.4, 13.8), (10.4, 5, 10.4), (14, 2.2, 7.4), (12.8, -0.8, 8)), r=(2.3, 3, 2.3, 1.1, 0.5)),
+    Strang(*zwei((0, 5.6, 14.6), (4.8, 6.2, 13.4), (9.8, 7.8, 10.2), (13, 5.6, 7.6), (12.2, 3.2, 8.2)), r=(2.2, 2.8, 2.1, 1, 0.5)),
+    mund_haar=True,
 )
 z(
     "Walrossbart",
-    Strang(*zwei((0, 2.8, 14.4), (4.6, 4, 13.6), (8.2, 7.6, 10.8), (9, 11.6, 8.6)), r=(3.8, 2.8), fuell=WEISS, strich=2.5),
+    Strang(*zwei((0, 5.8, 14), (4.6, 6.8, 13.2), (8, 9.8, 10.6), (8.8, 13.2, 8.6)), r=(3.5, 2.7), fuell=WEISS, strich=2.5),
     mund_zu=True,
-)
-z(
-    "Henriquatre",
-    Druck(
-        F(
-            G((-9, 3), (0, 1.8), (9, 3), (9.8, 10), (6, 17), (0, 19.4), (-6, 17), (-9.8, 10)).difference(
-                C(0, 7.6, 6.4, 4)
-            ),
-            INK,
-            0.6,
-        ),
-        zug=True,
-        r=R,
-    ),
 )
 z("Dreitagebart", bart(17.4, r0=R - 0.8, fuell=FEIN, strich=0, vorn=2))
 z(
@@ -112,62 +99,39 @@ z(
         for q in (-1, 1)
     ]
 )
-z(
-    "Geflochtener Bart",
-    bart(17.6),
-    Kugel(0, 19.6, 9, 3.6, WEISS, 2, 3),
-    Kugel(0, 24, 9.6, 3.2, WEISS, 2, 2.8),
-    Kugel(0, 28, 10, 2.8, WEISS, 2, 2.6),
-    Strang([(0, 31, 10), (0, 37, 10)], r=(2, 0.3)),
-)
 
-
-def buegel(y=-3, a0=44, w=2):
-    return Rille([(a0, y), (68, y - 0.4), (100, y - 0.8)], [(-a0, y), (-68, y - 0.4), (-100, y - 0.8)], w=w)
-
-
-def brille(*f, y=-3, a0=44, w=2, **kw):
-    return [buegel(y, a0, w), Druck(*f, zug=True, rand=True)]
-
-
-br = lambda *f, n, y=-3, a0=44, w=2, **kw: z(n, *brille(*f, y=y, a0=a0, w=w), **kw)
-br(F(beide(C(5.6, -2, 5)), WEISS, 2), linien(GL((-0.8, -2.6), (0.8, -2.6)), w=2), n="Runde Brille")
+# Steg und Bügel zeichnet das Gestell; auge: Höhe der Augen, sonst mitten im Glas
+br = lambda *f, n, y=-3, w=2, auge=None: z(n, Gestell(*f, y=y, w=w, auge=auge))
+br(F(beide(C(5.9, -1.9, 5.3)), WEISS, 2), n="Runde Brille")
 br(
     F(beide(box(1.4, -6, 11, 1.8)), WEISS, 2.2, hart=True),
-    linien(GL((-1.4, -3.4), (1.4, -3.4)), w=2),
     n="Eckige Brille",
     y=-4,
 )
-br(F(beide(C(6.4, -2.6, 5.9)), WEISS, 2), n="Große Brille", a0=52)
+br(F(beide(C(6.4, -2.6, 5.9)), WEISS, 2), n="Große Brille")
 br(
     linien(beide(L((1.6, -2), (3, 1.6), (6.4, 2.4), (9.8, 1.4), (10.8, -2))), w=1.5),
     F(beide(box(1.2, -6.4, 11.4, -4)), INK, 0, hart=True),
-    linien(GL((-1.2, -4.4), (1.2, -4.4)), w=2),
     n="Halbrandbrille",
     y=-5,
 )
 br(
     F(beide(G((1.4, -4), (6, -5.4), (13.4, -9), (11.6, -1), (7, 2), (2.6, 1))), WEISS, 2.2),
-    linien(GL((-1.4, -3), (1.4, -3)), w=2),
     n="Schmetterlingsbrille",
     y=-6,
-    a0=52,
 )
 br(
     F(beide(G((1, -5.4), (6, -6), (12, -5.4), (11, 0), (6.4, 2.4), (2, 0))), INK, 1),
-    linien(GL((-2, -4.6), (2, -4.6)), w=2),
     linien(GL((4, -4), (7, -1)), GL((-7.4, -4), (-4.4, -1)), w=1.4, farbe=WEISS),
     n="Sonnenbrille",
     y=-4.6,
-    a0=46,
 )
 br(
     F(beide(G((1.4, -0.4), (6, -0.6), (10.6, -0.4), (9.6, 2.4), (6, 3.2), (2.4, 2.4))), WEISS, 1.8),
-    linien(GL((-1.4, 0), (1.4, 0)), w=1.8),
     n="Lesebrille",
-    y=-0.6,
-    a0=40,
+    y=0.2,
     w=1.8,
+    auge=-3.7,
 )
 z("Monokel", Druck(F(C(5.6, -2, 5), WEISS, 2), zug=True), Rille([(42, 0), (56, 8), (50, 20)], w=1.5))
 

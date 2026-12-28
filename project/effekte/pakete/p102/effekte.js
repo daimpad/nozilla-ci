@@ -398,32 +398,48 @@ const p102foto = (() => {
 })();
 /* ---- 1021 Stein mit Kerben ----------------------------------------------- */
 const p102kerben = (() => {
-  const { auge, bahn: rb, mensch, lin: ln, feld, fest, geht, stift, pfad } = RAUM, G0 = [[-24, 31], [23, 31], [37, 12], [34, -17], [12, -31], [-20, -28], [-37, -6]], um = (s, a = 0, b = 0) => G0.map(([x, z]) => [x * s + a, z * s + b]), FUSS = 48, MITT = 98, OBEN = 126, HAMMER = [20, 40, 60, 80, 100, 120, 138], ERTAPPT = 150;
-  const auf = (x, y) => [x, y, 31 * mische(0.84, 1, (y - FUSS) / (MITT - FUSS)) + 0.5];
-  const saal = R => w => { w.quader([-170, 170], [-9, 0], [-150, 150], { w: 5, rang: 1 }); w.quader([-46, 46], [0, 40], [-40, 40], { w: 5, fuell: INK, seite: { o: WEISS } }); w.quader([-52, 52], [40, FUSS], [-46, 46], { w: 5 }); w.saeule(um(0.84), FUSS, MITT, { oben: um(1), w: 5 }); w.saeule(um(1), MITT, OBEN, { oben: um(0.5, -4, 3), w: 5 }); w.quader([-31, -23], [FUSS, FUSS + 58], [33, 36], { w: 4.5, deko: { h: Array.from({ length: 11 }, (_, i) => ln([[0, 5 + i * 5], [i % 5 ? 4 : 7, 5 + i * 5]], 3.5)) } }); };
-  return RAUM.film("p102k", 268, function (f, R, D, S) {
-    const w = rb(f, [[0, -40], [30, -35], [140, 143], [176, 152], [252, 160]]), r = rb(f, [[0, 330], [34, 300], [96, 300], [146, 236], [186, 226], [250, 268]]), h = rb(f, [[0, 96], [96, 128], [150, 112], [252, 118]]), zy = rb(f, [[0, 64], [100, 62], [150, 76], [190, 78], [250, 66]]), a = w * RAUM.RAD, K = auge({ ...RAUM.blicke([r * Math.sin(a), h, -r * Math.cos(a)], [rb(f, [[0, -10], [100, 0], [150, -6], [250, 0]]), zy, rb(f, [[0, 0], [150, 26], [250, 24]])]) }, { F: 1250, mass: 5 }), mehr = [];
-    /* raue Risse vorn, Kerben hinten: die dritte entsteht vor unseren Augen */
-    mehr.push([[0, 90, -44], k => k.linie([[-10, 74, -29], [-2, 82, -30], [2, 92, -31.6], [10, 96, -32]], 4) + k.linie([[22, 60, -22], [26, 70, -21], [24, 80, -24]], 4)]);
-    const kerb = (y, t, u) => [[0, y, 32.5], k => { const n = 11 * u, q = [auf(20 - n * 1.6, y + 1), auf(21.5, y + 6), auf(21.5, y - 5)].map(p => k.p(p)); return u <= 0 ? "" : `<path d="${pfad(q)}Z" fill="${INK}"${stift(k.w(q[0][2], 4))}/>`; }], tief = HAMMER.filter(t => f >= t).length / HAMMER.length;
-    mehr.push(kerb(88, 0, 1.5), kerb(75, 0, 1.5), kerb(62, 0, 0.2 + 1.3 * tief));
-    /* Marke an der Messlatte: das Maß, nach dem gekerbt wird */
-    mehr.push([[-27, 88, 38], k => { const q = [[-31.5, 60, 36.4], [-22.5, 60, 36.4], [-22.5, 64, 36.4], [-31.5, 64, 36.4]].map(p => k.p(p)); return k.t[2] > 0 ? "" : `<path d="${pfad(q)}Z" fill="${GRUEN}"${stift(k.w(q[0][2], 4))}/>`; }]);
-    /* Bewunderer vorn, kommt später um die Ecke */
-    const g1 = 158, A = { wer: "melone", arme: [{}, {}], lid: MENSCH.lid(f, 4), ...miene(f, [[0, "staunt"], [30, "froh", { augen: "punkt" }], [184, "staunt"]]) }; let oa = [-96, 0, -40];
-    if (f >= g1 && f < g1 + 36) { const o = geht(f, { von: [-96, 0, -40], bis: [-104, 0, 44], ab: g1, takt: 36 / 7 }); oa = o.ort; Object.assign(A, { beine: o.beine, huefte: o.huefte, lehne: o.lehne, arme: o.arme, vor3: o.vor3 }); } else if (f >= g1 + 36) { oa = [-104, 0, 44]; A.blick = mische(180, 96, sanft(lin(f, g1 + 36, 10))); A.lehne = 8 * sanft(lin(f, 204, 12)); } else { A.blick = mische(113, 185, sanft(lin(f, g1 - 11, 11))); const z = sanft(lin(f, 4, 10)); A.arme = [{ von: {}, nach: { zu: [-74, 46, -22], hand: "offen" }, t: z, hand: "offen" }, { von: {}, nach: { zu: [-72, 48, -40], hand: "offen" }, t: z, hand: "offen" }]; }
-    mehr.push([[oa[0], 14, oa[2]], k => mensch(k, oa, A)]);
-    /* Steinmetz dahinter: schlägt, erstarrt, versteckt den Meißel hinter dem Rücken */
-    const zs = ERTAPPT + 20, schr = f >= zs ? geht(f, { von: [72, 0, 44], bis: [98, 0, 58], ab: zs, takt: 6 }) : null, ob = schr ? (schr.da ? [98, 0, 58] : schr.ort) : [72, 0, 44], er = sanft(lin(f, ERTAPPT, 9)), ver = sanft(lin(f, ERTAPPT + 16, 11)), holt = f < ERTAPPT ? (() => { let v = 0.75; for (const t of HAMMER) { if (f >= t - 9 && f < t) v = 1 - lin(f, t - 4, 4) ** 2; else if (f >= t && f < t + 8) v = 0.95 * sanft(lin(f, t + 1, 7)); } return v; })() : 0.95;
-    const M = { wer: "bauhelm", blick: !schr ? mische(mische(283, 206, er), 150, sanft(lin(f, zs - 9, 9))) : !schr.da ? 150 : mische(150, 236, sanft(lin(f, schr.ende, 11))), lid: f > 250 ? 0 : MENSCH.lid(f, 8), ...miene(f, [[0, "ruhig"], [ERTAPPT, "staunt"], [ERTAPPT + 30, "froh", { augen: "punkt", seh: [0.6, 0] }], [212, "ruhig", { augen: "punkt", seh: [-0.8, -0.6], mund: "schief" }]]), arme: [] };
-    if (schr && !schr.da) Object.assign(M, { beine: schr.beine, huefte: schr.huefte });
-    const meis = [44, 58, 37], ham = [mische(50, 66, holt), mische(57, 62, holt), mische(42, 52, holt)];
-    M.arme = [{ von: { zu: meis, hand: "faust" }, nach: { zu: [ob[0] - 6, 36, 60], hand: "faust" }, t: ver, hand: "faust", haelt: true }, { von: { zu: ham, hand: "faust" }, nach: { zu: [ob[0] + 8, 36, 60], hand: "faust" }, t: ver, hand: "faust", haelt: true }];
-    const werk = (st, g) => { const [p, q] = st.haende, z = v => r1(v * g); return ver > 0.55 ? "" : `<g transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${r1(mische(-6, 30, ver))})"><path d="M${z(-13)},${z(-1.6)}L${z(-9)},${z(-2)}H${z(12)}V${z(2)}H${z(-9)}L${z(-13)},${z(1.6)}Z" fill="${WEISS}"${stift(4.5)}/></g><g transform="translate(${r1(q[0])} ${r1(q[1])}) rotate(${r1(mische(-20, 52, holt))})"><path d="M0,${z(7)}V${z(-14)}" fill="none"${stift(3.4 * g)}/><path d="M${z(-9)},${z(-20)}H${z(7)}V${z(-12)}H${z(-9)}Z" fill="${INK}"${stift(4)}/></g>`; };
-    M.vorn = werk; mehr.push([[ob[0], 14, Math.max(ob[2], 49)], k => mensch(k, ob, M)]);
-    let s = fest(S, "w", saal(R)).malen(K, mehr);
-    for (const t of HAMMER) { const n = f - t; if (n < 0 || n > 10) continue; if (w > 70) { const q = K.p([22, 62, 40]); s += schlag(n, q[0], q[1], 9 * q[2], 6, 0, PI2, 7 * q[2], 5); } else { const q = K.p([24, 132, 0]); s += schlag(n, q[0], q[1], 8 * q[2], 4, -1.4, 0.2, 7 * q[2], 5); } }
-    return s;
+  const B = 936, G = 4.2, PY = 768, HAMMER = [20, 40, 60, 80, 100, 120, 138], ERTAPPT = 150, KOMMT = 152, AX = 632, MX = 1312, KY = [494, 574, 654], KANTE = 1138;
+  /* Rohling: links gebrochen, rechts drei Kerben im Umriss; die unterste wächst mit jedem Schlag */
+  const stein = u => {
+    const kerbe = (y, t) => t < 0.03 ? `L${KANTE},${y}` : `L${KANTE + 1},${r1(y - 17 * (0.5 + 0.5 * t))}L${r1(KANTE - 82 * t)},${y + 2}L${KANTE + 1},${r1(y + 18 * (0.5 + 0.5 * t))}`;
+    return form(`M806,${PY + 8}L776,706L790,640L766,566L786,470L822,404L846,336L912,302L968,312L1030,298L1086,352L1108,410L${KANTE - 4},452${kerbe(KY[0], 1)}${kerbe(KY[1], 1)}${kerbe(KY[2], u)}L1126,722L1104,${PY + 8}Z`)
+      + strich(`M846,336L884,392L872,470L904,540L880,620M912,302L884,392M968,312L996,372L1046,390L1086,352M996,372L980,452M766,566L812,590L836,668L790,640M836,668L828,740M872,470L822,404M1046,390L1064,446M904,540L950,566M1010,700L1050,682L1070,730`, 3.6)
+      + KY.map((y, i) => (i < 2 ? 1 : u) > 0.2 ? strich(`M${r1(KANTE - 82 * (i < 2 ? 1 : u))},${y + 2}l-20,7`, 3) : "").join("");
+  };
+  const latte = R => kiste(1010, 424, 34, PY - 424, WEISS, 4.5) + strich(Array.from({ length: 20 }, (_, i) => `M1010,${440 + i * 16}h${i % 5 ? 11 : 20}`).join(""), 3) + form(`M1006,${KY[2] - 9}H1050L1068,${KY[2] + 2}L1050,${KY[2] + 13}H1006Z`, GRUEN, 4);
+  const SPLITTER = [[1176, PY + 160], [1210, B + 8], [1156, B + 20], [1236, B + 26], [1190, B + 32], [1258, B + 2], [1136, B + 4]];
+  const splitter = (x, y, r, w, i) => gedreht(x, y, w, eck([[-r, r * 0.4], [-r * 0.3, -r * 0.8], [r * 0.9, -r * 0.4], [r * 0.6, r * 0.7]], WEISS, 3.5));
+  return film("p102k", 268, function (f, R) {
+    const [cx, cy, k] = lauf(f, [[0, [610, 620, 1.94]], [84, [640, 620, 1.9]], [134, [1130, 610, 1.62]], [ERTAPPT + 8, [1130, 610, 1.6]], [196, [1080, 600, 1.36]], [252, [1090, 600, 1.42]]]); sicht(k);
+    let s = steg(240, 1700, B - 66, B + 74, 46, 24);
+    const zahl = HAMMER.filter(t => f >= t).length, letzt = [...HAMMER].reverse().find(t => f >= t) ?? -99, u = 0.1 + 0.9 * zahl / HAMMER.length, bebt = 3 * feder(f - letzt, 1, 2.4, 3);
+    /* Podest, Stein, Messlatte: Ihre Marke zeigt auf die Kerbe, die gerade entsteht */
+    s += kiste(782, PY + 30, 356, B + 2 - PY - 30, INK) + eck([[752, PY], [1168, PY], [1168, PY + 32], [752, PY + 32]]) + bei(bebt, 0, stein(u)) + latte(R);
+    if (f < 100) s += schlag(f - letzt, 1064, 330, 26, 4, -1.3, -0.1, 34, 5);
+    /* Splitter springen ab und bleiben liegen; einer fällt erst, als alle still sind */
+    [...HAMMER, 238].forEach((t, i) => { const n = f - t; if (n < 0) return; const z = SPLITTER[i % 7], w = lin(n, 0, 13), x = i === 7 ? KANTE - 6 : KANTE - 40; s += splitter(mische(x, i === 7 ? 1180 : z[0], w), mische(KY[2] + 8, i === 7 ? B + 12 : z[1], w * w) - 120 * (i === 7 ? 0.2 : 1) * w * (1 - w), 13 + (i % 3) * 3, 260 * w + 40 * i, i); });
+    s += schlag(f - 251, 1180, B + 8, 22, 4, -2.8, -0.3, 18, 4);
+    /* Steinmetz: ferne Hand am Meißel, nahe Hand am Schlägel; ertappt dreht er sich nach vorn, Werkzeug hinter dem Rücken */
+    let hol = 0.4; if (f < ERTAPPT) { hol = 0.55; for (const t of HAMMER) { if (f >= t - 11 && f < t - 4) hol = mische(0.55, 1, sanft(lin(f, t - 11, 6))); else if (f >= t - 4 && f < t) hol = 1 - lin(f, t - 4, 4) ** 2; else if (f >= t && f < t + 9) hol = 0.55 * sanft(lin(f, t + 1, 8)); } }
+    const dr = sanft(lin(f, ERTAPPT + 5, 13)), ver = sanft(lin(f, ERTAPPT + 3, 14)), pfeift = f > 196 ? Math.sin((f - 196) * 0.3) : 0, blick = mische(272, 374, dr);
+    const M = { wer: "bauhelm", x: MX, y: B + 14, g: G, blick, lid: f > 252 ? 0 : MENSCH.lid(f, 8), ...miene(f, [[0, "muehe", { mund: "ruhig" }], [ERTAPPT, "staunt", { seh: [-1, 0] }], [190, "ruhig", { mund: "staunen", brauen: "hoch", seh: [0.6, -0.9] }], [240, "ruhig", { mund: "staunen", brauen: "hoch", seh: [-0.9, 0.9] }], [252, "ruhig", { mund: "staunen", brauen: "hoch", seh: [0.7, -0.9] }]]), lehne: 7 * (1 - dr) - 3 * hol * (1 - dr), kopf: { neig: 5 * pfeift * dr } };
+    M.beine = [0, 1].map(i => { const a = fussstand(MX, B + 14, G, 272)[i], b = fussstand(MX, B + 14, G, 14)[i], t = sanft(lin(f, ERTAPPT + 5 + 6 * (1 - i), 8)); return { fuss: [mische(a.fuss[0], b.fuss[0], t), mische(a.fuss[1], b.fuss[1], t) - 10 * Math.sin(Math.PI * t)] }; });
+    const spitze = [KANTE - 82 * u + 8 - 10 * (1 - sanft(lin(f - letzt, 0, 3))) * (f - letzt < 4 ? -1 : 0), KY[2] + 2], meis = [spitze[0] + 74, KY[2] + 4], kopf = [spitze[0] + 132, KY[2] + 2];
+    /* holt von unten aus, der Schlägel bleibt unter dem Gesicht */
+    const ham = [mische(kopf[0] + 30, MX + 62, hol) + 10 * Math.sin(Math.PI * hol), mische(kopf[1] + 92, B - 33 * G, hol)], hw = mische(-1, 96, hol);
+    const ruecken = [[MX - 6 * G, B - 32 * G], [MX + 7 * G, B - 34 * G]], arm = (zu, z, lage) => ver >= 1 ? { zu: z, hand: "faust", lage: "hinten" } : ver > 0 ? { von: { zu, hand: "faust" }, nach: { zu: z, hand: "faust" }, t: ver, hand: "faust", lage: dr > 0.45 ? "hinten" : lage } : { zu, hand: "faust", lage };
+    M.arme = [arm(meis, ruecken[0], "vorn"), arm(ham, ruecken[1], "vorn")];
+    const schlaegel = (x, y, w) => gedreht(x, y, w, kiste(-7, -86, 14, 112, WEISS, 4.5) + form("M-42,-116H30V-68H-42Z", INK) + strich("M-32,-104V-80", 4, WEISS)), meissel = (x, y, w) => gedreht(x, y, w, form("M-74,0L-52,-9H48V9H-52Z", WEISS, 4.5) + kiste(46, -12, 13, 24, WEISS, 4.5));
+    const HA = stelle({ ...M, ding: "@@" }).haende;
+    /* hinter dem Rücken schaut der Schlägel hervor */
+    if (ver < 0.5) { M.hinten = meissel(HA[0][0], HA[0][1], -40 * ver); M.ding = schlaegel(HA[1][0], HA[1][1], hw + 60 * ver); } else M.hinten = meissel(HA[0][0], HA[0][1], mische(-20, -128, ver)) + schlaegel(HA[1][0] + 6, HA[1][1], mische(hw + 30, 66, ver));
+    /* Bewunderer: staunt von links, kommt nach vorn herum, entdeckt die Kerben */
+    const Z = 880, Y1 = B + 60, P0 = { wer: "melone", x: AX, y: B + 14, g: G, blick: 88, saat: 4, ...MIENE.froh, augen: "punkt", seh: [0.6, -0.8], arme: HAENGT, kopf: { neig: -10 } };
+    let A = spiel(f, P0, [[KOMMT - 6, 6, { kopf: { neig: 0 }, ...MIENE.ruhig }], [KOMMT, "geh", [[AX + 90, Y1 - 6], [Z, Y1]], { dauer: 40 }], [KOMMT + 41, 8, { blick: 78, ...MIENE.staunt, seh: [0.9, -0.5] }], [226, 8, { ...MIENE.ratlos, seh: [1, -0.8] }], [246, 8, { ...MIENE.ratlos, seh: [0.9, 0.8] }]]);
+    if (f < KOMMT) { const z1 = sanft(lin(f, 8, 12)) * (1 - sanft(lin(f, KOMMT - 14, 11))), wipp = 5 * Math.sin(f * 0.16); A.arme = [{ von: {}, nach: { winkel: [62 + wipp, 34], hand: "offen" }, t: z1, hand: "offen" }, { von: {}, nach: { winkel: [92 - wipp, 26], hand: "offen" }, t: z1, hand: "offen" }]; A.lehne = -4 * z1; }
+    const zeigt = sanft(lin(f, 204, 12)) * (1 - 0.85 * sanft(lin(f, 238, 12))); if (f >= KOMMT + 42) { A.lehne = 8 * sanft(lin(f, 198, 12)); A.arme = [{}, greif(reichbar(A, [1028, KY[2] + 40], 32), zeigt, { hand: "zeigen" })]; }
+    s += stelle(M).svg + stelle(A).svg;
+    return kamera(cx, cy, k, s);
   });
 })();
 /* ---- 1022 Boot im Trockendock -------------------------------------------- */
@@ -576,7 +592,7 @@ const p102fass = (() => {
     if (f >= deckel + 25) s += gedreht(1300, B - 8, 0, kiste(-168, 22, 336, 18, INK, 5) + eck([[-140, -12], [140, -12], [168, 22], [-168, 22]], WEISS, 5) + strich("M-70,-12L-84,22M0,-12V22M70,-12L84,22", 3) + kiste(-24, -10, 48, 16, INK, 4));
     s += schlag(f - deckel - 2, FX, FO, 190, 9, -2.8, -0.3, 40, 7);
     /* Drei greifen zu, jede geht mit einer Liste und das Fass wird voller */
-    const wer = [["kinnbart", 1, 560, 330], ["dutt", -1, 1354, 1590], ["beanie", 1, 560, 560]];
+    const wer = [["vollbart", 1, 560, 330], ["dutt", -1, 1354, 1590], ["beanie", 1, 560, 560]];
     wer.forEach(([w, r, x0, x1], i) => {
       const t = NIMM[i], kom = i === 0 ? -60 : t - 34, von = i === 2 ? 60 : i === 1 ? 1940 : x0, geh = t + 24; if (f < kom) return;
       const nr = r > 0 ? 82 : 278, platz = x0 + (r > 0 ? 160 : -160); let P = spiel(f, { wer: w, x: i ? von : platz, y: B + 34 + i * 6, g: G, blick: nr, saat: i + 3 }, [...(i ? [[kom, "geh", platz, { dauer: 26, blick: nr }]] : []), ...(i < 2 ? [[geh, "geh", x1, { dauer: 24, rueckwaerts: false }], [geh + 26, 12, { blick: nr }]] : [[geh, "geh", platz - 60, { dauer: 14 }], [geh + 16, 10, { blick: nr }]])]);
@@ -767,13 +783,6 @@ ruhig("p102foto", [
   ["dutt", "reicht0", 161, 163],
   ["dutt", "reicht0", 186, 189],
 ]);
-ruhig("p102kerben", [
-  ["melone", "hand1", 151, 158],
-  ["melone", "hand0", 155, 158],
-  ["bauhelm", "hand1", 156, 160],
-  ["melone", "reicht0", 158, 193],
-  ["bauhelm", "hand1", 166, 175],
-]);
 ruhig("p102dock", [
   ["strohhut", "hand1", 64, 68],
 ]);
@@ -783,7 +792,7 @@ ruhig("p102turm", [
 ]);
 ruhig("p102fass", [
   ["dutt", "hand1", 84, 89],
-  ["kinnbart", "reicht0", 121, 124],
+  ["vollbart", "reicht0", 121, 124],
   ["dutt", "reicht0", 138, 140],
   ["beanie", "hand0", 140, 145],
   ["dutt", "reicht1", 167, 170],

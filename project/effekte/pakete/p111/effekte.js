@@ -214,17 +214,17 @@ const p111haus = (() => {
     let s = ohne(60, WO, 1800, B - WO, WEISS) + matt(`M60,${B - 90}H1860V${B}H60Z`, R) + strich(`M60,${B - 90}H1860`, 4);
     s += kiste(210, 486, 1500, 124, WEISS, 5) + `<clipPath id="p111hb"><rect x="212" y="488" width="1496" height="120"/></clipPath><g clip-path="url(#p111hb)">` + form("M190,620L330,520L420,580L560,500L700,590L860,506L960,560L1080,496L1230,594L1340,520L1470,586L1590,508L1740,620Z", WEISS, 4) + strich("M300,542l22,14l18,-16M534,516l26,16l22,-18M1052,516l24,16l28,-16M1566,524l26,16l20,-14", 3) + "</g>" + ring(1420, 520, 14, WEISS, 4);
     s += strich(`M286,${B - 24}V612`, 7) + form("M238,640L262,560H310L334,640Z", INK, 5) + kiste(250, B - 30, 72, 12, INK, 0);
-    s += form(`M352,${B - 40}V690q0,-34 34,-34H1656q34,0 34,34V${B - 40}Z`, WEISS, 5) + strich([620, 880, 1140, 1400].map(x => `M${x},660V786`).join(""), 4) + kiste(362, 786, 1318, 70, WEISS, 5) + strich([620, 880, 1140, 1400].map(x => `M${x},786v70`).join(""), 4) + form(`M330,${B - 40}V742q0,-30 32,-30t32,30V${B - 40}Z`, WEISS, 5) + form(`M1648,${B - 40}V742q0,-30 32,-30t32,30V${B - 40}Z`, WEISS, 5) + [350, 1690].map(x => kiste(x - 12, B - 42, 24, 24, INK, 0)).join("");
+    s += form(`M352,${B - 40}V716q0,-34 34,-34H1656q34,0 34,34V${B - 40}Z`, WEISS, 5) + strich([620, 880, 1140, 1400].map(x => `M${x},686V830`).join(""), 4) + kiste(362, 830, 1318, 34, WEISS, 5) + strich([620, 880, 1140, 1400].map(x => `M${x},830v34`).join(""), 4) + form(`M330,${B - 40}V786q0,-30 32,-30t32,30V${B - 40}Z`, WEISS, 5) + form(`M1648,${B - 40}V786q0,-30 32,-30t32,30V${B - 40}Z`, WEISS, 5) + [350, 1690].map(x => kiste(x - 12, B - 42, 24, 24, INK, 0)).join("");
     /* Decke liegt über das ganze Sofa; wird sie rechts gezogen, rutscht sie links weg */
-    const d = wo(f), x0 = 408 + d, x1 = 1540, falt = 26 * d / 400; let k = [[x0, 776]]; for (let i = 1; i < 10; i++) k.push([mische(x0, x1, i / 10), 774 + (i % 2 ? -1 : 1) * falt * 0.5]); k.push([x1, 776]);
-    s += form(kurve(k) + `V836` + kurve(k.map(([x, y]) => [x, y + 62]).reverse()).replace("M", "L") + "Z", R, 4.5) + strich(Array.from({ length: Math.round((x1 - x0) / 44) }, (_, i) => `M${r1(x0 + 12 + i * 44)},${r1(838)}v14`).join(""), 3);
+    const d = wo(f), x0 = 408 + d, x1 = 1540, falt = 26 * d / 400; let k = [[x0, 818]]; for (let i = 1; i < 10; i++) k.push([mische(x0, x1, i / 10)  , 816 + (i % 2 ? -1 : 1) * falt * 0.5]); k.push([x1, 818]);
+    s += form(kurve(k) + `V862` + kurve(k.map(([x, y]) => [x, y + 46]).reverse()).replace("M", "L") + "Z", R, 4.5) + strich(Array.from({ length: Math.round((x1 - x0) / 44) }, (_, i) => `M${r1(x0 + 12 + i * 44)},${r1(864)}v14`).join(""), 3);
     return s;
   };
   const sitzt = (f, R) => {
-    const d = wo(f), sieht = f >= AUF[2] + 8, p = { x: 1560, y: B - 14, g: G, wer: "dutt", blick: sieht ? mische(0, 330, sanft(lin(f, AUF[2] + 8, 9))) : 0, sitz: [1560, 790], beine: [-1, 1].map(q => ({ fuss: [1560 + q * 32, B - 14] })), lid: MENSCH.lid(f, 9), ...miene(f, [[0, "ruhig", { seh: [0, 0.6] }], [AUF[2] + 10, "staunt", { seh: [-0.6, 0] }], [ZUG - 2, "ernst", { seh: [-0.3, 0.6] }], [ZUG + 18, "ruhig", { seh: [-0.5, 0] }], [248, "froh"]]) };
+    const d = wo(f), sieht = f >= AUF[2] + 8, p = { x: 1560, y: B - 14, g: G, wer: "dutt", blick: sieht ? mische(0, 330, sanft(lin(f, AUF[2] + 8, 9))) : 0, sitz: [1560, 838], beine: [-1, 1].map(q => ({ fuss: [1560 + q * 32, B - 14] })), lid: MENSCH.lid(f, 9), ...miene(f, [[0, "ruhig", { seh: [0, 0.6] }], [AUF[2] + 10, "staunt", { seh: [-0.6, 0] }], [ZUG - 2, "ernst", { seh: [-0.3, 0.6] }], [ZUG + 18, "ruhig", { seh: [-0.5, 0] }], [248, "froh"]]) };
     const t = sanft(lin(f, ZUG - 6, 7)), hz = f < ZUG ? 0 : 14 * Math.sin((f - ZUG) * 0.8) * (1 - lin(f, ZUG + 14, 6)), wink = sanft(lin(f, 250, 9));
-    p.arme = [{ von: {}, nach: { zu: [1522 + hz, 742], hand: "faust" }, t }, { von: { von: {}, nach: { zu: [1598 + hz, 744], hand: "faust" }, t }, nach: { winkel: [128 + 12 * Math.sin(f * 0.5), 34], hand: "offen" }, t: wink }];
-    const h = d / 400; return stelle({ ...p, ding: form(`M${1486},${776}Q${1500},${r1(770 - 46 * h)} 1560,${r1(766 - 40 * h)}Q1622,${r1(770 - 46 * h)} 1636,776V${B - 52}Q1560,${B - 34 + 6 * h} 1486,${B - 52}Z`, R, 4.5) + (h > 0.1 ? strich(`M1500,${r1(790 - 20 * h)}q30,-14 60,0t62,0M1496,${r1(822 - 10 * h)}q32,-12 64,0t62,-2`, 3) : "") }).svg;
+    p.arme = [{ von: {}, nach: { zu: [1522 + hz, 792], hand: "faust" }, t }, { von: { von: {}, nach: { zu: [1598 + hz, 794], hand: "faust" }, t }, nach: { winkel: [128 + 12 * Math.sin(f * 0.5), 34], hand: "offen" }, t: wink }];
+    const h = d / 400; return stelle({ ...p, ding: form(`M${1486},${818}Q${1500},${r1(812 - 46 * h)} 1560,${r1(808 - 40 * h)}Q1622,${r1(812 - 46 * h)} 1636,818V${B - 52}Q1560,${B - 34 + 6 * h} 1486,${B - 52}Z`, R, 4.5) + (h > 0.1 ? strich(`M1500,${r1(830 - 20 * h)}q30,-14 60,0t62,0M1496,${r1(850 - 10 * h)}q32,-12 64,0t62,-2`, 3) : "") }).svg;
   };
   /* Vorderwand eines Hauses mit Loch für die Tür */
   const wand = (i, f, R) => {
@@ -399,18 +399,17 @@ const p111koffer = (() => {
   const koffer = (x, y, w, m, R, mark, f) => gedreht(x, y, w, strich("M-40,-176v-24q0,-12 12,-12h56q12,0 12,12v24", 11) + form("M-126,0V-154q0,-22 22,-22H104q22,0 22,22V0Z", WEISS, 5.5) + kiste(-104, -176, 24, 176, INK, 4) + kiste(80, -176, 24, 176, INK, 4) + gesicht(0, -104, 1.05, m, { raster: R, w: 5, ab: 34, mund: 46 }) + ring(-60, 6, 13, INK, 0) + ring(60, 6, 13, INK, 0)
     + (mark ? strich(`M40,-190Q66,-186 70,-168`, 4) + gedreht(70, -170, -12 + 12 * Math.sin(f * 0.22), form("M0,-8L20,8V74H-20V8Z", GRUEN, 5) + ring(0, 10, 4, INK, 0) + strich("M-10,30H10M-10,44H10M-10,58H4", 4)) : ""));
   return film("p111k", 268, function (f, R) {
-    const kx = X0 + V * f, kam = f < 60 ? [mische(kx + 40, kx + 60, f / 60), 600, 1.95] : lauf(f, [[60, [X0 + V * 60 + 60, 600, 1.95]], [104, [960, 545, 1]], [HOL - 14, [1080, 545, 1.18]], [HOL + 30, [1180, 540, 1.3]], [HER + 12, [960, 545, 1]], [262, [960, 545, 1]]]); sicht(kam[2]);
+    const kx = X0 + V * f, kam = f < 60 ? [mische(kx + 40, kx + 60, f / 60), 600, 1.95] : lauf(f, [[60, [X0 + V * 60 + 60, 600, 1.95]], [104, [960, 545, 1]], [HOL - 14, [1080, 545, 1.18]], [HOL + 14, [1230, 600, 1.12]], [HOL + 36, [1230, 640, 1.2]], [HER + 12, [960, 545, 1]], [262, [960, 545, 1]]]); sicht(kam[2]);
     /* Halle: Fensterband, Anzeige mit Koffer */
     let s = kiste(-60, 60, 2040, 700, WEISS, 5) + strich("M-60,300H1980", 4) + [300, 700, 1100, 1500].map(x => strich(`M${x},60V300`, 4)).join("") + NATUR.wolke(520, 170, 170, { form: 1, strich: 4.5 * Q }) + NATUR.wolke(1360, 200, 140, { form: 0, strich: 4.5 * Q }) + form("M900,190l130,-34l-18,-46l24,-4l44,38l84,-22q34,-4 30,12q-4,10 -26,16l-230,62q-40,8 -52,-6Z", WEISS, 4.5);
     s += strich("M960,300v34", 6) + kiste(820, 334, 280, 96, INK, 5) + strich("M868,408v-38h56v38ZM884,370v-12h24v12", 5, WEISS) + strich("M960,388h100M1032,366l28,22l-28,22", 7, WEISS);
-    /* Figuren hinter dem Band */
-    const hebt = sanft(lin(f, HOL - 4, 14)), nah = sanft(lin(f, HOL - 26, 14)), ruhe = sanft(lin(f, HOL + 20, 12)), p = spiel(f, { x: PX + 60, y: B + 96, g: G, blick: 300, wer: "strohhut", saat: 3 }, [[HOL - 2, 16, { blick: 0 }], [HOL + 34, 14, { blick: 330 }]]);
-    const KO = [mische(kx, PX + 60, hebt), B - 262 * haus(lin(f, HOL - 4, 16)) + 60 * ruhe], griff = [[KO[0] - 118, KO[1] - 70], [KO[0] + 118, KO[1] - 70]];
+    /* Eine Figur wartet hinter dem Band, die andere holt davor den Koffer am Griff herunter */
+    const FX = PX + 150, GF = 6, nah = sanft(lin(f, HOL - 24, 16)), hebt = haus(lin(f, HOL - 4, 12)), ab_ = sanft(lin(f, HOL + 8, 18)), pend = 7 * Math.sin((f - HOL - 24) * 0.34) * Math.exp(-(f - HOL - 24) / 16) * (f > HOL + 24 ? 1 : 0), p = spiel(f, { x: FX, y: 1046, g: GF, blick: 322, wer: "strohhut", saat: 3 }, [[HOL + 8, 18, { blick: 350 }]]);
+    const KO = [mische(mische(kx, PX, hebt), FX - 178, ab_), mische(B - 46 * hebt, 1034, ab_)], HG = [KO[0], KO[1] - 207];
     Object.assign(p, miene(f, [[0, "ruhig", { seh: [-0.6, 0.4] }], [HOL - 40, "staunt", { seh: [-0.7, 0.5] }], [HOL + 4, "froh"], [HOL + 44, "froh", { seh: [-0.4, 0.4], augen: "punkt" }]]));
-    p.arme = [0, 1].map(j => ({ von: {}, nach: { zu: f < HOL - 4 ? [PX - 20 + j * 60, B - 160] : griff[j], hand: f < HOL - 4 ? "offen" : "faust" }, t: nah }));
+    p.arme = [{ von: {}, nach: { zu: f < HOL - 4 ? [kx - 4, B - 205] : HG, hand: f < HOL - 8 ? "offen" : "faust" }, t: nah }, {}];
     const q = f < HER - 30 ? null : spiel(f, { x: -120, y: B + 96, g: G, blick: 90, wer: "halbglatze", saat: 8 }, [[HER - 28, "geh", QX, { dauer: 36 }], [HER + 10, 10, { blick: 20 }]]);
     if (q) { Object.assign(q, miene(f, [[0, "ruhig", { seh: [0.5, 0.3] }], [HER + 14, "ruhig", { seh: [-0.7, 0.8] }], [HER + 26, "ruhig", { seh: [0.7, 0.8] }], [HER + 38, "ratlos", { seh: [0, 0.7] }]])); if (f > HER + 36 && f < HER + 60) q.kopf = { neig: 7 * Math.sin((f - HER - 36) * 0.52) }; const z = sanft(lin(f, HER + 38, 9)); if (z > 0) q.arme = ZUCKT.map(a => ({ von: {}, nach: a, t: z })); s += stelle(q).svg; }
-    s += f < HOL - 4 ? "" : stelle({ ...p, ding: koffer(KO[0], KO[1], 0, M[4](f), R, true, f) }).svg; if (f < HOL - 4) s += stelle(p).svg;
     /* Band: Rückseite, Platten, Verkleidung */
     s += kiste(-60, B - 14, 2040, 40, WEISS, 5); let pl = ""; const o = (V * f) % 74; for (let x = -60 + o; x < 1980; x += 74) pl += `M${r1(x)},${B - 12}l-16,36`; s += strich(pl, 3.5);
     for (let k = 0; k < N.length; k++) { const i = N[k], x = kx + i * AB; if (x < -140 || x > 2080 || i === 0 && f >= HOL - 4) continue; const hopp = 2.4 * Math.abs(Math.sin((x) * 0.0425)); s += koffer(x, B + 2 - hopp, 0, M[k](f), R, i === 0, f); }
@@ -420,6 +419,7 @@ const p111koffer = (() => {
       s += kiste(x0, 440, x1 - x0, 520, WEISS, 5.5) + strich(`M${x0},500H${x1}`, 4) + kiste(d > 0 ? kante : kante - 34, 470, 34, B - 458, INK, 4);
       const n = Math.min(...N.map(i => { const x = kx + i * AB - kante; return Math.abs(x) < 170 && !(i === 0 && f >= HOL - 4) ? 0 : 1; })), a = n ? 4 * Math.sin(f * 0.3) : 22; s += strich([0, 1, 2].map(j => `M${kante + d * (6 + j * 11)},476q${d * a * 0.4 * (1 + j * 0.2)},120 ${d * a * (1 + j * 0.3)},${B - 500}`).join(""), 7, WEISS);
     }
+    s += f < HOL - 4 ? stelle(p).svg : stelle({ ...p, ding: gedreht(HG[0], HG[1], pend, koffer(0, 207, 0, M[4](f), R, true, f)) }).svg;
     return kamera(...kam, s);
   });
 })();
@@ -428,7 +428,7 @@ const p111land = (() => {
   const { mime, miene: gesicht } = GESICHT, BODEN = [[60, 850], [260, 800], [520, 770], [800, 800], [1100, 815], [1330, 800], [1500, 850], [1660, 850], [1820, 790], [2100, 770], [2400, 790], [2640, 850]];
   const Z = { baum: "M-4,24V6M4,24V6M-12,6Q-28,2 -20,-10Q-18,-26 0,-26Q18,-26 20,-10Q28,2 12,6Z", haus: "M-18,22V-4L0,-22L18,-4V22ZM-5,22V8H5V22", bach: "M-28,-12Q-14,-24 0,-12T28,-12M-28,4Q-14,-8 0,4T28,4M-28,20Q-14,8 0,20T28,20" };
   /* Fähnchen: Spitze im Boden bei (0, 0) */
-  const fahne = (n, f, fill = WEISS, w = 0, wind = 1) => { const b = 5 * wind * Math.sin(f * 0.3), c = 6 * wind * Math.sin(f * 0.3 + 1.4); return `<g transform="rotate(${r1(w)})">` + strich("M0,0V-196", 9) + form(`M4,-196Q50,${r1(-196 + b)} 108,${r1(-192 + c)}V${r1(-112 + c)}Q50,${r1(-116 + b)} 4,-116Z`, fill, 5) + bei(54, -154 + c * 0.6, strich(Z[n], 4.6), " scale(1.15)") + "</g>"; };
+  const fahne = (n, f, fill = WEISS, w = 0, wind = 1) => { const b = 5 * wind * Math.sin(f * 0.3), c = 6 * wind * Math.sin(f * 0.3 + 1.4); return `<g transform="rotate(${r1(w)})">` + strich("M0,0V-244", 9) + form(`M4,-244Q50,${r1(-244 + b)} 108,${r1(-240 + c)}V${r1(-160 + c)}Q50,${r1(-164 + b)} 4,-164Z`, fill, 5) + bei(54, -202 + c * 0.6, strich(Z[n], 4.6), " scale(1.15)") + "</g>"; };
   const T = [[34, 640, 772, "baum"], [78, 1236, 806, "haus"], [120, 1470, 846, "bach"]], BU = 2140, WEG_ = 14;
   const M = mime(["schlaeft"], [[146, 5, ["staunt", { bx: 0.6, by: -0.9 }]], [160, 6, ["froh", { bx: 0.6, by: -0.9 }]], [168, 8, "lacht"], [184, 4, "kneift"], [196, 5, ["verlegen", { bx: 0.7, by: -0.9 }]], [222, 6, ["skeptisch", { bx: 0.7, by: -0.9 }]], [236, 6, ["verlegen", { bx: 0.7, by: -0.9 }]]], 3);
   const MB = mime(["ruhig"], []);
@@ -453,9 +453,9 @@ const p111land = (() => {
     T.forEach(([t, x, y, n]) => { if (f >= t) s += bei(x, y, fahne(n, f, WEISS, 16 * feder(f - t, 1, 1.1, 6))) + schlag(f - t, x, y, 18, 5, Math.PI * 1.1, Math.PI * 1.9, 24); });
     /* die Hand mit dem nächsten Fähnchen */
     const h = grosshand(S, "a", { haltung: "greift", ansicht: "seite", g: 0.42, dreh: -112, an: "zeigefinger", links: true, strich: 5.5, arm: 1800, vor: ["daumen"] });
-    let P = null, n = "baum"; for (const [t, x, y, z] of T) { if (f > t - 30 && f < t + WEG_) { const an = haus(lin(f, t - 30, 20)), st = Math.pow(lin(f, t - 9, 9), 2), fort = Math.pow(lin(f, t + 2, WEG_ - 2), 1.6); P = [x + 420 * (1 - an) + 420 * fort, y - 130 - 620 * (1 - an) + 90 * st - 700 * fort]; n = f < t ? z : null; } }
+    let P = null, n = "baum"; for (const [t, x, y, z] of T) { if (f > t - 30 && f < t + WEG_) { const an = haus(lin(f, t - 30, 20)), st = Math.pow(lin(f, t - 9, 9), 2), fort = Math.pow(lin(f, t + 2, WEG_ - 2), 1.6); P = [x + 420 * (1 - an) + 420 * fort, y - 158 - 620 * (1 - an) + 90 * st - 700 * fort]; n = f < t ? z : null; } }
     if (f > 126) { const an = haus(lin(f, 128, 18)), sinkt = bahn(f, 0, [172, 12, 84], [184, 4, -46], [226, 14, 40], [243, 10, -16]), z = f > 188 ? 3 * Math.sin(f * 0.55) : 0; P = [BU + 240 + 380 * (1 - an) + z, 560 - 660 * (1 - an) + sinkt]; n = "baum"; }
-    if (P) { s += bei(P[0], P[1], h.ganz.replace(/^/, "")) ; if (n) s += bei(P[0] - 6, P[1] + 108, fahne(n, f, f > 126 ? GRUEN : WEISS, f > 188 ? 4 * Math.sin(f * 0.4) : 0, 0.6)) + bei(P[0], P[1], h.vorn); }
+    if (P) { s += bei(P[0], P[1], h.ganz.replace(/^/, "")) ; if (n) s += bei(P[0] - 6, P[1] + 70, fahne(n, f, f > 126 ? GRUEN : WEISS, f > 188 ? 4 * Math.sin(f * 0.4) : 0, 0.6)) + bei(P[0], P[1], h.vorn); }
     return kamera(...kam, s);
   });
 })();
@@ -713,10 +713,6 @@ ruhig("p111haus", [
 ]);
 ruhig("p111museum", [
   ["bommelmuetze", "hand0", 164, 169],
-]);
-ruhig("p111koffer", [
-  ["strohhut", "hand0", 133, 138],
-  ["strohhut", "hand1", 133, 139],
 ]);
 ruhig("p111faden", [
   ["melone", "hand0", 42, 48],

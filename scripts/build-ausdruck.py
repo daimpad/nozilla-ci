@@ -77,6 +77,7 @@ AUGEN = {
 }
 AUGEN_R = {"punkt": 0.14, "gross": 0.19, "klein": 0.09}
 BRILLE_AUGE, BRILLE_BLICK, BRILLE_BLICK_Y = 0.165, 0.12, 0.25     # große Augen und Blick hinter Gläsern
+BART_BLICK_Y = 0.45     # so weit senkt sich der Blick über einem Schnauz- oder Vollbart
 RAND_LICHT = 0.17                          # so weit (in hr) bleiben Augen, Brauen und Mund vom Rand des Kopfes weg
 BRAUEN = {
     "keine": "ohne",
@@ -131,9 +132,10 @@ def innenbreite(v):
 
 
 def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.0, blick_y=0.0,
-            theta=0, gross=True, augen_r=None):
+            theta=0, gross=True, augen_r=None, glas=None):
     """Wie gesicht() in build-figur.py, aber aus Teilen. blick_y: −1 oben bis
-    1 unten, verschiebt das ganze Gesicht senkrecht um 0,22 · hr."""
+    1 unten, verschiebt das ganze Gesicht senkrecht um 0,22 · hr. glas: Gestell der Brille;
+    dann sitzen die Augen hinter seinen Gläsern und der Blick rückt sie darin nur wenig."""
     w_mund = 1.8 if gross else 1.6
     w_froh = 2.0 if gross else 1.6
     dx, dy = blick * 0.32 * hr, blick_y * 0.22 * hr
@@ -156,18 +158,27 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
     if zurueck > 0:
         zurueck = math.copysign(zurueck, pos[0][0] + pos[-1][0] - 2 * cx)
         pos, mx = [(ex - zurueck, c) for ex, c in pos], mx - zurueck
+    platz = [(ex, c, Y(-0.12), None) for ex, c in pos]
+    if glas:
+        e = hr / 15.5
+        platz = [(cx + (x + 0.6 * blick) * e, min(1.0, 3 * r / 7), cy + (y + 0.7 * blick_y) * e, r * e)
+                 for x, y, r in ([] if glas.dunkel else glas.augen(math.degrees(t)))]
+        pos = [(x, c) for x, c, _, _ in platz]
     # Brauen sitzen höher, dort ist der Kopf schmaler: Sie rücken gemeinsam zurück und behalten ihren Abstand
     brauen_zurueck = max([abs(ex - cx) + 0.16 * hr * max(c, 0.35) - innenbreite(-0.55 + blick_y * 0.22) * hr for ex, c in pos] + [0.0])
     brauen_zurueck = math.copysign(brauen_zurueck, mx - cx)
     s = ""
-    for i, (ex, c) in enumerate(pos):
+    for i, (ex, c, mitte, breit) in enumerate(platz):
+        Y = lambda v, m=mitte: m + (v + 0.12) * hr  # noqa: E731
         innen = 1 if mx > ex + 0.01 else -1        # Richtung zur Gesichtsmitte
         if len(pos) == 1:
             innen = 1 if math.sin(t) < 0 else -1
         b = 0.17 * hr * max(c, 0.35)
         if augen in AUGEN_R:
             a = max((augen_r or AUGEN_R[augen]) * hr, 1.3)
-            if c >= 0.999:
+            if breit:
+                s += f'<ellipse cx="{f(ex)}" cy="{f(mitte)}" rx="{f(min(a, breit))}" ry="{f(a)}" fill="{INK}"/>'
+            elif c >= 0.999:
                 s += f'<circle cx="{f(ex)}" cy="{f(Y(-0.12))}" r="{f(a)}" fill="{INK}"/>'
             else:
                 s += (f'<ellipse cx="{f(ex)}" cy="{f(Y(-0.12))}" rx="{f(a * max(c, 0.7))}" '
@@ -209,6 +220,7 @@ def gesicht(cx, cy, hr, augen="punkt", brauen="keine", mund="laecheln", blick=0.
             s += _linie(aussen, Y(-0.42), inn, Y(-0.6), w_mund)
         elif art == "aerger":
             s += _linie(aussen, Y(-0.6), inn, Y(-0.38), w_mund)
+    Y = lambda v: cy + dy + v * hr  # noqa: E731
     if cm <= -0.05:
         return s
     q = 1.0 if cm >= 0.999 else max(cm, 0.45)
@@ -682,6 +694,8 @@ def figur(k=1.0, theta=0, augen="punkt", brauen="keine", mund="laecheln", blick=
             blick, blick_y = (max(-g, min(g, b)) for g, b in ((BRILLE_BLICK, blick), (BRILLE_BLICK_Y, blick_y)))
             if augen == "gross":
                 augen, augen_r = "punkt", BRILLE_AUGE
+        if AU.baertig(aussehen):              # Der Bart liegt immer unter den Augen, auch beim Blick nach unten
+            blick_y = min(blick_y, BART_BLICK_Y)
         with AU.masse(aussehen):
             return _figur(k * AU.skala(aussehen), theta, augen, brauen, AU.mund(aussehen, mund), blick, blick_y, neigung,
                           kopf_dz, arme, beine, lehne, zeichen_, merkmal, augen_r, gruen_haken, aussehen,
@@ -771,7 +785,7 @@ def _figur(k, theta, augen, brauen, mund, blick, blick_y, neigung, kopf_dz, arme
     hand = {n: (x * k, y * k) for n, (x, y) in form["haende"].items()}
     m_h, m_k, m_kopf = B.merkmal(merkmal, k, theta, form) if merkmal else ("", "", "")
     kopfteil = gesicht(hx, hy, hr, augen, brauen, mund, blick, blick_y, theta, gross=k >= 0.9,
-                       augen_r=augen_r) + m_kopf
+                       augen_r=augen_r, glas=AU.glaeser(aussehen) if aussehen else None) + m_kopf
     if bartmund and math.cos(t) > -0.05:      # im vollen Bart ein schwarzes Rund statt eines gezeichneten Munds
         e = hr / 15.5
         kopfteil += (f'<ellipse cx="{f(hx + 0.72 * hr * math.sin(t))}" cy="{f(hy + 8.6 * e)}" '

@@ -232,7 +232,7 @@ def glanz(x, y, r=1.3):
 
 
 def glubsch(x, y, r, px=0.0, py=0.0, k=0.5, blick=None):
-    """Großes Auge: weiß mit Umriss, Pupille k·r, zwei Glanzpunkte. px, py: Blick (−1…1).
+    """Großes Auge: weiß mit Umriss, Pupille k·r, ein Glanzpunkt (nie zwei). px, py: Blick (−1…1).
     blick=(teil, px, py): in der Regung gleitet der Blick dorthin. Beim Blinzeln ist es zu."""
     if _REGUNG.get("zu"):
         return kreis(x, y, r, FL, 2.2) + linie(
@@ -248,7 +248,7 @@ def glubsch(x, y, r, px=0.0, py=0.0, k=0.5, blick=None):
     rp = r * k
     cx, cy = x + px * (r - rp - 1.2), y + py * (r - rp - 1.2)
     return (kreis(x, y, r, FL, 2.2) + pupille(cx, cy, rp)
-            + glanz(cx + rp * 0.38, cy - rp * 0.38, rp * 0.32) + glanz(cx - rp * 0.35, cy + rp * 0.4, rp * 0.16))
+            + glanz(cx + rp * 0.38, cy - rp * 0.38, rp * 0.32))
 
 
 def lid(x, y, r, tief=0.1):
@@ -798,19 +798,25 @@ def erdmaennchen(gruen=False):
 def suendenbock(gruen=False):
     """Schuldzuweisung: Jemand hat ihm ein Schild umgehängt. Er sieht zur Seite, wer es war; die Ohren hängen."""
     s = ""
-    k, dy = 0.3, -74                      # Kopf aus dem Motif „Sündenbock“ (project/effekte/pakete/p55), im Maß der Figur
+    k, dy = 0.3, -79                      # Kopf aus dem Motif „Sündenbock“ (project/effekte/pakete/p55), im Maß der Figur
     kopf = lambda d: versetzt(d, k, 0, dy)
     # Hufe gespalten, Rumpf, Hände auf den Hüften
     for sx in (-1, 1):
         s += flaeche(f"M{sx * 2.5},-14 L{sx * 2.5},-4 C{sx * 2},-1 {sx * 2.5},0 {sx * 5},0 L{sx * 15},0 "
                      f"C{sx * 17},0 {sx * 16.5},-3 {sx * 15},-5 L{sx * 14},-14 Z") + linie(f"M{sx * 9.5},0 L{sx * 9},-6")
-    s += flaeche("M-13,-56 C-17,-46 -19,-32 -18,-22 C-17,-12 -10,-10 0,-10 C10,-10 17,-12 18,-22 C19,-32 17,-46 13,-56 Z")
-    s += roehre("M-14,-48 C-24,-43 -29,-36 -27,-31 C-25,-27 -20,-26 -16,-26", 5.5)
-    s += roehre("M14,-48 C24,-43 29,-36 27,-31 C25,-27 20,-26 16,-26", 5.5)
+    # Arme kommen aus den Schultern: Rumpf und Oberarme sind ein Umriss, nur der Unterarm liegt davor
+    leib = ("M-9,-55 C-13,-54.5 -18,-48 -18.5,-41 C-19.5,-33 -19.5,-27 -18.5,-21 C-17,-12 -10,-10 0,-10 "
+            "C10,-10 17,-12 18.5,-21 C19.5,-27 19.5,-33 18.5,-41 C18,-48 13,-54.5 9,-55 Z")
+    arme = " ".join(spiegelt("M12,-48.6 C20,-47.5 31,-39 30.5,-31.5 C30,-26.5 24,-24.5 11,-24.5", sx) for sx in (-1, 1))
+    unten = " ".join(spiegelt("M30.4,-30.5 C29.6,-26.5 24,-24.5 11,-24.5", sx) for sx in (-1, 1))
+    strich = lambda d, b, farbe, ende: (f'<path d="{d}" fill="none" stroke="{farbe}" stroke-width="{f(b)}" '
+                                        f'stroke-linecap="{ende}" stroke-linejoin="round"/>')
+    s += strich(leib, 2 * UMRISS - 0.6, INK, "round") + strich(arme, 5.5 + 2 * UMRISS, INK, "round")
+    s += f'<path d="{leib}" fill="{FL}"/>' + strich(unten, 5.5 + 2 * UMRISS, INK, "butt") + strich(arme, 5.5, FL, "round")
     # das Schild (Ding, eckig) an seiner Schnur
-    s += linie("M-8,-47 L-10,-32 M8,-47 L10,-32")
-    s += eckig(-13, -32, 26, 18, SIG if gruen else FL)
-    s += linie("M0,-28.2 L0,-22.4", 3) + pupille(0, -18.2, 1.6)
+    s += linie("M-7,-52 L-10,-31 M7,-52 L10,-31")
+    s += eckig(-13, -31, 26, 18, SIG if gruen else FL)
+    s += linie("M0,-27.2 L0,-21.4", 3) + pupille(0, -17.2, 1.6)
     rumpf, s = s, ""
     # Ohren hängen, Hörner mit Ringen
     for sx, name in ((-1, "ohr_l"), (1, "ohr_r")):
@@ -832,71 +838,64 @@ def suendenbock(gruen=False):
                        f"M16,{f(dy - 13)} C13,{f(dy - 16)} 9,{f(dy - 17.5)} 5.5,{f(dy - 17)}", 2.0))
     s += linie(kopf("M-19,48 C-16,43 -12,43 -8,47 M19,48 C16,43 12,43 8,47"))
     s += wechsel(linie(kopf("M-18,78 C-10,68 8,68 18,74"), 2.0), ruhig(0, dy + 22, 4))
-    return rumpf + s, (-46, -126, 46, 2)
+    return rumpf + s, (-46, -131, 46, 2)
 
 
 def kroete(gruen=False):
-    """Kompromiss, der zu schlucken ist: sitzt breit auf dem Teller, das Maul ein Strich, die Lider halb."""
+    """Kompromiss, der zu schlucken ist: sitzt breit auf dem Teller, das Maul ein Strich, die Lider halb.
+    Wenige Linien (Auftraggeber, 28. 12. 2026): Leib und Augenhöcker sind ein Umriss, keine Warzen, keine Drüsen."""
     k, dy = 0.34, -7
     p = lambda punkte, sx=1: [(sx * x * k, y * k + dy) for x, y in punkte]
     o = lambda d, sx=1: versetzt(spiegelt(d, sx), k, 0, dy)
     # Teller (Ding), dahinter nichts
     teller = flaeche("M-66,-8 C-58,-1 -44,0 -30,0 L30,0 C44,0 58,-1 66,-8 Z")
-    s = ""
+    s, farbe = "", SIG if gruen else FL
     for sx in (-1, 1):
-        # Hinterbein angewinkelt, lange Zehen nach außen
-        s += flaeche(o("M84,-20 C86,-8 88,2 97,2 C105,2 106,-7 111,-9 C113,-2 116,3 124,3 C132,3 134,-6 139,-10 "
-                       "C142,-4 146,-1 153,-2 C160,-4 154,-16 138,-32 Z", sx))
-        s += flaeche(zug(p(((66, -70), (96, -92), (130, -86), (150, -56), (142, -22), (112, -8), (78, -12)), sx)))
-    s += flaeche(zug(p(((0, -146), (44, -146), (82, -132), (98, -110), (107, -100), (108, -88), (105, -78), (112, -58),
-                        (106, -28), (78, -6), (0, -1), (-78, -6), (-106, -28), (-113, -52), (-106, -64), (-112, -78),
-                        (-105, -90), (-97, -112), (-82, -132), (-44, -146)))), SIG if gruen else FL)
-    s += regt("kehle", linie(o("M-54,-78 C-57,-50 -34,-36 0,-36 C34,-36 57,-50 54,-78")), schieben=(0, 2.4))
+        # Hinterbein angewinkelt, der Fuß schaut als eine Form nach außen
+        s += flaeche(o("M84,-14 C96,2 132,4 152,-2 C162,-6 152,-20 134,-30 Z", sx), farbe)
+        s += flaeche(zug(p(((66, -70), (96, -92), (130, -86), (150, -56), (142, -22), (112, -8), (78, -12)), sx)), farbe)
+    leib = zug(p(((0, -146), (44, -146), (84, -132), (104, -104), (112, -66), (106, -28), (78, -6), (0, -1),
+                  (-78, -6), (-106, -28), (-112, -66), (-104, -104), (-84, -132), (-44, -146))))
+    hoecker = " ".join(o("M12,-128 C12,-168 28,-190 56,-190 C84,-190 98,-166 92,-120 Z", sx) for sx in (-1, 1))
+    s += f'<path d="{leib} {hoecker}" fill="none" stroke="{INK}" stroke-width="{f(2 * UMRISS - 0.6)}" stroke-linejoin="round"/>'
+    s += f'<path d="{leib}" fill="{farbe}"/><path d="{hoecker}" fill="{farbe}"/>'
+    s += regt("kehle", linie(o("M-50,-74 C-52,-50 -32,-38 0,-38 C32,-38 52,-50 50,-74")), schieben=(0, 2.4))
     for sx in (-1, 1):
-        # Vorderbein, Zehen einwärts, Drüse hinter dem Auge
-        s += flaeche(o("M82,-62 C98,-50 92,-30 74,-18 C78,-8 80,4 72,5 C64,6 64,-3 60,-5 C59,3 57,9 50,9 C42,9 42,0 40,-3 "
-                       "C37,3 33,6 27,3 C20,-2 30,-14 40,-22 C56,-30 62,-40 58,-52", sx))
-        s += flaeche(zug(p(((74, -124), (91, -118), (102, -99), (97, -86), (83, -93), (72, -108)), sx)), FL, FEIN)
-    for x, y, r in ((-126, -58, 7), (122, -66, 5.5), (131, -42, 7), (0, -132, 6)):
-        s += kreis(x * k, y * k + dy, r * k, FL, FEIN)
-    # Augen auf ihren Höckern, die Pupille liegt quer
+        # Vorderbein mit drei runden Zehen
+        s += flaeche(o("M84,-58 C94,-42 88,-26 76,-14 C84,2 72,9 62,2 C58,11 46,11 42,2 C32,8 22,0 30,-10 C44,-24 58,-34 58,-56", sx), farbe)
+    # Augen in ihren Höckern, die Pupille liegt quer
     for sx in (-1, 1):
-        s += flaeche(o("M12,-136 C12,-170 28,-192 56,-192 C84,-192 98,-168 90,-132 C70,-118 34,-118 12,-136 Z", sx))
-        s += glubsch(sx * 53 * k, -157 * k + dy, 8.6, -0.3, 0.1, 0.56) + lid(sx * 53 * k, -157 * k + dy, 8.6, -0.12)
-    s += wechsel(linie(o("M-74,-84 C-46,-90 46,-90 74,-84"), 2.2),
-                 linie(o("M-74,-92 C-46,-80 46,-80 74,-92"), 2.2))
-    s += pupille(-9 * k, -111 * k + dy, 1.1) + pupille(9 * k, -111 * k + dy, 1.1)
+        s += glubsch(sx * 53 * k, -153 * k + dy, 8.6, -0.3, 0.1, 0.56) + lid(sx * 53 * k, -153 * k + dy, 8.6, -0.12)
+    s += wechsel(linie(o("M-74,-88 C-46,-94 46,-94 74,-88"), 2.2),
+                 linie(o("M-74,-96 C-46,-84 46,-84 74,-96"), 2.2))
+    s += pupille(-9 * k, -113 * k + dy, 1.1) + pupille(9 * k, -113 * k + dy, 1.1)
     return teller + s, (-68, -76, 68, 2)
 
 
 def archiveule(gruen=False):
-    """Erfahrungswissen: sitzt auf dem Aktenstapel und zeigt mit dem Flügel auf den einen Ordner, um den es geht."""
+    """Erfahrungswissen: sitzt auf dem Aktenstapel und zeigt mit dem Flügel auf den einen Ordner, um den es geht.
+    Wenige Linien (Auftraggeber, 28. 12. 2026, Entwurf B): ein Kreis je Auge, Kopf und Federohren sind ein Umriss."""
     k, dy = 0.32, -24
     o = lambda d, sx=1: versetzt(spiegelt(d, sx), k, 0, dy)
-    s = ""
+    umriss = lambda punkte: zug([(x * k, y * k + dy) for x, y in punkte])
     # Stapel aus drei Ordnern (Dinge, eckig), der mittlere steht vor
-    s += eckig(-33, -8, 62, 8) + eckig(-24, -16, 66, 8, SIG if gruen else FL) + eckig(-31, -24, 60, 8)
-    s += eckig(-27, -6, 9, 4, FL, FEIN) + eckig(26, -14, 11, 4, FL, FEIN) + eckig(-25, -22, 9, 4, FL, FEIN)
-    # Schwanz fehlt von vorn, Krallen greifen die Kante, Leib mit Brustfedern
-    s += flaeche(zug([(x * k, y * k + dy) for x, y in
-                      ((0, -262), (58, -236), (88, -164), (84, -80), (50, -16), (0, -4), (-50, -16), (-84, -80), (-88, -164), (-58, -236))]))
-    s += zehen(-9, 3, 2.4, dy) + zehen(9, 3, 2.4, dy)
-    s += linie(o("M-42,-112 C-34,-98 -22,-98 -14,-112 M14,-112 C22,-98 34,-98 42,-112 M-28,-80 C-20,-66 -8,-66 0,-80 "
-                 "M0,-80 C8,-66 20,-66 28,-80 M-14,-48 C-6,-34 6,-34 14,-48"))
-    s += flaeche(o("M-80,-168 C-118,-130 -114,-60 -64,-22 C-60,-70 -58,-120 -80,-168 Z")) + linie(o("M-94,-108 C-88,-84 -80,-66 -72,-52"))
+    s = eckig(-33, -8, 62, 8) + eckig(-24, -16, 66, 8, SIG if gruen else FL) + eckig(-31, -24, 60, 8)
+    # Schwanz fehlt von vorn, Krallen greifen die Kante, Leib mit drei Brustfedern
+    s += flaeche(umriss(((0, -262), (58, -236), (88, -164), (84, -80), (50, -16), (0, -4), (-50, -16), (-84, -80), (-88, -164), (-58, -236))))
+    s += zehen(-9, 2, 2.6, dy) + zehen(9, 2, 2.6, dy)
+    s += linie(o("M-32,-92 C-24,-78 -12,-78 -4,-92 M4,-92 C12,-78 24,-78 32,-92 M-14,-62 C-6,-48 6,-48 14,-62"))
+    s += flaeche(o("M-80,-168 C-118,-130 -114,-60 -64,-22 C-60,-70 -58,-120 -80,-168 Z"))
     s += regt("fluegel", flaeche(o("M76,-172 C150,-144 196,-70 206,34 L178,-10 L174,26 L146,-26 L136,4 L112,-62 C100,-96 84,-118 76,-172 Z")),
               drehen=(24, dy - 52, 9))
-    rumpf, s = s, ""
-    # Kopf mit Federohren und Augenkreisen
+    rumpf = s
+    # Kopf und Federohren in einem Umriss
+    kopf = umriss(((0, -290), (66, -280), (108, -232), (100, -176), (54, -142), (0, -136), (-54, -142), (-100, -176), (-108, -232), (-66, -280)))
+    ohren = " ".join(o("M30,-266 L76,-322 L92,-236 Z", sx) for sx in (-1, 1))
+    s = (f'<path d="{kopf} {ohren}" fill="none" stroke="{INK}" stroke-width="{f(2 * UMRISS - 0.6)}" stroke-linejoin="round"/>'
+         f'<path d="{kopf}" fill="{FL}"/><path d="{ohren}" fill="{FL}"/>')
     for sx in (-1, 1):
-        s += flaeche(o("M34,-262 L74,-322 L86,-240 Z", sx))
-    s += flaeche(zug([(x * k, y * k + dy) for x, y in
-                      ((0, -290), (66, -280), (108, -232), (100, -176), (54, -142), (0, -136), (-54, -142), (-100, -176), (-108, -232), (-66, -280))]))
-    for sx in (-1, 1):
-        s += kreis(sx * 41 * k, -206 * k + dy, 14.2, FL, FEIN)
-    for sx in (-1, 1):
-        s += glubsch(sx * 41 * k, -206 * k + dy, 10, 0.75, 0.6, 0.5) + lid(sx * 41 * k, -206 * k + dy, 10, -0.5)
-    s += f'<path d="{o("M-12,-196 C-4,-206 4,-206 12,-196 L2,-162 Z")}" fill="{INK}" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+        s += glubsch(sx * 42 * k, -206 * k + dy, 12, 0.75, 0.6, 0.5) + lid(sx * 42 * k, -206 * k + dy, 12, -0.5)
+    s += f'<path d="{o("M-12,-190 C-4,-200 4,-200 12,-190 L2,-156 Z")}" fill="{INK}" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
     return rumpf + regt("kopf", s, drehen=(0, dy - 46, 9)), (-40, -130, 70, 2)
 
 

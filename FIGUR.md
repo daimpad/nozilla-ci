@@ -167,6 +167,15 @@ Schräg und im Profil geht der Unterarm immer nach vorn, nie über den gestreckt
 Arm hinaus nach hinten. Käme ein Ziel nur mit verdrehtem Ellbogen zustande, klappt
 `_loese` in `kontur.py` ihn auf die andere Seite. Im Profil sitzt die nahe Schulter 4
 höher (`NAHE_HOEHER`), sonst hinge der Arm an der Mitte des Rumpfs.
+Er knickt nie nach innen und nie von oben nach unten: Auch eine Angabe `ellbogen`
+in einem Motiv kommt nicht gegen das Gelenk an (`ellbogen` in
+`project/effekte/kern/mensch.js`, Auftraggeber, 28. 12. 2026).
+
+**Halten im Profil** (Auftraggeber, 28. 12. 2026, für alle Figuren): Halten beide
+Hände ein Ding, ist von der Seite nur die nahe Hand zu sehen, die ferne liegt
+dahinter. `stelle()` in `mensch.js` ordnet das selbst, wenn das Ding als `ding`
+mitkommt; `scripts/build-mensch.mjs --check` prüft es. Tasse, Kanne, Eimer und
+Koffer hält eine Figur nur am Henkel oder Griff.
 
 Eine Armhaltung nennt nur das Ziel des Handgelenks und die Seite, zu der der
 Ellbogen ausweicht; den Ellbogen rechnet das Skript aus den festen Längen. Liegt
@@ -511,6 +520,9 @@ Figur bewegt, auch in Metaphern):
 * **Wer hängt oder schwingt, schwingt ganz:** Rumpf, Beine und Füße folgen nacheinander.
 * **Hände greifen.** Ein Ding liegt in der Hand und in der richtigen Ebene: vor der
   Handfläche, hinter den Fingern. Es bewegt sich nur, wenn etwas es bewegt.
+* **Wer sitzt, sitzt tief** (28. 12. 2026): Die Sitzfläche liegt 14 bis 17 Einheiten über
+  dem Boden, die Füße stehen davor und berühren ihn. Bei 22 Einheiten ist die Hüfte so
+  hoch wie im Stehen, und Sitzen sieht wie Stehen aus.
 
 `project/effekte/kern/mensch.js` rechnet diese Bewegungen für Metaphern
 ([`EFFEKTE.md`](EFFEKTE.md), „Zeichnen“). Bildfolgen: [`project/mensch/`](project/mensch/),
@@ -694,12 +706,18 @@ Die 122 Namen stehen nach Gruppen in
   einzelne Strähnen. Er dreht sich mit Kopf und Blick. Ein Mund ist nicht zu sehen; nur
   wer staunt, warnt oder lacht, öffnet ihn als kleines oder großes schwarzes Rund
   (`BARTMUND` in `scripts/aussehen/__init__.py`).
+* **Ein Schnauzbart liegt immer unter den Augen**, auch seine Spitzen (Auftraggeber,
+  28. 12. 2026). `scripts/build-aussehen.py --check` prüft es. Kinnbart, Ziegenbart,
+  Henriquatre und geflochtener Bart gibt es nicht mehr.
+* **Brillengläser sind fest** (Auftraggeber, 28. 12. 2026): Sie liegen als ebene Scheiben
+  vor dem Gesicht und drehen sich als Ganzes. Schräg werden sie nur schmaler, im Profil
+  ragt das nahe Glas vor das Gesicht; sie biegen sich nie um den Kopf (`Gestell` in
+  `scripts/aussehen/grund.py`).
 * **Ein Kind trägt höchstens ein Merkmal im Gesicht.** Zahnlücke und
   Sommersprossen zusammen lesen sich im kleinen Maß als Fratze.
 * **Linien halten Abstand oder fallen zusammen** (nachgebessert am
   24. 12. 2026). Zwischen zwei Linien bleiben im Grundmaß 2 Einheiten Licht,
-  sonst liegen sie aufeinander. Schräg reicht das ferne Brillenglas bis an
-  den Umriss des Kopfs (`rand` in `Druck`). Der Haaransatz liegt so hoch,
+  sonst liegen sie aufeinander. Der Haaransatz liegt so hoch,
   dass eine Brille frei darunter steht. Hinter einer Brille bleiben die Augen
   im Glas, auch große Augen und ein Blick zur Seite (`BRILLE_AUGE`,
   `BRILLE_BLICK` in `scripts/build-ausdruck.py`). Der Haarkranz der Halbglatze
