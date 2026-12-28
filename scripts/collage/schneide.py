@@ -16,7 +16,7 @@ def main():
     fotos, nur = os.path.abspath(sys.argv[1]), sys.argv[2:]
     with tempfile.TemporaryDirectory() as tmp:
         laeufe = [(s, os.path.join(tmp, f"{t}-{s}.json"), subprocess.Popen([sys.executable, os.path.join(HIER, f"teile_{t}.py"), fotos, os.path.join(tmp, f"{t}-{s}.json"), *nur],
-                   env=dict(os.environ, STUFE=s), stdout=subprocess.DEVNULL)) for s in ("gross", "mittel", "klein") for t in ("vier", "zwoelf", "dutzend", "acht", "haende", "miene")]
+                   env=dict(os.environ, STUFE=s), stdout=subprocess.DEVNULL)) for s in ("gross", "mittel", "klein") for t in ("vier", "zwoelf", "dutzend", "acht", "alltag", "haende", "miene")]
         if any([p.wait() for _, _, p in laeufe]):
             sys.exit("✗ Schnipsel: Ein Teileskript ist gescheitert")
         for s in ("gross", "mittel", "klein"):
