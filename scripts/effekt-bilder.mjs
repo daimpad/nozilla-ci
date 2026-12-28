@@ -133,6 +133,9 @@ const arbeite = async () => {
     const paket = path.join(ORT, "pakete", auftrag.paket);
     for (const s of [...["kern.js", ...BAUSTEINE, "szenen.js"].map(d => path.join(ORT, "kern", d)), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
+    // Schnipsel der Collagefiguren einer Handlung (COLLAGE.md); Motive bringen ihre in szenen.js mit
+    if (JSON.stringify(auftrag.vorlage || "").includes('"collage":')) for (const s of ["gross", "mittel", "klein"])
+      await seite.evaluate(([stufe, teile]) => COLLAGE.lade(stufe, JSON.parse(teile)), [s, fs.readFileSync(path.join(ORT, "collage", `teile-${s}.json`), "utf8")]);
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });
       if (PROFIL && !auftrag.messen) {

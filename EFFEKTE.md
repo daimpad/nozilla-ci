@@ -64,6 +64,7 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
     Anfang von `pakete/p65/effekte.js`.
 11. **Collage:** `legetrick` in `pakete/p63/effekte.js` legt gerasterte Fotografien und Stiche mit sichtbarer Schnittkante ins gezeichnete Bild, alle
     drei Bilder eine neue Lage. Nur gemeinfreie oder eigene Vorlagen ohne erkennbare Person (Statuen sind erlaubt); die Herkunft steht in `quelle.py`.
+    Menschen aus Fotoschnipseln kommen aus `COLLAGE` (`kern/collage.js`, [`COLLAGE.md`](./COLLAGE.md)) und werden nicht neu geschnitten.
 12. **Schwarze Flächen als Kontrast** (entschieden am 26. 12. 2026): Maschinen, Werkzeuge und das Ding, um das es geht, sind öfter schwarz, wenn es
     natürlich aussieht, vor allem zwischen vielen weißen Flächen und Linien. Zurückhaltend: Schwarz trägt ein oder zwei Dinge, nie das ganze Bild; Linien
     darauf sind weiß.

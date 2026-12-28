@@ -71,6 +71,11 @@ def stand(paket):
         + glob.glob(os.path.join(CI, "scripts", "**", "*.json"), recursive=True) \
         + [p for d in ("bewegung", "dinge", "kamera", "motive", "orte") for p in glob.glob(os.path.join(CI, "project", d, "*.json"))] \
         + glob.glob(os.path.join(ORT, "kern", "*.py")) + glob.glob(os.path.join(ordner(paket), "*.py"))
+    # Collagefiguren (COLLAGE.md) zählen nur für Pakete, deren quelle.py sie mitbringt
+    collage = {os.path.join(CI, "scripts", n) for n in ("collage.py", "build-collage.py")} | set(glob.glob(os.path.join(CI, "scripts", "collage", "*")))
+    quellen, q = [p for p in quellen if p not in collage], os.path.join(ordner(paket), "quelle.py")
+    if os.path.isfile(q) and "from collage import" in open(q, encoding="utf-8").read():
+        quellen += [os.path.join(CI, "scripts", "collage.py"), os.path.join(ORT, "kern", "collage-stile.js")] + glob.glob(os.path.join(ORT, "collage", "*.json"))
     for p in sorted(quellen):
         h.update(os.path.relpath(p, CI).replace(os.sep, "/").encode())
         with open(p, "rb") as fh:

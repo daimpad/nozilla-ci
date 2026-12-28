@@ -6085,6 +6085,12 @@ def selbsttest():
     erwarte("Handlung: Requisit fehlt", lambda d: d["effekt"]["stueck"]["dinge"][1].update(art="kaugummi"), "gibt es nicht als Requisit", h1)
     erwarte("Handlung: Feld fehlt", tu(1, wohin="tresen"), "Das Feld „wohin“ gibt es nicht", h1)
     erwarte("Handlung: Aussehen fehlt", lambda d: d["effekt"]["stueck"]["figuren"][1].update(aussehen=["krone_aus_papier"]), "krone_aus_papier", h1)
+    sammel = lambda wer, **k: (lambda d: d["effekt"]["stueck"]["figuren"][0].update(collage=wer, **k))
+    if len(szene(sammel({"wie": "kugel", "hut": "hut-helm"}), h1).effekt["_tut"]) != 3:
+        falsch.append("Handlung: Die Collagefigur lässt sich nicht planen")
+    erwarte("Handlung: Collagefigur fehlt", sammel("bobb"), "„bobb“ gibt es nicht", h1)
+    erwarte("Handlung: Teil der Collagefigur fehlt", sammel({"wie": "bob", "hut": "krone"}), "„krone“ gibt es nicht", h1)
+    erwarte("Handlung: Collage mit Aussehen", sammel("bob", aussehen=["dutt"]), "schließen sich aus", h1)
     erwarte("Handlung: Schrift zu klein", lambda d: d["effekt"]["stueck"]["dinge"][1].update(text="ANTRAG AUF VERLÄNGERUNG"), "statt mindestens 28", h1)
     erwarte("Handlung: zu spät", tu(1, wort=[0, 3]), "nach ihrem Stichwort", h1)
     erwarte("Handlung: Klang im Wort", tu(0, klang=True), "über einem Wort", h1)

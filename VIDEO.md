@@ -499,6 +499,9 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   * Danach überwiegen Metaphern, Nahaufnahmen, quirlige Landschaften und
     fantastische Gegenstände, sofern sie zur Sache passen. Ein Motiv trägt den
     Satz, sonst bleibt es weg.
+  * In der Fantasie dürfen Collagefiguren auftreten, Menschen aus gerasterten
+    Fotoschnipseln ([`COLLAGE.md`](COLLAGE.md), entschieden am 28. 12. 2026).
+    Im Alltag stehen nur gezeichnete Figuren.
   * Verhältnis: Höchstens etwa ein Fünftel der Szenen zeigt Alltag, also einen
     Ort ohne Motiv: der Einstieg, ein bis zwei kurze Rückkehren und der
     Schluss. Zurück geht es nur, wenn der Text wieder beim Problem oder bei der

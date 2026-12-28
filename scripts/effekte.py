@@ -38,6 +38,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import collage  # noqa: E402  Angabe „collage“ einer Figur (COLLAGE.md)
+
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
 TAKT = os.path.join(CI, "project", "effekte", "takt.json")
@@ -260,6 +263,8 @@ def _stueck(sz, x):
             raise ValueError(f"effekt: Handlung {i + 1}: Stichwort ohne Stimme")
     for f in s.get("figuren", []):
         grund = sz.aussehen_pruefen(f.get("aussehen", []))
+        if "collage" in f:
+            grund = "collage und aussehen schließen sich aus" if f.get("aussehen") else collage.pruefe(f["collage"])
         if grund:
             raise ValueError(f"effekt: {f.get('id')}: {grund}")
     arten = {q.get("art", "") for q in s.get("dinge", [])}

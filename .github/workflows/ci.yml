@@ -99,6 +99,11 @@ jobs:
       - name: Motive — Vorlagen-Szenen geprüft, Bogen aktuell
         run: python3 scripts/build-motive.py --check
 
+      - name: Collagefiguren — Teile, Quellen und Gesichter geprüft, Katalog aktuell
+        run: |
+          python3 scripts/build-collage.py --selbsttest
+          python3 scripts/build-collage.py --check
+
       - name: Katalog — alle Namen für Szenen, aktuell
         run: python3 scripts/build-katalog.py --check
 

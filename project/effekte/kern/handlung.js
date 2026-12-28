@@ -1,11 +1,14 @@
 /* ============================================================================
    Handlungen: Eine Figur oder die große Hand tut etwas mit einem Ding, beschrieben in Worten (HANDLUNG.md).
      const H = HANDLUNG.plane(stueck, { ab: [Bild oder null je Handlung], viertel: [Bilder auf dem Schlag] });
-     H.n Zahl der Bilder, H.tut [{ ab, treffer, ende, klang }], H.fehler [Sätze], H.bild(f) ein SVG-Text
+     H.n Zahl der Bilder, H.tut [{ ab, treffer, ende, klang }], H.fehler [Sätze], H.bild(f) ein SVG-Text, H.defs
    Der Plan entsteht einmal, danach ist jedes Bild aus f gerechnet. Dinge: requisit.js, Figur: mensch.js, Hand: hand.js.
 
    Zwei Regeln halten alles zusammen: Hat eine Hand ein Ding, folgt sie in jedem Bild dem Ding und nicht umgekehrt. Und wer etwas
    erreichen will, geht erst hin: Weg, Wendung und Bücken ergeben sich aus dem Ort des Dings.
+
+   Eine Figur mit „collage“ (COLLAGE.md) handelt genauso: Gerechnet wird eine unsichtbare Hausfigur mit derselben Schulterhöhe,
+   collage.js überträgt ihre Haltung auf die Fotoschnipsel. H.defs trägt deren Bilder und steht einmal neben H.bild(f).
 ============================================================================ */
 "use strict";
 const HANDLUNG = (() => {
@@ -129,11 +132,17 @@ const HANDLUNG = (() => {
     function rufe(q) {
       const id = q.id; if (!id || figuren[id]) melde(id ? `Zwei Figuren heißen „${id}“` : "Eine Figur braucht eine id"); if (dinge[id]) melde(`Eine Figur und ein Ding heißen beide „${id}“`);
       const BLICK = { vorn: 0, rechts: 90, hinten: 180, links: 270 }, blick = typeof q.blick === "number" ? q.blick : BLICK[q.blick ?? "vorn"] ?? 0, von = q.x === "links" ? -170 : q.x === "rechts" ? 2090 : q.x ?? 960;
-      const p = figuren[id] = { id, q, g: q.g ?? G, wer: q.aussehen ? q.aussehen.join("+") : q.wer ?? "", saat: Object.keys(figuren).length + 2, x: von, y: q.y ?? GRUND, blick, grund: [], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0), seh: new Spur([0, 0]), miene: [[-1e9, q.miene ?? "freundlich"]], blasen: [], frei: 0, hat: null, arme: [armSpur(), armSpur()], traeger: [] };
-      if (q.steht !== undefined) { const d = dinge[q.steht]; if (!d) melde(`„${id}“ steht auf „${q.steht}“, das kommt nicht vor`); else { const [x, y] = tritt(d, q.stufe, 0, q.x); p.x = x; p.y = y; p.traeger.push({ ab: -1e9, d, stufe: q.stufe, y }); if (y - 95 * p.g < 0) melde(`„${id}“ stößt auf „${d.id}“ oben an den Bildrand: groesse kleiner wählen oder weniger hoch stehen`); } }
+      const p = figuren[id] = { id, q, g: q.g ?? G, wer: q.aussehen ? q.aussehen.join("+") : q.wer ?? "", saat: Object.keys(figuren).length + 2, x: von, y: q.y ?? GRUND, blick, grund: [], bueck: new Spur([0, 0]), lehnt: new Spur(0), neigt: new Spur(0), seh: new Spur([0, 0]), miene: [[-1e9, q.miene ?? "freundlich"]], blasen: [], frei: 0, hat: null, arme: [armSpur(), armSpur()], traeger: [], dick: 0 };
+      if (q.collage) alsCollage(p, q); p.hoch ??= 95 * p.g;
+      if (q.steht !== undefined) { const d = dinge[q.steht]; if (!d) melde(`„${id}“ steht auf „${q.steht}“, das kommt nicht vor`); else { const [x, y] = tritt(d, q.stufe, 0, q.x); p.x = x; p.y = y; p.traeger.push({ ab: -1e9, d, stufe: q.stufe, y }); if (y - p.hoch < 0) melde(`„${id}“ stößt auf „${d.id}“ oben an den Bildrand: groesse kleiner wählen oder weniger hoch stehen`); } }
       const S0 = steht(p, p.x, blick); p.grund.push({ ab: -1e9, pose: () => S0 });
       if (q.haelt) { const d = dinge[q.haelt]; if (!d) melde(`„${id}“ hält „${q.haelt}“, das kommt nicht vor`); else { p.hat = d; p.armHat = nahe(seiteVon(blick)); d.ort = ortSpur(traegt(p, d)); d.wo.push([-1e9, { art: "hand", id }]); fasst(p, d, -1e9, 0); } }
       reihe.push(p); return p;
+    }
+    /* Collagefigur: Maßstab wie die Hausfigur (g), Schritt nach der Länge ihrer Beine; dick: um wie viel der Bauch weiter vorsteht */
+    function alsCollage(p, q) {
+      const M = COLLAGE.masse(q.collage), m = 95 * p.g / 640, g = M.schulter * m / 60, c = COLLAGE.stil(q.collage), bein = M.bein * m / (24.1 * g) * (c.rock || /kaiser|ball/.test(c.rumpf) ? 0.72 : 1);
+      return Object.assign(p, { C: { wer: q.collage, m, M, stufe: COLLAGE.stufe(m * (c.gesamt || 1)) }, wer: "", g, hoch: M.hoch * m, dick: Math.max(0, M.bauch * m / g - 13), schritt: 22 * klemm(bein, 0.34, 1.35), takt: Math.max(6, Math.round(11 * Math.sqrt(klemm(bein, 0.3, 1.6)) / 3) * 3) });
     }
     /* Wo eine Figur auf einem Ding steht: auf einer Stufe der Treppe (ab 1 gezählt), sonst mitten auf der Oberkante */
     function tritt(d, stufe, f, x) {
@@ -159,7 +168,7 @@ const HANDLUNG = (() => {
     function traegt(p, d, wie = d.art) {
       const arm = p.hat === d ? p.armHat : nahe(seiteVon(p.blick));   // von vorn liegt es auf der Seite des Arms, der es hält
       return f => {
-        const K = koerper(p, f), g = p.g, s = Math.sin(K.blick * RAD), auf_ = (arm ? 1 : -1) * (Math.cos(K.blick * RAD) < 0 ? -1 : 1) * (1 - Math.abs(s)), b = breite(d, f) / g, h = hoehe(d, f) / g, an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k / g), t = dinge[p.q.hinter], kante = t ? (K.y - lage(t, f)[1] - obenauf(t, f)) / g + 1 : 0, yy = u => K.y + (K.huefte[1] - u) * g, xx = u => K.x + u * g;
+        const K = koerper(p, f), g = p.g, s = Math.sin(K.blick * RAD), auf_ = (arm ? 1 : -1) * (Math.cos(K.blick * RAD) < 0 ? -1 : 1) * (1 - Math.abs(s)), b = breite(d, f) / g, h = hoehe(d, f) / g, an = (d.R.an || [0, -d.R.h / 2]).map(v => v * d.k / g), t = dinge[p.q.hinter], kante = t ? (K.y - lage(t, f)[1] - obenauf(t, f)) / g + 1 : 0, yy = u => K.y + (K.huefte[1] - u) * g, xx = u => K.x + (u + s * p.dick) * g;
         if (wie === "henkel") return [xx(s * 3 + auf_ * 20) - an[0] * g * 1, yy(Math.max(26, -an[1] + 1.5) + an[1]), 0];
         if (wie === "stiel") return [xx(s * 21 + auf_ * 17 - an[0]), yy(43 + an[1]), 0];
         if (wie === "hoch") return [xx(s * 20 - an[0]), yy(70 + an[1]), 0];
@@ -197,8 +206,8 @@ const HANDLUNG = (() => {
       p.grund.push({ ab, pose: f => f >= ab + n ? B : MENSCH.wechsel(A, B, klemm((f - ab) / n)) }); p.blick = blick; return ab + n;
     }
     const TAKT = 11, SCHRITT = 22;
-    const dauerWeg = (p, x) => MENSCH.gang(0, { von: p.x, bis: x, y: p.y, g: p.g, takt: TAKT, schritt: SCHRITT }).dauer;
-    function geht(p, ab, x, { takt = TAKT, schritt = SCHRITT, blick, lauf } = {}) {
+    const dauerWeg = (p, x) => MENSCH.gang(0, { von: p.x, bis: x, y: p.y, g: p.g, takt: p.takt ?? TAKT, schritt: p.schritt ?? SCHRITT }).dauer;
+    function geht(p, ab, x, { takt = p.takt ?? TAKT, schritt = p.schritt ?? SCHRITT, blick, lauf } = {}) {
       if (Math.abs(x - p.x) < 2.5 * p.g) return ab; p.sitzt = null;
       const oben = p.traeger[p.traeger.length - 1]?.d; if (oben && Math.abs(x - lage(oben, 1e6)[0]) > breite(oben, 0) / 2) melde(`„${p.id}“ steht auf „${oben.id}“ und muss erst herunter: „steigt“ ohne auf`);
       const von = p.x, w = { von, bis: x, y: p.y, g: p.g, ab, takt: lauf ? 8 : takt, schritt: lauf ? 32 : schritt, blick, lauf }, n = Math.ceil(MENSCH.gang(ab, w).dauer), A = steht(p, von, p.blick), ziel = blick ?? (x > von ? 90 : 270), E = steht(p, x, ziel);
@@ -213,17 +222,28 @@ const HANDLUNG = (() => {
     const imTakt = (ab, off, frueh = 0) => { let best = ab, w = 99; for (const v of viertel) { const d = v - off - ab; if (d >= -frueh && d <= 11 && Math.abs(d) < w) { w = Math.abs(d); best = ab + d; } } return Math.round(best); };
     const schaut = (p, ab, z) => p.seh.setze(ab, 6, z ? f => { const [x, y] = z(f), K = koerper(p, f), g = p.g; return [klemm((x - K.x) / (26 * g), -1, 1), klemm((y - (K.y - 80 * g)) / (26 * g), -1, 1)]; } : () => [0, 0]);
     const mitteVonDing = d => f => { const [x, y] = lage(d, f); return [x, y - hoehe(d, f) / 2]; };
-    function stelleFigur(p, f) {
+    /* Collage: Das Papier hat nur eine Ansicht. Wer nach vorn oder hinten sieht, behält die Seite, die zuletzt galt; sonst blickt er zur Bildmitte */
+    function seiteCollage(p, f) {
+      const k = "s/" + p.id + "/" + f; if (merke.has(k)) return merke.get(k);
+      let i = p.grund.length - 1, r = 0; while (i && f < p.grund[i].ab) i--;
+      for (let g = f; i >= 0 && !r; g = p.grund[i]?.ab ?? 0, i--) for (const h of [g, Math.max(g - 6, p.grund[i].ab), p.grund[i].ab]) { const s = Math.sin(p.grund[i].pose(Math.max(h, -1e6)).blick * RAD); if (!r && Math.abs(s) > 0.35) r = Math.sign(s); }
+      r ||= p.grund[0].pose(0).x > 960 ? -1 : 1; merke.set(k, r); return r;
+    }
+    function stelleFigur(p, f, F = f) {
       const K = koerper(p, f), s = seiteVon(K.blick); let m = p.miene[0][1]; for (const [ab, n] of p.miene) if (f >= ab) m = n;
       const arme = p.arme.map((a, i) => { const r = (q) => q === null || q === undefined ? K.arme?.[i] || {} : q.von || q.nach ? { ...q, von: r(leer(q.von)), nach: r(leer(q.nach)) } : q, leer = q => q && Object.keys(q).length ? q : null; return r(a.bei(f)); });
-      const hat = reihe.filter(d => d.R && woBei(d, f).art === "hand" && woBei(d, f).id === p.id), P = { ...K, wer: p.wer, arme, seh: p.seh.bei(f), lid: MENSCH.lid(f, p.saat), brauen: undefined, augen: "punkt", ...(typeof m === "string" ? MIENEN[m] : m), strich: 5, ding: hat.map(d => male(d, f)).join("") };
+      const hat = reihe.filter(d => d.R && woBei(d, F).art === "hand" && woBei(d, F).id === p.id), P = { ...K, wer: p.wer, arme, seh: p.seh.bei(f), lid: MENSCH.lid(f, p.saat), brauen: undefined, augen: "punkt", ...(typeof m === "string" ? MIENEN[m] : m), strich: 5, ding: hat.map(d => male(d, f)).join("") };
+      if (p.C) {   // alle drei Bilder eine neue Lage; beim Umdrehen wird das Papier schmal
+        const seite = seiteCollage(p, f), wendet = f > 2 && (seite !== seiteCollage(p, f + 3) || seite !== seiteCollage(p, f - 3)), einarmig = hat.length && !beideHaende(hat[0].art);
+        return COLLAGE.figur({ P: { ...P, ding: "" }, S: MENSCH.stelle({ ...P, ding: "" }), wer: p.C.wer, m: p.C.m, seite, f, schmal: wendet ? 0.5 : 1, saat: p.saat, hebt: p.q.hinter ? 14 : 0, haelt: !!hat.length, ding: P.ding, fernVorn: !!hat.length && (einarmig ? p.armHat !== nahe(seite) : !s), redet: p.blasen.some(b => b.art === "sagt" && F >= b.ab + 3 && F < b.ab + Math.max(26, 3 * b.text.length)) });
+      }
       if (!s && Math.cos(K.blick * RAD) < 0) { P.hinten = P.ding; P.ding = ""; }
       return MENSCH.stelle(P);
     }
     /* Blase: rund wie die Figur; wer spricht, hat ein Oval mit Zipfel, wer denkt, eine Wolke auf zwei Kreisen (FIGUR.md) */
     function blase(p, b, f, S) {
       const u = f < b.ab + 12 ? haus((f - b.ab) / 12) : f > b.bis - 8 ? 1 - weich((f - b.bis + 8) / 8) : 1; if (f < b.ab || f >= b.bis || u < 0.03) return "";
-      const g = p.g, [kx, ky] = S.kopf, r = seiteVon(koerper(p, f).blick), s = b.seite ?? (r || (kx > 960 ? -1 : 1)), zeichen = ["?", "!", "…", "✓", "✗"].includes(b.text), T = zeichen ? { gr: 74, zeilen: [b.text] } : { gr: 40, zeilen: umbruch(b.text) }, tb = Math.max(...T.zeilen.map(z => requisitStift.lang(z, "zilla"))) * T.gr, th = T.zeilen.length * T.gr * 1.1, B = Math.max(tb / 2 + 38, 74), H_ = Math.max(th / 2 + 26, 58), fuss = [kx + s * 13 * g, ky - 8 * g], M = [fuss[0] + s * (B * 0.72 + 14), fuss[1] - H_ - 34];
+      const g = p.g, [kx, ky] = S.kopf, r = seiteVon(koerper(p, f).blick), s = b.seite ?? (r || (kx > 960 ? -1 : 1)), zeichen = ["?", "!", "…", "✓", "✗"].includes(b.text), T = zeichen ? { gr: 74, zeilen: [b.text] } : { gr: 40, zeilen: umbruch(b.text) }, tb = Math.max(...T.zeilen.map(z => requisitStift.lang(z, "zilla"))) * T.gr, th = T.zeilen.length * T.gr * 1.1, B = Math.max(tb / 2 + 38, 74), H_ = Math.max(th / 2 + 26, 58), fuss = [kx + s * (S.rand ?? 13 * g), ky - (S.rand ? S.rand * 0.62 : 8 * g)], M = [fuss[0] + s * (B * 0.72 + 14), fuss[1] - H_ - 34];
       M[0] = klemm(M[0], B + 30, W - B - 30); M[1] = Math.max(M[1], H_ + 30);
       const oval = []; for (let i = 0; i < 72; i++) { const a = i * 5 * RAD, e = v => Math.sign(v) * Math.abs(v) ** 0.8; oval.push([M[0] + B * e(Math.cos(a)), M[1] + H_ * e(Math.sin(a))]); }
       let form;
@@ -295,7 +315,7 @@ const HANDLUNG = (() => {
     function standort(p, d, L, wie = d.art) {
       if (p.q.hinter) { const x = klemm(p.x, L[0] - 14 * p.g, L[0] + 14 * p.g); return { x, blick: 0 }; }
       const s = Math.abs(L[0] - p.x) < 4 * p.g ? seiteVon(p.blick) || 1 : Math.sign(L[0] - p.x), eins = !beideHaende(wie) || wie === "hoch", an = (d.R.an || [0, 0])[0] * d.k;
-      return { x: eins ? L[0] + an - s * 20 * p.g : L[0] - s * (breite(d, 0) / 2 + 12.5 * p.g), blick: s > 0 ? 90 : 270 };
+      return { x: eins ? L[0] + an - s * (20 + p.dick) * p.g : L[0] - s * (breite(d, 0) / 2 + (12.5 + p.dick) * p.g), blick: s > 0 ? 90 : 270 };
     }
     const TUT = {
       kommt(p, a, t, w) { const x = a.x ?? 960, e = geht(p, Math.max(p.frei, w ?? t), x, { lauf: a.lauf }); let z = e; if (a.blick) z = dreht(p, e, { vorn: 0, rechts: 90, links: 270, hinten: 180 }[a.blick] ?? 0); return [z - (e - (w ?? t)), e, z]; },
@@ -305,7 +325,7 @@ const HANDLUNG = (() => {
         const D = d || von, tr = !!D.R.stufen, n = tr ? (D.q.n || D.q.stufen?.length || 5) : 1, jetzt_ = von === D ? (tr ? T0.stufe ?? n : 1) : 0, ziel = d ? (tr ? klemm(a.stufe ?? n, 1, n) : 1) : 0, X0 = lage(D, 1e6)[0], halb = breite(D, 0) / 2;
         const seite = tr ? -1 : a.nach === "rechts" ? 1 : a.nach === "links" ? -1 : Math.sign(p.x - X0) || -1, punkte = []; if (!jetzt_ && von && !d) return;
         for (let i = jetzt_; i !== ziel;) { i += Math.sign(ziel - i); punkte.push(i ? tritt(D, i, 1e6, tr ? undefined : a.x) : [X0 + seite * (halb + 11 * p.g), GRUND]); }
-        if (!punkte.length) return [t, t, t]; if (Math.min(...punkte.map(q => q[1])) - 95 * p.g < 0) melde(`„${p.id}“ stößt auf „${D.id}“ oben an den Bildrand: groesse kleiner wählen oder weniger hoch steigen`); const s = Math.sign(punkte[0][0] - (jetzt_ ? p.x : X0 + seite * (halb + 11 * p.g))) || 1; let ab = jetzt_ ? dreht(p, Math.max(p.frei, w ?? t), s > 0 ? 90 : 270) : hin(p, t, X0 + seite * (halb + 11 * p.g), s > 0 ? 90 : 270, w); ab = imTakt(ab, 12);
+        if (!punkte.length) return [t, t, t]; if (Math.min(...punkte.map(q => q[1])) - p.hoch < 0) melde(`„${p.id}“ stößt auf „${D.id}“ oben an den Bildrand: groesse kleiner wählen oder weniger hoch steigen`); const s = Math.sign(punkte[0][0] - (jetzt_ ? p.x : X0 + seite * (halb + 11 * p.g))) || 1; let ab = jetzt_ ? dreht(p, Math.max(p.frei, w ?? t), s > 0 ? 90 : 270) : hin(p, t, X0 + seite * (halb + 11 * p.g), s > 0 ? 90 : 270, w); ab = imTakt(ab, 12);
         const blick = s > 0 ? 90 : 270, A = steht(p, p.x, blick), orte = [[p.x, p.y], ...punkte], N = 13, fuesse = A.beine.map(b => [b.fuss[0] - p.x, b.fuss[1] - p.y]), m = punkte.length, erst = nahe(s) ? 0 : 1;
         /* Fuß i setzt bei Schritt j um (j = 1 … m); im letzten halben Schritt schließt der andere auf */
         const fuss = (i, u) => { let q = orte[0], l = 0; for (let j = 1; j <= m + 1; j++) { const dran = j <= m ? (j % 2 === 1) === (i === erst) : (m % 2 === 1) !== (i === erst); if (!dran) continue; const z = orte[Math.min(j, m)], v = klemm((u - (j - 1)) / 0.92); if (v <= 0) break; const h = Math.min(q[1], z[1]) - 7 * p.g, k = weich(v); l = [misch(q[0], z[0], k), v < 1 ? (v < 0.5 ? misch(q[1], h, weich(v * 2)) : misch(h, z[1], weich(v * 2 - 1))) : z[1]]; if (v < 1) return [[l[0] + fuesse[i][0], l[1] + fuesse[i][1]], Math.sin(Math.PI * v)]; q = z; } return [[q[0] + fuesse[i][0], q[1] + fuesse[i][1]], 0]; };
@@ -373,16 +393,16 @@ const HANDLUNG = (() => {
       nickt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); for (const [i, v] of [[0, 13], [6, 1], [12, 11], [18, 0]]) p.neigt.setze(ab + i, 6, v); return [ab, ab + 6, ab + 24]; },
       schuettelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); p.seh.setze(ab, 4, f => [0.9 * Math.sin((f - ab) / 3.2), 0]); p.seh.setze(ab + 30, 5, () => [0, 0]); p.miene.push([ab, a.miene ?? "ernst"], [ab + 34, p.q.miene ?? "freundlich"]); return [ab, ab + 5, ab + 34]; },
       zuckt(p, a, t, w) { let ab = hin(p, t, p.x, 0, w); ab = imTakt(ab, 8); for (const i of freieArme(p)) { p.arme[i].setze(ab, 8, () => ({ winkel: [30, 78], hand: "offen" })); p.arme[i].setze(ab + 26, 10, () => null); } p.miene.push([ab, a.miene ?? "ratlos"], [ab + 34, p.q.miene ?? "freundlich"]); return [ab, ab + 8, ab + 36]; },
-      winkt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), i = p.hat ? freieArme(p)[0] ?? 1 : seiteVon(p.blick) ? nahe(seiteVon(p.blick)) : 1, n = a.dauer ?? 40; p.arme[i].setze(ab, 9, f => ({ winkel: seiteVon(p.blick) ? [-150, 14 + 14 * Math.sin((f - ab) / 3.4)] : [140, 18 + 18 * Math.sin((f - ab) / 3.4)], hand: "offen" })); p.arme[i].setze(ab + n, 11, () => null); return [ab, ab + 9, ab + n + 10]; },
+      winkt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), i = p.hat ? freieArme(p)[0] ?? 1 : seiteVon(p.blick) ? nahe(seiteVon(p.blick)) : 1, n = a.dauer ?? 40; p.arme[i].setze(ab, 9, f => ({ winkel: p.C && seiteVon(p.blick) ? [104, 58 + 18 * Math.sin((f - ab) / 3.4)] : seiteVon(p.blick) ? [-150, 14 + 14 * Math.sin((f - ab) / 3.4)] : [140, 18 + 18 * Math.sin((f - ab) / 3.4)], hand: "offen" })); p.arme[i].setze(ab + n, 11, () => null); return [ab, ab + 9, ab + n + 10]; },
       freut(p, a, t, w) { const ab = imTakt(Math.max(p.frei, w ?? t), 9), n = a.dauer ?? 46, F = f => MENSCH.freude(f - ab, { blick: koerper(p, f).blick }); for (const i of freieArme(p)) { p.arme[i].setze(ab, 9, f => F(f).arme[i]); p.arme[i].setze(ab + n, 11, () => null); } p.miene.push([ab, "froh"], [ab + n + 8, p.q.miene ?? "freundlich"]); return [ab, ab + 9, ab + n + 11]; },
       klatscht(p, a, t, w) { const ab = imTakt(Math.max(p.frei, w ?? t), 10), n = a.dauer ?? 43; for (const i of [0, 1]) { p.arme[i].setze(ab, 8, f => { const K = koerper(p, f), s = seiteVon(K.blick), u = Math.abs(Math.sin((f - ab - 10) * Math.PI / 10.7)), v = (i ? 1 : -1) * (1.6 + 8 * u); return { zu: s ? [K.x + (s * 23) * p.g, K.y - (47 + v * 0.8) * p.g] : [K.x + v * p.g, K.y - 45 * p.g], hand: "offen" }; }); p.arme[i].setze(ab + n, 11, () => null); } p.miene.push([ab, a.miene ?? "froh"], [ab + n + 8, p.q.miene ?? "freundlich"]); return [ab, ab + 10, ab + n + 11]; },
       stemmt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t); [[-15.5, -1], [15.5, 1]].forEach(([x, e], i) => freieArme(p).includes(i) && p.arme[i].setze(ab, 10, f => { const K = koerper(p, f); return { zu: [K.x + x * p.g, K.y - 36 * p.g], ellbogen: e, hand: "faust" }; })); return [ab, ab + 10, ab + 14]; },
-      gruebelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), s = seiteVon(p.blick), i = freieArme(p).includes(s ? nahe(s) : 1) ? (s ? nahe(s) : 1) : freieArme(p)[0] ?? 1; p.arme[i].setze(ab, 11, f => { const K = koerper(p, f); return { zu: [K.x + (s ? s * 14 : 5) * p.g, K.y - 65 * p.g], hand: "zeigen", lage: "vorn" }; }); p.neigt.setze(ab, 11, 6); p.miene.push([ab, a.miene ?? "skeptisch"]); p.seh.setze(ab, 8, () => [(s || 1) * 0.5, -0.8]); return [ab, ab + 11, ab + 22]; },
+      gruebelt(p, a, t, w) { const ab = Math.max(p.frei, w ?? t), s = seiteVon(p.blick), i = freieArme(p).includes(s ? nahe(s) : 1) ? (s ? nahe(s) : 1) : freieArme(p)[0] ?? 1; p.arme[i].setze(ab, 11, f => { const K = koerper(p, f), C = p.C; return { zu: C ? [K.x + (seiteCollage(p, f) * C.M.kopf[0] * 0.8) * C.m, K.y - (C.M.kopf[1] - 1.9 * C.M.ohr) * C.m] : [K.x + (s ? s * 14 : 5) * p.g, K.y - 65 * p.g], hand: "zeigen", lage: "vorn" }; }); p.neigt.setze(ab, 11, 6); p.miene.push([ab, a.miene ?? "skeptisch"]); p.seh.setze(ab, 8, () => [(s || 1) * 0.5, -0.8]); return [ab, ab + 11, ab + 22]; },
       /* Hörer oder Handy am Ohr: Kopf und Hörer neigen sich zueinander. Wer spricht, bewegt den Mund; mit „hoert“ hört die Figur nur zu */
       telefoniert(p, a, t, w) {
         const d = p.hat; if (!d || d.art !== "stiel") { melde(`„${p.id}“ braucht zum Telefonieren ein Handy oder einen Hörer in der Hand`); return; }
         let ab = hin(p, t, p.x, p.sitzt ? undefined : 0, w); ab = imTakt(ab, 12); const g = p.g, n = a.dauer ?? 60, S = p.armHat ? 1 : -1, e = ab + 12 + n, flach = d.q.art === "handy", um = flach ? 0.33 : S < 0 && d.R.spiegelt ? 1 : 0, an = [d.R.an[0] * d.k * Math.cos(Math.PI * um), d.R.an[1] * d.k];
-        const ohr = f => { const K = koerper(p, f), wn = S * 9, m = dreh(an, wn); return [K.x + S * (flach ? 17.5 : 19) * g - m[0], K.y + (K.huefte[1] - (flach ? 70 : 76)) * g - m[1], wn]; };
+        const ohr = f => { const K = koerper(p, f), wn = S * 9, m = dreh(an, wn); if (p.C) { const C = p.C; return [K.x + (seiteCollage(p, f) * C.M.kopf[0] * 0.4 + S * C.M.ohr * 0.8) * C.m - m[0], K.y - C.M.kopf[1] * C.m + 0.1 * C.M.ohr * C.m - m[1], wn]; } return [K.x + S * (flach ? 17.5 : 19) * g - m[0], K.y + (K.huefte[1] - (flach ? 70 : 76)) * g - m[1], wn]; };
         d.ort.fahre(ab, 12, ohr); if (um) d.wende.setze(ab, 12, um); p.neigt.setze(ab, 12, S * 5); p.seh.setze(ab, 8, () => [-0.5 * S, -0.25]);
         const ruhe = a.miene ?? p.q.miene ?? "freundlich"; p.miene.push([ab, ruhe]);
         if (!a.hoert) for (let f = ab + 14, i = 0; f < e - 6; i++) { const auf = [5, 7, 4, 6][i % 4], zu = [4, 3, 5, 9][i % 4]; p.miene.push([f, { ...MIENEN[ruhe], mund: i % 3 === 1 ? "o" : "sprechen" }], [f + auf, ruhe]); f += auf + zu; }
@@ -539,7 +559,7 @@ const HANDLUNG = (() => {
     function bild(f) {
       jetzt.f = f; for (const d of Object.values(dinge)) { for (const s of d.schrift) if (s.fort) { const u = s.fort(f); s.ab = f - u * 1e4; s.n = 1e4; if (u <= 0) s.ab = f + 1; } if (d.texte) { d.q = { ...d.q0 ?? (d.q0 = d.q) }; for (const [ab, w, v] of d.texte) if (f >= ab) d.q[w] = v; } }
       const stellen = {}, lose = reihe.filter(d => d.R && ["frei", "auf"].includes(woBei(d, f).art)), fertig = new Set(); let s = "", oben = "", vorn = "";
-      figur = p => { const S = stellen[p.id] = stelleFigur(p, f); let st = ""; for (const q of p.stifte || []) if (f >= q.ab && f < q.bis) { const [x, y] = spitze(q.d, q.s, f), r = seiteVon(koerper(p, f).blick) || 1; st = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r > 0 ? 180 + 38 : -38})"><path d="M0,0L16,-6H${8 * p.g}V6H16Z" fill="${WEISS}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`; } return st + S.svg; };
+      figur = p => { const S = stellen[p.id] = p.C ? stelleFigur(p, Math.floor(f / 3) * 3, f) : stelleFigur(p, f); let st = ""; for (const q of p.stifte || []) if (f >= q.ab && f < q.bis) { const [x, y] = spitze(q.d, q.s, f), r = seiteVon(koerper(p, f).blick) || 1; st = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r > 0 ? 180 + 38 : -38})"><path d="M0,0L16,-6H${8 * p.g}V6H16Z" fill="${WEISS}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`; } return st + S.svg; };
       const malt = d => { if (fertig.has(d)) return ""; fertig.add(d); let r = reihe.filter(p => p.grund && p.q.hinter === d.id).map(p => (fertig.add(p), figur(p))).join("") + male(d, f); for (const e of lose) if (woBei(e, f).art === "auf" && woBei(e, f).id === d.id) r += malt(e); return r; };
       for (const d of lose) if (!(woBei(d, f).art === "auf") && !d.q.vorn) s += malt(d);
       for (const p of reihe) if (p.grund && !fertig.has(p) && tuerStand(p, f) === null) s += figur(p);
@@ -554,7 +574,8 @@ const HANDLUNG = (() => {
       if (k.art === "wasser") { const P = punkt(k.d, [-86, -88], f); let d = ""; for (let i = 0; i < 7; i++) { const u = ((f - k.ab) / 13 + i / 7) % 1; if ((f - k.ab) / 13 + i / 7 < 1 && i / 7 + (f - k.ab) / 13 < u) continue; const y = P[1] + (k.unten - P[1]) * u * u, x = P[0] - 34 * k.d.k * u + (i % 3 - 1) * 8; if (y < k.unten) d += `M${r1(x)},${r1(y)}l${nah ? "-7,40" : "-3,17"}`; } return pfadZug(d, nah ? 9 : 5); }
       return "";
     }
-    return { n, tut: aus, fehler, bild, dinge, figuren };
+    const defs = COLLAGE.defs(Object.values(figuren).filter(p => p.C).map(p => [p.C.wer, p.C.stufe]));
+    return { n, tut: aus, fehler, bild, defs: defs && `<defs>${defs}</defs>`, dinge, figuren };
   }
   return { plane, MIENEN };
 })();
