@@ -190,8 +190,8 @@ Schema einer Szene:
                 Hälfte. Die zweite Szene steht (keine Stimme, Spur, Fahrt,
                 Einblendung), Stimme, Bewegungen und Einblendungen gehören
                 dieser Szene.
-    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?, takt?,
-                klang?, geraeusch?}, optional:
+    effekt      {art, ab | wort, motiv?, motive?, zu?, variante?, ende?, kurz?,
+                takt?, klang?, geraeusch?}, optional:
                 ein Spezialeffekt (EFFEKTE.md, KATALOG-EFFEKTE.md; geprüft von
                 scripts/effekte.py). Er liegt auf dieser Szene oder bringt seine
                 Bühne mit, dann hat sie keine. Solange er läuft, bewegt sich sonst
@@ -6050,6 +6050,30 @@ def selbsttest():
         EF.zeichne = echt
     if not auftrag or auftrag[0].get("collage") != {"": "riese"}:
         falsch.append("Effekt: collage kommt nicht beim Zeichnen an")
+    # Kurzfassung (EFFEKTE.md, Kurz): die Strecken aus kurz.json oder höchstens so viele Bilder; der Höhepunkt bleibt auf dem Viertel
+    art, voll = "niesen", EF.register()["niesen"]["ende"]
+    (a, b), = EF.kurzfassungen()["motive"][art][0]
+    lang = b - a + 1
+    for kurz, soll in ((True, (a, b, lang)), (math.ceil(voll / 1.2), (0, voll - 1, math.ceil(voll / 1.2))), (lang, (a, b, lang)), (lang - 20, (a, b, lang - 20))):
+        for raster in (False, True):
+            sz = szene(lambda d: (d["stimme"].update(raster=raster), d["effekt"].update(art=art, kurz=kurz)), e3)
+            aus, x = bilder_json(sz), sz.effekt
+            folge = [f for i, f, _ in aus["effekt"]["folge"] if x["ab"] <= i < x["ab"] + x["_ende"]]
+            hoch = max((t for t in EF.treffer()[art]["treffer"] if soll[0] <= t[0] <= soll[1]), key=lambda t: t[1])[0]
+            zeigt = {i: f for i, f, _ in aus["effekt"]["folge"]}
+            if (folge[0], folge[-1]) != soll[:2] or folge != sorted(folge) or abs(len(folge) - soll[2]) > (8 if raster else 0) or pruefe(sz)[0] \
+                    or raster and not any(0 <= zeigt[t] - hoch < 2 and auf_schlag(t) == t for t, _ in aus["effekt"]["schlaege"]):
+                falsch.append(f"Kurzfassung {kurz}{' auf dem Raster' if raster else ''}: Bild {folge[0]} bis {folge[-1]} in {len(folge)} Bildern, erwartet {soll}, {pruefe(sz)[0]}")
+    if any(f != int(f) for f in EF.kuerze("huetchen", EF.register()["huetchen"]["ende"], EF.register()["huetchen"]["ende"] - 10)):
+        falsch.append("Kurzfassung: Ein Motiv aus ganze_bilder bekommt halbe Bilder")
+    erwarte("Effekt: Kurzfassung zu kurz", ef(art=art, kurz=40), "braucht mindestens", e3)
+    erwarte("Effekt: Kurzfassung fehlt", ef(kurz=True), "rueckgaengig hat keine Kurzfassung", e3)
+    erwarte("Effekt: Kurzfassung einer Schleife", ef(kurz=True), "ist eine Schleife", e4)
+    erwarte("Effekt: Kurzfassung ohne Zahl", ef(kurz="halb"), "kurz ist true oder die Zahl der Bilder", e3)
+    erwarte("Effekt: Höhepunkt fehlt in der Kurzfassung", ef(art=art, kurz=True, takt=a - 5), "fehlt in der Kurzfassung", e3)
+    if szene(ef(art=art, kurz=True, geraeusch=[0, 20, a - 5]), e3).effekt["_geraeusch"] != (0, 20, a):
+        falsch.append("Kurzfassung: Ein laufendes Geräusch beginnt nicht mit ihrem ersten Bild")
+    erwarte("Effekt: Geräusch fehlt in der Kurzfassung", ef(art=art, kurz=True, geraeusch=[4, 20, a - 5]), "das die Kurzfassung von niesen auslässt", e3)
     erwarte("Effekt: Höhepunkt", ef(takt=9999), "takt ist false oder das Bild", e1)
     erwarte("Effekt: Fassung", ef(variante="blau"), "hat keine Fassung „blau“", e1)
     erwarte("Effekt: Schluss", ef(ende="weg"), "hat keinen Schluss „weg“", e1)

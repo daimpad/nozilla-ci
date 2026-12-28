@@ -18,6 +18,7 @@ scripts/effekt-bilder.mjs setzt die Bilder danach ein.
     weg        Dinge, die im früheren Bild noch fehlen (zeitlinie ohne `zu`, freiwillig)
     variante   eine der Fassungen, sonst die erste
     ende       einer der Schlüsse, sonst der erste
+    kurz       true: die längste Kurzfassung aus kurz.json; eine Zahl: höchstens so viele Bilder, mit dem kleinsten Eingriff, der genügt
     collage    Collagefiguren statt der gezeichneten (COLLAGE.md): true, ein Name oder {Figur des Motivs: Name}
     takt       false: nicht auf den Takt legen; eine Zahl: dieses Bild des Effekts ist der Höhepunkt
 
@@ -33,6 +34,7 @@ build-kamera.py lädt dieses Modul.
 """
 
 import json
+import math
 import os
 import re
 import subprocess
@@ -45,8 +47,9 @@ import collage  # noqa: E402  Angabe „collage“ einer Figur (COLLAGE.md)
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
 TAKT = os.path.join(CI, "project", "effekte", "takt.json")
+KURZ = os.path.join(CI, "project", "effekte", "kurz.json")
 BESETZUNG = os.path.join(CI, "project", "effekte", "besetzung.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch", "collage", "stueck")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "kurz", "takt", "klang", "geraeusch", "collage", "stueck")
 STUECK = ("sicht", "buehne", "boden", "von", "bis", "hand", "g", "dinge", "figuren", "tut", "gruen", "kennung")
 VERSPAETET = 20         # so viele Bilder nach ihrem Stichwort beginnt eine Handlung höchstens
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
@@ -61,7 +64,11 @@ KLANG_WARTE = 43                # vier Viertel: So lange wartet der nächste Sat
 KLANG_SPAET = 11                # ein Viertel: später nach seinem Bild hört man einen Klang als verspätet
 RUECKEN = 5             # so viele Bilder rückt ein Effekt höchstens vor sein Stichwort (ein halbes Viertel)
 
-_register = _treffer = _besetzung = None
+# Kurzfassung (EFFEKTE.md, Kurz): so viel schneller als gezeichnet läuft ein Motiv höchstens
+TEMPO_GANZ = 1.2        # das ganze Motiv; niemand sieht es
+TEMPO_KURZ = 1.35       # die Kurzfassung
+
+_register = _treffer = _besetzung = _kurz = None
 
 
 def register():
@@ -82,6 +89,65 @@ def treffer():
             with open(TAKT, encoding="utf-8") as fh:
                 _treffer = json.load(fh)["effekte"]
     return _treffer
+
+
+def kurzfassungen():
+    """kurz.json: „motive“ nennt je Motiv seine Kurzfassungen, die längste zuerst, jede als Liste der Strecken [erstes,
+    letztes Bild], die sie zeigt; „ganze_bilder“ sind Motive, die zwischen zwei Bildern nichts Gültiges zeichnen."""
+    global _kurz
+    if _kurz is None:
+        _kurz = {"motive": {}, "ganze_bilder": []}
+        if os.path.isfile(KURZ):
+            with open(KURZ, encoding="utf-8") as fh:
+                _kurz = json.load(fh)
+    return _kurz
+
+
+def gerafft(strecken, laenge, ganz=False):
+    """Die Bilder der Strecken in höchstens laenge Bildern: erstes und letztes jeder Strecke bleiben, dazwischen liegen
+    alle gleich weit auseinander. Ein Motiv rechnet jedes Bild aus seiner Nummer, darum dürfen sie zwischen zwei
+    Bildern liegen; ganz rundet sie."""
+    voll = sum(b - a + 1 for a, b in strecken)
+    if laenge >= voll:
+        return [f for a, b in strecken for f in range(a, b + 1)]
+    schritte, aus = (voll - len(strecken)) / max(laenge - len(strecken), 1), []
+    rest = laenge
+    for i, (a, b) in enumerate(strecken):
+        n = rest if i == len(strecken) - 1 else max(1, round((b - a) / schritte) + 1)
+        rest -= n
+        aus += [b] if n < 2 else [round(a + (b - a) * k / (n - 1), None if ganz else 2) for k in range(n)]
+    return aus
+
+
+def kuerze(art, ende, wunsch, schluss=False):
+    """Bilder des Motivs in seiner Kurzfassung. wunsch ist true (die längste Kurzfassung) oder die größte Zahl an
+    Bildern; dann gilt der kleinste Eingriff, der genügt: das ganze Motiv etwas schneller, dann die Kurzfassungen,
+    die längste zuerst, jede höchstens etwas schneller. Nennt die Szene einen Schluss, bleibt nur das Tempo."""
+    kurz, ganz = [] if schluss else kurzfassungen()["motive"].get(art, []), art in kurzfassungen()["ganze_bilder"]
+    voll = lambda strecken: sum(b - a + 1 for a, b in strecken)
+    if wunsch is True:
+        if not kurz:
+            raise ValueError(f"effekt: {art} hat keine Kurzfassung" + (" mit eigenem Schluss" if schluss else "") + "; kurz nennt dann die Zahl der Bilder")
+        return gerafft(kurz[0], voll(kurz[0]))
+    wege = [([[0, ende - 1]], TEMPO_GANZ), *((strecken, TEMPO_KURZ) for strecken in kurz)]
+    for strecken, tempo in wege:
+        if wunsch * tempo >= voll(strecken):
+            return gerafft(strecken, wunsch, ganz)
+    raise ValueError(f"effekt: {art} braucht mindestens {min(math.ceil(voll(s) / t) for s, t in wege)} Bilder, kurz lässt ihm {wunsch}")
+
+
+def zeigt(bilder, f):
+    """Zeigt eine Kurzfassung Bild f des Motivs?"""
+    return 0 <= next((b for b in bilder if b >= f), -1) - f < 2
+
+
+def in_kurz(t, bilder):
+    """Messung eines Motivs (takt.json) auf seine Kurzfassung übertragen: Treffer, die sie zeigt, und Ruhe."""
+    wo, ruhe = lambda f: next(i for i, b in enumerate(bilder) if b >= f), []
+    for a, z in t["ruhe"]:
+        hier = [i for i, b in enumerate(bilder) if a <= b <= z]
+        ruhe += [[hier[0], hier[-1]]] if hier else []
+    return dict(t, treffer=[[wo(f), s] for f, s in t["treffer"] if zeigt(bilder, f)], ruhe=ruhe)
 
 
 def besetzung(art, wunsch=True):
@@ -168,9 +234,16 @@ def lege(x, frei, auf):
     if t is not None and t["bilder"] != e["bilder"]:        # seit der Messung geändert
         t = None
     elif t is not None and e["lauf"] == "einmal":
-        kurz = str(x["_ende"])
+        kurz = str(x.get("_voll", x["_ende"]))
         t = dict(t, treffer=t.get("enden", {}).get(kurz, t["treffer"]), wucht=t.get("wucht_enden", {}).get(kurz, t.get("wucht", 0)))
+        if "_kurz" in x:
+            hoch = max(t["treffer"], key=lambda y: y[1], default=None)
+            t = in_kurz(t, x["_kurz"])
+            if hoch and max((y[1] for y in t["treffer"]), default=0) < hoch[1]:     # der Höhepunkt ist nicht dabei
+                t["wucht"] = 0
     if wunsch is not None and wunsch is not False:
+        if "_kurz" in x:
+            wunsch = next(i for i, b in enumerate(x["_kurz"]) if b >= wunsch)
         rest = [[f, s * 0.9] for f, s in t["treffer"] if abs(f - wunsch) > 7] if t else []
         # Wer den Höhepunkt nennt, meint einen Schlag, auch wo die Messung keinen fand
         t = {"treffer": sorted([[wunsch, 1.0], *rest]), "ruhe": t["ruhe"] if t else [], "wucht": t and t.get("wucht") or 0.75}
@@ -188,7 +261,7 @@ def lege(x, frei, auf):
     if schleife:
         x["_warte"] = len(plan) - e["bilder"]
     else:
-        x["_plan"], x["_ende"] = plan, len(plan)
+        x["_plan"], x["_ende"] = [x["_kurz"][b] for b in plan] if "_kurz" in x else plan, len(plan)
 
 
 def vorbereiten(sz):
@@ -198,7 +271,7 @@ def vorbereiten(sz):
     if x is None:
         return None
     if not isinstance(x, dict) or "art" not in x or set(x) - set(FELDER):
-        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?, collage?, klang?, geraeusch?} (EFFEKTE.md)")
+        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, kurz?, takt?, collage?, klang?, geraeusch?} (EFFEKTE.md)")
     if x["art"] not in register():
         raise ValueError(f"effekt: „{x['art']}“ gibt es nicht (KATALOG-EFFEKTE.md)")
     if sz.teil is not None or sz.karte is not None:
@@ -257,6 +330,14 @@ def vorbereiten(sz):
         raise ValueError(f"effekt: takt ist false oder das Bild des Höhepunkts, 1 bis {e['bilder'] - 1}")
     if e["lauf"] == "einmal":
         x["_ende"], x["_danach"] = enden[x.get("ende", next(iter(enden)))] if enden else (e["ende"], e["danach"])
+    if "kurz" in x:
+        if e["lauf"] != "einmal":
+            raise ValueError(f"effekt: {x['art']} ist eine Schleife und läuft bis zum Schnitt; kurz gibt es nur für Motive mit Schluss")
+        if x["kurz"] is not True and not (type(x["kurz"]) is int and x["kurz"] > 1):
+            raise ValueError("effekt: kurz ist true oder die Zahl der Bilder, die das Motiv höchstens hat")
+        x["_kurz"] = kuerze(x["art"], x["_ende"], x["kurz"], "ende" in x)
+        if type(x.get("takt")) is int and not zeigt(x["_kurz"], x["takt"]):
+            raise ValueError(f"effekt: Bild {x['takt']} (takt) fehlt in der Kurzfassung von {x['art']}")
     if "collage" in x:
         x["_collage"] = besetzung(x["art"], x["collage"])
     if "klang" in x:
@@ -273,8 +354,14 @@ def vorbereiten(sz):
         zahl = e["bilder"] if e["lauf"] == "schleife" else x["_ende"]
         if isinstance(g, (list, tuple)) and len(g) == 3 and g[2] >= zahl:
             raise ValueError(f"effekt: Das Geräusch liegt auf Bild {g[2]}, {x['art']} hat nur {zahl}")
+        if isinstance(g, (list, tuple)) and len(g) == 3 and "_kurz" in x and g[0] == 0 and g[2] < x["_kurz"][0]:
+            g = [*g[:2], math.ceil(x["_kurz"][0])]      # die Bewegung läuft schon: Das Geräusch beginnt mit der Kurzfassung
+        if isinstance(g, (list, tuple)) and len(g) == 3 and "_kurz" in x and not zeigt(x["_kurz"], g[2]):
+            raise ValueError(f"effekt: Das Geräusch liegt auf Bild {g[2]}, das die Kurzfassung von {x['art']} auslässt")
         x["_geraeusch"] = tuple(GERAEUSCH_VORGABE if isinstance(g, (bool, str)) else g)
     x["_hoch"] = _hoch(x)
+    if "_kurz" in x:
+        x["_voll"], x["_ende"], x["_plan"] = x["_ende"], len(x["_kurz"]), x["_kurz"]
     return x
 
 
@@ -348,14 +435,18 @@ def _hoch(x):
     e, schleife = x["_e"], x["_e"]["lauf"] == "schleife"
     if type(x.get("takt")) is int:
         return x["takt"], not schleife
-    t = treffer().get(x["art"])
+    t, letztes = treffer().get(x["art"]), EINSATZ if schleife else x["_kurz"][-1] if "_kurz" in x else x["_ende"] - 1
     if t is None or t["bilder"] != e["bilder"]:
-        return (EINSATZ if schleife else x["_ende"] - 1), False
+        return letztes, False
     kurz = "" if schleife else str(x["_ende"])
     liste = [y for y in t.get("enden", {}).get(kurz, t["treffer"]) if schleife or y[0] < x["_ende"]]
-    if not liste:
-        return (EINSATZ if schleife else x["_ende"] - 1), False
-    return max(liste, key=lambda y: y[1])[0], not schleife and bool(t.get("wucht_enden", {}).get(kurz, t.get("wucht", 0)))
+    hoch = max(liste, key=lambda y: y[1], default=None)
+    if hoch and "_kurz" in x and not zeigt(x["_kurz"], hoch[0]):        # die Kurzfassung lässt ihn aus: der stärkste, den sie zeigt
+        rest = [y for y in liste if zeigt(x["_kurz"], y[0])]
+        return max(rest, key=lambda y: y[1])[0] if rest else letztes, False
+    if not hoch:
+        return letztes, False
+    return hoch[0], not schleife and bool(t.get("wucht_enden", {}).get(kurz, t.get("wucht", 0)))
 
 
 def in_szene(x, f):
