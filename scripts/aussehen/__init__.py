@@ -354,7 +354,13 @@ def _kontur(form, k, flaeche):
 def zeichne(schl, namen, k):
     """Die Figur mit ihrem Aussehen, ohne Gesicht: (Form im Grundmaß, SVG im Maß k)."""
     namen = tuple(namen)
-    form, hinten, kleid, davor, vorn = _schichten(_anpassen(schl, _statur(namen)), namen)
+    return _gezeichnet(_anpassen(schl, _statur(namen)), namen, k)
+
+
+@functools.lru_cache(maxsize=1024)
+def _gezeichnet(schl, namen, k):
+    """Wer steht, sieht in vielen Bildern einer Szene gleich aus: Sein Umriss wird nur einmal gerechnet."""
+    form, hinten, kleid, davor, vorn = _schichten(schl, namen)
     svg = lambda l: "".join(f.svg(k) for f in l)  # noqa: E731
     s = svg(hinten) + _kontur(form, k, WEISS)
     if kleid:

@@ -6,6 +6,7 @@
    Auftrag:  {"effekte": [{"js", "paket", "variante", "vorlage", "szenen": {name: svg}, "koepfe": {name: KOPF}, "bilder": [[f, staerke], …]}]}
              ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu jedes Bild einmal auf Abbrüche und die Prüfung,
              ob dasselbe Bild gleich bleibt
+             mit "klein": Breite statt der Vorlagen je Bild ein verkleinertes WebP als data:-Adresse (scripts/build-motivbilder.py)
              mit "messen": true statt der Bilder je Bild, wie viel sich gegen das vorige ändert (scripts/build-takt.py)
    Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
 
@@ -66,6 +67,18 @@ async function zeichne({ auftrag, schriften }) {
   if (!e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   document.body.replaceChildren(el);
   await e.baue(el, auftrag.variante || "", { ...(auftrag.vorlage || e.vorlage) });
+  if (auftrag.klein) {
+    const w = auftrag.klein, h = Math.round(w * H / W), klein = Object.assign(document.createElement("canvas"), { width: w, height: h }), c = klein.getContext("2d"), aus = [];
+    c.imageSmoothingQuality = "high";
+    for (const [f, an] of auftrag.bilder) {
+      e.zeige(f, an);
+      let quelle = el;
+      if (!e.leinwand) { quelle = svgBild(serie.serializeToString(el).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")); await quelle.decode(); }
+      c.fillStyle = PAPIER; c.fillRect(0, 0, w, h); c.drawImage(quelle, 0, 0, w, h);
+      aus.push(klein.toDataURL("image/webp", 0.8));
+    }
+    return aus;
+  }
   if (auftrag.messen) {
     /* Anteil der Bildfläche, der sich gegen das vorige Bild ändert (in Millionstel), klein gezeichnet: So sieht es das Auge */
     const w = 240, h = 135, klein = Object.assign(document.createElement("canvas"), { width: w, height: h }), c = klein.getContext("2d", { willReadFrequently: true });

@@ -5,6 +5,9 @@
 .kopf a { color: var(--nz-text-muted); }
 .kopf__tun, .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
 .meldung { margin: 0; padding: 12px 32px; border-bottom: var(--nz-stroke-rule) solid var(--nz-line); background: var(--nz-surface); }
+.kopf__tun { align-items: center; }
+.kopf__stand { font-size: 14px; }
+.meldung__tun { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .meldung.ist-fehler { border-left: 8px solid var(--nz-c-warn); }
 .mono { font-family: var(--nz-font-mono); }
 

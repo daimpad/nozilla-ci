@@ -19,6 +19,7 @@
     <h1>CI-Editor</h1>
   </div>
   <div class="kopf__tun">
+    <span class="kopf__stand" id="stand" role="status" hidden></span>
     <button class="nz-btn nz-btn--secondary" id="oeffnen" type="button">Profil hochladen</button>
     <button class="nz-btn nz-btn--primary" id="laden" type="button">Profil herunterladen</button>
   </div>
@@ -32,6 +33,8 @@
       <legend>Organisation</legend>
       <label class="nz-field"><span class="nz-field__label">Beginnen mit</span>
         <select class="nz-select" id="vorlage"></select></label>
+      <label class="nz-field" id="frueher-feld" hidden><span class="nz-field__label">Frühere Fassungen</span>
+        <select class="nz-select" id="frueher"></select></label>
       <label class="nz-field"><span class="nz-field__label">Name</span>
         <input class="nz-input" data-pfad="name" maxlength="80"/></label>
       <label class="nz-field"><span class="nz-field__label">Claim im Abspann</span>

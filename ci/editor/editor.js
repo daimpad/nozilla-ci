@@ -28,8 +28,8 @@ let ansicht = "motiv";
 const bilder = {}, infos = {};
 
 /* ── Meldungen ───────────────────────────────────────────────────────────── */
-function melde(text, fehler = false) {
-  $("meldung").textContent = text;
+function melde(text, fehler = false, tu = null) {
+  $("meldung").replaceChildren(text, ...(tu ? [" ", el("button", { type: "button", className: "meldung__tun", textContent: tu.name, onclick: versuche(tu.tu) })] : []));
   $("meldung").hidden = !text;
   $("meldung").classList.toggle("ist-fehler", fehler);
 }
@@ -60,9 +60,29 @@ async function uebernimm(neu, lies) {
   }
   p = q; d = inhalt; gespeichert = null; geaendert = false;
   idVonHand = p.id !== kennung(p.name);
+  zeigeFassungen();
   schreibeFelder();
   await alles();
 }
+
+/** Öffnet etwas anderes. Was dabei an Ungespeichertem aus der Seite verschwindet, holt ein Knopf in der Meldung zurück. */
+async function wechsle(oeffne, sage = () => [""]) {
+  const vorher = geaendert ? { p, d, gespeichert, geaendert, idVonHand } : null, wahl = zuletztGewaehlt;
+  try { await oeffne(); }
+  catch (e) { $("vorlage").value = wahl; $("frueher").value = ""; throw e; }
+  zuletztGewaehlt = $("vorlage").value;
+  const [text, fehler] = sage();
+  if (!vorher) return melde(text, fehler);
+  melde(`${text} Ihre vorigen Änderungen waren noch nicht gespeichert.`.trim(), fehler, { name: "Zurückholen", tu: async () => {
+    ({ p, d, gespeichert, geaendert, idVonHand } = vorher);
+    $("vorlage").value = zuletztGewaehlt = wahl;
+    schreibeFelder();
+    await alles();
+    if (STUDIO) await zeigeFrueher();
+    melde("");
+  } });
+}
+let zuletztGewaehlt = "";
 
 async function vorlage(schluessel) {
   const adresse = VORLAGEN[schluessel][1], neu = await (await fetch(adresse)).json(), ab = adresse.replace(/[^/]*$/, "");
@@ -91,13 +111,13 @@ async function hochgeladen(liste) {
   const ordner = profile[0].slice(0, -einfach(profile[0]).length);
   const mitgeliefert = Object.fromEntries(SCHRIFTEN.flatMap(([, ...orte]) => orte.map((o) => [einfach(o), o])));
   // Erst der genaue Ort, dann derselbe Dateiname: Wer Dateien einzeln wählt, verliert ihre Ordner
-  await uebernimm(neu, (angabe) => {
+  await wechsle(() => uebernimm(neu, (angabe) => {
     const genau = inhalt[ordner + angabe.replace(/^\.\//, "")] || inhalt[Object.keys(inhalt).find((n) => einfach(n) === einfach(angabe))];
     return genau || (mitgeliefert[einfach(angabe)] ? bytesVon(mitgeliefert[einfach(angabe)]) : undefined);
+  }).then(() => { $("vorlage").value = ""; }), () => {
+    const fehlt = dateien(p).filter(([, n]) => !d[n]).map(([, n]) => einfach(n));
+    return [`„${p.name}“ ist geladen.${fehlt.length ? ` Es fehlen noch: ${fehlt.join(", ")}.` : ""}`, fehlt.length > 0];
   });
-  const fehlt = dateien(p).filter(([, n]) => !d[n]).map(([, n]) => einfach(n));
-  melde(fehlt.length ? `„${p.name}“ ist geladen. Es fehlen noch: ${fehlt.join(", ")}.` : `„${p.name}“ ist geladen.`, fehlt.length > 0);
-  $("vorlage").value = "";
 }
 
 function neueMarke(name, bytes) {
@@ -342,10 +362,17 @@ async function alles() {
   await ladeSchriften();
   zeichne();
   const offen = zeigePruefung();
-  if (STUDIO) { $("speichern").disabled = Boolean(offen); $("los").disabled = Boolean(offen) || laeuft; }
+  if (STUDIO) {
+    $("speichern").disabled = Boolean(offen); $("los").disabled = Boolean(offen) || laeuft;
+    $("stand").textContent = geaendert || gespeichert?.id !== p.id ? "Noch nicht gespeichert" : "Gespeichert";
+  }
   merke();
 }
-function aendere() { geaendert = true; return alles(); }
+function aendere() {
+  geaendert = true;
+  if (bestaetigt) { bestaetigt = false; melde(""); }      // „Gespeichert unter …“ stimmt jetzt nicht mehr
+  return alles();
+}
 
 /* ── Im VideoStudio: speichern und rendern ───────────────────────────────── */
 let laeuft = false;
@@ -365,14 +392,28 @@ function zeigeProfile(liste) {
   if (!liste.length) return;
   $("vorlage").append(el("optgroup", { label: "Auf diesem Rechner" }, ...liste.map((x) => new Option(x.name, `rechner/${x.id}`))));
 }
-async function vomRechner(id) {
-  const x = await rufe(`/api/brand/profile?id=${encodeURIComponent(id)}`), inhalt = Object.fromEntries(Object.entries(x.dateien).map(([n, t]) => [n, ausB64(t)]));
+/** Auch eine frühere Fassung kommt nur in die Seite. Auf dem Rechner ersetzt sie die jetzige erst mit „Profil speichern“. */
+async function vomRechner(id, fassung = null) {
+  const x = await rufe(`/api/brand/profile?${new URLSearchParams({ id, ...(fassung && { fassung }) })}`), inhalt = Object.fromEntries(Object.entries(x.dateien).map(([n, t]) => [n, ausB64(t)]));
   await uebernimm(JSON.parse(new TextDecoder().decode(inhalt["profil.json"])), (angabe) => inhalt[angabe]);
   gespeichert = { id, stand: x.stand };
-  merke();
+  geaendert = fassung !== null;
+  $("vorlage").value = `rechner/${id}`;
+  zeigeFassungen(x.frueher);
+  await alles();
 }
 
-let ersetzen = null;
+const zeitText = (zeit) => new Date(zeit).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+function zeigeFassungen(liste = []) {
+  $("frueher-feld").hidden = !liste.length;
+  $("frueher").replaceChildren(new Option(`${liste.length} vorhanden`, ""), ...liste.map((x) => new Option(`bis ${zeitText(x.zeit)}`, x.id)));
+}
+/** Nach dem Neuladen und nach „Zurückholen“: Die Seite kennt das Profil schon, nur seine Fassungen nicht. */
+async function zeigeFrueher() {
+  zeigeFassungen(gespeichert ? (await rufe(`/api/brand/profile?${new URLSearchParams({ id: gespeichert.id })}`).catch(() => ({}))).frueher : []);
+}
+
+let ersetzen = null, bestaetigt = false;
 async function speichere() {
   const stand = gespeichert?.id === p.id ? gespeichert.stand : ersetzen?.id === p.id ? ersetzen.stand : null;
   try {
@@ -381,9 +422,11 @@ async function speichere() {
     geaendert = false; ersetzen = null;
     $("speichern").textContent = "Profil speichern";
     zeigeProfile(x.profile);
-    $("vorlage").value = `rechner/${x.id}`;
-    merke();
+    $("vorlage").value = zuletztGewaehlt = `rechner/${x.id}`;
+    zeigeFassungen(x.frueher);
+    await alles();
     melde(`Gespeichert unter ${x.ordner}.`);
+    bestaetigt = true;
     return true;
   } catch (e) {
     if (!e.vorhanden) throw e;
@@ -424,6 +467,12 @@ async function starteImStudio() {
   $("portal").hidden = $("nur-online").hidden = true; $("nur-lokal").hidden = false;
   $("laden").classList.replace("nz-btn--primary", "nz-btn--secondary");      // hier ist Speichern der nächste Schritt
   $("laden").after($("speichern"));
+  $("stand").hidden = false;
+  $("frueher").addEventListener("change", versuche(async () => {
+    const wahl = $("frueher").selectedOptions[0];
+    if (!wahl.value) return;
+    await wechsle(() => vomRechner(gespeichert.id, wahl.value), () => [`Das ist die Fassung ${wahl.text}. Gespeichert wird sie erst mit „Profil speichern“.`]);
+  }));
   const x = await rufe("/api/brand");
   zeigeProfile(x.profile);
   const reihen = {};
@@ -444,9 +493,7 @@ const klein = new ResizeObserver((eintraege) => { for (const e of eintraege) e.t
 for (const r of $("streifen").querySelectorAll(".rahmen")) klein.observe(r);
 $("vorlage").addEventListener("change", versuche(async () => {
   const wahl = $("vorlage").value;
-  if (wahl.startsWith("rechner/")) await vomRechner(wahl.slice(8));
-  else await vorlage(wahl);
-  melde("");
+  await wechsle(() => (wahl.startsWith("rechner/") ? vomRechner(wahl.slice(8)) : vorlage(wahl)));
 }));
 $("oeffnen").addEventListener("click", () => $("datei").click());
 $("datei").addEventListener("change", versuche(async () => { const liste = [...$("datei").files]; $("datei").value = ""; if (liste.length) await hochgeladen(liste); }));
@@ -462,8 +509,10 @@ versuche(async () => {
   if (alt?.p && !form(alt.p).length) {
     ({ p, d, gespeichert, geaendert } = alt);
     idVonHand = p.id !== kennung(p.name);
-    $("vorlage").value = "";
+    $("vorlage").value = gespeichert ? `rechner/${gespeichert.id}` : "";
     schreibeFelder();
     await alles();
+    if (STUDIO) await zeigeFrueher();
   } else await vorlage("beispiel").then(() => { $("vorlage").value = "beispiel"; });
+  zuletztGewaehlt = $("vorlage").value;
 })();

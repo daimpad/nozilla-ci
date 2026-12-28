@@ -209,6 +209,7 @@ jobs:
         run: |
           python3 scripts/build-takt.py --selbsttest
           python3 scripts/build-takt.py --check
+          python3 scripts/build-motivbilder.py --check
 
       # Bricht ab, wenn ein Effekt nicht lädt, ungültige Werte zeichnet oder nicht allein aus dem Bild gerechnet ist.
       - name: Jeder Effekt zeichnet und zeichnet zweimal dasselbe
