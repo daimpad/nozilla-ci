@@ -1,0 +1,152 @@
+[
+ {
+  "id": "perlen-mit-nummern",
+  "js": "p115perlen",
+  "nr": 1150,
+  "name": "Perlen mit Nummern",
+  "kategorie": "themenbilder",
+  "text": "Die Figur trägt eine spiegelgleiche Perlenkette mit einem grünen Tropfen in der Mitte, dann reißt der Faden. Die Perlen rollen durch ein Stempelwerk, jede bekommt eine Nummer und wird streng nach Nummern aufgefädelt. Am Ende hängt die Kette wieder am Hals, nur der Tropfen sitzt seitlich, und das Muster ist fort. Es passt zu Texten, die in kleine Einheiten zerlegt und als Zahlenfolge verarbeitet werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Text wird zur Zahlenfolge"
+  }
+ },
+ {
+  "id": "kleiner-tisch-viele-blaetter",
+  "js": "p115tisch",
+  "nr": 1151,
+  "name": "Kleiner Tisch, viele Blätter",
+  "kategorie": "themenbilder",
+  "text": "Auf dem kleinen Tisch liegen vier Bildblätter, und die Figur beantwortet eine Frage nach dem Schlüssel mit einem Fingerzeig. Dann legt die andere Figur rechts drei neue Blätter nach, und links fällt jedes Mal eines herunter, zuerst der Schlüssel. Auf dieselbe Frage hält die Figur nun strahlend den Schirm hoch. Es passt zum begrenzten Kontextfenster eines Sprachmodells.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "begrenztes Kontextfenster"
+  }
+ },
+ {
+  "id": "loeffel-oder-zange",
+  "js": "p115loeffel",
+  "nr": 1152,
+  "name": "Löffel oder Zange",
+  "kategorie": "themenbilder",
+  "text": "Am Herd streckt eine Figur die offene Hand nach hinten und bekommt einen Löffel gereicht, in der Werkstatt nebenan bringt dieselbe Geste eine Zange. Dann fahren beide Kulissen nach oben weg, und Herd und Werkbank rollen hinaus. Die zwei Hände bitten weiter, und in der Mitte steht jemand mit Löffel und Zange und weiß nicht mehr, wer was braucht. Es passt zu Anfragen, die nur im Zusammenhang verständlich sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "dieselbe Bitte, anderer Zusammenhang"
+  }
+ },
+ {
+  "id": "strasse-entsteht-beim-gehen",
+  "js": "p115strasse",
+  "nr": 1153,
+  "name": "Straße entsteht beim Gehen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur mit Fähnchen zeigt sehr sicher den Weg, die andere trägt den Koffer hinterher. Die Straße entsteht erst unter ihren Füßen, mit Laternen, Bäumen und Geländer, und hört mitten auf der Brücke auf. Gezeigt wird trotzdem weiter. Es passt zu Auskünften, die überzeugend klingen und frei erfunden sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "selbstsichere, erfundene Auskunft"
+  }
+ },
+ {
+  "id": "treppe-in-die-decke",
+  "js": "p115treppe",
+  "nr": 1154,
+  "name": "Treppe in die Decke",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand zeichnet in einem Zimmer eine Treppe, Stufe um Stufe, und jede einzelne ist richtig. Die Figur steigt vertrauensvoll hinterher und stößt mit dem Kopf an die Zimmerdecke. Die Hand legt auf die letzte Stufe eine Fußmatte, zieht ein Geländer bis an die Decke und hält den Daumen hoch. Es passt zu Antworten, in denen jeder Schritt plausibel ist und das Ergebnis trotzdem nicht stimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeder Schritt plausibel, das Ergebnis falsch"
+  }
+ },
+ {
+  "id": "podest-mit-hundert-stufen",
+  "js": "p115podest",
+  "nr": 1155,
+  "name": "Podest mit hundert Stufen",
+  "kategorie": "themenbilder",
+  "text": "Ein Podest fällt in vielen nummerierten Stufen ab, und Licht gibt es nur auf den ersten drei. Mit einem einzelnen Stiefel in der Hand geht die Figur Vase, Kanne und Wecker durch und findet den zweiten nicht. Er steht im Dunkeln auf Stufe vier und winkt, und weiter unten winken alle anderen. Es passt zu Trefferlisten, bei denen nur die ersten Plätze gesehen werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gesehen wird nur, was oben steht"
+  }
+ },
+ {
+  "id": "regal-sortiert-sich-um",
+  "js": "p115regal",
+  "nr": 1156,
+  "name": "Regal sortiert sich um",
+  "kategorie": "themenbilder",
+  "text": "Acht Bücher stehen nach Größe geordnet im Regal, darüber hängt eine Tafel mit einem Lineal. Eine Hand dreht die Tafel um, nun zeigt sie ein Gewicht, und alle Bücher stehen auf und suchen sich zu Fuß einen neuen Platz. Das kleinste ist das schwerste und stellt sich ganz nach vorn, worauf der Regalwinkel nachgibt und ein Finger das Brett halten muss. Es passt zu Ranglisten, bei denen eine andere Regel eine andere Reihenfolge ergibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "andere Regel, andere Reihenfolge"
+  }
+ },
+ {
+  "id": "ringwurf-auf-schraube",
+  "js": "p115ringwurf",
+  "nr": 1157,
+  "name": "Ringwurf auf Schraube",
+  "kategorie": "themenbilder",
+  "text": "Ein Apparat wirft Ringe nach einem Pflock und verfehlt ihn, und nach jedem Wurf dreht eine Hand eine winzige Schraube nach. Dann sitzt jeder Wurf. Die Hand schiebt den Pflock eine Handbreit weiter, und der Apparat wirft zufrieden auf die alte Stelle, Ring auf Ring. Es passt zu Modellen, die auf einen Fall trainiert sind und am nächsten scheitern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "auf einen Fall trainiert, am nächsten gescheitert"
+  }
+ },
+ {
+  "id": "tausend-tassen-eine-schuessel",
+  "js": "p115tasse",
+  "nr": 1158,
+  "name": "Tausend Tassen, eine Schüssel",
+  "kategorie": "themenbilder",
+  "text": "Zwei große Hände formen auf der Töpferscheibe eine Schüssel, genau nach der Skizze daneben. Dahinter ziehen unzählige Tassen vorbei, und der Ton wird mit jeder Reihe schmaler und steiler, obwohl die Hände ihn wieder auseinanderdrücken. Zuletzt springt ein Henkel heraus, und es ist sehr genau eine Tasse. Es passt zu Ergebnissen, in denen das Häufige das Gewünschte verdrängt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Trainingsdaten prägen jedes Ergebnis"
+  }
+ },
+ {
+  "id": "loeffel-fuer-den-automaten",
+  "js": "p115automat",
+  "nr": 1159,
+  "name": "Löffel für den Automaten",
+  "kategorie": "themenbilder",
+  "text": "Ein Automat sitzt im Hochstuhl und hält den Mund geschlossen. Die Figur lässt einen Löffel in weiten Bögen heranfliegen wie bei einem Kind, bis der Automat zuschnappt. Er behält den Löffel gleich mit, und hinter der Scheibe in seinem Bauch liegen schon viele andere. Es passt zu Eingaben, die ein Gerät wahllos schluckt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Eingaben für ein Gerät ohne Geschmack"
+  }
+ }
+]

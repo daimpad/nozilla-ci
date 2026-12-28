@@ -1,0 +1,152 @@
+[
+ {
+  "id": "klavier-in-umschlaegen",
+  "js": "p106klavier",
+  "nr": 1060,
+  "name": "Klavier in Umschlägen",
+  "kategorie": "themenbilder",
+  "text": "Durch den Briefschlitz schießen Umschläge ins Wohnzimmer, aus jedem springt ein Teil, und in wenigen Sekunden steht ein Klavier da. Es schlägt die Augen auf und lächelt, aber ihm fehlt ein Zahn: Eine Taste ist nicht angekommen. Sie kommt mit der nächsten Post, grün, und rastet ein. Es passt zu Daten, die in Paketen reisen und erst am Ziel wieder ein Ganzes ergeben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 272,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Übertragung in Teilen, eines kommt später"
+  }
+ },
+ {
+  "id": "bild-in-kleinen-wagen",
+  "js": "p106wagen",
+  "nr": 1061,
+  "name": "Bild in kleinen Wagen",
+  "kategorie": "themenbilder",
+  "text": "Ein Bildnis zerfällt in sechs Teile, jedes fährt in einem kleinen Wagen los und nimmt eine andere Straße durch die Stadt. Sie kommen in wilder Reihenfolge an, einer dreht erst noch zwei Runden im Kreisel, doch jedes Teil trägt eine Nummer und findet seinen Platz. Es passt zu Daten, die in Paketen über getrennte Wege reisen und am Ziel wieder richtig zusammengesetzt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "getrennte Wege, richtige Reihenfolge"
+  }
+ },
+ {
+  "id": "beule-unter-dem-teppich",
+  "js": "p106teppich",
+  "nr": 1062,
+  "name": "Beule unter dem Teppich",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur mit Aktentasche hebt das Ende eines langen Teppichs an und verschwindet darunter. Zu sehen ist nur noch eine Beule, die quer durch das Café wandert, Hocker und Tisch reiten darüber, und beide Gäste trinken ungerührt weiter. Am anderen Ende kommt die Figur mit derselben Tasche wieder hervor. Es passt zu verschlüsselten Verbindungen durch ein fremdes Netz: Man sieht, dass sich etwas bewegt, aber nicht was.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "geschützter Weg, nur die Bewegung ist sichtbar"
+  }
+ },
+ {
+  "id": "stofftunnel-ueber-den-platz",
+  "js": "p106tunnel",
+  "nr": 1063,
+  "name": "Stofftunnel über den Platz",
+  "kategorie": "themenbilder",
+  "text": "Quer über einen Platz mit Brunnen und Laterne windet sich ein geringelter Stofftunnel, wie man ihn vom Kinderturnen kennt. Eine Person mit Aktentasche bückt sich hinein, kriecht Ring für Ring hindurch und steigt drüben wieder heraus, während daneben jemand sein Eis isst. Es passt zum Tunneln: Daten nehmen einen eigenen, abgeschirmten Weg durch ein Netz, das allen offensteht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eigener Weg durch öffentliches Gelände"
+  }
+ },
+ {
+  "id": "koffer-durch-viele-haende",
+  "js": "p106koffer",
+  "nr": 1064,
+  "name": "Koffer durch viele Hände",
+  "kategorie": "themenbilder",
+  "text": "Ein Koffer mit Vorhängeschloss wandert durch viele große Hände. Die erste schüttelt ihn, die zweite setzt ein Hörrohr an, die dritte klopft, und jede reicht ihn ungeöffnet weiter. Erst die letzte Hand hat den Schlüssel, und innen steht das Kartenhaus noch genau so, wie es eingepackt wurde. Es passt zur Verschlüsselung von Ende zu Ende: Alle dazwischen befördern den Inhalt, lesen kann ihn nur, wer ihn bekommen soll.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur die letzte Hand kann öffnen"
+  }
+ },
+ {
+  "id": "verhuellte-skulptur-auf-reisen",
+  "js": "p106skulptur",
+  "nr": 1065,
+  "name": "Verhüllte Skulptur auf Reisen",
+  "kategorie": "themenbilder",
+  "text": "Eine Skulptur reist unter einem Tuch durch die Stadt, und am Weg wird geraten: ein Kaktus, eine Kanne, eine Rakete. Erst im Museum fällt das Tuch. Darunter steht eine Steinfigur, die winkt und den Finger auf die Lippen legt. Es passt zur Verschlüsselung von Ende zu Ende: Dass etwas unterwegs ist, sehen alle, was es ist, erst die Stelle am Ziel.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Inhalt bleibt unterwegs verborgen"
+  }
+ },
+ {
+  "id": "zwei-glaeser-ein-schlauch",
+  "js": "p106glaeser",
+  "nr": 1066,
+  "name": "Zwei Gläser, ein Schlauch",
+  "kategorie": "themenbilder",
+  "text": "Zwei Gläser sind durch einen Schlauch verbunden, der Hahn ist zu. Das eine wird vollgegossen und schaut zufrieden, das andere schaut hinüber. Dann öffnet eine Hand den Hahn, das Wasser schwappt hin und her, bis beide gleich hoch stehen, und als jemand aus dem einen trinkt, sinkt es auch im anderen. Es passt zum Synchronisieren: Zwei Bestände gleichen sich ab, bis beide denselben Stand haben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zwei Bestände gleichen sich an"
+  }
+ },
+ {
+  "id": "tanz-durch-die-wand",
+  "js": "p106tanz",
+  "nr": 1067,
+  "name": "Tanz durch die Wand",
+  "kategorie": "themenbilder",
+  "text": "In zwei Zimmern Wand an Wand tanzen zwei Menschen denselben Tanz, Schritt für Schritt gleich. Links tritt jemand auf einen Rollschuh und sitzt am Boden. Rechts bleibt die Drehung auf einem Bein stehen, bis es drüben weitergeht, und beide drehen sie gemeinsam zu Ende. Es passt zum Synchronisieren: Fällt eine Seite aus, wartet die andere, damit beide denselben Stand behalten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gleichstand halten, auch bei Störung"
+  }
+ },
+ {
+  "id": "dreiecke-und-sterne",
+  "js": "p106formen",
+  "nr": 1068,
+  "name": "Dreiecke und Sterne",
+  "kategorie": "themenbilder",
+  "text": "Zwei Menschen reden aneinander vorbei: Der eine spricht in Dreiecken, der andere in Sternen, und alles prallt am Gegenüber ab. Dann stellt eine große Hand eine Schablone auf den Tisch. Was hindurchfliegt, kommt als Quadrat heraus, und am Ende fügen sich beide Sprechblasen zu einem gemeinsamen Raster. Es passt zu vereinbarten Formaten: Erst ein gemeinsamer Standard sorgt dafür, dass beide Seiten dasselbe verstehen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gemeinsamer Standard macht verständlich"
+  }
+ },
+ {
+  "id": "zwei-loeffel-ein-messbecher",
+  "js": "p106loeffel",
+  "nr": 1069,
+  "name": "Zwei Löffel, ein Messbecher",
+  "kategorie": "themenbilder",
+  "text": "Zwei Löffel sagen dasselbe: ein Löffel voll. Der kleine lässt eine Prise ins Glas rieseln, der große schüttet das Glas und die halbe Platte zu. Erst ein Messbecher mit einer Marke klärt die Sache. Der kleine rennt achtmal, der große kippt nur halb, und beide Male steht es genau am selben Strich. Es passt zu Feldern, die gleich heißen und Verschiedenes messen, bis ein gemeinsames Maß vereinbart ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gleiche Wörter, verschiedene Maße"
+  }
+ }
+]

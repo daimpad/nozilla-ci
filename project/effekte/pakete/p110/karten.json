@@ -1,0 +1,152 @@
+[
+ {
+  "id": "pullover-durchs-schluesselloch",
+  "js": "p110pulli",
+  "nr": 1100,
+  "name": "Pullover durchs Schlüsselloch",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand schiebt den Faden eines Pullovers durch ein Schlüsselloch. Reihe um Reihe löst sich der Pullover auf und schaut dabei zu. Hinter der Tür hält eine Figur einen leeren Bügel, und der Faden strickt sich daran wieder zum selben Pullover, mit dem grünen Streifen an derselben Stelle. Es passt überall, wo eine Struktur zum Übertragen aufgelöst und danach wieder aufgebaut wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Struktur auflösen, übertragen, wieder aufbauen"
+  }
+ },
+ {
+  "id": "zelt-in-der-roehre",
+  "js": "p110zelt",
+  "nr": 1101,
+  "name": "Zelt in der Röhre",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur faltet ein Zelt Lage für Lage zusammen, bis nur noch eine schmale Stange übrig ist. Die Stange passt in eine Röhre, zuletzt verschwindet auch der grüne Wimpel, der Deckel sitzt. Dann fährt die Kamera zurück, und daneben steht das nächste Zelt: ein Zirkuszelt. Es passt zum Serialisieren: Etwas Räumliches wird für den Transport in eine schmale Reihe gebracht, und die Form der Röhre bleibt immer dieselbe.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "für den Transport zusammenlegen"
+  }
+ },
+ {
+  "id": "ue-verliert-seine-punkte",
+  "js": "p110ue",
+  "nr": 1102,
+  "name": "Ü verliert seine Punkte",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur schiebt ein Ü aus Bauklötzen durch eine Schranke, die gerade so hoch aufgeht wie ein U. Die beiden Punkte bleiben hängen, fallen herunter und rollen als grüne Murmeln zu einem Haufen, in dem schon andere liegen. Dahinter wartet das nächste Ö. Es passt zu Umlauten, die beim Übertragen zwischen zwei Systemen verloren gehen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "falsche Zeichenkodierung"
+  }
+ },
+ {
+  "id": "die-falsche-brille",
+  "js": "p110brille",
+  "nr": 1103,
+  "name": "Die falsche Brille",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur liest einen Brief und schüttelt den Kopf. Der Blick durch ihre eckige Brille zeigt nur Rauten, Kästchen und Striche, neben den Gläsern steht aber alles richtig da. Mit der runden Brille ist derselbe Brief sofort lesbar. Die falsche Brille bekommt am Ende der Brief aufgesetzt. Es passt zu zerschossenen Umlauten: Die Datei ist heil, sie wurde nur mit der falschen Kodierung gelesen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datei ist heil, nur falsch gelesen"
+  }
+ },
+ {
+  "id": "teppich-klopfen",
+  "js": "p110klopf",
+  "nr": 1104,
+  "name": "Teppich klopfen",
+  "kategorie": "themenbilder",
+  "text": "Eine Tabelle hängt als Teppich über der Stange und ahnt, was kommt. Mit jedem Schlag fallen doppelte Zahlen heraus und bleiben am Boden liegen. Beim letzten Schlag löst sich auch die grüne Sieben, die es nur einmal gab, und landet in der Hand der Figur. Beide sehen auf die Lücke. Es passt zum Bereinigen von Daten: Wer nach fester Regel klopft, trifft gelegentlich auch etwas Richtiges.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bereinigen trifft auch Richtiges"
+  }
+ },
+ {
+  "id": "sprung-hinter-dem-schmutz",
+  "js": "p110sprung",
+  "nr": 1105,
+  "name": "Sprung hinter dem Schmutz",
+  "kategorie": "themenbilder",
+  "text": "Ein Fenster ist so schmutzig, dass niemand hindurchsieht. Eine Figur zieht es Bahn für Bahn blank und ist zufrieden, bis sie den Sprung in der Scheibe bemerkt. Sie tippt ihn an, er wächst quer durch das Glas, und sie wischt den Schmutz vorsichtshalber wieder darüber. Es passt zum Bereinigen von Daten: Erst danach wird der eigentliche Fehler sichtbar.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erst das Putzen zeigt den Fehler"
+  }
+ },
+ {
+  "id": "schrank-als-erbstueck",
+  "js": "p110schrank",
+  "nr": 1106,
+  "name": "Schrank als Erbstück",
+  "kategorie": "themenbilder",
+  "text": "Eine Erbschaft mit Schleife: ein großer schwarzer Schrank, der brummt und sich nicht öffnen lässt. Wer ihn vererbt, geht schnell mit dem Koffer davon. Die Erbin greift nach dem Stecker, da verstummt der Schrank und schlägt die Augen auf. Die Hand zieht sich zurück, und am Ende wird auch hier nur freundlich geklopft. Es passt zu einem Altsystem, das niemand abzuschalten wagt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Altsystem, das niemand abschalten mag"
+  }
+ },
+ {
+  "id": "dampfmaschine-im-neubau",
+  "js": "p110dampf",
+  "nr": 1107,
+  "name": "Dampfmaschine im Neubau",
+  "kategorie": "themenbilder",
+  "text": "Mitten in einem Neubau stampft eine alte Dampfmaschine, ihr Schornstein geht durch die frisch verputzte Decke. Zwei Figuren schieben von beiden Seiten je ein halbes Sofa heran, das genau um sie herumpasst. Dann sitzen sie links und rechts, und die Tassen heben sie im Takt des Schwungrads. Es passt zu einem Altsystem, um das alles Neue herumgebaut wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Neues wird um Altes herumgebaut"
+  }
+ },
+ {
+  "id": "ziffer-in-stein",
+  "js": "p110stein",
+  "nr": 1108,
+  "name": "Ziffer in Stein",
+  "kategorie": "themenbilder",
+  "text": "Auf einer Tafel aus Stein steht die 13. Die Gebühr steigt, also kommt ein Gerüst, und jemand mit Helm und Schutzbrille klettert hinauf und meißelt fünf Schläge lang, bis aus der Drei eine Acht geworden ist. Kaum ist sie fertig, hält unten jemand das Schild mit der nächsten Ziffer hoch. Es passt zu fest eingebauten Werten in einem Programm: Die Änderung ist klein, der Aufwand nicht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleine Änderung, großer Aufwand"
+  }
+ },
+ {
+  "id": "holzfach-im-steinregal",
+  "js": "p110fach",
+  "nr": 1109,
+  "name": "Holzfach im Steinregal",
+  "kategorie": "themenbilder",
+  "text": "Ein steinernes Regal hat das Keksglas dort, wo es immer stand, und ein Kind kommt nicht heran. Eine zweite Figur schraubt ein einziges Fach aus Holz an die Seite und stellt das Glas hinein. Das Fach fährt herunter zum Kind, wieder hinauf und gleich noch einmal herunter. Das Regal sieht zu. Es passt zu einstellbaren Werten: Ein Teil wird beweglich, der Rest bleibt fest eingebaut.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "einstellbar statt fest eingebaut"
+  }
+ }
+]
