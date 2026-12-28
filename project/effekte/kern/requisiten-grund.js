@@ -173,7 +173,16 @@ Object.assign(REQUISIT, {
     zeichne: (z, o) => z.zug("M24,-38H38V-14H22", z.A) + z.eck([[-28, -48], [28, -48], [24, 0], [-24, 0]], z.GRUEN) + z.text(o.text, 0, -23, 44, 24) + (o.dampf > 0.05 ? [-10, 8].map((x, i) => { const p = (o.f || 0) / 9 + i * 2; return z.zug(`M${x},-58q${6 * Math.sin(p)},-10 0,-20t0,-20`, z.I); }).join("") : "") },
   giesskanne: { zweck: "Gießkanne", gruppe: "geraete", b: 150, h: 96, griff: "henkel", an: [18, -108], werte: {},
     zeichne: z => z.zug("M-10,-74Q0,-108 24,-108T58,-40", z.A + 3) + z.form("M-24,-34L-72,-84L-80,-76L-24,-12Z", INK) + z.eck([[-92, -88], [-66, -104], [-62, -84], [-80, -72]], INK) + z.eck([[-28, -78], [48, -78], [54, 0], [-34, 0]], INK) + z.zug("M-22,-58H44", z.I, WEISS) },
-  kochtopf: { zweck: "Topf mit Deckel; der Deckel hebt sich", gruppe: "geraete", b: 170, h: 116, griff: "vorn", in: [-10, 120], werte: { deckel: 0 },
+  kochloeffel: { zweck: "Kochlöffel zum Rühren", gruppe: "geraete", b: 34, h: 190, griff: "stiel", an: [0, -132], werte: {},
+    zeichne: z => z.kiste(-6, -190, 12, 148) + z.oval(0, -26, 16, 26) },
+  nagelbrett: { zweck: "Brett mit Nagel, er geht Schlag für Schlag hinein (tief 0 bis 1)", gruppe: "geraete", b: 260, h: 104, griff: "fest", werte: { tief: 0 },
+    hoch: o => 34 + misch(66, 8, klemm(o.tief)), schlag: o => [0, -34 - misch(66, 8, klemm(o.tief))],
+    zeichne: (z, o) => { const h = misch(66, 8, klemm(o.tief)); return z.kiste(-5, -34 - h, 10, h, INK) + z.kiste(-17, -34 - h, 34, 8, INK) + z.kiste(-130, -34, 260, 34) + z.zug("M-104,-22H-30M20,-13H96", z.I); } },
+  eierbecher: { zweck: "Ei im Eierbecher; auf 0 bis 1: die Kappe hebt sich sauber ab, bruch 1: es ist zersprungen", gruppe: "geraete", b: 84, h: 132, griff: "vorn", werte: { auf: 0, bruch: 0 }, schlag: () => [0, -126],
+    zeichne: (z, o) => { const u = klemm(o.auf), t = klemm(o.bruch), ei = "M-34,-62C-36,-98 -18,-128 0,-128C18,-128 36,-98 34,-62C34,-44 -34,-44 -34,-62Z", rest = "M-34,-62C-35,-76 -33,-86 -30,-96L-18,-90L-8,-97L4,-90L16,-97L30,-96C33,-86 35,-76 34,-62C34,-44 -34,-44 -34,-62Z", kappe = "M-30,-96C-24,-116 -12,-128 0,-128C12,-128 24,-116 30,-96L16,-97L4,-90L-8,-97L-18,-90Z";
+      const becher = z.form("M-40,-70H40C40,-40 22,-32 10,-30V-12H26V0H-26V-12H-10V-30C-22,-32 -40,-40 -40,-70Z", INK), scherbe = (x, y, w) => z.gruppe(z.eck([[-13, 6], [0, -11], [14, 4]]), { x, y, dreh: w });
+      return t > 0.5 ? z.form(rest.replace(/-9[0-7]/g, v => +v + 14)) + z.form("M-26,-78Q-34,-44 -44,-40Q-40,-30 -30,-36Q-20,-56 -8,-78Z", z.GRUEN, z.I) + becher + scherbe(-58, -6, 20) + scherbe(54, -6, -30) + scherbe(74, -7, 60) : u > 0.01 ? z.form(rest) + z.gruppe(z.form(kappe), { x: 58 * u, y: -46 * Math.sin(Math.PI * Math.min(u, 1) * 0.62), dreh: 30 * u }) + becher : z.form(ei) + becher; } },
+  kochtopf: { zweck: "Topf mit Deckel; der Deckel hebt sich (deckel 0 bis 1, −1 ohne Deckel, dann lässt sich darin rühren)", gruppe: "geraete", b: 170, h: 116, griff: "vorn", in: [-10, 120], werte: { deckel: 0 },
     zeichne: (z, o) => { const y = -84 - 70 * o.deckel; return [z.oval(0, -84, 66, 8, INK), z.kiste(-66, -84, 132, 84, INK) + z.zug("M-66,-62H-84V-46H-66M66,-62H84V-46H66", z.A + 3) + (o.text ? z.kiste(-48, -60, 96, 36, WEISS, 0) + z.text(o.text, 0, -42, 88, 28) : "") + (o.deckel >= 0 && o.deckel < 5 ? z.gruppe(z.form("M-72,0Q-66,-20 0,-22T72,0Z") + z.kiste(-10, -34, 20, 12, INK), { x: 0, y, dreh: -12 * klemm(o.deckel) }) : "")]; } },
 
   /* ---- Bänder, Schnur -------------------------------------------------- */
@@ -204,7 +213,7 @@ Object.assign(REQUISIT, {
     } },
   tresen: { zweck: "Schalter von vorn mit Schild", gruppe: "moebel", b: 420, h: 206, griff: "fest", auf: [-206], werte: {},
     zeichne: (z, o) => z.kiste(-196, -184, 392, 184) + z.zug("M-98,-184V0M0,-184V0M98,-184V0", 3) + z.kiste(-210, -206, 420, 22, INK) + (o.text ? z.kiste(-110, -146, 220, 64) + z.text(o.text, 0, -114, 204, 50) : "") },
-  stuhl: { zweck: "Stuhl von der Seite, Lehne links", gruppe: "moebel", b: 92, h: 190, griff: "fest", auf: [-88], sitz: [4, -90], werte: {}, zeichne: z => z.kiste(-46, -190, 13, 190) + z.kiste(30, -88, 13, 88) + z.kiste(-46, -98, 92, 15) },
+  stuhl: { zweck: "Stuhl von der Seite, Lehne links; spiegel: true Lehne rechts, wer sich setzt, schaut dann nach links", gruppe: "moebel", b: 92, h: 190, griff: "fest", auf: [-88], sitz: [0, -90], werte: {}, zeichne: (z, o) => { const s = o.spiegel ? -1 : 1; return z.kiste(s * 39.5 - 6.5 - s * 79, -190, 13, 190) + z.kiste(s * 36.5 - 6.5, -88, 13, 88) + z.kiste(-46, -98, 92, 15); } },
   hocker: { zweck: "Hocker", gruppe: "moebel", b: 96, h: 92, griff: "fest", auf: [-92], sitz: [0, -94], werte: {}, zeichne: z => z.eck([[-36, -80], [-24, -80], [-32, 0], [-44, 0]]) + z.eck([[36, -80], [24, -80], [32, 0], [44, 0]]) + z.kiste(-48, -92, 96, 15) },
   sessel: { zweck: "Sessel von vorn, das Polster gibt nach", gruppe: "moebel", b: 240, h: 200, griff: "fest", auf: [-84], sitz: [0, -88], werte: { mulde: 0 },
     zeichne: (z, o) => z.kiste(-84, -200, 168, 140) + z.kiste(-86, -12, 16, 12, INK) + z.kiste(70, -12, 16, 12, INK) + z.kiste(-120, -126, 40, 116) + z.kiste(80, -126, 40, 116) + z.form(`M-80,-90Q0,${-90 + 40 * o.mulde} 80,-90V-14H-80Z`) },

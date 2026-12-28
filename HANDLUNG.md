@@ -53,14 +53,17 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | schiebt, zieht | `was`, `x`, `schwer: true` |
 | oeffnet, schliesst, dreht_um | `was` |
 | drueckt, klopft | `auf`, `werte` (was sich am Ding dadurch ändert) |
+| haemmert | `auf`, mit dem Requisit `hammer` in der Hand; `mal` (Vorgabe 3), `werte` ändern das Ding Schlag für Schlag |
+| ruehrt | `in` einem offenen Gefäß, mit `kochloeffel` in der Hand; `dauer`. Ein `kochtopf` steht dafür mit `deckel: -1` ohne Deckel da |
 | liest | `was`, `dauer` |
-| telefoniert | mit `handy` oder Hörer in der Hand; `dauer`, `miene`; `hoert: true` hört nur zu, `bleibt: true` legt nicht auf |
+| telefoniert | mit `handy` oder Hörer in der Hand; `dauer`, `miene`; `hoert: true` hört nur zu, `bleibt: true` legt nicht auf; `dazu: "<hörer>"` holt einen zweiten Hörer ans andere Ohr |
 | schreibt | `auf`, `text` oder `zeichen`: haken, kreuz, linie, strich, pfeil, fragezeichen, kreis, unterstrich |
 | sagt, denkt | `text` (höchstens drei Wörter), `bleibt: true` |
 | nickt, schuettelt, zuckt, winkt, freut, klatscht, stemmt, gruebelt, haengt | `dauer`; Gesten nur mit freien Armen |
 | wirft | Ziel, `hoch` |
 | giesst | `auf` (mit der Gießkanne in der Hand) |
-| setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel; was in Reichweite liegt, nimmt, drückt oder schreibt sie im Sitzen |
+| setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel; was in Reichweite liegt, nimmt, drückt oder schreibt sie im Sitzen. Ein `stuhl` mit `spiegel: true` hat die Lehne rechts, wer sich setzt, schaut nach links |
+| senkt_kopf, hebt_kopf | `auf` den Tisch, an dem sie von der Seite sitzt; der Kopf bleibt liegen, bis `hebt_kopf` kommt |
 | steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe); ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
 | bueckt, schaut | `tief`; `auf`, `wem` oder `x`, `y` |
 

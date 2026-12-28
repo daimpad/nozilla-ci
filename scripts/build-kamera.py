@@ -6054,7 +6054,7 @@ def selbsttest():
     art, voll = "niesen", EF.register()["niesen"]["ende"]
     (a, b), = EF.kurzfassungen()["motive"][art][0]
     lang = b - a + 1
-    for kurz, soll in ((True, (a, b, lang)), (math.ceil(voll / 1.2), (0, voll - 1, math.ceil(voll / 1.2))), (lang, (a, b, lang)), (lang - 20, (a, b, lang - 20))):
+    for kurz, soll in ((True, (a, b, lang)), (math.ceil(voll / 1.2), (0, voll - 1, math.ceil(voll / 1.2))), (lang, (a, b, lang)), (lang - 20, (a, b, lang - 20)), ([a - 10, b - 4], (a - 10, b - 4, lang + 6))):
         for raster in (False, True):
             sz = szene(lambda d: (d["stimme"].update(raster=raster), d["effekt"].update(art=art, kurz=kurz)), e3)
             aus, x = bilder_json(sz), sz.effekt
@@ -6069,7 +6069,9 @@ def selbsttest():
     erwarte("Effekt: Kurzfassung zu kurz", ef(art=art, kurz=40), "braucht mindestens", e3)
     erwarte("Effekt: Kurzfassung fehlt", ef(kurz=True), "rueckgaengig hat keine Kurzfassung", e3)
     erwarte("Effekt: Kurzfassung einer Schleife", ef(kurz=True), "ist eine Schleife", e4)
-    erwarte("Effekt: Kurzfassung ohne Zahl", ef(kurz="halb"), "kurz ist true oder die Zahl der Bilder", e3)
+    erwarte("Effekt: Kurzfassung ohne Zahl", ef(kurz="halb"), "kurz ist true, die Zahl der Bilder", e3)
+    erwarte("Effekt: Strecke rückwärts", ef(art=art, kurz=[60, 20]), "liegt nicht der Reihe nach", e3)
+    erwarte("Effekt: Strecke über den Schluss hinaus", ef(art=art, kurz=[0, voll]), "liegt nicht der Reihe nach", e3)
     erwarte("Effekt: Höhepunkt fehlt in der Kurzfassung", ef(art=art, kurz=True, takt=a - 5), "fehlt in der Kurzfassung", e3)
     if szene(ef(art=art, kurz=True, geraeusch=[0, 20, a - 5]), e3).effekt["_geraeusch"] != (0, 20, a):
         falsch.append("Kurzfassung: Ein laufendes Geräusch beginnt nicht mit ihrem ersten Bild")

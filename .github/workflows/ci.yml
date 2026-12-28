@@ -202,6 +202,9 @@ jobs:
       - name: Große Hand — Vorlagen aktuell, jede Haltung zeichnet in jeder Ansicht
         run: node scripts/build-hand.mjs --check
 
+      - name: Hund, der sich setzt — Requisit aktuell
+        run: python3 scripts/build-hundsitz.py --check
+
       - name: Angaben geprüft, Register und Katalog aktuell
         run: python3 scripts/build-effekte.py --check
 
