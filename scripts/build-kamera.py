@@ -6042,6 +6042,14 @@ def selbsttest():
     erwarte("Effekt: Collage bei mehreren Figuren", ef(collage="riese"), "hat mehrere Figuren", e3)
     if bilder_json(szene(ef(collage={"ohne": "riese"}), e3))["effekt"].get("collage") != {"": "riese"} or "collage" in bilder_json(szene(lambda d: None, e3))["effekt"]:
         falsch.append("Effekt: collage kommt nicht wie angegeben in den Bilderplan")
+    echt, auftrag = EF.zeichne, []
+    try:            # ohne Browser: Was bekommt effekt-bilder.mjs?
+        EF.zeichne = lambda auftraege: auftrag.extend(auftraege) or [["<g/>" for _ in a["bilder"]] for a in auftraege]
+        EF.einsetzen(bilder_json(szene(ef(collage={"ohne": "riese"}), e3)))
+    finally:
+        EF.zeichne = echt
+    if not auftrag or auftrag[0].get("collage") != {"": "riese"}:
+        falsch.append("Effekt: collage kommt nicht beim Zeichnen an")
     erwarte("Effekt: Höhepunkt", ef(takt=9999), "takt ist false oder das Bild", e1)
     erwarte("Effekt: Fassung", ef(variante="blau"), "hat keine Fassung „blau“", e1)
     erwarte("Effekt: Schluss", ef(ende="weg"), "hat keinen Schluss „weg“", e1)
