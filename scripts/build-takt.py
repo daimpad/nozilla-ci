@@ -124,6 +124,14 @@ HAND = {
     "hustender-automat": 122,
     "see-auf-dem-tieflader": 152,
     "bibliothek-im-karton": 166,
+    "nur-drei-stufen-sichtbar": 143,
+    "leerer-teller-freundliches-nicken": 183,
+    "pforte-mit-zahlentafeln": 216,
+    "meer-im-hausfenster": 222,
+    "knoten-in-der-schnur": 188,
+    "leiter-regal-zaun": 124,
+    "zwei-marktstaende": 60,
+    "karton-mit-klingel": 112,
 }
 
 
