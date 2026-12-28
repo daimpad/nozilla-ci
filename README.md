@@ -67,7 +67,7 @@ Die Marken-Fonts (Zilla Slab · Inter · Space Mono, alle SIL OFL) liegen in `pr
 | Collagefiguren | [`COLLAGE.md`](./COLLAGE.md) | 28 Menschen aus gerasterten CC0-Fotos und ein Baukasten aus 204 Teilen, Bewohner der Fantasiewelt. Namen: [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md), Quelle: `scripts/build-collage.py` |
 | Spezialeffekte | [`EFFEKTE.md`](./EFFEKTE.md) | Motive, die eine Aussage als Metapher zeigen und den Stil brechen dürfen; im Film normale Szenen. Namen: [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), Quelle: `scripts/build-effekte.py` |
 | Große Hand | [`HAND.md`](./HAND.md) | Hand in Nahaufnahme aus Gelenken: neun Haltungen, fünf Ansichten, jede Größe. Vorlagen: `project/hand/`, Quelle: `scripts/build-hand.mjs` |
-| CI-Profil | [`PROFIL.md`](./PROFIL.md) | Farben, Schriften, Karten, Wortmarke und Claim eines anderen Erscheinungsbilds in einer Datei; die Zeichnungen bleiben. Vorlage: `profil/beispiel/`, Quelle: `scripts/profil.py` |
+| CI-Profil | [`PROFIL.md`](./PROFIL.md) | Farben, Schriften, Karten, Wortmarke und Claim eines anderen Erscheinungsbilds in einer Datei; die Zeichnungen bleiben. Einstellen im [CI-Editor](https://daimpad.github.io/nozilla-ci/ci/ci-editor.html), Vorlage: `profil/beispiel/`, Quelle: `scripts/profil.py` |
 | Bibliothek | [Bibliotheksseite](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html) | Alle Bausteine gerendert und abspielbar; entsteht bei jedem Deploy neu (`scripts/build-bibliothek.py`, lokal nach `_site/`) |
 | Icons (großes Set) | `project/assets/icons/nz-*.svg` | 462 Stück, Dialekt A — [`icons.html`](./icons.html) · [`ICONS.md`](./ICONS.md) |
 

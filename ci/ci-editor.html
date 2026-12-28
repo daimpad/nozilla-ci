@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CI-Editor — nozilla CI</title>
+<meta name="description" content="Farben, Schriften, Karten, Wortmarke und Claim eines Erscheinungsbilds für Erklärfilme einstellen und als Profildatei sichern."/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="../project/assets/favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="../project/fonts.css"/>
+<link rel="stylesheet" href="../design-system.css"/>
+<link rel="stylesheet" href="editor/editor.css"/>
+<script>(function(){try{var t=localStorage.getItem('nz-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<header class="kopf">
+  <div>
+    <a class="nz-label" href="index.html">CI-Portal</a>
+    <h1>CI-Editor</h1>
+  </div>
+  <div class="kopf__tun">
+    <button class="nz-btn nz-btn--secondary" id="oeffnen" type="button">Profil hochladen</button>
+    <button class="nz-btn nz-btn--primary" id="laden" type="button">Profil herunterladen</button>
+  </div>
+  <input type="file" id="datei" multiple hidden accept=".zip,.json,.ttf,.otf,.svg,.png"/>
+</header>
+<p class="meldung" id="meldung" role="status" hidden></p>
+
+<main class="flaeche">
+  <form class="regler" id="regler" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>Organisation</legend>
+      <label class="nz-field"><span class="nz-field__label">Beginnen mit</span>
+        <select class="nz-select" id="vorlage"></select></label>
+      <label class="nz-field"><span class="nz-field__label">Name</span>
+        <input class="nz-input" data-pfad="name" maxlength="80"/></label>
+      <label class="nz-field"><span class="nz-field__label">Claim im Abspann</span>
+        <input class="nz-input" data-pfad="claim" maxlength="60" placeholder="leer lassen, wenn es keinen gibt"/></label>
+      <label class="nz-field"><span class="nz-field__label">Kennung für Ordner und Dateien</span>
+        <input class="nz-input mono" data-pfad="id" maxlength="50" spellcheck="false" autocapitalize="off"/></label>
+    </fieldset>
+    <fieldset>
+      <legend>Farben</legend>
+      <div id="farben"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Schriften</legend>
+      <div id="schriften"></div>
+      <p class="nz-small nz-muted">Für den Film braucht jede Schrift eine Lizenz, die ihre Nutzung im Video erlaubt.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Karten</legend>
+      <div class="zeile">
+        <label class="nz-field"><span class="nz-field__label">Schatten <output data-zu="karten.schatten"></output></span>
+          <input class="nz-range" type="range" min="0" max="24" data-pfad="karten.schatten"/></label>
+        <label class="nz-field"><span class="nz-field__label">Runde Ecken <output data-zu="karten.radius"></output></span>
+          <input class="nz-range" type="range" min="0" max="24" data-pfad="karten.radius"/></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Wortmarke</legend>
+      <div class="marke">
+        <div class="marke__bild" id="marke"></div>
+        <label class="nz-btn nz-btn--secondary nz-btn--sm">Wortmarke wählen
+          <input type="file" class="nz-sr-only" id="markendatei" accept=".svg,.png"/></label>
+        <span class="nz-small nz-muted">SVG oder PNG mit durchsichtigem Grund</span>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="rechts">
+  <section class="vorschau" aria-label="Vorschau">
+    <div class="gross" id="gross"></div>
+    <div class="streifen" id="streifen" role="group" aria-label="Ansicht wählen"></div>
+    <p class="nz-small nz-muted vorschau__hinweis">Vereinfachte Standbilder. Umbrüche und Bewegung zeigt der gerenderte Film.</p>
+  </section>
+
+  <section class="pruefung" aria-live="polite">
+    <h2>Prüfung</h2>
+    <ul id="befunde"></ul>
+  </section>
+
+  <section class="rendern" id="rendern">
+    <h2>Rendern</h2>
+    <div id="nur-online">
+      <p>Gerendert wird auf Ihrem Rechner. Dort startet ein Doppelklick auf <code>animationssystem/ci-editor.bat</code> im Ordner <code>erklaervideos</code> diese Seite mit Speichern und Rendern. Das hier heruntergeladene Profil lässt sich dort hochladen.</p>
+    </div>
+    <div id="nur-lokal" hidden>
+      <div class="zeile">
+        <label class="nz-field"><span class="nz-field__label">Film</span>
+          <select class="nz-select" id="folge"><option value="">Probe, 47 Sekunden</option></select></label>
+        <label class="nz-field"><span class="nz-field__label">Fassung</span>
+          <select class="nz-select" id="fassung"><option value="entwurf">Entwurf, halbe Auflösung</option><option value="film">Fertiger Film, Full HD</option></select></label>
+      </div>
+      <div class="knoepfe">
+        <button class="nz-btn nz-btn--secondary" id="speichern" type="button">Profil speichern</button>
+        <button class="nz-btn nz-btn--primary" id="los" type="button">Speichern und rendern</button>
+        <button class="nz-btn nz-btn--ghost" id="halt" type="button" hidden>Abbrechen</button>
+      </div>
+      <ul class="fehlt" id="fehlt"></ul>
+      <div class="schrift__wahl" id="studiowahl" hidden>
+        <label class="nz-field"><span class="nz-field__label">Ordner des VideoStudios</span>
+          <input class="nz-input mono" id="studio" spellcheck="false" placeholder="C:\…\videostudio"/></label>
+        <button class="nz-btn nz-btn--secondary nz-btn--sm" id="studio-merken" type="button">Übernehmen</button>
+      </div>
+      <div id="auftrag" hidden>
+        <p class="auftrag__schritt" id="schritt" role="status"></p>
+        <video id="film" controls playsinline hidden></video>
+        <p id="ablage" class="nz-small" hidden></p>
+        <details><summary>Protokoll</summary><pre id="protokoll"></pre></details>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+<script type="module" src="editor/editor.js"></script>
+</body>
+</html>

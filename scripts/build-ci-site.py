@@ -44,6 +44,7 @@ NAV = [
     ("Anwendung", [
         ("print.html", "Print", "2"),
         ("vorlagen.html", "Vorlagen", ""),
+        ("ci-editor.html", "CI-Editor", ""),
         ("downloads.html", "Downloads", ""),
     ]),
     ("Referenz", [

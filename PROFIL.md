@@ -29,7 +29,15 @@ Pfade gelten ab dem Ordner des Profils. Schriften liegen als TTF oder OTF bei un
 - Helle Gründe: Ein dunkles CI wird vorerst nicht unterstützt
 - Intro, Outro und Signet gehören nozilla. Ein Film mit anderem Profil beginnt mit der Titelkarte und endet mit der Wortmarke der Organisation
 
-## Ein Profil anlegen
+## CI-Editor
+
+[`ci/ci-editor.html`](https://daimpad.github.io/nozilla-ci/ci/ci-editor.html) stellt ein Profil ohne Texteditor ein: Farben, Schriften, Karten, Wortmarke und Claim, daneben sechs Standbilder, die sich sofort mitändern, und dieselbe Prüfung wie `scripts/profil.py`. Ein Profil lässt sich als ZIP oder in Einzeldateien hochladen und als ZIP herunterladen. Alles bleibt im Browser, auch auf dem Telefon; nichts wird übertragen.
+
+Am eigenen Rechner startet erklaervideos `animationssystem/ci-editor.bat` dieselbe Seite mit zwei Knöpfen mehr: Profil speichern und rendern, wahlweise eine Probe von 47 Sekunden oder eine Folge mit Szenenliste.
+
+Die Vorschau ist vereinfacht. Umbrüche nach der Breite der Schrift, Bewegung und Übergänge zeigt erst der gerenderte Film. Die beiden Zeichnungen darin baut `scripts/build-profil-vorschau.py`; `scripts/pruefe-ci-editor.mjs` vergleicht Prüfung und Umfärben des Editors mit `scripts/profil.py`.
+
+## Ein Profil von Hand anlegen
 
 1. `profil/beispiel/` kopieren, Farben, Schriften und Wortmarke eintragen. Das Profil einer Kund\*in gehört nicht in dieses öffentliche Repository.
 2. `python3 scripts/profil.py <profil.json>` prüfen lassen. Gemeldet werden fehlende Dateien, zu wenig Kontrast (4,5 : 1), ein zu dunkler Grund, eine zu helle Tinte, ein Akzent, der sich kaum abhebt, und Zeichen, die einer Schrift fehlen.
