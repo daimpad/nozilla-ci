@@ -181,6 +181,13 @@ HAND = {
     "schrank-als-erbstueck": 166,
     "dampfmaschine-im-neubau": 96,
     "ziffer-in-stein": 170,
+    "tueren-nach-mass": 154,
+    "universalschluessel-auf-reisen": 116,
+    "papiertueten": 158,
+    "tresor-ohne-nachbar": 205,
+    "gemieteter-thron": 140,
+    "stempel-auf-der-stirn": 181,
+    "leiter-klappt-zusammen": 173,
 }
 
 
