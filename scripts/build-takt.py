@@ -138,6 +138,13 @@ HAND = {
     "decke-fuer-den-kasten": 76,
     "promenade-um-die-pfuetze": 205,
     "geige-ohne-saitenkontakt": 194,
+    "klavier-in-umschlaegen": 238,
+    "bild-in-kleinen-wagen": 227,
+    "koffer-durch-viele-haende": 212,
+    "verhuellte-skulptur-auf-reisen": 222,
+    "tanz-durch-die-wand": 138,
+    "dreiecke-und-sterne": 222,
+    "zwei-loeffel-ein-messbecher": 226,
 }
 
 
