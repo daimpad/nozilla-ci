@@ -706,3 +706,61 @@ const p108baum = (() => {
 
 Object.assign(EFFEKTE, { p108silo, p108turm, p108bojen, p108angel, p108vertrag, p108koffer, p108uhren, p108brunnen, p108giessen, p108baum });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p108silo", [
+  ["pilzkopf", "fuss0", 126, 133],
+  ["pilzkopf", "hand0", 127, 133],
+  ["pilzkopf", "hand1", 127, 133],
+  ["pilzkopf", "fuss1", 127, 133],
+  ["pferdeschwanz", "hand0", 141, 148],
+  ["pferdeschwanz", "hand1", 141, 148],
+  ["pferdeschwanz", "hand0", 154, 159],
+  ["pferdeschwanz", "reicht0", 170, 172],
+  ["pferdeschwanz", "reicht0", 176, 181],
+  ["walrossbart", "hand1", 203, 211],
+]);
+ruhig("p108turm", [
+  ["lockenmaehne", "hand0", 66, 75],
+  ["lockenmaehne", "hand1", 66, 75],
+]);
+ruhig("p108koffer", [
+  ["melone", "reicht0", 0, 13],
+  ["melone", "reicht1", 0, 17],
+  ["melone", "hand0", 22, 29],
+  ["melone", "hand1", 22, 29],
+  ["melone", "hand0", 33, 37],
+  ["melone", "hand1", 33, 37],
+  ["melone", "reicht0", 36, 41],
+  ["melone", "reicht1", 36, 45],
+  ["melone", "hand0", 50, 57],
+  ["melone", "hand1", 50, 57],
+  ["melone", "hand0", 61, 65],
+  ["melone", "hand1", 61, 65],
+  ["melone", "reicht0", 64, 69],
+  ["melone", "reicht1", 64, 73],
+  ["melone", "hand0", 78, 85],
+  ["melone", "hand1", 78, 85],
+  ["melone", "hand0", 89, 93],
+  ["melone", "hand1", 89, 93],
+  ["melone", "reicht0", 92, 100],
+  ["melone", "reicht1", 92, 100],
+  ["melone", "reicht0", 203, 205],
+  ["melone", "reicht1", 203, 209],
+  ["melone", "hand0", 214, 221],
+  ["melone", "hand1", 214, 221],
+]);
+ruhig("p108uhren", [
+  ["kinnbart", "hand0", 72, 76],
+  ["kinnbart", "reicht0", 73, 75],
+  ["kinnbart", "reicht1", 73, 76],
+  ["kinnbart", "hand1", 75, 81],
+  ["kinnbart", "hand0", 80, 86],
+  ["kinnbart", "fuss1", 80, 84],
+  ["kinnbart", "hand1", 81, 85],
+  ["kinnbart", "reicht0", 111, 114],
+  ["kinnbart", "reicht1", 111, 114],
+  ["kinnbart", "fuss0", 122, 129],
+  ["kinnbart", "hand0", 123, 129],
+  ["kinnbart", "hand1", 123, 130],
+]);

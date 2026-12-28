@@ -816,3 +816,66 @@ const p125leiter = (() => {
 
 Object.assign(EFFEKTE, { p125stuetze, p125tueren, p125schluessel, p125tueten, p125rahmen, p125tresor, p125thron, p125schnee, p125stempel, p125leiter });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p125tueren", [
+  ["schirmmuetze", "hand0", 37, 43],
+  ["ein-zopf-vorn", "hand0", 76, 84],
+  ["ein-zopf-vorn", "hand1", 77, 83],
+  ["stirnband", "reicht0", 125, 211],
+  ["stirnband", "reicht1", 125, 211],
+]);
+ruhig("p125schluessel", [
+  ["runde-brille", "hand0", 71, 76],
+  ["runde-brille", "hand1", 75, 79],
+  ["runde-brille", "hand0", 97, 101],
+  ["runde-brille", "hand0", 117, 124],
+  ["runde-brille", "hand1", 118, 124],
+  ["runde-brille", "hand0", 126, 133],
+  ["runde-brille", "hand1", 126, 132],
+  ["runde-brille", "hand0", 141, 147],
+  ["runde-brille", "hand1", 141, 145],
+]);
+ruhig("p125tueten", [
+  ["", "fuss0", 65, 69, [830, 900]],
+  ["", "hand0", 95, 98, [753, 875]],
+  ["", "hand0", 95, 98, [637, 925]],
+  ["", "hand1", 96, 102, [655, 931]],
+]);
+ruhig("p125tresor", [
+  ["pferdeschwanz", "hand0", 33, 36],
+  ["pferdeschwanz", "hand1", 33, 36],
+  ["pferdeschwanz", "hand1", 65, 74],
+  ["pferdeschwanz", "hand0", 136, 140],
+]);
+ruhig("p125thron", [
+  ["schnauzer", "fuss1", 153, 158],
+  ["schnauzer", "fuss0", 154, 158],
+]);
+ruhig("p125leiter", [
+  ["kopfhoerer", "reicht1", 4, 7],
+  ["kopfhoerer", "reicht1", 18, 26],
+  ["kopfhoerer", "reicht1", 31, 36],
+  ["kopfhoerer", "hand1", 39, 46],
+  ["kopfhoerer", "reicht1", 41, 47],
+  ["kopfhoerer", "hand1", 47, 51],
+  ["kopfhoerer", "hand1", 60, 67],
+  ["kopfhoerer", "reicht1", 60, 63],
+  ["kopfhoerer", "hand0", 61, 67],
+  ["kopfhoerer", "hand1", 77, 86],
+  ["kopfhoerer", "fuss1", 79, 87],
+  ["kopfhoerer", "hand1", 87, 96],
+  ["kopfhoerer", "fuss1", 89, 97],
+  ["kopfhoerer", "reicht1", 127, 129],
+  ["kopfhoerer", "hand0", 129, 133],
+  ["kopfhoerer", "reicht0", 132, 134],
+  ["kopfhoerer", "reicht1", 136, 138],
+  ["kopfhoerer", "reicht0", 140, 152],
+  ["kopfhoerer", "hand1", 192, 196],
+  ["kopfhoerer", "reicht1", 193, 196],
+  ["kopfhoerer", "fuss1", 197, 202],
+  ["kopfhoerer", "fuss0", 198, 202],
+  ["kopfhoerer", "hand0", 199, 207],
+  ["kopfhoerer", "hand1", 199, 202],
+  ["kopfhoerer", "hand1", 202, 209],
+]);

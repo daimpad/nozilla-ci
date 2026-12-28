@@ -900,3 +900,32 @@ const p123dose = (() => {
 
 Object.assign(EFFEKTE, { p123zug, p123glas, p123stein, p123zahn, p123kaktus, p123rad, p123wegweiser, p123tuer, p123klinken, p123dose });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p123zug", [
+  ["pferdeschwanz", "hand0", 63, 67, [184, 914]],
+  ["runde-brille", "hand0", 64, 68, [396, 914]],
+  ["bommelmuetze", "hand0", 65, 69, [608, 914]],
+]);
+ruhig("p123stein", [
+  ["seitenscheitel", "hand1", 21, 26],
+  ["seitenscheitel", "hand1", 40, 45],
+  ["seitenscheitel", "hand1", 59, 64],
+  ["seitenscheitel", "fuss0", 111, 116],
+  ["seitenscheitel", "fuss1", 112, 116],
+  ["seitenscheitel", "hand0", 119, 126],
+]);
+ruhig("p123wegweiser", [
+  ["dutt", "fuss1", 241, 250],
+  ["strohhut", "fuss1", 243, 248],
+  ["dutt", "fuss0", 243, 249],
+  ["strohhut", "hand0", 245, 249],
+  ["dutt", "hand1", 245, 249],
+]);
+ruhig("p123tuer", [
+  ["dutt", "hand1", 212, 220],
+]);
+ruhig("p123klinken", [
+  ["locken-kurz", "hand0", 199, 203],
+  ["locken-kurz", "reicht1", 200, 251],
+]);

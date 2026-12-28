@@ -148,6 +148,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `project/effekte/pakete/` | je Paket `effekte.js` (Zeichnung), `karten.json` (Name, Zweck, Beginn und Schluss), `quelle.py` (Musterszenen) |
 | `project/effekte/kern/` | gemeinsame Hilfen und der Szenenbau für die Pakete; `mensch.js` Figur, `hand.js` große Hand, `tiere.js` Tiere, `natur.js` Wolke, Wasser, Leiter, Platte |
 | `project/effekte/kern/hand.js` | die große Hand für alle Motive ([`HAND.md`](./HAND.md)); keine eigenen Hände zeichnen |
+| `project/effekte/kern/ruhig.js` | glättet an einem fertigen Motiv genannte Stellen, an denen Hand, Fuß oder Figur springt oder die Hand ihr Ding knapp verfehlt; nur zum Nachbessern, neue Motive planen die Bewegung gleich richtig |
 | `project/effekte/kern/handlung.js`, `requisit*.js` | Handlungen und ihre Dinge ([`HANDLUNG.md`](./HANDLUNG.md)); auch ein Motiv darf Dinge aus `REQUISIT` zeichnen |
 | `project/effekte/kern/tiere.js` | Schwein und Elefant von vorn mit Mienen, Blick und Blinzeln ([`TIERE.md`](./TIERE.md)) |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |

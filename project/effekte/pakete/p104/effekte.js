@@ -778,3 +778,63 @@ const p104flaggen = (() => {
 
 Object.assign(EFFEKTE, { p104brett, p104blatt, p104rakete, p104laster, p104glocke, p104haken, p104nachsehen, p104auto, p104gruss, p104flaggen });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p104brett", [
+  ["dutt", "hand1", 30, 37],
+  ["dutt", "hand1", 46, 53],
+]);
+ruhig("p104laster", [
+  ["schirmmuetze", "reicht1", 58, 61],
+  ["vollbart", "reicht0", 70, 92],
+  ["vollbart", "reicht1", 70, 92],
+  ["pferdeschwanz", "reicht0", 70, 92],
+  ["pferdeschwanz", "reicht1", 70, 92],
+  ["schirmmuetze", "reicht0", 70, 92],
+  ["schirmmuetze", "reicht1", 70, 92],
+]);
+ruhig("p104glocke", [
+  ["schirmmuetze", "reicht0", 104, 117],
+  ["schirmmuetze", "reicht1", 105, 117],
+  ["schirmmuetze", "hand0", 134, 138],
+  ["schirmmuetze", "hand1", 134, 138],
+  ["schirmmuetze", "fuss0", 135, 140],
+  ["schirmmuetze", "fuss1", 136, 140],
+]);
+ruhig("p104haken", [
+  ["vollbart", "ganz", 58, 63],
+]);
+ruhig("p104nachsehen", [
+  ["dutt", "reicht1", 0, 19],
+  ["dutt", "reicht1", 32, 46],
+  ["dutt", "reicht1", 59, 72],
+  ["dutt", "reicht1", 84, 96],
+  ["dutt", "reicht1", 107, 119],
+  ["dutt", "reicht1", 130, 141],
+  ["dutt", "reicht1", 152, 165],
+  ["dutt", "reicht1", 183, 193],
+]);
+ruhig("p104auto", [
+  ["schnauzer", "reicht0", 27, 29],
+  ["schnauzer", "reicht1", 30, 33],
+  ["schnauzer", "reicht0", 34, 36],
+  ["schnauzer", "reicht1", 38, 40],
+  ["schnauzer", "reicht0", 55, 57],
+  ["schnauzer", "reicht1", 58, 61],
+  ["schnauzer", "reicht0", 62, 64],
+  ["schnauzer", "reicht1", 66, 68],
+  ["schnauzer", "reicht0", 83, 85],
+  ["schnauzer", "reicht1", 86, 89],
+  ["schnauzer", "reicht0", 90, 92],
+  ["schnauzer", "reicht1", 94, 96],
+  ["schnauzer", "reicht0", 111, 113],
+  ["schnauzer", "reicht1", 114, 117],
+  ["schnauzer", "reicht0", 118, 120],
+  ["schnauzer", "reicht1", 122, 124],
+  ["schnauzer", "reicht0", 139, 141],
+  ["schnauzer", "reicht1", 142, 145],
+  ["schnauzer", "reicht0", 146, 148],
+  ["schnauzer", "reicht1", 150, 152],
+  ["schnauzer", "reicht1", 207, 214],
+  ["schnauzer", "reicht0", 216, 261],
+]);

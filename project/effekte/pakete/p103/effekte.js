@@ -795,3 +795,50 @@ const p103durchreiche = (() => {
 
 Object.assign(EFFEKTE, { p103schalter, p103krug, p103muenze, p103radweg, p103strassen, p103puzzle, p103bach, p103rinne, p103leine, p103durchreiche });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p103radweg", [
+  ["pferdeschwanz", "reicht1", 0, 170],
+  ["schirmmuetze", "reicht0", 0, 173],
+  ["pferdeschwanz", "reicht1", 177, 261],
+]);
+ruhig("p103strassen", [
+  ["afro", "reicht0", 0, 117],
+  ["dutt", "reicht0", 62, 81],
+  ["schirmmuetze", "reicht0", 82, 86],
+  ["schirmmuetze", "reicht1", 85, 156],
+  ["dutt", "reicht0", 92, 104],
+  ["dutt", "reicht0", 106, 128],
+  ["dutt", "reicht0", 134, 147],
+  ["dutt", "reicht0", 156, 166],
+  ["schirmmuetze", "reicht1", 164, 175],
+  ["dutt", "reicht1", 170, 179],
+  ["dutt", "reicht1", 190, 201],
+]);
+ruhig("p103bach", [
+  ["pferdeschwanz", "reicht1", 4, 6],
+  ["pferdeschwanz", "reicht0", 27, 37],
+  ["pferdeschwanz", "reicht1", 42, 44],
+  ["pferdeschwanz", "reicht0", 65, 75],
+  ["pferdeschwanz", "reicht1", 80, 82],
+  ["pferdeschwanz", "reicht0", 103, 106],
+  ["pferdeschwanz", "reicht0", 217, 227],
+  ["pferdeschwanz", "reicht0", 255, 261],
+]);
+ruhig("p103rinne", [
+  ["strohhut", "hand0", 116, 120],
+  ["strohhut", "hand1", 116, 120],
+]);
+ruhig("p103leine", [
+  ["afro", "reicht1", 28, 32],
+  ["afro", "reicht0", 30, 33],
+  ["afro", "reicht1", 108, 118],
+  ["afro", "reicht0", 110, 115],
+  ["afro", "ganz", 111, 120],
+  ["afro", "reicht1", 127, 135],
+  ["afro", "ganz", 131, 140],
+  ["afro", "reicht1", 148, 158],
+  ["afro", "reicht0", 150, 155],
+  ["afro", "ganz", 151, 160],
+  ["afro", "reicht1", 167, 178],
+]);

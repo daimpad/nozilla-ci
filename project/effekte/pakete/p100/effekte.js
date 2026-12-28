@@ -835,3 +835,41 @@ const p100loeffel = (() => {
 
 Object.assign(EFFEKTE, { p100spur, p100pfuetze, p100griff, p100zapf, p100kabel, p100trichter, p100ernte, p100nacht, p100henkel, p100loeffel });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p100zapf", [
+  ["schiebermuetze", "reicht0", 83, 86],
+  ["schiebermuetze", "reicht1", 107, 112],
+]);
+ruhig("p100trichter", [
+  ["seitenscheitel", "reicht0", 0, 5],
+  ["seitenscheitel", "reicht1", 0, 7],
+  ["seitenscheitel", "reicht0", 50, 55],
+  ["seitenscheitel", "reicht1", 50, 57],
+  ["seitenscheitel", "reicht0", 100, 105],
+  ["seitenscheitel", "reicht1", 100, 109],
+  ["seitenscheitel", "hand0", 192, 196],
+  ["seitenscheitel", "hand1", 192, 196],
+  ["seitenscheitel", "reicht1", 203, 265],
+]);
+ruhig("p100ernte", [
+  ["locken-kurz", "hand1", 47, 52],
+  ["locken-kurz", "hand1", 220, 224],
+]);
+ruhig("p100loeffel", [
+  ["tolle", "reicht1", 170, 261],
+  ["dutt", "reicht1", 173, 261],
+  ["eckige-brille", "reicht1", 176, 261],
+  ["tolle", "hand1", 193, 197],
+  ["dutt", "hand1", 193, 197],
+  ["eckige-brille", "hand1", 193, 197],
+  ["tolle", "hand1", 210, 214],
+  ["dutt", "hand1", 210, 214],
+  ["eckige-brille", "hand1", 210, 214],
+  ["tolle", "hand1", 227, 231],
+  ["dutt", "hand1", 227, 231],
+  ["eckige-brille", "hand1", 227, 231],
+  ["tolle", "hand1", 244, 248],
+  ["dutt", "hand1", 244, 248],
+  ["eckige-brille", "hand1", 244, 248],
+]);

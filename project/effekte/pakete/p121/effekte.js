@@ -933,3 +933,58 @@ const p121klingel = (() => {
 
 Object.assign(EFFEKTE, { p121stufen, p121haube, p121pforte, p121meer, p121staub, p121korb, p121knoten, p121leiter, p121markt, p121klingel });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p121stufen", [
+  ["bauhelm", "hand0", 97, 103],
+]);
+ruhig("p121haube", [
+  ["zwirbelbart", "reicht0", 20, 41],
+  ["zwirbelbart", "hand1", 48, 52],
+  ["zwirbelbart", "hand0", 49, 55],
+  ["zwirbelbart", "reicht0", 54, 64],
+  ["zwirbelbart", "reicht1", 55, 64],
+  ["zwirbelbart", "hand1", 101, 106],
+  ["zwirbelbart", "hand0", 125, 130],
+  ["zwirbelbart", "hand1", 143, 153],
+  ["zwirbelbart", "hand0", 163, 173],
+  ["zwirbelbart", "reicht0", 168, 171],
+  ["zwirbelbart", "reicht1", 170, 174],
+  ["zwirbelbart", "reicht1", 185, 192],
+  ["zwirbelbart", "hand1", 186, 190],
+]);
+ruhig("p121pforte", [
+  ["schiebermuetze", "hand1", 237, 240],
+]);
+ruhig("p121meer", [
+  ["eine-locke", "reicht0", 66, 70],
+]);
+ruhig("p121staub", [
+  ["halbglatze", "reicht0", 0, 25],
+  ["baskenmuetze", "reicht1", 132, 135],
+  ["halbglatze", "ganz", 136, 145],
+]);
+ruhig("p121korb", [
+  ["zwei-flechtzoepfe", "ganz", 77, 86],
+  ["zwei-flechtzoepfe", "ganz", 109, 118],
+  ["zwei-flechtzoepfe", "ganz", 143, 152],
+  ["zwei-flechtzoepfe", "hand0", 218, 226],
+  ["zwei-flechtzoepfe", "hand1", 221, 230],
+]);
+ruhig("p121leiter", [
+  ["schirmmuetze", "fuss1", 13, 18],
+  ["schirmmuetze", "hand0", 15, 21],
+  ["schirmmuetze", "hand1", 15, 18],
+  ["schirmmuetze", "hand1", 18, 24],
+  ["schirmmuetze", "hand0", 22, 31],
+  ["schirmmuetze", "hand1", 24, 31],
+  ["runde-brille", "hand1", 65, 70],
+  ["schirmmuetze", "hand0", 189, 198],
+  ["schirmmuetze", "reicht1", 226, 230],
+]);
+ruhig("p121markt", [
+  ["zwei-knoten", "reicht0", 35, 37],
+  ["zwei-knoten", "reicht1", 35, 37],
+  ["schiebermuetze", "hand1", 132, 140],
+  ["schiebermuetze", "hand1", 146, 153],
+]);

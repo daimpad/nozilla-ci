@@ -755,3 +755,61 @@ const p110fach = (() => {
 
 Object.assign(EFFEKTE, { p110pulli, p110zelt, p110ue, p110brille, p110klopf, p110sprung, p110schrank, p110dampf, p110stein, p110fach });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p110pulli", [
+  ["dutt", "reicht0", 147, 269],
+]);
+ruhig("p110brille", [
+  ["runde-brille", "hand1", 207, 211],
+]);
+ruhig("p110sprung", [
+  ["stirnband", "hand0", 119, 128],
+  ["stirnband", "hand1", 191, 200],
+  ["stirnband", "hand0", 194, 198],
+]);
+ruhig("p110schrank", [
+  ["pferdeschwanz", "reicht0", 63, 78],
+  ["pferdeschwanz", "reicht1", 63, 78],
+]);
+ruhig("p110dampf", [
+  ["lang-mittelscheitel", "reicht1", 96, 103],
+  ["lang-mittelscheitel", "hand0", 103, 108],
+  ["lang-mittelscheitel", "hand1", 103, 107],
+  ["halbglatze", "hand0", 103, 108],
+  ["halbglatze", "hand1", 103, 108],
+  ["lang-mittelscheitel", "fuss1", 128, 132],
+  ["halbglatze", "fuss1", 128, 132],
+]);
+ruhig("p110stein", [
+  ["bauhelm", "hand0", 57, 66],
+  ["bauhelm", "fuss0", 64, 68],
+  ["bauhelm", "fuss1", 64, 68],
+  ["bauhelm", "fuss0", 102, 106],
+  ["bauhelm", "fuss1", 102, 106],
+  ["bauhelm", "hand0", 103, 108],
+  ["bauhelm", "hand0", 113, 118],
+  ["bauhelm", "hand1", 113, 118],
+  ["bauhelm", "hand1", 118, 120],
+  ["bauhelm", "reicht0", 133, 142],
+  ["bauhelm", "reicht0", 164, 169],
+  ["bauhelm", "reicht1", 164, 169],
+  ["bauhelm", "hand1", 167, 176],
+  ["bauhelm", "reicht0", 173, 179],
+  ["bauhelm", "reicht1", 173, 178],
+  ["bauhelm", "hand0", 189, 192],
+  ["bauhelm", "hand1", 189, 193],
+  ["bauhelm", "hand0", 209, 213],
+]);
+ruhig("p110fach", [
+  ["haarbueschel", "hand1", 51, 60],
+  ["zwirbelbart", "hand1", 102, 106],
+  ["zwirbelbart", "hand0", 148, 156],
+  ["zwirbelbart", "hand1", 151, 158],
+  ["zwirbelbart", "hand1", 158, 162],
+  ["zwirbelbart", "hand0", 174, 181],
+  ["zwirbelbart", "hand1", 176, 185],
+  ["zwirbelbart", "hand0", 181, 185],
+  ["zwirbelbart", "reicht1", 183, 226],
+  ["zwirbelbart", "hand1", 226, 229],
+]);

@@ -743,3 +743,35 @@ const [cx, cy, k] = lauf(f, [[0, [960, 650, 1.2]], [T1, [960, 650, 1.22]], [T1 +
 
 Object.assign(EFFEKTE, { p115perlen, p115tisch, p115loeffel, p115strasse, p115treppe, p115podest, p115regal, p115ringwurf, p115tasse, p115automat });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p115tisch", [
+  ["locken-kurz", "reicht0", 53, 64],
+  ["locken-kurz", "hand0", 71, 75],
+  ["locken-kurz", "reicht0", 87, 98],
+  ["locken-kurz", "reicht0", 117, 128],
+  ["locken-kurz", "hand0", 135, 139],
+]);
+ruhig("p115loeffel", [
+  ["kochmuetze", "hand1", 5, 8],
+  ["kochmuetze", "reicht1", 15, 46],
+  ["igel", "reicht0", 27, 40],
+  ["igel", "hand0", 44, 50],
+  ["beanie", "reicht0", 59, 83],
+  ["igel", "hand0", 91, 99],
+  ["kochmuetze", "reicht1", 115, 261],
+  ["igel", "hand1", 118, 121],
+  ["beanie", "hand0", 139, 148],
+  ["beanie", "reicht0", 144, 261],
+]);
+ruhig("p115treppe", [
+  ["pferdeschwanz", "hand0", 46, 50],
+  ["pferdeschwanz", "hand1", 46, 50],
+  ["pferdeschwanz", "hand0", 110, 114],
+  ["pferdeschwanz", "hand1", 110, 114],
+]);
+ruhig("p115podest", [
+  ["bommelmuetze", "reicht0", 156, 158],
+  ["bommelmuetze", "hand1", 159, 162],
+  ["bommelmuetze", "hand0", 161, 165],
+]);

@@ -679,3 +679,95 @@ const p109heu = (() => {
 
 Object.assign(EFFEKTE, { p109klingel, p109kaffee, p109glas, p109eis, p109foto, p109tapete, p109block, p109buch, p109heu });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p109klingel", [
+  ["schirmmuetze", "reicht0", 0, 149],
+  ["dutt", "hand0", 165, 169],
+  ["dutt", "hand1", 165, 169],
+  ["vollbart", "hand0", 172, 176],
+  ["vollbart", "hand1", 172, 176],
+  ["schirmmuetze", "reicht0", 174, 269],
+]);
+ruhig("p109kaffee", [
+  ["haarreif-mit-schleife", "hand1", 223, 231],
+  ["haarreif-mit-schleife", "hand0", 224, 230],
+]);
+ruhig("p109glas", [
+  ["lang-gewellt", "unten0", 61, 69],
+  ["lang-gewellt", "unten1", 61, 69],
+  ["lang-gewellt", "hand1", 137, 140],
+]);
+ruhig("p109eis", [
+  ["tolle", "hand0", 57, 63],
+  ["tolle", "hand1", 57, 62],
+  ["tolle", "hand1", 64, 69],
+  ["tolle", "hand1", 157, 161],
+  ["tolle", "hand0", 192, 196],
+  ["tolle", "hand1", 192, 196],
+]);
+ruhig("p109tapete", [
+  ["stirnband", "hand0", 10, 14],
+  ["stirnband", "hand1", 10, 14],
+  ["stirnband", "hand0", 39, 42],
+  ["stirnband", "hand1", 39, 42],
+  ["stirnband", "hand0", 42, 48],
+  ["stirnband", "hand1", 42, 48],
+  ["stirnband", "hand0", 70, 79],
+  ["stirnband", "hand1", 71, 78],
+  ["stirnband", "hand0", 96, 105],
+  ["stirnband", "hand1", 97, 104],
+  ["stirnband", "hand0", 121, 129],
+  ["stirnband", "hand1", 121, 125],
+  ["stirnband", "hand0", 137, 140],
+  ["stirnband", "hand1", 137, 140],
+  ["stirnband", "hand0", 140, 144],
+]);
+ruhig("p109block", [
+  ["runde-brille", "hand1", 1, 5],
+  ["runde-brille", "reicht1", 4, 7],
+  ["runde-brille", "reicht1", 13, 16],
+  ["runde-brille", "reicht1", 20, 22],
+  ["runde-brille", "reicht1", 28, 31],
+  ["runde-brille", "hand1", 56, 60],
+  ["runde-brille", "reicht1", 60, 63],
+  ["runde-brille", "hand1", 70, 74],
+  ["runde-brille", "hand1", 93, 98],
+  ["runde-brille", "reicht1", 98, 101],
+  ["runde-brille", "reicht1", 107, 109],
+  ["runde-brille", "hand1", 108, 112],
+  ["runde-brille", "hand1", 131, 136],
+  ["runde-brille", "hand1", 137, 141],
+  ["runde-brille", "reicht1", 140, 142],
+  ["runde-brille", "hand1", 154, 158],
+  ["runde-brille", "hand1", 163, 167],
+  ["runde-brille", "hand0", 179, 182],
+]);
+ruhig("p109buch", [
+  ["schiebermuetze", "hand1", 8, 15],
+  ["schiebermuetze", "hand0", 10, 15],
+  ["schiebermuetze", "hand1", 35, 44],
+  ["schiebermuetze", "hand0", 36, 43],
+  ["schiebermuetze", "hand1", 52, 59],
+  ["schiebermuetze", "hand0", 54, 59],
+  ["schiebermuetze", "reicht0", 75, 77],
+  ["schiebermuetze", "hand0", 78, 81],
+  ["schiebermuetze", "hand1", 78, 81],
+  ["schiebermuetze", "fuss0", 80, 87],
+  ["schiebermuetze", "hand0", 82, 86],
+  ["schiebermuetze", "hand1", 82, 86],
+  ["schiebermuetze", "hand0", 88, 93],
+  ["schiebermuetze", "hand1", 88, 93],
+  ["schiebermuetze", "hand0", 107, 113],
+  ["schiebermuetze", "hand1", 107, 115],
+  ["schiebermuetze", "hand1", 148, 152],
+  ["schiebermuetze", "hand0", 155, 162],
+  ["schiebermuetze", "hand1", 162, 166],
+  ["schiebermuetze", "hand0", 163, 167],
+  ["schiebermuetze", "hand1", 167, 171],
+  ["schiebermuetze", "hand0", 170, 174],
+  ["schiebermuetze", "hand1", 174, 178],
+  ["schiebermuetze", "hand0", 175, 179],
+  ["schiebermuetze", "hand1", 179, 183],
+  ["schiebermuetze", "hand0", 182, 186],
+]);

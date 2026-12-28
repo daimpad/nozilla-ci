@@ -813,3 +813,23 @@ const p117verschluss = (() => {
 
 Object.assign(EFFEKTE, { p117presse, p117wuerfel, p117lampen, p117baum, p117kurzesbein, p117kloetze, p117muscheln, p117himmel, p117verschluss });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p117wuerfel", [
+  ["locken-kurz", "reicht0", 4, 24],
+]);
+ruhig("p117lampen", [
+  ["runde-brille", "hand1", 170, 177],
+  ["runde-brille", "reicht0", 174, 180],
+  ["runde-brille", "reicht1", 174, 178],
+  ["runde-brille", "hand1", 182, 186],
+  ["runde-brille", "hand1", 199, 207],
+]);
+ruhig("p117kurzesbein", [
+  ["kinnbart", "hand0", 101, 105],
+  ["kinnbart", "hand1", 126, 133],
+  ["kinnbart", "reicht0", 191, 193],
+  ["kinnbart", "reicht1", 191, 193],
+  ["kinnbart", "hand0", 215, 220],
+  ["kinnbart", "hand1", 219, 227],
+]);

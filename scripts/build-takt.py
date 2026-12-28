@@ -271,6 +271,8 @@ HAND = {
     "treppe-hinter-dem-aufzug": 106,
     "zweite-kulisse": 74,
     "rathaus-am-nagel": 207,
+    "viereck-im-staub": 92,
+    "haken-in-der-wand": 170,
 }
 
 

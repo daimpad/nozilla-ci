@@ -496,3 +496,22 @@ const p120cockpit = motiv("p120co", 270, function (f, r) {
 
 Object.assign(EFFEKTE, { p109ersatzrad, p117fluss, p120cockpit });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p109ersatzrad", [
+  ["halbglatze", "reicht0", 9, 13],
+  ["halbglatze", "reicht0", 22, 26],
+  ["halbglatze", "hand0", 39, 44],
+  ["halbglatze", "hand1", 43, 48],
+  ["halbglatze", "hand1", 62, 66],
+  ["halbglatze", "hand0", 67, 71],
+  ["halbglatze", "reicht0", 99, 101],
+]);
+ruhig("p117fluss", [
+  ["", "fuss0", 123, 130],
+  ["", "hand0", 124, 127],
+  ["", "hand0", 165, 174],
+]);
+ruhig("p120cockpit", [
+  ["schirmmuetze", "unten0", 217, 226],
+]);

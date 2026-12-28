@@ -872,3 +872,48 @@ const p116socke = (() => {
 
 Object.assign(EFFEKTE, { p116karotte, p116schablone, p116blind, p116haus, p116taxi, p116saal, p116umzug, p116lager, p116finger, p116socke });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p116karotte", [
+  ["tolle", "reicht0", 0, 12],
+  ["tolle", "reicht0", 27, 31],
+  ["tolle", "reicht0", 46, 49],
+  ["tolle", "reicht0", 64, 68],
+  ["tolle", "reicht0", 83, 86],
+  ["tolle", "hand1", 94, 97],
+  ["tolle", "reicht0", 139, 142],
+  ["tolle", "reicht0", 157, 160],
+  ["tolle", "reicht0", 174, 177],
+  ["tolle", "reicht0", 192, 197],
+  ["tolle", "reicht0", 234, 263],
+]);
+ruhig("p116blind", [
+  ["dutt", "hand0", 111, 117],
+  ["dutt", "hand0", 134, 138],
+]);
+ruhig("p116haus", [
+  ["pferdeschwanz", "hand1", 117, 121],
+  ["pferdeschwanz", "hand1", 140, 144],
+  ["pferdeschwanz", "reicht0", 150, 152],
+  ["pferdeschwanz", "reicht1", 150, 152],
+  ["pferdeschwanz", "hand1", 152, 157],
+  ["pferdeschwanz", "hand0", 154, 159],
+  ["pferdeschwanz", "hand1", 189, 195],
+  ["pferdeschwanz", "hand0", 194, 199],
+  ["pferdeschwanz", "hand1", 196, 200],
+  ["pferdeschwanz", "ganz", 213, 222],
+]);
+ruhig("p116taxi", [
+  ["schirmmuetze", "ganz", 210, 219],
+]);
+ruhig("p116lager", [
+  ["vollbart", "hand0", 38, 42],
+  ["vollbart", "hand0", 104, 110],
+  ["vollbart", "hand1", 104, 110],
+  ["vollbart", "hand0", 155, 163],
+  ["tolle", "hand1", 199, 203],
+  ["tolle", "reicht1", 204, 213],
+  ["tolle", "reicht1", 215, 222],
+  ["tolle", "reicht1", 224, 232],
+  ["tolle", "reicht1", 234, 241],
+]);

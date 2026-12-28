@@ -756,3 +756,47 @@ const p102siegel = (() => {
 
 Object.assign(EFFEKTE, { p102foto, p102kerben, p102dock, p102tor, p102turm, p102fass, p102truhe, p102kette, p102stein, p102siegel });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p102foto", [
+  ["schiebermuetze", "hand0", 57, 61],
+  ["schiebermuetze", "hand1", 57, 61],
+  ["dutt", "hand0", 107, 115],
+  ["dutt", "reicht1", 111, 116],
+  ["dutt", "reicht0", 115, 118],
+  ["dutt", "reicht0", 161, 163],
+  ["dutt", "reicht0", 186, 189],
+]);
+ruhig("p102kerben", [
+  ["melone", "hand1", 151, 158],
+  ["melone", "hand0", 155, 158],
+  ["bauhelm", "hand1", 156, 160],
+  ["melone", "reicht0", 158, 193],
+  ["bauhelm", "hand1", 166, 175],
+]);
+ruhig("p102dock", [
+  ["strohhut", "hand1", 64, 68],
+]);
+ruhig("p102turm", [
+  ["schnauzer", "reicht1", 154, 157],
+  ["schnauzer", "reicht0", 155, 158],
+]);
+ruhig("p102fass", [
+  ["dutt", "hand1", 84, 89],
+  ["kinnbart", "reicht0", 121, 124],
+  ["dutt", "reicht0", 138, 140],
+  ["beanie", "hand0", 140, 145],
+  ["dutt", "reicht1", 167, 170],
+]);
+ruhig("p102truhe", [
+  ["locken-kurz", "hand0", 109, 114],
+  ["locken-kurz", "hand1", 109, 115],
+  ["locken-kurz", "ganz", 126, 133],
+]);
+ruhig("p102stein", [
+  ["tolle", "hand0", 62, 66],
+  ["tolle", "hand1", 66, 69],
+  ["tolle", "reicht1", 75, 78],
+  ["tolle", "hand0", 115, 119],
+  ["tolle", "reicht1", 196, 200],
+]);

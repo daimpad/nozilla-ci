@@ -707,3 +707,34 @@ const p112plan = (() => {
 
 Object.assign(EFFEKTE, { p112stadt, p112umriss, p112ruf, p112mantel, p112banane, p112gesten, p112mobile, p112schuppen, p112schnur, p112plan });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p112umriss", [
+  ["dutt", "hand1", 169, 174],
+  ["dutt", "reicht1", 186, 245],
+]);
+ruhig("p112mantel", [
+  ["locken-kurz", "hand1", 59, 63],
+  ["pferdeschwanz", "hand1", 67, 75],
+  ["locken-kurz", "ganz", 115, 124],
+  ["bommelmuetze", "ganz", 115, 124],
+  ["pferdeschwanz", "ganz", 115, 124],
+]);
+ruhig("p112banane", [
+  ["seitenscheitel", "hand0", 61, 66],
+]);
+ruhig("p112gesten", [
+  ["runde-brille", "reicht1", 73, 113],
+  ["afro", "reicht1", 119, 125],
+  ["afro", "reicht0", 120, 124],
+]);
+ruhig("p112schuppen", [
+  ["bob-mit-pony", "hand1", 15, 20],
+  ["bob-mit-pony", "hand1", 37, 42],
+  ["bob-mit-pony", "ganz", 155, 164],
+]);
+ruhig("p112schnur", [
+  ["zerzaust", "hand1", 138, 143],
+  ["zerzaust", "hand0", 152, 155],
+  ["zerzaust", "hand0", 183, 186],
+]);
