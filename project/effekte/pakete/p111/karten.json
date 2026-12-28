@@ -1,0 +1,152 @@
+[
+ {
+  "id": "ein-schluessel-drei-haeuser",
+  "js": "p111haus",
+  "nr": 1110,
+  "name": "Ein Schlüssel, drei Häuser",
+  "kategorie": "themenbilder",
+  "text": "Ein grüner Schlüssel öffnet die Türen von drei verschiedenen Häusern. Hinter der ersten steht der Anfang eines Sofas, hinter der zweiten die Mitte, hinter der dritten sitzt jemand am anderen Ende und zieht die Decke zu sich heran. Dann heben sich die Vorderwände, und es ist ein einziges Zimmer. Es passt zu einer gemeinsamen Kennung: Sie öffnet mehrere Bestände und zeigt, dass sie zusammengehören.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gemeinsame Kennung öffnet mehrere Bestände"
+  }
+ },
+ {
+  "id": "garderobenmarke",
+  "js": "p111marke",
+  "nr": 1111,
+  "name": "Garderobenmarke",
+  "kategorie": "themenbilder",
+  "text": "An der Garderobe hängen drei Mäntel, die genau gleich aussehen. Jede Figur nimmt irgendeinen, greift in die Tasche und zieht etwas Fremdes heraus. Erst der Blick auf die grüne Marke klärt die Sache, die Mäntel fliegen auf die richtigen Schultern, und in den Taschen steckt wieder das Eigene. Es passt zu einer eindeutigen Kennung: Nur sie unterscheidet, was sonst gleich aussieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur die Kennung unterscheidet Gleiches"
+  }
+ },
+ {
+  "id": "museum-ohne-bilder",
+  "js": "p111museum",
+  "nr": 1112,
+  "name": "Museum ohne Bilder",
+  "kategorie": "themenbilder",
+  "text": "In einem Museum hängen nur Schilder, die Bilder fehlen. Eine Figur vergleicht den Umriss auf ihrer grünen Karte mit dem ersten Schild, folgt den Wegweisern und findet ohne Umweg den richtigen Saal. Am Ende steht in jedem Saal jemand vor einer leeren Stelle und staunt, und eine leere Stelle wird sogar fotografiert. Es passt zu Metadaten: Die Beschreibung führt zum Ziel, auch wenn die Sache selbst gerade nicht da ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beschreibung hilft auch ohne die Sache"
+  }
+ },
+ {
+  "id": "koffer-mit-anhaenger",
+  "js": "p111koffer",
+  "nr": 1113,
+  "name": "Koffer mit Anhänger",
+  "kategorie": "themenbilder",
+  "text": "Auf dem Gepäckband fahren lauter gleiche Koffer, und jeder hofft. Abgeholt wird nur der mit dem grünen Anhänger, die anderen sehen ihm nach. Als die nächste Figur kommt, strahlen sie noch einmal, aber auf keinem steht etwas. Es passt zu Metadaten: Was nicht beschrieben ist, wird nicht gefunden und dreht noch eine Runde.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur Beschriebenes wird gefunden"
+  }
+ },
+ {
+  "id": "faehnchen-in-der-landschaft",
+  "js": "p111land",
+  "nr": 1114,
+  "name": "Fähnchen in der Landschaft",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand steckt Fähnchen in eine kleine Landschaft: Baum, Haus, Bach. Beim Busch bleibt sie in der Luft stehen. Der Busch reckt sich, damit er als Baum durchgeht, hält es nicht lange aus und sackt zusammen. Die Hand wartet noch immer. Es passt zum Annotieren: Die meisten Stellen sind klar, die Grenzfälle kosten die Zeit.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zuordnung von Hand hat Grenzfälle"
+  }
+ },
+ {
+  "id": "drittes-faehnchen-daneben",
+  "js": "p111drei",
+  "nr": 1115,
+  "name": "Drittes Fähnchen daneben",
+  "kategorie": "themenbilder",
+  "text": "Drei Figuren stecken Fähnchen mit dem Zeichen für Kuchen. Zwei landen in der Torte, das dritte, grüne, im Käse daneben. Alle sehen hin, dann reden sie darüber, bis jemand auf Käsekuchen kommt. Es passt zum Annotieren zu mehreren: Uneinigkeit beim Markieren ist kein Unfall, sondern der Anfang eines nützlichen Gesprächs.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Uneinigkeit beim Markieren führt ins Gespräch"
+  }
+ },
+ {
+  "id": "faeden-zwischen-steckbrettern",
+  "js": "p111faden",
+  "nr": 1116,
+  "name": "Fäden zwischen Steckbrettern",
+  "kategorie": "themenbilder",
+  "text": "Links ein Brett mit Dreiecken, rechts eines mit Sternen. Eine Figur trägt den ersten Faden hinüber und wirft die nächsten, einer nach dem anderen sitzt. Der letzte, grüne, prallt ab, denn für das sechste Dreieck gibt es keinen Stern. Am Ende hält die Figur das lose Ende selbst fest. Es passt zum Mappen: Beim Zuordnen zweier Systeme bleibt oft ein Feld ohne Gegenstück.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Felder zuordnen, eines bleibt übrig"
+  }
+ },
+ {
+  "id": "kiste-ohne-platz",
+  "js": "p111kiste",
+  "nr": 1117,
+  "name": "Kiste ohne Platz",
+  "kategorie": "themenbilder",
+  "text": "Umzug: Eine Figur tritt die Kisten aus dem Stapel durch die Tür, die zweite fängt sie und wirft sie in das Fach mit demselben Zeichen, nur eben in anderer Reihenfolge. Für die letzte gibt es kein Fach. Sie fliegt zurück, bleibt im Flur und bekommt einen Klaps. Es passt zum Mappen: Beim Übertragen in ein neues System behält man im Blick, was dort kein Feld hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "beim Umzug passt nicht jedes Feld"
+  }
+ },
+ {
+  "id": "zwei-halbe-bilder",
+  "js": "p111halb",
+  "nr": 1118,
+  "name": "Zwei halbe Bilder",
+  "kategorie": "themenbilder",
+  "text": "Zwei Figuren halten je ein halbes Bild und werden nicht schlau daraus. Im linken steht jemand an der Kante und tastet mit dem Fuß ins Leere. Nebeneinander ergeben die Hälften eine Brücke, und schon läuft die kleine Figur hinüber. Es passt zum Verknüpfen: Erst zusammen führen zwei Bestände irgendwohin.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Verknüpfung schafft einen neuen Weg"
+  }
+ },
+ {
+  "id": "wollknaeuel-durch-die-stadt",
+  "js": "p111wolle",
+  "nr": 1119,
+  "name": "Wollknäuel durch die Stadt",
+  "kategorie": "themenbilder",
+  "text": "Ein Wollknäuel rollt durch die Stadt und wickelt sich um jede Haltestelle. Am Anfang des Fadens hängt eine grüne Marke. Dann zieht die Figur, und die Stationen rücken zusammen, bis sich Leute grüßen, die eben noch weit auseinander standen. Es passt zu verknüpften Daten: Eine gemeinsame Kennung bringt Orte zusammen, die vorher jeder für sich lagen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Orte über eine Kennung verbinden"
+  }
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "karotte-aus-nudeln",
+  "js": "p116karotte",
+  "nr": 1160,
+  "name": "Karotte aus Nudeln",
+  "kategorie": "themenbilder",
+  "text": "In einen Fleischwolf fallen drei Wochen lang nur Nudeln, der Kalender an der Wand füllt sich mit ihnen. Dann zeigt die Figur ihm das Bild einer Karotte und kurbelt. Heraus kommt eine Karotte, die ganz aus Nudeln besteht. Es passt zu Modellen, die aus dem antworten, was sie kennen, auch wenn nach etwas anderem gefragt ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Modell kann nur, was es kennt"
+  }
+ },
+ {
+  "id": "stift-ueber-den-blattrand",
+  "js": "p116schablone",
+  "nr": 1161,
+  "name": "Stift über den Blattrand",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand legt eine Schablone auf ein Blatt, der Stift fährt außen herum, und das Haus stimmt. Auf dem nächsten Blatt ist weniger Platz, die Schablone liegt an derselben Stelle, und der Stift fährt weiter, über den Tisch und über ein Toastbrot. Am Ende steht auf dem Blatt nur eine halbe Hauswand. Es passt zu Regeln, die auch dort angewendet werden, wo sie nicht mehr passen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "angewendet wird auch, wo es nicht mehr passt"
+  }
+ },
+ {
+  "id": "kochen-aus-dem-gedaechtnis",
+  "js": "p116blind",
+  "nr": 1162,
+  "name": "Kochen aus dem Gedächtnis",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur kocht mit verbundenen Augen, jeder Griff sitzt, weil alles steht, wo es immer steht. Eine Hand tauscht die Zwiebel gegen einen Wecker, und auch der landet mit sicherem Griff im Topf. Das Rezeptbuch im Regal öffnet kurz ein Auge und bleibt geschlossen, wie es ist. Es passt zu fertig trainierten Modellen, die im Einsatz nichts dazulernen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Anwendung verändert das Gelernte nicht"
+  }
+ },
+ {
+  "id": "haus-ohne-tuer",
+  "js": "p116haus",
+  "nr": 1163,
+  "name": "Haus ohne Tür",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur bestellt ein Haus, und es kommt eines, nur ohne Tür. Sie sucht rundherum nach dem Schlüsselloch und bestellt dann eine Tür. Die kommt auch und steht neben dem Haus. Es passt zu ungenauen Anweisungen, die wörtlich ausgeführt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungenaue Anweisung, wörtliches Ergebnis"
+  }
+ },
+ {
+  "id": "taxi-ans-meer",
+  "js": "p116taxi",
+  "nr": 1164,
+  "name": "Taxi ans Meer",
+  "kategorie": "themenbilder",
+  "text": "Im Taxi kommt von hinten nur die Geste, dass es losgehen soll. Also fährt es, durch die Stadt, über Land und durch die Nacht, und von hinten kommt immer dieselbe Geste. Am Ende steht das Taxi im Meer, und keiner von beiden wollte dorthin. Es passt zu Aufträgen ohne Ziel.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auftrag ohne Ziel"
+  }
+ },
+ {
+  "id": "dinge-stellen-sich-zueinander",
+  "js": "p116saal",
+  "nr": 1165,
+  "name": "Dinge stellen sich zueinander",
+  "kategorie": "themenbilder",
+  "text": "In einem Saal stellen sich die Dinge von selbst zueinander, der Löffel zur Gabel, der Hammer zum Nagel. Nur der Klappspaten passt zu beiden: Neben dem Löffel ist er gerade, neben dem Hammer abgewinkelt. Er läuft hin und her und bleibt halb geknickt in der Mitte stehen. Es passt zu Texten und Bildern, die nach ihrer Bedeutung nebeneinander geordnet werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nähe nach Bedeutung"
+  }
+ },
+ {
+  "id": "haus-zieht-um",
+  "js": "p116umzug",
+  "nr": 1166,
+  "name": "Haus zieht um",
+  "kategorie": "themenbilder",
+  "text": "Von oben ist eine Stadt zu sehen, in der jedes Ding ein Haus hat. Das Haus der Krone steht zwischen Thron, Zepter und Ring, dann fährt es quer durch die Stadt und parkt zwischen Zahnbürste und Zahn. Dort setzt sich dieselbe Krone auf den Zahn und bedeutet etwas anderes. Es passt zu Wörtern, deren Bedeutung sich aus ihren Nachbarn ergibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "neue Nachbarn, neue Bedeutung"
+  }
+ },
+ {
+  "id": "erst-ins-lager-dann-antworten",
+  "js": "p116lager",
+  "nr": 1167,
+  "name": "Erst ins Lager, dann antworten",
+  "kategorie": "themenbilder",
+  "text": "An zwei Schaltern kommt dieselbe Frage an. Der eine antwortet sofort, der andere holt Luft, hält inne, geht ins Lager und kommt mit einem Blatt zurück. Seine Antwort stimmt, am Schalter daneben stehen inzwischen drei Rückfragen, und nun geht auch der Schnelle ins Lager. Es passt zu Systemen, die erst nachschlagen und dann antworten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nachschlagen ist langsamer und verlässlicher"
+  }
+ },
+ {
+  "id": "finger-auf-der-zeile",
+  "js": "p116finger",
+  "nr": 1168,
+  "name": "Finger auf der Zeile",
+  "kategorie": "themenbilder",
+  "text": "Ein Finger fährt in einem Buch unter der Zeile entlang, und die Sprechblase spricht mit, was er gerade berührt. Er rutscht vom Blatt, der Satz stockt, und weiter geht es mit einem Keks. Erst als der Finger die Zeile wiederfindet, stimmt der Satz. Es passt zu Antworten, die sich an eine Quelle halten müssen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antwort bleibt an der Quelle"
+  }
+ },
+ {
+  "id": "gerahmte-socke",
+  "js": "p116socke",
+  "nr": 1169,
+  "name": "Gerahmte Socke",
+  "kategorie": "themenbilder",
+  "text": "Mit spitzen Fingern lässt eine Figur eine alte Socke in eine prächtige schwarze Maschine fallen. Drinnen wird gewirbelt, gepresst und gerahmt, unten fährt das Ergebnis auf ein Polster und wird bewundert. Loch und Geruch sind noch da. Es passt zu schlechten Daten, die glänzend verpackt wieder herauskommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schlechte Eingabe, glänzend verpackt"
+  }
+ }
+]

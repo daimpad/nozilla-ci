@@ -1,0 +1,152 @@
+[
+ {
+  "id": "schrank-ueber-den-zaun",
+  "js": "p107schrank",
+  "nr": 1070,
+  "name": "Schrank über den Zaun",
+  "kategorie": "themenbilder",
+  "text": "Über einen hohen Bretterzaun fliegt ein Karton, dann ein zweiter. Davor steht jemand mit einem sehr kleinen Kescher und kommt beide Male zu spät. Dann kippt ein ganzer Schrank herüber und landet genau über der Person, die Türen gehen auf, und zuletzt fliegt noch der Schlüssel in den Kescher. Es passt zu Ergebnissen, die abgeladen werden, ohne zu fragen, ob die andere Seite damit arbeiten kann.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Übergabe ohne Absprache"
+  }
+ },
+ {
+  "id": "fenster-im-zaun",
+  "js": "p107fenster",
+  "nr": 1071,
+  "name": "Fenster im Zaun",
+  "kategorie": "themenbilder",
+  "text": "Durch den Bretterzaun kommt ein Sägeblatt und sägt ein ordentliches Viereck. Das Stück klappt herunter und wird zur Ablage, dahinter schaut die Nachbarin heraus. Sie legt erst einen Untersetzer hin, stellt dann den heißen Topf darauf und reicht zuletzt noch die Kelle nach. Es passt zur geregelten Übergabe: Statt etwas über den Zaun zu werfen, gibt es eine Stelle dafür und jemanden, der es annimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus Abladen wird Übergabe"
+  }
+ },
+ {
+  "id": "sandbild-und-steine",
+  "js": "p107sand",
+  "nr": 1072,
+  "name": "Sandbild und Steine",
+  "kategorie": "themenbilder",
+  "text": "Ein Finger zeichnet ein Segelboot in den Sand, eine Welle läuft darüber, und der Strand ist wieder leer. Beim zweiten Mal legt die Hand das Boot aus Steinen, ein Stein fehlt noch. Die nächste Welle ist größer, die Steine bleiben liegen, und sie bringt den fehlenden mit. Es passt zum dauerhaften Speichern: Was nur flüchtig vermerkt ist, geht beim nächsten Neustart verloren.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "dauerhaft speichern"
+  }
+ },
+ {
+  "id": "gedanke-am-nagel",
+  "js": "p107gedanke",
+  "nr": 1073,
+  "name": "Gedanke am Nagel",
+  "kategorie": "themenbilder",
+  "text": "Über einem Kopf steigt ein Gedanke auf, ein Fahrrad mit Segel, und treibt schon auf das offene Fenster zu. Eine große Hand holt die Wolke zurück, eine zweite schlägt einen Nagel ein, und der Gedanke hängt an der Wand wie ein Bild. Durch das Fenster sieht man die früheren Gedanken davonziehen. Es passt zum Festhalten: Was niemand ablegt, ist weg, so gut die Idee auch war.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Flüchtiges festhalten"
+  }
+ },
+ {
+  "id": "kekse-unter-dem-kopfkissen",
+  "js": "p107kekse",
+  "nr": 1074,
+  "name": "Kekse unter dem Kopfkissen",
+  "kategorie": "themenbilder",
+  "text": "Nachts im Bett meldet sich der Hunger, doch die Küche liegt am Ende eines sehr langen Flurs. Zum Glück steckt ein Vorrat Kekse unter dem Kopfkissen. Nacht für Nacht genügt ein Griff, bis eines Winters ein Keks zum Vorschein kommt, der inzwischen einen Bart hat. Es passt zum Zwischenspeicher: Die Kopie liegt nah und ist sofort da, sie kann aber älter sein, als man denkt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schneller Vorrat, der veraltet"
+  }
+ },
+ {
+  "id": "vorgekochte-teller",
+  "js": "p107teller",
+  "nr": 1075,
+  "name": "Vorgekochte Teller",
+  "kategorie": "themenbilder",
+  "text": "Auf der Theke steht ein Stapel fertiger Teller. Wer kommt, nimmt einen und kann sofort essen, es gibt Quadrate. Die Fahrt durch die Durchreiche zeigt, dass die Küche das Rezept längst geändert hat und Dreiecke kocht. Der Stapel draußen weiß davon nichts, bis jemand aus der Küche ihn abräumt. Es passt zu Kopien, die schnell ausgeliefert werden und noch den alten Stand zeigen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kopien nach altem Rezept"
+  }
+ },
+ {
+  "id": "roboter-vor-dem-tabellenfoto",
+  "js": "p107roboter",
+  "nr": 1076,
+  "name": "Roboter vor dem Tabellenfoto",
+  "kategorie": "themenbilder",
+  "text": "Eine eckige Maschine hat das gerahmte Foto einer Tabelle vor sich und dreht es mit Lesebrille hin und her. Lesen kann sie es nicht. Dann stellt jemand ein Regal mit Bauklötzen in Reihen daneben, und sie sortiert sofort los, bis jede Reihe stimmt. Die Lesebrille bekommt das Foto. Es passt zu maschinenlesbaren Daten: Ein Bild einer Tabelle ist für ein Programm nur ein Bild.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "maschinenlesbar statt abgebildet"
+  }
+ },
+ {
+  "id": "gemaltes-und-echtes-regal",
+  "js": "p107regal",
+  "nr": 1077,
+  "name": "Gemaltes und echtes Regal",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand greift nach der Vase im Regal und stößt an Papier. Erst mit etwas Abstand sieht man, dass zwei Regale nebeneinander stehen: das linke ist aufgemalt, das rechte ist echt. Aus dem echten lässt sich die Vase herausnehmen und benutzen, zum Beispiel für das zusammengerollte Bild. Es passt zum Unterschied zwischen einem Abbild von Daten und Daten, mit denen man arbeiten kann.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Abbild und nutzbare Struktur"
+  }
+ },
+ {
+  "id": "hocker-auf-eine-hoehe",
+  "js": "p107hocker",
+  "nr": 1078,
+  "name": "Hocker auf eine Höhe",
+  "kategorie": "themenbilder",
+  "text": "Vier sehr verschiedene Hocker gehen durch eine Tür, und alle kommen gleich hoch wieder heraus. Nur die Häufchen Sägespäne vor der Tür sind verschieden groß, und der kleinste Hocker bekommt ein Klötzchen untergelegt. Am Ende trägt die Reihe ein Brett, auf dem jemand Platz nimmt. Es passt zum Normalisieren: Verschiedene Angaben werden auf eine gemeinsame Form gebracht, damit man auf ihnen aufbauen kann.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "auf eine einheitliche Form bringen"
+  }
+ },
+ {
+  "id": "ein-schild-statt-vieler-zettel",
+  "js": "p107schild",
+  "nr": 1079,
+  "name": "Ein Schild statt vieler Zettel",
+  "kategorie": "themenbilder",
+  "text": "An jedem Becher klebt derselbe Zettel, und als sich die Uhrzeit ändert, müssten alle neu geschrieben werden. Jemand hängt stattdessen ein einziges Schild an die Wand und zieht die Zettel ab, alle auf einmal. Die nächste Änderung ist mit einem Strich erledigt. Es passt zur Normalisierung in Datenbanken: Jede Angabe steht nur an einer Stelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jede Angabe nur an einer Stelle"
+  }
+ }
+]
