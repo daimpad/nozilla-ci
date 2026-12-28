@@ -9,7 +9,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { probeServer } from "./probe-server.mjs";
@@ -392,6 +392,48 @@ try {
     const m = await masse(seite);
     pruefe("Dunkles Thema: Untertitel bleiben Weiß auf Schwarz", m.farbe === "rgb(255, 255, 255)" && m.grund === "rgb(0, 0, 0)", m);
     await foto(p, "7-dunkel");
+    await kontext.close();
+  }
+  // ── Anderes CI-Profil: keine Farbe und keine Schrift von nozilla bleibt übrig ──
+  {
+    const aufruf = "import json, sys; sys.path.insert(0, 'scripts'); import profil; p = profil.lade('profil/beispiel/profil.json'); css, d = profil.player_css(p); "
+      + "print(json.dumps({'css': css, 'dateien': d, 'farben': p['farben'], 'karten': p['karten']}))";
+    const profil = JSON.parse(execFileSync("python3", ["-B", "-c", aufruf], { cwd: WURZEL }));
+    const { kontext, seite, p } = await oeffne({ colorScheme: "dark" }, async (s) => {
+      for (const [name, datei] of Object.entries(profil.dateien)) await s.route(`**/${name}`, (weg) => weg.fulfill({ path: datei }));
+    });
+    await seite.addStyleTag({ content: profil.css });
+    await seite.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";          // eine dunkle Seite färbt den Player eines Profils nicht um
+      document.querySelector(".nz-player").dataset.nzProfil = "beispiel";
+    });
+    await springe(seite, 7);
+    const ist = await p.evaluate(async (figur) => {
+      await Promise.all(["400 16px 'beispiel Text'", "600 16px 'beispiel Text'", "700 16px 'beispiel Bezeichnung'"].map((s) => document.fonts.load(s)));
+      const farben = new Set(), schriften = new Set();
+      for (const n of [figur, ...figur.querySelectorAll(":not(.nz-player__signs *, .nz-player__voice *)")]) {
+        if (n.closest(".nz-player__signs, [hidden]")) continue;
+        const text = [...n.childNodes].some((k) => k.nodeType === 3 && k.data.trim());
+        for (const pseudo of [null, "::before"]) {
+          const s = getComputedStyle(n, pseudo);
+          if (pseudo && s.content === "none") continue;
+          for (const k of ["color", "backgroundColor", "borderTopColor", "fill", "stroke"]) {
+            if (k === "color" && !text) continue;
+            if (/^border/.test(k) && s.borderTopStyle === "none") continue;
+            if ((k === "fill" || k === "stroke") && !(n instanceof SVGGeometryElement)) continue;
+            if (/^rgb\(/.test(s[k])) farben.add(s[k]);
+          }
+          if (text) schriften.add(s.fontFamily.split(",")[0].replaceAll('"', ""));
+        }
+      }
+      const s = getComputedStyle(figur);
+      return { farben: [...farben], schriften: [...schriften].sort(), schatten: s.boxShadow, radius: s.borderTopLeftRadius, geladen: [...document.fonts].filter((f) => f.status === "loaded" && f.family.includes("beispiel")).length };
+    });
+    const erlaubt = ["grund", "flaeche", "tinte", "akzent"].map((k) => `rgb(${[1, 3, 5].map((i) => parseInt(profil.farben[k].slice(i, i + 2), 16)).join(", ")})`);
+    pruefe("Profil: nur Farben des Profils, auch auf dunkler Seite", ist.farben.every((f) => erlaubt.includes(f)) && ist.farben.length >= 3, ist.farben);
+    pruefe("Profil: nur Schriften des Profils, alle geladen", ist.schriften.join() === "beispiel Bezeichnung,beispiel Text" && ist.geladen === Object.keys(profil.dateien).length, ist);
+    pruefe("Profil: Schatten und Ecken halb so groß wie im Film", ist.schatten.includes(` ${profil.karten.schatten / 2}px ${profil.karten.schatten / 2}px 0px 0px`) && ist.radius === `${profil.karten.radius / 2}px`, ist);
+    await foto(p, "8-profil");
     await kontext.close();
   }
   {

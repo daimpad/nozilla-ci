@@ -10,6 +10,11 @@
    (216 px) that every film leaves empty, hard cut. All sizes are container
    units of the picture, so they scale with it. Below 16 px nobody can read
    them: from 560 px downwards the text stands under the picture instead.
+
+   Another corporate identity: scripts/profil.py <profil.json> --player <folder>
+   writes a style sheet that sets the --nz-… below for data-nz-profil="<id>"
+   (PROFIL.md, „Player auf der Webseite“). --_ink and --_light are the two
+   colours laid on the film itself; they stay the same on a dark page.
 ============================================================================ */
 .nz-player {
   --_bg:      var(--nz-c-paper, #FFFEE5);
@@ -18,27 +23,36 @@
   --_line:    var(--nz-line, #000000);
   --_focus:   var(--nz-focus, #00E88D);
   --_rule:    var(--nz-stroke-rule, 2px);
+  --_ink:     var(--nz-player-ink, #000000);
+  --_light:   var(--nz-player-light, #FFFFFF);
+  --_shadow:  var(--nz-player-shadow, 6px);
+  --_radius:  var(--nz-player-radius, 0px);
+  --_font:    var(--nz-player-font, "Inter"), system-ui, sans-serif;
+  --_label:   var(--nz-player-label, "Space Mono"), ui-monospace, Menlo, monospace;
+  --_spacing: var(--nz-player-spacing, .12em);
   --_bar:     52px;               /* height of the control bar */
   position: relative;
   margin: 0;
   color: var(--_text);
   background: var(--_surface);
   border: var(--_rule) solid var(--_line);
-  box-shadow: 6px 6px 0 0 var(--nz-shadow-color, #000000);
+  border-radius: var(--_radius);
+  overflow: clip;                 /* the picture and the bar follow the corners */
+  box-shadow: var(--_shadow) var(--_shadow) 0 0 var(--nz-shadow-color, #000000);
 }
 .nz-player *, .nz-player *::before { box-sizing: border-box; }
 .nz-player [hidden] { display: none !important; }
 
 /* ── Picture ─────────────────────────────────────────────────────────────── */
 .nz-player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--_bg); }
-.nz-player video::cue { font-family: "Inter", system-ui, sans-serif; color: #FFFFFF; background: #000000; }
+.nz-player video::cue { font-family: var(--_font); color: var(--_light); background: var(--_ink); }
 .nz-player__stage { position: relative; container-type: inline-size; cursor: pointer; }
 
 /* Start sign: the one green spot, in the middle of the picture. The cover is as
    large as the picture alone, because on the phone the subtitles stand in the
    same box below it, and it cuts the sign off when that shoots out. */
 .nz-player__cover { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; pointer-events: none; }
-.nz-player__cover::before { content: ""; position: absolute; inset: 0; background: #FFFFFF; opacity: 0; transition: opacity .3s linear; }
+.nz-player__cover::before { content: ""; position: absolute; inset: 0; background: var(--_light); opacity: 0; transition: opacity .3s linear; }
 .nz-player.is-hovered .nz-player__cover::before { opacity: .6; }
 .nz-player.is-started .nz-player__cover::before { opacity: 0; }
 .nz-player__start {
@@ -48,7 +62,7 @@
   transform: translate(-42%, -50%);
 }
 .nz-player__start svg { display: block; width: 100%; height: auto; overflow: visible; }
-.nz-player__start path { fill: #000000; stroke: #000000; stroke-width: 5; stroke-linejoin: miter; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.nz-player__start path { fill: var(--_ink); stroke: var(--_ink); stroke-width: 5; stroke-linejoin: miter; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
 .nz-player__start path + path { fill: var(--nz-signal, #00FF9C); }
 .nz-player.is-hovered .nz-player__start path { transform: translate(4px, 4px); }
 .nz-player.is-hovered .nz-player__start path + path { transform: translate(-3px, -3px); }
@@ -67,8 +81,8 @@
   position: absolute; inset: 0; margin: auto;
   width: fit-content; height: fit-content; max-width: 80%;
   padding: 16px 24px;
-  font: 400 16px/1.55 "Inter", system-ui, sans-serif;
-  color: #000000; background: #FFFFFF; border: 2px solid #000000;
+  font: 400 16px/1.55 var(--_font);
+  color: var(--_ink); background: var(--_light); border: 2px solid var(--_ink);
 }
 
 /* ── Notice about the AI voice: upper right, away from subtitles and start sign ── */
@@ -77,9 +91,9 @@
   right: 2cqw; top: 2cqw;
   display: flex; align-items: center; gap: .5em;
   margin: 0; padding: .3em .75em .3em .35em;
-  font: 600 16px/1.2 "Inter", system-ui, sans-serif;
+  font: 600 16px/1.2 var(--_font);
   font-size: clamp(13px, 1.7cqw, 32px);
-  color: #000000; background: #FFFFFF; border: 2px solid #000000;
+  color: var(--_ink); background: var(--_light); border: 2px solid var(--_ink);
   pointer-events: none;
 }
 .nz-player__voice:empty { padding: 0; border: 0; }
@@ -97,7 +111,7 @@
 .nz-player__caption p {
   margin: 0;
   padding: .25em .6em;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--_font);
   font-weight: 400;
   font-size: 20px;                       /* browsers without container units */
   font-size: max(16px, 2.0833cqw);       /* 40 px of 1920 px */
@@ -105,7 +119,7 @@
   text-align: center;
   white-space: pre-line;
   text-wrap: wrap;                       /* the page sets p to pretty: Safari then breaks a full line once more */
-  color: #FFFFFF; background: #000000;
+  color: var(--_light); background: var(--_ink);
 }
 .nz-player__caption p:empty { display: none; }
 
@@ -113,7 +127,7 @@
   .nz-player__caption {
     position: static;
     min-height: calc(2 * 1.35 * 16px + 24px);   /* two lines, the page does not jump */
-    background: #FFFFFF; border-top: 2px solid #000000;
+    background: var(--_light); border-top: 2px solid var(--_ink);
     cursor: default;
   }
   .nz-player__caption p { font-size: 16px; line-height: 1.35; padding: 8px 12px; white-space: normal; text-wrap: balance; }
@@ -126,8 +140,8 @@
   min-width: var(--_bar); height: var(--_bar);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   margin: 0; padding: 0 12px;
-  font: 700 12px/1 "Space Mono", ui-monospace, Menlo, monospace;
-  letter-spacing: .12em; text-transform: uppercase;
+  font: 700 12px/1 var(--_label);
+  letter-spacing: var(--_spacing); text-transform: uppercase;
   color: var(--_text); background: var(--_surface);
   border: 0; border-left: var(--_rule) solid var(--_line); border-radius: 0;
   cursor: pointer;
@@ -154,13 +168,13 @@
 .nz-player__seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -9px; background: var(--_line); border: 0; border-radius: 0; }
 .nz-player__seek::-moz-range-thumb { width: 14px; height: 24px; background: var(--_line); border: 0; border-radius: 0; }
 
-.nz-player__time { flex: none; align-self: center; padding-right: 16px; font: 400 13px/1 "Space Mono", ui-monospace, Menlo, monospace; white-space: nowrap; }
+.nz-player__time { flex: none; align-self: center; padding-right: 16px; font: 400 13px/1 var(--_label); white-space: nowrap; }
 
 /* ── Licence: a row under the bar, part of the player ────────────────────── */
 .nz-player__license {
   display: flex; align-items: center; gap: 10px;
   min-height: 48px; margin: 0; padding: 0 0 0 12px;
-  font: 400 15px/1.3 "Inter", system-ui, sans-serif;
+  font: 400 15px/1.3 var(--_font);
   background: var(--_surface); border-top: var(--_rule) solid var(--_line);
 }
 .nz-player__license a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; padding: 12px 0; }
@@ -171,7 +185,7 @@
 .nz-player__signs svg { display: block; width: 28px; height: 28px; }
 .nz-player__btn.nz-player__btn--copy { align-self: stretch; height: auto; min-height: 48px; margin-left: auto; border-right: 0; border-left: var(--_rule) solid var(--_line); }
 .nz-player__btn--copy svg { width: 24px; height: 24px; }
-.nz-player__btn--copy.is-done { color: #000000; background: var(--nz-signal, #00FF9C); }
+.nz-player__btn--copy.is-done { color: var(--_ink); background: var(--nz-signal, #00FF9C); }
 .nz-player:fullscreen .nz-player__license { display: none; }
 @media (max-width: 479.98px) {
   .nz-player__license { font-size: 14px; gap: 8px; padding-left: 8px; }
@@ -205,7 +219,7 @@
 }
 
 /* ── Full screen: paper around the picture, the bar lies on its lower edge ── */
-.nz-player:fullscreen { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--_bg); border: 0; box-shadow: none; overflow: hidden; }
+.nz-player:fullscreen { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--_bg); border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
 .nz-player:fullscreen .nz-player__stage { flex: none; width: min(100vw, 100vh * 16 / 9); }
 .nz-player:fullscreen .nz-player__controls { position: absolute; left: 0; right: 0; bottom: 0; }
 .nz-player:fullscreen .nz-player__caption { bottom: var(--_bar); min-height: calc(20% - var(--_bar)); }

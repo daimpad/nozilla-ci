@@ -2,6 +2,8 @@
 """CI-Profil: Farben, Schriften, Karten, Wortmarke und Claim eines Erscheinungsbilds an einer Stelle (PROFIL.md).
 
     python3 scripts/profil.py <profil.json>   ein Profil prüfen
+    python3 scripts/profil.py <profil.json> --player <ordner>
+                                              dazu das Stylesheet für den Video-Player auf der Webseite schreiben
     python3 scripts/profil.py --check         nozilla gegen VIDEO.json prüfen, dazu der Selbsttest
 
 Alle Bausteine sind in den vier Farben von nozilla gezeichnet. Für ein anderes CI werden sie nicht umgebaut: Am Ende,
@@ -14,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 
@@ -27,6 +30,7 @@ HELL_AB = 0.75           # Leuchtdichte: Grund und Fläche sind hell, vorerst gi
 DUNKEL_BIS = 0.08        # Tinte trägt große Flächen und muss dunkel sein
 ABSTAND = 60             # so weit liegt der Akzent im RGB-Raum von allen anderen Farben
 SCHATTEN_BIS, RADIUS_BIS = 24, 24
+FILM_JE_WEB = 2          # Bildpunkte im Film (1920 breit) je Bildpunkt auf der Webseite (VIDEO.md, Maßstab)
 
 
 class Fehler(Exception):
@@ -286,6 +290,50 @@ def umfaerben(svg, p, fremde=None):
     return _INHALT.sub(lambda m: m[0] if _NUR_RASTER.fullmatch(m[2]) else f'{m[1]}<g fill="{tinte}" color="{tinte}">{m[2]}</g>{m[3]}', "".join(aus))
 
 
+# ---------------------------------------------------------------- Player auf der Webseite
+def player_css(p):
+    """Stylesheet zu video-player.css und die Schriftdateien dazu ({Name im Ordner: Quelle}).
+
+    Gilt für `<figure class="nz-player" data-nz-profil="<id>">`, deshalb verträgt eine Seite mehrere Profile. Die Schriften
+    heißen nach dem Profil und stoßen nicht mit gleichnamigen der Webseite zusammen."""
+    f, s, dateien, gesichter = p["farben"], p["schriften"], {}, []
+
+    def schrift(name, datei, gewicht):
+        endung = os.path.splitext(datei)[1].lower()
+        ziel = f"{p['id']}-{len(dateien) + 1}{endung}"
+        dateien[ziel] = datei
+        art = {".ttf": "truetype", ".otf": "opentype"}[endung]
+        gesichter.append(f'@font-face {{ font-family: "{name}"; src: url("{ziel}") format("{art}"); font-weight: {gewicht}; font-display: swap; }}')
+
+    text, bezeichnung = f"{p['id']} Text", f"{p['id']} Bezeichnung"
+    fett = s["text"].get("dateiFett")
+    schrift(text, s["text"]["datei"], "1 599" if fett else "1 1000")
+    if fett:
+        schrift(text, fett, "600 1000")
+    schrift(bezeichnung, s["bezeichnung"]["datei"], "1 1000")
+    werte = {
+        "--nz-c-paper": f["grund"], "--nz-surface": f["flaeche"], "--nz-text": f["tinte"], "--nz-line": f["tinte"],
+        "--nz-shadow-color": f["tinte"], "--nz-signal": f["akzent"], "--nz-focus": f["akzent"],
+        "--nz-player-ink": f["tinte"], "--nz-player-light": f["flaeche"],
+        "--nz-player-shadow": f"{p['karten']['schatten'] / FILM_JE_WEB:g}px", "--nz-player-radius": f"{p['karten']['radius'] / FILM_JE_WEB:g}px",
+        "--nz-player-font": f'"{text}"', "--nz-player-label": f'"{bezeichnung}"', "--nz-player-spacing": f"{s['bezeichnung']['sperrungEm']:g}em",
+    }
+    kopf = f"/* Video-Player im CI-Profil „{p['id']}“, Stand {p['stand']}. Erzeugt von scripts/profil.py --player, nicht von Hand ändern. */"
+    regel = "\n".join([f'.nz-player[data-nz-profil="{p["id"]}"] {{', *(f"  {k}: {w};" for k, w in werte.items()), "}"])
+    return "\n".join([kopf, *gesichter, regel]) + "\n", dateien
+
+
+def schreibe_player(p, ordner):
+    css, dateien = player_css(p)
+    os.makedirs(ordner, exist_ok=True)
+    for ziel, quelle in dateien.items():
+        shutil.copyfile(quelle, os.path.join(ordner, ziel))
+    pfad = os.path.join(ordner, f"player-{p['id']}.css")
+    with open(pfad, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(css)
+    return pfad, len(dateien)
+
+
 # ---------------------------------------------------------------- Prüfung
 
 def selbsttest():
@@ -333,6 +381,13 @@ def selbsttest():
         c = [round(sum(a * x for a, x in zip(z, (*rgb(alt_), 1)))) for z in abbildung(p)]
         if tuple(c) != rgb(p["farben"][rolle]):
             falsch.append(f"Rasterbild: aus {alt_} wird {c} statt {p['farben'][rolle]}")
+    # Player: nozilla ergibt die Vorgaben aus video-player.css; nur die Schriften heißen anders, und der Fokus hat dort ein dunkleres Grün
+    vorgaben = dict(re.findall(r"var\((--nz-[a-z-]+), ([^()]+)\)", open(os.path.join(CI, "video-player.css"), encoding="utf-8").read()))
+    for k, w in re.findall(r"(--nz-[a-z-]+): ([^;]+);", player_css(lade(NOZILLA))[0]):
+        if k not in vorgaben:
+            falsch.append(f"Player: video-player.css kennt {k} nicht")
+        elif k not in ("--nz-player-font", "--nz-player-label", "--nz-focus") and w != re.sub(r"^\.", "0.", vorgaben[k]):
+            falsch.append(f"Player: {k} ist {w}, die Vorgabe in video-player.css {vorgaben[k]}")
     # Prüfung: Jeder Fehler wird gemeldet
     with tempfile.TemporaryDirectory() as tmp:
         for aendern, wort in ((lambda d: d["farben"].update(grund="#203040"), "hell"), (lambda d: d["farben"].update(tinte="#8899AA"), "zu hell"),
@@ -361,7 +416,8 @@ def selbsttest():
 def main():
     if sys.argv[1:] == ["--check"]:
         return selbsttest()
-    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+    player = sys.argv[3] if len(sys.argv) == 4 and sys.argv[2] == "--player" else None
+    if (len(sys.argv) != 2 and not player) or sys.argv[1].startswith("-"):
         print(__doc__.strip())
         sys.exit(2)
     try:
@@ -382,6 +438,9 @@ def main():
     print(f"✓ {p['name']} ({p['id']}, Stand {p['stand']})")
     for a, b in (("tinte", "grund"), ("tinte", "akzent"), ("gedaempft", "grund")):
         print(f"    Kontrast {a} auf {b}: {kontrast(deckend(f[a], f[b]), rgb(f[b])):.1f}")
+    if player:
+        pfad, schriften = schreibe_player(p, player)
+        print(f"✓ Player: {pfad}, dazu {schriften} Schriftdateien; einbinden nach PROFIL.md, „Player auf der Webseite“")
 
 
 if __name__ == "__main__":
