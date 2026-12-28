@@ -1,6 +1,6 @@
 # Collagefiguren
 
-Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 28 fertige Figuren und ein Baukasten aus 204 Teilen.
+Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 28 fertige Figuren und ein Baukasten aus fast 300 Teilen.
 Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026).
 
 - Ansehen: [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
@@ -31,7 +31,7 @@ In einer Handlung ([`HANDLUNG.md`](./HANDLUNG.md)) nennt die Figur `collage` sta
     {"wer": "amt", "tut": "sagt", "text": "NEIN"}]}}
 ```
 
-Statt eines Namens steht für eine neue Person `{"wie": "bob", "hut": "hut-helm", "mund": "mund-zaehne"}`: Jeder Kopf passt auf jeden Rumpf, jeder Mund, jede Brille und jeder Hut auf jeden Kopf.
+Statt eines Namens steht für eine neue Person `{"wie": "bob", "hut": "hut-helm", "mund": "lippen-zaehne"}`: Jeder Kopf passt auf jeden Rumpf, jeder Mund, jede Brille und jeder Hut auf jeden Kopf.
 
 | Feld | Bedeutung |
 |---|---|
@@ -45,10 +45,27 @@ Statt eines Namens steht für eine neue Person `{"wie": "bob", "hut": "hut-helm"
 Zu beachten:
 
 - **Große Figuren** halten ein Ding auf der Höhe ihres eigenen Bauchs. Steht jemand Kleines davor, verdeckt es das Gesicht: Nach dem Übernehmen tritt die Figur zurück, wie im Beispiel.
-- **Das Papier hat eine Ansicht**, von schräg vorn. Von hinten gibt es keine, beim Umdrehen wird der Schnipsel für drei Lagen schmal.
-- `miene` wirkt nur am Mund und an den Augen (staunen, lachen, sprechen); das Gesicht bleibt ein Foto.
+- **Das Papier hat zwei Ansichten**, von schräg vorn und von hinten (`blick: "hinten"`). Beim Umdrehen wird der Schnipsel für drei Lagen schmal.
+- **Wer ein Ding anfasst, das nicht an ihm hängt** (Tür, Schrank, Griff), bewegt sich fließend statt alle drei Bilder. Sonst löst sich die Hand vom Griff.
 - Im Dunkeln (`wer: "licht"`) behält die Collage ihr Papier und steht hell vor Schwarz.
 - In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch, und dort ist Alltag.
+
+## Mimik
+
+`miene` wirkt wie bei der Hausfigur. Jede Regung ist ein Austausch von Schnipseln, nichts wird im Foto verzogen:
+
+| Schnipsel | Wirkung |
+|---|---|
+| Lippen | ruhig, ernst, lächelt, lacht, spricht, staunt; in Ruhe behält jede Figur ihren eigenen Mund |
+| Augenstreifen in zwei Hälften | die Schräge ergibt Sorge, Ärger oder Skepsis, der Hub das Staunen |
+| Brauen | über Brillen und geschlossenen Augen, wo kein Streifen kippen kann |
+| Lider | Blinzeln, geschlossene und zugekniffene Augen; hinter einer Brille entfallen sie |
+
+## Große Hand
+
+Für Nahaufnahmen in einem Motiv zeichnet `COLLAGE.hand({ art, zu, dreh, g, aermel, seite })` eine große Hand aus Papier: `offen`, `zeigt`, `greift` oder `legt`, mit Ärmel `anzug`, `jeans` oder `pulli`.
+`zu` nennt den Punkt der Fingerspitze oder des Griffs. Die Bilder dazu stehen einmal in `<defs>`: `COLLAGE.handDefs(art, aermel)`. Sie gibt es nur in der Stufe `gross`.
+Handlungen in der Sicht `nah` benutzen weiter die gezeichnete Hand ([`HAND.md`](./HAND.md)). Für den Daumen gilt dieselbe Regel: oben oder zum Körper, nie unten.
 
 ## Wie sie aussieht
 
@@ -58,25 +75,26 @@ Zu beachten:
 
 ## Was nie vorkommt
 
-1. **Eine erkennbare Person.** CC0 regelt das Urheberrecht, nicht das Recht am eigenen Bild. Jedes Gesicht stammt darum aus mindestens zwei Fotos; `build-collage.py --check` prüft das für alle Figuren. Wer in der Szene mit `wie` kombiniert, mischt ebenfalls.
+1. **Eine erkennbare Person.** CC0 regelt das Urheberrecht, nicht das Recht am eigenen Bild. Augen und Lippen stammen darum immer aus einem anderen Foto als der Kopf, oder sie sind verdeckt; `build-collage.py --check` prüft das für alle Figuren in jeder Miene. Der ursprüngliche Mund ist im Kopf ausgeglichen. Wer in der Szene mit `wie` kombiniert, braucht `augen` oder `brille`.
 2. **Kinder und Jugendliche.**
-3. **Eine offene Hand am gestreckten, erhobenen Arm.** Das liest sich als Hitlergruß. `collage.js` beugt den Ellbogen oder schließt die Hand.
-4. **Eine schwarze Fläche zwischen Nase und Mund.** Das liest sich als Hitlerbart. Der Mund dehnt sich beim Öffnen nach unten.
-5. **Fotos aus anderen Lizenzen als CC0** und Fotos ohne Eintrag in `scripts/collage/quellen.json`.
+3. **Eine offene Hand am gestreckten, erhobenen Arm.** Das liest sich als Hitlergruß. `collage.js` beugt den Ellbogen oder schließt die Hand; die große offene Hand steht aufrecht.
+4. **Eine schwarze Fläche zwischen Nase und Mund.** Das liest sich als Hitlerbart. Der Mund dehnt sich beim Öffnen nach unten, und auch am ernsten Mund bleibt die Unterlippe sichtbar.
+5. **Helle, große Lippen in einem dunklen Gesicht.** Das läse sich als rassistische Karikatur. Lippen gibt es darum in zwei Tönen; `ton` in `collage-stile.js` wählt je Kopf, die dunklen heißen `-d`.
+6. **Fotos aus anderen Lizenzen als CC0** und Fotos ohne Eintrag in `scripts/collage/quellen.json`.
 
-Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3 und 4 geachtet, auch wenn die Prüfung schweigt.
+Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, auch wenn die Prüfung schweigt.
 
 ## Ein Teil ergänzen
 
 1. Foto suchen (CC0), Seite und Sammlung in `scripts/collage/quellen.json` eintragen, dazu das Teil mit seinem Foto.
-2. In `scripts/collage/teile_dutzend.py` als Vieleck mit seinen Ankerpunkten beschreiben. Aufbau und Punkte stehen am Anfang von `teile_kern.py`.
+2. In `scripts/collage/teile_dutzend.py` als Vieleck mit seinen Ankerpunkten beschreiben, Lippen und Lider in `teile_miene.py`, Hände in `teile_haende.py`. Aufbau und Punkte stehen am Anfang von `teile_kern.py`. Köpfe und Rümpfe bekommen ihre Rückansicht (`-h`) von selbst, Haare und Stoff dafür nennen dort `HINTEN` und `RUECKEN`.
 3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <Teil>` schneidet es in allen drei Stufen. Die Fotos selbst liegen nicht im Repository.
 4. In `project/effekte/kern/collage-stile.js` verwenden, dann `python3 scripts/build-collage.py`.
 
 | Datei | Aufgabe |
 |---|---|
-| `project/effekte/kern/collage-stile.js` | die 28 Figuren: Teile und Körperbau |
-| `project/effekte/kern/collage.js` | Gelenke, Rasterstufe, Übertragung der Haltung der Hausfigur |
+| `project/effekte/kern/collage-stile.js` | die 28 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
+| `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |
 | `scripts/build-collage.py` | prüft Figuren und Quellen, schreibt Katalog und Musterbogen |

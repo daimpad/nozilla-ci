@@ -9,6 +9,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -19,30 +20,31 @@ import collage as C  # noqa: E402
 ZIEL = os.path.join(CI, "KATALOG-COLLAGE.md")
 BOGEN, STAND = (os.path.join(CI, "project", "assets", "collage", n) for n in ("musterbogen.png", "musterbogen.stand"))
 QUELLEN = os.path.join(CI, "scripts", "collage", "quellen.json")
-GESICHT = ("kopf", "mund", "augen", "brille")
-FREI = {"ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space"}     # Sammlungen, die alles unter CC0 geben
+NAHAUFNAHME = "hand-"                                      # Teile der großen Hand gibt es nur in der Stufe gross
+FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space"}     # Sammlungen unter CC0; das Art Institute nur mit gemeinfreien Werken
 # Vorsatz des Teils → Überschrift; Teile der ersten vier Figuren tragen statt dessen a-, b-, c-, d-
-GRUPPEN = {"kopf": "Kopf", "mund": "Mund", "augen": "Augen", "brille": "Brille", "hut": "Hut", "hals": "Hals", "kragen": "Kragen", "rumpf": "Rumpf",
+GRUPPEN = {"kopf": "Kopf", "lippen": "Lippen (für `mund`)", "augen": "Augen", "brille": "Brille", "hut": "Hut", "hals": "Hals", "kragen": "Kragen", "rumpf": "Rumpf",
            "aermel": "Ärmel", "arm": "Arm (für `aermel`)", "rock": "Rock", "hose": "Hose", "bein": "Bein (für `hose`)", "schuh": "Schuh"}
 
 
 def pruefe():
     fehler, quellen = [], json.load(open(QUELLEN, encoding="utf-8"))
-    fotos, herkunft, mittel = quellen["fotos"], quellen["teile"], C.schnipsel("mittel")
+    fotos, herkunft, mittel, gross = quellen["fotos"], quellen["teile"], C.schnipsel("mittel"), C.schnipsel("gross")
     for s in C.STUFEN:
         t = C.schnipsel(s)
-        if set(t) != set(mittel):
-            fehler.append(f"teile-{s}.json: andere Teile als in der Stufe mittel: {sorted(set(t) ^ set(mittel))[:5]}")
+        anders = {n for n in set(t) ^ set(mittel) if s != "gross" or not n.startswith(NAHAUFNAHME)}
+        if anders:
+            fehler.append(f"teile-{s}.json: andere Teile als in der Stufe mittel: {sorted(anders)[:5]}")
         for n, x in t.items():
             if not base64.b64decode(x["png"])[:8] == b"\x89PNG\r\n\x1a\n":
                 fehler.append(f"{s}/{n}: kein PNG")
-    for n in mittel:
+    for n in gross:
         if not herkunft.get(n):
             fehler.append(f"{n}: Das Foto fehlt in scripts/collage/quellen.json")
         for f in herkunft.get(n, []):
             if f not in fotos:
                 fehler.append(f"{n}: Foto {f} hat keine Seite in quellen.json")
-    fehler += [f"quellen.json nennt „{n}“, das Teil gibt es nicht" for n in set(herkunft) - set(mittel)]
+    fehler += [f"quellen.json nennt „{n}“, das Teil gibt es nicht" for n in set(herkunft) - set(gross)]
     fehler += [f"Foto {k}: „{f['sammlung']}“ gibt nicht alles unter CC0 frei" for k, f in fotos.items() if f["sammlung"] not in FREI]
     nummern = [c["nr"] for c in C.stile().values()]
     if nummern != list(range(1, len(nummern) + 1)):
@@ -53,8 +55,12 @@ def pruefe():
             fehler.append(f"{n}: {grund}")
             continue
         # CC0 regelt das Urheberrecht, nicht das Recht am eigenen Bild: Kein Gesicht darf eine einzelne Person zeigen
-        if len({f for k in GESICHT if c.get(k) for f in herkunft.get(c[k], [])}) < 2:
-            fehler.append(f"{n}: Das Gesicht stammt aus einem einzigen Foto")
+        k = {**c, **C.koepfe().get(c["kopf"], {})}
+        kopf, foto = set(herkunft[c["kopf"]]), lambda t: set(herkunft.get(t, []))
+        if not k.get("blind") and not k.get("stumm") and not any(k.get(x) and not foto(k[x]) & kopf for x in ("augen", "brille")):
+            fehler.append(f"{n}: Die Augen stammen aus demselben Foto wie der Kopf")
+        if not k.get("stumm"):
+            fehler += [f"{n}: {t} stammt aus demselben Foto wie der Kopf" for t in {c.get("mund"), *(k.get("tausch", {}).get(t, t) for t in C.MIMIK)} if t and foto(t) & kopf]
     return fehler
 
 
@@ -82,7 +88,8 @@ def katalog(hoch):
     z += ["", "## Teile zum Kombinieren", "",
           "In `{\"wie\": Name, …}` ersetzt jedes Feld ein Teil. Ärmel und Hose nennen das Paar ohne `-o` (oben) und `-u` (unten) oder beide einzeln als Liste. "
           "Teile mit `a-` bis `d-` stammen von `lockig`, `rundbrille`, `kappe` und `blumenbart`.", ""]
-    teile = sorted(C.schnipsel("mittel"))
+    # nicht zum Aussuchen: Rückansichten, halbe Augenstreifen, Mimik und Kiefer wählt collage.js selbst
+    teile = sorted(t for t in C.schnipsel("mittel") if not re.search(r"^lippen-.*-d$|-(h|li|re|kinn)$|^(kinn-|zu-|kneift$|braue$)", t))
     for v, titel in GRUPPEN.items():
         namen = [t for t in teile if t.startswith(v + "-")]
         paare = [t[:-2] for t in namen if t.endswith("-o") and t[:-2] + "-u" in namen] if v in ("aermel", "arm", "hose", "bein") else []
@@ -99,7 +106,7 @@ def katalog(hoch):
 
 
 def selbsttest():
-    faelle = [("bob", None), ({"wie": "bob", "hut": "hut-helm", "gesamt": 1.2}, None), ({"wie": "bob", "mund": None}, None), ("bobb", "gibt es nicht"),
+    faelle = [("bob", None), ({"wie": "bob", "hut": "hut-helm", "gesamt": 1.2}, None), ({"wie": "bob", "mund": None}, None), ({"wie": "jeans", "augen": None}, "anderen Foto"), ("bobb", "gibt es nicht"),
               ({"hut": "hut-helm"}, "ein Name oder"), ({"wie": "bob", "hut": "hut-krone"}, "hut-krone"), ({"wie": "bob", "nase": "nase-rund"}, "„nase“"),
               ({"wie": "bob", "gesamt": 4}, "gesamt"), ({"wie": "bob", "rumpfMass": 1}, "rumpfMass"), ({"wie": "bob", "hand": "x"}, "Hand")]
     falsch = [f"{w}: {C.pruefe(w)}" for w, soll in faelle if (C.pruefe(w) is None) != (soll is None) or soll and soll not in C.pruefe(w)]
@@ -131,7 +138,7 @@ def main():
             fh.write(text)
         with open(STAND, "w", encoding="utf-8") as fh:
             fh.write(jetzt + "\n")
-    print(f"✓ {len(C.stile())} Collagefiguren aus {len(C.schnipsel('mittel'))} Teilen, jedes Gesicht aus mindestens zwei Fotos")
+    print(f"✓ {len(C.stile())} Collagefiguren aus {len(C.schnipsel('gross'))} Teilen, in jedem Gesicht Augen und Lippen aus einem anderen Foto als der Kopf")
 
 
 if __name__ == "__main__":
