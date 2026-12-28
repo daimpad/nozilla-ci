@@ -226,6 +226,26 @@ def register_text(r):
     return '{"kategorien": ' + j(r["kategorien"]) + ',\n "effekte": {\n' + ",\n".join(z) + "}}\n"
 
 
+def kurzfassungen(r):
+    """kurz.json lesen und prüfen: ({Motiv: [Bilder je Kurzfassung]}, Fehler)."""
+    k, fehler, laengen = lies(os.path.join(ORT, "kurz.json")), [], {}
+    fehler += [f"kurz.json: {i} gibt es nicht" for i in k["ganze_bilder"] if i not in r["effekte"]]
+    for i, fassungen in k["motive"].items():
+        e = r["effekte"].get(i)
+        if e is None or e["lauf"] != "einmal":
+            fehler.append(f"kurz.json: {i} " + ("gibt es nicht" if e is None else "ist eine Schleife"))
+            continue
+        ende = next(iter(e["enden"].values()))[0] if "enden" in e else e["ende"]
+        for strecken in fassungen:
+            grenzen = [f for s in strecken for f in s]
+            if any(len(s) != 2 or s[0] >= s[1] for s in strecken) or grenzen != sorted(set(grenzen)) or grenzen[0] < 0 or grenzen[-1] >= ende:
+                fehler.append(f"kurz.json: {i} {strecken} liegt nicht der Reihe nach in 0 bis {ende - 1}")
+        laengen[i] = [sum(b - a + 1 for a, b in strecken) for strecken in fassungen]
+        if laengen[i] != sorted(set(laengen[i]), reverse=True) or laengen[i][0] >= ende:
+            fehler.append(f"kurz.json: {i} nennt die längste Kurzfassung zuerst, jede kürzer als das Motiv")
+    return laengen, fehler
+
+
 def besetzung():
     """{Motiv: {Figur: Collagefigur}} aus build-besetzung.py."""
     pfad = os.path.join(ORT, "besetzung.json")
@@ -243,9 +263,10 @@ def katalog_text(r):
          "  **eigen**: bringt seine Bühne mit, die Szene hat keine.",
          "- Dauer in Sekunden bis zu seinem Schluss oder **Schleife** (läuft bis zum Schnitt).",
          "- **zurück**: Die Szene geht danach weiter. Sonst bleibt sein letztes Bild stehen.",
+         "- **kurz**: Länge der Kurzfassungen, mit `kurz` (`EFFEKTE.md`, Kurz).",
          "- **grün**: trägt die eine grüne Stelle des Bildes.",
          "- **Collage**: Diese Figuren können Collagefiguren sein, mit `collage` (`COLLAGE.md`, Fertiges Motiv).", ""]
-    besetzt = besetzung()
+    besetzt, kurz = besetzung(), kurzfassungen(r)[0]
     zahl = lambda n: f"{n / FPS:.1f}".replace(".", ",") + " s"
     for kat, name in r["kategorien"].items():
         hier = [(k, e) for k, e in ef.items() if e["kategorie"] == kat]
@@ -267,6 +288,8 @@ def katalog_text(r):
                 teile.append("`ende`: " + ", ".join(f"`{n}` {zahl(b)}{' zurück' if d == 'szene' else ''}" for n, (b, d) in e["enden"].items()))
             else:
                 teile.append(zahl(e["ende"]) + (" zurück" if e["danach"] == "szene" else ""))
+            if k in kurz:
+                teile.append("kurz " + ", ".join(zahl(n) for n in kurz[k]))
             if e.get("varianten"):
                 teile.append("`variante`: " + ", ".join(f"`{x}`" for x in e["varianten"]))
             if e.get("gruen"):
@@ -386,6 +409,7 @@ def main():
         print(f"✓ Musterszenen für {len(namen)} Pakete")
         return
     r, fehler = register()
+    fehler = fehler or kurzfassungen(r)[1]
     if fehler:
         print("✗ Spezialeffekte:")
         for f in fehler:

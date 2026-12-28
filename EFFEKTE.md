@@ -94,6 +94,7 @@ Angaben stehen am Anfang der Dateien.
 | `weg` | nur `zeitlinie`: Dinge, die im früheren Bild noch fehlen, wenn es keine eigene Szene dafür gibt |
 | `variante` | eine der Fassungen, sonst die erste |
 | `ende` | einer der Schlüsse, sonst der erste |
+| `kurz` | das Motiv kürzer zeigen: `true` oder die Zahl der Bilder, die ihm bleiben (unten, Kurz) |
 | `collage` | Collagefiguren statt der gezeichneten, wo der Katalog „Collage“ nennt: `true`, ein Name oder `{Figur: Name}` ([`COLLAGE.md`](./COLLAGE.md), Fertiges Motiv) |
 | `takt` | `false`: nicht auf den Takt legen; eine Zahl: dieses Bild des Motivs ist der Höhepunkt (unten, Auf dem Takt) |
 | `klang` | `true`: der Klang, den die Klangbibliothek dem Motiv zuordnet; ein Name: dieser; eine Zahl: Bilder bis zum Ausklang (unten, Klang) |
@@ -107,6 +108,24 @@ Angaben stehen am Anfang der Dateien.
 - Kein fertiges Motiv, aber derselbe Weg: Mit `"art": "handlung"` beschreibt die Szene selbst, wie eine Figur oder die große Hand mit Dingen umgeht:
   [`HANDLUNG.md`](./HANDLUNG.md). Dort dürfen Einblendungen dabeistehen.
 - `scripts/build-kamera.py` prüft das. Beispiele: `effekt.json`, `effekt-wechsel.json`, `effekt-eigen.json`, `effekt-schleife.json` in `project/kamera/`.
+
+## Kurz
+
+Ein Motiv dauert so lange wie sein Witz, der Satz dazu ist oft kürzer. `"kurz": 170` gibt dem Motiv höchstens 170 Bilder, vom Stichwort bis zum
+nächsten Bild. Es gilt der kleinste Eingriff, der genügt:
+
+1. das ganze Motiv, höchstens 1,2-mal so schnell,
+2. seine Kurzfassung: ein späterer Einstieg, ein früherer Schluss, die Pointe bleibt,
+3. die Kurzfassung, höchstens 1,35-mal so schnell; manche Motive haben noch eine kürzere.
+
+- Reicht das nicht, nennt `build-kamera.py` die kleinste Zahl. Dann beginnt das Motiv früher im Satz, oder das nächste Bild kommt später.
+- `"kurz": true` nimmt die längste Kurzfassung im gezeichneten Tempo. Der Katalog nennt die Längen.
+- Die Kurzfassungen stehen in `project/effekte/kurz.json` als Strecken von Bildern. Mehrere Strecken gibt es nur, wo das Motiv selbst schneidet oder an
+  der Nahtstelle dasselbe Bild steht. `ganze_bilder` nennt Motive, die sich nicht zwischen zwei Bildern zeichnen lassen.
+- `takt` und das Bild in `geraeusch` zählen weiter im ganzen Motiv und müssen in der Kurzfassung vorkommen. Nur ein laufendes Geräusch, dessen
+  Bewegung schon vorher begann, setzt mit dem ersten Bild der Kurzfassung ein.
+- Eine Schleife läuft ohnehin bis zum Schnitt. Nennt die Szene einen Schluss (`ende`), bleibt nur das Tempo.
+- Ändert sich ein Motiv, wird seine Kurzfassung neu angesehen.
 
 ## Auf dem Takt
 
@@ -154,7 +173,8 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `project/effekte/kern/handlung.js`, `requisit*.js` | Handlungen und ihre Dinge ([`HANDLUNG.md`](./HANDLUNG.md)); auch ein Motiv darf Dinge aus `REQUISIT` zeichnen |
 | `project/effekte/kern/tiere.js` | Schwein und Elefant von vorn mit Mienen, Blick und Blinzeln ([`TIERE.md`](./TIERE.md)) |
 | `project/effekte/register.json` | alle Effekte mit ihren Angaben, erzeugt |
-| `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
+| `project/effekte/kurz.json` | Kurzfassungen der Motive (oben, Kurz), von Hand geschrieben |
+| `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, prüft `kurz.json`, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |
 | `scripts/build-takt.py` | misst Treffer und Ruhe jedes Effekts, schreibt `takt.json` |
 | `scripts/build-motivbilder.py` | zeichnet je Motiv ein kleines Bild am Höhepunkt nach `project/effekte/bilder/` für die Auswahl im VideoStudio; läuft nach `build-takt.py` von selbst |
