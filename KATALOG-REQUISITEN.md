@@ -25,7 +25,7 @@ Je Zeile: Name für `art`, was es ist. Dahinter Breite × Höhe (Bildpunkte; neb
 - `einmerkbuch` dickes Buch voller Einmerker, lässt sich nicht schließen (klafft 0 bis 1); text auf dem obersten Einmerker (300 × 190; mit beiden Händen; `werte`: `klafft` 1; Text; grün)
 - `fahrkarte` Fahrkarte mit Wort, wird gelocht (gelocht 0 bis 1) (230 × 96; mit beiden Händen; `werte`: `gelocht` 0; Text; Rückseite; grün)
 - `faltblatt` Faltblatt mit drei Seiten, faltet sich auf (60 × 130; mit beiden Händen; `werte`: `auf` 1)
-- `felder` großer Bogen mit Feldern: kopf (Wörter), reihen (Listen von Wörtern, leer = Strich, null = frei); Zeilen tauschen oder rücken ein, Spalten klappen auf (480 × 330; mit beiden Händen; `werte`: `voll` 1, `spalten` 9, `tausch` 0, `ruecke` 0; grün)
+- `felder` großer Bogen mit Feldern: kopf (Wörter), reihen (Listen von Wörtern, leer = Strich, null = frei); Zeilen tauschen oder rücken ein, Spalten klappen auf; rechts: Platz in jedem Feld für einen Haken (480 × 330; mit beiden Händen; `werte`: `voll` 1, `spalten` 9, `tausch` 0, `ruecke` 0; grün)
 - `feldformular` Formular; felder: bis sechs beschriftete Felder, inhalt: was darin steht; ohne felder zeilen: Zahl der Zeilen; zusatz: Feld, das unten aufklappt; knopf: Wort (230 × 320; mit beiden Händen; `werte`: `zeilen` 9, `dick` 0, `klappt` 0, `stern` 0, `streifen` 0; Text; grün)
 - `filmstreifen` Filmstreifen mit Bildern; schnitt teilt ihn in der Mitte (620 × 110; mit beiden Händen; `werte`: `schnitt` 0; grün)
 - `flieger` Papierflieger, Spitze rechts; falte: 0 ist noch das Blatt, 1 der fertige Flieger (184 × 84; mit beiden Händen; `werte`: `falte` 1; Text; grün)

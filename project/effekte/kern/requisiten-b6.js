@@ -30,14 +30,17 @@ Object.assign(REQUISIT, {
       }
       return s + z.kiste(-96, unten - 12, 192, 24) + z.zug(`M-84,${unten - 3}H84`, 3);
     } },
-  felder: { zweck: "großer Bogen mit Feldern: kopf (Wörter), reihen (Listen von Wörtern, leer = Strich, null = frei); Zeilen tauschen oder rücken ein, Spalten klappen auf", gruppe: "papier", b: 480, h: 330, griff: "vorn", duenn: true,
+  felder: { zweck: "großer Bogen mit Feldern: kopf (Wörter), reihen (Listen von Wörtern, leer = Strich, null = frei); Zeilen tauschen oder rücken ein, Spalten klappen auf; rechts: Platz in jedem Feld für einen Haken", gruppe: "papier", b: 480, h: 330, griff: "vorn", duenn: true,
     werte: { voll: 1, spalten: 9, tausch: 0, ruecke: 0 },
     zeichne(z, o) {
       const kopf = o.kopf || ["", "", ""], reihen = o.reihen || [["", "", ""], ["", "", ""], ["", "", ""], ["", "", ""]], m = Math.min(Math.max(o.spalten, 0.02), kopf.length), alle = kopf.length, br = 480 / alle, B = br * m, x0 = -240;
       const hk = kopf.some(Boolean) ? 54 : 0, hz = (330 - hk) / reihen.length, zahl = reihen.reduce((q, r) => q + r.length, 0); let s = z.kiste(x0, -330, B, 330), d = "", w = "";
       if (hk) s += z.kiste(x0, -330, B, hk, INK);
-      const ganz = Math.floor(m + 1e-6);
-      kopf.forEach((t, i) => { if (i < ganz) w += z.text(t, x0 + br * (i + 0.5), -330 + hk / 2, br - 16, hk - 16, { farbe: WEISS }); if (i && i <= m) d += `M${x0 + br * i},${-330 + hk}V0`; });
+      const ganz = Math.floor(m + 1e-6), frei = o.rechts || 0;
+      /* eine Schriftgröße für den Kopf und eine für alle Reihen: die des längsten Worts, damit keins ohne Grund hervortritt */
+      const gleich = (l, b, h) => Math.min(...l.filter(Boolean).map(t => z.satz(t, b * z.k, h * z.k).gr / z.k), 1e3);
+      const grKopf = gleich(kopf, br - 16, hk - 16), grFeld = gleich(reihen.flat(), br - 18 - frei - (o.rueckt ? 34 : 0), Math.min(hz - 14, 60));
+      kopf.forEach((t, i) => { if (i < ganz) w += z.text(t, x0 + br * (i + 0.5), -330 + hk / 2, br - 16, hk - 16, { farbe: WEISS, hoechst: grKopf }); if (i && i <= m) d += `M${x0 + br * i},${-330 + hk}V0`; });
       let nr = 0;
       reihen.forEach((r, i) => {
         const y = -330 + hk + hz * platz(i, o.neu, o.tausch), rein = (o.rueckt || []).includes(i) ? 34 * weich(o.ruecke) : 0, quer = o.neu && platz(i, o.neu, 1) !== i ? 26 * Math.sin(Math.PI * weich(o.tausch)) : 0;
@@ -45,7 +48,7 @@ Object.assign(REQUISIT, {
         r.forEach((t, j) => {
           const da = nr++ < o.voll * zahl - 1e-6; if (!da || j >= ganz || t === null) return;
           const x = x0 + br * j, gr = o.gruen && (o.feld || [0, 0])[0] === i && (o.feld || [0, 0])[1] === j; if (gr) w += z.kiste(x + 7, y + 7, br - 14, hz - 14, GRUEN, z.I);
-          w += t ? z.text(t, x + br / 2 + quer + rein / 2, y + hz / 2, br - 18 - rein, Math.min(hz - 14, 60)) : z.zug(`M${x + 16 + rein + quer},${y + hz / 2}h${(br - 44 - rein) * (0.5 + 0.5 * zufall(i * 7 + j + 1))}`, z.A);
+          w += t ? z.text(t, x + (br - frei) / 2 + quer + rein / 2, y + hz / 2, br - 18 - frei - rein, Math.min(hz - 14, 60), { hoechst: grFeld }) : z.zug(`M${x + 16 + rein + quer},${y + hz / 2}h${(br - 44 - rein) * (0.5 + 0.5 * zufall(i * 7 + j + 1))}`, z.A);
         });
       });
       s += z.zug(d) + w;
