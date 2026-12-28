@@ -15,7 +15,7 @@
 <body>
 <header class="kopf">
   <div>
-    <a class="nz-label" href="index.html">CI-Portal</a>
+    <a class="nz-label" id="portal" href="index.html">CI-Portal</a>
     <h1>CI-Editor</h1>
   </div>
   <div class="kopf__tun">
@@ -83,7 +83,7 @@
   <section class="rendern" id="rendern">
     <h2>Rendern</h2>
     <div id="nur-online">
-      <p>Gerendert wird auf Ihrem Rechner. Dort startet ein Doppelklick auf <code>animationssystem/ci-editor.bat</code> im Ordner <code>erklaervideos</code> diese Seite mit Speichern und Rendern. Das hier heruntergeladene Profil lässt sich dort hochladen.</p>
+      <p>Gerendert wird auf Ihrem Rechner. Dort zeigt das VideoStudio diese Seite im Bereich „Erscheinungsbild“, mit Speichern und Rendern. Das hier heruntergeladene Profil lässt sich dort hochladen.</p>
     </div>
     <div id="nur-lokal" hidden>
       <div class="zeile">
@@ -93,21 +93,15 @@
           <select class="nz-select" id="fassung"><option value="entwurf">Entwurf, halbe Auflösung</option><option value="film">Fertiger Film, Full HD</option></select></label>
       </div>
       <div class="knoepfe">
-        <button class="nz-btn nz-btn--secondary" id="speichern" type="button">Profil speichern</button>
+        <button class="nz-btn nz-btn--primary" id="speichern" type="button">Profil speichern</button>
         <button class="nz-btn nz-btn--primary" id="los" type="button">Speichern und rendern</button>
-        <button class="nz-btn nz-btn--ghost" id="halt" type="button" hidden>Abbrechen</button>
       </div>
-      <ul class="fehlt" id="fehlt"></ul>
-      <div class="schrift__wahl" id="studiowahl" hidden>
-        <label class="nz-field"><span class="nz-field__label">Ordner des VideoStudios</span>
-          <input class="nz-input mono" id="studio" spellcheck="false" placeholder="C:\…\videostudio"/></label>
-        <button class="nz-btn nz-btn--secondary nz-btn--sm" id="studio-merken" type="button">Übernehmen</button>
-      </div>
-      <div id="auftrag" hidden>
-        <p class="auftrag__schritt" id="schritt" role="status"></p>
-        <video id="film" controls playsinline hidden></video>
-        <p id="ablage" class="nz-small" hidden></p>
-        <details><summary>Protokoll</summary><pre id="protokoll"></pre></details>
+      <p id="schritt" role="status" hidden></p>
+      <div id="ergebnis" hidden>
+        <video id="film" controls playsinline></video>
+        <p id="ablage" class="nz-small"></p>
+        <p id="urteil"></p>
+        <ul class="funde" id="funde"></ul>
       </div>
     </div>
   </section>

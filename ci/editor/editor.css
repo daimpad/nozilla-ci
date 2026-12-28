@@ -11,6 +11,7 @@
 .flaeche { display: grid; grid-template-columns: minmax(360px, 460px) minmax(0, 1fr); gap: 0 40px; padding: 24px 32px 64px; max-width: 1680px; margin: 0 auto; }
 /* Die Vorschau bleibt beim Einstellen im Blick */
 .rechts { position: sticky; top: 0; align-self: start; min-width: 0; max-height: 100vh; overflow-y: auto; padding: 24px 6px 24px 0; margin-top: -24px; }
+.im-studio :is(.rechts, .regler) { padding-bottom: 140px; }        /* dort steht unten der laufende Auftrag */
 .vorschau__hinweis { margin: 10px 0 0; }
 .pruefung h2, .rendern h2, .regler legend { font-family: var(--nz-font-display); font-weight: 700; font-size: 24px; line-height: 1.2; }
 .pruefung h2, .rendern h2 { margin: 28px 0 10px; }
@@ -45,19 +46,16 @@
 .marke__bild { width: 100%; height: 110px; display: grid; place-items: center; border: var(--nz-stroke-rule) solid var(--nz-line); padding: 14px; }
 .marke__bild img { max-width: 100%; max-height: 80px; display: block; }
 
-.pruefung ul, .fehlt { list-style: none; padding: 0; margin: 0; }
-.pruefung li, .fehlt li { padding: 8px 0 8px 32px; position: relative; border-top: var(--nz-stroke-hair) solid var(--nz-line-soft); }
+.pruefung ul, .funde { list-style: none; padding: 0; margin: 0; }
+.pruefung li, .funde li { padding: 8px 0 8px 32px; position: relative; border-top: var(--nz-stroke-hair) solid var(--nz-line-soft); }
 .pruefung li::before { content: "✓"; position: absolute; left: 6px; font-weight: 700; }
 .pruefung li.ist-fehler::before { content: "✗"; color: var(--nz-c-warn); }
 .pruefung li.ist-hinweis::before { content: "·"; }
-.fehlt li { padding-left: 0; overflow-wrap: anywhere; }
-.fehlt:not(:empty) { margin-top: 16px; }
+.funde li { padding-left: 0; overflow-wrap: anywhere; }
 
-.auftrag__schritt { font-family: var(--nz-font-display); font-weight: 700; font-size: 20px; margin: 20px 0 10px; }
+#schritt, #ergebnis { margin-top: 20px; }
 #film { width: 100%; max-width: 960px; display: block; background: #000; border: var(--nz-stroke-rule) solid var(--nz-line); }
 #ablage { overflow-wrap: anywhere; }
-#protokoll { max-height: 280px; overflow: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border: var(--nz-stroke-hair) solid var(--nz-line); padding: 12px; }
-summary { cursor: pointer; margin: 12px 0; }
 
 /* ── Standbilder: 1920 × 1080, verkleinert mit --m ─────────────────────────── */
 .gross { border: var(--nz-stroke-rule) solid var(--nz-line); }
