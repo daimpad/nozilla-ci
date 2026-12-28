@@ -265,6 +265,11 @@ HAND = {
     "satz-als-regal-zerlegt": 179,
     "kerbe-fehlt-im-laib": 90,
     "wort-als-baguette": 56,
+    "wiese-mit-aktenschraenken": 212,
+    "schuhloeffel-zur-miete": 180,
+    "treppe-hinter-dem-aufzug": 106,
+    "zweite-kulisse": 74,
+    "rathaus-am-nagel": 207,
 }
 
 
