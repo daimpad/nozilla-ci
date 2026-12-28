@@ -486,8 +486,9 @@ const p112banane = (() => {
 /* ---- 1125 Drei Gesten, ein Stempel ---------------------------------------- */
 const p112gesten = (() => {
   const G = 4.5, Y = 950, KX = 1010, WX = 1010, WY = 372, LAUT = 66, HIT = 116, AUF = 132, POSE = 166;
-  const BAUCH = "M-8,-92C-74,-92 -108,-44 -104,8C-100,60 -62,92 0,92C62,92 100,60 104,8C108,-44 74,-92 8,-92Z", TUELLE = "M88,46C140,44 132,-10 150,-52L190,-66C170,-16 176,70 92,78", HENKEL = "M-92,-42C-176,-74 -190,62 -92,44";
-  const kanne = (w, fuell, knopf) => strich(HENKEL, w * 2.1) + form(TUELLE, fuell, w) + form(BAUCH, fuell, w) + form("M-52,-88C-40,-116 40,-116 52,-88Z", fuell, w) + ring(0, -124, 15, knopf, w);
+  const BAUCH = "M-8,-92C-74,-92 -108,-44 -104,8C-100,60 -62,92 0,92C62,92 100,60 104,8C108,-44 74,-92 8,-92Z", TUELLE = "M58,-22C116,-14 126,-52 146,-88L190,-96C182,-30 150,66 46,60Z", HENKEL = "M-74,-54C-186,-92 -196,74 -74,46", DECKEL = "M-56,-86C-44,-122 44,-122 56,-86Z";
+  /* Tülle und Henkel stecken im Bauch: erst sie, dann der Bauch darüber, zuletzt Deckel und Knopf */
+  const kanne = (w, fuell, knopf) => { const hell = fuell === WEISS; return strich(HENKEL, hell ? 30 : 22) + (hell ? strich(HENKEL, 30 - 2 * w, WEISS) : "") + form(TUELLE, fuell, w) + form(BAUCH, fuell, w) + ring(0, -126, 14, knopf, w) + form(DECKEL, fuell, w) + (hell ? "" : strich("M-54,-82H54", 5, WEISS)); };
   /* Bahn einer Kurve, die beim Zeigen wächst */
   const zug = (p, u, w) => u <= 0 ? "" : strich(kurve(p.slice(0, Math.max(2, Math.ceil(p.length * u)))), w);
   const kreis = (x, y, r, a = 0, n = 28, e = 1.02) => Array.from({ length: n + 1 }, (_, i) => { const w = a + i / n * PI2 * e; return [x + r * Math.cos(w), y + r * Math.sin(w)]; });

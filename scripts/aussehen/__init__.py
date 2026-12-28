@@ -13,7 +13,7 @@ import functools
 from shapely.ops import linemerge
 
 from . import haare, kleidung, koerper, kopf
-from .grund import INK, KO, MUSTER, WEISS, Form, Koerper, Point, Polygon, R, U, affinity, box, cs, flach, sn
+from .grund import INK, KO, MUSTER, WEISS, Form, Gestell, Koerper, Point, Polygon, R, U, affinity, box, cs, flach, sn
 
 REIHE = (
     "statur",
@@ -58,7 +58,7 @@ def schluessel(name):
 
 
 def _gruppe(name):
-    if "bart" in name.lower() or name in ("Schnauzer", "Henriquatre", "Koteletten"):
+    if "bart" in name.lower() or name in ("Schnauzer", "Koteletten"):
         return "bart"
     return "brille" if "brille" in name.lower() or name == "Monokel" else "kopfbedeckung"
 
@@ -103,6 +103,16 @@ def skala(namen):
 
 def hat_brille(namen):
     return any(t["gruppe"] == "brille" for t in _ordnung(tuple(namen)))
+
+
+def glaeser(namen):
+    """Das Gestell der Brille (grund.py, Gestell), None ohne Brille; ein Monokel hat keins."""
+    return next((p for t in _ordnung(tuple(namen)) if t["gruppe"] == "brille" for p in t.get("kopf", ()) if isinstance(p, Gestell)), None)
+
+
+def baertig(namen):
+    """Liegt ein Bart über dem Mund (Schnauzbart, Vollbart)? Er bleibt immer unter den Augen."""
+    return any(t.get("mund_zu") or t.get("mund_haar") for t in _ordnung(tuple(namen)))
 
 
 def mund(namen, mund):

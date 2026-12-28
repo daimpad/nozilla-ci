@@ -485,25 +485,31 @@ const p100griff = (() => {
 /* ---- 1003 Zapfhahn am Baum ---------------------------------------------- */
 const p100zapf = (() => {
   const B = 900, SX = 700, HX = 936, HY = 560, TAKT = 13, VOLL = 74, WECHSEL = 82, NEU = 112, G = 3.6, FX = 1122;
-  const RINDE = [[0.1, -20, 260], [0.22, 120, 420], [0.3, -200, 60], [0.42, 200, 500], [0.5, -160, 150], [0.6, 260, 560], [0.68, -60, 220], [0.8, 60, 330], [0.88, -220, 0], [0.34, 420, 760], [0.74, 460, 800], [0.16, 540, 820], [0.55, 640, 840]];
+  const RISSE = [[-128, -300, 300, 7], [-96, 120, 330, 5], [-120, 520, 250, 6], [-20, -140, 260, 4], [10, 210, 330, 7], [-34, 610, 210, 5], [62, -330, 290, 5], [84, 60, 260, 4], [70, 400, 380, 6], [122, -120, 240, 5], [126, 250, 200, 4], [118, 560, 250, 6]];
   const stamm = [[SX - 210, -420], [SX - 172, -100], [SX - 164, 320], [SX - 178, 640], [SX - 236, 820], [SX - 400, 912], [SX - 250, 902], [SX - 120, 928], [SX + 20, 906], [SX + 150, 930], [SX + 270, 900], [SX + 400, 906], [SX + 232, 812], [SX + 176, 640], [SX + 164, 320], [SX + 176, -100], [SX + 220, -420]];
   const krone = (() => { const l = [], n = 17; for (let i = 0; i < n; i++) { const a = i * PI2 / n + 0.2; l.push([SX + 980 * Math.cos(a), -900 + 640 * Math.sin(a), 270 + 60 * zufall(i)]); } return l; })();
   const laub = krone.map(([x, y, r]) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`).join("");
-  const glas = (fuell, u) => { const h = 118 * u, b = y => 46 + 12 * y / 150; return form("M-58,-150H58L46,0H-46Z", WEISS, 4.5) + (u > 0 ? form(`M${-b(h)},${-h}H${b(h)}L46,0H-46Z`, fuell, 3.5) : "") + strich("M-40,-132L-34,-40", 3.5); };
-  const stumpf = () => form(`M${HX - 96},${B - 92}V${B + 18}Q${HX},${B + 40} ${HX + 96},${B + 18}V${B - 92}Z`) + `<ellipse cx="${HX}" cy="${B - 92}" rx="96" ry="20" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/><ellipse cx="${HX}" cy="${B - 92}" rx="58" ry="11" fill="none" stroke="${INK}" stroke-width="${r1(3 * Q)}"/>`;
+  /* Glas mit dickem Boden: Rand und Spiegel als Ellipsen, die Wand leicht geschwungen */
+  const LAUB = Array.from({ length: 34 }, (_, i) => { const a = i * 2.399 + 0.5, r = Math.sqrt((i + 1) / 35); return [Math.round(960 * r * Math.cos(a)), Math.round(-930 + 560 * r * Math.sin(a)), Math.round(50 * zufall(i + 7) - 25), r1(0.9 + 0.5 * zufall(i + 31))]; }).filter(([x, y]) => Math.abs(x) > 470 || y < -960);
+  const glas = (fuell, u) => { const h = 14 + 106 * u, b = y => 40 + 17 * Math.pow(y / 150, 1.5), rand = `<ellipse cx="0" cy="-150" rx="57" ry="9" fill="none" stroke="${INK}" stroke-width="${r1(3.5 * Q)}"/>`; return form("M-57,-150C-52,-100 -42,-50 -40,-8Q-38,4 0,5Q38,4 40,-8C42,-50 52,-100 57,-150A57,9 0 0 1 -57,-150Z", WEISS, 4.5) + (u > 0 ? form(`M${r1(-b(h))},${r1(-h)}C${r1(-b(h * 0.66))},${r1(-h * 0.66)} -40,-40 -38,-14Q0,-6 38,-14C40,-40 ${r1(b(h * 0.66))},${r1(-h * 0.66)} ${r1(b(h))},${r1(-h)}Z`, fuell, 3) + `<ellipse cx="0" cy="${r1(-h)}" rx="${r1(b(h))}" ry="7" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(3 * Q)}"/>` : strich("M-38,-14Q0,-6 38,-14", 3)) + rand + strich("M-43,-128C-39,-100 -34,-74 -31,-46", 3.5); };
+  const stumpf = () => form(`M${HX - 96},${B - 92}C${HX - 92},${B - 50} ${HX - 94},${B - 10} ${HX - 122},${B + 22}Q${HX - 70},${B + 20} ${HX - 44},${B + 34}Q${HX + 4},${B + 22} ${HX + 50},${B + 36}Q${HX + 84},${B + 20} ${HX + 124},${B + 20}C${HX + 96},${B - 10} ${HX + 93},${B - 50} ${HX + 96},${B - 92}Z`) + strich(`M${HX - 66},${B - 62}q8,36 -4,66M${HX - 14},${B - 58}q-7,30 2,58M${HX + 34},${B - 60}q8,40 0,72M${HX + 70},${B - 58}q-5,22 4,44`, 3.5) + `<ellipse cx="${HX}" cy="${B - 92}" rx="96" ry="20" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/><ellipse cx="${HX}" cy="${B - 92}" rx="66" ry="12.5" fill="none" stroke="${INK}" stroke-width="${r1(3 * Q)}"/><ellipse cx="${HX + 4}" cy="${B - 91}" rx="36" ry="6" fill="none" stroke="${INK}" stroke-width="${r1(2.6 * Q)}"/>`;
   const GL = Array.from({ length: 11 }, (_, i) => [1500 + i * 150, B + 6 + (i % 2) * 34]);
   return film("p100z", 262, function (f, R) {
     const [cx, cy, k] = lauf(f, [[0, [930, 640, 2.5]], [66, [940, 640, 2.4]], [104, [1010, 640, 1.5]], [150, [1120, 560, 1.12]], [208, [1300, -410, 0.375]], [262, [1310, -420, 0.37]]]); sicht(k);
     let s = "";
     /* Krone: ein Umriss um viele Ballen, dahinter die Äste */
     s += `<g fill="${WEISS}" stroke="${INK}" stroke-width="${r1(11 * Q)}">${laub}</g><g fill="${WEISS}">${laub}<ellipse cx="${SX}" cy="-900" rx="960" ry="620"/></g>`;
-    s += strich([[-560, -1080, 150], [-180, -1290, 170], [330, -1180, 180], [610, -900, 140], [-640, -760, 130], [60, -960, 150], [-330, -940, 120], [380, -720, 130]].map(([x, y, r]) => `M${SX + x},${y}q${r * 0.5},${-r * 0.5} ${r},0M${SX + x + r * 0.35},${y + 60}q${r * 0.3},${-r * 0.3} ${r * 0.6},0`).join(""), 4.5);
+    /* Laub: Büschel aus Bögen und einzelne Blätter, gestreut statt gereiht */
+    s += LAUB.map(([x, y, w, g], i) => i % 3 ? bei(SX + x, y, strich("M-60,14q14,-40 46,-30q10,-30 44,-18q26,-14 40,18", 5), ` rotate(${w}) scale(${g})`) : bei(SX + x, y, form("M0,0C12,-34 44,-44 78,-36C66,-4 38,14 0,0Z", WEISS, 5) + strich("M0,0L48,-22", 4), ` rotate(${w}) scale(${g})`)).join("");
     s += steg(120, 3100, B - 50, B + 86, 70, 30);
-    s += form(`M${SX - 210},-420C${SX - 230},-560 ${SX - 420},-620 ${SX - 500},-760L${SX - 420},-790C${SX - 340},-660 ${SX - 200},-640 ${SX - 90},-560L${SX - 60},-840H${SX + 40}L${SX + 70},-570C${SX + 190},-640 ${SX + 300},-700 ${SX + 360},-820L${SX + 450},-780C${SX + 400},-640 ${SX + 250},-560 ${SX + 220},-420Z`);
+    s += form(`M${SX - 210},-420C${SX - 230},-560 ${SX - 420},-610 ${SX - 540},-800C${SX - 450},-720 ${SX - 420},-700 ${SX - 372},-694C${SX - 384},-760 ${SX - 380},-800 ${SX - 366},-860C${SX - 346},-770 ${SX - 330},-690 ${SX - 268},-650C${SX - 210},-620 ${SX - 140},-600 ${SX - 92},-566C${SX - 70},-680 ${SX - 96},-790 ${SX - 40},-960C${SX - 30},-860 ${SX - 24},-800 ${SX + 6},-760C${SX + 20},-820 ${SX + 50},-860 ${SX + 90},-890C${SX + 54},-800 ${SX + 40},-690 ${SX + 76},-580C${SX + 180},-640 ${SX + 280},-690 ${SX + 350},-850C${SX + 352},-790 ${SX + 350},-760 ${SX + 342},-726C${SX + 400},-740 ${SX + 440},-770 ${SX + 500},-830C${SX + 440},-660 ${SX + 250},-580 ${SX + 220},-420Z`);
     s += form(kurve(stamm) + "Z") + ohne(SX - 206, -432, 422, 26, WEISS);
-    s += strich(RINDE.map(([u, a, b], i) => { const x = SX - 160 + 320 * u, w = 9 * (i % 2 ? 1 : -1); return `M${r1(x)},${a}q${w},${r1((b - a) / 4)} 0,${r1((b - a) / 2)}t0,${r1((b - a) / 2)}`; }).join("") + `M${SX - 70},-330q14,120 -4,200M${SX + 60},-380q-16,110 6,210`, 4) + `<ellipse cx="${SX - 66}" cy="438" rx="30" ry="46" fill="${INK}"/>` + strich(`M${SX - 66},370a50,68 0 1 0 1,0`, 4);
+    /* Rinde: Schuppen, die auslaufen, zum Fuß hin auseinander; Astloch mit Wulst */
+    s += RISSE.map(([x, y, l, w], i) => { const b = i % 2 ? 1 : -1, u = SX + x * (y + l > 700 ? 1.06 : 1); return `<path d="M${u},${y}C${u + b * 16},${y + l * 0.3} ${u - b * 12},${y + l * 0.62} ${u + b * 5},${y + l}C${u - b * 4 - b * w},${y + l * 0.64} ${u + b * 16 + b * w},${y + l * 0.34} ${u},${y}Z" fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * Q)}" stroke-linejoin="round"/>` + strich(`M${u + b * 22},${y + l * 0.2}q${b * 9},${r1(l * 0.16)} ${-b * 1},${r1(l * 0.34)}`, 3); }).join("");
+    s += form(`M${SX - 66},372C${SX - 108},376 ${SX - 112},494 ${SX - 68},502C${SX - 22},498 ${SX - 24},378 ${SX - 66},372Z`, WEISS, 4) + `<path d="M${SX - 68},394C${SX - 92},400 ${SX - 92},476 ${SX - 66},482C${SX - 44},474 ${SX - 42},402 ${SX - 68},394Z" fill="${INK}"/>`;
+    s += strich([[-330, 0], [-296, 1], [300, 0], [336, 1]].map(([x, q]) => `M${SX + x},${B + 6 + q * 12}q-4,-26 -16,-38M${SX + x},${B + 6 + q * 12}q0,-30 4,-48M${SX + x},${B + 6 + q * 12}q6,-22 20,-32`).join(""), 4);
     /* Hahn: steckt im Stamm, grüner Griff */
-    s += kiste(SX + 158, HY - 34, 26, 68, INK, 4) + form(`M${SX + 184},${HY - 17}H${HX - 26}Q${HX + 20},${HY - 17} ${HX + 20},${HY + 30}V${HY + 50}H${HX - 20}V${HY + 34}Q${HX - 20},${HY + 17} ${HX - 38},${HY + 17}H${SX + 184}Z`) + kiste(HX - 66, HY - 52, 14, 36, INK, 3) + kiste(HX - 96, HY - 70, 74, 20, GRUEN, 4.5);
+    s += form(`M${SX + 156},${HY - 40}Q${SX + 190},${HY - 34} ${SX + 190},${HY}Q${SX + 190},${HY + 34} ${SX + 156},${HY + 40}Z`, INK, 4) + form(`M${SX + 188},${HY - 15}C${SX + 206},${HY - 15} ${SX + 206},${HY - 24} ${HX - 58 - 22},${HY - 24}H${HX - 38}C${HX - 28},${HY - 17} ${HX - 20},${HY - 17} ${HX - 10},${HY - 15}C${HX + 14},${HY - 8} ${HX + 20},${HY + 10} ${HX + 20},${HY + 36}H${HX + 25}V${HY + 50}H${HX - 25}V${HY + 36}H${HX - 19}C${HX - 19},${HY + 22} ${HX - 26},${HY + 17} ${HX - 40},${HY + 19}C${HX - 52},${HY + 26} ${HX - 68},${HY + 26} ${HX - 80},${HY + 18}C${SX + 206},${HY + 14} ${SX + 200},${HY + 15} ${SX + 188},${HY + 15}Z`, WEISS, 4.5) + strich(`M${HX - 19},${HY + 36}H${HX + 20}`, 3) + form(`M${HX - 69},${HY - 24}L${HX - 65},${HY - 54}H${HX - 53}L${HX - 49},${HY - 24}Z`, INK, 3) + form(`M${HX - 104},${HY - 70}C${HX - 90},${HY - 78} ${HX - 74},${HY - 72} ${HX - 59},${HY - 72}C${HX - 44},${HY - 72} ${HX - 28},${HY - 78} ${HX - 14},${HY - 70}C${HX - 12},${HY - 56} ${HX - 34},${HY - 54} ${HX - 59},${HY - 52}C${HX - 84},${HY - 54} ${HX - 106},${HY - 56} ${HX - 104},${HY - 70}Z`, GRUEN, 4.5);
     /* Tropfen: alle 13 Bilder einer, der Pegel springt mit jedem */
     const n = f % TAKT, nr = Math.floor(f / TAKT), aus = [HX, HY + 52], offen = f < WECHSEL + 6 || f > NEU - 8, pegel = (von, m) => klemme((Math.floor((f - von) / TAKT + 0.35)) / m);
     const stand1 = Math.min(1, 0.34 + 0.11 * Math.floor((f + 4) / TAKT)), stand2 = Math.min(0.6, 0.12 * Math.max(0, Math.floor((f + 4 - NEU) / TAKT)));
@@ -514,18 +520,17 @@ const p100zapf = (() => {
     const u1 = sanft(lin(f, WECHSEL - 8, 9)), weg1 = sanft(lin(f, WECHSEL + 2, 13)), reicht = sanft(lin(f, NEU - 16, 12)), los = sanft(lin(f, NEU, 9));
     let P = spiel(f, { wer: "schiebermuetze", x: FX + 420, y: B + 34, g: G, blick: 270, saat: 5 }, [[34, "geh", FX, { dauer: 38 }]]); if (f >= NEU + 8) { const t = tritt(f, NEU + 8, 18, FX, FX + 104, B + 34, G, 270); P.x = t.x; P.beine = t.beine; }
     P = { ...P, ...miene(f, [[0, "ruhig", { mund: "laecheln" }], [WECHSEL + 14, "froh", { augen: "punkt" }], [NEU + 8, "sorge", { seh: [-0.5, -1], mund: "schief" }], [196, "ratlos", { seh: [-0.4, -1], mund: "ruhig" }], [226, "froh"]]) };
-    const g1 = [mische(HX, P.x - 88, weg1), mische(B - 92, B - 78, weg1) - 60 * Math.sin(Math.PI * weg1)], g2 = [mische(FX + 70, HX, reicht), mische(B - 60, B - 92, reicht) - 50 * Math.sin(Math.PI * reicht)];
+    const g1 = [mische(HX, P.x - 88, weg1), mische(B - 92, B - 78, weg1) - 60 * Math.sin(Math.PI * weg1)], trag = [P.x - 46, B + 34 - 27 * G + 62], g2 = [mische(trag[0], HX, reicht), mische(trag[1], B - 92, reicht) - 70 * Math.sin(Math.PI * reicht)];
     const kopfhoch = sanft(lin(f, NEU + 6, 12)); if (kopfhoch) P.kopf = { neig: -12 * kopfhoch, dy: 0 };
     const haelt1 = f >= WECHSEL, glasHand = haelt1 ? g1 : [HX, B - 92];
-    P.arme = [greif([glasHand[0] + 46, glasHand[1] - 70], u1 * (f < 176 ? 1 : 1), { hand: "faust", haelt: haelt1 }), f > NEU - 20 ? greif([g2[0] + 50, g2[1] - 60], sanft(lin(f, NEU - 20, 6)) * (1 - los), { hand: "faust", haelt: f < NEU }) : {}];
-    if (f < 36) P.arme = [{}, {}];
+    P.arme = [greif([glasHand[0] + 46, glasHand[1] - 70], u1 * (f < 176 ? 1 : 1), { hand: "faust", haelt: haelt1 }), greif([g2[0] + 48, g2[1] - 62], 1 - los, { hand: "faust", haelt: f < NEU })];
     if (!haelt1) s += bei(HX, B - 92, glas(R, stand1));
     if (n >= 6 && offen) { const y = aus[1] + 12 + 2.6 * (n - 6) ** 2 * 1.9; if (y < ty - 14) s += form(`M${aus[0]},${r1(y - 14)}q-13,20 0,26q13,-6 0,-26Z`, R, 3.5); }
     if (n < 6 && nr && (f < WECHSEL || f > NEU)) s += schlag(n, HX, ty, 14, 3, -2.3, -0.8, 12, 4);
     if (f >= NEU) s += bei(HX, B - 92, glas(R, stand2));
     /* die Reihe der vollen Gläser hinter der Figur */
     s += GL.map(([x, y]) => bei(x, y + 22, glas(R, 1))).join("");
-    P.vorn = (haelt1 ? bei(g1[0], g1[1], glas(R, 1)) : "") + (reicht > 0.45 && f < NEU ? bei(g2[0], g2[1], glas(R, 0)) : ""); if (f > NEU - 20 && reicht <= 0.45) P.hinten = bei(g2[0], g2[1], glas(R, 0));
+    const voll = haelt1 ? bei(g1[0], g1[1], glas(R, 1)) : "", leer = f < NEU ? bei(g2[0], g2[1], glas(R, 0)) : ""; P.hinten = voll; P.ding = leer; /* das leere Glas bringt die Figur mit: nahe Hand; das volle nimmt die ferne */
     s += stelle(P).svg;
     return kamera(cx, cy, k, s);
   });
@@ -595,18 +600,21 @@ const p100trichter = (() => {
     const [cx, cy, k] = lauf(f, [[0, [900, 610, 1.12]], [60, [960, 620, 1.12]], [W3[0], [930, 600, 1.16]], [150, [1010, 520, 1.6]], [170, [980, 530, 1.5]], [GIBT + 4, [860, 560, 1.3]], [256, [880, 590, 1.18]]]); sicht(k);
     /* Verbeugung: der Kelch dreht sich um den Balg am Hals */
     const beugt = 34 * sanft(lin(f, BUECK, 14)) * (1 - sanft(lin(f, GIBT + 6, 18))) + 15 * Math.sin(Math.PI * sanft(lin(f, DANK, 20))), wackelt = f > W3[1] && f < 168 ? 2.6 * Math.sin((f - W3[1]) * 0.9) * lin(f, W3[1], 8) : 0, w = -beugt + wackelt;
-    const um = ([x, y]) => { const a = w * Math.PI / 180, dx = x - TX, dy = y - HALS; return [TX + dx * Math.cos(a) - dy * Math.sin(a), HALS + dx * Math.sin(a) + dy * Math.cos(a)]; };
+    /* Gestell und Rohr neigen sich mit: Die Füße stehen, die Streben kippen aus dem Boden, der Hals wandert, der Kelch dreht sich dort weiter */
+    const kippt = Math.tan(w * 0.42 * Math.PI / 180), neigt = ([x, y]) => [x - (B - y) * -kippt, y], NX = neigt([TX, HALS])[0];
+    const um = ([x, y]) => { const a = w * Math.PI / 180, dx = x - TX, dy = y - HALS; return [NX + dx * Math.cos(a) - dy * Math.sin(a), HALS + dx * Math.sin(a) + dy * Math.cos(a)]; };
     /* Schlucken: eine Beule läuft den Kelch und das Rohr hinunter */
     const beule = [W1[1], W2[1]].map(t => lin(f, t + 2, 22)).find(u => u > 0 && u < 1) || 0, drueckt = f > 140 && f < 166 ? 14 * Math.abs(Math.sin((f - 140) * 0.24)) : 0;
     let s = steg(90, 1840, B - 40, B + 46, 40, 22);
     s += kiste(FX - 150, PY - 8, 290, B - PY + 8) + strich(`M${FX - 150},${PY + 62}H${FX + 140}`, 4) + kiste(FX - 170, PY - 30, 330, 24, INK, 4);
     /* Kiste mit dem, was durchgeht */
     const KX = 1480, fertig = [W1[1] + 34, W2[1] + 34];
-    const rohr = [[TX, HALS + 30], [TX, 700], [TX, 760], [TX + 40, 800], [TX + 130, 800], [TX + 270, 800], [KX - 96, 804]];
+    const rohr = [um([TX, HALS + 24]), um([TX, HALS + 62]).map((v, i) => i ? v : mische(v, neigt([TX, 700])[0], 0.3)), [mische(TX, neigt([TX, 760])[0], 0.8), 760], [TX + 40 + 110 * kippt, 800], [TX + 130, 800], [TX + 270, 800], [KX - 96, 804]];
     s += kiste(KX - 130, B - 132, 300, 146) + [KX - 90, KX - 10, KX + 72].map((x, i) => i < 1 ? bei(x + 10, B - 126, klotz(38)) : "").join("");
     fertig.forEach((t, i) => { const u = lin(f, t - 6, 8); if (u > 0) s += bei(mische(KX - 74, KX + 10 + i * 82, u), mische(812, B - 126, u * u) + (u >= 1 ? 6 * Math.abs(feder(f - t - 2, 1, 0.9, 4)) : 0), klotz(38)); });
     s += kiste(KX - 130, B - 116, 300, 146) + strich(`M${KX - 130},${B - 66}H${KX + 170}M${KX - 130},${B - 18}H${KX + 170}`, 3.5);
-    s += [-190, 190].map(d => kiste(TX + d - 13, HALS - 60, 26, B - HALS + 60)).join("") + kiste(TX - 204, HALS + 40, 408, 24);
+    const strebe = (x, y, b, h) => eck([[x, y], [x + b, y], [x + b, y + h], [x, y + h]].map(neigt));
+    s += [-190, 190].map(d => strebe(TX + d - 13, HALS - 60, 26, B - HALS + 60)).join("") + strebe(TX - 204, HALS + 40, 408, 24);
     const d = kurve(rohr); s += strich(d, 74) + strich(d, 64, WEISS);
     if (beule > 0.35) { const v = (beule - 0.35) / 0.65, i = Math.min(5, Math.floor(v * 6)), q = punkt(rohr[i], rohr[i + 1], v * 6 - i); s += ring(q[0], q[1], 50) + ohne(q[0] - 1, q[1] - 1, 2, 2, WEISS) + strich(d, 60, WEISS) + `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r1(47.5)}" fill="${WEISS}"/>`; }
     s += kiste(KX - 118, 762, 26, 84, INK, 4);
@@ -624,8 +632,8 @@ const p100trichter = (() => {
     const dick = beule > 0 && beule < 0.4 ? 22 * Math.sin(Math.PI * beule / 0.4) : 0, backe = drueckt * 1.4;
     const kelchH = `<ellipse cx="0" cy="${RAND - HALS}" rx="262" ry="44" fill="${INK}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/>`;
     const kelchV = form(`M-262,${RAND - HALS}Q${-190 - backe - dick},${-120} ${-52 - dick * 0.5},0H${52 + dick * 0.5}Q${190 + backe + dick},-120 262,${RAND - HALS}A262,44 0 0 1 -262,${RAND - HALS}Z`) + strich(`M-262,${RAND - HALS}A262,44 0 0 0 262,${RAND - HALS}`, 13) + GESICHT.miene(0, -146, 1.32, seh(f), { ab: 38, w: 5.4 });
-    s += gedreht(TX, HALS, w, kelchH) + wurf + (f < GIBT - 9 ? gross : "") + gedreht(TX, HALS, w, kelchV) + (f >= GIBT - 9 ? gross : "");
-    s += [0, 1, 2].map(i => kiste(TX - 58 + i * 5, HALS - 6 + i * 13, 116 - i * 10, 13, INK, 4)).join("");
+    s += gedreht(NX, HALS, w, kelchH) + wurf + (f < GIBT - 9 ? gross : "") + gedreht(NX, HALS, w, kelchV) + (f >= GIBT - 9 ? gross : "");
+    s += [0, 1, 2].map(i => gedreht(...um([TX, HALS + i * 13]), w, kiste(-58 + i * 5, -6, 116 - i * 10, 13, INK, 4))).join("");
     /* Figur auf dem Podest: wirft, wartet, bekommt zurück */
     const P0 = { wer: "seitenscheitel", x: FX, y: PY - 20, g: G, blick: 90, saat: 6 }; let P = { ...P0, lid: f > 250 ? 0 : MENSCH.lid(f, 6), ...miene(f, [[0, "ruhig", { mund: "laecheln" }], [W1[1], "froh", { augen: "punkt" }], [W2[1], "froh", { augen: "punkt" }], [W3[1] + 2, "staunt"], [150, "sorge"], [BUECK + 4, "ruhig"], [GIBT + 4, "ratlos", { seh: [0.6, 0.6] }], [DANK + 8, "ruhig", { mund: "schief" }]]), beine: fussstand(FX, PY - 20, G, 90), arme: [{}, {}] };
     const holt = [[-6, W1], [44, W2], [94, W3]].find(([a, t]) => f >= a && f < t[1] + 6);
@@ -664,7 +672,7 @@ const p100ernte = (() => {
     return s;
   };
   const krume = [[-26, -8, 5], [22, -6, 6], [-12, -14, 4], [34, 2, 4], [-38, 2, 4]];
-  const seh = GESICHT.mime([{ da: 0, auf: 0, mb: 0 }], [[92, 9, ["ruhig", { bx: -0.8, by: -0.3, mb: 14 }]], [106, 8, ["angst", { bx: -0.9, by: -0.5 }]], [118, 6, ["kneift"]], [150, 7, { auf: 0.9, aufl: 0, bl: 1, bh: 0.6, braue: -6, bx: 0.2, by: -0.4, mk: -0.2, mb: 14 }], [162, 8, ["skeptisch", { auf: 0.95, bh: 0.7, bx: -0.7, by: 0.5 }]], [184, 8, ["skeptisch", { auf: 0.9, bh: 0.6, bx: 0.9, by: -0.2 }]], [252, 10, ["skeptisch", { auf: 0.78, bh: 0.3, braue: 8, bx: 1, by: -0.4, mk: -0.55 }]]], 1);
+  const seh = GESICHT.mime([{ da: 0, auf: 0, mb: 0 }], [[92, 9, ["ruhig", { bx: -0.8, by: -0.3, mb: 14 }]], [106, 8, ["angst", { bx: -0.9, by: -0.5 }]], [118, 6, ["kneift"]], [150, 7, { auf: 0.9, aufl: 0, bl: 1, bh: 0.6, braue: -6, bx: 0.2, by: -0.4, mk: -0.2, mb: 14 }], [162, 8, ["skeptisch", { auf: 0.95, bh: 0.7, bx: -0.7, by: 0.5 }]], [184, 8, ["ruhig", { bx: 0.9, by: -0.2 }]], [222, 10, ["froh", { bx: 1, by: -0.2 }]]], 1);
   return film("p100e", 276, function (f, R) {
     const [cx, cy, k] = lauf(f, [[0, [430, 660, 1.36]], [40, [560, 660, 1.34]], [84, [880, 650, 1.4]], [108, [1040, 655, 1.62]], [156, [1040, 655, 1.6]], [204, [1470, 610, 1.18]], [246, [1100, 610, 0.88]], [264, [1090, 606, 0.87]]]); sicht(k);
     const P0 = { wer: "locken-kurz", x: ST[0], y: B, g: G, blick: 90, saat: 3, ...MIENE.ruhig, mund: "laecheln" };
@@ -703,7 +711,7 @@ const p100nacht = (() => {
   /* Der Wagen: Mitte zwischen den Rädern bei x; der Greifer sitzt vor der Ladefläche und reicht nach hinten zum Gartentor */
   const fahr = f => bahn(f, GX[0] + WAG, [52, 48, GX[1] + WAG], [142, 44, GX[2] + WAG], [RAUS, 36, 3980]);
   const korb = (inhalt, gruen) => inhalt + form("M-62,-74H62L46,0H-46Z") + strich("M-57,-50H57M-52,-26H52M-30,-72L-22,-2M0,-72V-2M30,-72L22,-2", 3.4) + kiste(-68, -84, 136, 16, WEISS, 4.5) + strich("M-52,-84C-50,-156 50,-156 52,-84", 13) + strich("M-52,-84C-50,-156 50,-156 52,-84", 5, gruen ? GRUEN : WEISS);
-  const RUEBE = "M0,0C-34,-4 -30,-46 0,-46C30,-46 34,-4 0,0Z", gemuese = art => art === 0 ? [-34, 0, 34].map((x, i) => bei(x, -70 - (i === 1 ? 12 : 0), form(RUEBE) + strich("M0,-46q-3,-14 -12,-20M0,-46q3,-14 12,-20", 4))).join("") : [-36, -10, 18, 40].map((x, i) => gedreht(x, -66, -16 + i * 10, form("M-11,0Q-12,-54 0,-72Q12,-54 11,0Z") + strich("M0,-72q-10,-12 -8,-24M0,-72q8,-12 12,-20", 4))).join("");
+  const RUEBE = "M0,0C-34,-4 -30,-46 0,-46C30,-46 34,-4 0,0Z", gemuese = art => art === 0 ? [-34, 0, 34].map((x, i) => bei(x, -70 - (i === 1 ? 12 : 0), form(RUEBE, GRUEN) + strich("M0,-46q-3,-14 -12,-20M0,-46q3,-14 12,-20", 4))).join("") : [-36, -10, 18, 40].map((x, i) => gedreht(x, -66, -16 + i * 10, form("M-11,0Q-12,-54 0,-72Q12,-54 11,0Z", GRUEN) + strich("M0,-72q-10,-12 -8,-24M0,-72q8,-12 12,-20", 4))).join("");
   const seh = GESICHT.mime(["ruhig", { bx: 0.8, by: 0.1 }], [[36, 8, ["froh", { bx: 0, by: 0 }]], [54, 8, ["ruhig", { bx: 0.9, by: 0 }]], [96, 8, ["ruhig", { bx: 0.9, by: 0.2 }]], [118, 7, ["froh", { bx: -0.6, by: 0 }]], [180, 8, ["ruhig", { bx: 0.9, by: 0.2 }]], [203, 7, ["staunt", { bx: 0.9, by: -0.4 }]], [217, 7, ["skeptisch", { bx: 0.9, by: 0.6 }]], [226, 7, ["muede", { bx: 0, by: 0.2, auf: 0.5 }]], [236, 9, ["traurig", { bx: 0.9, by: 0.2 }]]], 4);
   return film("p100n", 274, function (f, R) {
     const wx = fahr(f), [cx, cy, k] = lauf(f, [[0, [600, 590, 1.16]], [52, [660, 590, 1.12]], [104, [1800, 590, 1.12]], [142, [1850, 590, 1.12]], [188, [3010, 600, 1.18]], [RAUS - 8, [3040, 600, 1.34]], [260, [3560, 540, 0.9]]]); sicht(k);
@@ -723,10 +731,10 @@ const p100nacht = (() => {
     const runter = sanft(lin(n, 0, 10)), hoch = leer ? sanft(lin(n, 11, 8)) * (1 - sanft(lin(n, 34, 8))) : sanft(lin(n, 11, 8)) * (1 - sanft(lin(n, 32, 8))), zurueck = sanft(lin(n, leer ? 42 : 40, 8)), ueber = leer ? [gx - 120, B - 560] : [wx - 150, B - 470];
     let h = [mische(ruh[0], hol[0], runter), mische(ruh[1], hol[1], runter)]; h = [mische(h[0], ueber[0], hoch), mische(h[1], ueber[1], hoch)]; h = [mische(h[0], ruh[0], zurueck), mische(h[1], ruh[1], zurueck)];
     const kipp = leer ? 180 * sanft(lin(n, 19, 6)) * (1 - sanft(lin(n, 30, 6))) : -128 * sanft(lin(n, 17, 6)) * (1 - sanft(lin(n, 28, 6))), schuett = leer && n > 22 && n < 32 ? 9 * Math.sin((n - 22) * 1.9) : 0, haengt = n >= 10 && n < (leer ? 42 : 40);
-    GX.forEach((g, i) => { if (i === dran && haengt) return; const geleert = i < dran || i === dran && n >= 24; s += bei(g - 120, B - 118, korb(i < 2 && !geleert ? gemuese(i) : "", i === 2)); });
+    GX.forEach((g, i) => { if (i === dran && haengt) return; const geleert = i < dran || i === dran && n >= 24; s += bei(g - 120, B - 118, korb(i < 2 && !geleert ? gemuese(i) : "", false)); });
     /* Wagen */
     const roll = wx / 62, rum = [52, 142, RAUS].some((a, i) => f > a && f < a + [48, 44, 46][i]) ? 2.4 * Math.sin(f * 1.3) : 0, RY = B + 6;
-    const ladung = [[0, -262, 0], [0, -206, 0], [0, -150, 0], [1, -244, 90], [1, -190, 90], [1, -136, 90]].map(([a, d, m], j) => { const da = a === 0 ? lin(f, 8 + (j % 3) * 2, 9) : lin(f, 122 + (j % 3) * 2, 9); if (da <= 0) return ""; const y = B - 176 - (a ? 40 : 0) - 260 * (1 - da * da); return gedreht(wx + d, y, a ? 74 + j * 6 : j * 20 - 20, a ? form("M-11,0Q-12,-54 0,-72Q12,-54 11,0Z") + strich("M0,-72q-10,-12 -8,-24M0,-72q8,-12 12,-20", 4) : form(RUEBE) + strich("M0,-46q-3,-14 -12,-20M0,-46q3,-14 12,-20", 4)); }).join("");
+    const ladung = [[0, -262, 0], [0, -206, 0], [0, -150, 0], [1, -244, 90], [1, -190, 90], [1, -136, 90]].map(([a, d, m], j) => { const da = a === 0 ? lin(f, 8 + (j % 3) * 2, 9) : lin(f, 122 + (j % 3) * 2, 9); if (da <= 0) return ""; const y = B - 176 - (a ? 40 : 0) - 260 * (1 - da * da); return gedreht(wx + d, y, a ? 74 + j * 6 : j * 20 - 20, a ? form("M-11,0Q-12,-54 0,-72Q12,-54 11,0Z", GRUEN) + strich("M0,-72q-10,-12 -8,-24M0,-72q8,-12 12,-20", 4) : form(RUEBE, GRUEN) + strich("M0,-46q-3,-14 -12,-20M0,-46q3,-14 12,-20", 4)); }).join("");
     let w = ladung + form(`M${wx - 320},${B - 210}H${wx - 40}L${wx - 56},${B - 66}H${wx - 304}Z`) + strich(`M${wx - 316},${B - 176}H${wx - 44}M${wx - 311},${B - 138}H${wx - 48}M${wx - 307},${B - 100}H${wx - 53}`, 3.6) + [-250, -180, -110].map(d => kiste(wx + d - 7, B - 216, 14, 156, WEISS, 4)).join("");
     /* Mast mit Arm */
     const M = [wx - 6, B - 470], el = [mische(M[0], h[0], 0.5) + 10, Math.min(M[1], h[1]) - 110], arm = zieh([M, el, h]);
@@ -734,7 +742,7 @@ const p100nacht = (() => {
     w += kiste(wx + 34, B - 330, 230, 262, WEISS, 5) + kiste(wx + 22, B - 350, 254, 24, INK, 4) + GESICHT.miene(wx + 152, B - 226, 1.25, seh(f), { ab: 38, w: 5.2 }) + kiste(wx + 264, B - 140, 44, 72, WEISS, 5) + ring(wx + 306, B - 116, 14, WEISS, 5) + strich(`M${wx + 332},${B - 124}l26,-8M${wx + 334},${B - 112}h28M${wx + 332},${B - 100}l26,8`, 5) + kiste(wx - 326, B - 74, 636, 24, INK, 4);
     w += [-232, 170].map(d => ring(wx + d, RY - 48, 62, INK, 5) + ring(wx + d, RY - 48, 34, WEISS, 4) + strich([0, 1, 2].map(j => { const a = roll + j * Math.PI / 3; return `M${ecken([[wx + d + 30 * Math.cos(a), RY - 48 + 30 * Math.sin(a)]])}L${ecken([[wx + d - 30 * Math.cos(a), RY - 48 - 30 * Math.sin(a)]])}`; }).join(""), 4) + ring(wx + d, RY - 48, 9, INK, 0)).join("");
     w += strich(arm, 30) + strich(arm, 20, WEISS) + ring(M[0], M[1], 20, INK, 4) + ring(el[0], el[1], 16, WEISS, 5) + strich(`M${h[0]},${h[1]}v16a17,17 0 1 1 -20,16`, 12);
-    if (haengt) w += gedreht(h[0] + schuett, h[1] + 24, kipp + feder(n - 10, 5, 0.7, 6), bei(0, 114, korb(dran < 2 && n < 24 ? gemuese(dran) : "", leer)));
+    if (haengt) w += gedreht(h[0] + schuett, h[1] + 24, kipp + feder(n - 10, 5, 0.7, 6), bei(0, 114, korb(dran < 2 && n < 24 ? gemuese(dran) : "", false)));
     /* aus dem leeren Korb fällt ein einziges Blatt */
     if (leer && n > 25 && n < 74) { const t = n - 25, y = Math.min(ueber[1] + 60 + t * 9.5, B - 70); w += gedreht(gx - 120 + 26 * Math.sin(t * 0.28) * (y < B - 72 ? 1 : 0.3), y, 40 * Math.sin(t * 0.28), form("M-18,0Q0,-16 18,0Q0,16 -18,0ZM-18,0H12", WEISS, 3.5)); }
     s += bei(0, rum, w) ;
@@ -794,41 +802,51 @@ const p100henkel = (() => {
 })();
 /* ---- 1009 Löffel fehlen -------------------------------------------------- */
 const p100loeffel = (() => {
-  const B = 960, TY = 640, TV = 736, G = 4.4, SX = [480, 960, 1440], LEGT = [34, 84, 138], LX = 150, KOPF = ["tolle", "dutt", "eckige-brille"], AUF = 142;
-  const teller = x => `<ellipse cx="${x}" cy="${TY + 50}" rx="104" ry="24" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/>` + form(`M${x - 74},${TY + 14}Q${x - 66},${TY + 58} ${x - 26},${TY + 62}H${x + 26}Q${x + 66},${TY + 58} ${x + 74},${TY + 14}Z`, INK) + `<ellipse cx="${x}" cy="${TY + 14}" rx="74" ry="15" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/>`;
-  const gabel = x => strich(`M${x},${TY + 74}L${x + 10},${TY + 34}M${x + 3},${TY + 30}q0,12 8,10q8,2 9,-8M${x + 11},${TY + 38}l3,-14`, 5);
-  const loeffel = gruen => form("M-7,30L-5,-32H5L7,30Q0,36 -7,30Z", gruen ? GRUEN : WEISS, 4) + `<ellipse cx="0" cy="-50" rx="15" ry="22" fill="${gruen ? GRUEN : WEISS}" stroke="${INK}" stroke-width="${r1(4 * Q)}"/>`;
-  const dampf = (x, f, i, h) => { let d = ""; for (const q of [-22, 14]) { const t = f * 0.09 + i + q; d += `M${x + q},${TY - 12}` + [1, 2, 3].map(j => `q${r1(13 * Math.sin(t + j * 1.6))},${-h / 6} ${r1(3 * Math.sin(t * 0.6 + j))},${-h / 3}`).join(""); } return strich(d, 3.5); };
+  const B = 960, TY = 640, TV = 772, G = 4.4, SX = [480, 960, 1440], LEGT = [34, 84, 138], LX = 150, KOPF = ["tolle", "dutt", "eckige-brille"], AUF = 142;
+  const napf = x => `M${x - 74},${TY + 18}C${x - 70},${TY + 50} ${x - 44},${TY + 68} ${x - 28},${TY + 70}Q${x},${TY + 75} ${x + 28},${TY + 70}C${x + 44},${TY + 68} ${x + 70},${TY + 50} ${x + 74},${TY + 18}`;
+  const teller = x => `<ellipse cx="${x}" cy="${TY + 60}" rx="108" ry="29" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/><path d="M${x - 88},${TY + 66}A90,22 0 0 0 ${x + 88},${TY + 66}" fill="none" stroke="${INK}" stroke-width="${r1(3 * Q)}"/>` + form(napf(x) + "Z", INK) + `<ellipse cx="${x}" cy="${TY + 18}" rx="74" ry="18" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/><ellipse cx="${x}" cy="${TY + 21}" rx="60" ry="12" fill="url(#p100l)" stroke="${INK}" stroke-width="${r1(3 * Q)}"/>`;
+  /* vordere Wand des Napfs: liegt über dem Löffel, der in die Suppe taucht */
+  const wand = x => `<path d="${napf(x)}A74,18 0 0 1 ${x - 74},${TY + 18}Z" fill="${INK}" stroke="${INK}" stroke-width="${r1(5 * Q)}" stroke-linejoin="round"/>`;
+  /* Serviette und Gabel liegen auf dem Tisch, also verkürzt; das Wasserglas steht */
+  const gabel = x => eck([[x - 30, TY + 34], [x + 38, TY + 34], [x + 28, TY + 98], [x - 46, TY + 98]], WEISS, 4) + strich(`M${x - 40},${TY + 90}L${x + 30},${TY + 90}`, 2.6) + strich(`M${x - 6},${TY + 88}L${x + 3},${TY + 60}M${x - 5},${TY + 44}C${x - 7},${TY + 58} ${x - 2},${TY + 61} ${x + 3},${TY + 60}C${x + 9},${TY + 61} ${x + 13},${TY + 58} ${x + 15},${TY + 44}M${x + 5},${TY + 44}L${x + 3},${TY + 60}`, 4.5);
+  const wasser = x => form(`M${x - 24},${TY - 46}L${x - 19},${TY + 22}Q${x},${TY + 30} ${x + 19},${TY + 22}L${x + 24},${TY - 46}Z`, WEISS, 4) + form(`M${x - 22},${TY - 18}L${x - 18},${TY + 16}Q${x},${TY + 23} ${x + 18},${TY + 16}L${x + 22},${TY - 18}Z`, "url(#p100l)", 2.8) + `<ellipse cx="${x}" cy="${TY - 46}" rx="24" ry="5.5" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(3.6 * Q)}"/>`;
+  const loeffel = gruen => form("M-5.5,34C-7,16 -3.4,-6 -3.4,-30H3.4C3.4,-6 7,16 5.5,34Q0,40 -5.5,34Z", gruen ? GRUEN : WEISS, 4) + form("M0,-76C12,-76 17,-60 16,-49C15,-37 8,-29 0,-28C-8,-29 -15,-37 -16,-49C-17,-60 -12,-76 0,-76Z", gruen ? GRUEN : WEISS, 4) + strich("M-7,-60Q-9,-50 -5,-40", 2.6);
+  const SAUM = [118, 86, 104, 132, 92, 110, 84, 126, 98, 116, 88, 122, 96, 108, 130, 130].map((b, i) => [b, 20 + 9 * (i % 3)]), FALTEN = (() => { let x = 1830, d = ""; SAUM.slice(0, -1).forEach(([b], i) => { x -= b; const o = 40 + 26 * zufall(i + 11), v = (x - 960) * 0.012; d += `M${r1(x)},${TV + 134}C${r1(x - v)},${TV + 110} ${r1(x - v * 0.6 + (i % 2 ? 4 : -4))},${TV + o + 24} ${r1(x - v * 1.6)},${r1(TV + o)}`; }); return d; })();
+  const LIEGT = 0.56, stuhl = x => form(`M${x - 88},${TY + 90}C${x - 92},${TY - 60} ${x - 96},${TY - 150} ${x - 104},${TY - 240}H${x - 82}C${x - 76},${TY - 150} ${x - 70},${TY - 60} ${x - 66},${TY + 90}ZM${x + 88},${TY + 90}C${x + 92},${TY - 60} ${x + 96},${TY - 150} ${x + 104},${TY - 240}H${x + 82}C${x + 76},${TY - 150} ${x + 70},${TY - 60} ${x + 66},${TY + 90}Z`) + [[-166, 78, 25], [-108, 74, 23]].map(([y, b, d]) => form(`M${x - b},${TY + y}Q${x},${TY + y - 12} ${x + b},${TY + y}V${TY + y + d}Q${x},${TY + y + d - 12} ${x - b},${TY + y + d}Z`, WEISS, 4)).join("") + form(`M${x - 114},${TY - 226}C${x - 112},${TY - 262} ${x - 60},${TY - 284} ${x},${TY - 284}C${x + 60},${TY - 284} ${x + 112},${TY - 262} ${x + 114},${TY - 226}Q${x + 100},${TY - 214} ${x + 84},${TY - 218}Q${x},${TY - 236} ${x - 84},${TY - 218}Q${x - 100},${TY - 214} ${x - 114},${TY - 226}Z`);
+  /* Unterarme liegen über der Tischkante: die Figur noch einmal, auf die Umrisse der Arme beschnitten */
+  const ueber = (P, n, seiten) => { const q = stelle(P), arm = i => { const a = q.ellbogen[i], b = q.haende[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 5.3 * G, x = -(b[1] - a[1]) / l * w, y = (b[0] - a[0]) / l * w, r = 9 * G, e = 6 * G; return `M${r1(a[0] - e)},${r1(a[1])}a${e},${e} 0 1 0 ${2 * e},0a${e},${e} 0 1 0 ${-2 * e},0ZM${ecken([[a[0] + x, a[1] + y]])}L${ecken([[b[0] + x, b[1] + y]])}L${ecken([[b[0] - x, b[1] - y]])}L${ecken([[a[0] - x, a[1] - y]])}ZM${r1(b[0] - r)},${r1(b[1])}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0Z`; }; return `<clipPath id="p100lu${n}${seiten}"><path d="${arm(seiten)}"/></clipPath><g clip-path="url(#p100lu${n}${seiten})">${q.svg}</g>`; };
+  const dampf = (x, f, i, h) => { let d = ""; for (const q of [-22, 14]) { const t = f * 0.09 + i + q; d += `M${x + q},${TY + 2}` + [1, 2, 3].map(j => `q${r1(13 * Math.sin(t + j * 1.6))},${-h / 6} ${r1(3 * Math.sin(t * 0.6 + j))},${-h / 3}`).join(""); } return strich(d, 3.5); };
   return film("p100l", 262, function (f, R, S) {
-    if (!S.h) S.h = handZeichnen({ x: 0, y: 0, g: 0.46, haltung: "greift", ansicht: "flaeche", dreh: 196, arm: 1500, an: "daumen", vor: ["daumen"], strich: 6 });
+    if (!S.h) S.h = handZeichnen({ x: 0, y: 0, g: 0.46, haltung: "greift", ansicht: "seite", dreh: 192, arm: 1700, an: "daumen", vor: ["daumen"], strich: 5.5 });
     const [cx, cy, k] = lauf(f, [[0, [560, 620, 1.9]], [44, [580, 620, 1.9]], [86, [1000, 610, 1.75]], [124, [1290, 610, 1.6]], [AUF - 4, [1300, 610, 1.55]], [168, [960, 600, 1.1]], [252, [960, 620, 1.18]]]); sicht(k);
     let s = "", tisch = "", davor = "";
     s += NATUR.platte(120, 1800, B - 6, { tiefe: 120, dicke: 20, strich: 5 * Q });
     /* drei Stühle hinter dem Tisch, die Lehnen ragen darüber */
-    s += SX.map(x => kiste(x - 92, TY - 250, 22, 330) + kiste(x + 70, TY - 250, 22, 330) + kiste(x - 92, TY - 256, 184, 52, WEISS, 5) + kiste(x - 70, TY - 170, 140, 26, WEISS, 4) + kiste(x - 70, TY - 116, 140, 26, WEISS, 4)).join("");
+    s += SX.map(stuhl).join("");
     /* Gäste: spähen erst über die Kante, dann sitzen alle auf einmal */
     const gaeste = SX.map((x, i) => {
       const spaeht = 0.86 * sanft(lin(f, 50 + i * 5, 9)) * (1 - sanft(lin(f, 68 + i, 5))) + 0.86 * sanft(lin(f, 100 + i * 4, 9)) * (1 - sanft(lin(f, 122 + i, 5))), auf = f >= AUF + i * 2 ? haus(lin(f, AUF + i * 2, 11)) + feder(f - AUF - i * 2 - 8, 0.05, 0.8, 5) : 0, da = Math.max(spaeht, auf); if (da < 0.02) return "";
-      const y = B - 60 + 420 * (1 - da), isst = f - 186 - i * 0, u = isst > 0 ? 0.5 - 0.5 * Math.cos(isst * PI2 / 34) : 0, nimmt = sanft(lin(f, 160 + i * 3, 10)), T = [x + LX - 96, TY + 6], M = [x + 16, y - 72 * G], h = [mische(T[0], M[0] + 52, u), mische(T[1], M[1] + 30, u)];
+      const y = B - 60 + 420 * (1 - da), isst = f - 186 - i * 0, u = isst > 0 ? 0.5 - 0.5 * Math.cos(isst * PI2 / 34) : 0, nimmt = sanft(lin(f, 160 + i * 3, 10)), T = [x + 74, TY - 30], M = [x + 16, y - 72 * G], h = [mische(T[0], M[0] + 58, u), mische(T[1], M[1] + 26, u) - 10 * Math.sin(Math.PI * u)];
       let P = { wer: KOPF[i], x, y, g: G, blick: 0, lid: f > 246 ? 0 : MENSCH.lid(f, 3 + i * 2), ...miene(f, [[0, "ruhig", { augen: "gross", seh: [0.5, 0] }], [AUF, "froh"], [186, "ruhig", { mund: u > 0.7 ? "staunen" : "laecheln", seh: [0.2, 0.7] }], [240, "froh"]]), arme: [{}, {}] };
-      if (nimmt > 0) { P.arme = [greif([x - 90, TY + 22], nimmt, { hand: "faust" }), greif(h, nimmt, { hand: "faust", haelt: true })]; }
-      const l = nimmt >= 1 ? gedreht(h[0], h[1], mische(-150, -78, u), bei(0, -14, loeffel(i === 2))) : ""; if (nimmt >= 1) P.vorn = "";
-      return { svg: stelle(P).svg, l, vor: nimmt > 0, P };
+      if (nimmt > 0) { const auf_ = sanft(lin(nimmt, 0, 0.5)), hin = sanft(lin(nimmt, 0.5, 0.5)), ueberKante = (q, d) => greif([mische(x + d, q[0], hin), mische(TY - 34, q[1], hin)], auf_, { hand: "faust", lage: "vorn" }); P.arme = [ueberKante([x - 88, TY + 34], -96), ueberKante(h, 96)]; }
+      const l = nimmt >= 1 ? gedreht(h[0], h[1], mische(-138, -80, u), bei(0, -20, loeffel(i === 2))) : ""; if (nimmt >= 1) P.vorn = "";
+      return { svg: stelle(P).svg, l, u, vor: nimmt >= 0.5, P };
     });
     s += `<clipPath id="p100lk"><rect x="0" y="-200" width="1920" height="${TV + 340}"/></clipPath><g clip-path="url(#p100lk)">${gaeste.map(g => g && g.svg || "").join("")}</g>`;
     /* Tisch mit Tuch */
-    s += eck([[190, TY - 6], [1730, TY - 6], [1812, TV + 6], [108, TV + 6]]) + form(`M108,${TV + 6}H1812V${TV + 150}${Array.from({ length: 16 }, () => "q-53,34 -106.5,0").join("")}Z`) + strich(Array.from({ length: 15 }, (_, i) => `M${108 + 106.5 * (i + 1)},${TV + 60}v86`).join(""), 3.5) + kiste(180, TV + 160, 34, B - TV - 150, INK, 4) + kiste(1706, TV + 160, 34, B - TV - 150, INK, 4);
+    s += kiste(180, TV + 130, 34, B - TV - 120, INK, 4) + kiste(1706, TV + 130, 34, B - TV - 120, INK, 4) + eck([[196, TY - 6], [1724, TY - 6], [1812, TV + 6], [108, TV + 6]]) + form(`M108,${TV + 6}H1812C1816,${TV + 60} 1822,${TV + 96} 1830,${TV + 136}${SAUM.map(([b, t]) => `q${-b / 2},${t} ${-b},0`).join("")}C98,${TV + 96} 104,${TV + 60} 108,${TV + 6}Z`) + strich(FALTEN, 3.5);
+    const g_ = i => gaeste[i] && f >= AUF;
     SX.forEach((x, i) => {
-      s += teller(x) + gabel(x - 154) + dampf(x, f, i * 2, mische(74, 26, sanft(lin(f, AUF - 6, 8))));
-      const n = f - LEGT[i], g = gaeste[i], weg_ = g && f >= 170 + i * 3; if (f >= LEGT[i] && !weg_) s += gedreht(x + LX, TY + 42, 12 + feder(n, 9, 0.9, 4), loeffel(i === 2));
+      s += wasser(x + 158) + gabel(x - 168) + (gaeste[i] && gaeste[i].vor ? ueber(gaeste[i].P, i, 0) : "") + teller(x) + (g_(i) ? "" : dampf(x, f, i * 2, mische(74, 26, sanft(lin(f, AUF - 6, 8)))));
+      const n = f - LEGT[i], g = gaeste[i], weg_ = g && f >= 170 + i * 3; if (f >= LEGT[i] && !weg_) { const kippt = sanft(lin(n, 0, 7)); s += bei(x + LX, TY + 76, loeffel(i === 2), dreh(10 + feder(n - 5, 7, 0.9, 4)) + ` scale(1.15 ${r1(100 * mische(1.6, LIEGT * 1.15, kippt)) / 100})`); }
       if (f < LEGT[i] || !weg_ && f < LEGT[i]) s += "";
-      s += schlag(n, x + LX, TY + 40, 46, 6, 0, PI2, 18, 4);
+      s += schlag(n - 5, x + LX, TY + 66, 46, 6, 0, PI2, 18, 4);
     });
     /* Löffel in der Hand der Gäste vor dem Tisch */
-    s += gaeste.map(g => { if (!g || !g.l) return ""; return g.l + `<g>${stelle({ ...g.P, nur: "hand" }).haende.slice(1).map(q => ring(q[0], q[1], 6.4 * G, WEISS, 5)).join("")}</g>`; }).join("");
+    s += gaeste.map((g, i) => !g || !g.vor ? "" : g.l + (g.u < 0.3 && g.l ? wand(SX[i]) : "") + ueber(g.P, i, 1)).join("");
     /* die große Hand bringt einen nach dem anderen */
-    const letzte = LEGT.findIndex(t => f < t + 6), j = letzte < 0 ? 2 : letzte, t = LEGT[j], z = [SX[j] + LX, TY + 42], kommt = f < t - 12 ? 1 - sanft(lin(f, t - (j ? 36 : 40), 28)) * 0.86 : 0.14 * (1 - sanft(lin(f, t - 12, 12))), raus = f > t ? sanft(lin(f, t + 2, j === 2 ? 14 : 4) ) * (j === 2 ? 1 : 0.1) : 0, a = Math.max(kommt, raus);
-    if (a < 0.995) { const q = [z[0] + (j === 2 ? 60 : 30) * a, z[1] - 900 * a], v = f < t; s += v ? S.h.ganz && bei(q[0], q[1] - 6, S.h.ganz) + "" : ""; s += v ? gedreht(q[0], q[1], 12, loeffel(j === 2)) + bei(q[0], q[1] - 6, S.h.vorn) : bei(q[0], q[1] - 6, S.h.ganz); }
+    const letzte = LEGT.findIndex(t => f < t + 6), j = letzte < 0 ? 2 : letzte, t = LEGT[j], z = [SX[j] + LX, TY + 76], kommt = f < t - 12 ? 1 - sanft(lin(f, t - (j ? 36 : 40), 28)) * 0.86 : 0.14 * (1 - sanft(lin(f, t - 12, 12))), raus = f > t ? sanft(lin(f, t + 2, j === 2 ? 14 : 4) ) * (j === 2 ? 1 : 0.1) : 0, a = Math.max(kommt, raus);
+    if (a < 0.995) { const q = [z[0] + (j === 2 ? 60 : 30) * a, z[1] - 900 * a], v = f < t; s += v ? S.h.ganz && bei(q[0], q[1] - 6, S.h.ganz) + "" : ""; s += v ? bei(q[0], q[1], loeffel(j === 2), dreh(10) + " scale(1.15 1.6)") + bei(q[0], q[1] - 6, S.h.vorn) : bei(q[0], q[1] - 6, S.h.ganz); }
     return kamera(cx, cy, k, s);
   });
 })();

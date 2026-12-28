@@ -35,7 +35,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | Was | Tiere | Fabelwesen |
 | --- | --- | --- |
 | Ansicht | gezeichnet von der Seite, Blick nach rechts | gezeichnet von vorn; auf dem Gerüst auch schräg und im Profil (Abschnitt Ansichten) |
-| Gesicht | ein Auge, kein Mund außer bei Hund und Katze | zwei große Augen mit Pupille und zwei Glanzpunkten, Mund |
+| Gesicht | ein Auge, kein Mund außer bei Hund und Katze | zwei große Augen mit Pupille und einem Glanzpunkt, Mund |
 | Proportionen | lesbar, nicht naturgetreu | übersteigert: Kopf so groß wie der Körper oder größer, kleine Gliedmaßen |
 | Mimik | keine traurigen oder bösen Gesichter | übersteigerte Gefühle, wenn sie die Eigenschaft tragen (Angst, Sorge, Trotz); nie böse oder verletzend |
 
@@ -49,6 +49,7 @@ Die Wesen dürfen mehr als die Tiere aus [`TIERE.md`](TIERE.md):
 | Form | Lebewesen rund, Dinge eckig (Hausregel 31): Akten, Truhe, Aquarium, Helm und Blitz sind eckig |
 | Schwarze Flächen | nur Pupille, Nase und Schnabel; ausgenommen die Fassungen „flächig schwarz“ (Abschnitt Fassungen) |
 | Zeichen | höchstens eines je Wesen (Fragezeichen, Ausrufezeichen, Wolke, Z) |
+| Glanzpunkt | höchstens einer je Auge, nie zwei (Auftraggeber, 28. Dezember 2026); gilt für alle Augen: Wesen, Tiere, Dinge mit Gesicht, Motive |
 | Innere Linien | keine Bauch- oder Wangenlinien unter dem Gesicht: Sie lesen sich als zweiter Mund |
 | Teile | wenige und große; was im Szenenmaß nicht trägt, fällt weg |
 | Größe | Grundmaß der Hausfigur, Boden bei y = 0 |

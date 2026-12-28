@@ -394,7 +394,7 @@ const p126decke = (() => {
     const L = [];
     /* B fühlt den Puls und sieht auf die Uhr */
     if (f >= 74) {
-      const p = spiel(f, { wer: "kinnbart", x: 2160, y: YF + 26, g: G, blick: 270, saat: 6, arme: HAENGT, augen: "punkt", mund: "ruhig" }, [[74, "geh", BX, { dauer: 34, lauf: true }]]), u = sanft(lin(f, 104, 9)), uhr = sanft(lin(f, 118, 9));
+      const p = spiel(f, { wer: "schnauzer", x: 2160, y: YF + 26, g: G, blick: 270, saat: 6, arme: HAENGT, augen: "punkt", mund: "ruhig" }, [[74, "geh", BX, { dauer: 34, lauf: true }]]), u = sanft(lin(f, 104, 9)), uhr = sanft(lin(f, 118, 9));
       let q_ = "";
       if (f >= 104) { const H = [BX - 25 * G, YF - 55 * G]; p.lehne = 5 * u; p.arme = [{ von: {}, nach: { zu: [mitte[0], mitte[1] - 8], hand: "zeigen", lage: "vorn" }, t: 1 }, { von: {}, nach: { zu: H, hand: "faust", lage: "vorn", haelt: true }, t: uhr, hand: "faust", lage: "vorn" }]; p.arme[0].t = u; p.kopf = { neig: 5 * uhr, dy: 0 }; p.seh = uhr > 0.5 ? [0.8, 0.5] : undefined; p.mund = f > 200 ? "laecheln" : "gerade"; p.brauen = f > 200 ? undefined : "hoch";
         const O = stelle({ ...p, ding: "@@" }).haende[1]; if (uhr > 0.15) { const zx = O[0] - 32, zy = O[1] - 34, w = -Math.PI / 2 + Math.floor(f / 5) * 0.2; q_ = ring(zx, zy, 34, WEISS, 5) + kiste(zx - 7, zy - 48, 14, 12, INK, 3) + strich(`M${r1(zx)},${r1(zy)}L${r1(zx + 23 * Math.cos(w))},${r1(zy + 23 * Math.sin(w))}`, 4) + strich([0, 1, 2, 3].map(i => `M${r1(zx + 26 * Math.cos(i * Math.PI / 2))},${r1(zy + 26 * Math.sin(i * Math.PI / 2))}L${r1(zx + 29 * Math.cos(i * Math.PI / 2))},${r1(zy + 29 * Math.sin(i * Math.PI / 2))}`).join(""), 3); } }
@@ -628,8 +628,8 @@ ruhig("p126automat", [
   ["eckige-brille", "hand1", 227, 232],
 ]);
 ruhig("p126decke", [
-  ["kinnbart", "hand1", 100, 107],
-  ["kinnbart", "hand0", 102, 106],
+  ["schnauzer", "hand1", 100, 107],
+  ["schnauzer", "hand0", 102, 106],
   ["zwei-flechtzoepfe", "hand0", 121, 124],
   ["zwei-flechtzoepfe", "hand1", 121, 124],
 ]);

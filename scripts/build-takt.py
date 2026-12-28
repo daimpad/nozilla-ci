@@ -47,6 +47,8 @@ FLAECHE = (5000, 30000) # Millionstel, die sich beim Höhepunkt ändern: bis hie
 HAND = {
     "kulisse": 78,        # die Wand schlägt auf; gemessen war das Ende ihres Wackelns
     "karten": 202,        # das Kartenhaus liegt; gemessen war das Ende des Wackelns vor dem Einsturz
+    "drei-karren-stein": 174,   # der winzige Stein liegt in der großen Hand; gemessen war ihr Hereinfahren
+    "stein-mit-kerben": 183,    # ertappt, die Hände auf dem Rücken; gemessen war das Ausholen
     "klappmensch": 180,   # das letzte Blatt liegt, „Hat keine Zeit“; gemessen waren die Schritte danach
     # Zweite Durchsicht vom 26. 12. 2026: Große schwarze Dinge ändern beim Bewegen viel Fläche und zogen den Höhepunkt zu sich
     "anhang-auf-der-treppe": 148,   # der Koffer ist oben

@@ -353,7 +353,7 @@ const bock = {
     const m = miene(f, [[0, "offen"], [18, "staunt"], [58, "skeptisch"], [96, "muede"], [150, "skeptisch"], [180, "offen"], [270, "froh"]]);
     // Arme: heben die Schnur vom Hals und halten den Zettel hin
     const arme = [HAENGT, HAENGT].map((a, s) => ({ zu: [X + (s ? 1 : -1) * 92, 742], hand: "locker" }));
-    [0, 1, 2].forEach(i => { const s = i ? 1 : 0, b = weg_[i], r = arme[s].zu, n = f - b; if (n < -8 || n > 36) return; const p = n < 0 ? zwei(r, [HALS[0] + (s ? 16 : -16), HALS[1] + 8], sanft((n + 8) / 8)) : n < 25 ? O[i] : zwei(gibt[i], r, sanft((n - 25) / 10)); arme[s] = { zu: p, hand: n < 26 ? "faust" : "offen", lage: "vorn" }; });
+    [0, 1, 2].forEach(i => { const s = i ? 1 : 0, b = weg_[i], r = arme[s].zu, n = f - b; if (n < -8 || n > 36) return; const p = n < 0 ? zwei(r, [HALS[0] + (s ? 16 : -16), HALS[1] + 8], sanft((n + 8) / 8)) : n < 25 ? O[i] : zwei(gibt[i], r, sanft((n - 25) / 10)); arme[s] = { zu: p, hand: n < 26 ? "faust" : "offen" }; });
     const fertig = sanft((f - 274) / 9), klatsch = 5 * Math.sin(f * 0.8) * klemme((f - 278) / 4) * (1 - klemme((f - 292) / 5));
     const q = { x: X, y: Y, g: M, blick: 0, wer: "", strich: 5.5, arme, huefte: [0, 0.5 * Math.sin(f / 22)], kopf: { neig: blick[0] * 4 } };
     const gewicht = [0, 1, 2].filter(amHals).length; q.huefte[1] += lauf(f, [[0, 0], [38, 1.2, 6], [74, 2.4, 6], [110, 3.8, 6], [166, 2.4, 8], [206, 1.2, 8], [246, 0, 8]]);
@@ -377,22 +377,17 @@ function kroete({ miene: m = TIERMIENEN.offen, blick = [0, 0], zu = 0, blase = 0
   const fuss = (a, e, z, tief) => { let d = `M${ecken([a])}`; e.forEach(([x, y], i) => { const [v, n] = [e[i - 1], e[i + 1]], l = v ? [(v[0] + x) / 2, Math.min(v[1], y) - tief] : a, r = n ? [(x + n[0]) / 2, Math.min(n[1], y) - tief] : z; d += `C${ecken([[mische(l[0], x, 0.7), mische(l[1], y, 0.75)], [x - 9 * Math.sign(e[e.length - 1][0] - e[0][0]), y + 3], [x, y + 3]])}C${ecken([[x + 9 * Math.sign(e[e.length - 1][0] - e[0][0]), y + 3], [mische(r[0], x, 0.7), mische(r[1], y, 0.75)], r])}`; }); return d; };
   // Hinterbeine: angewinkelt neben dem Leib, die langen Zehen nach außen
   let s = beide(q => tierflaeche(fuss([q * 84, -20 + st], sp([[96, -1 + st * 1.4], [124, 0 + st * 1.4], [151, -5 + st * 1.4]], q), [q * 138, -30 + st], 9) + "Z", w)
-    + tierflaeche(tierkurve(sp([[66, -70], [96, -92], [130, -86], [150, -56], [142, -22 + st * 0.6], [112, -8 + st], [78, -12 + st]], q), true), w) + tierlinie(`M${q * 104},${-26 + st * 0.6}Q${q * 122},${-34 + st * 0.5} ${q * 126},-54`, fein));
-  // Leib: breit, ohne Hals; der Rand hat Warzen
-  s += tierflaeche(tierkurve([[0, -146], [44, -146], [82, -132], [97, -112], [106, -104], [109, -92], [106, -82], [112, -60], [106, -28], [78, -6], [0, -1], [-78, -6], [-106, -28], [-113, -52], [-108, -66], [-112, -78], [-106, -90], [-97, -112], [-82, -132], [-44, -146]], true), w);
-  // Bauch, darüber die Kehle: bläht sich beim Atmen
-  s += tierlinie(`M-62,-30Q-58,-9 -30,-6M62,-30Q58,-9 30,-6`, fein);
+    + tierflaeche(tierkurve(sp([[66, -70], [96, -92], [130, -86], [150, -56], [142, -22 + st * 0.6], [112, -8 + st], [78, -12 + st]], q), true), w));
+  // Leib und Augenhöcker sind ein Umriss, keine Warzen, keine Drüsen: so wenige Linien wie möglich
+  const leib = tierkurve([[0, -146], [44, -146], [84, -132], [104, -104], [112, -66], [106, -28], [78, -6], [0, -1], [-78, -6], [-106, -28], [-112, -66], [-104, -104], [-84, -132], [-44, -146]], true), hoecker = beide(q => `M${q * 12},-128C${q * 12},-168 ${q * 28},-190 ${q * 56},-190C${q * 84},-190 ${q * 98},-166 ${q * 92},-120Z`);
+  s += `<path d="${leib}${hoecker}" fill="none" stroke="${INK}" stroke-width="${2 * w}" stroke-linejoin="round"/><path d="${leib}" fill="${WEISS}"/><path d="${hoecker}" fill="${WEISS}"/>`;
   s += tierflaeche(`M-55,-80C${r1(-57 - 3 * blase)},${r1(-52 + 8 * blase)} -34,${r1(-40 + 16 * blase)} 0,${r1(-40 + 16 * blase)}C34,${r1(-40 + 16 * blase)} ${r1(57 + 3 * blase)},${r1(-52 + 8 * blase)} 55,-80`, fein);
   // Vorderbeine: Ellbogen nach außen, Zehen einwärts gestellt
   s += beide(q => tierflaeche(`M${q * 82},-62C${q * 98},-50 ${q * 92},-30 ${q * 72},${-18 + st * 0.8}` + fuss([q * 72, -18 + st * 0.8], sp([[74, 1 + st], [55, 5 + st], [36, 3 + st], [22, -4 + st]], q), [q * 40, -22 + st * 0.8], 8).slice(`M${ecken([[q * 72, -18 + st * 0.8]])}`.length) + `C${q * 56},-30 ${q * 62},-40 ${q * 58},-52`, w));
-  // Drüsen hinter den Augen, Warzen verschieden groß
-  s += beide(q => tierflaeche(tierkurve(sp([[74, -124], [90, -118], [101, -100], [97, -88], [84, -94], [73, -108]], q), true), fein) + tierlinie(`M${q * 84},-111h.1M${q * 91},-101h.1`, 5.5));
-  s += [[-92, -70, 6.5], [-99, -46, 4.5], [97, -66, 5], [90, -50, 7], [100, -36, 3.8], [3, -134, 5], [-15, -128, 3.4]].map(([x, y, r]) => kreis(x, y, r, WEISS, 3)).join("") + tierlinie("M83,-74h.1M17,-129h.1", 5.5);
   // Augen auf ihren Höckern, die Pupille liegt quer
-  s += beide(q => { const x = q * 54, ax = x + bx * 0.4, r = 26, weit = { ...m, weit: Math.min(m.weit, 1.1) }; return tierflaeche(`M${q * 14},-138C${q * 14},-168 ${q * 28},-190 ${q * 56},-190C${q * 84},-190 ${q * 96},-166 ${q * 88},-134Q${x},-118 ${q * 14},-138Z`, w)
-    + tierauge(ax, -156, r, weit, blick, zu, fein).replace(/(<circle cx="[^"]+" cy="[^"]+") r="([^"]+)"\/>/, (_, a, h) => a.replace("circle", "ellipse") + ` rx="${r1(h * 1.18)}" ry="${r1(h * 0.86)}"/>`); });
-  // Maul: so breit wie der Kopf, die Winkel in kleinen Falten
-  const mx = bx, my = -92 + blick[1] * 2, h = 7 * m.mund; s += tierlinie(`M${r1(mx - 80)},${r1(my - h)}C${r1(mx - 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 80)},${r1(my - h)}M${r1(mx - 85)},${r1(my - h - 7)}q-1,8 7,12M${r1(mx + 85)},${r1(my - h - 7)}q1,8 -7,12`, w * 0.9) + linie(`M${r1(mx - 9)},-111l-2,3M${r1(mx + 9)},-111l2,3`, 5.5);
+  s += beide(q => { const x = q * 54, ax = x + bx * 0.4, r = 26, weit = { ...m, weit: Math.min(m.weit, 1.1) }; return tierauge(ax, -156, r, weit, blick, zu, fein).replace(/(<circle cx="[^"]+" cy="[^"]+") r="([^"]+)"\/>/, (_, a, h) => a.replace("circle", "ellipse") + ` rx="${r1(h * 1.18)}" ry="${r1(h * 0.86)}"/>`); });
+  // Maul: so breit wie der Kopf
+  const mx = bx, my = -92 + blick[1] * 2, h = 7 * m.mund; s += tierlinie(`M${r1(mx - 80)},${r1(my - h)}C${r1(mx - 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 46)},${r1(my + 12 + 12 * m.mund)} ${r1(mx + 80)},${r1(my - h)}`, w * 0.9) + linie(`M${r1(mx - 9)},-111l-2,3M${r1(mx + 9)},-111l2,3`, 5.5);
   return s;
 }
 const teller = {
@@ -443,20 +438,21 @@ const teller = {
 /* Eule von vorn, Füße bei (0, 0), 190 breit und 290 hoch. dreh in Grad dreht nur den Kopf; fluegel 0 bis 1 zeigt mit dem rechten Flügel */
 function eule({ miene: m = TIERMIENEN.offen, blick = [0, 0], zu = 0, dreh = 0, fluegel = 0, w = 5, nurAugen = false } = {}) {
   const fein = w * 0.7, K = [0, -208], a0 = dreh * Math.PI / 180, um = (a, r) => [K[0] + r * Math.sin(a0 + a), Math.cos(a0 + a)];
-  const augen = [-0.62, 0.62].map(a => { const [x, c] = um(a, 66); return c > 0.12 ? `<g transform="translate(${r1(x)} ${K[1]}) scale(${Math.min(c * 1.22, 1).toFixed(3)} 1)">` + (nurAugen ? "" : kreis(0, 0, 45, WEISS, fein)) + tierauge(0, 0, 32, m, blick, zu, fein) + "</g>" : ""; }).join("");
+  const augen = [-0.62, 0.62].map(a => { const [x, c] = um(a, 66); return c > 0.12 ? `<g transform="translate(${r1(x)} ${K[1]}) scale(${Math.min(c * 1.22, 1).toFixed(3)} 1)">` + tierauge(0, 0, 36, { ...m, weit: Math.min(m.weit, 1.06) }, blick, zu, fein) + "</g>" : ""; }).join("");
   if (nurAugen) return augen;
   let s = [-1, 1].map(q => tierlinie(`M${q * 26},-14v14M${q * 26},0l-12,8M${q * 26},0v10M${q * 26},0l12,8`, w)).join("");
   s += tierflaeche("M-26,-34L-40,34L-14,26L0,40L14,26L40,34L26,-34Z", w);
   s += tierflaeche(tierkurve([[0, -262], [58, -236], [88, -164], [84, -80], [50, -20], [0, -8], [-50, -20], [-84, -80], [-88, -164], [-58, -236]], true), w);
-  let br = ""; for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - (r % 2); i++) { const x = (i - (3 - (r % 2)) / 2) * 28, y = -122 + r * 24; br += `M${r1(x - 9)},${y}q9,12 18,0`; } s += tierlinie(br, fein);
+  s += tierlinie("M-32,-104q9,13 18,0M14,-104q9,13 18,0M-9,-78q9,13 18,0", fein);
   // linker Flügel liegt an, der rechte hebt sich und zeigt
-  s += tierflaeche("M-80,-168C-116,-130 -112,-60 -66,-24C-62,-70 -60,-120 -80,-168Z", w) + tierlinie("M-92,-104C-86,-84 -78,-66 -70,-54M-96,-126C-92,-110 -84,-94 -74,-84", fein);
+  s += tierflaeche("M-80,-168C-116,-130 -112,-60 -66,-24C-62,-70 -60,-120 -80,-168Z", w);
   const F = [[78, -168], [112, -130], [106, -60], [66, -24]], Z = [[76, -170], [150, -140], [196, -66], [214, 8]], p = i => zwei(F[i], Z[i], fluegel), sp = fluegel;
   s += tierflaeche(`M${ecken([p(0)])}C${ecken([p(1), p(2), p(3)])}` + (sp > 0.3 ? `L${ecken([[mische(66, 176, sp), mische(-40, -26, sp)]])}L${ecken([[mische(66, 172, sp), mische(-40, -8, sp)]])}L${ecken([[mische(62, 144, sp), mische(-60, -46, sp)]])}L${ecken([[mische(62, 134, sp), mische(-60, -30, sp)]])}` : "") + `C${ecken([[mische(62, 110, sp), mische(-70, -76, sp)], [mische(60, 84, sp), mische(-120, -112, sp)], p(0)])}Z`, w);
-  // Kopf mit Federohren, dreht für sich
-  s += [-0.66, 0.66].map(a => { const [x] = um(a, 74), q = Math.sign(x) || 1; return tierflaeche(`M${r1(x - 22)},${K[1] - 62}L${r1(x + q * 16)},${K[1] - 112}L${r1(x + 22)},${K[1] - 50}Z`, w); }).join("");
-  s += tierflaeche(tierkurve([[0, K[1] - 84], [66, K[1] - 72], [106, K[1] - 24], [98, K[1] + 32], [52, K[1] + 64], [0, K[1] + 70], [-52, K[1] + 64], [-98, K[1] + 32], [-106, K[1] - 24], [-66, K[1] - 72]], true), w);
-  let hk = ""; for (let i = 0; i < 9; i++) { const [x, c] = um(Math.PI + (i % 3 - 1) * 0.6 + (i > 2 && i < 6 ? 0.28 : 0), 84); if (c > 0.15) { const y = K[1] - 36 + Math.floor(i / 3) * 32; hk += `M${r1(x - 10 * c)},${y}q${r1(10 * c)},13 ${r1(20 * c)},0`; } } s += tierlinie(hk, fein) + augen;
+  // Kopf und Federohren in einem Umriss, der Kopf dreht für sich
+  const ohren = [-0.66, 0.66].map(a => { const [x] = um(a, 74), q = Math.sign(x) || 1; return `<path d="M${r1(x - 22)},${K[1] - 62}L${r1(x + q * 16)},${K[1] - 112}L${r1(x + 22)},${K[1] - 50}Z" @/>`; }).join("");
+  const kopf = `<path d="${tierkurve([[0, K[1] - 84], [66, K[1] - 72], [106, K[1] - 24], [98, K[1] + 32], [52, K[1] + 64], [0, K[1] + 70], [-52, K[1] + 64], [-98, K[1] + 32], [-106, K[1] - 24], [-66, K[1] - 72]], true)}" @/>`;
+  s += (ohren + kopf).replaceAll("@", `fill="none" stroke="${INK}" stroke-width="${2 * w}" stroke-linejoin="round"`) + (kopf + ohren).replaceAll("@", `fill="${WEISS}"`);
+  let hk = ""; for (let i = 0; i < 3; i++) { const [x, c] = um(Math.PI + (i - 1) * 0.6, 84); if (c > 0.15) { const y = K[1] + (i === 1 ? 14 : -14); hk += `M${r1(x - 10 * c)},${y}q${r1(10 * c)},13 ${r1(20 * c)},0`; } } s += tierlinie(hk, fein) + augen;
   const [bx, bc] = um(0, 100); if (bc > 0.1) s += tierflaeche(`M${r1(bx - 13 * bc)},${K[1] + 10}Q${r1(bx)},${K[1]} ${r1(bx + 13 * bc)},${K[1] + 10}L${r1(bx + 3)},${K[1] + 40}Z`, w, INK);
   return s;
 }

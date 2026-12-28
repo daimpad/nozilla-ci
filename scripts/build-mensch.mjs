@@ -51,6 +51,12 @@ if (pruefen) {
       if (Math.abs(st) > .5 && s.arme[i][1] < -1) fehler.push(`Ellbogen ${i} in ${blick}° knickt bei ${x}, ${y} nach hinten`);
     }
   }
+  /* Halten im Profil: Vor dem Ding ist nur die nahe Hand zu sehen, die ferne liegt dahinter */
+  for (const [blick, r] of [[90, 1], [270, -1]]) for (const y of [-150, -120]) {
+    const hand = [r * 40, y], vorn = arme => MENSCH.stelle({ x: 0, y: 0, g: 3, blick, ding: "@@", arme }).svg.split("@@")[1], beide = [{ zu: hand }, { zu: [hand[0], y + 20] }], nah = blick === 90 ? 0 : 1;
+    if (vorn(beide) !== vorn(beide.map((a, i) => i === nah ? a : { ...a, lage: "hinten" }))) fehler.push(`Halten in ${blick}° auf ${y}: die ferne Hand liegt vor dem Ding`);
+    if (vorn(beide) === "") fehler.push(`Halten in ${blick}° auf ${y}: die nahe Hand fehlt vor dem Ding`);
+  }
 } else {
   fs.mkdirSync(ZIEL, { recursive: true });
   for (const [d, inhalt] of Object.entries(dateien)) { fs.writeFileSync(path.join(ZIEL, d + ".partial"), inhalt); fs.renameSync(path.join(ZIEL, d + ".partial"), path.join(ZIEL, d)); }

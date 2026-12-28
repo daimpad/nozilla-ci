@@ -646,6 +646,8 @@ const p116saal = (() => {
 const p116umzug = (() => {
   const P = 200, HB = 62, HH = 118, AB = 58, AN = 178, SITZ = 204;
   /* Dinge auf den Dächern, Maß 100 breit, Nullpunkt unten Mitte */
+  /* Linien der Dinge so dick wie die der Häuser (Q je Ding gesetzt); Stäbe wachsen mit dem Ding: Breite / Q */
+  const mitQ = (q, zeichne) => { const alt = Q; Q = q; const s = zeichne(); Q = alt; return s; };
   const D = {
     krone: () => form("M-46,0L-54,-62L-26,-34L0,-76L26,-34L54,-62L46,0Z", GRUEN, 6) + strich("M-44,-14H44", 4) + ring(-54, -66, 7, WEISS, 4) + ring(0, -80, 7, WEISS, 4) + ring(54, -66, 7, WEISS, 4),
     thron: () => kiste(-44, -128, 88, 128, WEISS, 6) + kiste(-30, -112, 60, 58, INK, 4) + kiste(-56, -56, 112, 20, WEISS, 6) + strich("M-40,-34V0M40,-34V0", 5) + form("M-44,-128L-30,-150L-14,-130L0,-156L14,-130L30,-150L44,-128Z", WEISS, 5),
@@ -655,12 +657,12 @@ const p116umzug = (() => {
     buerste: () => gedreht(0, 0, -12, kiste(-9, -170, 18, 170, WEISS, 5) + kiste(9, -166, 26, 58, INK, 4) + strich("M9,-152h26M9,-138h26M9,-124h26", 3, WEISS)),
     tube: () => form("M-30,-20L-38,-140H38L30,-20Z", WEISS, 6) + kiste(-16, -20, 32, 20, INK, 5) + strich("M-37,-128H37M-24,-96H24M-22,-80H10", 4),
     becher: () => form("M-40,-96H40L32,0H-32Z", WEISS, 6) + strich("M-37,-64H37M-35,-46H35", 4),
-    schirm: () => strich("M0,0V-104", 6) + form("M-66,-84Q-56,-150 0,-152Q56,-150 66,-84Q44,-98 22,-84Q0,-98 -22,-84Q-44,-98 -66,-84Z", INK, 5),
-    birne: () => ring(0, -92, 42, WEISS, 6) + kiste(-18, -50, 36, 34, INK, 4) + strich("M-12,-78L-4,-104L4,-104L12,-78", 4), leiter: () => strich("M-26,0L-18,-156M26,0L18,-156M-24,-32H24M-22,-66H22M-21,-100H21M-19,-132H19", 7),
+    schirm: () => strich("M0,0V-104", 7 / Q) + form("M-66,-84Q-56,-150 0,-152Q56,-150 66,-84Q44,-98 22,-84Q0,-98 -22,-84Q-44,-98 -66,-84Z", INK, 5),
+    birne: () => ring(0, -92, 42, WEISS, 6) + kiste(-18, -50, 36, 34, INK, 4) + strich("M-12,-78L-4,-104L4,-104L12,-78", 4), leiter: () => strich("M-26,0L-18,-156M26,0L18,-156M-24,-32H24M-22,-66H22M-21,-100H21M-19,-132H19", 7 / Q),
     schluessel: () => gedreht(0, 0, 0, ring(0, -122, 30, WEISS, 6) + ring(0, -122, 12, PAPIER, 4) + kiste(-7, -92, 14, 92, INK, 4) + kiste(7, -26, 22, 12, INK, 4) + kiste(7, -50, 16, 12, INK, 4)),
-    tasse: () => strich("M40,-66H64V-26H36", 16) + strich("M40,-66H64V-26H36", 6, WEISS) + form("M-44,-88H44L36,0H-36Z", WEISS, 6), buch: () => kiste(-44, -124, 88, 124, INK, 5) + kiste(-30, -106, 60, 36, WEISS, 4) + strich("M-36,-8H38", 4, WEISS),
-    hammer: () => kiste(-9, -110, 18, 110, WEISS, 5) + form("M-52,-150H24L52,-130L24,-110H-52Z", INK, 5), stuhl: () => strich("M-30,0V-140M30,0V-64M-30,-66H30M-30,-140H-10M-30,-108H-10", 10) , uhr: () => ring(0, -62, 56, WEISS, 6) + strich("M0,-62V-96M0,-62L22,-50", 6),
-    glocke: () => form("M-50,-14Q-38,-30 -36,-74Q-34,-118 0,-120Q34,-118 36,-74Q38,-30 50,-14Z", WEISS, 6) + ring(0, -8, 9, INK, 0) + ring(0, -126, 8, INK, 0), brief: () => kiste(-60, -86, 120, 86, WEISS, 6) + strich("M-58,-84L0,-36L58,-84", 5), baum: () => kiste(-7, -50, 14, 50, INK, 4) + ring(0, -96, 50, WEISS, 6), pilz: () => kiste(-16, -60, 32, 60, WEISS, 5) + form("M-60,-54Q-52,-128 0,-130Q52,-128 60,-54Z", INK, 5) + ring(-20, -88, 8, WEISS, 0) + ring(18, -96, 10, WEISS, 0), schere: () => strich("M-22,-150L16,-46M22,-150L-16,-46", 10) + ring(-22, -24, 19, WEISS, 6) + ring(22, -24, 19, WEISS, 6),
+    tasse: () => strich("M40,-66H64V-26H36", 7 / Q + 10) + strich("M40,-66H64V-26H36", 7 / Q, WEISS) + form("M-44,-88H44L36,0H-36Z", WEISS, 6), buch: () => kiste(-44, -124, 88, 124, INK, 5) + kiste(-30, -106, 60, 36, WEISS, 4) + strich("M-36,-8H38", 4, WEISS),
+    hammer: () => kiste(-9, -110, 18, 110, WEISS, 5) + form("M-52,-150H24L52,-130L24,-110H-52Z", INK, 5), stuhl: () => strich("M-30,0V-140M30,0V-64M-30,-66H30M-30,-140H-10M-30,-108H-10", 10 / Q) , uhr: () => ring(0, -62, 56, WEISS, 6) + strich("M0,-62V-96M0,-62L22,-50", 6),
+    glocke: () => form("M-50,-14Q-38,-30 -36,-74Q-34,-118 0,-120Q34,-118 36,-74Q38,-30 50,-14Z", WEISS, 6) + ring(0, -8, 9, INK, 0) + ring(0, -126, 8, INK, 0), brief: () => kiste(-60, -86, 120, 86, WEISS, 6) + strich("M-58,-84L0,-36L58,-84", 5), baum: () => kiste(-7, -50, 14, 50, INK, 4) + ring(0, -96, 50, WEISS, 6), pilz: () => kiste(-16, -60, 32, 60, WEISS, 5) + form("M-60,-54Q-52,-128 0,-130Q52,-128 60,-54Z", INK, 5) + ring(-20, -88, 8, WEISS, 0) + ring(18, -96, 10, WEISS, 0), schere: () => strich("M-22,-150L16,-46M22,-150L-16,-46", 9 / Q) + ring(-22, -24, 19, WEISS, 6) + ring(22, -24, 19, WEISS, 6),
   };
   /* Stadtplan: Reihen von vorn nach hinten; k0 ist der alte Platz der Krone, frei der neue */
   const PLAN = [["zepter", "thron", "k0", "ring", "tasse", "leiter", "becher", "glocke"], ["buch", "schirm", null, null, null, null, null, "tube"], ["birne", "pilz", "stuhl", "brief", null, "buerste", "frei", "zahn"], ["baum", "hammer", "schluessel", "tasse", null, "schere", "birne", "schirm"], ["glocke", "buch", "leiter", "uhr", null, "pilz", "brief", "baum"]];
@@ -692,11 +694,11 @@ const p116umzug = (() => {
       if (links) seite(l => l.map(([b, c]) => k(-a, c, b)), 1); if (rechts) seite(l => l.map(([b, c]) => k(a, c, b)), 1); if (vorn) seite(l => l.map(([b, c]) => k(b, c, -a)), 0);
       s += fl([k(-a - 6, H_, -a - 6), k(a + 6, H_, -a - 6), k(a + 6, H_, a + 6), k(-a - 6, H_, a + 6)], WEISS);
       const [px, py, m] = q(k(0, H_, 0)), sk = m * 0.86;
-      if (h.zug) { const t = { x: px, y: py, s: sk }; kr = t; if (!auf) s += gedreht(px, py, faehrt ? 3 * Math.sin(f * 0.6) : 0, D.krone(), sk); }
-      else s += gedreht(px, py, 0, h.n === "zahn" ? D.zahn(ZM(f)) : D[h.n](), sk * (h.n === "zahn" ? 1.12 : 1), sk * (h.n === "zahn" ? 1.12 * (1 - 0.1 * Math.exp(-Math.max(0, f - SITZ) / 4) * (f >= SITZ ? Math.cos((f - SITZ) * 0.9) : 0)) : 1));
+      if (h.zug) { const t = { x: px, y: py, s: sk, w: w(m) }; kr = t; if (!auf) s += gedreht(px, py, faehrt ? 3 * Math.sin(f * 0.6) : 0, mitQ(w(m) / 5 / sk, () => D.krone()), sk); }
+      else s += gedreht(px, py, 0, mitQ(w(m) / 5 / sk, () => h.n === "zahn" ? D.zahn(ZM(f)) : D[h.n]()), sk * (h.n === "zahn" ? 1.12 : 1), sk * (h.n === "zahn" ? 1.12 * (1 - 0.1 * Math.exp(-Math.max(0, f - SITZ) / 4) * (f >= SITZ ? Math.cos((f - SITZ) * 0.9) : 0)) : 1));
       if (h.n === "zahn") h.t = { x: px, y: py - 146 * sk * 1.12, s: sk }, s += "", alle.zahn = h.t;
     }
-    if (auf) { const a = kr, b = alle.zahn, v = sprung, x = mische(a.x, b.x, v), y = mische(a.y, b.y, v) - 4 * v * (1 - v) * 150 * a.s; s += gedreht(x, y + (f >= SITZ ? 9 * b.s : 0) + feder(f - SITZ, 6, 0.9, 5) * 0.6, 360 * v + (f >= SITZ ? feder(f - SITZ, 6, 0.7, 6) : 0), D.krone(), mische(a.s, b.s * 0.98, v)); if (f >= SITZ && f < SITZ + 9) s += schlag(f - SITZ, b.x, b.y - 30 * b.s, 90 * b.s, 9, -2.9, -0.25, 40, 6); }
+    if (auf) { const a = kr, b = alle.zahn, v = sprung, x = mische(a.x, b.x, v), y = mische(a.y, b.y, v) - 4 * v * (1 - v) * 150 * a.s; s += gedreht(x, y + (f >= SITZ ? 9 * b.s : 0) + feder(f - SITZ, 6, 0.9, 5) * 0.6, 360 * v + (f >= SITZ ? feder(f - SITZ, 6, 0.7, 6) : 0), mitQ(a.w / 5 / mische(a.s, b.s * 0.98, v), () => D.krone()), mische(a.s, b.s * 0.98, v)); if (f >= SITZ && f < SITZ + 9) s += schlag(f - SITZ, b.x, b.y - 30 * b.s, 90 * b.s, 9, -2.9, -0.25, 40, 6); }
     if (faehrt) for (let i = 0; i < 3; i++) { const v = ((f * 1.2 + i * 6) % 18) / 18, b = lauf2(Math.max(0, u - 0.03 - 0.05 * v)); const c = q([b[0], 14 + 20 * v, b[1] - 20]); if (K.tief([b[0], 14, b[1]]) > 60 && zs > 60) s += ring(c[0], c[1], 20 * c[2] * Math.sin(Math.PI * v) + 1, WEISS, 4); }
     return s;
   });

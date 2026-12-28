@@ -73,6 +73,7 @@ Entschieden am 25. 12. 2026 nach der Durchsicht aller Motive. Wer ein Motiv zeic
 15. **Fahrrad:** Die Stange ist zwischen den Beinen, ein Bein und sein Fuß liegen dahinter.
 16. **Weiches grünes Licht und Strahlen** (`gluehen`, `strahlen`) kehren als Zeichen wieder: Was hilft, leuchtet, wo es passt, auch in anderen Motiven.
 17. **Jedes Motiv hat eine Nummer** (`nr` in `karten.json`). Sie steht in Katalog und Übersicht, wird nie neu vergeben und bleibt, wenn das Motiv neu gezeichnet wird.
+18. **Halten und Sitzen:** Von der Seite ist nur die nahe Hand am Ding zu sehen, Tasse, Kanne und Koffer hängen am Henkel, der Sitz liegt 14 bis 17 Einheiten über dem Boden ([`FIGUR.md`](FIGUR.md), Auftraggeber, 28. 12. 2026).
 
 Ein Merkmal bekommt die Figur aus `KOPF`: `quelle.py` des Pakets ruft `koepfe(HIER, {"dutt": ("dutt",)})` aus `kern/koepfe.py` auf. Alle
 Angaben stehen am Anfang der Dateien.

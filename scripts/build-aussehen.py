@@ -39,6 +39,7 @@ BOEGEN = (
     ("kleidung", "KLEIDUNG, SCHUHE, ZUBEHÖR", ("kleidung", "schuhe", "guertel", "handschuhe", "schal")),
     ("koerper", "STATUREN UND MERKMALE", ("statur", "haut", "augenpartie", "zaehne", "arm", "prothese")),
 )
+SCHNAUZBART_AB = 2      # Unterkante der Augen im Kopfmaß, darüber liegt nie ein Schnauzbart
 # Teile, die man von vorn nicht oder kaum sieht
 ANSICHT = {"schwanger": 90, "ruecken-gebeugt": 90, "kippa": 135, "pferdeschwanz": 45, "taetowierung": 45, "armprothese": 315, "vokuhila": 135}
 PERSONEN = (
@@ -116,6 +117,12 @@ def alle():
     return dateien
 
 
+def _radius(r, t):
+    """Radius eines Strangs an der Stelle t (0 bis 1), zwischen den angegebenen Werten linear."""
+    i = min(int(t * (len(r) - 1)), len(r) - 2)
+    return r[i] + (r[i + 1] - r[i]) * (t * (len(r) - 1) - i)
+
+
 def pruefe():
     """Jedes Teil zeichnet sich in allen Richtungen, ohne Grün; die Statur lässt die Grundfigur unberührt."""
     fehler = []
@@ -125,6 +132,10 @@ def pruefe():
             s = A.figur(1.0, theta=th, aussehen=(n,))
             if "nan" in s or A.SIG in s:
                 fehler.append(f"{n} bei {th}°: ungültige Zahl oder Grün")
+    for n, t in AU.TEILE.items():  # Schnauzbärte liegen samt Spitzen unter den Augen (Auftraggeber, 28. 12. 2026)
+        for x in (t.get("kopf") or []) if t.get("mund_haar") or t.get("mund_zu") else []:
+            if type(x).__name__ == "Strang" and min(y - _radius(x.r, i / (len(l) - 1)) for l in x.l for i, (_, y, _) in enumerate(l)) < SCHNAUZBART_AB:
+                fehler.append(f"{n}: reicht bis an die Augen")
     if A.figur(1.0) != grund:
         fehler.append("die Grundfigur ändert sich durch das Aussehen einer anderen Figur")
     for falsch, teil in ((("hut",), "unbekanntes Aussehen"), (("afro", "dutt"), "höchstens ein Teil")):

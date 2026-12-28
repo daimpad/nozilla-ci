@@ -78,7 +78,7 @@ const ruhig = (() => {
             const lage = (R, h) => [0, 1].map(k => (R.r.haende[i][k] - R.r.schulter[i][k]) / (h.g || 3)), x = lage(A, a), y = lage(B, b), wx = Math.atan2(x[1], x[0]); let dw = Math.atan2(y[1], y[0]) - wx; dw -= 2 * Math.PI * Math.round(dw / 2 / Math.PI);
             if ((Math.abs(dw) > 2.6 || q.art === "unten") && Math.sin(wx + dw / 2) < 0) dw -= 2 * Math.PI * Math.sign(dw);      // fast gegenüber: unten herum, nicht am Gesicht vorbei
             const w = wx + dw * u, l = misch(Math.hypot(...x), Math.hypot(...y), u) * g, P = (a.arme || [])[i] || {}, Q = (b.arme || [])[i] || {}, nah = u < .5 ? P : Q;
-            arme[i] = { hand: nah.hand, lage: nah.lage, haelt: nah.haelt, daumen: nah.daumen, zu: [S[i][0] + Math.cos(w) * l, S[i][1] + Math.sin(w) * l], ellbogen: misch(beugt(A.r, i, a.g || 3), beugt(B.r, i, b.g || 3), u), handwinkel: misch(P.handwinkel || 0, Q.handwinkel || 0, u) };
+            arme[i] = { hand: nah.hand, lage: nah.lage, haelt: nah.haelt, daumen: nah.daumen, zu: [S[i][0] + Math.cos(w) * l, S[i][1] + Math.sin(w) * l], ellbogen: misch(beugt(A.r, i, a.g || 3), beugt(B.r, i, b.g || 3), u), bahn: true, handwinkel: misch(P.handwinkel || 0, Q.handwinkel || 0, u) };
           }
           p = { ...p, arme };
         }

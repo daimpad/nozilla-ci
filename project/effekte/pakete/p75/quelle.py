@@ -16,13 +16,13 @@ def wesen(name, zahl, mass):
     return [duenn(e) for e in t]
 
 
-e, h, a, x = wesen("eule", 25, 3.6), wesen("hydra", 43, 4.6), wesen("angsthase", 25, 3.8), wesen("echse", 35, 7)
+e, h, a, x = wesen("eule", 23, 3.6), wesen("hydra", 37, 4.6), wesen("angsthase", 23, 3.8), wesen("echse", 33, 7)
 teile = {
-    "eule-fuesse": e[0:6], "eule-fluegel": [e[8]], "eule-fluegel-hoch": [e[9]], "eule-ohren": e[6:8], "eule-rumpf": [e[10]], "eule-gesicht": e[11:24], "eule-brille": e[21:24],
-    "eule-hut": [re.sub(r"^<g [^>]*>|</g>$", "", e[24])],
-    "hydra-fuesse": h[0:2], "hydra-hals-links": h[2:4], "hydra-hals-rechts": h[4:6], "hydra-hals-mitte": h[6:8], "hydra-rumpf": [h[8]], "hydra-links": h[9:20], "hydra-rechts": h[20:32], "hydra-kragen": [h[32]], "hydra-mitte": h[33:43],
-    "hase-rumpf": a[4:11], "hase-kopf": a[11:24], "hase-kopf-ohne-augen": [a[11]] + a[20:24],
-    "echse-hinten": x[0:12], "echse-rumpf": x[14:16], "echse-kopf": x[16:22], "echse-mund": x[30:35],
+    "eule-fuesse": e[0:6], "eule-fluegel": [e[8]], "eule-fluegel-hoch": [e[9]], "eule-ohren": e[6:8], "eule-rumpf": [e[10]], "eule-gesicht": e[11:22], "eule-brille": e[19:22],
+    "eule-hut": [re.sub(r"^<g [^>]*>|</g>$", "", e[22])],
+    "hydra-fuesse": h[0:2], "hydra-hals-links": h[2:4], "hydra-hals-rechts": h[4:6], "hydra-hals-mitte": h[6:8], "hydra-rumpf": [h[8]], "hydra-links": h[9:18], "hydra-rechts": h[18:28], "hydra-kragen": [h[28]], "hydra-mitte": h[29:37],
+    "hase-rumpf": a[4:11], "hase-kopf": a[11:22], "hase-kopf-ohne-augen": [a[11]] + a[18:22],
+    "echse-hinten": x[0:12], "echse-rumpf": x[14:16], "echse-kopf": x[16:22], "echse-mund": x[28:33],
 }
 schreibe(HIER, {}, teile={"p75-" + k: "".join(v) for k, v in teile.items()})
 koepfe(HIER, {n: (n,) for n in ("dutt", "schirmmuetze", "runde-brille", "locken-kurz", "afro", "lang-mittelscheitel")})

@@ -597,7 +597,7 @@ const p122teig = (() => {
       const [n, h] = griffe(rx, rh), los = sanft(lin(f, STEHT, 7)), G_ = f < T2 ? g1 : g2, b = tief > 0 ? MENSCH.beuge(Math.max(tief, 0.001)) : { lehne: 0, huefte: [0, 0], kopf: { neig: 0 } }, schwung = f < 58 ? roll * 0.22 : 0;
       const arm = (q, i) => los > 0 ? { von: { zu: q, hand: "faust" }, nach: {}, t: los } : { zu: q, hand: "faust", ...(i ? { lage: "hinten" } : {}) };
       const p = { ...H2, ...G_, y: YF, ...(b.kruemme ? { kruemme: b.kruemme } : {}), lehne: (G_.lehne || 0) * (1 - tief) + b.lehne + schwung * (1 - tief) + 5 * (1 - tief) * (1 - los), huefte: [b.huefte[0], (G_.huefte ? G_.huefte[1] : 0) * (1 - 0.4 * tief) + b.huefte[1]], kopf: { neig: b.kopf.neig * 0.5 }, arme: [arm(n, 0), arm(h, 1)], augen: "punkt", brauen: f > 60 && f < STEHT ? "tief" : undefined, mund: f < 60 ? "ruhig" : f < STEHT ? "gepresst" : "gerade", lid: MENSCH.lid(f, 3) };
-      s += los > 0 ? pin + stelle(p).svg : stelle({ ...p, ding: pin }).svg;
+      s += los > 0 || tief > 0.3 ? pin + stelle(p).svg : stelle({ ...p, ding: pin }).svg; // gebückt liegt der Kopf vor der Rolle
     } else {
       /* steigt über den Teig, dreht sich um, bückt sich und hebt den Rand vor das Gesicht */
       const A = [ENDE_X, YF], Z = [Hx, YH], P = { ...H2, blick: 180, arme: [{}, {}], augen: "punkt", mund: "gerade", lid: MENSCH.lid(f, 3) };

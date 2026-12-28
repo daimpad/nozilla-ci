@@ -580,7 +580,7 @@ const p117kurzesbein = (() => {
     /* Der Keil liegt genau neben dem kurzen Bein */
     const y0 = B - 14, X1 = 700, X2 = SX0 - 62, KL = [KX + 170, B - 2], oben = auf([SX0 + 6, SY + 26]), ruht = f >= KEIL - 6;
     const keil = eck([[-46, 0], [-46, -84], [14, -78], [46, 0]], GRUEN, 5);
-    const P = spiel(f, { wer: "kinnbart", x: X1, y: y0, g: G, blick: 0, saat: 6 }, [[20, 8, { blick: 270 }], [84, 8, { blick: 90 }], [97, 8, { blick: 270 }], [BUECK + 15, 8, { blick: 90 }], [GEHT, "geh", X2, { dauer: DA - GEHT, fest: 90, arme: undefined }], [KEIL + 12, 8, { blick: 270 }], [HIN, 8, { blick: 0 }]]);
+    const P = spiel(f, { wer: "halbglatze", x: X1, y: y0, g: G, blick: 0, saat: 6 }, [[20, 8, { blick: 270 }], [84, 8, { blick: 90 }], [97, 8, { blick: 270 }], [BUECK + 15, 8, { blick: 90 }], [GEHT, "geh", X2, { dauer: DA - GEHT, fest: 90, arme: undefined }], [KEIL + 12, 8, { blick: 270 }], [HIN, 8, { blick: 0 }]]);
     Object.assign(P, miene(f, [[0, "ruhig", { mund: "laecheln" }], [22, "froh", { augen: "punkt", seh: [0.6, -0.5] }], [54, "ratlos", { seh: [0.7, -0.8] }], [86, "ernst", { seh: [0.8, 0], brauen: "hoch" }], [98, "ratlos", { seh: [0.7, -0.4] }], [BUECK, "ernst", { seh: [0.6, 0.8] }], [GEHT - 6, "froh", { augen: "punkt", mund: "schmunzeln", seh: [0.7, 0] }], [HEBT, "muehe", { seh: [0.7, 0] }], [KEIL + 2, "ruhig", { mund: "laecheln", seh: [0.7, -0.4] }], [KEIL + 14, "ruhig", { brauen: "hoch", seh: [0.8, 0] }], [HIN + 2, "froh"], [246, "froh", { augen: "punkt" }]]));
     const schief = sanft(lin(f, 58, 12)) * (1 - sanft(lin(f, 80, 6))); if (schief > 0) P.kopf = { neig: 15 * schief };
     const bu = sanft(lin(f, BUECK - 6, 10)) * (1 - sanft(lin(f, BUECK + 6, 9))), hatKeil = f >= BUECK + 4;
@@ -826,10 +826,10 @@ ruhig("p117lampen", [
   ["runde-brille", "hand1", 199, 207],
 ]);
 ruhig("p117kurzesbein", [
-  ["kinnbart", "hand0", 101, 105],
-  ["kinnbart", "hand1", 126, 133],
-  ["kinnbart", "reicht0", 191, 193],
-  ["kinnbart", "reicht1", 191, 193],
-  ["kinnbart", "hand0", 215, 220],
-  ["kinnbart", "hand1", 219, 227],
+  ["halbglatze", "hand0", 101, 105],
+  ["halbglatze", "hand1", 126, 133],
+  ["halbglatze", "reicht0", 191, 193],
+  ["halbglatze", "reicht1", 191, 193],
+  ["halbglatze", "hand0", 215, 220],
+  ["halbglatze", "hand1", 219, 227],
 ]);

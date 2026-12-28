@@ -565,12 +565,12 @@ const p110schrank = (() => {
 })();
 /* ---- 1107 Dampfmaschine im Neubau ---------------------------------------- */
 const p110dampf = (() => {
-  const { mime, miene: gesicht } = GESICHT, B = 900, MX = 960, SITZ = 742, LEHNE = 560, TAKT = 26, AN = 96, G = 4.5;
+  const { mime, miene: gesicht } = GESICHT, B = 900, MX = 960, SITZ = 806, LEHNE = 600, TAKT = 26, AN = 96, G = 4.5;
   const M = mime(["muede", { auf: 0.3 }], [[AN, 3, "staunt"], [AN + 14, 6, ["skeptisch", { bx: -0.9 }]], [AN + 28, 6, ["skeptisch", { bx: 0.9 }]], [AN + 44, 8, "selig"], [AN + 96, 6, ["froh", { bx: -0.8 }]], [AN + 120, 6, ["froh", { bx: 0.8 }]], [AN + 142, 8, "selig"]], 6);
   /* halbes Sofa, linke Hälfte in eigenen Maßen: rechts liegt die Aussparung für das Schwungrad und den Kessel */
   const halb = R => {
     let s = form(`M190,${B - 24}V${LEHNE + 30}q0,-30 30,-30H640q30,0 30,30V${B - 24}Z`, WEISS, 5.5) + strich(`M430,${LEHNE + 4}V${SITZ}`, 4);
-    s += kiste(200, SITZ, 470, 74, WEISS, 5.5) + strich(`M430,${SITZ}v74`, 4) + kiste(200, SITZ + 74, 470, 60, WEISS, 5.5) + form(`M128,${B - 24}V690q0,-34 40,-34t40,34V${B - 24}Z`, WEISS, 5.5) + strich(`M150,690q0,-14 18,-14t18,14`, 3.5);
+    s += kiste(200, SITZ, 470, 40, WEISS, 5.5) + strich(`M430,${SITZ}v40`, 4) + kiste(200, SITZ + 40, 470, 30, WEISS, 5.5) + form(`M128,${B - 24}V740q0,-34 40,-34t40,34V${B - 24}Z`, WEISS, 5.5) + strich(`M150,740q0,-14 18,-14t18,14`, 3.5);
     return s + kiste(150, B - 26, 26, 26, INK, 0) + kiste(620, B - 26, 26, 26, INK, 0);
   };
   const seite = (svg, l) => l ? svg : `<g transform="translate(${2 * MX} 0) scale(-1 1)">${svg}</g>`;
@@ -620,8 +620,8 @@ const p110dampf = (() => {
       const v = sanft(lin(f, AN + 34, 14)), dreh_ = l ? mische(90, 14, v) : mische(270, 346, v), hoch = SITZ + 4 - wackel, tz = sanft(lin(f, AN + 54, 10));
       const steht = B + 34 - 26 * G, sy = mische(steht, hoch, v), trink = f > 172 && f < 186 || f > 224 && f < 238 ? 1 : 0, tr = f > 172 && f < 200 ? haus(lin(f, 172, 8)) * (1 - sanft(lin(f, 190, 8))) : f > 222 ? haus(lin(f, 222, 8)) * (1 - sanft(lin(f, 240, 8))) : 0;
       const p = { x: SX_, y: mische(B + 34, B + 30, v), g: G, wer, blick: dreh_, sitz: [SX_, sy], beine: [-1, 1].map(q => ({ fuss: [SX_ + q * 8 * G, B + 30] })), lid: MENSCH.lid(f, saat), ...miene(f, [[0, "froh", { seh: [0, 0] }], [AN + 44, "ruhig", { seh: [0.7, -0.1] }], [172, "ruhig", { seh: [0.2, 0.3] }], [200, "froh", { seh: [0.8, 0], augen: "punkt" }], [236, "froh"]]) };
-      const inn = l ? 1 : 0, T = [SX_ + sg * 62, 668 - 16 * hub * tz - 40 * tr], T2 = [mische(T[0], SX_ + sg * 26, tr), T[1]];
-      p.arme = [0, 1].map(i => i === inn ? { von: {}, nach: { zu: [T2[0] + sg * 14, T2[1] - 8], hand: "faust" }, t: tz } : { von: {}, nach: { zu: [SX_ - sg * 58, 706 - wackel], hand: "offen" }, t: tz });
+      const inn = l ? 1 : 0, T = [SX_ + sg * 62, 726 - 16 * hub * tz - 40 * tr], T2 = [mische(T[0], SX_ + sg * 26, tr), T[1]];
+      p.arme = [0, 1].map(i => i === inn ? { von: {}, nach: { zu: [T2[0] + sg * 14, T2[1] - 8], hand: "faust" }, t: tz } : { von: {}, nach: { zu: [SX_ - sg * 58, 764 - wackel], hand: "offen" }, t: tz });
       s += stelle({ ...p, ding: tz > 0.5 ? tasse(T2[0], T2[1] + 10, -sg * 14 * tr) : "" }).svg;
     });
     return kamera(...kam, s);

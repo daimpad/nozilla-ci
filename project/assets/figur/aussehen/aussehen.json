@@ -222,14 +222,6 @@
    "name": "Langer Bart",
    "gruppe": "bart"
   },
-  "kinnbart": {
-   "name": "Kinnbart",
-   "gruppe": "bart"
-  },
-  "ziegenbart": {
-   "name": "Ziegenbart",
-   "gruppe": "bart"
-  },
   "schnauzer": {
    "name": "Schnauzer",
    "gruppe": "bart"
@@ -242,20 +234,12 @@
    "name": "Walrossbart",
    "gruppe": "bart"
   },
-  "henriquatre": {
-   "name": "Henriquatre",
-   "gruppe": "bart"
-  },
   "dreitagebart": {
    "name": "Dreitagebart",
    "gruppe": "bart"
   },
   "koteletten": {
    "name": "Koteletten",
-   "gruppe": "bart"
-  },
-  "geflochtener-bart": {
-   "name": "Geflochtener Bart",
    "gruppe": "bart"
   },
   "runde-brille": {

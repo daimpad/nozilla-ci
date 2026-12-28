@@ -230,8 +230,8 @@ const p108silo = (() => {
     { let b = f < B1 ? 30 : f < B1 + 36 ? dreh(B1, 30, 90) : f < B2 + 30 ? dreh(B1 + 36, 90, 270) : 270 + 30 * sanft(lin(f, B2 + 30, 8)); M = sitz("pferdeschwanz", 1, P[1], b, { dx: f > B1 + 30 ? -46 * sanft(lin(f, B1 + 36, 9)) * (1 - sanft(lin(f, B2 + 14, 10))) : 0 });
       Object.assign(M, miene(f, [[0, "ruhig"], [60, "ruhig"], [B1 - 18, "ratlos"], [B1 + 2, "staunt", { seh: [0.6, 0.8] }], [B1 + 40, "froh"], [B1 + 60, "muehe"], [B2 + 6, "froh"]])); }
     /* rechts: steht auf dem Rest, bohrt, wird vom Korn gehoben */
-    { const bohrt = f < B1 + 6, hoch = sanft(lin(f, B1 + 14, 12)); const st = { wer: "pilzkopf", x: X[2] - 70, y: L[2] + 2, g: G, blick: 270, lid: MENSCH.lid(f, 21), beine: fussstand(X[2] - 70, L[2] + 2, G, 270), arme: [{}, {}] };
-      const si = sitz("pilzkopf", 2, P[2], 270 - 0, { dx: 20 }); if (f < B1 + 12) C = st; else if (hoch < 1) { C = MENSCH.misch(st, { ...si, sitz: undefined, x: X[2] + 20, y: P[2] + 60, beine: fussstand(X[2] + 20, P[2] + 70, G, 270) }, hoch); C.y = mische(L[2], P[2] + 60, hoch); C.beine = fussstand(C.x, C.y, G, 270); } else { C = si; }
+    { const bohrt = f < B1 + 6, hoch = sanft(lin(f, B1 + 14, 12)); const st = { wer: "schiebermuetze", x: X[2] - 70, y: L[2] + 2, g: G, blick: 270, lid: MENSCH.lid(f, 21), beine: fussstand(X[2] - 70, L[2] + 2, G, 270), arme: [{}, {}] };
+      const si = sitz("schiebermuetze", 2, P[2], 270 - 0, { dx: 20 }); if (f < B1 + 12) C = st; else if (hoch < 1) { C = MENSCH.misch(st, { ...si, sitz: undefined, x: X[2] + 20, y: P[2] + 60, beine: fussstand(X[2] + 20, P[2] + 70, G, 270) }, hoch); C.y = mische(L[2], P[2] + 60, hoch); C.beine = fussstand(C.x, C.y, G, 270); } else { C = si; }
       Object.assign(C, miene(f, [[0, "sorge", { seh: [0.2, 0.9] }], [70, "ernst"], [80, "muehe"], [B1 + 6, "staunt"], [B1 + 30, "froh"]])); }
     /* Bohrwinde: Spitze an der Wand, Kurbel dreht; u Vorschub */
     const bohrer = (spitze, ri, dreht) => { const x = spitze[0], y = spitze[1], a = dreht * 0.9, k = 34 * Math.cos(a); return strich(`M${x},${y}H${x + ri * 40}`, 9, INK) + strich(`M${x + ri * 40},${y}H${x + ri * 58}V${r1(y - k)}H${x + ri * 92}V${y}H${x + ri * 122}`, 12) + strich(`M${x + ri * 40},${y}H${x + ri * 58}V${r1(y - k)}H${x + ri * 92}V${y}H${x + ri * 122}`, 5, WEISS) + kiste(x + ri * 75 - 15, y - k - 11, 30, 22, INK, 3) + ring(x + ri * 128, y, 17, GRUEN, 5); };
@@ -296,8 +296,9 @@ const p108turm = (() => {
     const ball = hoch > 0.4 ? bei(sC.haende[1][0] - 4, sC.haende[1][1] - 34, ring(0, 0, 32, INK, 5) + strich("M-28,-10Q0,8 28,-10M-6,-31Q-14,0 -2,31", 4, WEISS)) : "";
     if (f < 134) s += wind;
     if (f < 160) s += sM.svg;
-    s += sC.svg.replace("@@", ball) + sA.svg.replace("@@", f < 222 ? bei(...tri, zeichen(0, 30, GRUEN)) : "");
-    if (unten) s += (() => { const d = sanft(lin(f, 204, 8)); return bei(0, 0, sM.svg) + (f >= 222 ? bei(...tri, zeichen(0, 30, GRUEN)) : ""); })();
+    s += sC.svg.replace("@@", ball);
+    if (unten) s += sM.svg;   /* die Übergabe geschieht vor der mittleren Person: erst sie, dann Arm und Dreieck */
+    s += sA.svg.replace("@@", f < 222 ? bei(...tri, zeichen(0, 30, GRUEN)) : "") + (f >= 222 ? bei(...tri, zeichen(0, 30, GRUEN)) + sM.haende.map(h => ring(h[0], h[1], 5 * G, WEISS, 5)).join("") : "");
     s += ruf(f - 10, 34, [OBEN[0][0] + 190, 20], [800, -60], 0, 1) + ruf(f - 74, 28, [1130, -60], [1500, 10], 1, 2);
     if (f >= RU + 28) s += staub(f - RU - 28, 772, BO, 0.8, 9, 12); if (f >= RU + 35) s += staub(f - RU - 35, 1148, BO, 0.8, 9, 12);
     return kamera(...kam, s);
@@ -470,7 +471,7 @@ const p108vertrag = (() => {
 })();
 /* ---- 1085 Koffer hinter dem Huegel ---------------------------------------- */
 const p108koffer = (() => {
-  const G = 4.4, BO = 890, X1 = 470, X2 = 2210, WO = [1340, 330], WURF = [22, 50, 78, 214], KOMMT = [112, 142, 172], RG = 2330;
+  const G = 4.4, BO = 890, X1 = 470, X2 = 2210, WO = [1340, 330], WURF = [22, 50, 78, 214], KOMMT = [112, 142, 172], RG = 2220;
   const koffer = (art, w = 0) => gedreht(0, 0, w, strich("M-22,-46V-66H22V-46", 9) + (art === 0 ? kiste(-66, -46, 132, 92, WEISS, 6) + kiste(-46, -46, 16, 92, INK, 2) + kiste(30, -46, 16, 92, INK, 2) + strich("M-4,-46V-10", 3) + kiste(-17, -12, 26, 34, GRUEN, 4) : art === 1 ? kiste(-58, -46, 116, 92, INK, 6) + strich("M-58,-8H58", 5, WEISS) + kiste(-9, -18, 18, 22, WEISS, 2) : kiste(-74, -46, 148, 92, WEISS, 6) + strich("M-74,-12H74M-50,20h30", 5) + ring(40, 18, 15, INK, 2)));
   return film("p108e", 270, function (f, R, S) {
     const kam = lauf(f, [[0, [610, 640, 1.7]], [18, [640, 620, 1.55]], [40, [880, 520, 1.12]], [84, [980, 500, 1.1]], [114, [1960, 540, 1.12]], [130, [2160, 580, 1.3]], [186, [2180, 580, 1.3]], [212, [1390, 560, 0.76]], [262, [1390, 560, 0.76]]]); sicht(kam[2]);
@@ -479,17 +480,17 @@ const p108koffer = (() => {
     s += form(`M-300,1010V860Q500,852 860,820Q1120,560 1420,560Q1740,560 1960,826Q2200,860 3100,860V1010Z`, WEISS, 6) + strich("M980,770q14,-22 28,0M1200,640q14,-22 28,0M1610,640q14,-22 28,0M1790,760q14,-22 28,0M760,880q14,-22 28,0M1420,700q14,-22 28,0", 4);
     /* Rückseite der Wolke: Bretter, Streben, Rutsche */
     s += strich("M1660,300L1880,790M1560,440L1700,650", 26) + strich("M1660,300L1880,790M1560,440L1700,650", 16, WEISS) + strich("M1712,470L1640,610", 18) + strich("M1712,470L1640,610", 9, WEISS);
-    const RT = [[1610, 400], [1900, 560], [2080, 640]]; s += `<path d="${zieh(RT)}" fill="none" stroke="${INK}" stroke-width="${r1(34 * Q)}" stroke-linejoin="round"/><path d="${zieh(RT)}" fill="none" stroke="${WEISS}" stroke-width="${r1(23 * Q)}" stroke-linejoin="round"/>` + strich("M2060,650V862M1905,575V840", 18) + strich("M2060,650V862M1905,575V840", 9, WEISS);
+    const RT = [[1610, 400], [1900, 560], [2080, 640]], RL = Math.hypot(180, 80), RE = [2080 + 180 / RL * 5.5, 640 + 80 / RL * 5.5]; s += `<path d="${zieh([...RT.slice(0, 2), RE])}" fill="none" stroke="${INK}" stroke-width="${r1(34 * Q)}" stroke-linejoin="round"/><path d="${zieh(RT)}" fill="none" stroke="${WEISS}" stroke-width="${r1(23 * Q)}" stroke-linejoin="round"/>` + strich("M2060,650V862M1905,575V840", 18) + strich("M2060,650V862M1905,575V840", 9, WEISS);
     /* Regal voller fremder Koffer, drei Plätze sind frei */
-    const PL = [[2480, 838], [2480, 648], [2480, 458]], IN = [0, 1, 2];
-    s += kiste(RG + 60, 330, 640, 540, WEISS, 6) + [350, 540, 730].map(y => kiste(RG + 78, y, 604, 122, INK, 4)).join("") + [[0, 2, 1], [1, 0, 2], [2, 1, 1]].map((z, r) => z.slice(1).map((a, i) => bei(2660 + i * 175, 458 + r * 190 - 38, a === 0 ? koffer(2) : koffer(a), " scale(0.82)")).join("")).join("");
+    const PL = [[2370, 838], [2370, 648], [2370, 458]], IN = [0, 1, 2];
+    s += kiste(RG + 60, 330, 640, 540, WEISS, 6) + [350, 540, 730].map(y => kiste(RG + 78, y, 604, 122, INK, 4)).join("") + [[0, 2, 1], [1, 0, 2], [2, 1, 1]].map((z, r) => z.slice(1).map((a, i) => bei(2550 + i * 175, 458 + r * 190 - 38, a === 0 ? koffer(2) : koffer(a), " scale(0.82)")).join("")).join("");
     /* fliegende Koffer */
     let vorn = "", inHand = null; const puff = WURF.reduce((q, a) => q + feder(f - a - 15, 0.05, 0.6, 8), 0);
     const p1 = { wer: "melone", x: X1, y: BO, g: G, blick: 90, lid: MENSCH.lid(f, 3), beine: fussstand(X1, BO, G, 90), arme: [{}, {}] };
     /* Wurf: ausholen unten, loslassen vorn oben */
     const naechst = WURF.findIndex(a => f < a + 4); const wf = naechst < 0 ? -1 : f - WURF[naechst];
     const bahnH = n => { const u = klemme((n + 12) / 12); return n < -12 ? [X1 + 22 * G, BO - 22 * G] : n < -5 ? punkt([X1 + 22 * G, BO - 22 * G], [X1 - 12 * G, BO - 24 * G], sanft((n + 12) / 7)) : punkt([X1 - 12 * G, BO - 24 * G], [X1 + 30 * G, BO - 66 * G], sanft((n + 5) / 5)); };
-    const hatK = naechst >= 0 && naechst < 4 && wf < 0 && (naechst === 0 || f > WURF[naechst - 1] + 12), Hn = hatK || (naechst >= 0 && wf >= 0) ? bahnH(Math.min(wf, 0)) : null;
+    const hatK = naechst >= 0 && naechst < 4 && wf < 0 && (naechst === 0 || f >= WURF[naechst - 1] + 12), Hn = hatK || (naechst >= 0 && wf >= 0) ? bahnH(Math.min(wf, 0)) : null;
     if (Hn) { const n1 = naechst === 0 ? 1 : sanft(lin(f, WURF[naechst - 1] + 8, 6)), aus = wf >= 0 ? 1 - wf / 6 : 1; p1.arme = [greif([Hn[0] - 8, Hn[1]], n1 * aus, { hand: "faust", haelt: true }), greif([Hn[0] + 8, Hn[1]], n1 * aus, { hand: "faust", haelt: true })]; p1.lehne = 10 * sanft(lin(wf, -5, 5)) - 6 * sanft(lin(wf, -12, 6)) * (wf < -4); }
     WURF.forEach((a, i) => { const n = f - a; if (n >= 0 && n <= 18) { const t = n / 18, q = [mische(X1 + 30 * G, WO[0] - 90, t), mische(BO - 66 * G + 60, WO[1] + 10, t) - 330 * t * (1 - t)]; vorn += bei(q[0], q[1], koffer(i % 3 || (i ? 1 : 0), 330 * t)); } });
     /* wartende Koffer links */
@@ -497,12 +498,12 @@ const p108koffer = (() => {
     /* Rutsche und Annahme */
     const p2 = { wer: "stirnband", x: X2, y: BO, g: G, blick: 270, lid: MENSCH.lid(f, 8), beine: null, arme: [{}, {}] }; let k2 = null;
     KOMMT.forEach((a, i) => { const n = f - a; if (n >= 0 && n < 10) { const t = (n / 10) ** 1.5, q = t < 0.6 ? punkt(RT[0], RT[1], t / 0.6) : punkt(RT[1], RT[2], (t - 0.6) / 0.4); vorn += bei(q[0] + 14, q[1] - 58, koffer(i, t < 0.6 ? 29 : 24)); }
-      if (n >= 10 && n < 28) { const u = sanft((n - 11) / 9), v = sanft((n - 20) / 7), g0 = [X2 - 30 * G + 24, BO - 50 * G], mi = [X2, BO - 44 * G], z = [PL[i][0] - 10, PL[i][1] - 38]; const q = u < 1 ? [g0[0] + (X2 + 28 * G - g0[0]) * u, mische(g0[1], BO - 48 * G, u)] : punkt([X2 + 28 * G, BO - 48 * G], z, v); k2 = { q, i, u, v }; }
+      if (n >= 10 && n < 28) { const u = sanft((n - 11) / 9), v = sanft((n - 20) / 7), g0 = [X2 - 32 * G, BO - 44 * G], z = [PL[i][0] - 10, PL[i][1] - 38]; const q = u < 1 ? [g0[0] + (X2 + 28 * G - g0[0]) * u, mische(g0[1], BO - 30 * G, u)] : punkt([X2 + 28 * G, BO - 30 * G], z, v); k2 = { q, i, u, v }; }
       if (n >= 28) s += bei(PL[i][0] - 10, PL[i][1] - 38, koffer(i), " scale(0.82)"); });
     if (f >= 238) { const t = klemme((f - 238) / 10) ** 1.5, q = t < 0.6 ? punkt(RT[0], RT[1], t / 0.6) : punkt(RT[1], RT[2], (t - 0.6) / 0.4 * 0.86); vorn += bei(q[0] + 14, q[1] - 58, koffer(1, t < 0.6 ? 29 : 24)); }
     const warte = KOMMT.reduce((q, a) => Math.max(q, sanft(lin(f, a - 6, 8)) * (f < a + 10)), 0);
-    if (k2) { p2.blick = 270 - 180 * k2.u; const q = k2.q; p2.arme = [{ zu: [q[0] - (k2.u < 0.5 ? -30 : 34), q[1] + 34], hand: "faust", haelt: true }, { zu: [q[0] - (k2.u < 0.5 ? -44 : 48), q[1] + 6], hand: "faust", haelt: true }]; }
-    else { const nach = KOMMT.reduce((q, a) => f >= a + 28 && f < a + 40 ? 1 - sanft(lin(f, a + 28, 8)) : q, 0); p2.blick = 270 - 180 * nach + (f > 210 ? 60 * sanft(lin(f, 210, 10)) : 0); if (warte > 0) p2.arme = [greif([X2 - 30 * G, BO - 44 * G], warte, { hand: "offen" }), greif([X2 - 28 * G, BO - 40 * G], warte, { hand: "offen" })]; }
+    if (k2) { p2.blick = 270 - 180 * k2.u; const q = k2.q; const hk = q[1] - 64 * mische(1, 0.82, k2.v); p2.arme = [{ zu: [q[0] - 6, hk], hand: "faust", haelt: true }, { zu: [q[0] + 8, hk], hand: "faust", haelt: true }]; }
+    else { const nach = KOMMT.reduce((q, a) => f >= a + 28 && f < a + 40 ? 1 - sanft(lin(f, a + 28, 8)) : q, 0); p2.blick = 270 - 180 * nach + (f > 210 ? 60 * sanft(lin(f, 210, 10)) : 0); if (warte > 0) p2.arme = [greif([X2 - 32 * G, BO - 58 * G], warte, { hand: "offen" }), greif([X2 - 28 * G, BO - 54 * G], warte, { hand: "offen" })]; }
     p2.beine = fussstand(X2, BO, G, p2.blick);
     Object.assign(p1, miene(f, [[0, "froh"], [16, "muehe"], [26, "froh"], [44, "muehe"], [54, "froh"], [72, "muehe"], [82, "froh"], [208, "muehe"], [218, "froh"]]));
     Object.assign(p2, miene(f, [[0, "ruhig"], [KOMMT[2] + 30, "ernst"], [228, "ratlos", { seh: [-0.5, -0.8] }]]));
@@ -528,7 +529,7 @@ const p108uhren = (() => {
     const unten = FY + (FH - 24) * (1 - auf) + 24, la = 16; s += Array.from({ length: la }, (_, i) => { const h = (unten - FY) / la; return kiste(FX + 4, FY + i * h, FB - 8, Math.max(3, h - 2), WEISS, h > 8 ? 3.5 : 2); }).join("") + strich(`M${FX + FB - 30},${FY}V${r1(FY + 470 - 100 * 0)}`, 4) + ring(FX + FB - 30, FY + 476, 11, INK, 2) + strich(`M${FX},${FY}H${FX + FB}V${FY + FH}H${FX}Z`, 9) + kiste(FX - 24, FY + FH, FB + 48, 22, WEISS, 5);
     s += UX.map(x => ring(x, UY - 100, 6, INK, 2)).join("");
     /* wer die Uhren abnimmt */
-    let p = spiel(f, { wer: "kinnbart", x: 690, y: BO, g: G, blick: 0, saat: 5, arme: [{}, {}] }, [[56, 8, { blick: 330 }], [64, "geh", UX[0] + 74, { dauer: 6, fest: 330 }], [AB[0] + 8, "geh", UX[2] - 74, { dauer: 24 }], [AB[1] + 10, "geh", 1330, { dauer: 7 }], [AB[1] + 20, "geh", 940, { dauer: 14 }], [AB[1] + 35, 5, { blick: 330 }]]);
+    let p = spiel(f, { wer: "schirmmuetze", x: 690, y: BO, g: G, blick: 0, saat: 5, arme: [{}, {}] }, [[56, 8, { blick: 330 }], [64, "geh", UX[0] + 74, { dauer: 6, fest: 330 }], [AB[0] + 8, "geh", UX[2] - 74, { dauer: 24 }], [AB[1] + 10, "geh", 1330, { dauer: 7 }], [AB[1] + 20, "geh", 940, { dauer: 14 }], [AB[1] + 35, 5, { blick: 330 }]]);
     p = { ...p, lid: MENSCH.lid(f, 5) };
     const H = i => [UX[i] + (i ? -78 : 66), UY + 70], traegt = f >= AB[0] && f < AB[0] + 30, traegt2 = f >= AB[1] && f < AB[1] + 12; let ding = "", dreh1 = 0;
     const im = (ab, z) => { const u = lin(f, ab, 11); return [mische(z[0], KORB[0], u), mische(z[1], KORB[1] - 10, u) - 260 * u * (1 - u), u]; };
@@ -586,7 +587,7 @@ const p108brunnen = (() => {
     if (f >= SEIFE + 4 && f < SEIFE + 84) for (let i = 0; i < 26; i++) { const n = (f - SEIFE - 4 - i * 1.1) / 42; if (n > 0 && n < 1) { const k = i % 3, q = auf(k, n); s += ring(q[0] + 14 * Math.sin(i * 3), q[1] - 6 + 9 * Math.cos(i * 5), 9 + 9 * zufall(i), WEISS, 4); } }
     if (f >= SEIFE + 30) s += Array.from({ length: 12 }, (_, i) => { const t = ganz(f / 60 + zufall(i * 3), 1), x = BX[i % 3] - 90 + 180 * zufall(i * 1.7) + 14 * Math.sin(t * 9 + i); return f > SEIFE + 44 + 60 * (1 - t) * 0 ? ring(x, BY - 90 - 330 * t, (8 + 13 * zufall(i * 2)) * (t < 0.92 ? 1 : 0.4), WEISS, 4) : ""; }).join("");
     /* Personen an den Becken, dahinter stehend */
-    const WER = ["fedora", "zwei-flechtzoepfe", "ziegenbart"], hebt = haus(lin(f, 112, 9)) * (1 - sanft(lin(f, 146, 8)));
+    const WER = ["fedora", "zwei-flechtzoepfe", "seitenscheitel"], hebt = haus(lin(f, 112, 9)) * (1 - sanft(lin(f, 146, 8)));
     BX.forEach((x, k) => { const seite = k === 2 ? 1 : k === 0 ? -1 : 1, px = x + seite * 168, p = { wer: WER[k], x: px, y: 880, g: G, blick: seite > 0 ? 300 : 60, lid: MENSCH.lid(f, k * 7), beine: fussstand(px, 880, G, seite > 0 ? 300 : 60), arme: [{}, {}], lehne: 0 };
       Object.assign(p, miene(f, [[0, "ruhig"], [96, "staunt", { seh: [seite > 0 ? -0.6 : 0.6, 0.8] }], [112, "froh"], [150, "ruhig"], [SEIFE + 44, "staunt", { seh: [seite > 0 ? -0.6 : 0.6, 0.7] }], [SEIFE + 62, k === 1 ? "froh" : "ratlos", { seh: [seite > 0 ? -0.5 : 0.5, 0.4] }]]));
       let ding = ""; if (f > 104 && hebt > 0) { const z = [px - seite * 24 * G, mische(BY - 40, 880 - 70 * G, hebt)], a = greif(z, sanft(lin(f, 104, 8)) * (hebt > 0.02 ? 1 : 0), { hand: "faust", haelt: true }); p.arme = seite > 0 ? [a, {}] : [{}, a]; const st = stelle({ ...p, ding: "@@" }), h = st.haende[seite > 0 ? 0 : 1]; ding = blatt(h[0] - seite * 30, h[1] - 22, seite > 0 ? 200 : -20, 0.86); s += st.svg.replace("@@", ding); return; }
@@ -605,27 +606,28 @@ const p108brunnen = (() => {
 })();
 /* ---- 1088 Doppelt gegossen ------------------------------------------------ */
 const p108giessen = (() => {
-  const G = 4.5, BO = 900, TX = 960, TY = 640, GB = 300, GH = 330, TAGE = [[0, 40], [40, 72], [72, 98], [98, 120], [120, 138]];
-  const kanne = (x, y, w, s) => gedreht(x, y, w, form("M-44,-46H44V44H-44Z", INK, 6) + strich(`M${s * 44},24L${s * 104},-40`, 17) + strich(`M${s * 44},24L${s * 100},-36`, 7, WEISS) + form(`M${s * 88},-52L${s * 124},-34L${s * 114},-24L${s * 84},-44Z`, WEISS, 5) + strich(`M${-s * 44},-30Q${-s * 96},-34 ${-s * 88},8Q${-s * 82},30 ${-s * 44},28`, 9) + strich("M-24,-20V20M0,-20V20", 5, WEISS));
+  const G = 4.5, BO = 900, TX = 960, TY = 822, GB = 300, GH = 262, TAGE = [[0, 40], [40, 72], [72, 98], [98, 120], [120, 138]];
+  /* weiße Kanne: Bügelhenkel hinten, langer Hals, Brause; vor der schwarzen Erde hebt ein heller Saum die Linie ab */
+  const kanne = (x, y, w, s) => gedreht(x, y, w, strich(`M${s * 40},26L${s * 104},-40`, 25, WEISS) + strich(`M${-s * 42},-30Q${-s * 96},-36 ${-s * 88},8Q${-s * 82},32 ${-s * 42},28`, 15) + strich(`M${-s * 42},-30Q${-s * 96},-36 ${-s * 88},8Q${-s * 82},32 ${-s * 42},28`, 6, WEISS) + strich(`M${s * 44},24L${s * 104},-40`, 18) + strich(`M${s * 44},24L${s * 100},-36`, 8, WEISS) + form(`M${s * 86},-54L${s * 126},-34L${s * 116},-22L${s * 82},-42Z`, WEISS, 5) + form("M-40,-46H40Q48,0 46,44H-46Q-48,0 -40,-46Z", WEISS, 6) + `<ellipse cx="0" cy="-46" rx="40" ry="8" fill="${INK}" stroke="${INK}" stroke-width="${r1(4 * Q)}"/>` + strich("M-45,24Q0,32 45,24", 4));
   return film("p108g", 268, function (f, R, S) {
     if (!S.m) S.m = GESICHT.mime("froh", [[44, 6, "ruhig"], [66, 6, ["skeptisch", { bx: 0.6, by: -0.4 }]], [94, 6, ["staunt", { bx: -0.4, by: 0.3 }]], [120, 6, "angst"], [152, 6, "kneift"], [176, 8, ["muede", { bx: 0, by: -0.6 }]], [214, 8, ["skeptisch", { bx: -0.8, by: -0.1 }]], [234, 8, ["skeptisch", { bx: 0.8, by: -0.1 }]]], 5);
-    const kam = lauf(f, [[0, [TX, 440, 1.9]], [20, [TX, 450, 1.75]], [44, [960, 520, 1.12]], [138, [960, 520, 1.1]], [160, [TX, 440, 2.1]], [198, [TX, 430, 2.1]], [222, [960, 510, 1.15]], [260, [960, 510, 1.15]]]); sicht(kam[2]);
+    const kam = lauf(f, [[0, [TX - 90, 620, 1.75]], [20, [TX - 90, 620, 1.7]], [44, [960, 550, 1.16]], [138, [960, 550, 1.16]], [160, [TX, 640, 2.3]], [198, [TX, 620, 2.2]], [222, [960, 560, 1.2]], [260, [960, 560, 1.2]]]); sicht(kam[2]);
     let s = steg(-80, 2000, 800, 1000, 70, 24);
     /* Abreißkalender: das Blatt zeigt nur eine Ziffer */
     const tag = f < 40 ? 1 : f < 72 ? 2 : f < 98 ? 3 : f < 120 ? 4 : f < 206 ? 5 : 6; s += kiste(1310, 150, 170, 200, WEISS, 6) + kiste(1310, 150, 170, 46, INK, 5) + `<text x="1395" y="312" font-family="'Space Mono',monospace" font-weight="700" font-size="110" text-anchor="middle" fill="${INK}">${tag}</text>`;
     [40, 72, 98, 120, 206].forEach((a, i) => { const n = f - a; if (n >= 0 && n < 26) s += gedreht(1395 + 60 * Math.sin(n * 0.2) + n * 2, 270 + n * n * 0.95, 30 * Math.sin(n * 0.3), kiste(-80, -70, 160, 150, WEISS, 5) + `<text x="0" y="42" font-family="'Space Mono',monospace" font-weight="700" font-size="110" text-anchor="middle" fill="${INK}">${i + 1}</text>`); });
     /* Tisch, Glastopf, Erde, Wasser */
-    s += kiste(TX - 330, TY, 660, 26, INK, 6) + kiste(TX - 290, TY + 26, 30, 234, WEISS, 5) + kiste(TX + 260, TY + 26, 30, 234, WEISS, 5);
-    const gUeber = [[14, 34], [52, 66], [80, 92], [104, 114], [124, 134]], voll = gUeber.reduce((q, [a, b]) => q + 0.2 * lin(f, a + 3, b - a), 0), top = TY - GH, w0 = TY - 84, wy = mische(w0, top + 10, voll) + 3 * Math.sin(f * 0.2);
+    s += kiste(TX - 230, TY, 460, 24, INK, 6) + kiste(TX - 204, TY + 24, 28, BO - TY - 18, WEISS, 5) + kiste(TX + 176, TY + 24, 28, BO - TY - 18, WEISS, 5);
+    const gUeber = [[14, 34], [52, 66], [80, 92], [104, 114], [124, 134]], voll = gUeber.reduce((q, [a, b]) => q + 0.2 * lin(f, a + 3, b - a), 0), top = TY - GH, w0 = TY - 56, wy = mische(w0, top + 10, voll) + 3 * Math.sin(f * 0.2);
     /* Pflanze: Stiel, Blätter und ein Gesicht in der Blüte */
-    const wieg = 4 * Math.sin(f * 0.08) + (voll > 0.5 ? 5 * Math.sin(f * 0.17) * (voll - 0.5) * 2 : 0), KP = [TX + wieg * 3, 452 + 10 * sanft(lin(f, 120, 20))], g = 1;
+    const wieg = 4 * Math.sin(f * 0.08) + (voll > 0.5 ? 5 * Math.sin(f * 0.17) * (voll - 0.5) * 2 : 0), KP = [TX + wieg * 3, TY - 160 + 6 * sanft(lin(f, 120, 20))], g = 1;
     const blatt = (x, y, w, l) => gedreht(x, y, w, form(`M0,0Q${l * 0.3},${-l * 0.38} ${l},${-l * 0.08}Q${l * 0.4},${l * 0.3} 0,0Z`, WEISS, 5) + strich(`M6,-1L${l * 0.8},${-l * 0.06}`, 3.5));
     const haengt = 34 * sanft(voll * 1.2);
-    let pf = strich(`M${TX},${TY - 78}Q${TX - 12},${TY - 130} ${r1(KP[0])},${r1(KP[1] + 50)}`, 13) + strich(`M${TX},${TY - 78}Q${TX - 12},${TY - 130} ${r1(KP[0])},${r1(KP[1] + 50)}`, 4, WEISS) + blatt(TX - 4, TY - 116, -24 + haengt * 0.6, 104) + gedreht(TX - 4, TY - 104, 0, blatt(0, 0, 204 - haengt * 0.6, 104)) + blatt(TX, TY - 146, -52 + haengt, 76) + blatt(TX - 4, TY - 146, 232 - haengt, 76);
+    let pf = strich(`M${TX},${TY - 50}Q${TX - 12},${TY - 80} ${r1(KP[0])},${r1(KP[1] + 50)}`, 13) + strich(`M${TX},${TY - 50}Q${TX - 12},${TY - 80} ${r1(KP[0])},${r1(KP[1] + 50)}`, 4, WEISS) + blatt(TX - 4, TY - 62, -24 + haengt * 0.6, 104) + gedreht(TX - 4, TY - 56, 0, blatt(0, 0, 204 - haengt * 0.6, 104)) + blatt(TX, TY - 82, -52 + haengt, 76) + blatt(TX - 4, TY - 82, 232 - haengt, 76);
     const blueten = Array.from({ length: 9 }, (_, i) => gedreht(KP[0], KP[1], i * 40 + wieg, `<ellipse cx="0" cy="-60" rx="21" ry="27" fill="${WEISS}" stroke="${INK}" stroke-width="${r1(5 * Q)}"/>`)).join("");
     pf += blueten + ring(...KP, 50, PAPIER, 5.5) + GESICHT.miene(KP[0], KP[1], 0.66, S.m(f), { raster: R });
-    s += form(`M${TX - GB / 2 + 8},${TY - 84}Q${TX},${TY - 96} ${TX + GB / 2 - 8},${TY - 84}V${TY - 6}H${TX - GB / 2 + 8}Z`, INK, 4) + strich([0, 1, 2, 3, 4, 5, 6].map(i => `M${TX - 120 + i * 38},${TY - 60 + 26 * (i % 2)}h10`).join(""), 6, WEISS);
-    if (voll > 0) { const p = []; for (let x = TX - GB / 2 + 6; x <= TX + GB / 2 - 5; x += 16) p.push([x, wy + 4 * Math.sin(x / 26 + f * 0.25)]); s += `<path d="${kurve(p)}V${TY - 86}H${TX - GB / 2 + 6}Z" fill="${R}" stroke="${INK}" stroke-width="${r1(4.5 * Q)}"/>`; }
+    s += form(`M${TX - GB / 2 + 8},${TY - 56}Q${TX},${TY - 66} ${TX + GB / 2 - 8},${TY - 56}V${TY - 6}H${TX - GB / 2 + 8}Z`, INK, 4) + strich([0, 1, 2, 3, 4, 5, 6].map(i => `M${TX - 120 + i * 38},${TY - 40 + 18 * (i % 2)}h10`).join(""), 6, WEISS);
+    if (voll > 0) { const p = []; for (let x = TX - GB / 2 + 6; x <= TX + GB / 2 - 5; x += 16) p.push([x, wy + 4 * Math.sin(x / 26 + f * 0.25)]); s += `<path d="${kurve(p)}V${TY - 58}H${TX - GB / 2 + 6}Z" fill="${R}" stroke="${INK}" stroke-width="${r1(4.5 * Q)}"/>`; }
     s += pf;
     /* Schnorchel: ein geknickter Halm taucht auf, wenn das Wasser über den Mund steht */
     const sn = haus(lin(f, 172, 10)); if (sn > 0) { const m = [KP[0] + 4, KP[1] + 24], d = `M${m[0]},${m[1]}Q${m[0] + 34},${m[1] + 12} ${m[0] + 74},${m[1] - 10}V${r1(mische(m[1], top - 80, sn))}` + (sn > 0.9 ? `l34,-24` : ""); s += strich(d, 24) + strich(d, 13, GRUEN); if (f > 184) s += [0, 1].map(i => { const t = ganz(f / 22 + i / 2, 1); return strich(`M${r1(m[0] + 120 + 40 * t)},${r1(top - 120 - 46 * t)}q10,-12 22,0t22,0`, 4); }).join(""); }
@@ -634,14 +636,14 @@ const p108giessen = (() => {
     /* überlaufende Tropfen am Rand */
     if (f > 132) s += [-1, 1].map(q => [0, 1].map(i => { const t = ganz(f / 26 + i / 2 + (q > 0 ? 0.3 : 0), 1); return form(`M${TX + q * (GB / 2 + 14)},${r1(top + 14 + 280 * t * t)}q-10,16 0,24q10,-8 0,-24Z`, WEISS, 4); }).join("")).join("");
     /* zwei Personen: links an ungeraden, rechts an geraden Tagen */
-    const person = (wer, r, gaenge) => { const nah = TX - r * 330, weit = TX - r * 1200; let x = weit, geht = 0, giesst = 0, blick = r > 0 ? 90 : 270, beine = null, lauf_ = null;
+    const person = (wer, r, gaenge) => { const nah = TX - r * 412, weit = TX - r * 1200; let x = weit, geht = 0, giesst = 0, blick = r > 0 ? 90 : 270, beine = null, lauf_ = null;
       for (const [a, b, c, d] of gaenge) { if (f < a || f > d) continue; if (f < b) lauf_ = [a, b, weit, nah]; else if (f <= c) { x = nah; giesst = sanft(lin(f, b, 4)) * (1 - sanft(lin(f, c - 4, 4))); } else lauf_ = [c, d, nah, weit]; }
       if (lauf_) { const [a, b, v, z] = lauf_; const t = fahrt(f, a, b - a, 0.1); x = mische(v, z, t); blick = z > v ? 90 : 270; const ph = Math.abs(x - v) / (17 * G); beine = [0, Math.PI].map(q => { const c = Math.cos(ph * 1.6 + q), h = Math.max(0, Math.sin(ph * 1.6 + q)); return { fuss: [x + (z > v ? 1 : -1) * 13 * G * c, BO - 9 * G * h], winkel: 0 }; }); }
       if (Math.abs(x - weit) < 2) return "";
       const p = { wer, x, y: BO, g: G, blick, lid: MENSCH.lid(f, r > 0 ? 2 : 9), beine: beine || fussstand(x, BO, G, blick), arme: [{}, {}] };
-      const ri = blick === 90 ? 1 : -1, hd = [x + ri * mische(20, 24, giesst) * G, BO - mische(30, 74, giesst) * G]; p.arme = [{}, { zu: hd, hand: "faust", haelt: true }]; if (giesst > 0) p.arme[0] = {};
+      const ri = blick === 90 ? 1 : -1, hd = [x + ri * mische(20, 21, giesst) * G, BO - mische(30, 82, giesst) * G]; p.arme = [{}, { zu: hd, hand: "faust", haelt: true }]; if (giesst > 0) p.arme[0] = {};
       Object.assign(p, miene(f, r > 0 ? [[0, "ruhig"], [16, "froh"], [210, "ruhig"], [228, "staunt", { seh: [0.9, 0] }], [244, "ratlos", { seh: [0.9, 0] }]] : [[0, "froh"], [210, "ruhig"], [228, "staunt", { seh: [0.9, 0] }], [244, "ratlos", { seh: [0.9, 0] }]]));
-      const st = stelle({ ...p, ding: "@@" }), h = st.haende[1], w = ri * 42 * giesst; let wasser = ""; if (giesst > 0.8) { const o = [h[0] + ri * 92 + ri * 104 * Math.cos(w * Math.PI / 180) - 40 * ri, h[1] + 40]; const z = [o[0] + ri * 60, wy]; if (z[1] > o[1]) wasser = strich(`M${r1(o[0])},${r1(o[1])}Q${r1(o[0] + ri * 44)},${r1(o[1] + 10)} ${r1(z[0])},${r1(z[1])}`, 15) + strich(`M${r1(o[0])},${r1(o[1])}Q${r1(o[0] + ri * 44)},${r1(o[1] + 10)} ${r1(z[0])},${r1(z[1])}`, 7, WEISS); }
+      const st = stelle({ ...p, ding: "@@" }), h = st.haende[1], w = ri * 30 * giesst; let wasser = ""; if (giesst > 0.8) { /* das Wasser fällt aus der Brause ins Glas, gefüllt wie das Wasser darin */ const a = w * Math.PI / 180, lx = ri * 116, ly = -30, o = [h[0] + ri * 88 + lx * Math.cos(a) - ly * Math.sin(a), h[1] + 6 + lx * Math.sin(a) + ly * Math.cos(a)], z = [o[0] + ri * 22, Math.max(wy, o[1] + 16)], bogen = d => [[o[0], o[1] + d * 0.3], [o[0] + ri * 13, o[1] + 14 + d * 0.2], [z[0] + d * 0.4, mische(o[1], z[1], 0.5)], [z[0] + d * 0.4, z[1]]], p = kurve(bogen(-13)) + "L" + kurve(bogen(13).reverse()).slice(1) + "Z"; wasser = form(p, WEISS, 4) + form(p, R, 4); }
       return wasser + st.svg.replace("@@", kanne(h[0] + ri * 88, h[1] + 6, w, ri)); };
     s += person("dutt", 1, [[-26, 12, 38, 50], [70, 80, 94, 102], [116, 124, 138, 150], [202, 222, 400, 401]]) + person("bob-mit-pony", -1, [[40, 52, 68, 80], [94, 104, 116, 124], [202, 222, 400, 401]]);
     return kamera(...kam, s);
@@ -709,10 +711,10 @@ Object.assign(EFFEKTE, { p108silo, p108turm, p108bojen, p108angel, p108vertrag, 
 
 /* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
 ruhig("p108silo", [
-  ["pilzkopf", "fuss0", 126, 133],
-  ["pilzkopf", "hand0", 127, 133],
-  ["pilzkopf", "hand1", 127, 133],
-  ["pilzkopf", "fuss1", 127, 133],
+  ["schiebermuetze", "fuss0", 126, 133],
+  ["schiebermuetze", "hand0", 127, 133],
+  ["schiebermuetze", "hand1", 127, 133],
+  ["schiebermuetze", "fuss1", 127, 133],
   ["pferdeschwanz", "hand0", 141, 148],
   ["pferdeschwanz", "hand1", 141, 148],
   ["pferdeschwanz", "hand0", 154, 159],
@@ -751,16 +753,16 @@ ruhig("p108koffer", [
   ["melone", "hand1", 214, 221],
 ]);
 ruhig("p108uhren", [
-  ["kinnbart", "hand0", 72, 76],
-  ["kinnbart", "reicht0", 73, 75],
-  ["kinnbart", "reicht1", 73, 76],
-  ["kinnbart", "hand1", 75, 81],
-  ["kinnbart", "hand0", 80, 86],
-  ["kinnbart", "fuss1", 80, 84],
-  ["kinnbart", "hand1", 81, 85],
-  ["kinnbart", "reicht0", 111, 114],
-  ["kinnbart", "reicht1", 111, 114],
-  ["kinnbart", "fuss0", 122, 129],
-  ["kinnbart", "hand0", 123, 129],
-  ["kinnbart", "hand1", 123, 130],
+  ["schirmmuetze", "hand0", 72, 76],
+  ["schirmmuetze", "reicht0", 73, 75],
+  ["schirmmuetze", "reicht1", 73, 76],
+  ["schirmmuetze", "hand1", 75, 81],
+  ["schirmmuetze", "hand0", 80, 86],
+  ["schirmmuetze", "fuss1", 80, 84],
+  ["schirmmuetze", "hand1", 81, 85],
+  ["schirmmuetze", "reicht0", 111, 114],
+  ["schirmmuetze", "reicht1", 111, 114],
+  ["schirmmuetze", "fuss0", 122, 129],
+  ["schirmmuetze", "hand0", 123, 129],
+  ["schirmmuetze", "hand1", 123, 130],
 ]);
