@@ -703,3 +703,48 @@ const p111wolle = (() => {
 
 Object.assign(EFFEKTE, { p111haus, p111marke, p111museum, p111koffer, p111land, p111drei, p111faden, p111kiste, p111halb, p111wolle });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p111haus", [
+  ["dutt", "hand0", 160, 165],
+  ["seitenscheitel", "hand1", 203, 208],
+  ["seitenscheitel", "hand1", 241, 250],
+  ["seitenscheitel", "hand0", 243, 247],
+]);
+ruhig("p111museum", [
+  ["bommelmuetze", "hand0", 164, 169],
+]);
+ruhig("p111koffer", [
+  ["strohhut", "hand0", 133, 138],
+  ["strohhut", "hand1", 133, 139],
+]);
+ruhig("p111faden", [
+  ["melone", "hand0", 42, 48],
+  ["melone", "hand0", 74, 79],
+  ["melone", "hand0", 125, 134],
+  ["melone", "hand0", 136, 145],
+  ["melone", "hand0", 146, 154],
+  ["melone", "hand0", 154, 161],
+  ["melone", "hand0", 163, 172],
+  ["melone", "hand0", 172, 180],
+  ["melone", "hand0", 180, 187],
+]);
+ruhig("p111kiste", [
+  ["schirmmuetze", "hand1", 78, 83],
+  ["schirmmuetze", "hand0", 79, 83],
+  ["schirmmuetze", "hand1", 92, 97],
+  ["schirmmuetze", "hand0", 93, 97],
+  ["schirmmuetze", "hand1", 106, 111],
+  ["schirmmuetze", "hand0", 107, 111],
+  ["pferdeschwanz", "hand0", 143, 146],
+  ["pferdeschwanz", "hand0", 207, 211],
+  ["pferdeschwanz", "hand1", 207, 211],
+]);
+ruhig("p111wolle", [
+  ["haarbueschel", "fuss0", 176, 179],
+  ["haarbueschel", "fuss1", 176, 179],
+  ["haarbueschel", "fuss0", 188, 191],
+  ["haarbueschel", "fuss1", 188, 191],
+  ["haarbueschel", "fuss0", 200, 203],
+  ["haarbueschel", "fuss1", 200, 203],
+]);

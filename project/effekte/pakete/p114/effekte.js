@@ -660,3 +660,24 @@ const p114brot = (() => {
 
 Object.assign(EFFEKTE, { p114katalog, p114versteck, p114wald, p114stunde, p114stempel, p114teig, p114ordnung, p114satz, p114kerbe, p114brot });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p114versteck", [
+  ["zwei-knoten", "reicht1", 60, 62],
+  ["schiebermuetze", "reicht0", 63, 65],
+  ["schiebermuetze", "reicht1", 64, 66],
+]);
+ruhig("p114wald", [
+  ["stirnband", "fuss1", 60, 70],
+  ["stirnband", "fuss0", 67, 77],
+  ["stirnband", "fuss1", 71, 81],
+]);
+ruhig("p114satz", [
+  ["locken-kurz", "reicht0", 138, 251],
+]);
+ruhig("p114brot", [
+  ["kochmuetze", "reicht0", 127, 130],
+  ["kochmuetze", "reicht0", 137, 140],
+  ["kochmuetze", "reicht0", 174, 245],
+  ["kochmuetze", "reicht1", 175, 245],
+]);

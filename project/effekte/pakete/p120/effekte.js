@@ -948,3 +948,41 @@ const p120menue = (() => {
 
 Object.assign(EFFEKTE, { p120land, p120mikro, p120knie, p120zeiger, p120husten, p120kaffee, p120see, p120karton, p120menue });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p120land", [
+  ["afro", "reicht0", 0, 10],
+  ["afro", "reicht0", 103, 182],
+  ["afro", "reicht0", 219, 269],
+]);
+ruhig("p120mikro", [
+  ["schiebermuetze", "fuss0", 163, 172],
+  ["schiebermuetze", "hand0", 164, 172],
+  ["schiebermuetze", "hand1", 164, 172],
+  ["schiebermuetze", "fuss1", 164, 171],
+]);
+ruhig("p120knie", [
+  ["lang-gewellt", "reicht1", 15, 21],
+  ["lang-gewellt", "reicht0", 108, 114],
+  ["lang-gewellt", "hand0", 168, 172],
+]);
+ruhig("p120kaffee", [
+  ["zwirbelbart", "reicht0", 219, 226],
+]);
+ruhig("p120see", [
+  ["dutt", "reicht0", 0, 271],
+]);
+ruhig("p120karton", [
+  ["bob-mit-pony", "ganz", 165, 174],
+  ["bob-mit-pony", "reicht0", 170, 173],
+]);
+ruhig("p120menue", [
+  ["zwirbelbart", "hand1", 23, 30],
+  ["zwirbelbart", "hand1", 57, 64],
+  ["zwirbelbart", "reicht1", 121, 133],
+  ["zwirbelbart", "hand0", 133, 139],
+  ["zwirbelbart", "hand1", 133, 141],
+  ["zwirbelbart", "ganz", 136, 145],
+  ["zwirbelbart", "reicht1", 141, 148],
+  ["kochmuetze", "reicht1", 163, 271],
+]);

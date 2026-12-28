@@ -843,3 +843,22 @@ const p106loeffel = (() => {
 
 Object.assign(EFFEKTE, { p106klavier, p106wagen, p106teppich, p106tunnel, p106koffer, p106skulptur, p106glaeser, p106tanz, p106formen, p106loeffel });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p106teppich", [
+  ["fedora", "reicht0", 0, 26],
+  ["fedora", "hand1", 24, 28],
+  ["fedora", "reicht1", 37, 49],
+  ["fedora", "reicht0", 59, 71],
+  ["fedora", "reicht1", 65, 71],
+  ["fedora", "reicht0", 228, 267],
+]);
+ruhig("p106tunnel", [
+  ["melone", "reicht0", 193, 195],
+  ["melone", "reicht0", 212, 263],
+]);
+ruhig("p106skulptur", [
+  ["schiebermuetze", "reicht0", 199, 212],
+  ["schiebermuetze", "reicht1", 199, 212],
+  ["schiebermuetze", "reicht0", 232, 271],
+]);

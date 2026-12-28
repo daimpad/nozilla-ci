@@ -875,3 +875,51 @@ const p119liste = (() => {
 
 Object.assign(EFFEKTE, { p119tueren, p119stuhl, p119tennis, p119feld, p119telefon, p119brezel, p119projektor, p119zimmer, p119zoll, p119liste });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p119tueren", [
+  ["schirmmuetze", "reicht1", 7, 16],
+  ["schirmmuetze", "reicht1", 45, 51],
+  ["schirmmuetze", "reicht1", 169, 172],
+  ["schirmmuetze", "reicht1", 182, 194],
+]);
+ruhig("p119stuhl", [
+  ["vollbart", "hand1", 27, 31],
+  ["vollbart", "reicht0", 42, 47],
+  ["vollbart", "hand0", 45, 50],
+  ["vollbart", "hand0", 122, 127],
+  ["vollbart", "hand1", 123, 127],
+]);
+ruhig("p119tennis", [
+  ["lang-gewellt", "hand1", 142, 147],
+]);
+ruhig("p119feld", [
+  ["zwirbelbart", "hand1", 36, 43],
+  ["zwirbelbart", "hand0", 97, 106],
+  ["zwirbelbart", "hand0", 207, 211],
+  ["zwirbelbart", "hand1", 207, 211],
+]);
+ruhig("p119brezel", [
+  ["zwei-knoten", "hand0", 7, 12],
+]);
+ruhig("p119projektor", [
+  ["runde-brille", "hand1", 123, 129],
+  ["runde-brille", "hand0", 124, 128],
+  ["runde-brille", "reicht0", 126, 128],
+  ["runde-brille", "reicht1", 126, 129],
+]);
+ruhig("p119zimmer", [
+  ["lang-gewellt", "reicht1", 46, 49],
+  ["lang-gewellt", "reicht1", 60, 66],
+  ["lang-gewellt", "reicht1", 77, 83],
+  ["lang-gewellt", "reicht1", 94, 100],
+  ["lang-gewellt", "reicht1", 111, 117],
+  ["lang-gewellt", "hand1", 125, 131],
+  ["lang-gewellt", "hand0", 146, 151],
+  ["lang-gewellt", "reicht1", 158, 161],
+  ["lang-gewellt", "reicht0", 182, 184],
+]);
+ruhig("p119zoll", [
+  ["schirmmuetze", "reicht0", 153, 163],
+  ["schirmmuetze", "hand1", 203, 209],
+]);

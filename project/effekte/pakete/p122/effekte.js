@@ -1075,3 +1075,54 @@ const p122kreuz = (() => {
 
 Object.assign(EFFEKTE, { p122kuchen, p122vorhang, p122teig, p122falte, p122treppe, p122turm, p122bus, p122hoerer, p122eis, p122kreuz });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p122vorhang", [
+  ["zwei-knoten", "reicht0", 89, 127],
+  ["vollbart", "reicht1", 102, 127],
+  ["zylinder", "hand0", 184, 187],
+  ["zylinder", "hand1", 184, 188],
+]);
+ruhig("p122teig", [
+  ["kochmuetze", "reicht1", 0, 20],
+  ["kochmuetze", "reicht1", 24, 35],
+  ["kochmuetze", "reicht1", 39, 70],
+  ["kochmuetze", "reicht0", 52, 170],
+  ["kochmuetze", "reicht1", 160, 170],
+]);
+ruhig("p122falte", [
+  ["bob-mit-pony", "hand0", 169, 178],
+  ["bob-mit-pony", "hand1", 169, 178],
+]);
+ruhig("p122treppe", [
+  ["fedora", "reicht1", 102, 108],
+  ["fedora", "reicht1", 120, 141],
+  ["fedora", "reicht0", 153, 155],
+  ["fedora", "reicht1", 154, 156],
+]);
+ruhig("p122turm", [
+  ["haarbueschel", "reicht0", 86, 91],
+  ["haarbueschel", "hand0", 92, 98],
+  ["haarbueschel", "hand0", 104, 110],
+  ["haarbueschel", "hand0", 116, 122],
+  ["haarbueschel", "reicht0", 122, 127],
+  ["haarbueschel", "hand0", 128, 135],
+  ["haarbueschel", "reicht0", 129, 131],
+  ["haarbueschel", "hand0", 153, 156],
+]);
+ruhig("p122bus", [
+  ["schirmmuetze", "hand1", 181, 188],
+]);
+ruhig("p122hoerer", [
+  ["eckige-brille", "hand1", 167, 171],
+  ["bob-mit-pony", "hand1", 177, 181],
+  ["bob-mit-pony", "hand0", 181, 185],
+  ["bob-mit-pony", "hand1", 181, 185],
+  ["eckige-brille", "hand0", 204, 208],
+]);
+ruhig("p122eis", [
+  ["locken-kurz", "hand1", 245, 248],
+]);
+ruhig("p122kreuz", [
+  ["vollbart", "fuss0", 68, 77],
+]);

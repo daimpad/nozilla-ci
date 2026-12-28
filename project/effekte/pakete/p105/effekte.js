@@ -769,3 +769,54 @@ const p105wohnwagen = (() => {
 
 Object.assign(EFFEKTE, { p105klappen, p105haus, p105wasch, p105muffe, p105sanduhr, p105flasche, p105becher, p105fassade, p105andocken, p105wohnwagen });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p105haus", [
+  ["dutt", "reicht1", 85, 92],
+  ["pferdeschwanz", "reicht1", 129, 140],
+]);
+ruhig("p105muffe", [
+  ["bauhelm", "hand1", 157, 161],
+]);
+ruhig("p105sanduhr", [
+  ["pferdeschwanz", "reicht1", 52, 70],
+  ["bauhelm", "reicht0", 52, 70],
+  ["pferdeschwanz", "reicht1", 90, 110],
+  ["bauhelm", "reicht0", 90, 110],
+  ["pferdeschwanz", "reicht0", 97, 105],
+  ["bauhelm", "reicht1", 97, 105],
+  ["pferdeschwanz", "reicht1", 130, 152],
+  ["bauhelm", "reicht0", 130, 152],
+]);
+ruhig("p105becher", [
+  ["dutt", "reicht0", 0, 11],
+  ["dutt", "reicht1", 0, 29],
+  ["afro", "reicht0", 0, 65],
+  ["afro", "reicht1", 0, 83],
+  ["runde-brille", "reicht0", 0, 121],
+  ["runde-brille", "reicht1", 0, 141],
+  ["dutt", "reicht0", 66, 149],
+  ["dutt", "reicht1", 82, 157],
+  ["afro", "reicht0", 122, 261],
+  ["afro", "reicht1", 138, 261],
+  ["dutt", "reicht1", 220, 261],
+  ["dutt", "reicht0", 224, 261],
+]);
+ruhig("p105andocken", [
+  ["runde-brille", "reicht0", 0, 12],
+  ["runde-brille", "reicht1", 0, 11],
+  ["runde-brille", "reicht0", 30, 46],
+  ["runde-brille", "reicht1", 33, 45],
+  ["runde-brille", "reicht0", 64, 80],
+  ["runde-brille", "reicht1", 67, 79],
+  ["runde-brille", "reicht0", 98, 114],
+  ["runde-brille", "reicht1", 101, 113],
+  ["runde-brille", "reicht1", 175, 178],
+]);
+ruhig("p105wohnwagen", [
+  ["vollbart", "reicht0", 0, 16],
+  ["vollbart", "reicht0", 93, 107],
+  ["kochmuetze", "hand1", 102, 110],
+  ["kochmuetze", "hand0", 109, 116],
+  ["vollbart", "reicht0", 136, 261],
+]);

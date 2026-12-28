@@ -732,3 +732,53 @@ const p113karte = (() => {
 
 Object.assign(EFFEKTE, { p113nummer, p113schirm, p113foto, p113faden, p113apfel, p113karabiner, p113wueste, p113satz, p113nadel, p113karte });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p113faden", [
+  ["dutt", "fuss0", 33, 37],
+  ["dutt", "fuss1", 33, 37],
+  ["dutt", "fuss0", 166, 170],
+  ["dutt", "fuss1", 166, 170],
+  ["dutt", "hand0", 173, 177],
+]);
+ruhig("p113apfel", [
+  ["langer-bart", "hand0", 10, 15],
+  ["langer-bart", "hand1", 10, 15],
+  ["langer-bart", "hand0", 15, 20],
+  ["langer-bart", "hand1", 15, 20],
+  ["langer-bart", "fuss1", 16, 24],
+  ["langer-bart", "hand1", 40, 51],
+  ["langer-bart", "hand0", 42, 51],
+  ["kopftuch-gemustert", "hand0", 54, 59],
+  ["kopftuch-gemustert", "hand1", 54, 59],
+  ["kopftuch-gemustert", "hand0", 59, 64],
+  ["kopftuch-gemustert", "hand1", 59, 64],
+  ["kopftuch-gemustert", "fuss1", 60, 68],
+  ["kopftuch-gemustert", "hand1", 84, 93],
+  ["kopftuch-gemustert", "hand0", 85, 94],
+  ["strohhut", "fuss0", 88, 94],
+  ["strohhut", "hand0", 89, 98],
+  ["strohhut", "hand1", 89, 98],
+  ["strohhut", "fuss0", 94, 100],
+  ["strohhut", "hand0", 100, 104],
+  ["strohhut", "hand1", 100, 104],
+  ["strohhut", "reicht0", 111, 119],
+  ["strohhut", "reicht0", 131, 133],
+]);
+ruhig("p113karabiner", [
+  ["kurz", "ganz", 101, 110, [2946, 1420]],
+  ["kurz", "ganz", 101, 110, [3311, 1420]],
+  ["kurz", "fuss0", 154, 158, [1773, 1420]],
+]);
+ruhig("p113satz", [
+  ["schnauzer", "hand0", 181, 184],
+]);
+ruhig("p113nadel", [
+  ["schiebermuetze", "fuss1", 108, 112],
+  ["schiebermuetze", "fuss0", 109, 114],
+  ["schiebermuetze", "hand0", 120, 125],
+  ["schiebermuetze", "hand1", 120, 126],
+  ["schiebermuetze", "fuss0", 162, 167],
+  ["schiebermuetze", "fuss1", 165, 169],
+  ["schiebermuetze", "ganz", 173, 182],
+]);

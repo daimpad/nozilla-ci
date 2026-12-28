@@ -1007,3 +1007,64 @@ const p118wagen = (() => {
 
 Object.assign(EFFEKTE, { p118handschuh, p118klavier, p118fernglas, p118nussknacker, p118haende, p118stempel, p118drehtuer, p118schirm, p118kommode, p118wagen });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p118nussknacker", [
+  ["schnauzer", "reicht0", 208, 213],
+  ["schnauzer", "reicht1", 208, 214],
+  ["schnauzer", "reicht1", 218, 227],
+  ["schnauzer", "reicht0", 219, 227],
+]);
+ruhig("p118stempel", [
+  ["runde-brille", "reicht0", 0, 17],
+  ["runde-brille", "reicht0", 34, 47],
+  ["runde-brille", "reicht0", 61, 70],
+  ["runde-brille", "reicht0", 80, 87],
+  ["runde-brille", "reicht0", 95, 100],
+  ["runde-brille", "reicht0", 107, 111],
+  ["runde-brille", "reicht1", 145, 161],
+  ["runde-brille", "reicht0", 149, 156],
+  ["runde-brille", "hand0", 166, 170],
+]);
+ruhig("p118drehtuer", [
+  ["schnauzer", "reicht0", 0, 7],
+  ["zwei-knoten", "reicht0", 0, 28],
+  ["schnauzer", "reicht0", 13, 18],
+  ["schnauzer", "reicht1", 15, 34],
+  ["zwei-knoten", "reicht1", 24, 30],
+  ["zwei-knoten", "reicht1", 35, 44],
+  ["schnauzer", "reicht1", 40, 45],
+  ["zwei-knoten", "reicht0", 40, 44],
+  ["schnauzer", "reicht0", 42, 45],
+  ["zwei-knoten", "reicht1", 50, 76],
+  ["schnauzer", "reicht0", 52, 59],
+  ["schnauzer", "reicht0", 63, 88],
+  ["zwei-knoten", "reicht0", 69, 72],
+  ["bob-mit-pony", "fuss0", 73, 78],
+  ["bob-mit-pony", "fuss1", 73, 78],
+  ["schnauzer", "reicht1", 87, 122],
+  ["schnauzer", "reicht0", 120, 215],
+  ["schnauzer", "reicht1", 213, 217],
+  ["schnauzer", "reicht1", 222, 230],
+  ["schnauzer", "reicht1", 234, 269],
+]);
+ruhig("p118schirm", [
+  ["dutt", "hand1", 102, 106],
+  ["dutt", "reicht0", 113, 115],
+  ["dutt", "hand1", 116, 122],
+  ["dutt", "reicht0", 131, 139],
+  ["dutt", "reicht1", 133, 139],
+  ["dutt", "hand0", 137, 143],
+  ["dutt", "hand1", 137, 143],
+  ["dutt", "hand0", 151, 156],
+  ["dutt", "hand1", 151, 156],
+  ["dutt", "hand0", 222, 226],
+]);
+ruhig("p118kommode", [
+  ["afro", "reicht0", 113, 151],
+  ["afro", "fuss0", 186, 190],
+  ["afro", "fuss1", 186, 190],
+]);
+ruhig("p118wagen", [
+  ["schnauzer", "reicht0", 72, 96],
+]);

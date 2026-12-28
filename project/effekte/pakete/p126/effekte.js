@@ -607,3 +607,63 @@ const p126melder = (() => {
 
 Object.assign(EFFEKTE, { p126efeu, p126besteck, p126automat, p126decke, p126promenade, p126geige, p126melder });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p126efeu", [
+  ["schnauzer", "hand0", 62, 70],
+  ["dutt", "hand1", 62, 70],
+]);
+ruhig("p126automat", [
+  ["schiebermuetze", "hand1", 25, 32],
+  ["schiebermuetze", "hand0", 73, 78],
+  ["schiebermuetze", "hand1", 73, 78],
+  ["schiebermuetze", "hand1", 111, 116],
+  ["schiebermuetze", "hand0", 148, 154],
+  ["zwei-knoten", "hand1", 149, 154],
+  ["schiebermuetze", "hand1", 151, 156],
+  ["zwei-knoten", "hand0", 186, 192],
+  ["eckige-brille", "hand1", 187, 192],
+  ["zwei-knoten", "hand1", 189, 194],
+  ["eckige-brille", "hand0", 224, 230],
+  ["eckige-brille", "hand1", 227, 232],
+]);
+ruhig("p126decke", [
+  ["kinnbart", "hand1", 100, 107],
+  ["kinnbart", "hand0", 102, 106],
+  ["zwei-flechtzoepfe", "hand0", 121, 124],
+  ["zwei-flechtzoepfe", "hand1", 121, 124],
+]);
+ruhig("p126promenade", [
+  ["locken-kurz", "fuss0", 52, 56],
+  ["locken-kurz", "fuss1", 52, 56],
+  ["locken-kurz", "fuss1", 59, 64],
+  ["locken-kurz", "hand0", 60, 64],
+  ["locken-kurz", "hand1", 60, 64],
+  ["locken-kurz", "hand0", 68, 72],
+  ["locken-kurz", "fuss0", 77, 84],
+  ["locken-kurz", "hand0", 78, 83],
+  ["locken-kurz", "hand1", 78, 83],
+  ["locken-kurz", "hand0", 93, 97],
+  ["locken-kurz", "fuss0", 99, 107],
+  ["locken-kurz", "hand0", 100, 105],
+  ["locken-kurz", "hand1", 100, 105],
+  ["bob-mit-pony", "hand1", 100, 105],
+  ["bob-mit-pony", "hand0", 102, 112],
+  ["bob-mit-pony", "hand1", 107, 112],
+  ["bob-mit-pony", "hand0", 112, 117],
+  ["bob-mit-pony", "hand1", 112, 117],
+  ["bob-mit-pony", "hand0", 117, 123],
+  ["bob-mit-pony", "hand1", 117, 122],
+  ["bob-mit-pony", "hand1", 122, 130],
+  ["bob-mit-pony", "hand0", 129, 134],
+  ["bob-mit-pony", "hand1", 131, 139],
+  ["bob-mit-pony", "hand0", 134, 139],
+  ["bob-mit-pony", "hand0", 139, 145],
+  ["bob-mit-pony", "hand1", 139, 144],
+  ["bob-mit-pony", "ganz", 145, 154],
+  ["halbglatze", "hand0", 154, 159],
+  ["halbglatze", "hand0", 160, 165],
+]);
+ruhig("p126geige", [
+  ["bob-mit-pony", "ganz", 171, 180],
+]);

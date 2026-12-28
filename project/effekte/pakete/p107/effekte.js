@@ -684,3 +684,31 @@ const p107schild = (() => {
 
 Object.assign(EFFEKTE, { p107schrank, p107fenster, p107sand, p107gedanke, p107kekse, p107teller, p107roboter, p107regal, p107hocker, p107schild });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p107schrank", [
+  ["bommelmuetze", "hand1", 24, 28],
+  ["bommelmuetze", "hand1", 58, 65],
+  ["bommelmuetze", "hand0", 64, 72],
+  ["bommelmuetze", "hand1", 100, 106],
+  ["bommelmuetze", "hand1", 124, 128],
+  ["bommelmuetze", "hand1", 128, 131],
+  ["bommelmuetze", "hand0", 130, 138],
+]);
+ruhig("p107fenster", [
+  ["bommelmuetze", "hand0", 214, 220],
+  ["bommelmuetze", "reicht0", 217, 220],
+]);
+ruhig("p107kekse", [
+  ["zerzaust", "hand1", 65, 70],
+  ["zerzaust", "hand1", 100, 109],
+  ["zerzaust", "hand1", 116, 122],
+  ["zerzaust", "hand1", 131, 137],
+  ["zerzaust", "hand1", 161, 166],
+]);
+ruhig("p107teller", [
+  ["kochmuetze", "reicht0", 210, 222],
+]);
+ruhig("p107hocker", [
+  ["baskenmuetze", "reicht0", 187, 191],
+]);

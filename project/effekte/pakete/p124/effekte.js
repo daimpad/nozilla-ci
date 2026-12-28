@@ -836,3 +836,68 @@ const p124buch = (() => {
 
 Object.assign(EFFEKTE, { p124eimer, p124tasche, p124wiese, p124umzug, p124laden, p124schuh, p124aufzug, p124kulisse, p124nagel, p124buch });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p124eimer", [
+  ["schirmmuetze", "hand0", 87, 91, [752, 914]],
+]);
+ruhig("p124tasche", [
+  ["schiebermuetze", "hand1", 228, 233],
+  ["schiebermuetze", "hand0", 232, 236],
+]);
+ruhig("p124wiese", [
+  ["locken-kurz", "reicht1", 113, 117],
+  ["locken-kurz", "reicht0", 115, 119],
+  ["locken-kurz", "fuss1", 135, 140],
+  ["locken-kurz", "hand1", 137, 141],
+]);
+ruhig("p124umzug", [
+  ["kinnbart", "ganz", 102, 109],
+  ["langer-bart", "hand0", 194, 199],
+]);
+ruhig("p124laden", [
+  ["bob-mit-pony", "hand0", 184, 188],
+]);
+ruhig("p124aufzug", [
+  ["runde-brille", "hand0", 57, 61],
+  ["runde-brille", "hand0", 91, 95],
+  ["runde-brille", "hand1", 117, 122],
+  ["runde-brille", "hand0", 118, 122],
+  ["runde-brille", "reicht1", 159, 164],
+  ["runde-brille", "reicht1", 174, 178],
+  ["runde-brille", "hand0", 230, 234],
+  ["runde-brille", "hand1", 230, 234],
+  ["runde-brille", "hand1", 250, 255],
+  ["runde-brille", "hand0", 251, 255],
+]);
+ruhig("p124kulisse", [
+  ["pilzkopf", "hand0", 54, 64],
+  ["pilzkopf", "hand1", 55, 60],
+  ["lang-gewellt", "hand0", 57, 64],
+  ["lang-gewellt", "hand1", 57, 60],
+  ["pilzkopf", "hand1", 106, 113],
+  ["lang-gewellt", "hand0", 109, 116],
+  ["pilzkopf", "hand0", 113, 118],
+  ["pilzkopf", "hand1", 113, 118],
+  ["lang-gewellt", "hand1", 113, 116],
+  ["pilzkopf", "hand0", 179, 188],
+  ["pilzkopf", "hand1", 181, 186],
+  ["lang-gewellt", "hand0", 183, 188],
+  ["lang-gewellt", "hand1", 183, 189],
+  ["pilzkopf", "hand1", 201, 208],
+  ["lang-gewellt", "hand1", 203, 207],
+  ["pilzkopf", "hand1", 215, 221],
+  ["lang-gewellt", "hand1", 218, 226],
+  ["lang-gewellt", "hand0", 221, 226],
+  ["pilzkopf", "hand0", 223, 228],
+  ["pilzkopf", "hand1", 223, 228],
+]);
+ruhig("p124nagel", [
+  ["dutt", "reicht0", 65, 105],
+  ["dutt", "reicht1", 65, 105],
+]);
+ruhig("p124buch", [
+  ["locken-kurz", "hand0", 65, 70],
+  ["locken-kurz", "hand1", 65, 70],
+  ["halbglatze", "hand0", 160, 165],
+]);

@@ -1,0 +1,76 @@
+[
+ {
+  "id": "rathaeuser-am-portal",
+  "js": "p129kabel",
+  "nr": 1268,
+  "name": "Rathäuser am Portal",
+  "kategorie": "themenbilder",
+  "text": "Sechs kleine Rathäuser stehen rund um ein großes Tor. Von einem nach dem anderen läuft ein Kabel zum Tor, die Fenster werden hell, und über dem Tor geht ein Feld auf. Sind alle angeschlossen, öffnen sich die Flügel. Es passt zu gemeinsamen Portalen, Anschlusspflichten und zur Vernetzung von Kommunen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "alle Verwaltungen an ein gemeinsames Portal anschließen"
+  }
+ },
+ {
+  "id": "drei-quadrate-zucken",
+  "js": "p129zuckt",
+  "nr": 1269,
+  "name": "Drei Quadrate zucken",
+  "kategorie": "themenbilder",
+  "text": "Viele kleine Quadrate liegen in Haufen am Boden. Eines zuckt, dann ein zweites, dann ein drittes. Sie hüpfen höher und bleiben am Ende in der Luft, die übrigen liegen still. Es passt zu den ersten Neugierigen, wenn sich etwas Neues ausbreitet, und geht dem Schwarm (179) voraus.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "wenige fangen an, die anderen liegen noch still"
+  }
+ },
+ {
+  "id": "viereck-im-staub",
+  "js": "p129staub",
+  "nr": 1270,
+  "name": "Sauberes Viereck im Staub",
+  "kategorie": "themenbilder",
+  "text": "Eine Person zieht einen Zettel vom verstaubten Bildschirm und pustet ihn ab. Wo er klebte, bleibt ein blankes Viereck. Es passt zu Hinweisen und Zweifeln, die lange niemand geklärt hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Hinweis klebte so lange, dass er eine Spur hinterlässt"
+  }
+ },
+ {
+  "id": "haken-in-der-wand",
+  "js": "p129haken",
+  "nr": 1271,
+  "name": "Drei Haken in der Wand",
+  "kategorie": "themenbilder",
+  "text": "Neben einem übervollen Regal schrauben sich drei leere Haken in die Wand. Der letzte dreht zu weit und rückt sich wieder gerade. Es passt zu wenigen festen Regeln, an denen künftig alles hängt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 242,
+   "danach": "steht",
+   "zweck": "wenige feste Regeln neben einer gewachsenen Ablage"
+  }
+ },
+ {
+  "id": "zaunpfahl-als-tisch",
+  "js": "p129pfahl",
+  "nr": 1272,
+  "name": "Zaunpfahl als Tisch",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen stehen am Weidezaun, der dicke Pfahl in der Mitte ist ihr Tisch. Die eine schreibt, der Wind hebt das Blatt, die andere hält es fest und schreibt weiter. Zuletzt steht ein Haken darauf. Es passt zu Zusammenarbeit vor Ort und zu Absprachen zwischen Amt und Ehrenamt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zwei Stellen füllen draußen gemeinsam ein Blatt aus"
+  }
+ }
+]

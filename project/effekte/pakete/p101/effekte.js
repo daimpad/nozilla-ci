@@ -744,3 +744,50 @@ const p101kommode = (() => {
 
 Object.assign(EFFEKTE, { p101stollen, p101karren, p101kachel, p101glas, p101pfahl, p101boje, p101beet, p101staub, p101plan, p101kommode });
 }
+
+/* Hände, Füße und Drehungen glätten (kern/ruhig.js): [Kopf, Glied, von, bis] */
+ruhig("p101stollen", [
+  ["bauhelm", "reicht1", 0, 101],
+  ["bauhelm", "hand0", 101, 106],
+  ["bauhelm", "hand1", 101, 105],
+  ["bauhelm", "hand1", 105, 112],
+]);
+ruhig("p101kachel", [
+  ["undercut", "hand1", 50, 57],
+  ["undercut", "hand1", 94, 102],
+  ["undercut", "hand0", 132, 136],
+  ["undercut", "hand0", 137, 142],
+  ["undercut", "hand1", 137, 142],
+]);
+ruhig("p101glas", [
+  ["schirmmuetze", "reicht1", 219, 224],
+  ["schirmmuetze", "hand0", 221, 225],
+]);
+ruhig("p101beet", [
+  ["strohhut", "reicht1", 0, 18],
+  ["strohhut", "reicht0", 44, 57],
+  ["strohhut", "reicht0", 84, 89],
+  ["strohhut", "reicht0", 94, 99],
+  ["strohhut", "reicht1", 139, 141],
+  ["strohhut", "hand1", 141, 144],
+  ["strohhut", "reicht0", 148, 150],
+  ["strohhut", "reicht0", 173, 267],
+]);
+ruhig("p101plan", [
+  ["tolle", "reicht0", 88, 99],
+  ["tolle", "hand0", 99, 105],
+  ["tolle", "hand1", 99, 105],
+  ["tolle", "ganz", 114, 123],
+  ["tolle", "hand1", 122, 130],
+  ["tolle", "hand0", 123, 132],
+]);
+ruhig("p101kommode", [
+  ["schiebermuetze", "hand0", 48, 52],
+  ["schiebermuetze", "hand1", 48, 52],
+  ["schiebermuetze", "hand0", 96, 100],
+  ["schiebermuetze", "hand1", 96, 100],
+  ["schiebermuetze", "reicht0", 148, 150],
+  ["schiebermuetze", "reicht1", 148, 150],
+  ["schiebermuetze", "reicht0", 223, 226],
+  ["schiebermuetze", "reicht1", 223, 225],
+]);
