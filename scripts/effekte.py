@@ -587,7 +587,8 @@ def einsetzen(d):
         return d
     e = register()[x["art"]]
     neu = zeichne([{"js": e["js"], "paket": e["paket"], "variante": x["variante"], "vorlage": x["vorlage"] or None,
-                    "szenen": x["szenen"], "koepfe": koepfe(x.get("koepfe", [])), "bilder": [[f, an] for _, f, an in x["folge"]]}])[0]
+                    "szenen": x["szenen"], "koepfe": koepfe(x.get("koepfe", [])),
+                    **({"collage": x["collage"]} if "collage" in x else {}), "bilder": [[f, an] for _, f, an in x["folge"]]}])[0]
     for (i, _, _), bild in zip(x["folge"], neu):
         d["bilder"][i] = bild
     return d

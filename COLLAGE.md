@@ -68,6 +68,7 @@ Ohne Angabe bleibt es gezeichnet. Die Szene wählt mit `collage`:
 | `{"helm": "riese", "helm#2": "bob"}` | derselbe Kopf steht mehrmals im Bild: Der zweite heißt `helm#2`, ohne Angabe bekommt er die Vorgabe |
 
 - Für die Wahl gelten die Regeln unter „Wann“. Am besten trifft eine Collagefigur auf die Hausfigur, darum ist die dritte Form der Normalfall. Eine Figur, die im Film wiederkehrt, bekommt immer denselben Namen.
+- Eine Szenendatei wird mit Collagefiguren groß, bei drei Figuren rund 10 MB je Sekunde. Das VideoStudio lädt und rendert sie (geprüft an 11 Sekunden); eine längere Szene besser teilen.
 - Bewegung, Dinge, Takt und Klang bleiben gleich. Die Figur bewegt sich fließend wie das Motiv, nicht im Legetrick, sonst löst sich die Hand vom Ding.
 - Gezeichnet bleiben Figuren unter 150 Bildpunkten Höhe, isometrische Figuren, große Hände und Motive auf der Szene des Films. Den Grund nennt die Meldung.
 - Neue oder geänderte Motive misst `python3 scripts/build-besetzung.py`. Ihre Collagefassung wird danach angesehen; trägt sie nicht, steht das Motiv mit Grund in `NICHT`.
