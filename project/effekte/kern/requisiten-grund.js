@@ -92,7 +92,7 @@ Object.assign(REQUISIT, {
     } },
   eimer: { zweck: "Papierkorb", gruppe: "behaelter", b: 100, h: 112, griff: "vorn", in: [-8, 78], werte: {},
     zeichne: (z, o) => [z.oval(0, -112, 50, 9, INK), z.form("M-50,-112Q0,-96 50,-112L38,0H-38Z", INK) + (o.text ? z.kiste(-36, -74, 72, 34, WEISS, 0) + z.text(o.text, 0, -57, 66, 28) : z.zug("M-22,-88L-17,-14M0,-86V-14M22,-88L17,-14", z.I, WEISS))] },
-  truhe: { zweck: "Truhe, der Deckel klappt auf", gruppe: "behaelter", b: 220, h: 140, griff: "fest", in: [-12, 184], werte: { offen: 0 },
+  truhe: { zweck: "Truhe, der Deckel klappt auf", gruppe: "behaelter", b: 220, h: 140, griff: "fest", in: [-12, 184], auf: [-140], sitz: [0, -140], werte: { offen: 0 },
     zeichne(z, o) {
       const u = klemm(o.offen), k = misch(1, -1, u), y = -92, dy = 48;
       const deckel = Math.abs(k) < 0.06 ? z.kiste(-110, y - 5, 220, 10, INK) : k > 0 ? z.eck([[-110, y], [110, y], [102, y - dy * k], [-102, y - dy * k]]) + z.zug(`M-70,${y}L-66,${y - dy * k}M70,${y}L66,${y - dy * k}`) : z.eck([[-104, y - 8], [104, y - 8], [112, y - 8 + dy * k * 1.5], [-112, y - 8 + dy * k * 1.5]], INK);
@@ -195,10 +195,10 @@ Object.assign(REQUISIT, {
     zeichne: z => z.kiste(-608, -460, 16, 460) + z.kiste(592, -460, 16, 460) + z.zug("M-600,-440Q0,-348 600,-440", z.A) },
 
   /* ---- Möbel und Bühne ------------------------------------------------- */
-  tisch: { zweck: "Tisch von vorn; beine: vier Wörter an den Beinen", gruppe: "moebel", b: 480, h: 176, griff: "fest", auf: [-176], werte: { b: 480 }, breit: o => o.b,
+  tisch: { zweck: "Tisch von vorn; beine: vier Wörter an den Beinen, fest: so viele davon sind schon dran", gruppe: "moebel", b: 480, h: 176, griff: "fest", auf: [-176], werte: { b: 480, fest: 9 }, breit: o => o.b,
     zeichne(z, o) {
       const b = o.b / 2, t = o.beine; let s = "";
-      if (t) t.forEach((w, i) => { const x = -b + 44 + (2 * b - 88) * (t.length > 1 ? i / (t.length - 1) : 0.5); s += z.kiste(x - 26, -154, 52, 154) + z.text(w, x, -76, 138, 40, { dreh: -90 }); });
+      if (t) t.forEach((w, i) => { if (i >= Math.round(o.fest)) return; const x = -b + 44 + (2 * b - 88) * (t.length > 1 ? i / (t.length - 1) : 0.5); s += z.kiste(x - 26, -154, 52, 154) + z.text(w, x, -76, 138, 40, { dreh: -90 }); });
       else s = z.kiste(-b + 18, -154, 16, 154) + z.kiste(b - 34, -154, 16, 154);
       return s + z.kiste(-b, -176, 2 * b, 22) + (o.text ? z.kiste(-80, -150, 160, 52) + z.text(o.text, 0, -124, 148, 42) : "");
     } },
@@ -220,7 +220,7 @@ Object.assign(REQUISIT, {
       for (let r = 0; r < 3; r++) { const y = -222 + r * 105; let x = -144, i = 0; while (x < 128) { const b = 18 + 14 * zufall(r * 20 + i), h = 66 + 22 * zufall(r * 31 + i * 3); if (!(o.luecke > 0.5 && r === 1 && x > -20 && x < 24)) s += z.kiste(x, y - h, Math.min(b, 146 - x), h, dunkel.includes((r * 7 + i) % 16) ? z.RASTER : WEISS, z.I); x += b; i++; } s += z.kiste(-154, y, 308, 10); }
       return s;
     } },
-  tuer: { zweck: "Tür mit Schild, geht auf; dahinter ist es dunkel", gruppe: "moebel", b: 200, h: 390, griff: "fest", an: [64, -180], werte: { offen: 0 },
+  tuer: { zweck: "Tür mit Schild, geht auf; dahinter ist es dunkel", gruppe: "moebel", b: 200, h: 390, griff: "fest", an: [64, -180], spalt: [-80, -374, 160, 374], in: [0, 160], werte: { offen: 0 },
     zeichne(z, o) {
       const u = klemm(o.offen), b = misch(160, 42, u), v = 20 * Math.sin(Math.PI / 2 * u);
       return [z.kiste(-96, -390, 192, 390) + z.kiste(-80, -374, 160, 374, u > 0.02 ? INK : WEISS), z.eck([[-80, -374], [-80 + b, -374 - v], [-80 + b, v * 0.6], [-80, 0]]) + (u < 0.6 ? z.ring(-80 + b * 0.86, -180, 8, INK, 0) + z.gruppe((o.text ? z.kiste(-64, -30, 128, 60) + z.text(o.text, 0, 0, 116, 46) : ""), { x: -80 + b / 2, y: -270, sx: b / 160 }) : "")];
@@ -271,22 +271,26 @@ Object.assign(REQUISIT, {
       const m = Math.round(klemm(o.hoch) * 7); let s = ""; for (let r = 0; r < m; r++) { const b = 224 - r * 24, y = -13 - r * 26, l = [[-b, -b * 0.1], [b * 0.0, b]]; for (const [i, [a, c]] of l.entries()) { const w = (zufall(r * 5 + i) - 0.5) * 9; s += z.gruppe(z.kiste(0, -14, c - a, 28, (r + i) % 3 === 1 ? INK : WEISS) + z.ring(c - a, 0, 13, WEISS) + z.ring(c - a, 0, 4, INK, 0) + z.zug(`M22,-4H${(c - a) * 0.5}`, 3, (r + i) % 3 === 1 ? WEISS : INK), { x: a, y, dreh: w }); } } return s; } },
 
   /* ---- Große Bilder ---------------------------------------------------- */
-  hausschnitt: { zweck: "Haus im Schnitt mit Zimmern; licht: Zahl der hellen Zimmer", gruppe: "gross", b: 900, h: 640, griff: "fest", raeume: true, werte: { licht: 9 },
+  hausschnitt: { zweck: "Haus im Schnitt mit Zimmern; raeume: Wörter, spalten, licht: Zahl der hellen Zimmer; inhalt je Raum: papier (Stapel), geraete (Blätter gleiten von Gerät zu Gerät, lauf)", gruppe: "gross", b: 900, h: 640, griff: "fest", raeume: true, werte: { licht: 9, lauf: 0 },
     zeichne(z, o) {
-      const t = o.raeume || ["", "", "", ""], n = t.length, sp = o.spalten || (n > 4 ? 3 : 2), r = Math.ceil(n / sp), b = 860 / sp, h = 500 / r; let s = z.eck([[-480, -500], [0, -640], [480, -500]]) + z.kiste(-440, -510, 880, 510, INK);
-      for (let i = 0; i < n; i++) { const hell = o.hell ? o.hell.includes(i) : o.licht > i, x = -430 + (i % sp) * b, y = -500 + Math.floor(i / sp) * h; s += z.kiste(x + 5, y + 5, b - 10, h - 10, hell ? WEISS : z.RASTER, 0) + (t[i] ? z.kiste(x + b / 2 - b * 0.4, y + 18, b * 0.8, 46, WEISS, z.I) + z.text(t[i], x + b / 2, y + 41, b * 0.76, 36) : ""); }
+      const t = o.raeume || ["", "", "", ""], n = t.length, sp = o.spalten || (n > 4 ? 3 : 2), r = Math.ceil(n / sp), b = 860 / sp, h = 500 / r; const inhalt = (art, mx, u, br, i) => {
+        let a = ""; if (art === "papier") { for (const [j, sx] of [-0.28, 0.02, 0.3].entries()) { const m = 3 + Math.floor(zufall(i * 5 + j) * 5); for (let l = 0; l < m; l++) a += z.kiste(mx + sx * br - 32 + 8 * (zufall(i * 31 + j * 7 + l) - 0.5), u - 13 * (l + 1), 64, 13, WEISS, z.I); } return a; }
+        for (const v of [-1, 0, 1]) a += z.kiste(mx + v * br * 0.34 - 34, u - 62, 68, 46, INK) + z.kiste(mx + v * br * 0.34 - 26, u - 54, 52, 30, v === 1 ? z.GRUEN : WEISS, 0) + z.kiste(mx + v * br * 0.34 - 6, u - 16, 12, 16, INK);
+        for (let j = 0; j < 2; j++) { const q = (o.lauf + j / 2) % 1, w = q * 2 % 1; a += z.gruppe(z.kiste(-15, -20, 30, 40, WEISS, z.I) + z.zug("M-8,-8H8M-8,2H8", 2.5), { x: mx + br * 0.34 * (q * 2 - 1), y: u - 86 - 26 * Math.sin(w * Math.PI), dreh: 8 * Math.cos(w * Math.PI) }); } return a;
+      }; let s = z.eck([[-480, -500], [0, -640], [480, -500]]) + z.kiste(-440, -510, 880, 510, INK);
+      for (let i = 0; i < n; i++) { const hell = o.hell ? o.hell.includes(i) : o.licht > i, x = -430 + (i % sp) * b, y = -500 + Math.floor(i / sp) * h; s += z.kiste(x + 5, y + 5, b - 10, h - 10, hell ? WEISS : z.RASTER, 0) + (t[i] ? z.kiste(x + b / 2 - b * 0.4, y + 18, b * 0.8, 46, WEISS, z.I) + z.text(t[i], x + b / 2, y + 41, b * 0.76, 36) : "") + (o.inhalt?.[i] ? inhalt(o.inhalt[i], x + b / 2, y + h - 5, b - 10, i) : ""); }
       return s;
     } },
-  mengenfeld: { zweck: "viele gleiche Zeichen, ein Teil gefüllt: anzahl, voll; zeichen: kasten, stuhl (von oben, drehen dreht die gefüllten), treppe, haus, blatt", gruppe: "gross", b: 1000, h: 560, griff: "fest", werte: { voll: 0, da: 1, drehen: 0 },
+  mengenfeld: { zweck: "viele gleiche Zeichen, ein Teil gefüllt: anzahl, voll; zeichen: kasten, stuhl (von oben; drehen dreht die gefüllten, dreher: true lässt sie dabei weiß), treppe, haus, blatt, person (Kopf), gruppe (Kreis aus Köpfen)", gruppe: "gross", b: 1000, h: 560, griff: "fest", werte: { voll: 0, da: 1, drehen: 0 },
     zeichne(z, o) {
       const n = o.anzahl || 100, sp = o.spalten || Math.ceil(Math.sqrt(n * 1.8)), rz = Math.ceil(n / sp), a = Math.min(1000 / sp, 560 / rz), x0 = -a * sp / 2, y0 = -280 - a * rz / 2, g = a * 0.62, voll = o.voll <= 1 && !o.zahl ? Math.round(o.voll * n) : Math.round(o.voll), w = a * z.k > 30 ? z.I : 2;
       /* über das Feld verstreut statt der Reihe nach: die wievielte Stelle ein Zeichen in der Mischung hat */
       const rang = o.verstreut ? [...Array(n).keys()].sort((p, q) => zufall(p * 7 + 3) - zufall(q * 7 + 3)).reduce((r, p, i) => (r[p] = i, r), []) : null;
       const bild = { stuhl: (f, d) => z.gruppe(z.eck([[-0.36, -0.3], [0.36, -0.3], [0.32, 0.38], [-0.32, 0.38]].map(e => [e[0] * g * 1.3, e[1] * g * 1.3]), f, w) + z.kiste(-0.42 * g * 1.3, -0.5 * g * 1.3, 0.84 * g * 1.3, 0.2 * g * 1.3, INK, w), { dreh: d }),
         treppe: f => z.form(`M${-g / 2},${g / 2}v${-g / 3}h${g / 3}v${-g / 3}h${g / 3}v${-g / 3}h${g / 3}V${g / 2}Z`, f, w), haus: f => z.form(`M${-g / 2},${g / 2}V${-g * 0.1}L0,${-g * 0.6}L${g / 2},${-g * 0.1}V${g / 2}Z`, f, w),
-        blatt: f => z.kiste(-g * 0.4, -g * 0.54, g * 0.8, g * 1.08, f, w), kasten: f => z.kiste(-g / 2, -g / 2, g, g, f, w) }[o.zeichen || "kasten"];
+        blatt: f => z.kiste(-g * 0.4, -g * 0.54, g * 0.8, g * 1.08, f, w), kasten: f => z.kiste(-g / 2, -g / 2, g, g, f, w), person: f => z.ring(0, 0, g * 0.42, f, w), gruppe: f => [0, 1, 2, 3, 4, 5].map(i => z.ring(g * 0.42 * Math.cos(i * 60 * RAD), g * 0.42 * Math.sin(i * 60 * RAD), g * 0.13, f, w)).join("") }[o.zeichen || "kasten"];
       let s = "";
-      for (let i = 0; i < Math.round(n * klemm(o.da)); i++) { const v = (rang ? rang[i] : i) < voll; s += z.gruppe(bild(v && !o.drehen ? INK : WEISS, v ? 180 * weich(klemm(o.drehen * 1.4 - 0.4 * zufall(i))) : 0), { x: x0 + (i % sp + 0.5) * a, y: y0 + (Math.floor(i / sp) + 0.5) * a }); }
+      for (let i = 0; i < Math.round(n * klemm(o.da)); i++) { const v = (rang ? rang[i] : i) < voll; s += z.gruppe(bild(v && !o.drehen && !o.dreher ? INK : WEISS, v ? 180 * weich(klemm(o.drehen * 1.4 - 0.4 * zufall(i))) : 0), { x: x0 + (i % sp + 0.5) * a, y: y0 + (Math.floor(i / sp) + 0.5) * a }); }
       return s;
     } },
   rahmen: { zweck: "leerer Rahmen, legt sich um etwas", gruppe: "gross", b: 260, h: 200, griff: "vorn", werte: { b: 260, hoehe: 200 }, breit: o => o.b, hoch: o => o.hoehe,

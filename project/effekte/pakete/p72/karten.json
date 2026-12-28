@@ -1,0 +1,20 @@
+[
+ {
+  "id": "grundriss-bezogen",
+  "js": "p72grundriss",
+  "nr": 771,
+  "name": "Der gezeichnete Grundriss wird bezogen",
+  "kategorie": "eingriff",
+  "text": "Eine große Hand zeichnet einen Rahmen, darin drei Zimmer, und hängt ein Schloss an die Tür. Dann schieben sich echte Kartons durch die gezeichneten Türen und verteilen sich auf die Zimmer. Es passt zu einer Ordnung, die erst auf dem Papier steht und dann benutzt wird.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "gezeichnet": 170,
+    "bezogen": 330
+   },
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erst der Plan, dann der Einzug"
+  }
+ }
+]

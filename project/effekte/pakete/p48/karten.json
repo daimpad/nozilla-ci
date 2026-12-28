@@ -276,5 +276,40 @@
    "danach": "steht",
    "zweck": "ein Vorhaben sucht seinen Platz"
   }
+ },
+ {
+  "id": "rucksack-vier-marken",
+  "js": "p48Marken",
+  "nr": 951,
+  "name": "Rucksack, vier Marken",
+  "kategorie": "themenbilder",
+  "text": "Mit gepacktem Rucksack geht die Figur an vier Tafeln vorbei: zusammenführen, deuten, folgern, aufbereiten. An jeder zieht die Last sie weiter nach hinten. Es passt zur Auswertung am Ende eines Vorhabens.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "marken": 364,
+    "zwei": 176
+   },
+   "danach": "steht",
+   "zweck": "die Auswertung kostet Kraft"
+  }
+ },
+ {
+  "id": "rucksack-vor-der-kante",
+  "js": "p48Kante",
+  "nr": 955,
+  "name": "Rucksack vor der Kante",
+  "kategorie": "themenbilder",
+  "text": "Der volle Rucksack steht mit der Figur vor einer Felskante. Sie kippt ihn aus, und aus den Steinen wird eine Treppe. Es passt zu Berichten, aus denen jemand etwas macht.",
+  "film": {
+   "lauf": "einmal",
+   "enden": {
+    "treppe": 220,
+    "kante": 96
+   },
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus dem Bericht wird eine Treppe"
+  }
  }
 ]

@@ -1,0 +1,197 @@
+[
+ {
+  "id": "rathaus-senkt-sich",
+  "js": "p78Dorf",
+  "nr": 898,
+  "name": "Das große Rathaus senkt sich aufs Dorf",
+  "kategorie": "themenbilder",
+  "text": "Ein Rathaus aus der Großstadt sinkt auf den Dorfplatz und drückt das kleine Rathaus platt. Nur dessen Fahne schaut noch heraus. Es passt zu Vorlagen, die ungeprüft übernommen werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 205,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kopierte Vorlagen, zu große Lösungen"
+  }
+ },
+ {
+  "id": "kreislauf-schliesst-sich",
+  "js": "p78Kreislauf",
+  "nr": 899,
+  "name": "Der Kreislauf schließt sich",
+  "kategorie": "themenbilder",
+  "text": "Eine Linie läuft herein und schließt sich zum Kreis mit vier Stationen, drei Personen gehen darauf in die nächste Runde. In der zweiten Fassung wird aus dem kleinen Kreis ein größerer, der auch das Ziel einschließt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 325,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kreislauf, Lernen aus Fehlern"
+  }
+ },
+ {
+  "id": "vier-kacheln",
+  "js": "p78Kacheln",
+  "nr": 900,
+  "name": "Vier Personen, vier Kacheln",
+  "kategorie": "themenbilder",
+  "text": "Vier Personen stehen in vier Bildern nebeneinander, jede schaut in eine andere Richtung. Sie können sich auch alle derselben Seite zuwenden oder eine Nummer hochhalten. Es passt zu verschiedenen Anliegen an dieselbe Stelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 195,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "verschiedene Anliegen, gemeinsamer Blick"
+  }
+ },
+ {
+  "id": "drei-nadeln",
+  "js": "p78Nadeln",
+  "nr": 901,
+  "name": "Drei Nadeln auf der Karte",
+  "kategorie": "themenbilder",
+  "text": "Eine Stecknadel sitzt fest, die zweite wippt, die dritte geht von Haus zu Haus und klopft an. Es passt zu Angaben, die unterschiedlich sicher sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 330,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Sicherheit von Ortsangaben"
+  }
+ },
+ {
+  "id": "wort-aus-zwei-reihen",
+  "js": "p78Klotz",
+  "nr": 903,
+  "name": "Ein Wort aus zwei Reihen",
+  "kategorie": "themenbilder",
+  "text": "Zwei Reihen aus Buchstabenklötzen schieben sich zu einem Wort zusammen. Drei Klötze bleiben übrig, eine Hand räumt sie weg. Es passt zur Herkunft eines Begriffs.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "Begriff erklären"
+  }
+ },
+ {
+  "id": "topf-breiter-als-der-herd",
+  "js": "p78Topf",
+  "nr": 904,
+  "name": "Topf breiter als der Herd",
+  "kategorie": "themenbilder",
+  "text": "Auf dem Herd steht ein Topf, der weit über den Rand ragt. Eine Person rührt vom Hocker aus mit beiden Händen. Es passt zu Vorhaben, die größer sind als ihre Grundlage.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 235,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "zu große Vorhaben"
+  }
+ },
+ {
+  "id": "hammer-aus-pappe",
+  "js": "p78Hammer",
+  "nr": 905,
+  "name": "Hammer aus Pappe",
+  "kategorie": "themenbilder",
+  "text": "Eine Person holt aus, der Hammer aus Pappe knickt, der Nagel steht unverändert da. Mit dem Hammer aus Eisen sitzt der Nagel nach einem Schlag, und der Wochenplan hängt daran. Es passt zum Unterschied zwischen Prototyp und Dauerbetrieb.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 225,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Prototyp und Betrieb"
+  }
+ },
+ {
+  "id": "laptop-und-klappe",
+  "js": "p78Klappe",
+  "nr": 914,
+  "name": "Laptop auf der Klappe",
+  "kategorie": "themenbilder",
+  "text": "Auf dem Bildschirm erscheint ein Haken, dann öffnet sich darunter die Klappe, und nur die Sanduhr bleibt stehen. In der zweiten Fassung greift jemand zu und hält den Laptop fest. Es passt zu Ergebnissen, für die danach niemand zuständig ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 225,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ergebnisse ohne Betrieb"
+  }
+ },
+ {
+  "id": "punkte-wie-obst",
+  "js": "p78Obst",
+  "nr": 915,
+  "name": "Punkte fallen wie Obst",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand rüttelt an der Karte, und ein Punkt nach dem anderen fällt ab wie reifes Obst. Einer bleibt hängen. Es passt zu Filtern und Zeiträumen auf einer Karte.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 245,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Karte filtern"
+  }
+ },
+ {
+  "id": "geraete-nach-noten",
+  "js": "p78Geraete",
+  "nr": 916,
+  "name": "Geräte nach Noten",
+  "kategorie": "themenbilder",
+  "text": "Drucker, Tastatur und Telefon klappern jeweils in ihrem eigenen Takt. In der zweiten Fassung beugen sie sich über dasselbe Blatt mit vier Stichworten und finden einen gemeinsamen Takt. Es passt zu Definitionen und Schnittstellen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": false,
+   "zweck": "gemeinsame Definitionen"
+  }
+ },
+ {
+  "id": "wort-aus-gummi",
+  "js": "p78Gummi",
+  "nr": 917,
+  "name": "Ein Wort aus Gummi",
+  "kategorie": "themenbilder",
+  "text": "Ein Wort liegt am Zollstock und dehnt sich wie Gummi. Bei jeder Länge gibt es einen Haken, denn jedes Maß stimmt. Es passt zu Zielen, die sich nicht prüfen lassen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 265,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "messbare Ziele"
+  }
+ },
+ {
+  "id": "papier-mit-wurzeln",
+  "js": "p78Wurzeln",
+  "nr": 918,
+  "name": "Papier mit Wurzeln",
+  "kategorie": "themenbilder",
+  "text": "Aus einem Papier wachsen Wurzeln durch drei Schichten nach unten, am Ende treibt oben ein Blatt aus. Es passt zu Zielen, die in einer Organisation verankert sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 235,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Verankerung in der Organisation"
+  }
+ },
+ {
+  "id": "jeder-mit-jedem-verkabelt",
+  "js": "p78Verkabelt",
+  "nr": 919,
+  "name": "Jeder mit jedem verkabelt",
+  "kategorie": "themenbilder",
+  "text": "Vier Häuser werden nacheinander alle miteinander verkabelt, sechs Kabel für vier Häuser. In der zweiten Fassung bekommt ein Haus Kabel zu vier Einträgen. Die Auflösung mit dem Wörterbuch in der Mitte ist Motiv 885.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 255,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Schnittstellen, doppelte Pflege"
+  }
+ }
+]
