@@ -59,6 +59,7 @@ jobs:
         run: |
           python3 scripts/profil.py --check
           python3 scripts/profil.py profil/beispiel/profil.json
+          node scripts/pruefe-ci-editor.mjs
 
       - name: Hausfigur — Vorlagen aktuell
         run: python3 scripts/build-figur.py --check

@@ -1,0 +1,103 @@
+/* CI-Editor: Aufbau der Seite und die Standbilder der Vorschau. Alles Übrige kommt aus design-system.css. */
+[hidden] { display: none !important; }        /* auch gegen das display der Knöpfe */
+.kopf { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; padding: 20px 32px; border-bottom: var(--nz-stroke-rule) solid var(--nz-line); }
+.kopf h1 { font-size: 36px; line-height: 1; margin: 6px 0 0; }
+.kopf a { color: var(--nz-text-muted); }
+.kopf__tun, .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
+.meldung { margin: 0; padding: 12px 32px; border-bottom: var(--nz-stroke-rule) solid var(--nz-line); background: var(--nz-surface); }
+.meldung.ist-fehler { border-left: 8px solid var(--nz-c-warn); }
+.mono { font-family: var(--nz-font-mono); }
+
+.flaeche { display: grid; grid-template-columns: minmax(360px, 460px) minmax(0, 1fr); gap: 0 40px; padding: 24px 32px 64px; max-width: 1680px; margin: 0 auto; }
+/* Die Vorschau bleibt beim Einstellen im Blick */
+.rechts { position: sticky; top: 0; align-self: start; min-width: 0; max-height: 100vh; overflow-y: auto; padding: 24px 6px 24px 0; margin-top: -24px; }
+.vorschau__hinweis { margin: 10px 0 0; }
+.pruefung h2, .rendern h2, .regler legend { font-family: var(--nz-font-display); font-weight: 700; font-size: 24px; line-height: 1.2; }
+.pruefung h2, .rendern h2 { margin: 28px 0 10px; }
+.regler fieldset { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
+.regler legend { padding: 0; margin-bottom: 12px; }
+.zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.zeile > * { min-width: 0; }
+.nz-field__label output { float: right; }
+.ist-falsch { border-color: var(--nz-c-warn) !important; box-shadow: inset 6px 0 0 var(--nz-c-warn); }
+
+/* Farbe: Feld, Name mit Zweck, Wert */
+.farbe { display: grid; grid-template-columns: 52px minmax(0, 1fr) 116px; gap: 12px; align-items: center; padding: 8px 0; border-top: var(--nz-stroke-hair) solid var(--nz-line-soft); }
+.farbe:last-child { border-bottom: var(--nz-stroke-hair) solid var(--nz-line-soft); }
+.farbe input[type="color"] { width: 52px; height: 44px; padding: 0; border: var(--nz-stroke-rule) solid var(--nz-line); border-radius: 0; background: none; cursor: pointer; }
+.farbe input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.farbe input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
+.farbe input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
+.farbe b, .farbe small { display: block; }
+.farbe small { color: var(--nz-text-muted); font-size: 13px; line-height: 1.35; }
+.farbe .nz-input { padding: 8px 10px; font-size: 14px; }
+.deckkraft { grid-column: 2 / -1; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.deckkraft output { width: 48px; text-align: right; }
+
+.schrift { padding: 10px 0; border-top: var(--nz-stroke-hair) solid var(--nz-line-soft); }
+.schrift__kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.schrift__kopf small { color: var(--nz-text-muted); font-size: 13px; text-align: right; }
+.schrift__wahl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.schrift .nz-field { margin: 12px 0 0; }
+.schrift label.nz-btn:focus-within, .marke label.nz-btn:focus-within { outline: var(--nz-stroke-strong) solid var(--nz-focus); outline-offset: 2px; }
+
+.marke { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.marke__bild { width: 100%; height: 110px; display: grid; place-items: center; border: var(--nz-stroke-rule) solid var(--nz-line); padding: 14px; }
+.marke__bild img { max-width: 100%; max-height: 80px; display: block; }
+
+.pruefung ul, .fehlt { list-style: none; padding: 0; margin: 0; }
+.pruefung li, .fehlt li { padding: 8px 0 8px 32px; position: relative; border-top: var(--nz-stroke-hair) solid var(--nz-line-soft); }
+.pruefung li::before { content: "✓"; position: absolute; left: 6px; font-weight: 700; }
+.pruefung li.ist-fehler::before { content: "✗"; color: var(--nz-c-warn); }
+.pruefung li.ist-hinweis::before { content: "·"; }
+.fehlt li { padding-left: 0; overflow-wrap: anywhere; }
+.fehlt:not(:empty) { margin-top: 16px; }
+
+.auftrag__schritt { font-family: var(--nz-font-display); font-weight: 700; font-size: 20px; margin: 20px 0 10px; }
+#film { width: 100%; max-width: 960px; display: block; background: #000; border: var(--nz-stroke-rule) solid var(--nz-line); }
+#ablage { overflow-wrap: anywhere; }
+#protokoll { max-height: 280px; overflow: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border: var(--nz-stroke-hair) solid var(--nz-line); padding: 12px; }
+summary { cursor: pointer; margin: 12px 0; }
+
+/* ── Standbilder: 1920 × 1080, verkleinert mit --m ─────────────────────────── */
+.gross { border: var(--nz-stroke-rule) solid var(--nz-line); }
+.streifen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 10px; }
+.streifen button { padding: 0; border: var(--nz-stroke-rule) solid var(--nz-line); background: var(--nz-surface); color: var(--nz-text); cursor: pointer; border-radius: 0; text-align: left; min-width: 0; font: inherit; }
+.streifen button[aria-pressed="true"] { outline: var(--nz-stroke-strong) solid var(--nz-line); outline-offset: 2px; }
+.streifen button:focus-visible { outline: var(--nz-stroke-strong) solid var(--nz-focus); outline-offset: 2px; }
+.streifen span { display: block; padding: 5px 6px; font-size: 12px; line-height: 1.2; border-top: var(--nz-stroke-hair) solid var(--nz-line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rahmen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
+.bild { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--m, .2)); background: var(--grund); color: var(--tinte); font-family: "ci-text", sans-serif; font-weight: 400; line-height: 1.4; }
+.bild > img.zeichnung { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.bild .mitte { position: absolute; left: 120px; right: 120px; top: 480px; transform: translateY(-50%); display: flex; flex-direction: column; }
+.bild .bez { font-family: "ci-bezeichnung", monospace; font-weight: 700; font-size: 28px; line-height: 1.5; letter-spacing: var(--sperrung); text-transform: uppercase; white-space: nowrap; }
+.bild .tit { font-family: "ci-titel", serif; font-weight: 700; }
+.bild .leise { color: var(--gedaempft); }
+.bild mark { position: relative; display: inline-block; background: none; color: inherit; padding: 0; z-index: 0; }
+.bild mark::before { content: ""; position: absolute; z-index: -1; left: -6px; right: -6px; top: 16%; bottom: 6%; background: var(--akzent); }
+.bild .blatt { background: var(--flaeche); border: 3px solid var(--tinte); border-radius: var(--radius); box-shadow: var(--schatten) var(--schatten) 0 var(--tinte); box-sizing: border-box; }
+.bild .zahl { flex: none; display: flex; align-items: center; justify-content: center; background: var(--tinte); color: var(--flaeche); font-family: "ci-bezeichnung", monospace; font-weight: 700; }
+.bild table { border-collapse: collapse; font-size: 32px; }
+.bild th { height: 72px; padding: 0 24px; text-align: left; border-bottom: 3px solid var(--tinte); }
+.bild td { height: 80px; padding: 0 24px; white-space: nowrap; box-sizing: border-box; }
+.bild tr + tr td { border-top: 2px solid var(--tinte); }
+.bild .balken { height: 48px; box-sizing: border-box; border: 3px solid var(--tinte); }
+
+@media (max-width: 1000px) {
+  .kopf { padding: 16px; align-items: center; }
+  .kopf__tun { width: 100%; }
+  .kopf__tun .nz-btn { flex: 1; padding-left: 8px; padding-right: 8px; }
+  .meldung { padding: 12px 16px; }
+  .flaeche { display: flex; flex-direction: column; padding: 0 16px 48px; }
+  .rechts { display: contents; }
+  .regler { order: 1; }
+  .pruefung, .rendern { order: 2; }
+  .vorschau { position: sticky; top: 0; z-index: 20; background: var(--nz-bg); margin: 0 -16px 24px; padding: 12px 16px; border-bottom: var(--nz-stroke-rule) solid var(--nz-line); }
+  .vorschau__hinweis { display: none; }
+  .gross { max-width: calc(38vh * 16 / 9); margin: 0 auto; }
+  .streifen { display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin: 6px -4px 0; }
+  .streifen .rahmen { display: none; }
+  .streifen span { border: 0; padding: 9px 12px; font-size: 14px; }
+  .streifen button { flex: none; }
+}
+@media (max-width: 480px) { .rendern .zeile { grid-template-columns: 1fr; } }
