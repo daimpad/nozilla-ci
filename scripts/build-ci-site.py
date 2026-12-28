@@ -763,7 +763,7 @@ def p_menschen():
           <tr><td><b>Flächen</b></td><td>links Tinte, rechts und oben Weiß</td></tr>
           <tr><td><b>Grün</b></td><td>genau eine Stelle je Szene</td></tr>
           <tr><td><b>Gruppen</b></td><td>höchstens drei Figuren · niemand vorn in der Mitte · Linien vom Scheitel nach oben</td></tr>
-          <tr><td><b>Bewegung</b></td><td>Auftritt: 12 px Fall in 180 ms · Schluss: Arme hoch als harter Wechsel, 520 ms, kein Sprung · Hausregel 30</td></tr>
+          <tr><td><b>Bewegung</b></td><td>Auftritt: 12 px Fall in 180 ms · Schluss: Arme hoch als harter Wechsel, 520 ms, kein Sprung · auf der Webseite nur auf der Startseite (Hausregel 30)</td></tr>
         </tbody></table>
       </section>"""
     write("menschen.html", "Menschen.", "Gestaltung",
