@@ -18,6 +18,7 @@ scripts/effekt-bilder.mjs setzt die Bilder danach ein.
     weg        Dinge, die im früheren Bild noch fehlen (zeitlinie ohne `zu`, freiwillig)
     variante   eine der Fassungen, sonst die erste
     ende       einer der Schlüsse, sonst der erste
+    collage    Collagefiguren statt der gezeichneten (COLLAGE.md): true, ein Name oder {Figur des Motivs: Name}
     takt       false: nicht auf den Takt legen; eine Zahl: dieses Bild des Effekts ist der Höhepunkt
 
 Liegt die Szene auf dem Raster der Hintergrundmusik (stimme.raster), rückt der Effekt so, dass sein
@@ -44,7 +45,8 @@ import collage  # noqa: E402  Angabe „collage“ einer Figur (COLLAGE.md)
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(CI, "project", "effekte", "register.json")
 TAKT = os.path.join(CI, "project", "effekte", "takt.json")
-FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch", "stueck")
+BESETZUNG = os.path.join(CI, "project", "effekte", "besetzung.json")
+FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "takt", "klang", "geraeusch", "collage", "stueck")
 STUECK = ("sicht", "buehne", "boden", "von", "bis", "hand", "g", "dinge", "figuren", "tut", "gruen", "kennung")
 VERSPAETET = 20         # so viele Bilder nach ihrem Stichwort beginnt eine Handlung höchstens
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
@@ -59,7 +61,7 @@ KLANG_WARTE = 43                # vier Viertel: So lange wartet der nächste Sat
 KLANG_SPAET = 11                # ein Viertel: später nach seinem Bild hört man einen Klang als verspätet
 RUECKEN = 5             # so viele Bilder rückt ein Effekt höchstens vor sein Stichwort (ein halbes Viertel)
 
-_register = _treffer = None
+_register = _treffer = _besetzung = None
 
 
 def register():
@@ -80,6 +82,43 @@ def treffer():
             with open(TAKT, encoding="utf-8") as fh:
                 _treffer = json.load(fh)["effekte"]
     return _treffer
+
+
+def besetzung(art, wunsch=True):
+    """{Figur des Motivs: Collagefigur} zu einer Angabe „collage“: true setzt für alle ein, wer in besetzung.json steht
+    (build-besetzung.py); ein Name gilt, wo es nur eine Figur gibt; {Figur: Name oder true} lässt die übrigen gezeichnet."""
+    global _besetzung
+    if _besetzung is None:
+        with open(BESETZUNG, encoding="utf-8") as fh:
+            _besetzung = json.load(fh)["motive"]
+    e = _besetzung.get(art, {"figuren": {}, "nicht": {}})
+    da, heisst = e["figuren"], lambda n: n if n.split("#")[0] else "ohne" + n
+    if not da:
+        grund = next(iter(e["nicht"].values()), "es hat keine bewegliche Hausfigur")
+        raise ValueError(f"effekt: {art} gibt es nur gezeichnet ({grund})")
+    if wunsch is True:
+        return dict(da)
+    if isinstance(wunsch, str) or isinstance(wunsch, dict) and "wie" in wunsch:
+        if len({n.split("#")[0] for n in da}) > 1:
+            raise ValueError(f"effekt: {art} hat mehrere Figuren, collage nennt sie: {{{', '.join(json.dumps(heisst(n), ensure_ascii=False) + ': Name' for n in da)}}}")
+        wunsch = {heisst(next(iter(da))): wunsch}
+    if not isinstance(wunsch, dict) or not wunsch:
+        raise ValueError("effekt: collage ist true, ein Name oder {Figur des Motivs: Name} (COLLAGE.md)")
+    aus = {}
+    for n, wer in wunsch.items():
+        k = n[4:] if n.split("#")[0] == "ohne" else n
+        if k not in da:
+            raise ValueError(f"effekt: {art}: Die Figur „{n}“ " + (f"bleibt gezeichnet ({e['nicht'][k]})" if k in e["nicht"] else f"gibt es nicht, es sind {', '.join(map(heisst, da))}"))
+        aus[k] = da[k] if wer is True else wer
+        grund = collage.pruefe(aus[k])
+        if grund:
+            raise ValueError(f"effekt: {n}: {grund}")
+    for n in da:            # derselbe Kopf noch einmal im Bild: ohne Angabe die Vorgabe
+        if "#" in n and n.split("#")[0] in aus:
+            aus.setdefault(n, aus[n.split("#")[0]] if da[n] == da[n.split("#")[0]] else da[n])
+    if any(aus[n] == aus[m] and da[n] != da[m] for n in aus for m in aus):
+        raise ValueError(f"effekt: {art}: Zwei Figuren im selben Bild sind nicht dieselbe Collagefigur")
+    return aus
 
 
 def auf_takt(t, ende, ab, frueh, spaet, auf):
@@ -159,7 +198,7 @@ def vorbereiten(sz):
     if x is None:
         return None
     if not isinstance(x, dict) or "art" not in x or set(x) - set(FELDER):
-        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?, klang?, geraeusch?} (EFFEKTE.md)")
+        raise ValueError("effekt: {art, ab | wort, motiv?, motive?, unter?, zu?, weg?, variante?, ende?, takt?, collage?, klang?, geraeusch?} (EFFEKTE.md)")
     if x["art"] not in register():
         raise ValueError(f"effekt: „{x['art']}“ gibt es nicht (KATALOG-EFFEKTE.md)")
     if sz.teil is not None or sz.karte is not None:
@@ -218,6 +257,8 @@ def vorbereiten(sz):
         raise ValueError(f"effekt: takt ist false oder das Bild des Höhepunkts, 1 bis {e['bilder'] - 1}")
     if e["lauf"] == "einmal":
         x["_ende"], x["_danach"] = enden[x.get("ende", next(iter(enden)))] if enden else (e["ende"], e["danach"])
+    if "collage" in x:
+        x["_collage"] = besetzung(x["art"], x["collage"])
     if "klang" in x:
         k = x["klang"]
         if not (k is True or type(k) is int and k > 0 or isinstance(k, str) and k):
@@ -498,6 +539,7 @@ def aus(sz, kurve):
     return {"art": x["art"], "name": e["name"], "paket": e["paket"], "variante": x.get("variante") or next(iter(e.get("varianten", {})), ""),
             "ab": x["ab"], "ende": schluss(sz), "bis": bis(sz), "schleife": e["lauf"] == "schleife",
             "vorlage": o, "szenen": szenen, "folge": folge(sz, kurve),
+            **({"collage": x["_collage"]} if "_collage" in x else {}),
             **({"tut": x["_tut"], "koepfe": x["_wer"]} if "stueck" in x else {}),
             **({"schlaege": x["_schlaege"]} if "_schlaege" in x else {}),
             **({"akzent": x["_akzent"]} if "_akzent" in x else {})}

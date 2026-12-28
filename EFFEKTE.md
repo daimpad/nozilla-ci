@@ -94,6 +94,7 @@ Angaben stehen am Anfang der Dateien.
 | `weg` | nur `zeitlinie`: Dinge, die im früheren Bild noch fehlen, wenn es keine eigene Szene dafür gibt |
 | `variante` | eine der Fassungen, sonst die erste |
 | `ende` | einer der Schlüsse, sonst der erste |
+| `collage` | Collagefiguren statt der gezeichneten, wo der Katalog „Collage“ nennt: `true`, ein Name oder `{Figur: Name}` ([`COLLAGE.md`](./COLLAGE.md), Fertiges Motiv) |
 | `takt` | `false`: nicht auf den Takt legen; eine Zahl: dieses Bild des Motivs ist der Höhepunkt (unten, Auf dem Takt) |
 | `klang` | `true`: der Klang, den die Klangbibliothek dem Motiv zuordnet; ein Name: dieser; eine Zahl: Bilder bis zum Ausklang (unten, Klang) |
 | `stueck` | nur `handlung`: wer was mit welchem Ding tut ([`HANDLUNG.md`](./HANDLUNG.md)) |

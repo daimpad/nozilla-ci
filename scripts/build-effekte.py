@@ -226,6 +226,12 @@ def register_text(r):
     return '{"kategorien": ' + j(r["kategorien"]) + ',\n "effekte": {\n' + ",\n".join(z) + "}}\n"
 
 
+def besetzung():
+    """{Motiv: {Figur: Collagefigur}} aus build-besetzung.py."""
+    pfad = os.path.join(ORT, "besetzung.json")
+    return {k: e["figuren"] for k, e in lies(pfad)["motive"].items() if e["figuren"]} if os.path.isfile(pfad) else {}
+
+
 def katalog_text(r):
     ef = r["effekte"]
     z = ["# Katalog der Metaphern und Spezialeffekte", "",
@@ -237,7 +243,9 @@ def katalog_text(r):
          "  **eigen**: bringt seine Bühne mit, die Szene hat keine.",
          "- Dauer in Sekunden bis zu seinem Schluss oder **Schleife** (läuft bis zum Schnitt).",
          "- **zurück**: Die Szene geht danach weiter. Sonst bleibt sein letztes Bild stehen.",
-         "- **grün**: trägt die eine grüne Stelle des Bildes.", ""]
+         "- **grün**: trägt die eine grüne Stelle des Bildes.",
+         "- **Collage**: Diese Figuren können Collagefiguren sein, mit `collage` (`COLLAGE.md`, Fertiges Motiv).", ""]
+    besetzt = besetzung()
     zahl = lambda n: f"{n / FPS:.1f}".replace(".", ",") + " s"
     for kat, name in r["kategorien"].items():
         hier = [(k, e) for k, e in ef.items() if e["kategorie"] == kat]
@@ -263,6 +271,8 @@ def katalog_text(r):
                 teile.append("`variante`: " + ", ".join(f"`{x}`" for x in e["varianten"]))
             if e.get("gruen"):
                 teile.append("grün")
+            if besetzt.get(k):
+                teile.append("Collage: " + ", ".join(f"`{n if n.split('#')[0] else 'ohne' + n}`" for n in besetzt[k] if "#" not in n or besetzt[k][n] != besetzt[k].get(n.split("#")[0])))
             z.append(f"- {e['nr']} `{k}` {e['name']}: {e['zweck']} ({'; '.join(teile)})")
         z.append("")
     return "\n".join(z)
@@ -314,7 +324,8 @@ def seite(r):
     da = {k: n for k, n in r["kategorien"].items() if any(e["kategorie"] == k for e in ef.values())}
     marken = "".join(f'<a class="cat-chip" href="#{k}">{esc(n)} <span>{sum(e["kategorie"] == k for e in ef.values())}</span></a>'
                      for k, n in da.items())
-    daten = {"effekte": ef, "kern": bausteine(), "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
+    besetzt = besetzung()
+    daten = {"effekte": {k: dict(e, collage=besetzt[k]) if k in besetzt else e for k, e in ef.items()}, "kern": bausteine(), "szenen": [p for p in pakete() if os.path.isfile(os.path.join(ordner(p), "quelle.py"))]}
     body = (f'<div class="cat-bar"><div class="se-suche"><input id="effekteSuche" type="search" '
             f'placeholder="Effekte filtern: Nummer, Name, Zweck" aria-label="Spezialeffekte filtern"/>'
             f'<span class="nz-label" id="effekteZahl" aria-live="polite">{len(ef)} Effekte</span></div>'
@@ -340,6 +351,7 @@ def schreibe_seite(r, ziel):
         os.makedirs(nach, exist_ok=True)
         for d in glob.glob(os.path.join(von, "*.js")):
             shutil.copy(d, nach)
+    shutil.copytree(os.path.join(ORT, "collage"), os.path.join(ziel, "project", "effekte", "collage"), dirs_exist_ok=True)
     os.makedirs(os.path.join(ziel, "ci"), exist_ok=True)
     with open(os.path.join(ziel, "ci", "spezialeffekte.html"), "w", encoding="utf-8") as fh:
         fh.write(seite(r))

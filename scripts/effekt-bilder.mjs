@@ -7,6 +7,8 @@
              ohne "bilder": Probe, vier Bilder über die ganze Länge, dazu jedes Bild einmal auf Abbrüche und die Prüfung,
              ob dasselbe Bild gleich bleibt
              mit "klein": Breite statt der Vorlagen je Bild ein verkleinertes WebP als data:-Adresse (scripts/build-motivbilder.py)
+             mit "collage": {wer: Collagefigur} stehen diese statt der gezeichneten Figuren im Motiv (project/effekte/kern/tausch.js)
+             mit "rollen": true statt der Bilder die Figuren des Motivs und wie gut sie sich übertragen lassen (scripts/build-besetzung.py)
              mit "messen": true statt der Bilder je Bild, wie viel sich gegen das vorige ändert (scripts/build-takt.py)
    Ergebnis: [[Inhalt eines <svg viewBox="0 0 1920 1080">, …], …] in der Reihenfolge des Auftrags
 
@@ -66,7 +68,10 @@ async function zeichne({ auftrag, schriften }) {
   const el = e.leinwand ? Object.assign(document.createElement("canvas"), { width: W, height: H }) : document.createElementNS(NS, "svg");
   if (!e.leinwand) el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   document.body.replaceChildren(el);
-  await e.baue(el, auftrag.variante || "", { ...(auftrag.vorlage || e.vorlage) });
+  if (auftrag.collage) TAUSCH.besetze(e, auftrag.collage);
+  const bau = () => e.baue(el, auftrag.variante || "", { ...(auftrag.vorlage || e.vorlage) });
+  if (auftrag.rollen) return TAUSCH.rollen(e, bau);
+  await bau();
   if (auftrag.klein) {
     const w = auftrag.klein, h = Math.round(w * H / W), klein = Object.assign(document.createElement("canvas"), { width: w, height: h }), c = klein.getContext("2d"), aus = [];
     c.imageSmoothingQuality = "high";
@@ -99,7 +104,7 @@ async function zeichne({ auftrag, schriften }) {
     return werte;
   }
   const probe = !auftrag.bilder, aus = [], fertig = new Map();
-  const inhalt = () => [...el.childNodes].map(x => serie.serializeToString(x)).join("").replaceAll(` xmlns="${NS}"`, "");
+  const inhalt = () => TAUSCH.defs(e) + [...el.childNodes].map(x => serie.serializeToString(x)).join("").replaceAll(` xmlns="${NS}"`, "");
   for (const [f, an] of auftrag.bilder || [0, 0.3, 0.65, 1].map(t => [Math.min(Math.round(e.n * t), e.n - 1), 1])) {
     const k = f + "/" + an;
     if (!fertig.has(k)) {
@@ -133,6 +138,13 @@ const schriften = (PROFIL?.schriften || SCHRIFTEN).map(([name, g, datei]) => `@f
 const { chromium } = playwright();
 const kanal = process.env.EFFEKTE_BROWSER;      // z. B. „chrome“: der installierte Browser statt des mitgelieferten
 const browser = await chromium.launch(kanal ? { channel: kanal } : {});
+const stufen = {}, einzeln = {}, masse = {}, schnipsel = (s, nur, messen) => {
+  stufen[s] ??= fs.readFileSync(path.join(ORT, "collage", `teile-${s}.json`), "utf8");
+  if (messen) return masse[s] ??= JSON.stringify(JSON.parse(stufen[s], (k, v) => k === "png" ? "" : v));
+  if (!nur) return stufen[s];
+  const alle = einzeln[s] ??= JSON.parse(stufen[s]);
+  return JSON.stringify(Object.fromEntries(nur.filter(n => alle[n]).map(n => [n, alle[n]])));
+};
 const ergebnis = [];
 let schlecht = 0, dran = 0;
 const arbeite = async () => {
@@ -147,8 +159,11 @@ const arbeite = async () => {
     for (const s of [...["kern.js", ...BAUSTEINE, "szenen.js"].map(d => path.join(ORT, "kern", d)), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
     // Schnipsel der Collagefiguren einer Handlung (COLLAGE.md); Motive bringen ihre in szenen.js mit
-    if (JSON.stringify(auftrag.vorlage || "").includes('"collage":')) for (const s of ["gross", "mittel", "klein"])
-      await seite.evaluate(([stufe, teile]) => COLLAGE.lade(stufe, JSON.parse(teile)), [s, fs.readFileSync(path.join(ORT, "collage", `teile-${s}.json`), "utf8")]);
+    if (auftrag.collage || auftrag.rollen || JSON.stringify(auftrag.vorlage || "").includes('"collage":')) {
+      // Eine ganze Stufe wiegt bis 5 MB: Zum Messen genügen die Maße der Teile, für eine Besetzung die Teile ihrer Figuren
+      const nur = auftrag.collage && !auftrag.rollen && await seite.evaluate(l => l.flatMap(w => COLLAGE.teile(w)), Object.values(auftrag.collage));
+      for (const s of ["gross", "mittel", "klein"]) await seite.evaluate(([stufe, teile]) => COLLAGE.lade(stufe, JSON.parse(teile)), [s, schnipsel(s, nur, auftrag.rollen)]);
+    }
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });
       if (PROFIL && !auftrag.messen) {
