@@ -7,7 +7,7 @@ Die Fotos liegen nicht im Repository. quellen.json nennt zu jedem Teil das Foto 
 Mit Teilen werden nur die genannten neu geschnitten, die übrigen bleiben. Braucht numpy, scipy, opencv-python-headless und Pillow."""
 import json, os, subprocess, sys, tempfile
 HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, "..", "..", "project", "effekte", "collage")
-FELDER = ("b", "h", "q", "s", "png", "g", "p", "sohle")
+FELDER = ("b", "h", "q", "s", "k", "png", "g", "p", "sohle")
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     fotos, nur = os.path.abspath(sys.argv[1]), sys.argv[2:]
     with tempfile.TemporaryDirectory() as tmp:
         laeufe = [(s, os.path.join(tmp, f"{t}-{s}.json"), subprocess.Popen([sys.executable, os.path.join(HIER, f"teile_{t}.py"), fotos, os.path.join(tmp, f"{t}-{s}.json"), *nur],
-                   env=dict(os.environ, STUFE=s), stdout=subprocess.DEVNULL)) for s in ("gross", "mittel", "klein") for t in ("vier", "zwoelf", "dutzend")]
+                   env=dict(os.environ, STUFE=s), stdout=subprocess.DEVNULL)) for s in ("gross", "mittel", "klein") for t in ("vier", "zwoelf", "dutzend", "haende", "miene")]
         if any([p.wait() for _, _, p in laeufe]):
             sys.exit("✗ Schnipsel: Ein Teileskript ist gescheitert")
         for s in ("gross", "mittel", "klein"):

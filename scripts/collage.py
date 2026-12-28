@@ -9,7 +9,12 @@ import functools, json, os, re
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KERN, SCHNIPSEL = (os.path.join(CI, "project", "effekte", x) for x in ("kern", "collage"))
 STUFEN = ("gross", "mittel", "klein")
-HAENDE = ("greift", "locker", "offen")
+HAENDE = ("greift", "locker", "offen", "zeigt", "daumen")
+MIMIK = ("kneift", "braue", *("lippen-" + n for n in ("ruhig", "ernst", "laechelt", "lacht", "spricht", "o")))
+ZWEITON = ("lippen-ruhig", "lippen-ernst", "lippen-laechelt", "lippen-spricht", "lippen-rot")       # gibt es dunkler für dunkle Gesichter (-d)
+# Ansicht von hinten, wie RUECK in collage.js: Köpfe im Profil und ohne Kinn leihen sich einen anderen
+RUECK = {"a-kopf": "kopf-locken-h", "b-kopf": "kopf-scheitel-h", "c-kopf": "kopf-oma-h", "d-kopf": "kopf-kurz-h", "kopf-glatze": "kopf-ei-h", "kopf-stoppel": "kopf-oma-h",
+         "kopf-lacht": "kopf-scheitel-h", "kopf-lang": "kopf-blume-h", "kopf-kaiser": "kopf-blume-h"}
 # Feld des Stils → Vorsatz des Teils; ohne Teil steht dort nichts
 TEILFELDER = {"kopf": "kopf", "mund": "mund", "augen": "augen", "brille": "brille", "hut": "hut", "hals": "hals", "kragen": "kragen",
               "rumpf": "rumpf", "rock": "rock", "aermel": "aermel", "hose": "hose", "schuh": "schuh"}
@@ -20,9 +25,18 @@ SCHALTER = ("hosentraeger", "unten", "halsHinten")
 
 
 @functools.lru_cache(None)
-def stile():
+def _tabellen():
     text = open(os.path.join(KERN, "collage-stile.js"), encoding="utf-8").read()
-    return json.loads(re.search(r"const COLLAGE_STIL = (\{.*\});\s*$", text, re.S).group(1))
+    return [json.loads(re.search(rf"const {n} = (\{{.*?\n\}});", text, re.S).group(1)) for n in ("COLLAGE_STIL", "COLLAGE_KOPF")]
+
+
+def stile():
+    return _tabellen()[0]
+
+
+def koepfe():
+    """Was zu jedem Kopf gehört: kinn, lippe, ton, blind, stumm (collage-stile.js)."""
+    return _tabellen()[1]
 
 
 @functools.lru_cache(None)
@@ -40,10 +54,14 @@ def stil(wer):
 def teile(wer):
     """Namen aller Teile einer Figur, wie COLLAGE.teile in collage.js."""
     c = stil(wer)
+    c = {**c, **koepfe().get(c.get("kopf"), {})}
     paar = lambda v: list(v) if isinstance(v, list) else [v + "-o", v + "-u"]
-    einzeln = [c.get(k) for k in ("kopf", "mund", "augen", "brille", "hut", "hals", "kragen", "rumpf", "rock", "schuh")]
-    return [t for t in einzeln if t] + (["traeger"] if c.get("hosentraeger") else []) + paar(c["aermel"]) + paar(c["hose"]) \
-        + [f"{c.get('hand', 'l')}-{h}" for h in HAENDE]
+    einzeln = [c.get(k) for k in ("kopf", "mund", "kinn", "augen", "brille", "hut", "hals", "kragen", "rumpf", "rock", "schuh")]
+    alle = [t for t in einzeln if t] + (["traeger"] if c.get("hosentraeger") else []) + paar(c["aermel"]) + paar(c["hose"]) \
+        + [f"{c.get('hand', 'l')}-{h}" for h in HAENDE] + ["arm-schlank-o", "zu-" + c.get("ton", "l"), *MIMIK] \
+        + [RUECK.get(c[k], f"{c[k]}-h") for k in ("kopf", "rumpf")] + (["hut-kapuze-h"] if c.get("hut") == "hut-kapuze" else []) \
+        + ([c["augen"] + "-li", c["augen"] + "-re"] if c.get("augen") else [])
+    return [t + "-d" if c.get("ton") == "d" and t in ZWEITON else t for t in alle]
 
 
 def pruefe(wer):
@@ -69,6 +87,9 @@ def pruefe(wer):
                 return f"collage: Hand „{v}“ gibt es nicht (KATALOG-COLLAGE.md)"
         elif k not in TEILFELDER:
             return f"collage: Das Feld „{k}“ gibt es nicht (COLLAGE.md)"
+    c = {**stil(wer), **koepfe().get(stil(wer).get("kopf"), {})}
+    if not any(c.get(k) for k in ("augen", "brille", "blind", "stumm")):     # sonst sähe man die Augen des Fotos, aus dem der Kopf stammt
+        return "collage: Ein Gesicht braucht augen oder brille aus einem anderen Foto (COLLAGE.md, Was nie vorkommt)"
     fehlt = [t for t in teile(wer) if not isinstance(t, str) or t not in schnipsel("mittel")]
     return f"collage: Das Teil „{fehlt[0]}“ gibt es nicht (KATALOG-COLLAGE.md)" if fehlt else None
 
