@@ -319,8 +319,10 @@ const p30Kran = {
 
 /* ---- 256 Weiche ---------------------------------------------------------- */
 const p30Weiche = {
+  varianten: { hand: "eine große Hand legt den Hebel um", person: "eine Person mit einer Karte in der Hand legt den Hebel um" },
   n: 232, S: 3.2, O: [680, 300],
-  baue(svg) {
+  baue(svg, variante) {
+    this.wer = variante === "person";
     const s = this.S, id = "p30e-r"; svg.innerHTML = grund(id, `<g transform="translate(${this.O})"></g><g></g>`);
     const w = this.w = svg.children[2]; this.hand = svg.children[3];
     // Das zweite Gleis zweigt bei r = 2 ab und läuft ab r = 11 gleichlaufend weiter; quer(r) ist seine Mitte
@@ -363,8 +365,16 @@ const p30Weiche = {
     const F = this.FEST, ab = rr => 0.3 * Math.min((F - rr) / 2.2, 1), A = this.zug(rr => 3.48 + ab(rr) * um, 2.15, F + 0.1), B = this.zug(rr => quer(rr) + 0.72 - ab(rr) * (1 - um), 2.15, F + 0.1), sp = 0.3 * um, H = this.H, st = `M${ecken([ipw(2.35, 3.3 + sp, 0, s)])}L${ecken([ipw(2.35, H[1] - 0.4, 0, s)])}`;
     setze(this.zunge, `<path d="${st}"${linie(12)}/><path d="${st}" stroke="${WEISS}" stroke-width="4"/>` + this.schiene(A + B, GRUEN));
     // Hebel und Hand: Sie legt um, lässt los und geht
-    const w = mische(-30, 30, um), a = w * Math.PI / 180, b = ipw(H[0], H[1], 10, s), LG = 200, g0 = [b[0] + LG * Math.sin(a), b[1] - LG * Math.cos(a)], arm = `M${r1(b[0])},${r1(b[1])}L${ecken([g0])}`;
+    const w = this.wer ? mische(-22, 27, um) : mische(-30, 30, um), a = w * Math.PI / 180, b = ipw(H[0], H[1], 10, s), LG = 200, g0 = [b[0] + LG * Math.sin(a), b[1] - LG * Math.cos(a)], arm = `M${r1(b[0])},${r1(b[1])}L${ecken([g0])}`;
     const stab = `<path d="${arm}"${linie(22)}/><path d="${arm}" stroke="${WEISS}" stroke-width="12"/><g transform="translate(${ecken([g0])}) rotate(${r1(w)})">${rechteck(-15, -66, 30, 74, INK, 5)}</g>`;
+    if (this.wer) {
+      // Sie steht hinter dem Hebel, schaut erst auf die Karte, legt um und sieht dem Wagen nach
+      const g = 2.05, px = b[0] - 72, py = b[1] - 12, KL = 128, fass = weichU((f - 8) / 12), los = weichU((f - ST - 19) / 14), an = fass * (1 - los), griff = [b[0] + (KL - 12) * Math.sin(a), b[1] - (KL - 12) * Math.cos(a)], k = `M${r1(b[0])},${r1(b[1])}l${r1(KL * Math.sin(a))},${r1(-KL * Math.cos(a))}`;
+      const kurz = `<path d="${k}"${linie(20)}/><path d="${k}" stroke="${WEISS}" stroke-width="10"/><g transform="translate(${r1(b[0] + KL * Math.sin(a))} ${r1(b[1] - KL * Math.cos(a))}) rotate(${r1(w)})">${rechteck(-12, -26, 24, 52, INK, 5)}</g>`;
+      const kx = px - 14 * g, ky = py - 50 * g, nach = weich(f, 78, 14), froh = weich(f, 176, 10), karte = `<g transform="translate(${r1(kx - 4)} ${r1(ky + 4)}) rotate(-10)">${rechteck(-30, -74, 60, 78, WEISS, 5)}<path d="M-18,-56H18M-18,-40H18M-18,-24H4"${linie(4)}/></g>`;
+      const p = { wer: "locken-kurz", g, x: px, y: py, blick: 45, lid: MENSCH.lid(f, 5), lehne: 7 * an * um, kopf: { neig: 7 * (1 - fass) - 3 * nach }, augen: froh > 0.5 ? "froh" : "punkt", mund: froh > 0.5 ? "lachen" : "laecheln", ding: kurz + karte, arme: [{ zu: [kx, ky], hand: "faust", lage: "vorn" }, { zu: [mische(px + 24 * g, griff[0], an), mische(py - 24 * g, griff[1], an)], hand: an > 0.6 ? "faust" : "locker", lage: "vorn" }] };
+      setze(this.hand, ""); setze(this.hebel, MENSCH.zeichne(p)); return;
+    }
     const weg_ = 1 - weichU((f - 6) / 22) + weichU((f - ST - 17) / 24), hx0 = O[0] + g0[0] - 0.5 * -66 * Math.sin(-a), hy0 = O[1] + g0[1] - 30;
     if (weg_ >= 1) { setze(this.hebel, stab); setze(this.hand, ""); return; }
     const h = handZeichnen({ haltung: "griff", ansicht: "flaeche", an: "griff", x: hx0 - 820 * weg_, y: hy0 + 300 * weg_, g: 0.3, dreh: 62 + 0.35 * w, strich: 5, arm: 1700, vor: [0, 1, 2, 3, "daumen"] });

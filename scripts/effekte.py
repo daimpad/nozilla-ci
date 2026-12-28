@@ -18,7 +18,8 @@ scripts/effekt-bilder.mjs setzt die Bilder danach ein.
     weg        Dinge, die im früheren Bild noch fehlen (zeitlinie ohne `zu`, freiwillig)
     variante   eine der Fassungen, sonst die erste
     ende       einer der Schlüsse, sonst der erste
-    kurz       true: die längste Kurzfassung aus kurz.json; eine Zahl: höchstens so viele Bilder, mit dem kleinsten Eingriff, der genügt
+    kurz       true: die längste Kurzfassung aus kurz.json; eine Zahl: höchstens so viele Bilder, mit dem kleinsten Eingriff, der genügt; [erstes, letztes Bild]:
+               genau diese Strecke, etwa ein Teil eines Leitbilds
     collage    Collagefiguren statt der gezeichneten (COLLAGE.md): true, ein Name oder {Figur des Motivs: Name}
     takt       false: nicht auf den Takt legen; eine Zahl: dieses Bild des Effekts ist der Höhepunkt
 
@@ -122,9 +123,12 @@ def gerafft(strecken, laenge, ganz=False):
 def kuerze(art, ende, wunsch, schluss=False):
     """Bilder des Motivs in seiner Kurzfassung. wunsch ist true (die längste Kurzfassung) oder die größte Zahl an
     Bildern; dann gilt der kleinste Eingriff, der genügt: das ganze Motiv etwas schneller, dann die Kurzfassungen,
-    die längste zuerst, jede höchstens etwas schneller. Nennt die Szene einen Schluss, bleibt nur das Tempo."""
+    die längste zuerst, jede höchstens etwas schneller. Nennt die Szene einen Schluss, bleibt nur das Tempo.
+    [erstes, letztes Bild] zeigt genau diese Strecke, etwa einen Teil eines Leitbilds."""
     kurz, ganz = [] if schluss else kurzfassungen()["motive"].get(art, []), art in kurzfassungen()["ganze_bilder"]
     voll = lambda strecken: sum(b - a + 1 for a, b in strecken)
+    if isinstance(wunsch, list):
+        return gerafft([wunsch], voll([wunsch]))
     if wunsch is True:
         if not kurz:
             raise ValueError(f"effekt: {art} hat keine Kurzfassung" + (" mit eigenem Schluss" if schluss else "") + "; kurz nennt dann die Zahl der Bilder")
@@ -333,8 +337,13 @@ def vorbereiten(sz):
     if "kurz" in x:
         if e["lauf"] != "einmal":
             raise ValueError(f"effekt: {x['art']} ist eine Schleife und läuft bis zum Schnitt; kurz gibt es nur für Motive mit Schluss")
-        if x["kurz"] is not True and not (type(x["kurz"]) is int and x["kurz"] > 1):
-            raise ValueError("effekt: kurz ist true oder die Zahl der Bilder, die das Motiv höchstens hat")
+        k = x["kurz"]
+        if k is not True and not (type(k) is int and k > 1 or isinstance(k, list) and len(k) == 2 and all(type(b) is int for b in k)):
+            raise ValueError("effekt: kurz ist true, die Zahl der Bilder, die das Motiv höchstens hat, oder [erstes, letztes Bild]")
+        if isinstance(k, list) and not 0 <= k[0] < k[1] < x["_ende"]:
+            raise ValueError(f"effekt: kurz {k} liegt nicht der Reihe nach in 0 bis {x['_ende'] - 1}")
+        if isinstance(k, list) and x["_danach"] != "steht" and k[1] < x["_ende"] - 1:
+            raise ValueError(f"effekt: {x['art']} gibt die Szene am Schluss frei, kurz darf ihn nicht abschneiden")
         x["_kurz"] = kuerze(x["art"], x["_ende"], x["kurz"], "ende" in x)
         if type(x.get("takt")) is int and not zeigt(x["_kurz"], x["takt"]):
             raise ValueError(f"effekt: Bild {x['takt']} (takt) fehlt in der Kurzfassung von {x['art']}")

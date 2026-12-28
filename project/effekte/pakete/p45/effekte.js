@@ -239,8 +239,9 @@ const p45fernglas = {
 
 /* ---- 360 Sehtest --------------------------------------------------------- */
 const p45sehtest = {
-  n: 240,
-  baue(svg) {
+  varianten: { frage: "aus dem Fleck wird ein Fragezeichen", "zahl-und-frage": "oben eine Zahl, darunter das Fragezeichen", "zahl-und-warum": "oben eine Zahl, darunter das Wort WARUM" }, n: 240,
+  baue(svg, variante) {
+    this.zahl = variante?.startsWith("zahl"); this.warum = variante === "zahl-und-warum";
     this.g = buehne(svg, "p45s-r", "");
     svg.querySelector("defs").innerHTML += `<pattern id="p45s-d" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.1"/></pattern><pattern id="p45s-h" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.4"/></pattern>`;
     svg.children[2].innerHTML = linie("M1460,870V1090", 16) + eck(1110, 96, 700, 790, WEISS, 7) + eck(1110, 96, 700, 40, "url(#p45s-r)", 5) + linie("M1140,858H1170M1750,858H1780M1140,166H1170M1750,166H1780", 6);
@@ -252,7 +253,10 @@ const p45sehtest = {
     const scharf = b < 1, kern = 84 - b * 0.9; let z = "";
     if (scharf) { const fest = klemme((f - 145) / 5); z = `<path d="${F}" fill="none" stroke="${INK}" stroke-width="84"/>` + setz(0, 212, eck(-48, -48, 96, 96, GRUEN, 9), 0, 1 + 0.18 * Math.sin(Math.PI * fest)); }
     else z = s(84 + b * 1.9, "url(#p45s-h)") + s(84 + b * 0.95, "url(#p45s-d)") + (kern > 4 ? s(kern, INK) : "");
-    let o = setz(1460, 512, z);
+    // Mit Zahl: Sie steht oben und wird eher scharf als das, was darunter steht
+    const wort = (t, gr, y, w) => { const e = (breit, farbe) => `<text x="1460" y="${y}" text-anchor="middle" font-family="'Space Mono',monospace" font-weight="700" font-size="${gr}" fill="${farbe}" stroke="${farbe}" stroke-width="${r1(breit)}" stroke-linejoin="round">${t}</text>`; return w < 1 ? e(0, INK) : e(w * 1.5, "url(#p45s-h)") + e(w * 0.75, "url(#p45s-d)") + (w < 34 ? e(0, INK) : ""); };
+    const fest = sanft(klemme((f - 145) / 7));
+    let o = !this.zahl ? setz(1460, 512, z) : wort("412", 270, 420, Math.max(b * 0.62 - 15, 0)) + (this.warum ? wort("WARUM", 158, 690, b * 0.5) + (fest > 0 ? eck(1460 - 238 * fest, 730, 476 * fest, 34, GRUEN, 7) : "") : setz(1460, 656, z, 0, 0.5));
     // Brustbild; vor den Augen sitzt die Probierbrille
     const g = 11.3, X = 470, Y = 1420, klick = T.reduce((a, t) => a + klingt(f, t, 9, 4, 1.1), 0), pat = stelle(spiel(f, { wer: "haarbueschel", x: X, y: Y, g, strich: 7, blick: 45, augen: "keine", brauen: "sorge", mund: "welle", lehne: 5, lid: 0 }, [[36, 24, { lehne: 0, brauen: "gerade", mund: "klein" }], [104, 8, { brauen: "hoch", mund: "staunen" }], [146, 8, { mund: "froh" }]]));
     o += `<g transform="translate(${r1(klick)} ${r1(f >= 146 ? -10 * Math.sin(Math.PI * klemme((f - 146) / 10)) : 0)})">${pat.svg}</g>`;

@@ -120,11 +120,14 @@ nächsten Bild. Es gilt der kleinste Eingriff, der genügt:
 
 - Reicht das nicht, nennt `build-kamera.py` die kleinste Zahl. Dann beginnt das Motiv früher im Satz, oder das nächste Bild kommt später.
 - `"kurz": true` nimmt die längste Kurzfassung im gezeichneten Tempo. Der Katalog nennt die Längen.
+- `"kurz": [95, 249]` zeigt genau diese Bilder des Motivs, das erste und das letzte eingeschlossen. Es ist für Leitbilder gedacht, die ein Motiv auf
+  zwei oder drei Szenen verteilen: Teil 1 hört auf, wo Teil 2 anfängt. Tempo und Zwischenbilder bleiben. Die Strecke gehört an Stellen mit Ruhe
+  (`takt.json`); ein Motiv, das am Schluss die Szene freigibt, läuft immer bis dorthin.
 - Die Kurzfassungen stehen in `project/effekte/kurz.json` als Strecken von Bildern. Mehrere Strecken gibt es nur, wo das Motiv selbst schneidet oder an
   der Nahtstelle dasselbe Bild steht. `ganze_bilder` nennt Motive, die sich nicht zwischen zwei Bildern zeichnen lassen.
 - `takt` und das Bild in `geraeusch` zählen weiter im ganzen Motiv und müssen in der Kurzfassung vorkommen. Nur ein laufendes Geräusch, dessen
   Bewegung schon vorher begann, setzt mit dem ersten Bild der Kurzfassung ein.
-- Eine Schleife läuft ohnehin bis zum Schnitt. Nennt die Szene einen Schluss (`ende`), bleibt nur das Tempo.
+- Eine Schleife läuft ohnehin bis zum Schnitt. Nennt die Szene einen Schluss (`ende`), bleibt nur das Tempo oder eine genannte Strecke.
 - Ändert sich ein Motiv, wird seine Kurzfassung neu angesehen.
 
 ## Auf dem Takt

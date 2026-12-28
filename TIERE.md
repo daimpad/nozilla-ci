@@ -146,6 +146,8 @@ Für den Lauf gibt es Trab und Galopp (`hund_bild(lauf=…)`). Die Pfote steht a
 darüber nach vorn geht, und schwingt erst in der Luft nach vorn. Die Phase kommt aus dem Weg
 (`hund_schritt`), sonst rutschen die Pfoten; `--check` prüft beides. Bogen:
 [`tiere-hund.svg`](project/assets/tiere/tiere-hund.svg).
+In einer Handlung setzt er sich: Requisit `hund` mit `werte: {"sitzt": 0}` und später 1, gebaut von `scripts/build-hundsitz.py`
+aus denselben Formen (HANDLUNG.md). Das Tier braucht weiterhin einen Zweck.
 
 Schwein und Elefant gibt es von vorn, nur für die Motive ([`EFFEKTE.md`](EFFEKTE.md)): `schwein()` und
 `elefant()` in `project/effekte/kern/tiere.js`, mit denselben Mienen, Blick, Blinzeln, Ohren und Rüssel.
