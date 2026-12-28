@@ -1,0 +1,152 @@
+[
+ {
+  "id": "die-zweite-spur",
+  "js": "p100spur",
+  "nr": 1000,
+  "name": "Die zweite Spur",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur steht an der Straße und macht für jedes Fahrzeug einen Strich auf ihre Tafel. Viel kommt nicht. Die Kamera steigt auf: Hinter der Wand läuft eine zweite Fahrbahn, dicht an dicht. Drei Striche stehen am Ende auf der Tafel, und die Figur ist zufrieden. Es passt zu einer Erhebung mit blindem Fleck.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erhebung mit blindem Fleck"
+  }
+ },
+ {
+  "id": "pfuetze-vermessen",
+  "js": "p100pfuetze",
+  "nr": 1001,
+  "name": "Pfütze vermessen",
+  "kategorie": "themenbilder",
+  "text": "Ein Maßband vermisst im Regen eine Pfütze und ist zufrieden, bis das Wasser über den Haken hinausläuft. Es misst ein zweites und ein drittes Mal nach, jedes Mal steht eine andere Zahl im Fenster. Am Ende treibt es selbst in der Pfütze. Es passt zu Erhebungen, bei denen sich die Sache während der Messung ändert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Messung, während sich die Sache ändert"
+  }
+ },
+ {
+  "id": "griff-ans-foerderband",
+  "js": "p100griff",
+  "nr": 1002,
+  "name": "Griff ans Förderband",
+  "kategorie": "themenbilder",
+  "text": "Pakete laufen auf einem Förderband. Eine große Hand hebt eines heraus, eine zweite drückt einen leeren Zettel auf das Etikett und nimmt eine Abschrift mit. Das Paket kommt genau in seine Lücke zurück, und oben an der Leine hängen schon viele solche Zettel. Es passt zum Abgreifen von Daten, ohne dass der Ablauf stockt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Mitlesen, ohne den Ablauf zu stören"
+  }
+ },
+ {
+  "id": "zapfhahn-am-baum",
+  "js": "p100zapf",
+  "nr": 1003,
+  "name": "Zapfhahn am Baum",
+  "kategorie": "themenbilder",
+  "text": "Aus einem Hahn im Baumstamm tropft es in ein Glas. Eine Figur nimmt das volle Glas weg, stellt ein leeres hin und schaut besorgt nach oben. Die Kamera fährt zurück: Hinter ihr stehen viele volle Gläser, und die Krone des Baums ist unverändert groß. Es passt zu Daten, die sich entnehmen lassen, ohne dass die Quelle versiegt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten entnehmen, ohne dass die Quelle versiegt"
+  }
+ },
+ {
+  "id": "windrad-und-fenster",
+  "js": "p100kabel",
+  "nr": 1004,
+  "name": "Windrad und Fenster",
+  "kategorie": "themenbilder",
+  "text": "Am kleinen Windrad im Vorgarten hängt ein Kabel. Eine Figur nimmt es in die Hand und folgt ihm über die Felder bis in die Stadt. Dort sind alle Fenster dunkel, nur in einem brennt die Leselampe. Aus der Ferne sieht man beide Enden zugleich. Es passt zu kleinen Beiträgen, die weit entfernt ankommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleiner Beitrag kommt weit entfernt an"
+  }
+ },
+ {
+  "id": "hoeflicher-trichter",
+  "js": "p100trichter",
+  "nr": 1005,
+  "name": "Höflicher Trichter",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur wirft Klötze in einen Trichter, und er schluckt sie einen nach dem anderen. Der dritte ist zu groß und bleibt im Rand stecken. Der Trichter drückt, wird verlegen, verbeugt sich und reicht ihn höflich zurück. Es passt zur Prüfung, bevor Daten in ein System aufgenommen werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Prüfung vor der Aufnahme"
+  }
+ },
+ {
+  "id": "ernte-der-pflanzschilder",
+  "js": "p100ernte",
+  "nr": 1006,
+  "name": "Ernte der Pflanzschilder",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur geht am Beet entlang und zieht vor jeder Pflanze nur das Schild aus der Erde. Der Kürbis kneift schon die Augen zu und wird trotzdem nicht geerntet. Am Ende stehen alle Pflanzen noch da, und in der Kiepe steckt das vollständige Verzeichnis des Beets. Es passt zum Harvesting: Eingesammelt werden die Beschreibungen, die Daten bleiben, wo sie sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beschreibungen einsammeln, Daten bleiben"
+  }
+ },
+ {
+  "id": "erntewagen-bei-nacht",
+  "js": "p100nacht",
+  "nr": 1007,
+  "name": "Erntewagen bei Nacht",
+  "kategorie": "themenbilder",
+  "text": "Nachts fährt ein Erntewagen von Garten zu Garten. Sein Greifer hebt die bereitgestellten Körbe an, kippt sie aus und stellt sie zurück. Der dritte Korb ist leer: Der Wagen dreht ihn um, schüttelt, wartet kurz und fährt weiter. Es passt zum regelmäßigen Einsammeln, wenn eine Stelle nichts liefert.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "regelmäßiges Abholen, eine Stelle liefert nicht"
+  }
+ },
+ {
+  "id": "kiste-bekommt-einen-griff",
+  "js": "p100henkel",
+  "nr": 1008,
+  "name": "Kiste bekommt einen Griff",
+  "kategorie": "themenbilder",
+  "text": "Eine Kiste steht auf einem Podest vor der offenen Tür. Eine Figur geht vorbei, eine zweite greift zu und rutscht ab. Dann schraubt jemand einen Griff darauf, und die Nächste trägt sie mit einer Hand fort. Es passt zum Bereitstellen von Daten: Erst was sich greifen lässt, wird genutzt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bereitstellen heißt nutzbar machen"
+  }
+ },
+ {
+  "id": "loeffel-fehlen",
+  "js": "p100loeffel",
+  "nr": 1009,
+  "name": "Löffel fehlen",
+  "kategorie": "themenbilder",
+  "text": "Der Tisch ist gedeckt, die Suppe dampft, nur die Löffel fehlen. Eine große Hand legt einen nach dem anderen hin, und über die Tischkante spähen schon die Gäste. Beim dritten Löffel sind alle Stühle auf einmal besetzt. Es passt zu kleinen Zugaben, die ein Datenangebot erst nutzbar machen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "kleine Zugabe macht das Angebot nutzbar"
+  }
+ }
+]

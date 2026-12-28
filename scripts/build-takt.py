@@ -99,6 +99,25 @@ HAND = {
     "briefkasten-auf-briefkasten-zu": 183,
     "begruessung-mit-fehlversuchen": 155,
     "signalflaggen-auf-zwei-tuermen": 192,
+    # Motive der Szenengruppen vom 27. 12. 2026: gemessen war der Auftakt, ein Zwischenschritt oder das letzte Bild
+    "band-ohne-ende": 201,          # die Person bleibt stehen und sieht das Band
+    "bus-zieht-strasse": 168,       # die Straße ist fertig gezogen
+    "eisberg-am-kabel": 88,         # der zweite Rechner steht im Boot
+    "hund-bringt-schild": 246,      # das dritte Schild steht
+    "hund-bringt-schirm": 204,      # der Schirm springt auf
+    "kasten-fuer-ideen": 59,        # die dritte Hand streckt ihren Zettel heraus
+    "kaugummi-geloest": 130,        # der Kaugummi reißt ab
+    "name-laeuft-weg": 92,          # der erste Buchstabe steht neben den Kästchen
+    "riesenstift-zu-dritt": 140,    # die Linie wird ruhig
+    "satz-ohne-gleis": 100,         # die Lokomotive fährt über das Ende des Gleises
+    "schuh-am-ohr": 81,             # der Schuh ist am Ohr
+    "stuhl-an-der-kette": 103,      # die ganze Kette ist zu sehen
+    "topf-breiter-als-der-herd": 120,  # eine Runde des Löffels ist zu Ende
+    "tuer-zwei-klinken": 242,       # die Tür steht offen
+    "vier-kacheln": 111,            # die letzte Person dreht sich weg
+    "weide-wird-karte": 110,        # die Karte ist ein Blatt in zwei Händen
+    "wort-aus-zwei-reihen": 108,    # das Wort ist zusammen
+    "zahl-angespuelt": 75,          # die Zahl liegt vor den Füßen
     "wand-mit-klappen": 164,
     "klopfen-in-der-muffe": 155,
     "pakete-im-flaschenhals": 125,
@@ -145,6 +164,17 @@ HAND = {
     "tanz-durch-die-wand": 138,
     "dreiecke-und-sterne": 222,
     "zwei-loeffel-ein-messbecher": 226,
+    "kleiner-tisch-viele-blaetter": 184,
+    "strasse-entsteht-beim-gehen": 183,
+    "treppe-in-die-decke": 116,
+    "regal-sortiert-sich-um": 172,
+    "tausend-tassen-eine-schuessel": 188,
+    "loeffel-fuer-den-automaten": 160,
+    "griff-ans-foerderband": 82,
+    "hoeflicher-trichter": 136,
+    "ernte-der-pflanzschilder": 152,
+    "erntewagen-bei-nacht": 212,
+    "loeffel-fehlen": 148,
 }
 
 

@@ -531,7 +531,7 @@ const p106koffer = (() => {
   const schluessel = dreh_ => gedreht(0, 0, 0, `<g transform="scale(1 ${r1(Math.max(0.24, Math.abs(Math.cos(dreh_ * RAD))) * 100) / 100})">${form("M-4,-9H92V9H40V26H24V9H12V26H-4Z", GRUEN, 5) + ring(122, 0, 36, GRUEN, 5) + ring(126, 0, 15, PAPIER, 4)}</g>`);
   return film("p106k", 270, function (f, R, S) {
     if (!S.h) { const z = q => { const h = handZeichnen({ x: 0, y: 0, strich: 7, arm: 1500, ...q }); return h.ganz; };
-      S.h = { griff: z({ haltung: "griff", ansicht: "ruecken", g: 0.62, dreh: 180 }), auf: z({ haltung: "offen", ansicht: "ruecken", g: 0.62, dreh: 180 }), traegt: z({ haltung: "offen", ansicht: "ruecken", g: 0.62, an: "mittelfinger" }), rohr: z({ haltung: "greift", ansicht: "seite", g: 0.62, dreh: -72, an: "zeigefinger" }), klopf: z({ haltung: "zeigt", ansicht: "ruecken", g: 0.58, dreh: -58, an: "zeigefinger" }), key: z({ haltung: "greift", ansicht: "seite", g: 0.62, dreh: -84, an: "zeigefinger" }) }; }
+      S.h = { griff: z({ haltung: "griff", ansicht: "ruecken", g: 0.62, dreh: 180 }), auf: z({ haltung: "offen", ansicht: "ruecken", g: 0.62, dreh: 180 }), traegt: (h => ({ hinten: h.ganz, vorn: h.vorn }))(handZeichnen({ x: 0, y: 0, strich: 7, arm: 1500, haltung: "offen", ansicht: "flaeche", g: 0.78, vor: ["daumen"] })), rohr: z({ haltung: "greift", ansicht: "seite", g: 0.62, dreh: -72, an: "zeigefinger" }), klopf: z({ haltung: "zeigt", ansicht: "ruecken", g: 0.58, dreh: -58, an: "zeigefinger" }), key: z({ haltung: "greift", ansicht: "seite", g: 0.62, dreh: -84, an: "zeigefinger" }) }; }
     const [x, y] = ort(f), w = neig(f), a = w * RAD, ruht = f > 194, gx = x + (f > 8 && f < 46 ? 34 * Math.sin((f - 8) * 0.62 + 0.5) * (1 - sanft(lin(f, 38, 8))) * sanft(lin(f, 8, 5)) : 0), gy = y + GRIFF;
     const kam = lauf(f, [[0, [560, 500, 1.42]], [36, [600, 500, 1.3]], [60, [930, 540, 1.2]], [92, [1600, 540, 1.3]], [112, [1650, 545, 1.5]], [132, [1690, 520, 1.2]], [150, [2170, 510, 1.32]], [166, [2210, 530, 1.46]], [188, [2830, 560, 1.12]], [210, [2900, 630, 1.75]], [236, [2885, 660, 1.42]], [258, [2870, 650, 1.62]]]); sicht(kam[2]);
     let s = "";
@@ -542,8 +542,8 @@ const p106koffer = (() => {
     const inh = bei(0, 0, kartenhaus(stk), ' scale(1.12)');
     /* Hand von unten: der Koffer steht auf den Fingerspitzen */
     const trag = f < 52 || f > 150 ? 1 : f < 62 ? 1 - haus(lin(f, 50, 12)) : f < 130 ? 0 : sanft(lin(f, 130, 12)); const tx = f < 62 ? 930 : f < 130 ? x : 1560;
-    if (trag < 1) s += bei(tx + 6, 556 + HALB + 26 + 620 * trag, S.h.traegt);
-    const kippe = f > 194 ? 0 : w; s += gedreht(gx, gy, kippe, bei(0, -GRIFF, koffer(R, auf, inh)));
+    if (trag < 1) s += bei(tx - 30, 556 + HALB + 66 + 720 * trag, S.h.traegt.hinten);
+    const kippe = f > 194 ? 0 : w; s += gedreht(gx, gy, kippe, bei(0, -GRIFF, koffer(R, auf, inh))); if (trag < 1) s += bei(tx - 30, 556 + HALB + 66 + 720 * trag, S.h.traegt.vorn);
     /* Hand am Griff: erst A, dann D */
     const hand = (ab, bis, x0) => { if (f > bis + 16 || f < ab - 14) return ""; const kommt = 1 - haus(lin(f, ab - 14, 12)), geht = f > bis ? sanft(lin(f, bis + 2, 13)) : 0, los = kommt > 0 ? kommt : geht, px = f > bis ? ort(bis)[0] : f < ab ? ort(ab)[0] : gx, py = (f > bis ? ort(bis)[1] : f < ab ? ort(ab)[1] : y) + GRIFF; return gedreht(px, py + 30 - 700 * los, w * 0.35, f > ab - 4 && f <= bis ? S.h.griff : S.h.auf); };
     s += hand(-20, 62) + hand(130, 195);
