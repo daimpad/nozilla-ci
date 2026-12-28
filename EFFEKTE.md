@@ -155,6 +155,7 @@ Gezeichnet wird im Browser, weil Zeichenflächen und Filter nur dort laufen. Jed
 | `scripts/build-effekte.py` | schreibt Register, Katalog und Seite, baut die Musterszenen |
 | `scripts/effekte.py` | das Feld `effekt` einer Szene: Zeitplan und Prüfung |
 | `scripts/build-takt.py` | misst Treffer und Ruhe jedes Effekts, schreibt `takt.json` |
+| `scripts/build-motivbilder.py` | zeichnet je Motiv ein kleines Bild am Höhepunkt nach `project/effekte/bilder/` für die Auswahl im VideoStudio; läuft nach `build-takt.py` von selbst |
 | `scripts/effekt-bilder.mjs` | zeichnet die Bilder eines Effekts für den Film (Playwright) |
 
 Nach einer Änderung: `python3 scripts/build-effekte.py`, dann `python3 scripts/build-effekte.py --probe`; das zeichnet jeden Effekt einmal und meldet Fehler.

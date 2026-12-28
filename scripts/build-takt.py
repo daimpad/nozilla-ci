@@ -473,7 +473,8 @@ def main():
             da[k] = {"stand": staende[register[k]["paket"]], **auswertung(k, register[k], werte)}
     schreibe(da)
     print(f"✓ {len(dran)} Effekte gemessen, {len(da)} von {len(register)} in takt.json")
-    return 0
+    # Das kleine Bild eines Motivs steht an seinem Höhepunkt, es gehört also zu jeder Messung
+    return subprocess.run([sys.executable, os.path.join(CI, "scripts", "build-motivbilder.py")]).returncode
 
 
 if __name__ == "__main__":

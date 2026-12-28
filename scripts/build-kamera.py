@@ -3728,6 +3728,12 @@ class Szene:
         return (f'{eigen}{zweite}<rect x="{TEILUNG_LINIE[0]}" width="{TEILUNG["linie"]}" '
                 f'height="{f(hoch * linie)}" fill="{B.INK}"/>')
 
+    def alle_bilder(self):
+        """Alle Bilder der Szene, einmal gezeichnet: Die Prüfung misst dieselben, die danach in die Datei gehen."""
+        if "_alle_bilder" not in self.__dict__:
+            self._alle_bilder = [self.bild(i) for i in range(self.n)]
+        return self._alle_bilder
+
     def _bild(self, i, ids="b"):
         """Die eigene Bühne als ganzes Bild: Papier, Welt bis zur Untertitelkante."""
         w = D.RASTER * self.ansicht(i)[0] / self.raster_zoom(i)
@@ -3939,7 +3945,7 @@ def _pruefe_oeffnung(sz, wid, x, wer, art, zz, wo, oe, schritte, a, b, fehler):
 def pruefe(sz):
     """Fehler und Messwerte einer Szene; Hinweise stehen unter mess["hinweise"]."""
     fehler, mess, hinweise = [], {}, []
-    bilder = [sz.bild(i) for i in range(sz.n)]
+    bilder = sz.alle_bilder()
     ans = [sz.ansicht(i) for i in range(sz.n)]
     # Regung und Leben im Hintergrund zählen nicht als Bewegung: Stand und Standbild werden
     # an den Bildern ohne sie gemessen (VIDEO.md Abschnitt 6)
@@ -4627,7 +4633,7 @@ def bilder_json(sz):
         "ereignisse": sorted(ereig, key=lambda x: x["bild"]),
         "stimme": sz.stimme,
         "saetze": sz.saetze,
-        "bilder": [sz.bild(i, "b") for i in range(sz.n)],
+        "bilder": list(sz.alle_bilder()),
         "einblendungen": [_einblendung_aus(sz, eid, x) for eid, x in sz.einblendungen.items()],
         **({"karte": sz.karte_aus()} if sz.karte is not None else {}),
         **({"geteilt": {"mit": sz.zweite.d["id"], "seite": sz.teil.get("seite", "rechts"), "ab": sz.teil["ab"],
