@@ -1,0 +1,137 @@
+[
+ {
+  "id": "landschaft-aus-zahlen",
+  "js": "p120land",
+  "nr": 1200,
+  "name": "Landschaft aus Zahlen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur schüttet einen Eimer Zahlen in einen Bilderrahmen, unten liegt ein Haufen. Sie klopft gegen den Rahmen, und die Ziffern springen an ihren Platz: Berge, Wolken, ein See und Bäume. Einer Acht fehlt noch der Stamm, die letzte Eins aus dem Eimer liefert ihn. Es passt zur Visualisierung: Dieselben Daten werden erst durch eine Anordnung lesbar.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten werden sichtbar"
+  }
+ },
+ {
+  "id": "zahl-am-mikrofon",
+  "js": "p120mikro",
+  "nr": 1201,
+  "name": "Zahl am Mikrofon",
+  "kategorie": "themenbilder",
+  "text": "Eine Sieben tritt ans Mikrofon, räuspert sich, holt Luft und schweigt. Erst als eine Figur eine Vier danebenstellt, fangen beide gleichzeitig an zu reden, und zwischen ihnen steht ein grünes Größerzeichen. Es passt zu Zahlen, die allein nichts sagen und erst im Vergleich verständlich werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erst der Vergleich macht Zahlen verständlich"
+  }
+ },
+ {
+  "id": "zahl-auf-dem-knie",
+  "js": "p120knie",
+  "nr": 1202,
+  "name": "Zahl auf dem Knie",
+  "kategorie": "themenbilder",
+  "text": "Eine Bauchrednerin hat eine Neun auf dem Knie sitzen. Die Neun redet, und die Lippen der Figur bewegen sich ein wenig mit. Dann nimmt sich die Neun das Glas Wasser und holt ein Spielkreuz hervor, und nun hängt die Figur an den Fäden und redet. Es passt zu Zahlen, die angeblich für sich selbst sprechen, obwohl immer jemand mitspricht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "wer Zahlen zeigt, spricht mit"
+  }
+ },
+ {
+  "id": "zeiger-faellt-ab",
+  "js": "p120zeiger",
+  "nr": 1204,
+  "name": "Zeiger fällt ab",
+  "kategorie": "themenbilder",
+  "text": "Eine Anzeige zeigt seit Jahren dieselbe Zahl, daran hängen schon Spinnweben. Eine Hand klopft ans Glas, und es rieselt nur Staub. Beim zweiten Klopfen fällt der Zeiger ab, und die Figur versteckt ihn hinter dem Rücken. Es passt zu Kennzahlen, die weiter angezeigt werden, obwohl sie niemand mehr pflegt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kennzahl, die niemand mehr pflegt"
+  }
+ },
+ {
+  "id": "hustender-automat",
+  "js": "p120husten",
+  "nr": 1205,
+  "name": "Hustender Automat",
+  "kategorie": "themenbilder",
+  "text": "Ein Automat verschluckt eine lange Bahn Papier, rüttelt und hustet dreimal in die Hand. Dann breitet er ein Taschentuch aus und legt höflich eine einzelne Ziffer darauf. Die Figur fragt nach, der Automat rückt die Ziffer gerade und lässt den Rollladen herunter. Es passt zu Programmen, die ein Ergebnis ausgeben und nicht sagen, wie es zustande kam.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ergebnis ohne Erklärung"
+  }
+ },
+ {
+  "id": "kaffee-aus-zahlen",
+  "js": "p120kaffee",
+  "nr": 1206,
+  "name": "Kaffee aus Zahlen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur bestellt Kaffee. Der Automat brummt immer lauter, wird still und füllt den Becher mit lauwarmen Zahlen. Die Figur trinkt sie trotzdem, eine Acht bleibt im Bart hängen, und der Automat liefert noch ein Komma nach. Es passt zu Auswertungen, die ein Programm von sich aus ausgibt, obwohl etwas anderes gefragt war.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ausgabe, die niemand bestellt hat"
+  }
+ },
+ {
+  "id": "see-auf-dem-tieflader",
+  "js": "p120see",
+  "nr": 1207,
+  "name": "See auf dem Tieflader",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur sitzt am See und trägt ihn mit dem Teelöffel in einen Eimer. Da setzt ein Tieflader zurück, zieht mit der Winde den ganzen See auf die Ladefläche und fährt davon, samt Boot und Schilf. Der See liegt danach noch immer da. Es passt zu einem Bestand, den man in einem Schritt herunterlädt, ohne dass dem Original etwas fehlt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "alles auf einmal mitnehmen, nichts fehlt danach"
+  }
+ },
+ {
+  "id": "bibliothek-im-karton",
+  "js": "p120karton",
+  "nr": 1208,
+  "name": "Bibliothek im Karton",
+  "kategorie": "themenbilder",
+  "text": "Vor einem Haus steht eine Lieferung: ein einziger Karton, größer als das Haus. Eine Figur schneidet eine Tür in die Pappe und steht in einer vollständigen Bibliothek, mitgeliefert ist auch die Aufsicht, die um Ruhe bittet. Es passt zum Massen-Download: Der gesamte Bestand kommt in einem Stück an.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gesamtbestand in einem Stück"
+  }
+ },
+ {
+  "id": "menue-in-hundert-gaengen",
+  "js": "p120menue",
+  "nr": 1209,
+  "name": "Menü in hundert Gängen",
+  "kategorie": "themenbilder",
+  "text": "Ein Gast isst drei kleine Teller mit den Fähnchen 1, 2 und 3, steht auf und lobt das leichte Essen. Die Kamera fährt durch die Schwingtür in die Küche: Dort warten siebenundneunzig Hauben in einer Reihe, die in der Tiefe verschwindet, vorn die mit der grünen 4. Es passt zu Ergebnissen, die seitenweise kommen, und zu der ersten Seite, die jemand für das Ganze hält.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erste Seite für das Ganze gehalten"
+  }
+ }
+]

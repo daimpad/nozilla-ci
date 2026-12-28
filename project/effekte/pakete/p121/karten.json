@@ -1,0 +1,152 @@
+[
+ {
+  "id": "nur-drei-stufen-sichtbar",
+  "js": "p121stufen",
+  "nr": 1210,
+  "name": "Nur drei Stufen sichtbar",
+  "kategorie": "themenbilder",
+  "text": "Eine Treppe zeigt immer nur die nächsten drei Stufen. Eine Figur bleibt stehen, hält sie für zu Ende und pflanzt stolz ihre Fahne. Eine zweite geht einfach weiter, und mit jedem Schritt klappt eine neue Stufe auf, bis weit hinauf. Es passt zu Ergebnissen, die seitenweise kommen, ohne dass jemand die Fortsetzung anzeigt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fortsetzung, die niemand anzeigt"
+  }
+ },
+ {
+  "id": "leerer-teller-freundliches-nicken",
+  "js": "p121haube",
+  "nr": 1211,
+  "name": "Leerer Teller, freundliches Nicken",
+  "kategorie": "themenbilder",
+  "text": "Ein Kellner serviert mit freundlichem Nicken eine glänzende Haube. Darunter steckt eine kleinere, darunter noch eine, bis zur kleinsten. Der Teller ist leer bis auf ein grünes Häkchen, und das Nicken bleibt. Es passt zu Erfolgsmeldungen, hinter denen nichts steht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Erfolgsmeldung ohne Inhalt"
+  }
+ },
+ {
+  "id": "pforte-mit-zahlentafeln",
+  "js": "p121pforte",
+  "nr": 1212,
+  "name": "Pforte mit Zahlentafeln",
+  "kategorie": "themenbilder",
+  "text": "An einer Pforte gibt es auf jede Frage nur eine Zahl: Bei 200 geht das Tor auf, bei 301 schickt ein Pfeil weiter zur nächsten Klappe. Dort sitzt dieselbe Person, hält 404 hoch und hebt bedauernd die Schultern. Es passt zu Statuscodes und zu knappen Antworten, die man erst übersetzen muss.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "knappe Antwort in Codes"
+  }
+ },
+ {
+  "id": "meer-im-hausfenster",
+  "js": "p121meer",
+  "nr": 1213,
+  "name": "Meer im Hausfenster",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen setzen ein Fenster in eine Hauswand. Dahinter liegt kein Zimmer, sondern das Meer: Ein Dampfer zieht vorbei, jemand winkt, und eine Welle schwappt über die Fensterbank auf die Straße. Es passt zum Einbetten: Der Inhalt erscheint hier, lebt aber woanders weiter.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "fremder Inhalt, live eingebunden"
+  }
+ },
+ {
+  "id": "hand-staubt-von-hinten",
+  "js": "p121staub",
+  "nr": 1214,
+  "name": "Hand staubt von hinten",
+  "kategorie": "themenbilder",
+  "text": "Ein Bild hängt in einem fremden Wohnzimmer. Die gemalte Tür geht auf, eine Hand kommt heraus, staubt den Rahmen ab und poliert gleich noch den Kopf davor. Die Kamera fährt um die Wand herum: Dahinter steht jemand auf einem Tritt und pflegt das Bild von der anderen Seite. Es passt zu eingebetteten Inhalten, die an der Quelle gepflegt werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gepflegt wird an der Quelle"
+  }
+ },
+ {
+  "id": "brotkorb-am-seil",
+  "js": "p121korb",
+  "nr": 1215,
+  "name": "Brotkorb am Seil",
+  "kategorie": "themenbilder",
+  "text": "Ein Brotkorb kommt jeden Morgen am Seil durchs Fenster: ein Laib, drei Brötchen, drei Stangen. Einmal liegt nur ein Krümel darin, und auch er bekommt seinen Platz im Regal, unter einer Glasglocke. Es passt zu regelmäßigen Lieferungen wie einem Feed, bei dem auch wenig eine Nachricht ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "regelmäßige Lieferung, auch wenn wenig ist"
+  }
+ },
+ {
+  "id": "knoten-in-der-schnur",
+  "js": "p121knoten",
+  "nr": 1216,
+  "name": "Knoten in der Schnur",
+  "kategorie": "themenbilder",
+  "text": "Eine Schnur läuft aus der Wand, und eine Hand liest sie mit den Fingern. Mit jedem Knoten ändert sich das Haus darüber: ein Schornstein, ein Stockwerk, ein Baum, ein Licht im Fenster. Der letzte Knoten bleibt in der Wand stecken, reißt sich los, und aus dem Haus wird ein Turm. Es passt zu Änderungen, die der Reihe nach ankommen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Änderungen der Reihe nach"
+  }
+ },
+ {
+  "id": "leiter-regal-zaun",
+  "js": "p121leiter",
+  "nr": 1217,
+  "name": "Leiter, Regal, Zaun",
+  "kategorie": "themenbilder",
+  "text": "Eine Leiter kippt um und ist ein Bücherregal, das Regal rollt weiter und ist ein Zaun, der Zaun richtet sich auf und ist wieder eine Leiter. Jede Person bedankt sich bei der vorigen, und eine grüne Sprosse zeigt, dass es immer dasselbe Holz ist. Es passt zur Nachnutzung im Kreis.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nachnutzung im Kreis"
+  }
+ },
+ {
+  "id": "zwei-marktstaende",
+  "js": "p121markt",
+  "nr": 1218,
+  "name": "Zwei Marktstände",
+  "kategorie": "themenbilder",
+  "text": "An einem Marktstand liegt nur ein Haufen Rüben, und wer eine herauszieht, verschwindet darunter. Am Stand daneben gibt es dieselbe Ware mit Waage, Tüte und einer Person, die Fragen beantwortet. Es passt zu Datenprodukten, die betreut werden, statt nur dazuliegen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten als betreutes Angebot"
+  }
+ },
+ {
+  "id": "karton-mit-klingel",
+  "js": "p121klingel",
+  "nr": 1219,
+  "name": "Karton mit Klingel",
+  "kategorie": "themenbilder",
+  "text": "Ein Karton voller Tabellen bekommt einen Griff, eine Anleitung und eine Klingel. Es klingelt sofort, der Karton wacht auf und gibt Blätter heraus, während die Kartons daneben zusehen. Es passt zu Datenangeboten mit einer Stelle, die antwortet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 268,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Angebot mit Ansprechstelle"
+  }
+ }
+]
