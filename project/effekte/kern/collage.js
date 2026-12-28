@@ -72,7 +72,7 @@ const COLLAGE = (() => {
     /* Arm und Bein: zwei Schnipsel, ein Umriss. Am Ellbogen und am Knie läuft nur das Raster weiter, keine Linie quer durch das Glied */
     const glied = (...L) => { const t = L.map(([n, ...r]) => [n, lage(n, ...r)]), alle = x => t.map(([n, l]) => `<use href="${N(n)}-${x}" transform="${l}"/>`).join(""); return alle("r") + alle("w") + alle("b"); };
     /* kurzer Ärmel, kurze Hose: Der Saum bleibt sichtbar */
-    const kurz = (o, u) => /nackt|glatt|socke|tattoo/.test(u) && !/nackt|glatt|schlank/.test(o) || c.unten;
+    const kurz = (o, u) => /nackt|glatt|socke|tattoo/.test(u) && !/nackt|glatt|schlank/.test(o);
     /* zwei Punkte des Teils auf zwei Punkte des Ziels: Lage, Drehung und Größe in einem */
     const pass = (n, von, nach, m = 1, dx = 0, dy = 0, dr = 0, my = 1) => { const a = mitte(...von), b = mitte(...nach), s = weit(...nach) / weit(...von) * m; return `<g transform="translate(${z(b[0] + dx)} ${z(b[1] + dy)}) rotate(${z(w(...nach) - w(...von) + dr)}) scale(${z(s)} ${z(s * my)}) translate(${z(-a[0])} ${z(-a[1])})"><use href="${N(n)}"/></g>`; };
     const l = n => weit(T(n).g[0], T(n).g[1]), [nO, nU] = paar(c.aermel), [nS, nW] = paar(c.hose), S1 = l(nS) * BL, W1 = l(nW) * BL;
@@ -94,7 +94,7 @@ const COLLAGE = (() => {
         { const d = weit(S, ziel), q = d / (O + UG); dehnt = q < ENG ? Math.max(0.76, q / ENG) : klemm((d - GR) / (O + U) / 0.99, 1, 1.35); } const k = knie(S, ziel, O * dehnt, U * dehnt + GR, a.ellbogen ?? -1); E = k.E; { const n = U * dehnt / (U * dehnt + GR); Z = [0, 1].map(j => E[j] + (k.Z[j] - E[j]) * n); }
       } else { E = plus(S, r(a.winkel[0]).map(v => v * O)); Z = plus(E, r(a.winkel[0] + a.winkel[1]).map(v => v * U)); }
       const u = w(E, Z); haende[i] = [Z[0] + Math.cos(u * RAD) * GR, Z[1] + Math.sin(u * RAD) * GR]; const ha = [(c.hand || "l") + "-" + h, [Z[0] + Math.cos(u * RAD) * vor_, Z[1] + Math.sin(u * RAD) * vor_], (a.absolut ?? u + (a.handwinkel || 0)) + wk(i + 6), h !== "locker" && !!a.kippen, HM, HM], hand = lege(...ha), ob = [nO, S, w(S, E) + wk(i + 8), false, AL * dehnt, AD], un = [nU, E, u + wk(i + 10), false, AL * dehnt, AD];
-      const kz = kurz(nO, nU), saum = kz ? lege(...ob.slice(0, 4), (c.unten ? 1 : 0.68) * ob[4], ob[5]) : "", arm_ = (...m) => (kz ? (c.unten ? m.map(x => lege(...x)).join("") + lege(...un) : glied([HAUT, ...ob.slice(1)], un, ...m)) : glied(ob, un, ...m)) + saum;
+      const kz = kurz(nO, nU), saum = kz ? lege(...ob.slice(0, 4), 0.68 * ob[4], ob[5]) : "", arm_ = (...m) => (kz ? glied([HAUT, ...ob.slice(1)], un, ...m) : glied(ob, un, ...m)) + saum;
       /* Die Hand steckt im Ärmel. Am nackten Arm läuft sie ohne Kante weiter, sonst sieht sie aus wie ein Handschuh */
       return { hand, aermel: arm_(), ganz: bloss ? arm_(ha) : hand + arm_() };
     };

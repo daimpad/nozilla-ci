@@ -82,7 +82,10 @@ Größen dürfen übertrieben sein, der Zusammenhang nicht: Jedes Glied sitzt do
 - **Gesicht:** Augenstreifen und Lippen liegen auf der Achse des Gesichts und enden an seiner Kante. Dunkle Gesichter bekommen dunkle Streifen (`ton`).
 - **Arme:** Die Fingerspitzen enden zwischen Hüfte und Mitte des Oberschenkels. Die Länge folgt daraus, `armMass` ändert sie nur in diesem Rahmen. Greift die Hand nah an der Schulter, verkürzt sich der Arm, damit der Ellbogen am Körper bleibt.
 - **Hände:** Sie stecken im Ärmel. Am nackten Arm läuft das Raster ohne Kante weiter.
-- **Beine:** Der Schuh steckt unter dem Hosenbein, bei Stiefel und Sandale liegt er darüber. Beim Sitzen endet ein langer Rock am Boden.
+- **Beine:** Der Schuh steckt unter dem Hosenbein, beim Stiefel liegt er darüber. Beim Sitzen endet ein langer Rock am Boden.
+- **Schuhe:** Ein Schuh ist rund so lang wie der Unterarm, auch an übertriebenen Figuren (`schuhMass`).
+- **Schultern und Hals:** Die Schultern beginnen am Hals und stehen nicht über dem Kinn. Zwischen Kopf und Kragen bleibt keine Lücke, Ohrringe zählen nicht als Hals.
+- **Sonnenbrillen:** Die Gläser sind gleichmäßig dunkel (`glas` am Teil). Eine Spiegelung sieht aus der Ferne wie ein Auge aus.
 
 Was nur einen Kopf betrifft (`lippe`, `auge`, `kinnLage`, `kopfLage`, `ton`, `spiegel`), steht in `COLLAGE_KOPF` in `collage-stile.js`. Ein neues Teil wird von vorn, von hinten, sitzend, im Gehen und klein angesehen, bevor es bleibt.
 

@@ -22,7 +22,7 @@ HINTEN = {"kopf-bommel": (965, *LANG), "kopf-scheitel": (0, *KURZ), "kopf-bob": 
           "kopf-glatze": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-stoppel": (0, *GRAU), "kopf-lacht": (0, *KURZ), "kopf-schnauz": (0, *GRAU), "kopf-tuch": (0, "ISB54", (2560, 420, 3080, 980)),
           "kopf-bart": (0, *GRAU), "kopf-oma": (0, *GRAU), "kopf-kaiser": (0, *KURZ), "kopf-lang": (0, *KURZ), "kopf-blume": (0, *KURZ), "kopf-strahle": (0, *KURZ), "kopf-locken": (0, "NGS113", (500, 45, 800, 105)),
           "kopf-lachhut": ([(240, 262), (450, 282), (700, 392), (700, 760), (240, 760)], *GRAU), "kopf-glam": (0, *LANG), "kopf-schlapphut": ([(1000, 620), (2650, 620), (3300, 3000), (550, 3000)], *LANG),
-          "kopf-kante": (0, *GRAU), "kopf-ei": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-vollhelm": (0, "WPH17", (1050, 930, 1700, 1500)), "a-kopf": (0, "ISO150f", (760, 960, 1500, 1500)),
+          "kopf-wollmuetze": (0, *GRAU), "kopf-ei": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-vollhelm": (0, "WPH17", (1050, 930, 1700, 1500)), "a-kopf": (0, "ISO150f", (760, 960, 1500, 1500)),
           "kopf-krause": (0, "NEI3", (500, 100, 605, 240)), "kopf-pixie": (0, "ISO51", (1450, 230, 1800, 400)), "kopf-maehne": (0, *LANG), "kopf-blond": (0, *LANG), "kopf-pilot": (0, *KURZ), "kopf-kraus": (0, "NAP70", (1300, 220, 2200, 480)),
           "kopf-silber": (0, "NEJ4", (1850, 380, 2300, 700)), "kopf-welle": (0, *LANG), "kopf-tolle": (0, *KURZ), "kopf-rotbart": (0, *KURZ), "kopf-fuchs": (0, *LANG), "kopf-grau": (0, "=grau", (1050, 520, 1700, 820)), "kopf-heiter": (0, *KURZ), "kopf-strubbel": (0, *KURZ)}
 # Rücken: welches Stück des Rumpfs (Anteile an Breite und Höhe) den Stoff liefert, ohne Knöpfe, Revers und Hände
@@ -54,12 +54,12 @@ def glatt(p, n=5):
         for t in np.arange(n) / n: o.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
     return o
 def oval(x, y, a, b, n=60): return [(float(x + a * np.cos(t)), float(y + b * np.sin(t))) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
-def teil(name, src, polys, q=None, gelenk=None, lang=None, rund=True, grab=None, weg=(), flick=(), roh=False, von=1, bis=98, tief=.04, hoch=.97, gamma=1., oertlich=.45, radius=20, z=3.7, rand=4.5, eck=1.4, schaerfe=.8, sohle=None, p=None, leer=None, fuell=None):
+def teil(name, src, polys, q=None, gelenk=None, lang=None, rund=True, grab=None, weg=(), flick=(), roh=False, von=1, bis=98, tief=.04, hoch=.97, gamma=1., oertlich=.45, radius=20, z=3.7, rand=4.5, eck=1.4, schaerfe=.8, sohle=None, p=None, leer=None, fuell=None, glas=()):
     ALLES = {k: v for k, v in locals().items()}
     if NUR and not any(name.startswith(x) for x in NUR): return
     ruck = name in HINTEN or name.startswith("rumpf-") or name.endswith("-rumpf")
     if fuell is None and ruck:                  # dieselbe Form von hinten: Haare statt Gesicht, Stoff statt Knopfleiste
-        teil(**{**ALLES, "name": name + "-h", "fuell": HINTEN.get(name, "stoff"), "leer": False, "gamma": 1.})
+        teil(**{**ALLES, "name": name + "-h", "fuell": HINTEN.get(name, "stoff"), "leer": False, "gamma": 1., "glas": ()})
     if leer is None and name.startswith("kopf-") and p: leer = (0, 0, .66, .4)
     if leer and p:                              # Mund und Nachbarschaft ausgleichen: Die Lippen sind eigene Schnipsel. leer: Mitte ab der Mundmitte, Halbachsen, in Mundbreiten
         (a_, b_), (c_, d_) = p["mund"]; n_ = np.hypot(c_ - a_, d_ - b_); w_ = np.arctan2(d_ - b_, c_ - a_); e_ = [(leer[0] + leer[2] * np.cos(t), leer[1] + leer[3] * np.sin(t)) for t in np.linspace(0, 6.2832, 40)[:-1]]
@@ -69,7 +69,7 @@ def teil(name, src, polys, q=None, gelenk=None, lang=None, rund=True, grab=None,
     if rund: polys = [glatt(p) for p in polys]
     B = float(src.partition("@")[2] or 1); s_ = lambda p: (p[0] * B, p[1])
     polys = [[s_(p) for p in l] for l in polys]; weg = [[s_(p) for p in l] for l in weg]; flick = [[s_(p) for p in l] for l in flick]
-    gelenk = [s_(p) for p in gelenk] if gelenk else None
+    glas = [[s_(p) for p in l] for l in glas]; gelenk = [s_(p) for p in gelenk] if gelenk else None
     if lang: q = lang / np.hypot(gelenk[1][0] - gelenk[0][0], gelenk[1][1] - gelenk[0][1])
     im = quelle(src); alle = [p for l in polys for p in l]; xs, ys = [p[0] for p in alle], [p[1] for p in alle]; r0 = round(20 / q / F)
     x0, y0 = int(min(xs)) - r0, int(min(ys)) - r0; x1, y1 = int(max(xs)) + r0 + 1, int(max(ys)) + r0 + 1
@@ -90,6 +90,8 @@ def teil(name, src, polys, q=None, gelenk=None, lang=None, rund=True, grab=None,
         return np.asarray(k.resize((b, h), Image.BOX)) > 127
     m = maske(polys)
     if flick: t = cv2.inpaint(t, maske(flick).astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA)
+    if glas:                                    # Spiegelungen im Sonnenbrillenglas abdunkeln: klein gesehen wirken sie wie ein Auge
+        g_ = maske(glas); w_ = nd.gaussian_filter(g_.astype(np.float32), 1.5); t = (t * (1 - w_) + (min(np.percentile(t[g_], 8), 60) + (t - np.percentile(t[g_], 8)) * .06) * w_).astype(np.uint8)
     if leer and p:                              # Ausgeglichenes ohne Schlieren: weich verlaufen lassen
         w_ = np.clip(nd.gaussian_filter(maske(flick).astype(np.float32), 3) * 1.6, 0, 1); t = (t * (1 - w_) + cv2.GaussianBlur(t, (0, 0), 14) * w_).astype(np.uint8)
     if grab:                                    # Kante im Streifen um das Vieleck suchen (grab: Breite nach innen, nach außen)
