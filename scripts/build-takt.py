@@ -223,6 +223,13 @@ HAND = {
     "zahl-in-der-wueste": 74,
     "stecknadel-im-see": 190,
     "karteikarte-schaltet-licht-an": 80,
+    "stollen-aus-tabellen": 184,
+    "kacheln-mit-der-spachtel": 210,
+    "langer-loeffel-volles-glas": 226,
+    "pfahl-ruft-ueber-das-wasser": 228,
+    "tabelle-als-beet": 193,
+    "staub-auf-den-zahlen": 150,
+    "hand-aus-der-kommode": 206,
 }
 
 

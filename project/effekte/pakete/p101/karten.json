@@ -1,0 +1,152 @@
+[
+ {
+  "id": "stollen-aus-tabellen",
+  "js": "p101stollen",
+  "nr": 1010,
+  "name": "Stollen aus Tabellen",
+  "kategorie": "themenbilder",
+  "text": "Ein Stollen, dessen Wände aus Tabellenzeilen bestehen. Eine Figur schlägt mit der Spitzhacke ein Stück heraus und hält es ins Licht. Der Brocken springt auf, und darin steckt eine kleinere Tabelle mit einer grünen Zelle. Es passt zur Suche nach Mustern in großen Datenbeständen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Suche nach Mustern in großen Beständen"
+  }
+ },
+ {
+  "id": "drei-karren-stein",
+  "js": "p101karren",
+  "nr": 1011,
+  "name": "Drei Karren Stein",
+  "kategorie": "themenbilder",
+  "text": "Eine Lore fährt dreimal Geröll aus dem Berg und kippt es auf die Halde. Eine Figur sortiert und wirft Stein um Stein hinter sich. Am Ende liegt ein einziger Kiesel in ihrer Hand, und er zwinkert. Es passt zu großem Aufwand für einen kleinen Fund in den Daten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "viel Aufwand für einen kleinen Fund"
+  }
+ },
+ {
+  "id": "kacheln-mit-der-spachtel",
+  "js": "p101kachel",
+  "nr": 1012,
+  "name": "Kacheln mit der Spachtel",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur löst mit der Spachtel Kachel um Kachel von einer Wand und legt sie am Boden zur selben Tabelle zusammen. Dann fährt eine große Walze über die Wand, und alles ist frisch gestrichen. Die Spachtel findet keine Kante mehr, rutscht ab und verbiegt sich. Es passt zum Auslesen von Webseiten ohne Schnittstelle, das bei jeder Änderung bricht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auslesen ohne Schnittstelle bricht leicht"
+  }
+ },
+ {
+  "id": "langer-loeffel-volles-glas",
+  "js": "p101glas",
+  "nr": 1013,
+  "name": "Langer Löffel, volles Glas",
+  "kategorie": "themenbilder",
+  "text": "Auf einem Podest kratzt eine Figur mit einem sehr langen Löffel den Rest aus einem fast leeren Glas. Daneben steht das gleiche Glas, randvoll und offen, und jemand schöpft mit der Kelle. Der lange Löffel fällt aus der Hand. Es passt zu umständlichen Wegen neben einem offenen Zugang.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "umständlicher Weg neben dem offenen"
+  }
+ },
+ {
+  "id": "pfahl-ruft-ueber-das-wasser",
+  "js": "p101pfahl",
+  "nr": 1014,
+  "name": "Pfahl ruft über das Wasser",
+  "kategorie": "themenbilder",
+  "text": "Ein Pfahl im Fluss ruft in gleichen Abständen über das Wasser, und am Ufer setzt jemand für jeden Ruf einen Strich. Dann schläft der Pfahl ein. Der Stift wartet über dem Blatt, der Streifen rückt weiter, und ein Feld bleibt leer. Es passt zu Sensoren, die regelmäßig melden, und zu Messreihen mit Lücke.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "regelmäßiges Signal, ein Wert bleibt aus"
+  }
+ },
+ {
+  "id": "wecker-auf-der-boje",
+  "js": "p101boje",
+  "nr": 1015,
+  "name": "Wecker auf der Boje",
+  "kategorie": "themenbilder",
+  "text": "Ein Wecker schaukelt auf einer Boje, seine Zeiger sitzen ihm als Schnurrbart im Gesicht. Bei jedem Klingeln zieht eine Hand an der Kaimauer einen Strich, so hoch wie die Welle gerade steht. Am Ende verbindet sie die Spitzen, und die Welle steht an der Wand. Es passt zu Messungen in festen Abständen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Messung in festen Abständen"
+  }
+ },
+ {
+  "id": "tabelle-als-beet",
+  "js": "p101beet",
+  "nr": 1016,
+  "name": "Tabelle als Beet",
+  "kategorie": "themenbilder",
+  "text": "Eine Tabelle ist als Beet angelegt, in jeder Zelle wächst eine Zahl. Eine Figur gießt sie der Reihe nach und läuft nach ganz hinten, wo eine Zahl schon schlaff hängt. Kaum steht sie wieder, knickt vorn die erste um. Es passt dazu, dass Daten regelmäßig gepflegt werden müssen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Datenpflege ist regelmäßige Arbeit"
+  }
+ },
+ {
+  "id": "staub-auf-den-zahlen",
+  "js": "p101staub",
+  "nr": 1017,
+  "name": "Staub auf den Zahlen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur staubt ein Regal mit Zahlen ab, und unter dem Staub steht auf jedem Klotz eine andere Zahl. Der dritte Klotz muss niesen. Danach ist das ganze Regal sauber, keine Zahl ist die alte, und der Staub liegt auf der Figur. Es passt zu veralteten Angaben, unter denen längst neue liegen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unter dem alten Stand liegt ein anderer"
+  }
+ },
+ {
+  "id": "stadtplan-aus-der-schublade",
+  "js": "p101plan",
+  "nr": 1018,
+  "name": "Stadtplan aus der Schublade",
+  "kategorie": "themenbilder",
+  "text": "Eine Schublade klemmt und beult sich von innen immer weiter. Sie springt auf, und ein Stadtplan klappt Feld um Feld über den Boden. Dann richten sich die Häuser auf, und eine ganze Stadt steht vor dem Schrank. Es passt zu Daten, die längst da sind und die niemand kannte.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "verborgene Daten kommen ans Licht"
+  }
+ },
+ {
+  "id": "hand-aus-der-kommode",
+  "js": "p101kommode",
+  "nr": 1019,
+  "name": "Hand aus der Kommode",
+  "kategorie": "themenbilder",
+  "text": "In einem Flur stehen lauter gleiche Kommoden. Eine Figur klopft an eine nach der anderen, nichts rührt sich, und sie geht. Da öffnet sich hinter ihr eine Lade, ein langer Arm tippt ihr auf die Schulter und reicht die gesuchte Karte heraus. Es passt zur Inventur, die zeigt, was längst da ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Inventur zeigt, was längst da ist"
+  }
+ }
+]
