@@ -1,0 +1,152 @@
+[
+ {
+  "id": "hausnummer-bleibt-stehen",
+  "js": "p113nummer",
+  "nr": 1130,
+  "name": "Hausnummer bleibt stehen",
+  "kategorie": "themenbilder",
+  "text": "Ein Haus fährt auf Rollen aus der Stadt den Hügel hinauf, seine Hausnummer bleibt in der Luft stehen. Die Zustellerin klemmt den Brief an die Schnur, die von der Nummer zum Haus führt, und er saust bis in den Briefkasten. Es passt zu dauerhaften Kennungen, die auch nach einem Umzug zum richtigen Ziel führen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 237,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "dauerhafte Kennung trotz Umzug"
+  }
+ },
+ {
+  "id": "schirm-mit-kerbe",
+  "js": "p113schirm",
+  "nr": 1131,
+  "name": "Schirm mit Kerbe",
+  "kategorie": "themenbilder",
+  "text": "Sieben gleiche Schirme stehen im Ständer, nur einer hat eine Kerbe im Griff. Die Hand zieht ihn heraus, die Schirme mischen sich wie beim Hütchenspiel, und die Hand findet ihn jedes Mal sofort. Die anderen schauen verstimmt hinterher. Es passt zu eindeutigen Kennungen, die ein Ding unter lauter gleichen erkennbar machen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eindeutiges Merkmal unter Gleichen"
+  }
+ },
+ {
+  "id": "familienfoto-einer-zahl",
+  "js": "p113foto",
+  "nr": 1132,
+  "name": "Familienfoto einer Zahl",
+  "kategorie": "themenbilder",
+  "text": "Im Fotostudio posiert eine Neun mit ihren Eltern: links die Messung, ein kerzengerader Zollstock, rechts die Schätzung, ein Daumen. Alle schauen in die Kamera, doch im Moment des Blitzes blickt der Daumen zur Seite. So hängt das Bild nun gerahmt an der Wand, und die Zahl schaut ihre Schätzung fragend an. Es passt zur Herkunft einer Zahl, an der eine Schätzung beteiligt war.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 230,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Herkunft einer Zahl, eine Schätzung ist dabei"
+  }
+ },
+ {
+  "id": "faden-zu-den-gummistiefeln",
+  "js": "p113faden",
+  "nr": 1133,
+  "name": "Faden zu den Gummistiefeln",
+  "kategorie": "themenbilder",
+  "text": "An einer Zahl im Bericht hängt ein Faden. Eine Figur folgt ihm durch fünf Räume, vom Büro über Archiv, Rechnerraum und Küche bis in den Keller, und tritt am Ende ins Freie. Dort steht jemand mit Gummistiefeln und Messlatte im Fluss und winkt. Es passt zur Datenherkunft, dem Weg von der Zahl zurück zur Messung.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "von der Zahl zurück zur Messung"
+  }
+ },
+ {
+  "id": "offene-hand-am-apfelkorb",
+  "js": "p113apfel",
+  "nr": 1134,
+  "name": "Offene Hand am Apfelkorb",
+  "kategorie": "themenbilder",
+  "text": "Am Gartenzaun steht ein Korb voller Äpfel, zwei Personen strecken die Hand aus und gehen dann doch weiter. Jemand malt eine offene Hand auf den Korb, sofort greifen Hände von allen Seiten zu, und er ist leer. Es passt zu Lizenzen: Erst die klare Erlaubnis sorgt dafür, dass jemand zugreift.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 241,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "klare Lizenz erlaubt den Zugriff"
+  }
+ },
+ {
+  "id": "werkzeug-mit-karabiner",
+  "js": "p113karabiner",
+  "nr": 1135,
+  "name": "Werkzeug mit Karabiner",
+  "kategorie": "themenbilder",
+  "text": "An der Werkstattwand hängen Werkzeuge mit Preisschild, nur ein Schraubenschlüssel trägt einen Karabiner. Er klickt sich an den nächsten Gürtel, der vorbeikommt, und dann an den übernächsten, bis die Zange ihr eigenes Preisschild durchbeißt und sich dazuhängt. Es passt zu Lizenzen: Was klar zur Nutzung freigegeben ist, geht von Hand zu Hand.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "erlaubte Nutzung zum Mitnehmen"
+  }
+ },
+ {
+  "id": "zahl-in-der-wueste",
+  "js": "p113wueste",
+  "nr": 1136,
+  "name": "Zahl in der Wüste",
+  "kategorie": "themenbilder",
+  "text": "Eine Sieben steht allein in der Wüste, ihr Querbalken hängt wie zwei müde Schultern. Ein Thermometer steckt sich in den Sand, ein Kalenderblatt weht an einen Pflock, ein Ortsschild schiebt sich aus der Düne. Mit jeder Angabe richtet sie sich weiter auf, und am Ende hält sogar der Steppenroller Abstand. Es passt zu einer Zahl, die erst mit Einheit, Zeit und Ort etwas bedeutet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einheit, Zeit und Ort geben Bedeutung"
+  }
+ },
+ {
+  "id": "satz-fliegt-aus-dem-fenster",
+  "js": "p113satz",
+  "nr": 1137,
+  "name": "Satz fliegt aus dem Fenster",
+  "kategorie": "themenbilder",
+  "text": "Zwei Personen reden über eine Torte mit Kerze. Die Flamme löst sich aus der Sprechblase und fliegt allein durchs offene Fenster ins Nachbarhaus. Dort wird sie immer größer, und der Nachbar packt sofort alles ein und läuft hinaus, um den halben Satz weiterzuerzählen. Es passt zu Angaben, die ohne Einheit, Zeitraum oder Methode weitergegeben werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 241,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "aus dem Zusammenhang gerissen"
+  }
+ },
+ {
+  "id": "stecknadel-im-see",
+  "js": "p113nadel",
+  "nr": 1138,
+  "name": "Stecknadel im See",
+  "kategorie": "themenbilder",
+  "text": "Eine Stecknadel sucht ihre Adresse auf dem Stadtplan und landet zufrieden mitten im See. Jemand rudert hin, holt sie ins Boot und wirft sie vom Steg genau vor das richtige Haus. Es passt zur Verortung von Adressen, die von Hand berichtigt werden muss.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungenaue Verortung von Hand berichtigt"
+  }
+ },
+ {
+  "id": "karteikarte-schaltet-licht-an",
+  "js": "p113karte",
+  "nr": 1139,
+  "name": "Karteikarte schaltet Licht an",
+  "kategorie": "themenbilder",
+  "text": "In einem riesigen, leeren Saal steht nur ein kleiner Karteikasten. Eine Karte wird gezogen, und weit draußen in der Nacht geht an einem Schuppen das Licht an, in dem die Ordner geschlafen haben. Mit jeder weiteren Karte leuchtet eine weitere Hütte auf. Es passt zum Datenkatalog: Er zeigt, wo etwas liegt, die Daten selbst liegen woanders.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 241,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Katalog zeigt, wo etwas liegt"
+  }
+ }
+]

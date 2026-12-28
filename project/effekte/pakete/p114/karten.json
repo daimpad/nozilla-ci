@@ -1,0 +1,152 @@
+[
+ {
+  "id": "versandkatalog-der-stadt",
+  "js": "p114katalog",
+  "nr": 1140,
+  "name": "Versandkatalog der Stadt",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur bestellt aus einem dicken Versandkatalog. Jede Seite zeigt ein anderes Haus der Stadt, und sie greift einfach hinein und holt eine Pflanze und eine Badewanne heraus. Auf der letzten Seite steht sie selbst, und als sie nach dem Hut im Bild greift, holt eine große Hand auch ihren. Es passt zum Datenkatalog: ein Verzeichnis, viele Orte.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Verzeichnis, viele Orte"
+  }
+ },
+ {
+  "id": "ordner-beim-versteckspiel",
+  "js": "p114versteck",
+  "nr": 1141,
+  "name": "Ordner beim Versteckspiel",
+  "kategorie": "themenbilder",
+  "text": "Zwei Figuren zählen mit verdeckten Augen, ein Ordner ohne Schild huscht ins Regal zwischen lauter gleiche Ordner und schließt die Augen. Die beiden suchen, zucken mit den Schultern und gehen nach Hause, das Licht geht aus. Er steht noch immer da und hält die Luft an, am Regalbrett wächst schon ein Spinnennetz. Es passt zu Daten, die niemand findet, weil sie nicht beschrieben sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "niemand findet, was nicht beschrieben ist"
+  }
+ },
+ {
+  "id": "weg-zum-briefkasten-im-wald",
+  "js": "p114wald",
+  "nr": 1142,
+  "name": "Weg zum Briefkasten im Wald",
+  "kategorie": "themenbilder",
+  "text": "Mitten im Wald steht ein Briefkasten und langweilt sich, denn kein Weg führt zu ihm. Jemand legt Platte für Platte einen Weg an und stellt vorn eine Laterne auf. Am Abend fliegen die Briefe herein, bis er überquillt. Es passt zur Auffindbarkeit: Erst was man findet, wird genutzt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auffindbarkeit bringt Nutzung"
+  }
+ },
+ {
+  "id": "dieselbe-stunde-zweimal",
+  "js": "p114stunde",
+  "nr": 1143,
+  "name": "Dieselbe Stunde zweimal",
+  "kategorie": "themenbilder",
+  "text": "In der Nacht der Zeitumstellung wird ein Brief um halb drei gestempelt. Dann dreht eine große Hand die Uhr eine Stunde zurück, und der nächste Brief bekommt dieselbe Uhrzeit. Die beiden vergleichen ihre Stempel, und die Uhr schaut lieber weg. Es passt zu Zeitangaben ohne Zeitzone, die doppelt vorkommen können.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 243,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zeitangabe ohne Zeitzone ist mehrdeutig"
+  }
+ },
+ {
+  "id": "stempel-auf-dem-stempel",
+  "js": "p114stempel",
+  "nr": 1144,
+  "name": "Stempel auf dem Stempel",
+  "kategorie": "themenbilder",
+  "text": "Ein Stempel drückt die Uhrzeit auf alles, was auf dem Band vorbeikommt, auf Brot, Paket und Mensch. Dann stempelt er das leere Band und vergleicht: Der Abdruck stimmt schon nicht mehr. Er stempelt noch einmal darüber und noch einmal. Es passt zu Zeitangaben, die im selben Augenblick veralten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eine Zeitangabe veraltet sofort"
+  }
+ },
+ {
+  "id": "teig-ueber-dem-rand",
+  "js": "p114teig",
+  "nr": 1145,
+  "name": "Teig über dem Rand",
+  "kategorie": "themenbilder",
+  "text": "Eine Ausstechform drückt auf dem Backblech einen Keks wie den anderen. Beim letzten quillt Teig über den Rand und lässt sich auch mit Kraft nicht einpassen. Die Hand zeigt abwechselnd auf Form und Teig, und beide hoffen, dass der andere nachgeben muss. Es passt zu einem Schema, das auf eine Abweichung trifft.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 230,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Vorgabe trifft auf Abweichung"
+  }
+ },
+ {
+  "id": "dinge-sortieren-sich-ein",
+  "js": "p114ordnung",
+  "nr": 1146,
+  "name": "Dinge sortieren sich ein",
+  "kategorie": "themenbilder",
+  "text": "Ein Regal mit passgenauen Aussparungen wird hereingerollt. Die Dinge davor wachen auf und springen von selbst jedes an seinen Platz. Eine Aussparung bleibt übrig, sie hat die Form der Person, und die stellt sich dazu. Es passt zu einem Schema, das jedem Wert seinen Platz vorgibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "klare Vorgabe erleichtert die Ordnung"
+  }
+ },
+ {
+  "id": "satz-als-regal-zerlegt",
+  "js": "p114satz",
+  "nr": 1147,
+  "name": "Satz als Regal zerlegt",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur zerlegt einen Satz wie ein Möbelstück, die Wörter werden Bretter, Punkte und Kommas werden Schrauben. Das Regal ist schnell gebaut, da bleibt ein Anführungszeichen in der Hand übrig. Das Regal neigt sich, und die Kugel rollt heraus. Es passt zum Parsen, bei dem ein übersehenes Zeichen die ganze Struktur verschiebt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 242,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein übersehenes Zeichen macht alles schief"
+  }
+ },
+ {
+  "id": "kerbe-fehlt-im-laib",
+  "js": "p114kerbe",
+  "nr": 1148,
+  "name": "Kerbe fehlt im Laib",
+  "kategorie": "themenbilder",
+  "text": "Ein Messer teilt einen Laib im Takt, genau an den Kerben. An einer Stelle fehlt die Kerbe, und das Messer bleibt in der Luft stehen. Die fertigen Scheiben warten, gähnen und nicken ein. Es passt zu einem fehlenden Trennzeichen, das die ganze Verarbeitung anhält.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Trennzeichen fehlt, Verarbeitung hält an"
+  }
+ },
+ {
+  "id": "wort-als-baguette",
+  "js": "p114brot",
+  "nr": 1149,
+  "name": "Wort als Baguette",
+  "kategorie": "themenbilder",
+  "text": "Ein sehr langes Wort liegt als Baguette auf dem Brett, darunter sind die Silben mit Bögen angezeichnet. Das Messer hält sich nicht daran, es schneidet, wo es gerade steht, und jede Scheibe bekommt eine Nummer. Es passt zum Tokenisieren, bei dem Sprache in nummerierte Bruchstücke zerfällt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 238,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Sprache in Bruchstücken statt Silben"
+  }
+ }
+]

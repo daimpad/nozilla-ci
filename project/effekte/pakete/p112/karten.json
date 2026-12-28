@@ -1,0 +1,152 @@
+[
+ {
+  "id": "stadt-unter-der-haube",
+  "js": "p112stadt",
+  "nr": 1120,
+  "name": "Stadt unter der Haube",
+  "kategorie": "themenbilder",
+  "text": "Ein hungriger Gast sitzt mit Messer und Gabel vor einer Servierhaube. Eine Hand hebt sie an, und unter dem Dampf liegt eine ganze Stadt mit Türmen, Schornsteinen und einer Straßenbahn, die Petersilie ist der Stadtpark. Die Gabel hält vor der Straßenbahn an. Es passt zu einem Wort mit zwei Bedeutungen und zu Daten, denen die Angabe fehlt, was gemeint ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 224,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein Wort, zwei Bedeutungen"
+  }
+ },
+ {
+  "id": "umriss-wird-tasse",
+  "js": "p112umriss",
+  "nr": 1121,
+  "name": "Umriss wird Tasse",
+  "kategorie": "themenbilder",
+  "text": "Ein schwarzer Umriss steht auf einem Sockel, und die Betrachterin denkt an Blumentopf, Eimer, Papierkorb oder Tasse. Dann hüpft ein Henkel heran, Dampf steigt auf, eine Untertasse rutscht darunter, und mit jedem Teil fällt eine Vermutung weg. Es passt zu Daten, die durch jede zusätzliche Angabe eindeutiger werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 238,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jede Angabe macht es eindeutiger"
+  }
+ },
+ {
+  "id": "ruf-ins-archiv",
+  "js": "p112ruf",
+  "nr": 1122,
+  "name": "Ruf ins Archiv",
+  "kategorie": "themenbilder",
+  "text": "In einer riesigen Archivhalle ruft eine Figur lauter Paragrafen zwischen die Regale. Die Ordner im Vordergrund schlafen weiter, einer blinzelt nur. Dann ruft sie ein Fahrrad, drei Ordner reißen die Augen auf, springen aus der Reihe und laufen zu ihr. Es passt zu Suchwörtern: Alltagswörter finden etwas, Amtswörter nicht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 242,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Alltagswörter finden, Amtswörter nicht"
+  }
+ },
+ {
+  "id": "mantel-mit-drei-anhaengern",
+  "js": "p112mantel",
+  "nr": 1123,
+  "name": "Mantel mit drei Anhängern",
+  "kategorie": "themenbilder",
+  "text": "Zwei Erwachsene und ein Kind suchen etwas gegen Regen, gegen Schnee und für den Abend. An einem einzigen Mantel hängen drei Anhänger mit genau diesen Zeichen, alle greifen gleichzeitig zu, und am Ende stecken sie zu dritt darin. Es passt zu Schlagworten: Mehrere Suchwörter führen zum selben Fund.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "mehrere Suchwörter führen zum selben Fund"
+  }
+ },
+ {
+  "id": "banane-im-setzkasten",
+  "js": "p112banane",
+  "nr": 1124,
+  "name": "Banane im Setzkasten",
+  "kategorie": "themenbilder",
+  "text": "Ein Setzkasten hat für jedes Ding ein Fach in genau seiner Form, frei ist nur noch ein langes, gerades. Eine Banane stößt dreimal an, dann schauen alle Dinge zur Person mit der Säge. Die Banane versucht, sich gerade zu machen, und schnappt zurück. Es passt zu festen Auswahllisten, in denen der Sonderfall keinen Platz hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "feste Auswahl trifft auf den Sonderfall"
+  }
+ },
+ {
+  "id": "drei-gesten-ein-stempel",
+  "js": "p112gesten",
+  "nr": 1125,
+  "name": "Drei Gesten, ein Stempel",
+  "kategorie": "themenbilder",
+  "text": "Drei Personen beschreiben dieselbe Kanne mit den Händen: Die eine zeigt den Bauch, die andere die Tülle, die dritte den Henkel, und jede wird lauter. Dann drückt ein riesiger Stempel den ganzen Umriss auf das Papier, und alle drei nehmen dieselbe Haltung ein. Es passt zu vereinbarten Bezeichnungen, die den Streit beenden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 226,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vereinbarte Bezeichnung beendet den Streit"
+  }
+ },
+ {
+  "id": "mobile-aus-haeusern",
+  "js": "p112mobile",
+  "nr": 1126,
+  "name": "Mobile aus Häusern",
+  "kategorie": "themenbilder",
+  "text": "Ein Mobile hängt von der Decke, oben ein großes Haus, darunter kleinere Häuser, daran Personen auf Schaukeln. Ein Finger tippt eine Person an, erst schwingt sie, dann ihr Haus, dann das große Haus, und zuletzt geraten auch die beiden auf der anderen Seite in Bewegung. Es passt zu Beschreibungen, die festhalten, wie Arten von Dingen zusammenhängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zusammenhänge zwischen Arten von Dingen"
+  }
+ },
+ {
+  "id": "schuppen-im-schuppen",
+  "js": "p112schuppen",
+  "nr": 1127,
+  "name": "Schuppen im Schuppen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur räumt einen Schuppen danach ein, was wovon eine Art ist: Rundes zu Rundem, Dinge mit Henkel zu Henkeln, Dinge mit Dach zu Dächern. Übrig ist der Schuppen selbst, auch er hat ein Dach und kommt ins unterste Fach. Die Kamera fährt hinein, und darin steht wieder derselbe Schuppen. Es passt zu Ordnungen, die beschreiben, welche Arten von Dingen es gibt und wie sie zusammenhängen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Ordnung, die sich selbst enthält"
+  }
+ },
+ {
+  "id": "schnur-oeffnet-ein-fenster",
+  "js": "p112schnur",
+  "nr": 1128,
+  "name": "Schnur öffnet ein Fenster",
+  "kategorie": "themenbilder",
+  "text": "Zwischen Häusern hängt ein Netz aus Schnüren. Eine Figur zupft an einer, die Welle läuft daran entlang, vorbei an Socken, Brief und Glocke, und drei Häuser weiter springt ein Fenster auf. Jemand schaut verschlafen heraus und zupft zurück. Es passt zu Beziehungen zwischen Daten, bei denen eine Änderung weit weg etwas auslöst.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beziehung mit Fernwirkung"
+  }
+ },
+ {
+  "id": "plan-der-bekanntschaften",
+  "js": "p112plan",
+  "nr": 1129,
+  "name": "Plan der Bekanntschaften",
+  "kategorie": "themenbilder",
+  "text": "Eine Hand rollt die Straßen vom Stadtplan ab, übrig bleiben die Häuser. Sie bekommen Gesichter, und zwischen denen, die sich kennen, wachsen Wege. Nur zwei direkte Nachbarn haben keinen, der letzte Weg führt in weitem Bogen um das Haus nebenan herum. Es passt zu Wissensgraphen, die Beziehungen zeigen und nicht Straßen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beziehungen statt Straßen"
+  }
+ }
+]

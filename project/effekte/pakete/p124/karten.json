@@ -1,0 +1,152 @@
+[
+ {
+  "id": "der-eimer-ist-weg",
+  "js": "p124eimer",
+  "nr": 1240,
+  "name": "Der Eimer ist weg",
+  "kategorie": "themenbilder",
+  "text": "Ein Rohr tropft in einen Eimer. Eine Figur wickelt sorgfältig Klebeband darum, Lage für Lage. Währenddessen schleicht jemand herein und nimmt den Eimer mit. Als sie sich zufrieden umsieht, ist da nur ein nasser Ring, und eine Tropfspur führt hinaus. Am anderen Ende wird der Inhalt schon glasweise verkauft. Es passt zum Datenleck: Das Loch ist zu, die Daten sind fort.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Leck geschlossen, Daten schon fort"
+  }
+ },
+ {
+  "id": "loch-in-der-hosentasche",
+  "js": "p124tasche",
+  "nr": 1241,
+  "name": "Loch in der Hosentasche",
+  "kategorie": "themenbilder",
+  "text": "Aus einer Hosentasche rutschen kleine Zettel durch ein Loch, Schritt für Schritt. Die Figur geht vergnügt nach Hause, hinter ihr liegt eine Spur, und jemand sammelt sie mit einem Spieß ein, zuletzt den Hausschlüssel. Vor der Tür sucht die Figur, und aus dem Loch schaut nur ihr Finger. Der andere schließt auf und geht hinein. Es passt zu Datenlecks aus vielen kleinen, unbemerkten Verlusten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "unbemerkte Spur aus kleinen Verlusten"
+  }
+ },
+ {
+  "id": "wiese-mit-aktenschraenken",
+  "js": "p124wiese",
+  "nr": 1242,
+  "name": "Wiese mit Aktenschränken",
+  "kategorie": "themenbilder",
+  "text": "Auf einer Wiese stehen Aktenschränke in ordentlichen Reihen, vor jedem eine Blume. Die Kamera fliegt darüber hinweg zu dem einen, der noch keine hat. Eine Figur bringt sie ihm, schweigt einen Augenblick und stutzt, denn der Schrank brummt und hängt am Strom. Dann fährt eine Lade heraus und wirft die Blume um. Es passt zu Beständen, die niemand mehr nutzt und die trotzdem weiterlaufen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vergessene Bestände, die weiter Strom ziehen"
+  }
+ },
+ {
+  "id": "umzugsaufkleber",
+  "js": "p124umzug",
+  "nr": 1243,
+  "name": "Umzugsaufkleber",
+  "kategorie": "themenbilder",
+  "text": "Auf einem Dachboden bekommt ein Karton seinen fünften Umzugsaufkleber und wird über ein Brett auf den nächsten Dachboden getragen, ungeöffnet. Dort klebt der sechste. Jahre später, der Bart ist inzwischen lang, geht es auf den dritten. Als niemand mehr hinsieht, hebt sich der Deckel, zwei Augen schauen nach, wo sie diesmal sind, und der Deckel fällt wieder zu. Es passt zu Daten, die ungeprüft von Speicher zu Speicher wandern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungeprüft von Speicher zu Speicher"
+  }
+ },
+ {
+  "id": "wohnen-im-moebelladen",
+  "js": "p124laden",
+  "nr": 1244,
+  "name": "Wohnen im Möbelladen",
+  "kategorie": "themenbilder",
+  "text": "Ein neuer Stuhl hat einen Zapfen, der an den eigenen Tisch nicht passt. An den Tisch des Ladens passt er, und dessen Tisch passt genau in das Zimmer des Ladens. Abends sitzt die Figur im Schaufenster und isst Suppe, an allen Möbeln hängen Preisschilder, an ihr auch. Draußen bleibt jemand stehen und holt die Geldbörse heraus. Es passt zur Anbieterbindung, Kauf für Kauf.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Bindung an einen Anbieter, Kauf für Kauf"
+  }
+ },
+ {
+  "id": "schuhloeffel-zur-miete",
+  "js": "p124schuh",
+  "nr": 1245,
+  "name": "Schuhlöffel zur Miete",
+  "kategorie": "themenbilder",
+  "text": "Ein Fuß gleitet in einen Schuh, der wunderbar sitzt. Ausziehen lässt er sich nicht, auch nicht mit Ziehen am Absatz. Neben ihm steht ein Kasten mit Münzschlitz und einem Schuhlöffel an der Schnur, eine Münze, und der Fuß ist frei. Der Löffel schnurrt zurück, die Kamera zeigt den zweiten Schuh, und der Preis springt höher. Es passt zu Angeboten mit leichtem Einstieg und teurem Ausstieg.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einstieg leicht, Ausstieg kostet"
+  }
+ },
+ {
+  "id": "treppe-hinter-dem-aufzug",
+  "js": "p124aufzug",
+  "nr": 1246,
+  "name": "Treppe hinter dem Aufzug",
+  "kategorie": "themenbilder",
+  "text": "Ein Aufzug fährt nach oben, ruckt und bleibt stehen, das Licht geht aus. Drücken hilft nicht. Da klappt hinter der Figur die Rückwand auf, und eine staubige Treppe mit Spinnweben wird Lampe für Lampe hell. Sie steigt hinauf. Unten springt der Aufzug wieder an, sie dreht sich kurz um und geht weiter zu Fuß. Es passt zu Rückfallebenen, die jemand vorbereitet hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "vorbereiteter Ersatzweg"
+  }
+ },
+ {
+  "id": "zweite-kulisse",
+  "js": "p124kulisse",
+  "nr": 1247,
+  "name": "Zweite Kulisse",
+  "kategorie": "themenbilder",
+  "text": "Auf der Bühne wird vor einem gemalten Schloss große Leidenschaft gespielt. Die Kulisse wankt und fällt nach vorn, der Schauspieler steht genau dort, wo das Fenster ist. Dahinter steht ein zweites Schloss, etwas einfacher, und das Stück geht mit derselben Geste weiter. Auch das zweite fällt, nun hält jemand ein Schloss aus Pappe hoch, und wieder geht es weiter. Es passt zu Rückfallebenen: weniger schön, aber da.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "einfachere Fassung, das Stück geht weiter"
+  }
+ },
+ {
+  "id": "rathaus-am-nagel",
+  "js": "p124nagel",
+  "nr": 1248,
+  "name": "Rathaus am Nagel",
+  "kategorie": "themenbilder",
+  "text": "An einem einzigen Nagel hängen ein Bild, ein Kronleuchter, ein Klavier und darunter das ganze Rathaus samt Laterne. Eine Figur kommt mit einem Hammer und schlägt behutsam einen zweiten Nagel daneben ein, und jeder Schlag läuft durch alle Seile. Beim letzten springt der alte Nagel ein Stück heraus. Seitdem steht ein Fuß darauf. Es passt zu einem einzelnen Teil, dessen Ausfall alles andere mitnimmt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "alles hängt an einem Teil"
+  }
+ },
+ {
+  "id": "buch-unter-dem-regal",
+  "js": "p124buch",
+  "nr": 1249,
+  "name": "Buch unter dem Regal",
+  "kategorie": "themenbilder",
+  "text": "Ein Regal kippelt, also kommt ein Buch unter die Ecke. Danach wächst obendrauf Jahr um Jahr etwas dazu: erst Kartons, dann ein Stockwerk nach dem anderen, zuletzt Dach und Antenne. Später braucht die Figur genau dieses Buch. Ein Zug daran, und das ganze Haus neigt sich. Also liest sie es dort, wo es liegt, auf dem Boden, Seite für Seite, mit einem Lineal. Es passt zu einer schnellen Lösung, auf der inzwischen alles steht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schnelle Lösung wird tragend"
+  }
+ }
+]

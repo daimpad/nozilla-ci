@@ -1,0 +1,152 @@
+[
+ {
+  "id": "stuetze-der-stuetze",
+  "js": "p125stuetze",
+  "nr": 1250,
+  "name": "Stütze der Stütze",
+  "kategorie": "themenbilder",
+  "text": "Oben ein Haus, in dem jemand Tee trinkt. Darunter stützt ein Balken das Haus, eine Leiter den Balken, ein Besen die Leiter, ein Regenschirm den Besen, und ganz unten lehnt eine Figur und liest Zeitung. Beim Umblättern gibt sie kurz nach, und alles darüber schwankt. Es passt zu Behelfen, die auf Behelfen stehen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Behelf auf Behelf"
+  }
+ },
+ {
+  "id": "tueren-nach-mass",
+  "js": "p125tueren",
+  "nr": 1251,
+  "name": "Türen nach Maß",
+  "kategorie": "themenbilder",
+  "text": "In einem Tor sitzt eine Tür, in der Tür eine Klappe, in der Klappe ein Schlitz. Für den Brief hebt sich nur der Schlitz, für das Paket die Klappe, für den Menschen die Tür und für das Klavier das ganze Tor. Wer nur neugierig schaut, wird durchs Guckloch gemustert. Es passt zu Zugriffsrechten, die genau so weit reichen wie die Aufgabe.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nur so viel Zugang wie nötig"
+  }
+ },
+ {
+  "id": "universalschluessel-auf-reisen",
+  "js": "p125schluessel",
+  "nr": 1252,
+  "name": "Universalschlüssel auf Reisen",
+  "kategorie": "themenbilder",
+  "text": "Ein Schlüssel wandert von Hand zu Hand, jedes Mal schneller. Die letzte Person hängt ihn ordentlich in einen Schrank, drückt die Tür zu und reibt sich die Hände, bis ihr einfällt, dass nur dieser Schlüssel passt. Von innen sieht man ein Auge am Schlüsselloch. Es passt zu Zugängen, die verliehen werden, bis niemand mehr herankommt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "verliehener Zugang gerät außer Kontrolle"
+  }
+ },
+ {
+  "id": "papiertueten",
+  "js": "p125tueten",
+  "nr": 1253,
+  "name": "Papiertüten",
+  "kategorie": "themenbilder",
+  "text": "Zwei Figuren ziehen sich die gleiche Papiertüte über den Kopf und tauschen die Plätze, bis niemand mehr weiß, wer wer ist. Dann fährt die Kamera zurück: Daneben steht eine dritte mit derselben Tüte, nur ist sie doppelt so groß. Die Messlatte findet sie auch dann, wenn sie sich duckt. Es passt zu Anonymisierung, die nicht alle gleich gut schützt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 246,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Anonymisierung, die nicht alle schützt"
+  }
+ },
+ {
+  "id": "rahmen-mit-namensschild",
+  "js": "p125rahmen",
+  "nr": 1254,
+  "name": "Rahmen mit Namensschild",
+  "kategorie": "themenbilder",
+  "text": "Eine große Hand radiert ein Porträt aus, das bis zuletzt dem Gummi nachschaut. Das Namensschild bleibt hängen. Eine Besucherin liest es und weiß sofort, wer da hing. Die Hand radiert auch die Gedankenblase weg, ein Blick auf das Schild, und sie ist wieder da. Es passt zu Anonymisierung, bei der ein Rest die Person verrät.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Rest verrät die Person"
+  }
+ },
+ {
+  "id": "tresor-ohne-nachbar",
+  "js": "p125tresor",
+  "nr": 1255,
+  "name": "Tresor ohne Nachbar",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur steht stolz vor ihrem Tresor. Der Schlüssel liegt beim Nachbarn, also läuft sie hinüber. Hinter der Tür ist die Wohnung leer, nur helle Flecken hängen noch an der Wand. Draußen fährt der Möbelwagen ab, und hinten am Haken baumelt der Schlüssel. Es passt zu eigenen Daten, deren Schlüssel jemand anderes hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eigene Daten, fremder Schlüssel"
+  }
+ },
+ {
+  "id": "gemieteter-thron",
+  "js": "p125thron",
+  "nr": 1256,
+  "name": "Gemieteter Thron",
+  "kategorie": "themenbilder",
+  "text": "Auf einer kleinen Scheibe steht ein Reich mit Pappschloss, und in der Mitte thront ein König und winkt. Am Abend kommt jemand mit Sackkarre und Schein und holt den Thron ab, er war gemietet. Der König setzt sich genauso würdevoll auf den Boden. Als der Abholer noch einmal zurückkommt und auf seine Liste schaut, hält er die Krone mit beiden Händen fest. Es passt zu Selbstständigkeit, die nur geliehen ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "geliehene Selbstständigkeit"
+  }
+ },
+ {
+  "id": "schnee-im-archiv",
+  "js": "p125schnee",
+  "nr": 1257,
+  "name": "Schnee im Archiv",
+  "kategorie": "themenbilder",
+  "text": "Zwischen den Regalen eines Archivs liegt Schnee, und es schneit weiter. Die Kamera folgt einer einzelnen Fußspur den Gang hinunter bis vor ein Regal. Eine Spur zurück gibt es nicht. Der Blick geht nach oben: Dort sitzt jemand auf dem Regal, liest in einer Akte und winkt. Es passt zu Protokollen, die zeigen, wer da war.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Protokoll zeigt, wer da war"
+  }
+ },
+ {
+  "id": "stempel-auf-der-stirn",
+  "js": "p125stempel",
+  "nr": 1258,
+  "name": "Stempel auf der Stirn",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur schließt die Tür, und an der Klinke bleibt ein Stempelabdruck zurück. Sie trinkt aus der Tasse, auch dort sitzt danach ein Stempel. Vor dem Spiegel greift sie sich nachdenklich an die Stirn und hat den nächsten Abdruck im Gesicht. Wer ihn wegwischt, hinterlässt einen weiteren. Es passt zu Protokollen, die jeden Handgriff festhalten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jeder Handgriff wird festgehalten"
+  }
+ },
+ {
+  "id": "leiter-klappt-zusammen",
+  "js": "p125leiter",
+  "nr": 1259,
+  "name": "Leiter klappt zusammen",
+  "kategorie": "themenbilder",
+  "text": "Eine geliehene Leiter steht am Kirschbaum, auf ihrem Schild sind zwei Kirschen. Dann trägt die Figur sie hinüber und lehnt sie an das Fenster der Nachbarin. Aus den beiden Kirschen werden Augen, die nach oben schauen, und die Leiter klappt sich Stück für Stück zusammen, mitsamt der Figur. Die Nachbarin öffnet das Fenster, die Figur zeigt auf den Baum. Es passt zur Zweckbindung: geliehen nur für diesen Zweck.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "geliehen nur für einen Zweck"
+  }
+ }
+]

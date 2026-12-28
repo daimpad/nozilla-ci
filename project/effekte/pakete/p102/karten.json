@@ -1,0 +1,152 @@
+[
+ {
+  "id": "kuchenfoto-statt-mehl",
+  "js": "p102foto",
+  "nr": 1020,
+  "name": "Kuchenfoto statt Mehl",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur kommt mit der leeren Schüssel in den Laden und zeigt auf den Mehlsack im Regal. Der Verkäufer taucht unter die Theke und reicht ihr stolz das gerahmte Foto eines Kuchens. Sie sieht hinten nach, stellt es in die Schüssel und rührt. Es passt zu Rohdaten: Eine fertige Auswertung ersetzt sie nicht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Auswertung ersetzt keine Rohdaten"
+  }
+ },
+ {
+  "id": "stein-mit-kerben",
+  "js": "p102kerben",
+  "nr": 1021,
+  "name": "Stein mit Kerben",
+  "kategorie": "themenbilder",
+  "text": "Auf einem Podest steht ein roher Stein, und jemand bewundert ihn. Die Kamera geht um ihn herum: Auf der Rückseite sind drei Kerben, daneben steht eine Messlatte, und ein Steinmetz hält ertappt inne. Es passt dazu, dass auch Rohdaten schon Entscheidungen enthalten.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "auch Rohdaten enthalten Entscheidungen"
+  }
+ },
+ {
+  "id": "boot-im-trockendock",
+  "js": "p102dock",
+  "nr": 1022,
+  "name": "Boot im Trockendock",
+  "kategorie": "themenbilder",
+  "text": "Ein Boot liegt im Trockendock, drei Figuren klopfen den Rumpf ab und finden ein Loch. Ein Pfropfen wird eingeschlagen, der Schieber geht auf, Wasser läuft ein. Das Boot hebt sich von den Böcken und strahlt. Es passt zur Prüfung und Freigabe, bevor Daten veröffentlicht werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "geprüfte Freigabe vor der Veröffentlichung"
+  }
+ },
+ {
+  "id": "drei-schluessel-ein-tor",
+  "js": "p102tor",
+  "nr": 1023,
+  "name": "Drei Schlüssel, ein Tor",
+  "kategorie": "themenbilder",
+  "text": "Ein Tor mit drei Schlössern schaut auf die Hände herab, die es öffnen wollen. Eine Hand allein bewegt nichts, zwei nacheinander auch nicht. Erst als drei Schlüssel sich gleichzeitig drehen, geht das Licht an, und das Tor gibt frei, was dahinter liegt. Es passt zu Freigaben, an denen mehrere Zuständige beteiligt sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Freigabe braucht mehrere Zuständige"
+  }
+ },
+ {
+  "id": "bohrturm-im-vorgarten",
+  "js": "p102turm",
+  "nr": 1024,
+  "name": "Bohrturm im Vorgarten",
+  "kategorie": "themenbilder",
+  "text": "Im Vorgarten stampft ein Bohrturm, und eine Figur wartet auf den ersten Strahl. Es kommt ein Tropfen. Nebenan gießt jemand aus einem Krug Glas um Glas voll, und die Marke im Krug bleibt, wo sie war. Das letzte Glas geht über den Zaun. Es passt zu dem Satz, Daten seien das neue Öl: Teilen verbraucht nichts.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 270,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Daten sind kein Öl, Teilen verbraucht nichts"
+  }
+ },
+ {
+  "id": "fass-voller-listen",
+  "js": "p102fass",
+  "nr": 1025,
+  "name": "Fass voller Listen",
+  "kategorie": "themenbilder",
+  "text": "Ein Fass wird aufgehebelt, darin stecken Listen. Wer eine herausnimmt, sieht zwei neue nachspringen, und am Ende ragt der Stapel weit über das Fass hinaus. Es passt dazu, dass Daten sich beim Teilen nicht verbrauchen, anders als Öl.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weitergabe verdoppelt statt zu verbrauchen"
+  }
+ },
+ {
+  "id": "buerste-in-der-schatztruhe",
+  "js": "p102truhe",
+  "nr": 1026,
+  "name": "Bürste in der Schatztruhe",
+  "kategorie": "themenbilder",
+  "text": "Mit großer Mühe wird eine Truhe aus dem Schacht gezogen. Darin liegen eine Bürste, ein Lappen und eine sehr lange Liste, die an der Figur vorbei über den Boden rollt. Es passt dazu, dass nach dem Fund eines Datenschatzes das Bereinigen beginnt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 252,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nach dem Fund beginnt das Bereinigen"
+  }
+ },
+ {
+  "id": "truhe-an-der-kette",
+  "js": "p102kette",
+  "nr": 1027,
+  "name": "Truhe an der Kette",
+  "kategorie": "themenbilder",
+  "text": "Ein Kran hebt eine Truhe aus dem See, und sie wacht dabei auf. An ihr hängt eine Kette, und mit jedem Zug taucht eine weitere Truhe auf, bis vier übereinander in der Luft hängen. Es passt dazu, dass ein gehobener Datenbestand weitere nach sich zieht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein gehobener Bestand zieht weitere nach"
+  }
+ },
+ {
+  "id": "stein-vor-der-offenen-tuer",
+  "js": "p102stein",
+  "nr": 1028,
+  "name": "Stein vor der offenen Tür",
+  "kategorie": "themenbilder",
+  "text": "Die Tür eines Hauses steht offen. Wer sie schließt, sieht sie gleich wieder aufschwingen, erst ein schwerer Stein hält sie zu. Da springt daneben das Fenster auf. Es passt zu offenen Daten als Standard, bei dem das Schließen begründet wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Begründet wird das Schließen, nicht das Öffnen"
+  }
+ },
+ {
+  "id": "eine-versiegelte-schublade",
+  "js": "p102siegel",
+  "nr": 1029,
+  "name": "Eine versiegelte Schublade",
+  "kategorie": "themenbilder",
+  "text": "Eine Wand voller Schubladen, alle stehen offen, nur eine ist zu und trägt ein Siegel. Sie schüttelt den Kopf, wenn jemand zieht, und die Figur bedient sich in der offenen daneben. Es passt zu offenen Daten als Regel, bei der die Ausnahme einen benannten Grund braucht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Offenheit als Regel, Ausnahme mit Grund"
+  }
+ }
+]

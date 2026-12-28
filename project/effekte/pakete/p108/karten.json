@@ -1,0 +1,152 @@
+[
+ {
+  "id": "loch-im-silo",
+  "js": "p108silo",
+  "nr": 1080,
+  "name": "Loch im Silo",
+  "kategorie": "themenbilder",
+  "text": "Drei hohe Silos stehen dicht nebeneinander, in jedem sitzt eine Figur auf ihrem eigenen Korn. Im letzten ist fast nichts mehr. Also wird dort ein Loch in die Wand gebohrt, das Korn rieselt herüber und trägt die Figur nach oben. Nach dem zweiten Loch sitzen alle drei gleich hoch und sehen sich zum ersten Mal. Es passt zu Datensilos: Die Bestände sind da, nur eben eingeschlossen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eingeschlossene Bestände verbinden"
+  }
+ },
+ {
+  "id": "rufe-von-turm-zu-turm",
+  "js": "p108turm",
+  "nr": 1081,
+  "name": "Rufe von Turm zu Turm",
+  "kategorie": "themenbilder",
+  "text": "Von Turm zu Turm wird etwas gerufen: Aus dem Dreieck wird beim zweiten ein Quadrat, und der dritte hält stolz einen Ball hoch. Dann fährt die Kamera nach unten, und die Türme stehen unten so dicht beieinander, dass zwei Schritte genügen. Zwei rutschen hinunter und geben das Dreieck einfach weiter. Es passt zu Abteilungen, deren Trennung niemand braucht, die aber jeder für selbstverständlich hält.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Trennung, die niemand braucht"
+  }
+ },
+ {
+  "id": "bojen-gehen-unter",
+  "js": "p108bojen",
+  "nr": 1082,
+  "name": "Bojen gehen unter",
+  "kategorie": "themenbilder",
+  "text": "Auf einem großen See zeigen beschriftete Bojen, was wo liegt. Eine nach der anderen geht unter, das Wasser wird trüb, das Schilf wächst. Am Ende steht jemand bis zu den Knien im Sumpf und zieht einen Stiefel heraus. Er ist leer und gehört der Person, die ihn hält. Es passt zum Datensee, der ohne Beschreibung und Pflege zum Datensumpf wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ohne Beschreibung wird der See zum Sumpf"
+  }
+ },
+ {
+  "id": "angel-im-datensee",
+  "js": "p108angel",
+  "nr": 1083,
+  "name": "Angel im Datensee",
+  "kategorie": "themenbilder",
+  "text": "Unter der Wasseroberfläche liegt alles durcheinander, und der Haken greift, was gerade kommt. Erst hängt eine Tabelle an der Angel, dann ein Reifen, dann eine zweite Tabelle, die der ersten fast gleicht. Nur eine Zahl ist anders, und niemand kann sagen, welche stimmt. Es passt zum Datensee ohne Ordnung, in dem mehrere Fassungen derselben Datei liegen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Fund ohne Ordnung, zwei fast gleiche Fassungen"
+  }
+ },
+ {
+  "id": "wolke-mit-mietvertrag",
+  "js": "p108vertrag",
+  "nr": 1084,
+  "name": "Wolke mit Mietvertrag",
+  "kategorie": "themenbilder",
+  "text": "Eine Wolke hängt über dem Garten, eine Figur schwärmt sie an. Da lässt die Wolke ein Stromkabel in die Steckdose am Haus und einen Schlauch an den Wasserhahn, wird satt, schlägt die Augen auf und rollt einen Mietvertrag mit grünem Siegel aus, der sich zum Stapel faltet. Zuletzt kommt der Stift an der Schnur. Es passt zur Cloud: Sie schwebt nicht, sie hat einen Ort, Strom, Wasser und einen Vertrag.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "die Cloud hat Ort, Strom und Vertrag"
+  }
+ },
+ {
+  "id": "koffer-hinter-dem-huegel",
+  "js": "p108koffer",
+  "nr": 1085,
+  "name": "Koffer hinter dem Hügel",
+  "kategorie": "themenbilder",
+  "text": "Jemand wirft die Koffer schwungvoll in eine Wolke, und sie sind weg. Die Kamera fährt über den Hügel. Dort steht die Wolke auf Holzstreben, und über eine Rutsche landen die Koffer bei einer zweiten Person, die sie in ein ganz normales Regal stellt. Es passt zur Cloud: Die Daten liegen nicht im Himmel, sondern auf den Rechnern von jemand anderem.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "der Speicher steht bei jemand anderem"
+  }
+ },
+ {
+  "id": "drei-uhren-eine-gilt",
+  "js": "p108uhren",
+  "nr": 1086,
+  "name": "Drei Uhren, eine gilt",
+  "kategorie": "themenbilder",
+  "text": "Drei Uhren hängen an der Wand, und jede zeigt eine andere Zeit. Zwei werden abgenommen, nach der dritten stellt man die eigene. Als die Jalousie hochgeht, steht draußen der Mond: Auch die letzte Uhr geht falsch. Trotzdem sind alle im selben Augenblick da. Es passt zur gültigen Quelle: Entscheidend ist zuerst, dass für alle dieselbe Angabe führt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eine führende Quelle festlegen"
+  }
+ },
+ {
+  "id": "blatt-in-drei-brunnen",
+  "js": "p108brunnen",
+  "nr": 1087,
+  "name": "Blatt in drei Brunnen",
+  "kategorie": "themenbilder",
+  "text": "Eine Quelle am Berg speist drei Brunnen. Oben legt eine Hand ein Blatt ins Wasser, und unten schwimmt es kurz darauf in jedem der drei Becken. Beim nächsten Mal fällt oben Seife hinein, und auch der Schaum kommt überall an. Es passt zur gültigen Quelle: Eine Änderung an einer Stelle erreicht alle, die daraus schöpfen, ein Fehler allerdings auch.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "eine Änderung kommt überall an"
+  }
+ },
+ {
+  "id": "doppelt-gegossen",
+  "js": "p108giessen",
+  "nr": 1088,
+  "name": "Doppelt gegossen",
+  "kategorie": "themenbilder",
+  "text": "Am einen Tag wird die Zimmerpflanze gegossen, am nächsten wieder, von jemand anderem, der fast genauso aussieht. Beide sind zuverlässig, nur wissen sie nichts voneinander. Das Wasser steigt bis zum Rand, und die Pflanze hilft sich mit einem Strohhalm als Schnorchel. Es passt zu Dubletten: Derselbe Eintrag wird zweimal gepflegt, und beide halten ihre Fassung für die richtige.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "derselbe Eintrag, zweimal betreut"
+  }
+ },
+ {
+  "id": "zwei-baeume-einer-faellt-um",
+  "js": "p108baum",
+  "nr": 1089,
+  "name": "Zwei Bäume, einer fällt um",
+  "kategorie": "themenbilder",
+  "text": "Zwei Leute zählen Bäume, einer von links, einer von rechts, und beide zählen denselben. Auf der Karte stehen danach zwei. Als jemand mit der Karte nachsieht, stehen dort tatsächlich zwei, doch beim Anklopfen fällt der eine um: Er war nur aus Pappe. Es passt zu Dubletten, die erst auffallen, wenn jemand den Eintrag mit der Wirklichkeit vergleicht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "doppelt erfasst, bei der Prüfung entdeckt"
+  }
+ }
+]

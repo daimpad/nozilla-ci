@@ -1,0 +1,47 @@
+[
+ {
+  "id": "eckiges-ersatzrad",
+  "js": "p109ersatzrad",
+  "nr": 1092,
+  "name": "Eckiges Ersatzrad",
+  "kategorie": "themenbilder",
+  "text": "In der Garage hängt das Ersatzrad in einer runden Hülle aus Blech, seit Jahren auf Hochglanz poliert. Vorn am Wagen geht einem Reifen die Luft aus. Kein Grund zur Sorge, die Figur nimmt den Deckel ab, und das Ersatzrad ist eckig. Danach fährt der Wagen trotzdem, Kante für Kante, und verliert dabei die Stoßstange. Es passt zu Sicherungskopien, aus denen noch nie jemand etwas zurückgeholt hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 266,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ungeprüfte Sicherung"
+  }
+ },
+ {
+  "id": "im-durchschnitt-knietief",
+  "js": "p117fluss",
+  "nr": 1175,
+  "name": "Im Durchschnitt knietief",
+  "kategorie": "themenbilder",
+  "text": "Ein Schild am Ufer sagt, wie tief der Fluss im Durchschnitt ist: bis zum Knie. Die Figur misst am eigenen Knie nach und geht zuversichtlich los. In der Mitte stimmt es genau, Daumen hoch, der nächste Schritt geht ins Leere. Die Kamera fährt zurück und zeigt den Fluss im Schnitt: überall flach, nur dort ein Loch, in dem die Figur auf Zehenspitzen steht. Die gestrichelte Linie liegt auf Höhe des Knies und stimmt trotzdem. Es passt zu Mittelwerten, die eine Gefahr verdecken.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Mittelwert verdeckt die Gefahr"
+  }
+ },
+ {
+  "id": "cockpit-im-wohnzimmer",
+  "js": "p120cockpit",
+  "nr": 1203,
+  "name": "Cockpit im Wohnzimmer",
+  "kategorie": "themenbilder",
+  "text": "Ein Cockpit voller Anzeigen, alle Zeiger zittern bedeutend, draußen ziehen Wolken. Die Kamera fährt zurück: Die Wolken hängen gerahmt an der Wand, das Cockpit steht im Wohnzimmer, und der Pilotensitz ist ein Sessel. Die Figur legt sich mit beiden Händen in die Kurve, nur hält sie nichts, denn das Lenkrad fehlt. Sie sieht auf ihre leeren Hände und dann zu uns, die Zeiger zittern weiter. Es passt zu Dashboards, die viel anzeigen und nichts steuern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Anzeigen ohne Steuerung"
+  }
+ }
+]
