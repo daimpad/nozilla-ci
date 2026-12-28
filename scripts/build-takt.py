@@ -258,6 +258,13 @@ HAND = {
     "drei-uhren-eine-gilt": 184,
     "doppelt-gegossen": 178,
     "zwei-baeume-einer-faellt-um": 228,
+    "ordner-beim-versteckspiel": 164,
+    "dieselbe-stunde-zweimal": 142,
+    "teig-ueber-dem-rand": 78,
+    "dinge-sortieren-sich-ein": 188,
+    "satz-als-regal-zerlegt": 179,
+    "kerbe-fehlt-im-laib": 90,
+    "wort-als-baguette": 56,
 }
 
 
