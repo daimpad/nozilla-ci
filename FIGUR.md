@@ -3,9 +3,8 @@
 **Gute digitale Dienste.**
 
 Wo bei nozilla ein Mensch gezeichnet wird, ist es diese Figur. Sie steht in
-den Erklärfilmen und auf der Startseite der Webseite: im Sessel, in der
-Werkzeugrolle und bei „Leinen los". Die Unterseiten tragen seit dem
-28. Dezember 2026 Gegenstände statt Figuren (Hausregel 30). Diese Datei
+den Erklärfilmen und im Sessel im Kopf der Startseite. Sonst trägt die Webseite
+seit dem 28. Dezember 2026 Gegenstände statt Figuren (Hausregel 30). Diese Datei
 beschreibt sie so genau, dass jemand sie ohne die Webseite nachzeichnen kann: in einer
 Präsentation, auf einem Plakat, in einer neuen Szene.
 
@@ -16,8 +15,8 @@ jede Datei, die nicht aus dem Skript kommt.
 
 Was diese Datei nicht tut: Sie regelt nicht die Figuren des
 Ausreden-Kompasses. Die sind eine eigene Illustrationsreihe mit eigener
-Palette (Hausregel 18). Die Webseite nutzt zwei Haltungen, stehend und
-Freude. Weitere Ausdrücke und Gesten, auch Zeigen, Gehen und Sitzen, stehen
+Palette (Hausregel 18). Die Webseite nutzt eine Haltung, sitzend im Sessel.
+Weitere Ausdrücke und Gesten, auch Zeigen, Gehen und Sitzen, stehen
 im Baukasten [Ausdruck und Gestik](#ausdruck-und-gestik) (Auftraggeber,
 16. Dezember 2026).
 
@@ -32,9 +31,9 @@ Menschen aus Fotoschnipseln auf ([`COLLAGE.md`](COLLAGE.md), Auftraggeber,
 Die Figur entstand am 1. Dezember 2026 für den Sessel im Kopf der Startseite.
 Seit dem 5. Dezember 2026 ersetzt sie auf allen Seiten die Kegelfiguren, die
 bis dahin am Ende einer Szene hüpften. Im Code der Webseite steht sie in
-`konzept/entwuerfe/figur.py`, für Sessel, Werkzeugrolle und „Leinen los". Die
-zweite Fassung für die Unterseiten (`Bau.figur()`) ist am 28. Dezember 2026 mit
-deren Szenen entfallen.
+`konzept/entwuerfe/figur.py`, für den Sessel. Am 28. Dezember 2026 sind die
+übrigen Szenen mit Figuren entfallen, auf den Unterseiten (`Bau.figur()`) wie auf
+der Startseite (Werkzeugrolle und „Leinen los").
 
 Dieses Repository rechnet mit denselben Formeln nach. Bei einem Unterschied gilt die Webseite (Auftraggeber, 7. August
 2026), und das Skript hier wird nachgezogen. Ausgenommen ist die Fassung
@@ -424,7 +423,7 @@ jemand etwas tut, steht die Figur neben der Sache, und die Sache bewegt sich.
 | Maß k | Vorlage | Wo |
 | --- | --- | --- |
 | 1,44 | (keine, `figur(k=1.44)` in `build-ausdruck.py`) | Video: Szenenmaß 0,72 × Maßstab 2, Umriss bleibt 2,5 ([`VIDEO.md`](VIDEO.md)); in Halbtotale und Halbnah 2,88 und 5,76 ([`project/kamera/`](project/kamera/)) |
-| 1,0 | `*-100.svg` | Sessel, Werkzeugrolle, Leinen los; Präsentation, Plakat |
+| 1,0 | `*-100.svg` | Sessel; Präsentation, Plakat |
 | 0,72 | `*-072.svg` | Szenen der Unter- und Hauptseiten, Standard |
 | 0,58 | `*-058.svg` | Kompass, vier Figuren im Kreis |
 | 0,54 | (keine) | hintere Reihe: Bürgerschaft, Anonymität, der Kreis auf der Seite Über |
@@ -525,10 +524,9 @@ Figur bewegt, auch in Metaphern):
 ([`EFFEKTE.md`](EFFEKTE.md), „Zeichnen“). Bildfolgen: [`project/mensch/`](project/mensch/),
 geschrieben und geprüft von `scripts/build-mensch.mjs` (stehende Füße, Griff, Ellbogen).
 
-Ausgenommen sind die Szenen, die aus Skripten erzeugt werden (Sessel,
-Werkzeugrolle, Leinen los). Dort darf sich die Figur träge bewegen, mit
-Schritten über 180 ms, Stauchen und Strecken. Diese Ausnahme ist an die
-Szene gebunden und gilt nicht für eine neue.
+Ausgenommen ist der Sessel im Kopf der Startseite. Dort bewegt sich die Figur
+träge mit dem Polster, mit Schritten über 180 ms, Stauchen und Strecken. Diese
+Ausnahme ist an das eine Bild gebunden und gilt nicht für ein neues.
 
 Im Film gelten die Werte aus [`VIDEO.md`](VIDEO.md). Dort ist auch ein Wechsel
 des Ausdrucks eine Bewegung, gerechnet mit `zwischen()` aus dem Baukasten
