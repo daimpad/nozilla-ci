@@ -118,6 +118,25 @@ HAND = {
     "weide-wird-karte": 110,        # die Karte ist ein Blatt in zwei Händen
     "wort-aus-zwei-reihen": 108,    # das Wort ist zusammen
     "zahl-angespuelt": 75,          # die Zahl liegt vor den Füßen
+    "wand-mit-klappen": 164,
+    "klopfen-in-der-muffe": 155,
+    "pakete-im-flaschenhals": 125,
+    "ruderboot-an-der-raumstation": 164,
+    "wohnwagen-am-haus": 90,
+    "stuhl-ueber-die-mauer": 184,
+    "tennis-gegen-die-wand": 138,
+    "tuer-im-freien-feld": 150,
+    "telefon-im-leeren-haus": 196,
+    "plakat-lied-und-brezel": 204,
+    "schrauben-am-zoll": 208,
+    "wer-hinter-dem-vorhang-steht": 144,
+    "falte-an-der-dritten-schwelle": 112,
+    "gekippte-treppe": 137,
+    "turmfrisur-fuer-den-balken": 223,
+    "leere-haltestelle": 160,
+    "aufgelegt": 168,
+    "eine-kugel-pro-atemzug": 247,
+    "schrank-im-drehkreuz": 82,
 }
 
 

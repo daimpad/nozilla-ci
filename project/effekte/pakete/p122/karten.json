@@ -1,0 +1,152 @@
+[
+ {
+  "id": "kuchen-mit-faeden",
+  "js": "p122kuchen",
+  "nr": 1220,
+  "name": "Kuchen mit Fäden",
+  "kategorie": "themenbilder",
+  "text": "Eine schwarze Haube hebt sich von einem Kuchen, und von jeder Zutat führt ein Faden aus dem Bild. Am Ende jedes Fadens kommt eine Hand herein und winkt: für die Ähre, die Zitrone, die Kirsche, die Erdbeere und die Nuss. Zuletzt winkt am eifrigsten eine sehr kleine Hand für einen einzigen grünen Streusel. Es passt zu Quellenangaben, in denen auch der kleinste Beitrag genannt wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 232,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "jede Zutat hat eine Quelle"
+  }
+ },
+ {
+  "id": "wer-hinter-dem-vorhang-steht",
+  "js": "p122vorhang",
+  "nr": 1221,
+  "name": "Wer hinter dem Vorhang steht",
+  "kategorie": "themenbilder",
+  "text": "Auf einer Bühne schwebt eine Figur, und aus dem Saal kommt Applaus. Sie zieht an der Schnur, der Vorhang geht auf: Dahinter halten zwei andere sie mit Winde und Schraubenschlüssel in der Luft. Als die beiden zurückwinken, lassen sie die Kurbel los und die Figur landet auf dem Boden. Sie tritt zur Seite, und der Blumenstrauß fliegt zu den richtigen Leuten. Es passt zum Nennen aller, die an einem Ergebnis mitgearbeitet haben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 236,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Beteiligte nennen"
+  }
+ },
+ {
+  "id": "teig-bis-auf-die-strasse",
+  "js": "p122teig",
+  "nr": 1222,
+  "name": "Teig bis auf die Straße",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur rollt mit einer grünen Teigrolle Teig aus, am Tisch entlang, über die Kante, gebückt durch die Haustür und quer über den Zebrastreifen, vor dem ein Auto wartet. In der Küche ist der Teig noch dick, auf der Straße scheinen die Streifen durch, und er bekommt Löcher. Am Ende hebt die Figur den Rand an und schaut durch ein Loch. Es passt zu allem, was so schnell verbreitet wird, dass es dünn wird.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 264,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zu schnell verbreitet wird dünn"
+  }
+ },
+ {
+  "id": "falte-an-der-dritten-schwelle",
+  "js": "p122falte",
+  "nr": 1223,
+  "name": "Falte an der dritten Schwelle",
+  "kategorie": "themenbilder",
+  "text": "Ein schwarzer Teppich rollt durch eine Flucht von Zimmern auf den Betrachter zu, über die erste und die zweite Schwelle. An der grünen dritten bleibt er hängen und wirft eine Falte. In jedem Zimmer hebt jemand den Rand an, die Falte läuft zurück bis zur Rückwand, wo eine Vase hüpft, und die Rolle kommt über die Schwelle. Es passt zur schrittweisen Einführung, bei der nachgebessert wird, bevor es weitergeht.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 244,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schrittweise einführen und nachbessern"
+  }
+ },
+ {
+  "id": "gekippte-treppe",
+  "js": "p122treppe",
+  "nr": 1224,
+  "name": "Gekippte Treppe",
+  "kategorie": "themenbilder",
+  "text": "In einem Zimmer führt eine Treppe abwärts, daneben zeigt ein grüner Pfeil nach unten. Das Zimmer ist ein gerahmtes Bild: Eine Figur hängt sich an den Rahmen und kippt ihn, bis Treppe und Pfeil aufwärts zeigen, und alle Möbel rutschen in die Ecke. Zwei Gäste legen den Kopf schief und freuen sich. Es passt zu Darstellungen, die aus einem Rückgang einen Anstieg machen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 240,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Darstellung macht aus Abstieg Aufstieg"
+  }
+ },
+ {
+  "id": "turmfrisur-fuer-den-balken",
+  "js": "p122turm",
+  "nr": 1225,
+  "name": "Turmfrisur für den Balken",
+  "kategorie": "themenbilder",
+  "text": "Der kürzeste Balken eines Diagramms schaut zu seinen Nachbarn auf und wackelt zum Friseur. Dort bekommt er Lage um Lage eine Turmfrisur mit grüner Schleife. Zurück im Diagramm überragt er alle, und die Messlatte zählt das Haar mit. Es passt zu Zahlen, die größer gezeigt werden, als sie sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zahl wird größer gezeigt, als sie ist"
+  }
+ },
+ {
+  "id": "leere-haltestelle",
+  "js": "p122bus",
+  "nr": 1226,
+  "name": "Leere Haltestelle",
+  "kategorie": "themenbilder",
+  "text": "An einer nächtlichen Haltestelle dreht sich ein vergessener Handschuh im Wind. Ein festlich beleuchteter Bus kommt um die Ecke, mit Musik, Teppich und Konfetti, doch es wartet niemand mehr. Der Handschuh winkt, und der Fahrer winkt zurück. Es passt zu einem Angebot, das kommt, wenn alle schon gegangen sind.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antwort kommt nach der Frist"
+  }
+ },
+ {
+  "id": "aufgelegt",
+  "js": "p122hoerer",
+  "nr": 1227,
+  "name": "Aufgelegt",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur wartet am Telefon, am anderen Ende der Leitung durchwühlt jemand die Aktenschränke. In dem Moment, in dem die eine auflegt, dreht sich die andere mit dem richtigen Blatt um. Es passt zu Antworten, die kommen, wenn die Anfrage schon abgebrochen ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 254,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Antwort und Abbruch verpassen sich"
+  }
+ },
+ {
+  "id": "eine-kugel-pro-atemzug",
+  "js": "p122eis",
+  "nr": 1228,
+  "name": "Eine Kugel pro Atemzug",
+  "kategorie": "themenbilder",
+  "text": "Eine Eisdiele wirft genau eine Kugel pro Atemzug in die Waffel. Eine Figur atmet einmal ruhig und geht mit einer Kugel, die nächste atmet immer schneller, bis der Turm über die Wolken reicht. Die oberste Kugel fällt der Ruhigen auf die Waffel. Es passt zu Obergrenzen für Anfragen, die auf Ungeduld treffen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Obergrenze trifft auf Ungeduld"
+  }
+ },
+ {
+  "id": "schrank-im-drehkreuz",
+  "js": "p122kreuz",
+  "nr": 1229,
+  "name": "Schrank im Drehkreuz",
+  "kategorie": "themenbilder",
+  "text": "Ein Drehkreuz lässt mit jedem Glockenschlag eine Person durch. Dann schiebt jemand einen ganzen Schrank davor. Weiter geht es nur Fach für Fach, eines pro Schlag, und auf der anderen Seite steht der Schrank in verkehrter Reihenfolge. Dahinter wartet schon ein Klavier. Es passt zu großen Anfragen an einer begrenzten Stelle.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "große Anfrage an begrenzter Stelle"
+  }
+ }
+]
