@@ -175,6 +175,12 @@ HAND = {
     "ernte-der-pflanzschilder": 152,
     "erntewagen-bei-nacht": 212,
     "loeffel-fehlen": 148,
+    "ue-verliert-seine-punkte": 92,
+    "teppich-klopfen": 158,
+    "sprung-hinter-dem-schmutz": 163,
+    "schrank-als-erbstueck": 166,
+    "dampfmaschine-im-neubau": 96,
+    "ziffer-in-stein": 170,
 }
 
 
