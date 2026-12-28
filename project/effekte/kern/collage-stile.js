@@ -37,6 +37,8 @@ const COLLAGE_KOPF = {
  "kopf-kopfhoerer": {"lippe": [0.05, 0, 1]},
  "kopf-stutz": {"ton": "d"},
  "kopf-afro": {"ton": "d"},
+ "kopf-stufen": {"ton": "d"},
+ "kopf-kurzbart": {"ton": "d"},
  "kopf-locke": {"kopfLage": [0, -8]},
  "kopf-profil": {"lippe": [0.12, 0, 0.8], "kopfLage": [0, -6]}
 };
@@ -94,5 +96,8 @@ const COLLAGE_STIL = {
  "blazer": {"nr": 51, "text": "junger Mann mit Locken, Blazer und weißem Hemd", "kopf": "kopf-locke", "kopfMass": 0.88, "mund": "lippen-ruhig", "augen": "augen-hell", "rumpf": "rumpf-blazer", "aermel": "aermel-blazer", "hose": "hose-chino", "schuh": "schuh-braun"},
  "trench": {"nr": 52, "text": "Frau mit Hornbrille, Halstuch und Mantel", "gesamt": 1.02, "kopf": "kopf-hornbrille", "kopfMass": 0.88, "mund": "lippen-strahlt", "brille": "brille-rund", "rumpf": "rumpf-trench", "aermel": "aermel-trench", "hose": "hose-schwarz", "schuh": "schuh-stiefelette"},
  "afro": {"nr": 53, "text": "Frau mit großem Afro und weißer Bluse", "gesamt": 1.02, "kopf": "kopf-afro", "kopfMass": 0.95, "mund": "lippen-laechelt", "augen": "augen-hell", "rumpf": "rumpf-ausschnitt", "aermel": "aermel-ausschnitt", "hose": "hose-grau", "schuh": "schuh-stiefelette", "hand": "h"},
- "offenjacke": {"nr": 54, "text": "Person mit Locken und offener Jeansjacke", "gesamt": 1.02, "kopf": "kopf-kringel", "kopfMass": 0.86, "mund": "lippen-lacht", "augen": "augen-hell", "rumpf": "rumpf-offenjacke", "aermel": "aermel-offenjacke", "hose": "hose-chino", "schuh": "schuh-leinen"}
+ "offenjacke": {"nr": 54, "text": "Person mit Locken und offener Jeansjacke", "gesamt": 1.02, "kopf": "kopf-kringel", "kopfMass": 0.86, "mund": "lippen-lacht", "augen": "augen-hell", "rumpf": "rumpf-offenjacke", "aermel": "aermel-offenjacke", "hose": "hose-chino", "schuh": "schuh-leinen"},
+ "henley": {"nr": 55, "text": "Frau mit schulterlangem Haar und gemustertem Oberteil", "kopf": "kopf-stufen", "kopfMass": 0.88, "mund": "lippen-laechelt", "augen": "augen-hell", "rumpf": "rumpf-henley", "aermel": "aermel-henley", "hose": "hose-chino", "schuh": "schuh-leinen", "hand": "h"},
+ "leinen": {"nr": 56, "text": "Mann mit kurzem Bart, hellem Sakko und weißem Hemd", "gesamt": 1.03, "kopf": "kopf-kurzbart", "kopfMass": 0.8, "mund": "lippen-ruhig", "augen": "augen-hell", "rumpf": "rumpf-leinen", "aermel": "aermel-leinen", "hose": "hose-grau", "schuh": "schuh-derby", "hand": "h"},
+ "stepp": {"nr": 57, "text": "Person mit langem, glattem Haar und Steppjacke", "kopf": "kopf-glatt", "kopfMass": 0.9, "mund": "lippen-laechelt", "augen": "augen-dunkel", "rumpf": "rumpf-stepp", "aermel": "aermel-stepp", "hose": "hose-grau", "schuh": "schuh-leinen"}
 };
