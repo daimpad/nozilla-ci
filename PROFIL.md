@@ -51,8 +51,22 @@ Die Vorschau ist vereinfacht. Umbrüche nach der Breite der Schrift, Bewegung un
 | Prüfung | `scripts/pruefe-video.py <film.mp4> --profil <profil.json>` |
 | Vorschaubild | `vorschaubild.py … --profil <profil.json>` (erklaervideos) |
 | Begleitblatt | `material.py … --profil <profil.json>` (erklaervideos) |
+| Player auf der Webseite | `scripts/profil.py <profil.json> --player <ordner>`, siehe unten |
 
 Jede Szenendatei trägt Kennung und Stand ihres Profils. Das VideoStudio lehnt einen Film ab, dessen Szenen mit einem anderen Profil gerechnet sind. Nach jeder Änderung am Profil werden die Szenen neu gerechnet; Schriftbreiten verschieben Umbrüche, deshalb gehört danach ein Blick auf jede Karte dazu.
+
+## Player auf der Webseite
+
+`python3 scripts/profil.py <profil.json> --player <ordner>` schreibt `player-<id>.css` und legt die Schriften daneben. Der Ordner kommt mit auf die Webseite, die `figure` nennt die Kennung des Profils:
+
+```html
+<link rel="stylesheet" href="video-player.css"/>
+<link rel="stylesheet" href="profil/player-beispiel.css"/>
+
+<figure class="nz-player" data-nz-player data-nz-profil="beispiel" aria-label="Titel des Films">
+```
+
+Damit gelten Farben, Textschrift und Bezeichnungen des Profils für Leiste, Startzeichen, Untertitel, Hinweise und Lizenzzeile, dazu Schatten und Ecken, halb so groß wie im Film (VIDEO.md, Maßstab). Ohne `data-nz-profil` sieht der Player aus wie bisher, auf einer Seite dürfen beide stehen. Die Farben des Profils bleiben auch auf einer dunklen Seite. Die Zeichen von Creative Commons bleiben schwarz und weiß. Auf der Webseite brauchen die Schriften eine Lizenz, die das Einbetten erlaubt. Nach jeder Änderung am Profil die Datei neu schreiben.
 
 ## Wie es gerechnet wird
 
