@@ -247,6 +247,17 @@ HAND = {
     "zehn-kloetze-zu-einem": 142,
     "ecke-himmel": 222,
     "reissverschluss-mit-luecke": 98,
+    "kuchenfoto-statt-mehl": 203,
+    "fass-voller-listen": 156,
+    "buerste-in-der-schatztruhe": 154,
+    "stein-vor-der-offenen-tuer": 226,
+    "loch-im-silo": 104,
+    "bojen-gehen-unter": 188,
+    "angel-im-datensee": 196,
+    "wolke-mit-mietvertrag": 86,
+    "drei-uhren-eine-gilt": 184,
+    "doppelt-gegossen": 178,
+    "zwei-baeume-einer-faellt-um": 228,
 }
 
 
