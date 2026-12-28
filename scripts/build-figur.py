@@ -11,8 +11,8 @@ Schreibt nach project/assets/figur/:
     figur-buehne.svg                      die isometrische Bühne mit zwei Figuren
 
 Die Figur stammt aus der Webseite (daimpad/nozilla-net). Dort steht sie
-in `konzept/entwuerfe/figur.py` (Sessel, Werkzeugrolle, Leinen los), bis zum
-28. Dezember 2026 auch klein in den Szenen der Unterseiten.
+in `konzept/entwuerfe/figur.py`, für den Sessel im Kopf der Startseite; bis zum
+28. Dezember 2026 auch in anderen Szenen.
 Dieses Skript rechnet nach denselben Formeln. Ändert sich drüben etwas, wird es
 hier nachgetragen, nicht umgekehrt: Bei einem Unterschied gilt die Seite
 (Auftraggeber, 7. August 2026). Ausgenommen ist die Form der Figur, Fassung
