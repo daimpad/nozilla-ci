@@ -33,7 +33,7 @@ Pfade gelten ab dem Ordner des Profils. Schriften liegen als TTF oder OTF bei un
 
 [`ci/ci-editor.html`](https://daimpad.github.io/nozilla-ci/ci/ci-editor.html) stellt ein Profil ohne Texteditor ein: Farben, Schriften, Karten, Wortmarke und Claim, daneben sechs Standbilder, die sich sofort mitändern, und dieselbe Prüfung wie `scripts/profil.py`. Ein Profil lässt sich als ZIP oder in Einzeldateien hochladen und als ZIP herunterladen. Alles bleibt im Browser, auch auf dem Telefon; nichts wird übertragen.
 
-Am eigenen Rechner startet erklaervideos `animationssystem/ci-editor.bat` dieselbe Seite mit zwei Knöpfen mehr: Profil speichern und rendern, wahlweise eine Probe von 47 Sekunden oder eine Folge mit Szenenliste.
+Am eigenen Rechner zeigt das VideoStudio dieselbe Seite im Bereich „Erscheinungsbild“ mit zwei Knöpfen mehr: Profil speichern und rendern, wahlweise eine Probe von 47 Sekunden oder eine Folge mit Szenenliste. Es öffnet sie mit `?studio` und braucht `nozilla-ci` neben dem Ordner `erklaervideos`.
 
 Die Vorschau ist vereinfacht. Umbrüche nach der Breite der Schrift, Bewegung und Übergänge zeigt erst der gerenderte Film. Die beiden Zeichnungen darin baut `scripts/build-profil-vorschau.py`; `scripts/pruefe-ci-editor.mjs` vergleicht Prüfung und Umfärben des Editors mit `scripts/profil.py`.
 

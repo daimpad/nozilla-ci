@@ -1,13 +1,13 @@
 /* ============================================================================
    CI-Editor: ein Profil einstellen, ansehen, hoch- und herunterladen. Alles
-   bleibt im Browser. Läuft die Seite über ci_editor.py (erklaervideos) auf
-   dem eigenen Rechner, kommen Speichern und Rendern dazu.
+   bleibt im Browser. Zeigt das VideoStudio die Seite (?studio), kommen
+   Speichern und Rendern auf dem eigenen Rechner dazu.
 ============================================================================ */
 import { FARBEN, alsText, cssName, dateien, entpacke, form, kennung, kontrastVon, pruefe, schriftInfo, umfaerben, zahl, zip } from "./profil.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (art, eigen = {}, ...kinder) => { const e = Object.assign(document.createElement(art), eigen); e.append(...kinder); return e; };
-const LOKAL = ["127.0.0.1", "localhost"].includes(location.hostname) && !new URLSearchParams(location.search).has("online");
+const STUDIO = ["127.0.0.1", "localhost"].includes(location.hostname) && new URLSearchParams(location.search).has("studio");
 
 const VORLAGEN = { neu: ["Neues Profil", "../profil/nozilla/profil.json"], beispiel: ["Beispiel: Stadtbibliothek Schieferwiek", "../profil/beispiel/profil.json"],
   nozilla: ["nozilla", "../profil/nozilla/profil.json"] };
@@ -22,7 +22,7 @@ const ROLLEN = { titel: ["Titel", "Überschriften und Karten, fetter Schnitt"], 
 let p = null;                 // das Profil, wie es in profil.json steht
 let d = {};                   // seine Dateien: {Name im Profil: Bytes}
 let idVonHand = false;        // sonst folgt die Kennung dem Namen
-let gespeichert = null;       // Stand auf dem Rechner, auf dem diese Fassung beruht (nur lokal)
+let gespeichert = null;       // Stand auf dem Rechner, auf dem diese Fassung beruht (nur im VideoStudio)
 let geaendert = false;
 let ansicht = "motiv";
 const bilder = {}, infos = {};
@@ -342,19 +342,19 @@ async function alles() {
   await ladeSchriften();
   zeichne();
   const offen = zeigePruefung();
-  if (LOKAL) { $("speichern").disabled = Boolean(offen); $("los").disabled = Boolean(offen) || laeuft || !kannRendern; }
+  if (STUDIO) { $("speichern").disabled = Boolean(offen); $("los").disabled = Boolean(offen) || laeuft; }
   merke();
 }
 function aendere() { geaendert = true; return alles(); }
 
-/* ── Am eigenen Rechner: speichern und rendern (ci_editor.py) ────────────── */
-let laeuft = false, kannRendern = false, frage = 0;
+/* ── Im VideoStudio: speichern und rendern ───────────────────────────────── */
+let laeuft = false;
 async function rufe(weg, inhalt) {
   let antwort;
-  try { antwort = await fetch(weg, inhalt === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(inhalt) }); }
-  catch { throw new Error("Der CI-Editor auf diesem Rechner antwortet nicht. Bitte neu starten."); }
+  try { antwort = await fetch(weg, inhalt === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-VideoStudio": "1" }, body: JSON.stringify(inhalt) }); }
+  catch { throw new Error("Das VideoStudio antwortet nicht. Läuft das Fenster mit dem Server noch?"); }
   const x = await antwort.json();
-  if (!antwort.ok) throw Object.assign(new Error(x.fehler), x);
+  if (!antwort.ok) throw Object.assign(new Error(x.error), { vorhanden: x.vorhanden });
   return x;
 }
 const alsB64 = (bytes) => { let t = ""; for (let i = 0; i < bytes.length; i += 32768) t += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(t); };
@@ -366,7 +366,7 @@ function zeigeProfile(liste) {
   $("vorlage").append(el("optgroup", { label: "Auf diesem Rechner" }, ...liste.map((x) => new Option(x.name, `rechner/${x.id}`))));
 }
 async function vomRechner(id) {
-  const x = await rufe(`/api/profil?id=${encodeURIComponent(id)}`), inhalt = Object.fromEntries(Object.entries(x.dateien).map(([n, t]) => [n, ausB64(t)]));
+  const x = await rufe(`/api/brand/profile?id=${encodeURIComponent(id)}`), inhalt = Object.fromEntries(Object.entries(x.dateien).map(([n, t]) => [n, ausB64(t)]));
   await uebernimm(JSON.parse(new TextDecoder().decode(inhalt["profil.json"])), (angabe) => inhalt[angabe]);
   gespeichert = { id, stand: x.stand };
   merke();
@@ -376,7 +376,7 @@ let ersetzen = null;
 async function speichere() {
   const stand = gespeichert?.id === p.id ? gespeichert.stand : ersetzen?.id === p.id ? ersetzen.stand : null;
   try {
-    const x = await rufe("/api/speichern", { id: p.id, stand, dateien: Object.fromEntries(Object.entries(paket()).map(([n, b]) => [n, alsB64(b)])) });
+    const x = await rufe("/api/brand/profile", { id: p.id, stand, dateien: Object.fromEntries(Object.entries(paket()).map(([n, b]) => [n, alsB64(b)])) });
     gespeichert = { id: x.id, stand: x.stand };
     geaendert = false; ersetzen = null;
     $("speichern").textContent = "Profil speichern";
@@ -394,37 +394,37 @@ async function speichere() {
   }
 }
 
-async function verfolge(nr) {
-  frage = nr; laeuft = true;
-  $("los").disabled = true; $("halt").hidden = false; $("auftrag").hidden = false; $("film").hidden = $("ablage").hidden = true;
-  $("protokoll").textContent = "";
-  let ab = 0;
+/** Folgt einem Auftrag des Studios. Fortschritt und Abbrechen zeigt das Studio unter dieser Seite. */
+async function verfolge(auftrag) {
+  laeuft = true;
+  $("los").disabled = true; $("ergebnis").hidden = true; $("schritt").hidden = false;
+  $("schritt").textContent = "Wird gerendert. Den Fortschritt zeigt die Zeile am unteren Rand.";
+  parent.postMessage({ auftrag: auftrag.id }, location.origin);
   try {
-    while (frage === nr) {
-      const x = await rufe(`/api/auftrag?nr=${nr}&ab=${ab}`);
-      ab += x.zeilen.length;
-      if (x.zeilen.length) { $("protokoll").append(x.zeilen.join("\n") + "\n"); $("protokoll").scrollTop = 1e9; }
-      $("schritt").textContent = x.schritt;
-      if (x.lage !== "laeuft") {
-        if (x.film) { $("film").src = x.film; $("film").hidden = false; $("ablage").textContent = `Gespeichert unter ${x.ablage}`; $("ablage").hidden = false; }
-        if (x.lage === "fehler") document.querySelector("#auftrag details").open = true;
-        break;
-      }
+    while (auftrag.status === "laeuft") {
       await new Promise((r) => setTimeout(r, 1000));
+      auftrag = (await rufe(`/api/jobs/${auftrag.id}`)).job;
     }
-  } finally { laeuft = false; $("halt").hidden = true; alles(); }
+    if (auftrag.status === "fertig") zeigeErgebnis(auftrag.result);
+    if (auftrag.status === "fehler") throw new Error(auftrag.error);
+  } finally { laeuft = false; $("schritt").hidden = true; alles(); }
+}
+function zeigeErgebnis({ file, check, checkProblem }) {
+  $("film").src = `/api/library/film/${file.split("/").slice(1).map(encodeURIComponent).join("/")}`;
+  $("ablage").textContent = `Gespeichert unter ${file}`;
+  const n = check?.fehler.length;
+  $("urteil").textContent = checkProblem ? `Der Film ist fertig, ließ sich aber nicht prüfen: ${checkProblem}`
+    : check ? (n ? `Die Prüfung hat ${n} Fehler gefunden.` : "Die Prüfung hat keinen Fehler gefunden.") : "";
+  $("funde").replaceChildren(...(check?.fehler ?? []).map((f) => el("li", { textContent: [f.zeit, f.text].filter(Boolean).join(" · ") })));
+  $("ergebnis").hidden = false;
 }
 
-async function starteLokal() {
-  const x = await rufe("/api/start");
-  $("nur-online").hidden = true; $("nur-lokal").hidden = false;
-  const zeigeBereit = ({ fehlt, studio }) => {
-    kannRendern = !fehlt.length;
-    $("fehlt").replaceChildren(...fehlt.map((t) => el("li", { textContent: t })));
-    $("studiowahl").hidden = Boolean(studio);
-  };
-  zeigeBereit(x);
-  $("studio-merken").addEventListener("click", versuche(async () => { zeigeBereit(await rufe("/api/studio", { ordner: $("studio").value })); await alles(); melde("Der Ordner ist gemerkt."); }));
+async function starteImStudio() {
+  document.body.classList.add("im-studio");
+  $("portal").hidden = $("nur-online").hidden = true; $("nur-lokal").hidden = false;
+  $("laden").classList.replace("nz-btn--primary", "nz-btn--secondary");      // hier ist Speichern der nächste Schritt
+  $("laden").after($("speichern"));
+  const x = await rufe("/api/brand");
   zeigeProfile(x.profile);
   const reihen = {};
   for (const f of x.folgen) (reihen[f.serie] ??= []).push(new Option(f.name, f.ordner));
@@ -432,10 +432,8 @@ async function starteLokal() {
   $("speichern").addEventListener("click", versuche(speichere));
   $("los").addEventListener("click", versuche(async () => {
     if ((geaendert || gespeichert?.id !== p.id) && !(await speichere())) return;
-    const { nr } = await rufe("/api/rendern", { id: p.id, folge: $("folge").value, entwurf: $("fassung").value === "entwurf" });
-    await verfolge(nr);
+    await verfolge((await rufe("/api/brand/film", { profile: p.id, episode: $("folge").value || null, draft: $("fassung").value === "entwurf" })).job);
   }));
-  $("halt").addEventListener("click", versuche(() => rufe("/api/abbrechen", {})));
   if (x.auftrag) versuche(verfolge)(x.auftrag);
 }
 
@@ -460,7 +458,7 @@ addEventListener("drop", versuche(async (e) => { e.preventDefault(); if (e.dataT
 versuche(async () => {
   for (const k of ["szene", "motiv"]) quellen[k] = new TextDecoder().decode(await bytesVon(`editor/${k}.svg`));
   const alt = await lager("readonly", (s) => s.get("jetzt")).catch(() => null);
-  if (LOKAL) await versuche(starteLokal)();
+  if (STUDIO) await versuche(starteImStudio)();
   if (alt?.p && !form(alt.p).length) {
     ({ p, d, gespeichert, geaendert } = alt);
     idVonHand = p.id !== kennung(p.name);
