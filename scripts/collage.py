@@ -14,7 +14,7 @@ MIMIK = ("kneift", "braue", *("lippen-" + n for n in ("ruhig", "ernst", "laechel
 ZWEITON = ("lippen-ruhig", "lippen-ernst", "lippen-laechelt", "lippen-spricht", "lippen-rot")       # gibt es dunkler für dunkle Gesichter (-d)
 # Ansicht von hinten, wie RUECK in collage.js: Köpfe im Profil und ohne Kinn leihen sich einen anderen
 RUECK = {"a-kopf": "kopf-locken-h", "b-kopf": "kopf-scheitel-h", "c-kopf": "kopf-oma-h", "d-kopf": "kopf-kurz-h", "kopf-glatze": "kopf-ei-h", "kopf-stoppel": "kopf-oma-h",
-         "kopf-lacht": "kopf-scheitel-h", "kopf-lang": "kopf-blume-h", "kopf-kaiser": "kopf-blume-h"}
+         "kopf-lacht": "kopf-scheitel-h", "kopf-lang": "kopf-blume-h", "kopf-kaiser": "kopf-blume-h", "kopf-spiegel": "kopf-maehne-h", "kopf-kuss": "kopf-krause-h"}
 # Feld des Stils → Vorsatz des Teils; ohne Teil steht dort nichts
 TEILFELDER = {"kopf": "kopf", "mund": "mund", "augen": "augen", "brille": "brille", "hut": "hut", "hals": "hals", "kragen": "kragen",
               "rumpf": "rumpf", "rock": "rock", "aermel": "aermel", "hose": "hose", "schuh": "schuh"}

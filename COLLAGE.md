@@ -1,6 +1,6 @@
 # Collagefiguren
 
-Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 28 fertige Figuren und ein Baukasten aus fast 300 Teilen.
+Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 36 fertige Figuren und ein Baukasten aus fast 350 Teilen.
 Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026).
 
 - Ansehen: [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
@@ -87,13 +87,13 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 ## Ein Teil ergänzen
 
 1. Foto suchen (CC0), Seite und Sammlung in `scripts/collage/quellen.json` eintragen, dazu das Teil mit seinem Foto.
-2. In `scripts/collage/teile_dutzend.py` als Vieleck mit seinen Ankerpunkten beschreiben, Lippen und Lider in `teile_miene.py`, Hände in `teile_haende.py`. Aufbau und Punkte stehen am Anfang von `teile_kern.py`. Köpfe und Rümpfe bekommen ihre Rückansicht (`-h`) von selbst, Haare und Stoff dafür nennen dort `HINTEN` und `RUECKEN`.
+2. In `scripts/collage/teile_acht.py` als Vieleck mit seinen Ankerpunkten beschreiben, Lippen und Lider in `teile_miene.py`, Hände in `teile_haende.py`. Aufbau und Punkte stehen am Anfang von `teile_kern.py`. Köpfe und Rümpfe bekommen ihre Rückansicht (`-h`) von selbst, Haare und Stoff dafür nennen dort `HINTEN` und `RUECKEN`.
 3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <Teil>` schneidet es in allen drei Stufen. Die Fotos selbst liegen nicht im Repository.
 4. In `project/effekte/kern/collage-stile.js` verwenden, dann `python3 scripts/build-collage.py`.
 
 | Datei | Aufgabe |
 |---|---|
-| `project/effekte/kern/collage-stile.js` | die 28 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
+| `project/effekte/kern/collage-stile.js` | die 36 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
 | `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |

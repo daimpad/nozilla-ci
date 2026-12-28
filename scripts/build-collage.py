@@ -21,7 +21,7 @@ ZIEL = os.path.join(CI, "KATALOG-COLLAGE.md")
 BOGEN, STAND = (os.path.join(CI, "project", "assets", "collage", n) for n in ("musterbogen.png", "musterbogen.stand"))
 QUELLEN = os.path.join(CI, "scripts", "collage", "quellen.json")
 NAHAUFNAHME = "hand-"                                      # Teile der großen Hand gibt es nur in der Stufe gross
-FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space"}     # Sammlungen unter CC0; das Art Institute nur mit gemeinfreien Werken
+FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space", "Metropolitan Museum of Art"}     # Sammlungen unter CC0; die beiden Museen nur mit gemeinfreien Werken
 # Vorsatz des Teils → Überschrift; Teile der ersten vier Figuren tragen statt dessen a-, b-, c-, d-
 GRUPPEN = {"kopf": "Kopf", "lippen": "Lippen (für `mund`)", "augen": "Augen", "brille": "Brille", "hut": "Hut", "hals": "Hals", "kragen": "Kragen", "rumpf": "Rumpf",
            "aermel": "Ärmel", "arm": "Arm (für `aermel`)", "rock": "Rock", "hose": "Hose", "bein": "Bein (für `hose`)", "schuh": "Schuh"}
