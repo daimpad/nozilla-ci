@@ -22,6 +22,10 @@ const COLLAGE_KOPF = {
  "b-kopf": {"kinn": "b-kinn", "lippe": [-0.3, 0.45, 1.0]},
  "c-kopf": {"kinn": "c-kinn", "lippe": [0, 0.7, 1.4], "ton": "d"},
  "d-kopf": {"kinn": "d-mund", "lippe": [-0.2, 0.6, 1.2], "ton": "d"},
+ "kopf-spiegel": {"blind": true},
+ "kopf-pilot": {"blind": true},
+ "kopf-kraus": {"ton": "d"},
+ "kopf-kuss": {"lippe": [0, 0, 1]},
  "kopf-schlapphut": {"tausch": {"lippen-spricht": "lippen-o"}}
 };
 const COLLAGE_STIL = {
@@ -52,5 +56,13 @@ const COLLAGE_STIL = {
  "lockig": {"nr": 25, "text": "Frau mit vielen Locken und Sonnenbrille", "kopf": "a-kopf", "mund": "a-mund", "brille": "a-brille", "rumpf": "a-rumpf", "aermel": ["a-oberarm", "a-unterarm"], "unten": true, "hose": ["a-schenkel", "a-wade"], "schuh": "a-schuh"},
  "rundbrille": {"nr": 26, "text": "junge Frau mit runder Brille", "kopf": "b-kopf", "mund": "b-mund", "brille": "b-brille", "rumpf": "b-rumpf", "aermel": ["b-oberarm", "b-unterarm"], "hose": ["b-schenkel", "b-wade"], "schuh": "b-schuh"},
  "kappe": {"nr": 27, "text": "lachender Mann mit Schirmmütze", "kopf": "c-kopf", "mund": "c-mund", "augen": "c-streif", "hut": "c-kappe", "rumpf": "c-rumpf", "aermel": ["c-oberarm", "c-unterarm"], "hose": ["c-schenkel", "c-wade"], "schuh": "c-schuh", "hand": "h"},
- "blumenbart": {"nr": 28, "text": "Mann mit Blumen im Bart und Karosakko", "kopf": "d-kopf", "mund": "d-mund", "brille": "brille-rund", "rumpf": "d-rumpf", "aermel": ["d-oberarm", "d-unterarm"], "hose": ["d-schenkel", "d-wade"], "schuh": "d-schuh"}
+ "blumenbart": {"nr": 28, "text": "Mann mit Blumen im Bart und Karosakko", "kopf": "d-kopf", "mund": "d-mund", "brille": "brille-rund", "rumpf": "d-rumpf", "aermel": ["d-oberarm", "d-unterarm"], "hose": ["d-schenkel", "d-wade"], "schuh": "d-schuh"},
+ "krawatte": {"nr": 29, "text": "stämmiger Mann mit Lockenkopf, Anzug und Krawatte", "kopf": "kopf-krause", "kopfMass": 0.9, "mund": "lippen-lacht", "augen": "augen-klar", "rumpf": "rumpf-krawatte", "rumpfMass": [1.15, 1], "aermel": "aermel-krawatte", "armMass": [0.95, 1.05], "hose": "hose-anzug", "beinMass": [0.88, 1.1], "schuh": "schuh-lack"},
+ "chefin": {"nr": 30, "text": "Frau mit kurzem Haar, weißem Blazer und Punktkrawatte", "gesamt": 1.04, "kopf": "kopf-pixie", "kopfMass": 0.82, "mund": "lippen-lacht", "augen": "augen-gross", "rumpf": "rumpf-weiss", "rumpfMass": [0.86, 1.25], "aermel": "aermel-weiss", "armMass": [1.05, 0.85], "hose": "hose-hell", "beinMass": [1.2, 0.95], "schuh": "schuh-pumps"},
+ "fliege": {"nr": 31, "text": "langhaariger Mann mit Fliege, Weste und Sakko", "kopf": "kopf-maehne", "kopfMass": 0.88, "mund": "lippen-ruhig", "augen": "augen-hell", "rumpf": "rumpf-fliege", "rumpfMass": [1.05, 1], "aermel": "aermel-fliege", "hose": "hose-schwarz", "schuh": "schuh-braun"},
+ "bluse": {"nr": 32, "text": "Frau mit Spiegelbrille, weißer Bluse und engem Rock", "gesamt": 1.05, "kopf": "kopf-spiegel", "kopfMass": 0.86, "mund": "lippen-ernst", "rumpf": "rumpf-bluse", "rumpfMass": [0.95, 0.85], "aermel": "aermel-bluse", "armMass": [1.05, 0.9], "rock": "rock-stift", "rockMass": [0.95, 0.75], "hose": "bein-glatt", "beinMass": [1.25, 0.9], "schuh": "schuh-pumps"},
+ "sonnenhut": {"nr": 33, "text": "Frau mit großem Sonnenhut und Blumenkleid", "kopf": "kopf-blond", "kopfMass": 0.88, "mund": "lippen-strahlt", "augen": "augen-gross", "hut": "hut-spitze", "rumpf": "rumpf-mohn", "aermel": "arm-nackt-mohn", "rock": "rock-mohn", "rockMass": [0.95, 0.75], "hose": "bein-glatt", "schuh": "schuh-latsche"},
+ "strand": {"nr": 34, "text": "barfüßiger Mann mit Pilotenbrille, Blätterhemd und kurzer Hose", "gesamt": 1.04, "kopf": "kopf-pilot", "kopfMass": 0.92, "mund": "lippen-laechelt", "rumpf": "rumpf-blatt", "aermel": ["aermel-blatt-o", "arm-nackt-u"], "hose": ["hose-strand-o", "bein-nackt-strand-u"], "beinMass": [1.05, 1.25], "schuh": "schuh-barfuss", "schuhMass": 1.1},
+ "sommerkleid": {"nr": 35, "text": "runde Frau in Trägerkleid mit Streifenrock", "gesamt": 0.96, "kopf": "kopf-kraus", "kopfMass": 0.95, "mund": "lippen-strahlt", "augen": "augen-wimpern", "hals": "hals-haut", "halsLang": 26, "halsDick": 1.7, "halsHinten": true, "rumpf": "rumpf-traeger", "rumpfMass": [1.2, 0.95], "aermel": "arm-nackt-mohn", "armMass": [0.95, 1.2], "rock": "rock-faecher", "rockMass": [1.25, 0.95], "hose": "bein-glatt-mohn", "beinMass": [0.85, 1.2], "schuh": "schuh-latsche"},
+ "ringel": {"nr": 36, "text": "alter Mann mit Strohhut, Ringelshirt und Ringelsocken", "gesamt": 0.9, "kopf": "kopf-kuss", "kopfMass": 1, "mund": "lippen-ernst", "brille": "brille-rund", "hut": "hut-boater", "rumpf": "rumpf-ringel", "rumpfMass": [1, 0.95], "aermel": ["aermel-ringel-o", "arm-nackt-u"], "hose": ["hose-strand-o", "bein-socke-ringel-u"], "beinMass": [0.9, 0.85], "schuh": "schuh-socke", "schuhMass": 1.1}
 };
