@@ -1,0 +1,70 @@
+# Katalog der Collagefiguren
+
+Erzeugt von `scripts/build-collage.py`, nicht von Hand ändern. Wann und wie sie auftreten, steht in [`COLLAGE.md`](./COLLAGE.md).
+
+![Musterbogen der Collagefiguren](./project/assets/collage/musterbogen.png)
+
+## Figuren
+
+Höhe in Bildpunkten bei der Vorgabe `g: 6`; die Hausfigur misst dort 570.
+
+| Nr. | Name | Wer | Höhe |
+|---|---|---|---|
+| 1 | `bommel` | Frau mit Bommelmütze und Daunenjacke | 665 |
+| 2 | `jeans` | älterer Mann in Jeansjacke | 610 |
+| 3 | `bob` | Frau mit Sonnenbrille und Faltenrock | 680 |
+| 4 | `wandern` | Wanderer mit Strickmütze und Parka | 630 |
+| 5 | `polo` | Mann mit eckiger Brille und Polohemd | 605 |
+| 6 | `helm` | Frau mit Motorrollerhelm und Punktebluse | 690 |
+| 7 | `karo` | bärtiger Mann mit Karohemd, kurzer Hose und Sandalen | 615 |
+| 8 | `traeger` | Mann mit Schnauzer und Hosenträgern | 620 |
+| 9 | `blumen` | lachende Frau mit Blumenbluse | 625 |
+| 10 | `anzug` | alter Mann mit Schiebermütze und Anzug | 685 |
+| 11 | `kopftuch` | Frau mit wehendem Kopftuch und Gummistiefeln | 640 |
+| 12 | `strohhut` | alter Mann mit Rauschebart und Strohhut | 615 |
+| 13 | `riese` | sehr großer, schmaler Mann in Rautenhose und Holzschuhen | 805 |
+| 14 | `kugel` | kleiner Mann mit Kugelbauch und Hut | 375 |
+| 15 | `kaiser` | Mann in Kaiserrobe | 655 |
+| 16 | `oma` | winzige alte Frau mit großem Kopf | 320 |
+| 17 | `schrank` | sehr breiter Mann mit kleinem Kopf | 480 |
+| 18 | `regen` | Mann in Regenmantel mit Kapuze | 575 |
+| 19 | `ball` | Frau im weiten Rüschenkleid | 500 |
+| 20 | `vollhelm` | kleine Person mit geschlossenem Motorradhelm | 390 |
+| 21 | `langhals` | Frau mit sehr langem Hals und Schlapphut | 725 |
+| 22 | `gras` | alter Mann mit Grasschopf und langer Jacke | 645 |
+| 23 | `schirm` | kleine, breite Frau mit Schirm als Hut | 455 |
+| 24 | `wucht` | große, breite Frau mit Federboa | 660 |
+| 25 | `lockig` | Frau mit vielen Locken und Sonnenbrille | 550 |
+| 26 | `rundbrille` | junge Frau mit runder Brille | 610 |
+| 27 | `kappe` | lachender Mann mit Schirmmütze | 600 |
+| 28 | `blumenbart` | Mann mit Blumen im Bart und Karosakko | 550 |
+
+## Teile zum Kombinieren
+
+In `{"wie": Name, …}` ersetzt jedes Feld ein Teil. Ärmel und Hose nennen das Paar ohne `-o` (oben) und `-u` (unten) oder beide einzeln als Liste. Teile mit `a-` bis `d-` stammen von `lockig`, `rundbrille`, `kappe` und `blumenbart`.
+
+- **Kopf**: `kopf-bart`, `kopf-blume`, `kopf-bob`, `kopf-bommel`, `kopf-ei`, `kopf-glam`, `kopf-glatze`, `kopf-kaiser`, `kopf-kante`, `kopf-kurz`, `kopf-lachhut`, `kopf-lacht`, `kopf-lang`, `kopf-locken`, `kopf-oma`, `kopf-scheitel`, `kopf-schlapphut`, `kopf-schnauz`, `kopf-stoppel`, `kopf-strahl`, `kopf-strahle`, `kopf-tuch`, `kopf-vollhelm`, `kopf-wander`
+- **Mund**: `mund-bruellt`, `mund-flunsch`, `mund-grinst`, `mund-jubel`, `mund-kante`, `mund-lacht`, `mund-laechelt`, `mund-lippen`, `mund-oma`, `mund-rauschebart`, `mund-schnauzer`, `mund-strahlt`, `mund-wander`, `mund-zaehne`
+- **Augen**: `augen-alt`, `augen-gross`, `augen-hell`, `augen-klar`, `augen-wimpern`, `augen-zorn`
+- **Brille**: `brille-dunkel`, `brille-eckig`, `brille-flieger`, `brille-retro`, `brille-rund`
+- **Hut**: `hut-gras`, `hut-helm`, `hut-kaiser`, `hut-kapuze`, `hut-schieber`, `hut-schirm`, `hut-stroh`
+- **Hals**: `hals-rolli`, `hals-tattoo`
+- **Kragen**: `kragen-boa`
+- **Rumpf**: `rumpf-anzug`, `rumpf-ball`, `rumpf-blumen`, `rumpf-daune`, `rumpf-falter`, `rumpf-hemd`, `rumpf-jacke`, `rumpf-jeans`, `rumpf-kaiser`, `rumpf-karo`, `rumpf-kugel`, `rumpf-mantel`, `rumpf-paillette`, `rumpf-parka`, `rumpf-polo`, `rumpf-pulli`, `rumpf-punkte`, `rumpf-regen`, `rumpf-rippe`, `rumpf-schrank`, `rumpf-tshirt`, `rumpf-wucht`
+- **Ärmel**: `aermel-anzug`, `aermel-daune`, `aermel-falter`, `aermel-jacke`, `aermel-jeans`, `aermel-kaiser`, `aermel-kugel`, `aermel-mantel`, `aermel-paillette`, `aermel-parka`, `aermel-pulli`, `aermel-punkte`, `aermel-regen`, `aermel-rippe`, `aermel-blumen-o`, `aermel-hemd-o`, `aermel-karo-o`, `aermel-polo-o`, `aermel-schrank-o`, `aermel-tshirt-o`
+- **Arm (für `aermel`)**: `arm-nackt`, `arm-schlank-o`, `arm-tattoo-u`
+- **Rock**: `rock-brokat`
+- **Hose**: `hose-anzug`, `hose-cargo`, `hose-grau`, `hose-hell`, `hose-jeans`, `hose-raute`, `hose-roehre`, `hose-schwarz`, `hose-breit-o`, `hose-kurz-o`
+- **Bein (für `hose`)**: `bein-glatt`, `bein-nackt-u`, `bein-socke-u`
+- **Schuh**: `schuh-braun`, `schuh-gummi`, `schuh-holz`, `schuh-lack`, `schuh-lauf`, `schuh-leinen`, `schuh-mokassin`, `schuh-pumps`, `schuh-puschel`, `schuh-sandale`, `schuh-stiefelette`, `schuh-wander`
+- **Weitere**: `a-auge`, `a-brille`, `a-kopf`, `a-mund`, `a-oberarm`, `a-rumpf`, `a-schenkel`, `a-schuh`, `a-unterarm`, `a-wade`, `b-auge`, `b-brille`, `b-kopf`, `b-mund`, `b-oberarm`, `b-rumpf`, `b-schenkel`, `b-schuh`, `b-unterarm`, `b-wade`, `c-auge`, `c-kappe`, `c-kopf`, `c-mund`, `c-oberarm`, `c-rumpf`, `c-schenkel`, `c-schuh`, `c-streif`, `c-unterarm`, `c-wade`, `d-auge`, `d-brille`, `d-kopf`, `d-mund`, `d-oberarm`, `d-rumpf`, `d-schenkel`, `d-schuh`, `d-unterarm`, `d-wade`, `h-greift`, `h-locker`, `h-offen`, `handy`, `l-greift`, `l-locker`, `l-offen`, `traeger`
+
+## Bildquellen
+
+Abgerufen am 28.12.2026, alle CC0. Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json`.
+
+- **ISO Republic** (45): [1](https://isorepublic.com/photo/woman-holding-yellow-flowers/), [2](https://isorepublic.com/photo/elderly-grandmother/), [3](https://isorepublic.com/photo/grandma/), [4](https://isorepublic.com/photo/bearded-man-wearing-hat/), [5](https://isorepublic.com/photo/male-hiker/), [6](https://isorepublic.com/photo/hipster-man-bicycle/), [7](https://isorepublic.com/photo/man-drinking-whisky/), [8](https://isorepublic.com/photo/angry-man/), [9](https://isorepublic.com/photo/female-hiking-camping/), [10](https://isorepublic.com/photo/romantic-couple-street/), [11](https://isorepublic.com/photo/man-on-scooter/), [12](https://isorepublic.com/photo/brown-shoes/), [13](https://isorepublic.com/photo/dating-couple/), [14](https://isorepublic.com/photo/black-shoe/), [15](https://isorepublic.com/photo/sports-shoe/), [16](https://isorepublic.com/photo/man-in-work-boots/), [17](https://isorepublic.com/photo/woman-straw-hat/), [18](https://isorepublic.com/photo/casual-man-on-phone/), [19](https://isorepublic.com/photo/man-in-glasses/), [20](https://isorepublic.com/photo/male-model/), [21](https://isorepublic.com/photo/hipster-crowd/), [22](https://isorepublic.com/photo/drinking-red-wine/), [23](https://isorepublic.com/photo/barcelona-biker/), [24](https://isorepublic.com/photo/gay-male/), [25](https://isorepublic.com/photo/wedding-couple/), [26](https://isorepublic.com/photo/couple-kissing/), [27](https://isorepublic.com/photo/happy-couple-dating/), [28](https://isorepublic.com/photo/camping-hiking-group/), [29](https://isorepublic.com/photo/selfie-women-friends/), [30](https://isorepublic.com/photo/woman-business-person/), [31](https://isorepublic.com/photo/woman-natural-outdoor/), [32](https://isorepublic.com/photo/woman-singing-performer/), [33](https://isorepublic.com/photo/tattoo-woman-portrait/), [34](https://isorepublic.com/photo/woman-fashion-waist/), [35](https://isorepublic.com/photo/woman-fashion-jewelry/), [36](https://isorepublic.com/photo/woman-glasses-fashion/), [37](https://isorepublic.com/photo/man-beard-flowers/), [38](https://isorepublic.com/photo/hipster-man-sitting/), [39](https://isorepublic.com/photo/smiling-female-portrait/), [40](https://isorepublic.com/photo/young-female-portrait/), [41](https://isorepublic.com/photo/female-fashion-portrait/), [42](https://isorepublic.com/photo/man-interior-portrait/), [43](https://isorepublic.com/photo/old-man/), [44](https://isorepublic.com/photo/people-browsing-phone/), [45](https://isorepublic.com/photo/group-fashion-people/)
+- **Nappy** (13): [1](https://nappy.co/photo/woman-doing-digital-content-creation%2BvqmGXEQ86XzKJzXlj0kwD), [2](https://nappy.co/photo/man-in-gym%2B9roQbWXHcF4ZzLuAStVnb), [3](https://nappy.co/photo/portrait%2BHRZSV2mFHrgiFu9t9k0tL), [4](https://nappy.co/photo/woman-posing%2BNXp21eGVuY6aO2aCSsnXY), [5](https://nappy.co/photo/male-portrait%2BHQAHsru2fL0LpqpoO72AH), [6](https://nappy.co/photo/woman-with-blazer%2B3OGeJ9_Al1g7ERA2fREdQ), [7](https://nappy.co/photo/man-in-suit%2B5ChqIJeCtA5-GcyU8IyIz), [8](https://nappy.co/photo/holding-poster%2BvLX6NrYYxQDXF9lsttagj), [9](https://nappy.co/photo/holding-poster%2BwsIvzOjnrL8IoSrQnint7), [10](https://nappy.co/photo/woman-posing-on-street%2BGuKZJUXxTp62NZUEyavEr), [11](https://nappy.co/photo/girl-wearing-sneakers%2BxJf3exPfa0A1kyiMLo1zU), [12](https://nappy.co/photo/black-studio%2BKcO-oOD5YGiDPWINNSUO6), [13](https://nappy.co/photo/man-holding-a-phone%2B3F882CiXHzRk7Pkq940Uh)
+- **Negative Space** (11): [1](https://negativespace.co/woman-portrait-outdoor-black/), [2](https://negativespace.co/senior-couple-home/), [3](https://negativespace.co/man-hipster-beard/), [4](https://negativespace.co/bear-glasses-model-man/), [5](https://negativespace.co/man-suit-beard-tie/), [6](https://negativespace.co/girl-hat-fashion/), [7](https://negativespace.co/woman-hat-fashion/), [8](https://negativespace.co/woman-sunglasses/), [9](https://negativespace.co/woman-smile-sunglasses/), [10](https://negativespace.co/girl-woman-sunglasses-retro/), [11](https://negativespace.co/woman-natural-smiling/)
+- **Skitterphoto** (4): [1](https://skitterphoto.com/photos/12183/david), [2](https://skitterphoto.com/photos/8763/the-thinker), [3](https://skitterphoto.com/photos/8760/ben), [4](https://skitterphoto.com/photos/7377/rubber-boots)
+- **WordPress Photos** (13): [1](https://wordpress.org/photos/photo/87968da2fd/), [2](https://wordpress.org/photos/photo/56165c2534/), [3](https://wordpress.org/photos/photo/6436b255fc/), [4](https://wordpress.org/photos/photo/7506b255f5/), [5](https://wordpress.org/photos/photo/336685c146/), [6](https://wordpress.org/photos/photo/9716857167/), [7](https://wordpress.org/photos/photo/3636409391/), [8](https://wordpress.org/photos/photo/60864d3ab4/), [9](https://wordpress.org/photos/photo/68766af292/), [10](https://wordpress.org/photos/photo/60864d3ab4/), [11](https://wordpress.org/photos/photo/58968620c9/), [12](https://wordpress.org/photos/photo/7096a25b51/), [13](https://wordpress.org/photos/photo/716ae019f7/)

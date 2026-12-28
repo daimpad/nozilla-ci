@@ -25,7 +25,7 @@ Live durchsuchbar: **[CI-Portal](https://daimpad.github.io/nozilla-ci/ci/)**
 **Video, figures, places, voice** (details on demand)
 
 Core rules that always hold:
-- People are always the house figure: white with ink outline, never green; only living things are round, things are square, radius 0, except what DINGE.md „Was rund ist“ names (wheels, lenses); exactly one mark per person, no clothing; at most three figures per picture
+- People are always the house figure (only exception: collage figures cut from CC0 photos, inhabitants of the fantasy world, never in the everyday scene, COLLAGE.md): white with ink outline, never green; only living things are round, things are square, radius 0, except what DINGE.md „Was rund ist“ names (wheels, lenses); exactly one mark per person, no clothing; at most three figures per picture
 - One green spot per picture, and only for the thing the shot is about or a check sign; no gradients, no opacity fades, no blur, no cast shadows
 - One perspective per picture (all flat or all isometric), no horizon line, equal line weight at equal distance, round clouds in scenes, water with moiré (VIDEO.md §4, §7); feet never slide, no hopping on the spot, bending runs through the whole body, when walking one leg is always behind the body, turning back is one continuous turn, seen from behind the arms hang beside the body (FIGUR.md, Bewegung); the hand has a front and a back: the thumb points up or back to the body, never down; the far shoulder is never visible
 - Black surfaces as contrast: machines, tools and the thing the shot is about are often black where it looks natural, never the whole picture; an open door or hatch with nothing behind it is black, at least moiré (EFFEKTE.md, Zeichnen)
@@ -49,6 +49,7 @@ Before working in an area, read its rule file. [`KURZREFERENZ.md`](./KURZREFEREN
 | Things | [`DINGE.md`](./DINGE.md) | Dinge |
 | Metaphors and special effects (normal scenes, as often as they fit) | [`EFFEKTE.md`](./EFFEKTE.md), [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md) | Special effects |
 | Someone does something with a thing (carries, hands over, writes, stamps) | [`HANDLUNG.md`](./HANDLUNG.md), [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md) | Special effects |
+| Collage figures (28 people cut from photos, kit of parts) | [`COLLAGE.md`](./COLLAGE.md), [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) | Special effects |
 | Places and moods | [`ORTE.md`](./ORTE.md) | Orte |
 | Speaker text and voice-over | [`SPRACHE.md`](./SPRACHE.md), VIDEO.md §8 | Voice & Tone |
 | Names | [`NAMEN.md`](./NAMEN.md) | Names |

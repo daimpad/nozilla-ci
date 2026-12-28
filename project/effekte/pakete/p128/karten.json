@@ -1,0 +1,16 @@
+[
+ {
+  "id": "klappmensch",
+  "js": "p128klappmensch",
+  "nr": 1267,
+  "name": "Klappmensch",
+  "kategorie": "themenbilder",
+  "text": "Ein Klappbuch, wie Kinder es kennen, nur steht oben „Zielgruppe“ darüber. Die gezeichnete Figur blättert Kopf, Rumpf und Beine einzeln um, und aus Fotoschnipseln entstehen Menschen, die es so nicht gibt. Links steht zu jedem Streifen eine Eigenschaft. Endlich passt alles zusammen: 71 Jahre, Imker, hat keine Zeit. Der Imker steigt aus dem Buch und geht. Es passt zu Personas, Zielgruppen und Annahmen über Menschen, die niemand gefragt hat.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 300,
+   "danach": "steht",
+   "zweck": "Personas und Zielgruppen ohne echte Menschen"
+  }
+ }
+]

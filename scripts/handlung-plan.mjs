@@ -21,7 +21,15 @@ for (const d of ["kern.js", ...fs.readdirSync(KERN).filter(d => d.endsWith(".js"
   /* Alle Requisiten teilen sich einen Namensraum; ohne diese Prüfung gewönne still die zuletzt geladene Datei */
   if (d.startsWith("requisiten-")) for (const [n, r] of Object.entries(vm.runInContext("REQUISIT", c))) { if (stamm[n] && stamm[n][0] !== r) doppelt.push(`${n}: steht in ${stamm[n][1]} und in ${d}`); if (stamm[n]?.[0] !== r) stamm[n] = [r, d]; }
 }
+/* Die Schnipsel der Collagefiguren (COLLAGE.md) nur, wenn eine vorkommt: Aus ihnen kommen Maße und Gelenke */
+let collage = false;
+function ladeCollage() {
+  if (collage) return; collage = true;
+  const lade = vm.runInContext("COLLAGE.lade", c);
+  for (const s of ["gross", "mittel", "klein"]) lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `teile-${s}.json`), "utf8")));
+}
 c.probe = ({ stueck, zeiten }) => {
+  if ((stueck.figuren || []).some(f => f.collage)) ladeCollage();
   /* Der Kopf ändert am Plan nichts; ein leerer genügt */
   const wer = [...new Set((stueck.figuren || []).map(f => f.aussehen ? f.aussehen.join("+") : f.wer || "").filter(Boolean))];
   const H = vm.runInContext("HANDLUNG", c).plane(stueck, zeiten || {}), koepfe = vm.runInContext("KOPF", c);
