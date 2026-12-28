@@ -109,7 +109,7 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 
 | Datei | Aufgabe |
 |---|---|
-| `project/effekte/kern/collage-stile.js` | die 54 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
+| `project/effekte/kern/collage-stile.js` | die 57 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
 | `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |
