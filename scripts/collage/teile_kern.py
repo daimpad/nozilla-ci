@@ -28,8 +28,8 @@ HINTEN = {"kopf-bommel": (965, *LANG), "kopf-scheitel": (0, *KURZ), "kopf-bob": 
 # Rücken: welches Stück des Rumpfs (Anteile an Breite und Höhe) den Stoff liefert, ohne Knöpfe, Revers und Hände
 RUECKEN = {"a-rumpf": (.62, .35, .9, .9), "rumpf-anzug": (.08, .35, .34, .95), "rumpf-daune": (.03, .3, .2, .95), "rumpf-parka": (.28, .42, .58, .9), "c-rumpf": (.72, .15, 1, .95), "d-rumpf": (.72, .15, .98, .95), "rumpf-jacke": (.74, .25, .95, .9),
            "rumpf-jeans": (.74, .25, .92, .95), "rumpf-kugel": (.55, .04, .95, .5), "rumpf-kaiser": (0, .08, .3, .95), "rumpf-polo": (.08, .5, .6, .92), "rumpf-schrank": (.6, .15, .88, .95), "rumpf-hemd": (.45, .2, .9, .95),
-           "rumpf-krawatte": (.82, .35, .96, .9), "rumpf-weiss": (.62, .42, .92, .66), "rumpf-fliege": (.76, .25, .94, .55), "rumpf-bluse": (.62, .12, .92, .42), "rumpf-traeger": (.55, .3, .8, .55),
-           "rumpf-tweed": (.1, .48, .44, .95), "rumpf-koralle": (.76, .2, .93, .6), "rumpf-sakko": (.55, .2, .82, .6), "rumpf-guertel": (.62, .22, .82, .46), "rumpf-kragen": (.16, .42, .5, .8), "rumpf-haekel": (.6, .15, .95, .6), "rumpf-raglan": (.55, .25, .85, .52), "rumpf-karohemd": (.62, .2, .95, .62)}
+           "rumpf-krawatte": (.82, .35, .96, .9), "rumpf-weiss": (.62, .42, .92, .66), "rumpf-fliege": (.76, .25, .94, .55), "rumpf-bluse": (.62, .12, .92, .42), "rumpf-traeger": (.5, 0, 1, 1),
+           "rumpf-tweed": (.1, .48, .44, .95), "rumpf-koralle": (.76, .2, .93, .6), "rumpf-sakko": (.55, .2, .82, .6), "rumpf-guertel": (.3, .3, .46, .75), "rumpf-kragen": (.16, .42, .5, .8), "rumpf-haekel": (.6, .15, .95, .6), "rumpf-raglan": (.55, .25, .85, .52), "rumpf-karohemd": (.62, .2, .95, .62)}
 def kachel(name, src, mitte, b, h, winkel=0):
     """Stoffmuster aus einem kleinen Ausschnitt: gedreht und gespiegelt aneinandergesetzt"""
     M = cv2.getRotationMatrix2D(mitte, winkel, 1); M[:, 2] += (b / 2 - mitte[0], h / 2 - mitte[1])

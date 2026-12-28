@@ -89,7 +89,7 @@ def katalog(hoch):
           "In `{\"wie\": Name, …}` ersetzt jedes Feld ein Teil. Ärmel und Hose nennen das Paar ohne `-o` (oben) und `-u` (unten) oder beide einzeln als Liste. "
           "Teile mit `a-` bis `d-` stammen von `lockig`, `rundbrille`, `kappe` und `blumenbart`.", ""]
     # nicht zum Aussuchen: Rückansichten, halbe Augenstreifen, Mimik und Kiefer wählt collage.js selbst
-    teile = sorted(t for t in C.schnipsel("mittel") if not re.search(r"^lippen-.*-d$|-(h|li|re|kinn)$|^(kinn-|zu-|kneift$|braue$)", t))
+    teile = sorted(t for t in C.schnipsel("mittel") if not re.search(r"^(lippen|augen)-.*-d$|-(h|li|re|kinn)$|^(kinn-|zu-|kneift$|braue$)", t))
     for v, titel in GRUPPEN.items():
         namen = [t for t in teile if t.startswith(v + "-")]
         paare = [t[:-2] for t in namen if t.endswith("-o") and t[:-2] + "-u" in namen] if v in ("aermel", "arm", "hose", "bein") else []

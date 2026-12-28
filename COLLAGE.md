@@ -41,6 +41,7 @@ Statt eines Namens steht für eine neue Person `{"wie": "bob", "hut": "hut-helm"
 | `rumpfMass`, `rockMass` | Paar [breit, hoch] |
 | `armMass`, `beinMass` | Paar [lang, dick] |
 | `halsLang`, `halsDick` | nur mit `hals` |
+| `hutLage` | [quer, tief] oder [quer, tief, Drehung]: rückt den Hut, in Augenabständen und Grad |
 
 Zu beachten:
 
@@ -72,6 +73,18 @@ Handlungen in der Sicht `nah` benutzen weiter die gezeichnete Hand ([`HAND.md`](
 - **Raster aus Tinte**, 1 Bit, weißer Rand und Schnittkante. Keine Grautöne, keine Schatten.
 - **Drei Rasterstufen**, gewählt nach der Größe im Bild: `gross` über 620 Bildpunkten, `mittel` über 320, darunter `klein`. Je kleiner, desto gröber das Raster und desto härter der Kontrast, damit ein Gesicht auch auf dem Handy lesbar bleibt.
 - **Legetrick:** Alle drei Bilder eine neue Lage, die Hausfigur daneben bewegt sich fließend. Daran erkennt man die beiden Welten.
+
+## Sitz der Glieder
+
+Größen dürfen übertrieben sein, der Zusammenhang nicht: Jedes Glied sitzt dort, wo es beim Menschen sitzt. Diese Regeln stehen in `collage.js` und gelten für jede Kombination:
+
+- **Kopf:** Er sitzt über der Mitte der Schultern und ragt höchstens sieben Hundertstel seiner Breite nach vorn. Augen, Nase, Mund und Körper schauen in dieselbe Richtung; ein Kopf aus einem Foto mit Blick nach rechts wird gespiegelt (`spiegel`).
+- **Gesicht:** Augenstreifen und Lippen liegen auf der Achse des Gesichts und enden an seiner Kante. Dunkle Gesichter bekommen dunkle Streifen (`ton`).
+- **Arme:** Die Fingerspitzen enden zwischen Hüfte und Mitte des Oberschenkels. Die Länge folgt daraus, `armMass` ändert sie nur in diesem Rahmen. Greift die Hand nah an der Schulter, verkürzt sich der Arm, damit der Ellbogen am Körper bleibt.
+- **Hände:** Sie stecken im Ärmel. Am nackten Arm läuft das Raster ohne Kante weiter.
+- **Beine:** Der Schuh steckt unter dem Hosenbein, bei Stiefel und Sandale liegt er darüber. Beim Sitzen endet ein langer Rock am Boden.
+
+Was nur einen Kopf betrifft (`lippe`, `auge`, `kinnLage`, `kopfLage`, `ton`, `spiegel`), steht in `COLLAGE_KOPF` in `collage-stile.js`. Ein neues Teil wird von vorn, von hinten, sitzend, im Gehen und klein angesehen, bevor es bleibt.
 
 ## Was nie vorkommt
 

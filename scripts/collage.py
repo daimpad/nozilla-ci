@@ -11,7 +11,7 @@ KERN, SCHNIPSEL = (os.path.join(CI, "project", "effekte", x) for x in ("kern", "
 STUFEN = ("gross", "mittel", "klein")
 HAENDE = ("greift", "locker", "offen", "zeigt", "daumen")
 MIMIK = ("kneift", "braue", *("lippen-" + n for n in ("ruhig", "ernst", "laechelt", "lacht", "spricht", "o")))
-ZWEITON = ("lippen-ruhig", "lippen-ernst", "lippen-laechelt", "lippen-spricht", "lippen-rot")       # gibt es dunkler für dunkle Gesichter (-d)
+ZWEITON = ("lippen-ruhig", "lippen-ernst", "lippen-laechelt", "lippen-spricht", "lippen-rot", "augen-hell", "augen-alt", "augen-zorn", "augen-wimpern")       # gibt es dunkler für dunkle Gesichter (-d)
 # Ansicht von hinten, wie RUECK in collage.js: Köpfe im Profil und ohne Kinn leihen sich einen anderen
 RUECK = {"a-kopf": "kopf-locken-h", "b-kopf": "kopf-scheitel-h", "c-kopf": "kopf-oma-h", "d-kopf": "kopf-kurz-h", "kopf-glatze": "kopf-ei-h", "kopf-stoppel": "kopf-oma-h",
          "kopf-lacht": "kopf-scheitel-h", "kopf-lang": "kopf-blume-h", "kopf-kaiser": "kopf-blume-h", "kopf-spiegel": "kopf-maehne-h", "kopf-kuss": "kopf-krause-h"}
@@ -35,7 +35,7 @@ def stile():
 
 
 def koepfe():
-    """Was zu jedem Kopf gehört: kinn, lippe, ton, blind, stumm (collage-stile.js)."""
+    """Was zu jedem Kopf gehört: kinn, lippe, auge, ton, blind, stumm, Lagen (collage-stile.js)."""
     return _tabellen()[1]
 
 
@@ -59,9 +59,9 @@ def teile(wer):
     einzeln = [c.get(k) for k in ("kopf", "mund", "kinn", "augen", "brille", "hut", "hals", "kragen", "rumpf", "rock", "schuh")]
     alle = [t for t in einzeln if t] + (["traeger"] if c.get("hosentraeger") else []) + paar(c["aermel"]) + paar(c["hose"]) \
         + [f"{c.get('hand', 'l')}-{h}" for h in HAENDE] + ["arm-schlank-o", "zu-" + c.get("ton", "l"), *MIMIK] \
-        + [RUECK.get(c[k], f"{c[k]}-h") for k in ("kopf", "rumpf")] + (["hut-kapuze-h"] if c.get("hut") == "hut-kapuze" else []) \
-        + ([c["augen"] + "-li", c["augen"] + "-re"] if c.get("augen") else [])
-    return [t + "-d" if c.get("ton") == "d" and t in ZWEITON else t for t in alle]
+        + [RUECK.get(c[k], f"{c[k]}-h") for k in ("kopf", "rumpf")] + (["hut-kapuze-h"] if c.get("hut") == "hut-kapuze" else [])
+    ton = lambda t: t + "-d" if c.get("ton") == "d" and t in ZWEITON else t
+    return [ton(t) for t in alle] + ([ton(c["augen"]) + x for x in ("-li", "-re")] if c.get("augen") else [])
 
 
 def pruefe(wer):
@@ -79,6 +79,9 @@ def pruefe(wer):
         elif k in PAARE:
             if not isinstance(v, list) or len(v) != 2 or not all(type(x) in (int, float) and PAARE[k][0] <= x <= PAARE[k][1] for x in v):
                 return f"collage: {k} ist ein Paar von Zahlen von {PAARE[k][0]} bis {PAARE[k][1]}"
+        elif k == "hutLage":
+            if not isinstance(v, list) or len(v) not in (2, 3) or not all(type(x) in (int, float) for x in v) or max(map(abs, v[:2])) > 3:
+                return "collage: hutLage ist [quer, tief] oder [quer, tief, Drehung], in Augenabständen und Grad"
         elif k in SCHALTER:
             if type(v) is not bool:
                 return f"collage: {k} ist true oder false"
