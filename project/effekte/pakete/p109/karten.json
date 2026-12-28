@@ -1,0 +1,137 @@
+[
+ {
+  "id": "zwoelf-klingeln-zwei-wohnungen",
+  "js": "p109klingel",
+  "nr": 1090,
+  "name": "Zwölf Klingeln, zwei Wohnungen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur mit Paket drückt an einem Brett mit zwölf Klingeln eine nach der anderen, und es kommt nur Staub. Dann zeigt die Kamera das Haus: Es hat genau zwei Wohnungen. Beim Druck auf alle zugleich gehen zwei Fenster auf, und die zehn übrigen Schilder fallen ab. Es passt zu Datenleichen: Einträge, zu denen es nichts mehr gibt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einträge ohne Gegenstück"
+  }
+ },
+ {
+  "id": "kaffee-fuer-den-leeren-platz",
+  "js": "p109kaffee",
+  "nr": 1091,
+  "name": "Kaffee für den leeren Platz",
+  "kategorie": "themenbilder",
+  "text": "Jeden Morgen wird an einem leeren Platz Kaffee eingeschenkt. Die Tasse wartet, wird müde und schläft ein. Dann setzt sich jemand Neues, trinkt den Kaffee und fragt, für wen der eigentlich war. Niemand weiß es. Es passt zu Datenleichen: Eine Gewohnheit läuft weiter, obwohl ihr Anlass längst fort ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Gewohnheit überlebt ihren Anlass"
+  }
+ },
+ {
+  "id": "haus-im-einmachglas",
+  "js": "p109glas",
+  "nr": 1093,
+  "name": "Haus im Einmachglas",
+  "kategorie": "themenbilder",
+  "text": "Eine Wolke pustet ein Haus einfach davon. Die Figur rennt weit weg zu einem Regal mit Einmachgläsern. Zwischen Gurken und Kirschen steht dasselbe Haus in klein, mit Licht im Fenster. Zurück am leeren Grundstück schüttelt sie es aus dem Glas, und es steht wieder da. Es passt zur Datensicherung: Eine Kopie hilft, wenn sie an einem anderen Ort liegt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Kopie an einem anderen Ort"
+  }
+ },
+ {
+  "id": "tabelle-im-eisfach",
+  "js": "p109eis",
+  "nr": 1094,
+  "name": "Tabelle im Eisfach",
+  "kategorie": "themenbilder",
+  "text": "Eine Tabelle tanzt durch die Küche. Mitten in der Drehung wird sie gepackt und ins Eisfach gestellt. Vor dem Fenster zieht ein ganzes Jahr vorbei. Wieder herausgeholt, knackt das Eis, und sie dreht genau dieselbe Drehung zu Ende. Es passt zum Schnappschuss: Ein Stand wird festgehalten und später unverändert fortgesetzt.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Stand einfrieren und später fortsetzen"
+  }
+ },
+ {
+  "id": "foto-vor-der-baustelle",
+  "js": "p109foto",
+  "nr": 1095,
+  "name": "Foto vor der Baustelle",
+  "kategorie": "themenbilder",
+  "text": "Klick: Eine Baustelle wird fotografiert, und das Foto hängt gleich darauf groß davor. Dahinter wächst das Haus Stockwerk um Stockwerk, der Kran fährt ab, jemand winkt schon aus dem Fenster. Auf dem Foto steht der Kran immer noch. Es passt zum Schnappschuss: Festgehalten ist nur ein Zeitpunkt, die Wirklichkeit läuft weiter.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "festgehaltener Stand, weiterlaufende Wirklichkeit"
+  }
+ },
+ {
+  "id": "tapeten-mit-klinken",
+  "js": "p109tapete",
+  "nr": 1096,
+  "name": "Tapeten mit Klinken",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur tapeziert dasselbe Zimmer immer wieder neu, Schicht auf Schicht. Jede Fassung behält am Rand ihre Klinke. Ein Zug an der dritten, und die jüngeren schwingen wie eine Tür zur Seite: Da ist die Wand von damals wieder, samt Bild und Blumentopf. Es passt zum Versionieren: Frühere Fassungen bleiben aufrufbar.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "frühere Fassungen bleiben aufrufbar"
+  }
+ },
+ {
+  "id": "abgerissene-blaetter-im-ordner",
+  "js": "p109block",
+  "nr": 1097,
+  "name": "Abgerissene Blätter im Ordner",
+  "kategorie": "themenbilder",
+  "text": "Auf einem Block entsteht ein Haus, Blatt für Blatt weitergezeichnet. Jedes abgerissene Blatt fliegt in den Ordner, der es gern verschluckt. Das vierte misslingt gründlich und wird zur Kugel. Eine große Hand zieht das dritte wieder heraus und hängt es auf den Block. Es passt zum Versionieren: Man kommt immer zur vorigen Fassung zurück.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "zur vorigen Fassung zurück"
+  }
+ },
+ {
+  "id": "buch-so-gross-wie-ein-haus",
+  "js": "p109buch",
+  "nr": 1098,
+  "name": "Buch so groß wie ein Haus",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur sucht eine Birne in einem Buch, das so groß ist wie ein Haus. Jede Seite muss sie im Laufschritt umwenden, bis ihr die Luft ausgeht. Eine zweite zieht am kleinen grünen Reiter, die Seiten rauschen, und das Buch liegt an der richtigen Stelle offen. Es passt zum Indizieren: nachschlagen statt alles durchblättern.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "nachschlagen statt durchblättern"
+  }
+ },
+ {
+  "id": "klingelschnur-am-heuhaufen",
+  "js": "p109heu",
+  "nr": 1099,
+  "name": "Klingelschnur am Heuhaufen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur steckt kopfüber im Heuhaufen und sucht die Nadel. Sie findet eine Gabel und einen Schuh. Eine zweite kommt dazu und zieht einmal an der Klingelschnur: Es läutet, und die Nadel schwebt oben aus dem Heu. Es passt zum Indizieren: Ein gezielter Zugriff ersetzt das Durchwühlen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "gezielter Zugriff im großen Bestand"
+  }
+ }
+]

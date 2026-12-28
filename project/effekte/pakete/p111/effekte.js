@@ -321,14 +321,14 @@ const p111marke = (() => {
     P.forEach((p, i) => {
       const t = frei.find(q => q.an && q.bei === i); if (!t) { s += stelle(p).svg; return; }
       const z2 = ZIEH2 + i * 4, zeigt = f >= ZIEH[i] && f < TAUSCH - 8 || f >= z2, inh = t.i, H = Q_[i].haende[1], auf = f < TAUSCH ? sanft(lin(f, ZIEH[i], 8)) * (1 - sanft(lin(f, TAUSCH - 16, 8))) : sanft(lin(f, z2, 8));
-      const kn = marke(t.t.marke[0], t.t.marke[1] + 22, schwing(inh), inh + 1, 1, GRUEN), faden = strich(`M${ecken([t.t.marke])}v-10`, 3);
+      const kn = marke(t.t.marke[0], t.t.marke[1] + 22, schwing(inh), inh + 1, 1, inh === 2 ? GRUEN : WEISS), faden = strich(`M${ecken([t.t.marke])}v-10`, 3);
       /* Kopf und Hände noch einmal über dem Mantel */
       const g = p.g; s += stelle({ ...p, ding: "" }).svg + t.t.svg + faden + kn;
       const hut = `<clipPath id="p111gk${i}"><path d="M${p.x - 40 * g},${p.y - 140 * g}H${p.x + 40 * g}V${p.y - 63.5 * g}H${p.x - 40 * g}Z"/></clipPath><g clip-path="url(#p111gk${i})">${stelle({ ...p, arme: [{ winkel: [0, 0] }, { winkel: [0, 0] }] }).svg}</g>`; s += hut;
       if (zeigt && auf > 0.05) s += gedreht(H[0] + 4, H[1], 12, `<g transform="scale(${r1(0.35 + 0.65 * auf)})">${DING[inh]}</g>`);
       Q_[i].haende.forEach((q, k) => { const tief = k === 1 && (f > ZIEH[i] - 5 && f < ZIEH[i] || f > z2 - 5 && f < z2); if (!tief) s += rundform([[-5, -4], [5, -5], [6.5, 3], [0, 6.5], [-6.5, 3]].map(([a, b]) => [q[0] + a * g, q[1] + b * g]), WEISS, 5); });
     });
-    for (const q of frei) if (!q.an) s += q.t.svg + strich(`M${ecken([q.t.marke])}v-10`, 3) + marke(q.t.marke[0], q.t.marke[1] + 22, schwing(q.i), q.i + 1, 1, GRUEN);
+    for (const q of frei) if (!q.an) s += q.t.svg + strich(`M${ecken([q.t.marke])}v-10`, 3) + marke(q.t.marke[0], q.t.marke[1] + 22, schwing(q.i), q.i + 1, 1, q.i === 2 ? GRUEN : WEISS);
     P.forEach((p, i) => { s += schlag(f - ZIEH[i], p.x + 30 * G, p.y - 70 * G, 74, 6, -2.6, -0.4, 30) + (f >= ZIEH2 ? schlag(f - ZIEH2 - i * 4, p.x + 30 * G, p.y - 70 * G, 74, 6, -2.6, -0.4, 30) : ""); });
     return kamera(...kam, s);
   });

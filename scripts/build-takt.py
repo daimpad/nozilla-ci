@@ -232,6 +232,21 @@ HAND = {
     "hand-aus-der-kommode": 206,
     "eckiges-ersatzrad": 172,
     "im-durchschnitt-knietief": 164,
+    "zwoelf-klingeln-zwei-wohnungen": 164,
+    "haus-im-einmachglas": 218,
+    "tabelle-im-eisfach": 208,
+    "foto-vor-der-baustelle": 197,
+    "tapeten-mit-klinken": 156,
+    "abgerissene-blaetter-im-ordner": 226,
+    "buch-so-gross-wie-ein-haus": 186,
+    "klingelschnur-am-heuhaufen": 168,
+    "steine-in-der-saftpresse": 222,
+    "wuerfel-im-wuerfel": 226,
+    "lampen-vor-der-schwarzen-tuer": 208,
+    "kamera-auf-dem-kurzen-bein": 176,
+    "zehn-kloetze-zu-einem": 142,
+    "ecke-himmel": 222,
+    "reissverschluss-mit-luecke": 98,
 }
 
 

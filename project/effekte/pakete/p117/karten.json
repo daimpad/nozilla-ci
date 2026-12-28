@@ -1,0 +1,137 @@
+[
+ {
+  "id": "steine-in-der-saftpresse",
+  "js": "p117presse",
+  "nr": 1170,
+  "name": "Steine in der Saftpresse",
+  "kategorie": "themenbilder",
+  "text": "In eine Saftpresse fallen drei Steine. Sie schaut skeptisch, nimmt drei Anläufe, bläht sich auf und verliert dabei Schrauben. Im Glas landet sehr feiner Kies, eine Hand steckt einen Strohhalm hinein, und er steht von selbst. Es passt zu Auswertungen, die sich mit unbrauchbaren Angaben redlich Mühe geben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "falsche Eingabe, nutzloses Ergebnis"
+  }
+ },
+ {
+  "id": "wuerfel-im-wuerfel",
+  "js": "p117wuerfel",
+  "nr": 1171,
+  "name": "Würfel im Würfel",
+  "kategorie": "themenbilder",
+  "text": "Links rollt ein Apfel in einen schwarzen Würfel, der Würfel rüttelt, und rechts kommt eine Birne heraus. Die Figur hebt die Haube ab, um nachzusehen, und darunter steht ein kleinerer schwarzer Würfel. Sie hebt auch diesen ab und findet einen noch kleineren, der ihr eine winzige Birne vor die Hand rollt. Es passt zu Erklärungen, die nur auf die nächste Unklarheit führen.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Einblick, der nichts erklärt"
+  }
+ },
+ {
+  "id": "lampen-vor-der-schwarzen-tuer",
+  "js": "p117lampen",
+  "nr": 1172,
+  "name": "Lampen vor der schwarzen Tür",
+  "kategorie": "themenbilder",
+  "text": "Zwei Figuren leuchten in eine offene schwarze Tür. Zurück kommen zwei Lichter, die jede Bewegung mitmachen und ausgehen, wenn die Lampe ausgeht. Ins Protokoll kommen zwei Taschenlampen und ein Haken. Es passt zu Systemen, die auf Nachfragen nur die Frage zurückgeben.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Nachfragen ohne Erklärung"
+  }
+ },
+ {
+  "id": "der-gerade-baum",
+  "js": "p117baum",
+  "nr": 1173,
+  "name": "Der gerade Baum",
+  "kategorie": "themenbilder",
+  "text": "Auf einer ansteigenden Allee stehen alle Bäume aufrecht, nur einer steht schief. Die Figur prüft ihn mit der Messlatte, hängt ihm ein Meldeschild um, und eine zweite schüttelt den Kopf. Dann richtet sich das Bild auf: Der Weg ist eben, der gemeldete Baum ist der einzige gerade, und Bäume, Laternen, Bank und Figuren sind schief. Es passt zu Verzerrungen, die niemand bemerkt, weil der Maßstab selbst schief ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 262,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "der Maßstab selbst ist schief"
+  }
+ },
+ {
+  "id": "kamera-auf-dem-kurzen-bein",
+  "js": "p117kurzesbein",
+  "nr": 1174,
+  "name": "Kamera auf dem kurzen Bein",
+  "kategorie": "themenbilder",
+  "text": "Ein Fotoapparat steht auf einem Stuhl mit einem kurzen Bein, und auf allen Bildern ist die Stadt abschüssig. Der passende Keil liegt neben dem Stuhl. Die Figur hebt ihn auf, trägt ihn am Stuhl vorbei und schiebt ihn unter die Stadt. Nun ist das Bild gerade. Es passt zu Messungen, bei denen niemand den eigenen Standpunkt prüft.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 258,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "schiefer Standpunkt verzerrt jedes Bild"
+  }
+ },
+ {
+  "id": "zehn-kloetze-zu-einem",
+  "js": "p117kloetze",
+  "nr": 1176,
+  "name": "Zehn Klötze zu einem",
+  "kategorie": "themenbilder",
+  "text": "Zehn Klötze mit zehn Mienen stehen in einer Presse, einer wackelt und bekommt einen grünen Streifen. Die Presse macht aus allen einen einzigen, und der Streifen springt ab. Der Klotz passt in die Hand, nur weiß der Finger mit dem Streifen nicht mehr, wohin damit. Es passt zu Kennzahlen, in denen der Einzelfall verschwindet.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Zusammenfassen löscht Einzelheiten"
+  }
+ },
+ {
+  "id": "muscheln-im-sandhaufen",
+  "js": "p117muscheln",
+  "nr": 1177,
+  "name": "Muscheln im Sandhaufen",
+  "kategorie": "themenbilder",
+  "text": "Eine Figur siebt Sand und stellt drei große Muscheln auf Podeste. Hinter ihrem Rücken trägt ein Förderband alles fort, was durchfällt, und der Haufen wird größer als sie selbst. Darin glänzen lauter kleine Muscheln, eine rollt ihr bis an die Ferse. Es passt zu Filtern, die auch Brauchbares aussortieren.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 260,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "der Filter wirft auch Wertvolles weg"
+  }
+ },
+ {
+  "id": "ecke-himmel",
+  "js": "p117himmel",
+  "nr": 1178,
+  "name": "Ecke Himmel",
+  "kategorie": "themenbilder",
+  "text": "Drei Leute betrachten das Foto einer Baustelle, und jeder zeigt auf etwas, das stört. Eine große Hand klebt jedes Mal ein weißes Blatt darüber. Am Ende ist noch eine Ecke Himmel zu sehen, alle nicken, und das Bild bekommt einen Haken. Es passt zu Berichten, aus denen alles Unbequeme verschwunden ist.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 256,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "Weglassen, bis es allen gefällt"
+  }
+ },
+ {
+  "id": "reissverschluss-mit-luecke",
+  "js": "p117verschluss",
+  "nr": 1179,
+  "name": "Reißverschluss mit Lücke",
+  "kategorie": "themenbilder",
+  "text": "Ein Reißverschluss verbindet zwei Hälften einer Tabelle, und aus halben Bildern werden ganze. In der vierten Zeile fehlt links ein Zahn. Der Schieber hakt, wird weitergezogen, und von da an trifft ein halber Brief auf eine halbe Uhr. Es passt zu Tabellen, die über ein lückenhaftes Merkmal verbunden werden.",
+  "film": {
+   "lauf": "einmal",
+   "ende": 250,
+   "danach": "steht",
+   "gruen": true,
+   "zweck": "ein fehlender Schlüssel verschiebt alles"
+  }
+ }
+]
