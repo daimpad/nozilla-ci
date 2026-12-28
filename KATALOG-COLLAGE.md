@@ -10,42 +10,42 @@ Höhe in Bildpunkten bei der Vorgabe `g: 6`; die Hausfigur misst dort 570.
 
 | Nr. | Name | Wer | Höhe |
 |---|---|---|---|
-| 1 | `bommel` | Frau mit Bommelmütze und Daunenjacke | 665 |
+| 1 | `bommel` | Frau mit Bommelmütze und Daunenjacke | 660 |
 | 2 | `jeans` | älterer Mann in Jeansjacke | 610 |
 | 3 | `bob` | Frau mit Sonnenbrille und Faltenrock | 680 |
 | 4 | `wandern` | Wanderer mit Strickmütze und Parka | 630 |
 | 5 | `polo` | Mann mit eckiger Brille und Polohemd | 605 |
 | 6 | `helm` | Frau mit Motorrollerhelm und Punktebluse | 690 |
 | 7 | `karo` | bärtiger Mann mit Karohemd, kurzer Hose und Sandalen | 615 |
-| 8 | `traeger` | Mann mit Schnauzer und Hosenträgern | 620 |
+| 8 | `traeger` | Mann mit Sportbrille und Hosenträgern | 620 |
 | 9 | `blumen` | lachende Frau mit Blumenbluse | 625 |
 | 10 | `anzug` | alter Mann mit Schiebermütze und Anzug | 685 |
 | 11 | `kopftuch` | Frau mit wehendem Kopftuch und Gummistiefeln | 640 |
-| 12 | `strohhut` | alter Mann mit Rauschebart und Strohhut | 615 |
+| 12 | `strohhut` | alter Mann mit Rauschebart und Strohhut | 620 |
 | 13 | `riese` | sehr großer, schmaler Mann in Rautenhose und Holzschuhen | 805 |
 | 14 | `kugel` | kleiner Mann mit Kugelbauch und Hut | 375 |
 | 15 | `kaiser` | Mann in Kaiserrobe | 655 |
 | 16 | `oma` | winzige alte Frau mit großem Kopf | 320 |
 | 17 | `schrank` | sehr breiter Mann mit kleinem Kopf | 480 |
-| 18 | `regen` | Mann in Regenmantel mit Kapuze | 575 |
+| 18 | `regen` | Mann in Regenmantel mit Kapuze | 565 |
 | 19 | `ball` | Frau im weiten Rüschenkleid | 500 |
-| 20 | `vollhelm` | kleine Person mit geschlossenem Motorradhelm | 390 |
+| 20 | `vollhelm` | kleine Person mit geschlossenem Motorradhelm | 395 |
 | 21 | `langhals` | Frau mit sehr langem Hals und Schlapphut | 725 |
 | 22 | `gras` | alter Mann mit Grasschopf und langer Jacke | 645 |
 | 23 | `schirm` | kleine, breite Frau mit Schirm als Hut | 425 |
 | 24 | `wucht` | große, breite Frau mit Punktebluse | 620 |
 | 25 | `lockig` | Frau mit vielen Locken und Sonnenbrille | 550 |
-| 26 | `rundbrille` | junge Frau mit runder Brille | 610 |
-| 27 | `kappe` | lachender Mann mit Schirmmütze | 600 |
+| 26 | `rundbrille` | junge Frau mit runder Brille | 605 |
+| 27 | `kappe` | lachender Mann mit Schirmmütze | 595 |
 | 28 | `blumenbart` | Mann mit Blumen im Bart und Karosakko | 550 |
 | 29 | `krawatte` | stämmiger Mann mit Lockenkopf, Anzug und Krawatte | 665 |
 | 30 | `chefin` | Frau mit kurzem Haar, weißem Blazer und Punktkrawatte | 695 |
 | 31 | `fliege` | langhaariger Mann mit Fliege, Weste und Sakko | 610 |
-| 32 | `bluse` | Frau mit Spiegelbrille, weißer Bluse und engem Rock | 670 |
+| 32 | `bluse` | Frau mit Spiegelbrille, weißer Bluse und engem Rock | 665 |
 | 33 | `sonnenhut` | Frau mit großem Sonnenhut und Blumenkleid | 590 |
-| 34 | `strand` | barfüßiger Mann mit Pilotenbrille, Blätterhemd und kurzer Hose | 670 |
-| 35 | `sommerkleid` | runde Frau in Trägerkleid mit Streifenrock | 575 |
-| 36 | `ringel` | alter Mann mit Strohhut, Ringelshirt und Ringelsocken | 515 |
+| 34 | `strand` | barfüßiger Mann mit Pilotenbrille, Blätterhemd und kurzer Hose | 660 |
+| 35 | `sommerkleid` | runde Frau in Trägerkleid mit Streifenrock | 570 |
+| 36 | `ringel` | alter Mann mit Strohhut, Ringelshirt und Ringelsocken | 505 |
 | 37 | `tweed` | Mann mit Glatze und weißem Bart im Tweedanzug mit Krawatte | 595 |
 | 38 | `mantel` | große Frau mit langem Mantel, Bluse und Brosche | 665 |
 | 39 | `sakko` | bärtiger Mann mit Sakko über Jeanshemd | 590 |
