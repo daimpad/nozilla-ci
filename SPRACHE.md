@@ -9,21 +9,35 @@ kurz in [`VIDEO.md`](VIDEO.md) Abschnitt 8; was dort steht, gilt weiter. Die
 Wortlisten stehen als Daten in [`sprache.json`](sprache.json).
 
 Ziel ist eine gemeinsame Hausstimme für alle Serien: fachlich richtig, gern
-gehört, an wenigen Stellen witzig, nie platt. Entschieden am 18. 12. 2026
-(Konzept „Sprachregeln für Erklärvideos“). Eine Serie weicht nur mit einer
+gehört, durchgehend trocken, nie platt. Entschieden am 18. 12. 2026 (Konzept
+„Sprachregeln für Erklärvideos“), Erzählstil neu entschieden am 28. und
+29. 12. 2026. Eine Serie weicht nur mit einer
 eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
 
 ## 1 Erzählung
 
-* **Haltung.** Eine kleine Fallgeschichte mit Figuren trägt den Clip. Die
-  Stimme ordnet knapp ein.
-* **Anrede.** „Sie“ steht nur dort, wo die Stimme einordnet: Leitfrage,
-  Einordnung, Zusammenfassung, Abspann. Die Fallgeschichte steht in der
-  dritten Person.
-* **Bogen.** Problem, Wendung, Lösung. Die Geschichte beginnt mit einem
-  konkreten Problem, die Teile lösen es Schritt für Schritt, die
-  Zusammenfassung schließt den Bogen zum Anfang. Die Leitfrage bekommt eine
-  klare Antwort.
+* **Haltung: jemand, der dabei war** (entschieden am 28. 12. 2026, vorher
+  dritte Person). Eine Person erzählt in der ersten Person, was ihr passiert
+  ist. Was fachlich gilt, ordnet sie knapp in derselben Erzählung ein.
+* **Wer „ich“ sagt** (entschieden am 29. 12. 2026). Je Serie eine eigene
+  Person. Sie gehört zur erzählten Organisation, etwa zum Verein oder zur
+  Verwaltung, und bleibt eine Serie lang gleich.
+* **Anrede.** „Sie“ steht nur dort, wo die Stimme die Zuhörenden anspricht:
+  Leitfrage, Einordnung, Zusammenfassung, Abspann.
+* **Bogen: Alltag, der entgleist** (entschieden am 28. 12. 2026). Ein kleiner,
+  glaubwürdiger Fall wird Schritt für Schritt absurd und findet dann seine
+  Lösung. Er beginnt mit einem konkreten Problem, die Fachschritte lösen es,
+  die Zusammenfassung schließt den Bogen zum Anfang.
+* **Inhalt bleibt vollständig** (entschieden am 28. 12. 2026). Jeder Fachpunkt
+  bleibt im Text, eher wird der Film länger. Vor und nach dem Neuerzählen
+  werden die Fachpunkte abgeglichen.
+* **Leitfrage.** Sie bekommt eine klare Antwort. Stellt sie sich in der
+  Geschichte von selbst, entfällt ihre eigene Karte (Beispiel Daten-Serie,
+  Folge „Inventur“).
+* **Setzungen von Claude aus der ersten Folge,** rücknehmbar: Ein Rätsel läuft
+  durch die ganze Folge und löst sich kurz vor dem Schluss. Ein
+  wiederkehrender Gag kommt höchstens dreimal und jedes Mal verändert. Zahlen
+  in der Geschichte bleiben wenige und nachrechenbar.
 * **Hörbarkeit und Lesefluss.** Der Text fließt wie erzählte Prosa: Kurze,
   mittlere und einzelne längere Sätze wechseln, im Mittel etwa 10 bis 16
   Wörter. Was zusammengehört, steht in einem Satz, verbunden durch Nebensatz
@@ -46,12 +60,14 @@ eingetragenen Entscheidung ab (E-Nummer, Begründung, verworfene Alternative).
   „kurios, nicht wahr?“), kein Ausrufezeichen, keine drei Punkte und kein
   Gedankenstrich als Trommelwirbel. Der nächste Satz geht in der Sache
   weiter. Für die Stimme gilt dasselbe (Abschnitt 4).
-* **Dosis.** Zwei bis vier Stellen je Clip, höchstens eine je Teil, nie in
-  der Kernaussage. Der Auftritt eines Wesens (WESEN.md, TIERE.md) zählt mit.
-  Die Dosis gilt dem gesprochenen Text; Metaphern im Bild folgen der Regie
-  in VIDEO.md §7 und zählen nicht mit.
+* **Durchgehend trocken** (entschieden am 28. 12. 2026, vorher zwei bis vier
+  Stellen je Clip). Der Witz steckt in der ganzen Erzählweise und nicht in
+  einzelnen Stellen. Eine Obergrenze gibt es nicht. Die Kernaussage selbst
+  steht ernst und unverändert da, komisch ist, was ringsum geschieht.
+  Metaphern im Bild folgen der Regie in VIDEO.md §7.
 * **Grenzen.** Witz nur über Dinge, Abläufe und Situationen. Nie über
-  Menschen, die Zielgruppe, Verwaltung oder Politik.
+  Menschen, die Zielgruppe, Verwaltung oder Politik. Über sich selbst darf
+  die erzählende Person trocken berichten.
 * **Streichtest.** Eine Stelle bleibt nur, wenn sie ohne Erklärung trägt und
   die Sache genauer macht. Sonst wird sie gestrichen.
 
@@ -163,11 +179,12 @@ Je Kriterium: erfüllt, teilweise, nicht erfüllt, mit einem Satz Begründung.
 
 | Kriterium | erfüllt, wenn |
 |---|---|
-| Problem früh | Das Problem der Fallgeschichte steht in der ersten Szene nach der Leitfrage. |
+| Problem früh | Das Problem der Fallgeschichte steht in der ersten gesprochenen Szene. |
 | Bogen geschlossen | Die Zusammenfassung greift das Problem vom Anfang auf und beantwortet die Leitfrage. |
 | Begriffe verständlich | Jeder Fachbegriff erschließt sich aus der Szene, ein erklärender Halbsatz nur, wo der Kaltleser sonst nicht folgt; keine Definitionen; ein Ding heißt immer gleich; höchstens drei neue je Teil. |
 | Rhythmus | Der Text fließt: kurze, mittlere und einzelne längere Sätze wechseln, Zusammengehöriges ist verbunden, keine abgehackten Reihen kurzer Hauptsätze, kein Satz ohne Grund über 25 Wörtern, das Wichtige am Satzende. |
-| Witz | Zwei bis vier Stellen, höchstens eine je Teil, jede besteht den Streichtest und die Grenzen, keine wird angesagt oder kommentiert. Text und Bild am selben Moment zählen als eine Stelle. |
+| Erzählung | Eine Person, die dabei war, erzählt in der ersten Person, und es ist die Person der Serie. Ein kleiner Fall entgleist Schritt für Schritt und findet seine Lösung. Kein Fachpunkt fehlt. |
+| Witz | Der Ton ist durchgehend trocken, jede Stelle besteht den Streichtest und die Grenzen, keine wird angesagt oder kommentiert. |
 | Lesung | Laut gelesen ohne Stolpern: keine Abkürzungen, keine Klammern, keine Zahlenketten. |
 
 ### Auftrag für den Kaltleser
@@ -200,3 +217,9 @@ Alle vorhandenen Sprechertexte werden einmal nach Bewertungsbogen und
 Kaltleser geprüft, mit einem Bericht je Serie (entschieden am 18. 12. 2026).
 Alle Folgen werden neu vertont, auch die schon vertonten (entschieden am
 26. 12. 2026, vorher nur nach Entscheidung).
+
+Der Erzählstil aus Abschnitt 1 und 2 (Ich-Erzählung, durchgehend trocken) gilt
+für neue Texte und für jede Folge, die neu erzählt wird. Jede neu
+erzählte Folge wird freigegeben, bevor sie vertont wird; Maßstab ist die Folge „Inventur“ der Daten-Serie
+(freigegeben am 29. 12. 2026). Bis dahin bleiben die übrigen Texte, wie sie
+sind, und werden nicht wegen der dritten Person beanstandet.

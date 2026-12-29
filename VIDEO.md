@@ -363,7 +363,8 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   Teilen sind es so 4,1 s ohne Stimme.
 * Rahmen (entschieden am 17. 12. 2026): Jeder Film hat denselben Rahmen:
   Titel, Leitfrage, Teile, Zusammenfassung, Abspann. Die Abfolge der Teile
-  legt jede Serie in ihrer Erzählstruktur fest. Titel, Leitfrage,
+  legt jede Serie in ihrer Erzählstruktur fest. Stellt sich die Leitfrage in
+  der Geschichte von selbst, entfällt ihre Karte (SPRACHE.md 1). Titel, Leitfrage,
   Zusammenfassung und Abspann sind Rahmenkarten: Jede Zeile kommt mit einer
   eigenen Bewegung, zwischen zwei Bewegungen stehen 9 Bilder (0,3 s), zuletzt
   wächst der Marker, dann steht die Karte 33 Bilder. Ohne die Pause liest die
@@ -582,16 +583,17 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
 
 Erzählung, Witz, fachliche Prüfung und Prüfweg des Sprechertextes regelt
 [`SPRACHE.md`](SPRACHE.md), die Wortlisten stehen in
-[`sprache.json`](sprache.json) (entschieden am 18. 12. 2026). Kurz: Eine
-Fallgeschichte trägt den Clip (Problem, Wendung, Lösung), die Stimme ordnet
-ein; der Text fließt wie erzählte Prosa, ohne abgehackte Reihen kurzer
-Hauptsätze (im Mittel 10 bis 16 Wörter je Satz); zwei bis vier trockene Witzstellen aus der
-Sache, nie über Menschen, nie angesagt oder kommentiert; jeder Fakt wird in einer getrennten Sitzung gegen
+[`sprache.json`](sprache.json) (entschieden am 18. 12. 2026). Kurz: Jemand,
+der dabei war, erzählt in der ersten Person, je Serie eine eigene Person aus
+der erzählten Organisation; ein kleiner Alltagsfall entgleist Schritt für
+Schritt und findet seine Lösung, der Fachinhalt bleibt vollständig; der Text fließt wie erzählte Prosa, ohne abgehackte Reihen kurzer
+Hauptsätze (im Mittel 10 bis 16 Wörter je Satz); der Ton ist durchgehend trocken,
+der Witz kommt aus der Sache, nie über Menschen, nie angesagt oder kommentiert; jeder Fakt wird in einer getrennten Sitzung gegen
 die Quelle geprüft; vor der Vertonung liest ein Kaltleser.
 
 * Deutsch, direkt, kurze Verben statt Substantivketten. Anrede „Sie“ nur
-  dort, wo die Stimme einordnet; die Fallgeschichte steht in der dritten
-  Person.
+  dort, wo die Stimme die Zuhörenden anspricht; die Geschichte steht in der
+  ersten Person (entschieden am 28. 12. 2026, vorher dritte Person).
 * Zahlen im Sprechertext ausgeschrieben, im Bild als Ziffern. In Untertiteln und
   Transkript stehen Jahreszahlen und Tage vor einem Monat als Ziffern
   („2. Februar 2025“), alle übrigen Zahlen als Wort.
