@@ -445,6 +445,8 @@ const p40Socken = (() => {
 /* ---- 347 Kühlschrank der Daten ---- */
 /* Beschriftungen im Bild */
 const TEXTE = { packung: "PROFIL", datum: "12.03.", name: "WEBER" };
+/* Zweite Fassung mit anderer Aufschrift: Was auf Packung und Schild steht, gilt je Bild, die erste Fassung bleibt, wie sie ist */
+const beschriftet = (e, varianten, worte) => { const { baue, zeige } = e, erst = { ...TEXTE }; return { ...e, varianten, baue(svg, v) { this.worte = { ...erst, ...worte[v] }; baue.call(this, svg, v); }, zeige(f) { Object.assign(TEXTE, this.worte); zeige.call(this, f); } }; };
 const [p40Kuehl, p40Profil, p40Datum] = (() => {
   const R = "url(#p40f-r)", X0 = 820, X1 = 1370, Y0 = 118, Y1 = 830, B = X1 - X0;
   const ordner = (x, y, b, h, n = 2) => eck(x, y - h, b, h, WEISS, 5) + eck(x + 8, y - h + 18, b - 16, 30, WEISS, 4) + kreis(x + b / 2, y - 28, 8, WEISS, 4) + linie(Array.from({ length: n }, (_, i) => `M${x + 14},${y - h + 28 + i * 9}H${x + b - 14}`).join(""), 3);
@@ -514,7 +516,8 @@ const [p40Kuehl, p40Profil, p40Datum] = (() => {
     if (f < 104) { const t = f < 52 ? 1 - A.zur : sanft(f, 54, 8) * (1 - C.zur); P.b = ab_(an.ort, t, { haelt: true }); P.vb = "vorn"; if (traegt) P.davor = `<g transform="translate(${r1(an.ort[0] + 60)} ${r1(an.ort[1])})">${zettel(f < 52 ? TEXTE.datum : TEXTE.name, 0, f < 52 ? -3 : 2)}</g>`; }
     return nachbarn + packung(PX, 648, { datum: A.da, name: C.da }) + brett + tuer + puppe(P);
   }, f => { const u = sanft(f, 112, 26); return [mische(1, 1.7, u), mische(960, 960, u), mische(540, 560, u)]; });
-  return [bestand, profil, datum];
+  return [bestand, beschriftet(profil, { profil: "Packung „Profil“", zettel: "Packung „Zettel“" }, { zettel: { packung: "ZETTEL" } }),
+    beschriftet(datum, { profil: "Packung „Profil“, Name „Weber“", zettel: "Packung „Zettel“, Name „Ich“" }, { zettel: { packung: "ZETTEL", name: "ICH" } })];
 })();
 
 /* ---- 446 Öffner in der Kiste ---- */

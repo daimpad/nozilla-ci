@@ -331,6 +331,9 @@ const p113foto = (() => {
   });
 })();
 /* ---- 1133 Faden zu den Gummistiefeln -------------------------------------- */
+/* Die Zahl im Bericht: zwei Ziffern je Fassung, von Hand geschrieben */
+const ZAHLEN = { dreizehn: ["M-60,-130L10,-170V60M-60,60H80", "M110,-170C190,-170 200,-100 150,-70C210,-50 200,60 110,60M150,-70"], siebenundvierzig: ["M-70,-170L-150,-30H-10M-46,-96V60", "M50,-170H190L104,60"] };
+let ZAHL = ZAHLEN.dreizehn;
 const p113faden = (() => {
   const F = 1000, T = 620, ZIMMER = 5, G3 = 1.95, AB = 34, AN = 168, TUER = [150, 330], BR = 430, HO = 520;
   /* Kamera fährt in z; Punkt (x, y über dem Boden, z) → Bild */
@@ -389,11 +392,15 @@ const p113faden = (() => {
       s += raum(i, z0, R, f); if (fig) { s += FIG(); gemalt = true; } }
     /* Bericht ganz vorn: die Zahl, an der der Faden hängt */
     const weg_ = sanft(lin(f, AB - 8, 20)); if (weg_ < 1) { const bx = 960, by = 560 + 760 * weg_, z = 1.0; S.hand ||= handZeichnen({ x: 0, y: 0, g: 0.62, haltung: "greift", ansicht: "flaeche", links: true, dreh: 24, arm: 1500, an: "daumen", vor: ["daumen"], strich: 7 });
-      const blatt = kiste(-300, -390, 600, 800, WEISS, 7) + strich("M-240,-320H60M-240,-270H200M-240,190H220M-240,240H160M-240,290H200", 7) + kiste(-240, -210, 480, 330, R, 5) + strich("M-60,-130L10,-170V60M-60,60H80", 26) + strich("M110,-170C190,-170 200,-100 150,-70C210,-50 200,60 110,60M150,-70", 26);
+      const blatt = kiste(-300, -390, 600, 800, WEISS, 7) + strich("M-240,-320H60M-240,-270H200M-240,190H220M-240,240H160M-240,290H200", 7) + kiste(-240, -210, 480, 330, R, 5) + ZAHL.map(d => strich(d, 26)).join("");
       s += gedreht(bx, by, -4 + 2 * Math.sin(f * 0.07), blatt + `<circle cx="10" cy="86" r="14" fill="${INK}"/>` + strich(`M10,86C30,180 -60,${260} 0,460`, 7)) + bei(bx + 262, by + 250, S.hand.ganz); }
     return s;
   });
 })();
+{ // welche Zahl gilt, entscheidet die Fassung je Bild
+  const { baue, zeige } = p113faden;
+  Object.assign(p113faden, { varianten: { dreizehn: "Zahl 13", siebenundvierzig: "Zahl 47" }, baue(svg, v) { this.zahl = ZAHLEN[v] || ZAHLEN.dreizehn; baue.call(this, svg, v); }, zeige(f) { ZAHL = this.zahl; zeige.call(this, f); } });
+}
 /* ---- 1134 Offene Hand am Apfelkorb ---------------------------------------- */
 const p113apfel = (() => {
   const X = 960, Y = 930, G = 4.4, V = [[4, 1], [48, -1]], MALT = 100, FERTIG = 136, GRIFF = 152, LEER = 206;
