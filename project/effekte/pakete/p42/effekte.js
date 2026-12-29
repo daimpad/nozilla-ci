@@ -224,12 +224,13 @@ const p42holme = { n: 212, ...eigen(f => {
 
 /* ---- 970 Fünf Sprossen mit Wort ------------------------------------------
    Nahaufnahme der Leiter: Von unten nach oben dreht sich ein Brett nach dem anderen um und trägt sein Wort. */
-const TEXTE = { sprossen: ["ÖFFNUNGSPOTENZIAL", "AUSWAHL", "RECHT", "ZUGANG", "FINDEN"] };
-const p42sprossen = { n: 214, ...eigen(f => {
+const TEXTE = { sprossen: ["ÖFFNUNGSPOTENZIAL", "AUSWAHL", "RECHT", "ZUGANG", "FINDEN"], inventur: ["ABGRENZEN", "SAMMELN", "BESCHREIBEN", "BEWERTEN", "ABLEITEN"] };
+let SPROSSEN = TEXTE.sprossen;
+const p42sprossen = { n: 214, varianten: { sprossen: "Fünf Schritte vor dem Öffnen", inventur: "Fünf Schritte einer Inventur" }, ...eigen(f => {
   const X0 = 470, X1 = 1450, H0 = 100, AB = i => 14 + i * 36, zeile = i => 742 - i * 156;
   let s = "";
   for (const x of [X0, X1]) s += R(x - 34, -20, 68, 1120, INK) + hell(`M${x - 20},-20V1100M${x + 20},-20V1100`, 3.5);
-  TEXTE.sprossen.forEach((wort, i) => {
+  SPROSSEN.forEach((wort, i) => {
     // Halbe Drehung um die Längsachse, mit kleinem Nachschwingen; die leere Rückseite trägt Maserung
     const u = haus(anteil(f, AB(i), 16)), w = Math.PI * u + .16 * feder(f, AB(i) + 14, 11), c = Math.cos(w), h = Math.max(Math.abs(c), .12), y = zeile(i), vorn = c < 0;
     const innen = vorn ? `<text x="960" y="19" font-family="'Space Mono',monospace" font-weight="700" font-size="56" letter-spacing="6" text-anchor="middle" fill="${INK}">${wort}</text>` : S(`M420,-20h190q30,-14 60,0h360M540,14h420q34,14 70,0h330M400,30h90`, 3.5);
@@ -238,6 +239,11 @@ const p42sprossen = { n: 214, ...eigen(f => {
   });
   return s;
 }) };
+
+{ // welche Wörter gelten, entscheidet die Fassung je Bild
+  const { baue, zeige } = p42sprossen;
+  Object.assign(p42sprossen, { baue(svg, v) { this.worte = TEXTE[v] || TEXTE.sprossen; baue.call(this, svg); }, zeige(f) { SPROSSEN = this.worte; zeige.call(this, f); } });
+}
 
 /* ---- 971 Jede Sprosse geprüft --------------------------------------------
    Alle Sprossen sind da. Vor jedem Schritt tippt der Fuß zweimal auf die nächste, erst dann kommt das Gewicht. */
