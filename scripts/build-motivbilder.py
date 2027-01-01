@@ -3,19 +3,22 @@
 
 Je Motiv ein Bild am Höhepunkt (project/effekte/takt.json), 320 × 180 als WebP, zusammen gut 6 MB. Sie liegen im
 Repository, weil das Zeichnen aller Motive mehrere Minuten braucht und die Auswahl sofort dastehen soll.
-Kein Film benutzt sie.
+Kein Film benutzt sie. Motive, die es auch mit Collagefiguren gibt (besetzung.json, COLLAGE.md), haben ein zweites Bild
+mit ihnen; beide stehen auf der Bibliotheksseite (build-bibliothek.py).
 
 Ergebnis: project/effekte/bilder/<kennung>.webp und stand.json: je Motiv [Prüfsumme seines Pakets, gezeichnetes Bild].
+Mit Collagefiguren dasselbe in project/effekte/bilder/collage/; die Prüfsumme gilt dort auch für die Besetzung.
 
     python3 scripts/build-motivbilder.py                fehlende und veraltete Bilder zeichnen (Playwright)
     python3 scripts/build-motivbilder.py <paket …>      die Bilder dieser Pakete zeichnen
-    python3 scripts/build-motivbilder.py --alle         alle zeichnen (etwa 6 Minuten)
+    python3 scripts/build-motivbilder.py --alle         alle zeichnen (etwa 15 Minuten)
     python3 scripts/build-motivbilder.py --check        nennt Motive, deren Bild fehlt oder veraltet ist
 
 build-takt.py ruft es nach dem Messen auf.
 """
 
 import base64
+import hashlib
 import importlib.util
 import json
 import os
@@ -26,7 +29,7 @@ import tempfile
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORT = os.path.join(CI, "project", "effekte")
 BILDER = os.path.join(ORT, "bilder")
-STAND = os.path.join(BILDER, "stand.json")
+COLLAGE = os.path.join(BILDER, "collage")
 BREITE = 320
 
 
@@ -51,8 +54,8 @@ def bild(e, gemessen):
     return e["bilder"] // 2
 
 
-def datei(kennung):
-    return os.path.join(BILDER, kennung + ".webp")
+def datei(ordner, kennung):
+    return os.path.join(ordner, kennung + ".webp")
 
 
 def soll():
@@ -64,14 +67,24 @@ def soll():
     return register, {k: [summe[e["paket"]], bild(e, takt.get(k))] for k, e in register.items()}
 
 
-def zeichne(register, neu):
-    """Zeichnet die Motive und legt je eines als WebP ab."""
-    pakete = sorted({register[k]["paket"] for k in neu})
+def soll_collage(ziel):
+    """({kennung: {Figur: Collagefigur}}, {kennung: [Prüfsumme, Bild]}) der Motive, die es auch mit Collagefiguren gibt."""
+    besetzt = {k: e["figuren"] for k, e in _json(os.path.join(ORT, "besetzung.json")).get("motive", {}).items() if e["figuren"] and k in ziel}
+    summe = lambda k: hashlib.sha256(json.dumps([ziel[k][0], besetzt[k]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    return besetzt, {k: [summe(k), ziel[k][1]] for k in besetzt}
+
+
+def szenen(register, kennungen):
+    pakete = sorted({register[k]["paket"] for k in kennungen})
     if subprocess.run([sys.executable, os.path.join(CI, "scripts", "build-effekte.py"), "--szenen", *pakete]).returncode:
         sys.exit("✗ Motivbilder: Die Musterszenen entstehen nicht")
+
+
+def zeichne(register, neu, ordner, besetzt=None):
+    """Zeichnet die Motive und legt je eines als WebP ab."""
     auftraege = [{"js": register[k]["js"], "paket": register[k]["paket"], "variante": next(iter(register[k].get("varianten") or {}), ""),
-                  "klein": BREITE, "bilder": [[f, 1]]} for k, (_, f) in neu.items()]
-    os.makedirs(BILDER, exist_ok=True)
+                  "klein": BREITE, "bilder": [[f, 1]], **({"collage": besetzt[k]} if besetzt else {})} for k, (_, f) in neu.items()]
+    os.makedirs(ordner, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="motivbilder-") as o:
         von, nach = os.path.join(o, "auftrag.json"), os.path.join(o, "bilder.json")
         with open(von, "w", encoding="utf-8") as fh:
@@ -79,40 +92,49 @@ def zeichne(register, neu):
         if subprocess.run(["node", os.path.join(CI, "scripts", "effekt-bilder.mjs"), von, nach]).returncode:
             sys.exit("✗ Motivbilder: Die Motive lassen sich nicht zeichnen")
         for k, (url,) in zip(neu, _json(nach)):
-            with open(datei(k), "wb") as fh:
+            with open(datei(ordner, k), "wb") as fh:
                 fh.write(base64.b64decode(url.split(",", 1)[1]))
 
 
-def schreibe(stand):
-    j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    with open(STAND + ".partial", "w", encoding="utf-8", newline="\n") as fh:
+def schreibe(ordner, stand):
+    j, ziel = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")), os.path.join(ordner, "stand.json")
+    with open(ziel + ".partial", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("{\n" + ",\n".join(f"  {j(k)}: {j(stand[k])}" for k in sorted(stand)) + "\n}\n")
-    os.replace(STAND + ".partial", STAND)
+    os.replace(ziel + ".partial", ziel)
 
 
 def main():
     register, ziel = soll()
-    da = {k: v for k, v in _json(STAND).items() if k in register and os.path.isfile(datei(k))}
-    alt = [k for k in ziel if da.get(k) != ziel[k]]
-    if "--check" in sys.argv:
-        # Kein Fehler: Ein Motiv ohne Bild steht in der Auswahl mit seinem Text, ein altes zeigt die vorige Fassung
-        if alt:
-            print(f"Hinweis: {len(alt)} Motivbilder neu zeichnen (python3 scripts/build-motivbilder.py): {', '.join(alt[:12])}{' …' if len(alt) > 12 else ''}")
-        print(f"✓ Motivbilder: {len(ziel) - len(alt)} von {len(ziel)} aktuell")
-        return 0
+    besetzt, ziel_collage = soll_collage(ziel)
     namen = [x for x in sys.argv[1:] if not x.startswith("--")]
     fremd = set(namen) - {e["paket"] for e in register.values()}
     if fremd:
         sys.exit(f"✗ Paket gibt es nicht: {', '.join(sorted(fremd))}")
-    dran = [k for k in ziel if "--alle" in sys.argv or register[k]["paket"] in namen or not namen and k in alt]
-    if dran:
-        zeichne(register, {k: ziel[k] for k in dran})
-    if os.path.isdir(BILDER):
-        for name in os.listdir(BILDER):
-            if name.endswith(".webp") and name[:-5] not in register:
-                os.remove(os.path.join(BILDER, name))
-        schreibe({**da, **{k: ziel[k] for k in dran}})
-    print(f"✓ {len(dran)} Motivbilder gezeichnet")
+    reihen = []
+    for ordner, z, figuren, was in ((BILDER, ziel, None, "Motivbilder"), (COLLAGE, ziel_collage, besetzt, "Motivbilder mit Collagefiguren")):
+        da = {k: v for k, v in _json(os.path.join(ordner, "stand.json")).items() if k in z and os.path.isfile(datei(ordner, k))}
+        alt = [k for k in z if da.get(k) != z[k]]
+        dran = [k for k in z if "--alle" in sys.argv or register[k]["paket"] in namen or not namen and k in alt]
+        reihen.append((ordner, z, figuren, was, da, alt, dran))
+    if "--check" in sys.argv:
+        # Kein Fehler: Ein Motiv ohne Bild steht in der Auswahl mit seinem Text, ein altes zeigt die vorige Fassung
+        for _, z, _, was, _, alt, _ in reihen:
+            if alt:
+                print(f"Hinweis: {len(alt)} {was} neu zeichnen (python3 scripts/build-motivbilder.py): {', '.join(alt[:12])}{' …' if len(alt) > 12 else ''}")
+            print(f"✓ {was}: {len(z) - len(alt)} von {len(z)} aktuell")
+        return 0
+    alle = {k for *_, dran in reihen for k in dran}
+    if alle:
+        szenen(register, alle)
+    for ordner, z, figuren, was, da, _, dran in reihen:
+        if dran:
+            zeichne(register, {k: z[k] for k in dran}, ordner, figuren)
+        if os.path.isdir(ordner):
+            for name in os.listdir(ordner):
+                if name.endswith(".webp") and name[:-5] not in z:
+                    os.remove(os.path.join(ordner, name))
+            schreibe(ordner, {**da, **{k: z[k] for k in dran}})
+        print(f"✓ {len(dran)} {was} gezeichnet")
     return 0
 
 

@@ -408,6 +408,7 @@
     if (this.img.getAttribute("src") !== v.b) this.img.src = v.b;
     if (el) for (var i = 0; i < el.length; i++) el[i].setAttribute("aria-pressed", i === n);
     this.mehr.textContent = v.n || "";
+    if (v.a) this.el.querySelector(".bib-bewegt").href = v.a;
     this.play.style.display = this.v.some(function (x) { return x.j; }) ? "" : "none";
     this.knopf();
     this.daten = null;
@@ -435,6 +436,7 @@
   Karte.prototype.schalte = function () {
     if (this.laeuft) return this.halt(false);
     if (this.v[this.w].j) return this.start();
+    if (this.v[this.w].a) { location.href = this.v[this.w].a; return; }        // läuft auf der Seite der Spezialeffekte
     // Ein Klick auf ein Standbild spielt die erste Bewegung der Karte
     for (var n = 0; n < this.v.length; n++) if (this.v[n].j) return this.waehle(n, true);
   };

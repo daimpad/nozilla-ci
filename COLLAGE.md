@@ -3,7 +3,7 @@
 Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 57 fertige Figuren und ein Baukasten aus fast 400 Teilen.
 Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026).
 
-- Ansehen: [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
+- Ansehen: [Bibliothek](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html#collage) mit Rückseite, Haltungen, Mienen und allen Teilen; [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
 - Fertiges Motiv: `klappmensch` (Nr. 1267), ein Klappbuch, in dem sich Kopf, Rumpf und Beine einzeln umblättern. Beispiel einer Handlung: Motiv 677, Fassung „collage“.
 
 ## Wann
