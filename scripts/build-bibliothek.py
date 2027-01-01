@@ -14,15 +14,20 @@ KATALOG.md steht, muss auch hier stehen; fehlt ein Name, bricht der Lauf ab.
 Geschrieben werden <ziel>/ci/bibliothek.html und <ziel>/ci/bibliothek/ (Standbilder als
 SVG, Bewegungen als Bildfolgen in JSON). Eine Bildfolge nennt jedes Stück SVG nur einmal
 („woerter“) und je Bild nur, was sich gegenüber dem vorigen ändert: [gleich am Anfang,
-gleich am Ende, neue Stücke dazwischen]. Abgespielt wird sie von ci/bibliothek.js; dort
+gleich am Ende, neue Stücke dazwischen]. Was nur als JavaScript vorliegt (Collagefiguren, ihre
+Teile, Requisiten), zeichnet scripts/bibliothek-bilder.mjs mit Node, ohne Browser; die Bilder der
+Spezialeffekte liegen fertig im Repository (scripts/build-motivbilder.py). Abgespielt wird sie von ci/bibliothek.js; dort
 sind auch Einblendungen, Karten und Übergänge gezeichnet, wie das VideoStudio sie zeichnet.
 """
 
+import base64
 import copy
 import datetime
+import functools
 import glob
 import html
 import importlib.util
+import io
 import json
 import math
 import multiprocessing
@@ -546,6 +551,132 @@ def k_uebergang(art):
     return karte("uebergang", art, name, [v], f"{ZWECK.get(e['zweck'], e['zweck'])}, {n} Bilder", breit=True)
 
 
+# ── Collagefiguren, Requisiten, Hände ───────────────────────────────────────
+@functools.cache
+def aus_js(art):
+    """Zeichnungen aus project/effekte/kern/*.js (scripts/bibliothek-bilder.mjs)."""
+    e = subprocess.run(["node", os.path.join(CI, "scripts", "bibliothek-bilder.mjs"), art], capture_output=True, text=True, encoding="utf-8")
+    if e.returncode:
+        sys.exit(f"✗ Bibliothek: bibliothek-bilder.mjs {art}\n{e.stderr.strip()[-1500:]}")
+    return json.loads(e.stdout)
+
+
+SCHRIFTEN = {"Space Mono": "SpaceMono-Bold.ttf", "Zilla Slab": "ZillaSlab-Bold.ttf"}
+
+
+@functools.cache
+def _auszug(name, zeichen):
+    from fontTools import subset
+    o = subset.Options(flavor="woff", layout_features=[])
+    schrift = subset.load_font(os.path.join(CI, "project", "fonts", SCHRIFTEN[name]), o)
+    wahl = subset.Subsetter(o)
+    wahl.populate(text=zeichen)
+    wahl.subset(schrift)
+    puffer = io.BytesIO()
+    subset.save_font(schrift, puffer, o)
+    return f'@font-face{{font-family:"{name}";font-weight:700;src:url(data:font/woff;base64,{base64.b64encode(puffer.getvalue()).decode()})}}'
+
+
+def mit_schrift(s):
+    """Ein SVG in <img> lädt keine Schriften: Es bekommt die Buchstaben mit, die es zeigt."""
+    texte = re.findall(r"<text([^>]*)>([^<]*)<", s)
+    css = []
+    for name in SCHRIFTEN:
+        zeichen = "".join(sorted({z for a, t in texte if name in a for z in html.unescape(t)}))
+        css += [_auszug(name, zeichen)] if zeichen else []
+    return f"<style>{''.join(css)}</style>{s}" if css else s
+
+
+MIENEN = ("froh", "staunt", "skeptisch", "sorgt sich", "verärgert", "Augen zu")
+HALTUNGEN = ("zeigt", "offene Hand", "geht")
+
+
+def k_collage(name):
+    alle = aus_js("collage")
+    e, hoch = alle[name], max(x["hoch"] for x in alle.values()) + 50
+    b, kasten, pfad = e["bilder"], (-hoch / 2, 25 - hoch, hoch, hoch), f"collage/{name}"
+    return karte("collage", name, f"{e['nr']} {e['text']}", [
+        bild(pfad, b["von vorn"], kasten, "von vorn"), bild(pfad + "-hinten", b["von hinten"], kasten, "von hinten"),
+        lauf(pfad + "-haltung", [b[n] for n in HALTUNGEN], kasten, "Haltungen", fps=0.8),
+        lauf(pfad + "-miene", [b[n] for n in MIENEN], kasten, "Mienen", fps=0.8)])
+
+
+# Endung eines Schnipsels → Fassung der Karte; -d: die Lippen und Augen für dunkle Gesichter
+TEIL_ENDE = {"o": "oben", "u": "unten", "h": "von hinten", "d": "dunkel", "li": "links", "re": "rechts"}
+
+
+def teil_gruppen():
+    """{Name ohne Endung: [(Schnipsel, Fassung)]}: Ärmel und Hose haben zwei Teile, Köpfe und Rümpfe eine Rückseite."""
+    alle, gruppen = aus_js("teile"), {}
+    for n in sorted(alle):
+        stamm, enden = n, []
+        while "-" in stamm and stamm.rsplit("-", 1)[1] in TEIL_ENDE:
+            stamm, e = stamm.rsplit("-", 1)
+            enden.insert(0, TEIL_ENDE[e])
+        gruppen.setdefault(stamm, []).append((n, ", ".join(enden) or "Vorlage"))
+    return {k: sorted(v, key=lambda x: (x[0] != k, x[0])) for k, v in gruppen.items()}
+
+
+def k_teil(stamm):
+    fassungen = []
+    for n, text in teil_gruppen()[stamm]:
+        t = aus_js("teile")[n]
+        fassungen.append(bild(f"collage/teile/{n}", t["svg"], um([t["kasten"]], 4), text))
+    return karte("collageteil", stamm, stamm, fassungen, deckt=[("collageteil", n) for n, _ in teil_gruppen()[stamm]])
+
+
+def k_requisit(name):
+    d = aus_js("requisiten")
+    e = d["alle"][name]
+    kasten, fassungen = um([e["kasten"]], 12), []
+    for n, (text, reihe) in enumerate(e["folgen"].items()):
+        reihe, pfad = [f"<defs>{d['defs']}</defs>{s}" for s in reihe], f"requisiten/{name}-{n}"
+        if len(reihe) == 1:
+            fassungen.append(bild(pfad, mit_schrift(reihe[0]), kasten, text))
+        else:             # Vor dem Abspielen steht das Ding in seiner Grundform da, dafür genügt ein Bild
+            v = lauf(pfad, reihe, kasten, text)
+            os.remove(os.path.join(ZIEL, "ci", v["b"]))
+            fassungen.append({**v, "b": fassungen[0]["b"]})
+    return karte("requisit", name, name, fassungen, e["zweck"])
+
+
+HAND_ANSICHT = {"flaeche": "Handfläche", "ruecken": "Handrücken", "seite": "von der Seite", "oben": "von oben", "vorn": "von vorn"}
+
+
+def haende():
+    return sorted({os.path.basename(p).rsplit("-", 1)[0] for p in glob.glob(os.path.join(CI, "project", "hand", "*-*.svg"))})
+
+
+def k_hand(haltung):
+    return karte("hand", haltung, haltung, [{"l": text, "b": f"../project/hand/{haltung}-{a}.svg"} for a, text in HAND_ANSICHT.items()
+                                           if os.path.isfile(os.path.join(CI, "project", "hand", f"{haltung}-{a}.svg"))], "gezeichnet")
+
+
+def k_papierhand(haltung):
+    kasten = (-425, -60, 850, 850) if haltung == "offen" else (-120, -250, 850, 850)
+    return karte("papierhand", haltung, haltung, [bild(f"collage/hand-{haltung}-{a}", s, kasten, f"Ärmel {a}")
+                                                 for a, s in aus_js("haende")[haltung].items()], "aus Papier, für Nahaufnahmen mit Collagefiguren")
+
+
+# ── Spezialeffekte ──────────────────────────────────────────────────────────
+@functools.cache
+def effekte():
+    with open(os.path.join(CI, "project", "effekte", "register.json"), encoding="utf-8") as fh:
+        return json.load(fh)["effekte"]
+
+
+def k_effekt(key):
+    """Bild am Höhepunkt, gezeichnet und mit Collagefiguren; bewegt läuft das Motiv auf ci/spezialeffekte.html."""
+    e, fassungen = effekte()[key], []
+    for text, ordner, seite_ in (("gezeichnet", "", ""), ("Collage", "collage/", "?collage")):
+        pfad = f"project/effekte/bilder/{ordner}{key}.webp"
+        if os.path.isfile(os.path.join(CI, pfad)):
+            fassungen.append({"l": text, "b": "../" + pfad, "a": f"spezialeffekte.html{seite_}#{key}"})
+    if not fassungen:
+        raise FileNotFoundError("Das Bild fehlt: python3 scripts/build-motivbilder.py")
+    return karte("effekt", key, f"{e['nr']} {e['name']}", fassungen, f"{e['zweck']}. {e['text']}", breit=True)
+
+
 # ── Vorhandene Dateien ──────────────────────────────────────────────────────
 def k_datei(feld, key, pfad, name=None, notiz="", breit=False):
     return karte(feld, key, name or key, [{"l": "Vorlage", "b": "../" + pfad}], notiz, breit=breit)
@@ -558,6 +689,7 @@ def boegen():
     pfade += glob.glob(os.path.join(CI, "project", "assets", "figur", "aussehen", "*.svg"))
     for o, muster in (("ausdruck", "*uebersicht*"), ("dinge", "dinge-*"), ("tiere", "tiere-*"), ("wesen", "wesen-*")):
         pfade += glob.glob(os.path.join(CI, "project", "assets", o, muster + ".svg"))
+    pfade += glob.glob(os.path.join(CI, "project", "assets", "collage", "*.png")) + [os.path.join(CI, "project", "hand", "uebersicht.svg")]
     return sorted(os.path.relpath(p, CI) for p in set(pfade))
 
 
@@ -565,25 +697,35 @@ def boegen():
 def abschnitte(s):
     """(Kennung, Titel, Einleitung, Aufgaben); eine Aufgabe ist (Funktion, Argumente)."""
     zeichen = lambda ordner, muster: sorted(glob.glob(os.path.join(CI, "project", "assets", ordner, muster)))
-    kurz = lambda p: os.path.basename(p)[:-4]
+    kurz = lambda p: {"uebersicht": "hand-uebersicht", "musterbogen": "collage-musterbogen"}.get(os.path.basename(p)[:-4], os.path.basename(p)[:-4])
     hinweis = {k: f"Sinnbild; neben Personen: {v}" for k, v in s["sinnbilder"].items()}
     hinweis.update({k: "Miniatur, nur in der Übersicht quartier" for k in s["miniaturen"]})
     return [
         # Szenen mit einem Spezialeffekt brauchen den Browser; ihre Effekte laufen auf ci/spezialeffekte.html.
-        ("szenen", "Szenen", "Proben aus project/kamera/, ganz abspielbar, mit Einblendungen und ohne Ton. "
-         'Metaphern stehen auf der Seite <a href="spezialeffekte.html">Spezialeffekte</a>.',
+        ("szenen", "Szenen", "Proben aus project/kamera/, ganz abspielbar, mit Einblendungen und ohne Ton.",
          [(k_szene, (os.path.join(K.QUELLE, x.name + ".json"),)) for x in K.szenen() if not x.effekt]),
         ("motive", "Motive", "Vorlagen-Szenen für wiederkehrende Situationen; die Figuren blinzeln im Stand.",
          [(k_motiv, (k,)) for k, _ in s["motive"]]),
+        ("effekte", "Spezialeffekte", 'Alle Metaphern und Effekte mit ihrem Höhepunkt, gezeichnet und, wo es sie gibt, mit Collagefiguren. '
+         'Ein Klick öffnet das Motiv bewegt auf der Seite <a href="spezialeffekte.html">Spezialeffekte</a>.',
+         [(k_effekt, (k,)) for k, _ in sorted(effekte().items(), key=lambda x: x[1]["nr"])]),
         ("orte", "Orte", "Bühnen mit Boden, Wänden oder Kulisse, je in allen ihren Stimmungen.", [(k_ort, (k,)) for k in O.ORTE]),
         ("dinge", "Dinge", "Grundform, Zustände, Wechsel, Leben im Hintergrund und die zweite Blickrichtung, im Videomaß.",
          [(k_ding, (k, name, hinweis.get(k, ""))) for k, name, _, _ in s["dinge"]]),
+        ("requisiten", "Requisiten", "Dinge, die eine Figur oder die große Hand in einer Handlung nimmt, trägt, öffnet und beschriftet. "
+         "WORT steht, wo eine Szene ihren Text einsetzt.", [(k_requisit, (k,)) for k in sorted(aus_js("requisiten")["alle"])]),
         ("figur", "Figur", "Richtungen, Mimik, Ausdrücke, Gesten und Blasen der Hausfigur.",
          [(k_richtungen, ())] + [(k_mimik, (n,)) for n in s["mimik"]]
          + [(k_haltung, ("ausdruck", k)) for k in A.AUSDRUECKE] + [(k_haltung, ("geste", k)) for k in A.GESTEN]
          + [(k_blase, (a,)) for a in BL.ARTEN]),
         ("aussehen", "Aussehen", "Je Person genau ein Merkmal; Kleidung bleibt eine Entscheidung der Serie.",
          [(k_aussehen, (k,)) for _, teile in s["aussehen"] for k in teile]),
+        ("collage", "Collagefiguren", "Menschen aus gerasterten Fotoschnipseln, Bewohner der Fantasiewelt neben der gezeichneten Hausfigur. "
+         "Alle im selben Maßstab.", [(k_collage, (k,)) for k in aus_js("collage")]),
+        ("collageteile", "Teile der Collagefiguren", "Der Baukasten: Jeder Kopf passt auf jeden Rumpf, jeder Mund, jede Brille und jeder Hut auf jeden Kopf.",
+         [(k_teil, (k,)) for k in teil_gruppen()]),
+        ("haende", "Große Hand", "Für Nahaufnahmen: gezeichnet in allen Haltungen und Ansichten, dazu aus Papier mit drei Ärmeln.",
+         [(k_hand, (k,)) for k in haende()] + [(k_papierhand, (k,)) for k in aus_js("haende")]),
         ("bewegungen", "Bewegungen", "Bewegungen der Hausfigur, 30 Bilder je Sekunde.",
          [(k_bewegung, (n,)) for n in range(len(s["bewegungen"]))]),
         ("wesen", "Fabelwesen", "Vorlage, Regung, Gesicht und je Fassung Ansichten, Stand, Handlung, Drehen und Gang.",
@@ -616,6 +758,8 @@ def fehlende(s, karten):
     soll += [("einblendung", k) for k in s["einblendungen"]] + [("stufe", k) for k in s["stufen"]]
     soll += [("uebergang", k) for k, _ in s["uebergaenge"]] + [("zeichen", k) for k in s["zeichen"]]
     soll += [("motiv", k) for k, _ in s["motive"]] + [("szene", x.name) for x in K.szenen() if not x.effekt]
+    soll += [("effekt", k) for k in effekte()] + [("requisit", k) for k in aus_js("requisiten")["alle"]] + [("hand", k) for k in haende()]
+    soll += [("collage", k) for k in aus_js("collage")] + [("collageteil", k) for k in aus_js("teile")] + [("papierhand", k) for k in aus_js("haende")]
     fehlt = [f"{feld} {k}" for feld, k in soll if (feld, k) not in da]
     nz = sum(1 for k in karten if k["feld"] == "zeichen" and k["key"].startswith("nz-"))
     if nz != s["zeichen_nz"]:
@@ -631,7 +775,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 def karte_html(k, klein):
     v = k["fassungen"]
     name = k["name"] if k["name"] != k["key"] else ""
-    such = f"{k['name']} {k['key']} {k['notiz']} {' '.join(x['l'] for x in v)}".lower()
+    such = f"{k['feld']} {k['name']} {k['key']} {k['notiz']} {' '.join(x['l'] for x in v)}".lower()
     art = "" if len(v) == 1 and set(v[0]) <= {"l", "b"} else \
         f" data-v='{html.escape(json.dumps(v, ensure_ascii=False, separators=(',', ':')), quote=True)}'"
     klasse = "bib-karte" + (" bib-karte--breit" if k.get("breit") else "") + (" bib-karte--klein" if klein else "")
@@ -640,6 +784,8 @@ def karte_html(k, klein):
     kasten = f'<img src="{esc(v[0]["b"])}" alt="{esc(k["name"])}" loading="lazy" decoding="async"/>'
     if k["feld"] == "bogen":         # groß: der Bogen öffnet sich für sich
         kasten = f'<a href="{esc(v[0]["b"])}" target="_blank" rel="noopener">{kasten}</a>'
+    if "a" in v[0]:
+        notiz += f'<a class="bib-bewegt" href="{esc(v[0]["a"])}">Bewegt ansehen</a>'
     return (f'<article class="{klasse}" id="{k["feld"]}-{esc(k["key"])}" data-such="{esc(such)}"{art}>'
             f'<div class="bib-bild">{kasten}</div>'
             f'<div class="bib-text">{titel}<code>{esc(k["key"])}</code>{notiz}</div></article>')
@@ -661,14 +807,14 @@ def seite(teile):
             f'<nav class="cat-chips" aria-label="Abschnitte der Bibliothek">{marken}</nav></div>')
     body = [kopf]
     for key, titel, lede, karten in teile:
-        klein, breit = key == "zeichen", any(k.get("breit") for k in karten)
-        body.append(f'<section class="sec bib-abschnitt" id="{key}"><h2>{esc(titel)}.</h2><p class="lede">{esc(lede)}</p>'
+        klein, breit = key in ("zeichen", "collageteile"), any(k.get("breit") for k in karten)
+        body.append(f'<section class="sec bib-abschnitt" id="{key}"><h2>{esc(titel)}.</h2><p class="lede">{lede}</p>'
                     f'<div class="bib-raster{" bib-raster--klein" if klein else " bib-raster--breit" if breit else ""}">'
                     + "\n".join(karte_html(k, klein) for k in karten) + "</div></section>")
     body.append(f'<p class="nz-muted bib-stand">Gerendert am {stand.strftime("%d.%m.%Y, %H:%M")} UTC aus dem Stand {esc(commit)}. '
                 'Die Seite entsteht bei jeder Änderung der Bibliothek neu (scripts/build-bibliothek.py).</p>')
     return portal.layout("bibliothek.html", "Bibliothek", "Bausteine · Bildbibliothek",
-                         "Alle Szenen, Orte, Dinge, Figuren, Wesen, Bewegungen und Blenden, aus den Quellen gerendert. "
+                         "Alle Szenen, Metaphern, Orte, Dinge, Figuren, Collagen, Wesen, Bewegungen und Blenden, aus den Quellen gerendert. "
                          "Bewegtes startet mit einem Klick auf das Bild.",
                          "\n".join(body), portal.IDX, head='<link rel="stylesheet" href="bibliothek.css"/>',
                          scripts='<script src="bibliothek.js"></script>')

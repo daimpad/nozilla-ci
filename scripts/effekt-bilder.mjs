@@ -78,7 +78,7 @@ async function zeichne({ auftrag, schriften }) {
     for (const [f, an] of auftrag.bilder) {
       e.zeige(f, an);
       let quelle = el;
-      if (!e.leinwand) { quelle = svgBild(serie.serializeToString(el).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")); await quelle.decode(); }
+      if (!e.leinwand) { quelle = svgBild(TAUSCH.defs(e) + serie.serializeToString(el).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")); await quelle.decode(); }
       c.fillStyle = PAPIER; c.fillRect(0, 0, w, h); c.drawImage(quelle, 0, 0, w, h);
       aus.push(klein.toDataURL("image/webp", 0.8));
     }

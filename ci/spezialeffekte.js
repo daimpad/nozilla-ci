@@ -83,7 +83,7 @@ for (const kat of document.querySelectorAll("[data-kategorie]")) for (const [k, 
   });
   if (e.collage) {
     const q = Object.assign(document.createElement("button"), { type: "button", textContent: "Collage" });
-    q.setAttribute("aria-pressed", false);
+    q.setAttribute("aria-pressed", false); q.dataset.collage = "";
     q.addEventListener("click", async () => {
       q.disabled = true;
       try { if (!p.e) await p.auf(); await ladeCollage(); p.collage = !p.collage; q.setAttribute("aria-pressed", p.collage); baue(); } catch { q.textContent = "Collage lädt nicht"; }
@@ -105,7 +105,11 @@ feld.addEventListener("input", () => {
   for (const a of document.querySelectorAll(".se-abschnitt")) a.hidden = !a.querySelector(".se-karte:not([hidden])");
   stand.textContent = n + (n === 1 ? " Effekt" : " Effekte");
 });
-if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+if (location.hash) {
+  const ziel = document.getElementById(location.hash.slice(1));
+  ziel?.scrollIntoView();
+  if (location.search === "?collage") ziel?.querySelector("[data-collage]")?.click();      // so verweist die Bibliothek auf die Collagefassung
+}
 
 let zuletzt = 0;
 (function takt(t) {

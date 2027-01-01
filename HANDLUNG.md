@@ -4,7 +4,7 @@ Ein fertiges Motiv zeigt eine Metapher. Eine Handlung zeigt, **wer was mit welch
 stempelt ihn. Die Szene beschreibt das in Worten, gezeichnet wird es von selbst: Weg, Wendung, Griff und Bücken ergeben sich aus dem Ort der Dinge.
 
 - Alle Dinge mit Maß, Griff und Werten: [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md) (erzeugt). Fehlt eines, wird es dort ergänzt (unten), nicht in der Szene gezeichnet.
-- Ansehen: [Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html), Motiv 677. Probeszenen: `project/kamera/handlung-seite.json`, `handlung-nah.json`.
+- Ansehen: alle Requisiten in der [Bibliothek](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html#requisiten), eine Handlung im [Portal](https://daimpad.github.io/nozilla-ci/ci/spezialeffekte.html), Motiv 677. Probeszenen: `project/kamera/handlung-seite.json`, `handlung-nah.json`.
 - Gibt es für den Satz ein Motiv in [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), geht es vor. Eine Handlung am Ort (ORTE.md) mit Bewegungen der Figur bleibt, wie sie ist.
 
 ## In der Szene

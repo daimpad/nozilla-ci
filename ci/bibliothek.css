@@ -8,6 +8,7 @@
   flex: 1 1 260px; min-width: 0; padding: 10px 12px; font: inherit; font-size: 15px;
   color: var(--nz-text); background: var(--nz-surface); border: var(--nz-stroke-rule) solid var(--nz-line); border-radius: 0;
 }
+.bib-leiste .cat-chips { max-height: none; }          /* alle Abschnitte zeigen, auch in der dritten Zeile */
 .bib-leiste .cat-chip { text-decoration: none; }
 .bib-leiste .cat-chip span { opacity: .65; }
 .bib-abschnitt { scroll-margin-top: 230px; }
@@ -54,6 +55,7 @@
 }
 .bib-wahl button:hover { border-color: var(--nz-line); }
 .bib-wahl button[aria-pressed="true"] { background: var(--nz-text); color: var(--nz-bg); border-color: var(--nz-line); }
+.bib-bewegt { display: inline-block; margin-top: 8px; }
 .bib-mehr { color: var(--nz-text-muted); margin: 6px 0 0; }
 .bib-mehr:empty { display: none; }
 .bib-stand { margin-top: var(--nz-space-8); }
