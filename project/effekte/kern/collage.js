@@ -52,7 +52,7 @@ const COLLAGE = (() => {
     return { E: [S[0] + u[0] * a - u[1] * h, S[1] + u[1] * a + u[0] * h], Z: [S[0] + u[0] * d, S[1] + u[1] * d] };
   };
 
-  /* Regel: Hängt der Arm, reichen die Fingerspitzen bis auf den Oberschenkel, nie bis zum Knie und nie nur bis zur Hüfte. armMass gilt innerhalb dieser Grenzen */
+  /* Regel: Hängt der Arm, reichen die Fingerspitzen bis auf den Oberentlang, nie bis zum Knie und nie nur bis zur Hüfte. armMass gilt innerhalb dieser Grenzen */
   const FINGER = 76, armlang = (c, T) => {
     const l = n => weit(T(n).g[0], T(n).g[1]), R = T(c.rumpf).g, [AL, AD] = c.armMass || [1, 1], RH = (c.rumpfMass || [1, 1])[1], arm = paar(c.aermel).reduce((s, n) => s + l(n), 0), bein = paar(c.hose).reduce((s, n) => s + l(n), 0) * (c.beinMass || [1])[0];
     const rumpf = (R[0][1] - (R[1][1] + R[2][1]) / 2 - TIEF) * RH, hand = FINGER * (c.handMass || 1) * klemm(AD, 0.84, 1.1); return klemm(AL * arm, rumpf + 0.12 * bein - hand, rumpf + 0.42 * bein - hand) / arm;
@@ -80,8 +80,13 @@ const COLLAGE = (() => {
     const knoechel = b => { const a = -(b.winkel || 0), um = (b.winkel || 0) > 0 ? BALLEN : FERSE, F = plus(b.fuss, [um[0], um[1] - KN]); return { K: plus(F, dreh([-um[0], -um[1]], a)), a }; };
     /* Die Hüfte steht so hoch, wie das kürzer reichende Bein es erlaubt; beim Sitzen liegt sie fest */
     const BEIN = S1 + W1, y = p.beine.map((b, i) => { const { K } = knoechel(b), v = i ? FERN : NAH, d = K[0] - p.x - v[0]; return K[1] - Math.sqrt(Math.max((BEIN * 0.998) ** 2 - d * d, 2500)) - v[1]; });
-    const H = p.sitz ? [p.sitz[0], p.sitz[1] - 26 * BD] : [p.x, (p.tief || 0) + Math.log(1 + Math.exp(klemm((y[1] - y[0]) / 5, -300, 300))) * 5 + y[0]], lehne = -(p.lehne || 0), R = T(RUMPF), amR = P => plus(H, dreh([(P[0] - R.g[0][0]) * RB, (P[1] - R.g[0][1]) * RH], lehne));
-    const bein = i => { const { K, a } = knoechel(p.beine[i]), S = plus(H, i ? FERN : NAH), k = knie(S, K, S1, W1, 1), s = lege(c.schuh, k.Z, 180 + a + wk(i) * 0.5, false, SM, SM), wa = [nW, k.E, w(k.E, k.Z) + wk(i + 2), false, BL, BD], ob = [nS, S, w(S, k.E) + wk(i + 4), false, BL, BD], b = kurz(nS, nW) ? lege(...wa) + lege(...ob) : glied(wa, ob); return /sandale|gummi/.test(c.schuh) ? b + s : s + b; };
+    /* Kniende Beine stehen als Winkel da (fk): Die Hüfte ist so hoch, dass Knie oder Ballen den Boden berühren */
+    const KNIE = 34 * BD, kniend = (b, i) => b.fk && Math.min(-S1 * Math.cos(b.fk[0] * RAD) - KNIE, -S1 * Math.cos(b.fk[0] * RAD) - W1 * Math.cos((b.fk[0] - b.fk[1]) * RAD) - KN * Math.cos(b.fk[2] * RAD) - 62 * SM * Math.sin(b.fk[2] * RAD)) - (i ? FERN : NAH)[1], kn = p.beine.map(kniend).filter(v => v !== undefined);
+    const H = p.sitz ? [p.sitz[0], p.sitz[1] - 26 * BD] : kn.length ? [p.x, Math.min(...kn)] : [p.x, (p.tief || 0) + Math.log(1 + Math.exp(klemm((y[1] - y[0]) / 5, -300, 300))) * 5 + y[0]], lehne = -(p.lehne || 0), R = T(RUMPF), RV = RH * (1 - 0.45 * (p.vor || 0)), amR = P => plus(H, dreh([(P[0] - R.g[0][0]) * RB, (P[1] - R.g[0][1]) * RV], lehne));
+    /* Wer von vorn sitzt, streckt die Oberentlang zur Kamera: Sie stehen verkürzt da, die Unterentlang fast senkrecht, die Knie kaum breiter als die Schuhe */
+    const voran = (S, K) => { const x = K[0] + Math.sign(K[0] - H[0]) * 0.08 * W1, E = [x, K[1] - Math.sqrt(W1 * W1 - (x - K[0]) ** 2)], q = weit(S, E) / S1; return q > 0.98 ? null : { E, Z: K, kurz: Math.max(q, 0.3) }; };
+    /* Von vorn zeigt beim Sitzen und Hocken das nahe Knie nach außen, mit ihm der Schuh: Sonst kreuzen sich die Beine unter dem Rumpf */
+    const bein = i => { const S = plus(H, i ? FERN : NAH), fk = p.beine[i].fk, vr = (w, l) => [-Math.sin(w * RAD) * l, Math.cos(w * RAD) * l], { K, a } = fk ? { K: plus(plus(S, vr(fk[0], S1)), vr(fk[0] - fk[1], W1)), a: -fk[2] } : knoechel(p.beine[i]), auf = p.vonVorn && !i && weit(S, K) < 0.74 * BEIN, k = fk ? { E: plus(S, vr(fk[0], S1)), Z: K } : p.sitz && p.vonVorn && voran(S, K) || knie(S, K, S1, W1, auf ? -1 : 1), s = lege(c.schuh, k.Z, (auf ? 0 : 180) + a + wk(i) * 0.5, auf, SM, SM), wa = [nW, k.E, w(k.E, k.Z) + wk(i + 2), false, BL, BD], ob = [nS, S, w(S, k.E) + wk(i + 4), false, BL * (k.kurz || 1), BD], b = kurz(nS, nW) ? lege(...wa) + lege(...ob) : glied(wa, ob); return /sandale|gummi/.test(c.schuh) ? b + s : s + b; };
     const haende = [], schulter = [], arm = i => {
       const bloss = /nackt|schlank|tattoo/.test(nU), vor_ = bloss ? 0 : 11 * HM, GR = 31 * HM + vor_, UG = U + GR, a = p.arme[i], S = schulter[i] = plus(amR([0, 1].map(j => R.g[i ? 2 : 1][j] + (R.g[3][j] - R.g[i ? 2 : 1][j]) * (j ? 0 : SCHMAL))), dreh([0, TIEF * RH], lehne)), r = v => [-Math.sin(v * RAD), Math.cos(v * RAD)]; let E, Z, h = a.hand || "locker", dehnt = 1, ziel = a.zu;
       /* rel: Richtung und Weite im Anteil der Armlänge; fest: wie sehr stattdessen der Punkt zu gilt (0 bis 1) */
@@ -96,7 +101,7 @@ const COLLAGE = (() => {
       const u = w(E, Z); haende[i] = [Z[0] + Math.cos(u * RAD) * GR, Z[1] + Math.sin(u * RAD) * GR]; const ha = [(c.hand || "l") + "-" + h, [Z[0] + Math.cos(u * RAD) * vor_, Z[1] + Math.sin(u * RAD) * vor_], (a.absolut ?? u + (a.handwinkel || 0)) + wk(i + 6), h !== "locker" && !!a.kippen, HM, HM], hand = lege(...ha), ob = [nO, S, w(S, E) + wk(i + 8), false, AL * dehnt, AD], un = [nU, E, u + wk(i + 10), false, AL * dehnt, AD];
       const kz = kurz(nO, nU), saum = kz ? lege(...ob.slice(0, 4), 0.68 * ob[4], ob[5]) : "", arm_ = (...m) => (kz ? glied([HAUT, ...ob.slice(1)], un, ...m) : glied(ob, un, ...m)) + saum;
       /* Die Hand steckt im Ärmel. Am nackten Arm läuft sie ohne Kante weiter, sonst sieht sie aus wie ein Handschuh */
-      return { hand, aermel: arm_(), ganz: bloss ? arm_(ha) : hand + arm_() };
+      return { hand, aermel: arm_(), ganz: bloss ? arm_(ha) : hand + arm_(), E };
     };
     const A = [arm(0), arm(1)], K = T(KOPF), q = K.p, ansatz = amR(R.g[3]), HL = c.hals ? p.halsLang ?? c.halsLang ?? 60 : 0, neig = p.kopf?.neig || 0, hw = lehne * 0.6 - neig * 0.6 + wk(14) * 0.5, sp_ = c.spiegel ? -1 : 1, kd = lehne * 0.5 - neig + wk(12) * 0.6, ki = p.kiefer || 0, sp = p.sprung || {}, km = (c.kopfMass || 1) * (p.hinten && RUECKMASS[c.kopf] || 1) * (st === "klein" ? 1.12 : 1);
     /* Regel: Der Kopf sitzt über den Schultern. Schaut er nach vorn, steht seine Mitte höchstens VOR Kopfbreiten vor deren Mitte, sonst hängt er vor der Brust */
@@ -120,14 +125,21 @@ const COLLAGE = (() => {
       + (c.brille && !p.hinten ? pass(c.brille, T(c.brille).p.auge, au, (c.brilleMass || 1) * (c.augen ? 1 : sk ** 0.5), sp.x && !c.hut ? sp.x : 0, c.hut ? 0 : -(sp.hoch || 0), c.hut ? 0 : sp.dreh || 0) : "")
       + (HUT ? pass(HUT, T(HUT).p.auge || T(HUT).p.hut, T(HUT).p.auge ? au : hutK, c.hutMass || 1, (sp.x || 0) + hu[0] * ad, hu[1] * ad - (sp.hoch || 0), (sp.dreh || 0) + (hu[2] || 0)) : "") + (p.hinten ? "" : brauen) + "</g>";
     const tr = c.hosentraeger && R.p?.tr1 ? pass("traeger", T("traeger").p.tr, R.p.tr1) + pass("traeger", T("traeger").p.tr, R.p.tr2) : "";
-    const rumpf = `<g transform="translate(${z(H[0])} ${z(H[1])}) rotate(${z(lehne + wk(13) * 0.4)})${RB !== 1 || RH !== 1 ? ` scale(${RB} ${RH})` : ""} translate(${z(-R.g[0][0])} ${z(-R.g[0][1])})"><use href="${N(RUMPF)}"/>${tr}</g>`;
-    const rock = c.rock ? lege(c.rock, plus(H, dreh([0, -14], lehne)), 90 + lehne * 0.3 + (p.sitz ? 38 : 0), false, ...[...(c.rockMass || [1, 1])].reverse()) : "";
-    /* Beim Sitzen endet ein langer Mantel oder Rock am Boden: Was darüber hinausreicht, ist weggeknickt */
-    const boden = s => { if (!p.sitz || !s) return s; const u = Math.max(...p.beine.map(b => b.fuss[1])); return `<svg x="${z(H[0] - 2000)}" y="${z(u - 4000)}" width="4000" height="4000">${`<g transform="translate(${z(2000 - H[0])} ${z(4000 - u)})">${s}</g>`}</svg>`; };
+    const rumpf = `<g transform="translate(${z(H[0])} ${z(H[1])}) rotate(${z(lehne + wk(13) * 0.4)})${RB !== 1 || RV !== 1 ? ` scale(${RB} ${z(RV)})` : ""} translate(${z(-R.g[0][0])} ${z(-R.g[0][1])})"><use href="${N(RUMPF)}"/>${tr}</g>`;
+    /* Im Liegen folgt der Rock dem nahen Bein */
+    const entlang = () => { const S = plus(H, NAH), { K } = knoechel(p.beine[0]), v = w(S, K); return v < 0 ? v + 360 : v; };
+    const rock = c.rock ? lege(c.rock, plus(H, dreh([0, -14], lehne)), 90 + lehne * 0.3 + (p.sitz && !p.vonVorn ? 38 + ((entlang() - 90) * 0.85 - 38) * Math.min(1, (p.liegt || 0) * 1.6) : 0), false, ...[...(c.rockMass || [1, 1])].reverse().map((v, j) => p.sitz && p.vonVorn ? v * (j ? 1.15 : 0.7) : v)) : "";
+    /* Beim Sitzen und Knien endet ein langer Mantel oder Rock am Boden: Was darüber hinausreicht, ist weggeknickt */
+    const boden = s => { if (!p.sitz && !kn.length || !s) return s; const u = kn.length ? 0 : Math.max(...p.beine.map(b => b.fuss[1])); return `<svg x="${z(H[0] - 2000)}" y="${z(u - 4000)}" width="4000" height="4000">${`<g transform="translate(${z(2000 - H[0])} ${z(4000 - u)})">${s}</g>`}</svg>`; };
     const halsteil = HL ? lege(c.hals, plus(setz, dreh([0, 14], hw)), hw - 90, false, (HL + 34) / l(c.hals), c.halsDick || 1) : "", kragen = c.kragen ? pass(c.kragen, T(c.kragen).p.tr, [amR(R.g[2]), amR(R.g[1])], c.kragenMass) : "";
     /* von hinten: Ein Arm, der nach vorn greift, liegt hinter dem Körper */
-    if (p.hinten) { const weg = i => p.arme[i].rel && (p.arme[i].fest || 0) > 0.4, a = i => A[i].ganz; return { tief: [1, 0].filter(weg).map(a).join(""), hinten: (weg(1) ? "" : a(1)) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: weg(0) ? "" : a(0), haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) }; }
-    return { hinten: (p.fernVorn ? A[1].aermel : A[1].ganz) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: (p.fernVorn ? A[1].hand : "") + A[0].ganz, haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) };
+    if (p.hinten) { const weg = i => p.arme[i].rel && (p.arme[i].fest || 0) > 0.4, a = i => A[i].ganz; return { tief: [1, 0].filter(weg).map(a).join(""), hinten: (weg(1) ? "" : a(1)) + bein(1) + bein(0) + boden(rock) + (p.vor > 0.3 ? kopf : "") + (c.halsHinten ? halsteil : "") + boden(rumpf) + (c.halsHinten ? "" : halsteil) + kragen + (p.vor > 0.3 ? "" : kopf), vorn: weg(0) ? "" : a(0), haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) }; }
+    /* Von vorn liegen beide Arme vor dem Körper, sobald die Hand vor Brust, Bauch oder Wange ist: verschränkt, im Schoß, am Telefon */
+    const mitteG = amK(mitte(mitte(...au), mitte(...mu))), breit = kb * 0.5, h1 = haende[1], davor = p.vonVorn && (h1[1] > mitteG[1] + breit * 0.5 ? h1[1] < H[1] + 20 && h1[0] < Math.max(schulter[0][0], schulter[1][0]) + 26 && h1[0] > Math.min(schulter[0][0], schulter[1][0]) - 26 : weit(h1, mitteG) < breit * 1.35 && h1[1] > mitteG[1] - breit * 0.3);
+    /* Regel: Kein Arm quer über dem Gesicht. Greift die nahe Hand am Kopf vorbei, geht der Arm hinter dem Kopf entlang, die Hand bleibt vorn */
+    const nah_ = (P, Q) => { const d = [Q[0] - P[0], Q[1] - P[1]], t = klemm(((mitteG[0] - P[0]) * d[0] + (mitteG[1] - P[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1), 0, 1); return weit([P[0] + d[0] * t, P[1] + d[1] * t], mitteG); };
+    const quer = !p.fernVorn && weit(haende[0], mitteG) > breit * 1.15 && Math.min(nah_(schulter[0], A[0].E), nah_(A[0].E, haende[0])) < breit * 0.85;
+    return { hinten: (davor ? "" : p.fernVorn ? A[1].aermel : A[1].ganz) + bein(1) + bein(0) + boden(rock) + (c.halsHinten ? halsteil : "") + boden(rumpf) + (quer ? A[0].ganz : "") + (c.halsHinten ? "" : halsteil) + kragen + kopf, vorn: (davor ? A[1].ganz : p.fernVorn ? A[1].hand : "") + (quer ? A[0].hand : A[0].ganz), haende, hand: A.map(a => a.hand), H, schulter, kopf: amK([mitte(...au)[0] + ad * 0.35, mitte(...au)[1]]) };
   }
 
   /* Die große Hand für Nahaufnahmen (HAND.md) aus Papier. art: offen, zeigt, greift, legt; zu: [x, y] der Fingerspitze oder des Griffs; dreh: Richtung des Unterarms in Grad,
@@ -148,7 +160,7 @@ const COLLAGE = (() => {
     const k = JSON.stringify(wer); if (mk.has(k)) return mk.get(k);
     const c = stil(wer), G = c.gesamt || 1, st = ["mittel", "gross", "klein"].find(s => T_[s][c.rumpf]) || "mittel", T = n => teil(st, n), l = n => weit(T(n).g[0], T(n).g[1]), r = stelle(wer, { x: 0, stufe: st, beine: [{ fuss: [40, 0] }, { fuss: [-44, 0] }], arme: [{ winkel: [0, 8] }, { winkel: [0, 8] }] }), K = T(c.kopf), km = c.kopfMass || 1, au = K.p.auge;
     let oben = mitte(...au)[1]; if (c.hut) { const h = T(c.hut), an = h.p.auge || h.p.hut, ziel = h.p.auge ? au : K.p.hut || [[0, mitte(...au)[1] - weit(...au) * 0.75], [weit(...au) * 2.7, mitte(...au)[1] - weit(...au) * 0.75]]; oben = Math.max(oben, oben - mitte(...ziel)[1] + mitte(...an)[1] * weit(...ziel) / weit(...an) * (c.hutMass || 1)); }
-    const R = T(c.rumpf), aus = { hoch: -r.kopf[1] + oben * km * G, schulter: -(r.schulter[0][1] + r.schulter[1][1]) / 2, bein: paar(c.hose).reduce((s, n) => s + l(n), 0) * (c.beinMass || [1])[0] * G, arm: armlang(c, T) * paar(c.aermel).reduce((s, n) => s + l(n), 0) * G, bauch: R.g[0][0] * (c.rumpfMass || [1])[0] * G, kopf: [-r.kopf[0], -r.kopf[1]], ohr: weit(...au) * 1.5 * km * G };
+    const R = T(c.rumpf), aus = { hoch: -r.kopf[1] + oben * km * G, schulter: -(r.schulter[0][1] + r.schulter[1][1]) / 2, bein: paar(c.hose).reduce((s, n) => s + l(n), 0) * (c.beinMass || [1])[0] * G, arm: armlang(c, T) * paar(c.aermel).reduce((s, n) => s + l(n), 0) * G, bauch: R.g[0][0] * (c.rumpfMass || [1])[0] * G, ruecken: (R.b / 2 - R.g[0][0]) * (c.rumpfMass || [1])[0] * G, kopf: [-r.kopf[0], -r.kopf[1]], ohr: weit(...au) * 1.5 * km * G };
     mk.set(k, aus); return aus;
   }
 
@@ -157,17 +169,19 @@ const COLLAGE = (() => {
   const HANDFORM = { locker: "locker", offen: "offen", zeigen: "zeigt", faust: "greift", daumen: "daumen", greift: "greift" }, KLAPPT = [0, 12, 5, 14, 2, 9, 13, 4];
   const festheit = a => !a ? 0 : a.zu ? 1 : a.von || a.nach ? festheit(a.von) + (festheit(a.nach) - festheit(a.von)) * klemm(a.t ?? 1, 0, 1) : 0;
   function figur({ P, S, wer, m, seite, f = 0, schmal = 1, redet = false, haelt = false, saat = 0, hebt = 0, ding = "", fernVorn = false }) {
-    const g = P.g, v = -seite, M = masse(wer), nah = seite < 0 ? 1 : 0, reihe = [nah, 1 - nah], lok = q => [(q[0] - P.x) * v / m, (q[1] - P.y) / m], quer = Math.abs(Math.sin((P.blick || 0) * RAD)), hinten = Math.cos((P.blick || 0) * RAD) < -0.5, L = 33.6 * g;
-    const beine = reihe.map(i => ({ fuss: lok(P.beine?.[i]?.fuss || S.fuesse[i]), winkel: (typeof P.beine?.[i]?.winkel === "number" ? P.beine[i].winkel : 0) * 0.8 }));
+    const g = P.g, v = -seite, M = masse(wer), hinten = Math.cos((P.blick || 0) * RAD) < -0.5, nah = (seite < 0) !== hinten ? 1 : 0, reihe = [nah, 1 - nah], lok = q => [(q[0] - P.x) * v / m, (q[1] - P.y) / m], quer = Math.abs(Math.sin((P.blick || 0) * RAD)), L = 33.6 * g;
+    const beine = reihe.map(i => ({ fk: Array.isArray(P.beine?.[i]?.winkel) && (P.kniet || P.fk) ? [...P.beine[i].winkel, P.beine[i].fusswinkel ?? P.beine[i].winkel[1] - P.beine[i].winkel[0]] : undefined, fuss: lok(P.beine?.[i]?.fuss || S.fuesse[i]), winkel: (typeof P.beine?.[i]?.winkel === "number" ? P.beine[i].winkel : 0) * 0.8 }));
     const arme = reihe.map((i, k) => {
       const a = P.arme?.[i] || {}, s = S.schulter[i], h = S.haende[i], e = S.ellbogen[i], rel = [(h[0] - s[0]) * v / L, (h[1] - s[1]) / L], knick = v * ((h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0])) / L / L;
       const fest = festheit(a), form = HANDFORM[a.hand || a.nach?.hand || (a.t < 0.5 ? a.von?.hand : "") || "locker"] || "locker";
       if (hinten && !haelt && fest < 0.5 && rel[1] > 0.5) return { winkel: k ? [-7, 14] : [5, 12], hand: form };        // von hinten hängen die Arme neben dem Körper (FIGUR.md, Bewegung)
+      /* Wer ruhig sitzt, legt die Hände auf die Oberentlang, statt sie neben dem Stuhl hängen zu lassen */
+      if (P.sitz && !haelt && fest < 0.5 && rel[1] > 0.6) { if (quer < 0.3 && !hinten) { const s_ = lok(P.sitz), F = beine[k].fuss; return { rel, fest: 1, zu: [s_[0] + (F[0] - s_[0]) * 0.85, s_[1] - 30], ellbogen: k ? 1 : -1, hand: "locker" }; } const s_ = lok(P.sitz), F = beine[k].fuss; return { rel, fest: 1, zu: [s_[0] + (F[0] - s_[0]) * (k ? 0.72 : 0.6), s_[1] - (k ? 34 : 24)], ellbogen: -1, hand: "locker" }; }
       return { rel, fest, bei: klemm((0.98 - Math.hypot(...rel)) / 0.08, 0, 1), zu: lok(a.zu || h), ellbogen: Math.abs(knick) < 0.03 ? -1 : Math.sign(knick), hand: haelt && fest > 0.5 && form === "locker" ? "greift" : form };
     });
     const vor = P.vor || 0, mund = P.mund, weitauf = /staunen|^o$/.test(mund) ? 15 : /lachen|sprechen/.test(mund) ? 8 : 0, F = Math.floor(f / 3);
-    const r = stelle(wer, { mass: m, hinten, x: ((P.huefte?.[0] || 0) * g * v) / m - 12, tief: (P.huefte?.[1] || 0) * g / m, sitz: P.sitz && lok(P.sitz), beine, arme, lehne: (P.lehne || 0) + (P.kruemme || 0) * 0.55 + vor * 34, fernVorn,
-      kopf: { neig: (P.kopf?.neig || 0) + 9 * (P.seh?.[1] || 0) + 5 * (P.seh?.[0] || 0) * (quer > 0.5 ? seite : 1), dy: (P.kopf?.dy || 0) * g / m }, kiefer: redet ? KLAPPT[(F + saat) % 8] : weitauf, staunen: P.augen === "gross" ? 1 : 0,
+    const r = stelle(wer, { mass: m, hinten, x: ((P.huefte?.[0] || 0) * g * v) / m - 12, tief: (P.huefte?.[1] || 0) * g / m * (P.hockt ? M.bein * m / (24.1 * g) : 1), sitz: P.sitz && lok(P.sitz), liegt: P.kipp ? Math.min(Math.abs(P.kipp[0]) / 80, 1) : 0, beine, arme, lehne: (P.lehne || 0) + (P.kruemme || 0) * 0.55 + (quer > 0.3 ? vor * 34 : 0), vor: quer > 0.3 ? 0 : vor, vonVorn: quer < 0.3 && !hinten, fernVorn,
+      kopf: { neig: (P.kopf?.neig || 0) + 9 * (P.seh?.[1] || 0) + 5 * (P.seh?.[0] || 0) * (quer > 0.5 ? seite : 1), dy: (P.kopf?.dy || 0) * g / m + (quer > 0.3 ? 0 : vor * 66) }, kiefer: redet ? KLAPPT[(F + saat) % 8] : weitauf, staunen: P.augen === "gross" ? 1 : 0,
       miene: { mund: redet && !/lacht|spricht/.test(stil(wer).eigen) ? "spricht" : LIPPEN[mund], brauen: P.brauen, lid: (P.lid || 0) > 0.6 || P.augen === "zu" || P.augen === "sanft" ? "zu" : P.augen === "kneifen" ? "kneift" : 0 },
       zittern: i => (zufall(Math.floor(f / 6) * 13 + i * 7.7 + saat * 3.1) - 0.5) * 1.1 });
     const welt = q => [P.x + q[0] * m * v, P.y + q[1] * m], lage = s => s && `<g transform="translate(${z(P.x)} ${z(P.y - hebt)}) scale(${Math.round(m * v * schmal * 1e4) / 1e4} ${Math.round(m * 1e4) / 1e4})">${s}</g>`, haende = [], hand = []; reihe.forEach((i, k) => { haende[i] = welt(r.haende[k]); hand[i] = lage(r.hand[k]); });

@@ -76,7 +76,7 @@ Object.assign(REQUISIT, {
       if (klemm(o.strahl) > 0.02) g = z.eck([[124, -72], [430, -190], [430, 60], [124, -52]], WEISS, z.I) + g;
       return z.gruppe(g, { dreh: r2(d) });
     } },
-  stehleiter: { zweck: "Stehleiter mit zwei Schenkeln; auf 1 steht sie, 0 ist sie zusammengeklappt", gruppe: "geraete", b: 230, h: 380, griff: "fest", werte: { auf: 1 },
+  stehleiter: { zweck: "Stehleiter mit zwei Schenkeln; auf 1 steht sie, 0 ist sie zusammengeklappt", gruppe: "geraete", b: 230, h: 380, griff: "fest", sprossen: [1, 2, 3, 4, 5, 6].map(i => [-73 + 12.5 * i, -50.8 * i]), oben: [14, -374], werte: { auf: 1 },
     zeichne(z, o) {
       const w = 96 * klemm(o.auf); let s = z.zug(`M${r2(14 + w)},0L14,-360`, 4) + z.zug(`M${r2(30 + w)},0L30,-360`, 4);
       s += z.eck([[r2(-22 - w), 0], [r2(-8 - w), 0], [6, -366], [-10, -366]], WEISS) + z.eck([[r2(44 - w * 0.9), 0], [r2(58 - w * 0.9), 0], [44, -366], [28, -366]], WEISS);

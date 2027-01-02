@@ -45,7 +45,7 @@ COLLAGEDING.paket("moebel", ({ eins, ruck, feld }) => {
     kicker: { zweck: "Tischkicker, schräg von oben gesehen; die Beine sind gezeichnet", b: 330, kasten: [0, 114, 988, 860], lagen: kicker },
     kleiderstaender: { zweck: "Kleiderständer, leer", b: 110, kasten: [116, 53, 399, 986], lagen: eins("kleiderstaender") },
     kuechenschrank: { zweck: "Küchenschrank, alle Türen zu", b: 400, kasten: [66, 88, 942, 904], lagen: eins("kuechenschrank") },
-    liegestuhl: { zweck: "Liege für den Strand, Lehne links; Platz zum Sitzen", b: 300, kasten: [46, 48, 906, 524], links: true, sitz: [520, 320], lagen: eins("liegestuhl") },
+    liegestuhl: { zweck: "Liege für den Strand, Lehne links; Platz zum Sitzen", b: 300, kasten: [46, 48, 906, 524], links: true, sitz: [520, 320], liege: { sitz: [420, 275], winkel: -52, fuss: [790, 275] }, lagen: eins("liegestuhl") },
     notenpult: { zweck: "Notenpult aus Holz; text steht auf einem gezeichneten Blatt", b: 130, kasten: [111, 5, 519, 961], probe: { text: "LEISE" }, lagen: wort("notenpult", [315, 128, 330, 220], true) },
     ofen: { zweck: "Eisenofen, hoch und rund", b: 130, kasten: [38, 49, 339, 969], lagen: eins("ofen") },
     postfaecher: { zweck: "Wand mit Postfächern", b: 560, kasten: [20, 20, 980, 475], lagen: eins("postfaecher") },

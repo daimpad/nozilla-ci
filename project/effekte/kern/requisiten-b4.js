@@ -31,7 +31,7 @@ Object.assign(REQUISIT, {
       }
       return z.kiste(-222, -340, 13, 200, INK) + z.kiste(209, -340, 13, 200, INK) + kisten + z.kiste(-226, -134, 452, 134) + z.zug("M-113,-134V0M0,-134V0M113,-134V0") + z.kiste(-240, -150, 480, 18, INK) + (o.text ? z.kiste(-120, -106, 240, 66) + z.text(o.text, 0, -73, 222, 50) : "") + dach;
     } },
-  liegestuhl: { zweck: "Liegestuhl von der Seite, Lehne links (spiegel: rechts)", gruppe: "moebel", b: 250, h: 180, griff: "arm", auf: [-58, -30, 60], sitz: [14, -56], werte: {},
+  liegestuhl: { zweck: "Liegestuhl von der Seite, Lehne links (spiegel: rechts)", gruppe: "moebel", b: 250, h: 180, griff: "arm", auf: [-58, -30, 60], sitz: [14, -56], liege: { sitz: [6, -42], winkel: -46, fuss: [122, -96] }, werte: {},
     zeichne(z, o) {
       const holz = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l * 6, -(b[0] - a[0]) / l * 6]; return z.eck([[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]); };
       return gewendet(z, o, holz([112, -84], [-86, -4]) + holz([-116, -176], [92, -4]) + z.form("M-124,-170Q-70,-58 6,-46T118,-88L116,-76Q60,-34 2,-34T-132,-160Z", INK) + z.ring(-4, -41, 0.1, INK, 0));

@@ -78,7 +78,7 @@ COLLAGEDING.paket("geraete", ({ ruck }) => {
     walzwerk: { zweck: "kleines Walzwerk aus Holz und Eisen", b: 230, kasten: [148, 266, 562, 812] },
     turmrechner: { zweck: "Turmrechner mit drei leuchtenden Lüftern", b: 170, kasten: [77, 176, 648, 958] },
     rassel: { zweck: "Ratsche aus Holz", b: 150, kasten: [130, 176, 845, 522], griff: "stiel", an: [770, 440] },
-    stehleiter: { zweck: "Stehleiter aus Holz", b: 250, kasten: [34, 31, 684, 968] },
+    stehleiter: { zweck: "Stehleiter aus Holz", b: 250, sprossen: [[-88, -81], [-66, -147], [-47, -212], [-24, -282]], oben: [0, -352], kasten: [34, 31, 684, 968] },
     steckdose: { zweck: "Steckdose mit Drehschalter auf einer Platte", b: 80, kasten: [97, 107, 450, 826] }
   };
 });

@@ -21,7 +21,7 @@ Sonst gilt, was für jede Szene gilt: höchstens drei Figuren, eine grüne Stell
 
 ## In der Szene
 
-In einer Handlung ([`HANDLUNG.md`](./HANDLUNG.md)) nennt die Figur `collage` statt `aussehen`. Sie kann danach alles, was die Hausfigur dort kann: gehen, nehmen, reichen, zeigen, sitzen, telefonieren, sprechen.
+In einer Handlung ([`HANDLUNG.md`](./HANDLUNG.md)) nennt die Figur `collage` statt `aussehen`. Sie kann danach alles, was die Hausfigur dort kann: gehen, nehmen, reichen, zeigen, sitzen, telefonieren, sprechen, knien, hocken, heben, liegen, lehnen, klettern, stolpern.
 
 ```json
 "effekt": {"art": "handlung", "stueck": {
@@ -51,6 +51,10 @@ Zu beachten:
 
 - **Große Figuren** halten ein Ding auf der Höhe ihres eigenen Bauchs. Steht jemand Kleines davor, verdeckt es das Gesicht: Nach dem Übernehmen tritt die Figur zurück, wie im Beispiel.
 - **Das Papier hat zwei Ansichten**, von schräg vorn und von hinten (`blick: "hinten"`). Beim Umdrehen wird der Schnipsel für drei Lagen schmal.
+  Zur Seite und nach vorn steht dieselbe Ansicht; ein reines Profil gibt es nicht, dafür fehlen Fotos desselben Kopfs.
+- **Sitzen von vorn:** Die Oberschenkel zeigen zur Kamera und stehen verkürzt da, die Hände liegen auf den Knien, ein Rock liegt gerade darüber. Der Sitz ist höchstens so hoch wie der Unterschenkel lang, sonst sieht
+  die Figur stehend aus. `collage:stuhl` ist von hinten fotografiert, darauf sitzt niemand; es gibt `collage:buerostuhl`, `hocker`, `sessel`, `sofa`, `bank`, `gartenbank` und `steinstuhl`.
+- **Liegen:** auf Sofa, Bank oder Boden flach, auf `collage:liegestuhl` angelehnt (`groesse` ab 1.3, sonst ist er zu kurz).
 - **Wer ein Ding anfasst, das nicht an ihm hängt** (Tür, Schrank, Griff), bewegt sich fließend statt alle drei Bilder. Sonst löst sich die Hand vom Griff.
 - Im Dunkeln (`wer: "licht"`) behält die Collage ihr Papier und steht hell vor Schwarz.
 - In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch. Alltag mit Collagefiguren zeigt eine Handlung mit der Bühne `zimmer`, `platte` oder `draussen`.
