@@ -6037,15 +6037,15 @@ def selbsttest():
     erwarte("Effekt: Feld unbekannt", ef(laut=True), "effekt: {art, ab | wort", e1)
     erwarte("Effekt: Bild und Stichwort", ef(ab=40), "entweder ab oder wort", e1)
     erwarte("Effekt: Collage ohne Figur", ef(collage=True), "gibt es nur gezeichnet", e1)
-    erwarte("Effekt: Collagefigur fehlt", ef(collage={"brille": "bobb"}), "„bobb“ gibt es nicht", e3)
-    erwarte("Effekt: Figur des Motivs fehlt", ef(collage={"krone": True}), "Die Figur „krone“ gibt es nicht", e3)
-    erwarte("Effekt: Collage bei mehreren Figuren", ef(collage="riese"), "hat mehrere Figuren", e3)
-    if bilder_json(szene(ef(collage={"ohne": "riese"}), e3))["effekt"].get("collage") != {"": "riese"} or "collage" in bilder_json(szene(lambda d: None, e3))["effekt"]:
+    erwarte("Effekt: Collagefigur fehlt", ef(art="fahrschule", collage={"schnauzer": "bobb"}), "„bobb“ gibt es nicht", e3)
+    erwarte("Effekt: Figur des Motivs fehlt", ef(art="fahrschule", collage={"krone": True}), "Die Figur „krone“ gibt es nicht", e3)
+    erwarte("Effekt: Collage bei mehreren Figuren", ef(art="fahrschule", collage="riese"), "hat mehrere Figuren", e3)
+    if bilder_json(szene(ef(art="fahrschule", collage={"ohne": "riese"}), e3))["effekt"].get("collage") != {"": "riese"} or "collage" in bilder_json(szene(lambda d: None, e3))["effekt"]:
         falsch.append("Effekt: collage kommt nicht wie angegeben in den Bilderplan")
     echt, auftrag = EF.zeichne, []
     try:            # ohne Browser: Was bekommt effekt-bilder.mjs?
         EF.zeichne = lambda auftraege: auftrag.extend(auftraege) or [["<g/>" for _ in a["bilder"]] for a in auftraege]
-        EF.einsetzen(bilder_json(szene(ef(collage={"ohne": "riese"}), e3)))
+        EF.einsetzen(bilder_json(szene(ef(art="fahrschule", collage={"ohne": "riese"}), e3)))
     finally:
         EF.zeichne = echt
     if not auftrag or auftrag[0].get("collage") != {"": "riese"}:
