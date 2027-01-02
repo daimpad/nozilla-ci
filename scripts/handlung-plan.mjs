@@ -29,7 +29,7 @@ function ladeCollage() {
   for (const s of ["gross", "mittel", "klein"]) lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `teile-${s}.json`), "utf8")));
 }
 c.probe = ({ stueck, zeiten }) => {
-  if ((stueck.figuren || []).some(f => f.collage)) ladeCollage();
+  if (stueck.papierhand || (stueck.figuren || []).some(f => f.collage)) ladeCollage();
   /* Der Kopf ändert am Plan nichts; ein leerer genügt */
   const wer = [...new Set((stueck.figuren || []).map(f => f.aussehen ? f.aussehen.join("+") : f.wer || "").filter(Boolean))];
   const H = vm.runInContext("HANDLUNG", c).plane(stueck, zeiten || {}), koepfe = vm.runInContext("KOPF", c);

@@ -51,7 +51,8 @@ TAKT = os.path.join(CI, "project", "effekte", "takt.json")
 KURZ = os.path.join(CI, "project", "effekte", "kurz.json")
 BESETZUNG = os.path.join(CI, "project", "effekte", "besetzung.json")
 FELDER = ("art", "ab", "wort", "motiv", "motive", "unter", "zu", "weg", "variante", "ende", "kurz", "takt", "klang", "geraeusch", "collage", "stueck")
-STUECK = ("sicht", "buehne", "boden", "von", "bis", "hand", "g", "dinge", "figuren", "tut", "gruen", "kennung")
+STUECK = ("sicht", "buehne", "boden", "von", "bis", "hand", "g", "dinge", "figuren", "tut", "gruen", "kennung", "papierhand")
+PAPIERHAND = ("anzug", "jeans", "pulli")  # Ärmel der großen Hand aus Fotoschnipseln (COLLAGE.md)
 VERSPAETET = 20         # so viele Bilder nach ihrem Stichwort beginnt eine Handlung höchstens
 EINSATZ = 15            # Bilder, in denen eine Schleife auf der Szene anwächst (Hauskurve)
 SCHLEIFE_MIN = 60       # so lange läuft eine Schleife mindestens, sonst ist sie nur ein Zucken
@@ -393,6 +394,8 @@ def _stueck(sz, x):
         raise ValueError("effekt: handlung bringt ihre Bühne mit (stueck.buehne); die Szene hat keine")
     if not isinstance(s, dict) or set(s) - set(STUECK) or not isinstance(s.get("tut"), list) or not s["tut"]:
         raise ValueError(f"effekt: stueck ist {{{', '.join(STUECK)}}}, „tut“ ist eine Liste (HANDLUNG.md)")
+    if "papierhand" in s and (s["papierhand"] not in PAPIERHAND or s.get("sicht") != "nah"):
+        raise ValueError(f"effekt: papierhand ist {', '.join(PAPIERHAND)} und gilt nur mit „sicht“: „nah“ (COLLAGE.md)")
     for i, a in enumerate(s["tut"]):
         if not isinstance(a, dict) or not {"wer", "tut"} <= set(a) or "ab" in a and "wort" in a:
             raise ValueError(f"effekt: Handlung {i + 1} ist {{wer, tut, …}} mit höchstens einem von ab und wort")

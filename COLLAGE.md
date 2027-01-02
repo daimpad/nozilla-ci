@@ -88,7 +88,7 @@ Ohne Angabe bleibt es gezeichnet. Die Szene wählt mit `collage`:
 
 Für Nahaufnahmen in einem Motiv zeichnet `COLLAGE.hand({ art, zu, dreh, g, aermel, seite })` eine große Hand aus Papier: `offen`, `zeigt`, `greift` oder `legt`, mit Ärmel `anzug`, `jeans` oder `pulli`.
 `zu` nennt den Punkt der Fingerspitze oder des Griffs. Die Bilder dazu stehen einmal in `<defs>`: `COLLAGE.handDefs(art, aermel)`. Sie gibt es nur in der Stufe `gross`.
-Handlungen in der Sicht `nah` benutzen weiter die gezeichnete Hand ([`HAND.md`](./HAND.md)). Für den Daumen gilt dieselbe Regel: oben oder zum Körper, nie unten.
+Eine Handlung in der Sicht `nah` bekommt sie mit `"papierhand": "anzug"` (oder `jeans`, `pulli`) in `stueck`; ohne das Feld zeichnet sie die Hand aus [`HAND.md`](./HAND.md). Wege, Dinge und Takt bleiben gleich. Die Papierhand liegt ganz über dem Ding, auch mit dem Daumen: Beim Zeigen liegt das Ziel darum neben dem Wort, nicht darauf. Für den Daumen gilt dieselbe Regel: oben oder zum Körper, nie unten.
 
 ## Wie sie aussieht
 

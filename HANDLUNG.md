@@ -69,7 +69,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 
 ### Große Hand
 
-`wer` ist `hand` (von rechts), `hand-links`, `hand-unten` oder `hand-oben`; höchstens zwei zugleich. Es ist die Hand aus [`HAND.md`](./HAND.md).
+`wer` ist `hand` (von rechts), `hand-links`, `hand-unten` oder `hand-oben`; höchstens zwei zugleich. Es ist die Hand aus [`HAND.md`](./HAND.md); mit `"papierhand": "jeans"` in `stueck` (oder `anzug`, `pulli`) ist sie aus Fotoschnipseln ([`COLLAGE.md`](./COLLAGE.md), „Große Hand“).
 
 | tut | Felder |
 |---|---|

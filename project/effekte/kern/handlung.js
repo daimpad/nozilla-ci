@@ -281,16 +281,20 @@ const HANDLUNG = (() => {
       while (i >= 0 && f < h.l[i].ab) i--; if (i < 0) return null; const s = h.l[i], Z = s.z(f); if (f >= s.ab + s.n || !i) return Z;
       let A = handBei(h, f, i - 1); if (!A || !Z) return Z || (s.n ? A : null); const u = s.k((f - s.ab) / s.n), nenn = q => typeof q.ansicht === "string" ? HAND.ANSICHTEN[q.ansicht] : q.ansicht;
       if (A.an !== Z.an) { const P = zeige(h, A).p[Z.an]; A = { ...A, an: Z.an, x: P[0], y: P[1] }; }
-      return { ...(u < 0.5 ? A : Z), an: Z.an, x: misch(A.x, Z.x, u), y: misch(A.y, Z.y, u), schraeg: misch(A.schraeg || 0, Z.schraeg || 0, u), ...(A.spitze && Z.spitze ? { spitze: misch(A.spitze, Z.spitze, u) } : {}), haltung: A.haltung === Z.haltung ? Z.haltung : handMischen(A.haltung, Z.haltung, u), ansicht: A.ansicht === Z.ansicht ? Z.ansicht : misch(nenn(A), nenn(Z), u) };
+      return { ...(u < 0.5 ? A : Z), an: Z.an, x: misch(A.x, Z.x, u), y: misch(A.y, Z.y, u), schraeg: misch(A.schraeg || 0, Z.schraeg || 0, u), ...(A.spitze && Z.spitze ? { spitze: misch(A.spitze, Z.spitze, u) } : {}), form: (e => typeof e.haltung === "string" ? e.haltung : e.form)(u < 0.5 ? A : Z), haltung: A.haltung === Z.haltung ? Z.haltung : handMischen(A.haltung, Z.haltung, u), ansicht: A.ansicht === Z.ansicht ? Z.ansicht : misch(nenn(A), nenn(Z), u) };
     }
     const zeige = (h, q) => handZeichnen({ g: HG, dreh: h.dreh + (q.schraeg || 0), links: !!h.links, haltung: q.haltung, ansicht: q.ansicht, an: q.an, vor: q.vor, x: q.x, y: q.y, strich: 7, arm: 2600 });
     /* Der Stift liegt so in der Hand, dass seine Spitze an (x, y) steht */
     const STIFT = {}; function mitStift(h, x, y) { const s = STIFT[h.id] ??= (() => { const H_ = zeige(h, { ...HALT.stift, x: 0, y: 0 }).stift, w = H_.winkel * RAD, vor = 128 * HG / 0.62; return { dx: H_.x - vor * Math.cos(w), dy: H_.y - vor * Math.sin(w), w: H_.winkel }; })(); return { ...HALT.stift, x: x - s.dx, y: y - s.dy, spitze: [x, y], winkel: s.w }; }
     const zeichenstift = q => `<g transform="translate(${r1(q.spitze[0])} ${r1(q.spitze[1])}) rotate(${r1(q.winkel)}) scale(${r1(HG / 0.66 * 10) / 10})"><polygon points="0,0 58,-25 372,-25 372,25 58,25" fill="${stueck.gruen === "stift" ? GRUEN : WEISS}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><polygon points="0,0 24,-10 24,10"/><path d="M58,-25V25" stroke="${INK}" stroke-width="5"/><rect x="336" y="-25" width="42" height="50" stroke="${INK}" stroke-width="6"/></g>`;
+    /* Papierhand (Feld „papierhand“: Ärmel anzug, jeans oder pulli, COLLAGE.md): dieselben Wege, gezeichnet aus Fotoschnipseln. Sie liegt ganz über dem Ding. */
+    const PAPIERFORM = { greift: "greift", griff: "greift", flach: "legt", zeigt: "zeigt", tippt: "zeigt", stift: "greift", offen: "offen" };
+    const papierhand = (h, q) => COLLAGE.hand({ art: PAPIERFORM[q.form ?? q.haltung] ?? "legt", zu: q.stift && q.spitze ? [q.spitze[0] + 74 * Math.cos(q.winkel * RAD), q.spitze[1] + 74 * Math.sin(q.winkel * RAD)] : [q.x, q.y], dreh: 90 + (h.links ? -1 : 1) * (h.dreh + (q.schraeg || 0)), g: HG * 1.5, aermel: stueck.papierhand, seite: h.links ? 1 : -1 });
     /* Erst die Hände, die etwas fassen: Das Ding liegt zwischen Handfläche und Daumen. Darüber die Hände, die zeigen, tippen oder schreiben */
     function maleHaende(f) {
       const l = Object.values(haende).map(h => ({ h, q: handBei(h, f) })).filter(e => e.q).map(e => ({ ...e, H_: zeige(e.h, e.q) })), fasst_ = l.filter(e => e.q.vor.length && !e.q.stift), frei = l.filter(e => !fasst_.includes(e));
       const hat = reihe.filter(d => d.R && woBei(d, f).art === "hand" && haende[woBei(d, f).id]).map(d => male(d, f)).join("");
+      if (stueck.papierhand) return hat + l.map(e => (e.q.spitze ? zeichenstift(e.q) : "") + papierhand(e.h, e.q)).join("");
       return fasst_.map(e => e.H_.ganz).join("") + hat + fasst_.map(e => e.H_.vorn).join("") + frei.map(e => e.H_.ganz + (e.q.spitze ? zeichenstift(e.q) + e.H_.vorn : "")).join("");
     }
     /* Hand kommt zu z, wenn sie nicht schon da ist; gibt das Bild zurück, in dem sie anliegt */
@@ -615,7 +619,7 @@ const HANDLUNG = (() => {
       if (k.art === "wasser") { const P = punkt(k.d, [-86, -88], f); let d = ""; for (let i = 0; i < 7; i++) { const u = ((f - k.ab) / 13 + i / 7) % 1; if ((f - k.ab) / 13 + i / 7 < 1 && i / 7 + (f - k.ab) / 13 < u) continue; const y = P[1] + (k.unten - P[1]) * u * u, x = P[0] - 34 * k.d.k * u + (i % 3 - 1) * 8; if (y < k.unten) d += `M${r1(x)},${r1(y)}l${nah ? "-7,40" : "-3,17"}`; } return pfadZug(d, nah ? 9 : 5); }
       return "";
     }
-    const defs = COLLAGE.defs(Object.values(figuren).filter(p => p.C).map(p => [p.C.wer, p.C.stufe]));
+    const defs = COLLAGE.defs(Object.values(figuren).filter(p => p.C).map(p => [p.C.wer, p.C.stufe])) + (stueck.papierhand ? [...new Set(Object.values(PAPIERFORM))].map((a, i) => i ? COLLAGE.handDefs(a, null) : COLLAGE.handDefs(a, stueck.papierhand)).join("") : "");
     return { n, tut: aus, fehler, bild, defs: defs && `<defs>${defs}</defs>`, dinge, figuren };
   }
   return { plane, MIENEN };
