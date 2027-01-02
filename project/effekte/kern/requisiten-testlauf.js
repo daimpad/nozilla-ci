@@ -11,6 +11,12 @@ Object.assign(REQUISIT, {
       for (let i = 0; i < n; i++) { const a = (i + 0.5) * 2 * Math.PI / n, w = 0.055, p = (r, b) => [r2(r * Math.sin(b)), r2(-380 - r * Math.cos(b))], lang = i % 2 ? ra : ri + (ra - ri) * 0.72; if (lang - ri > 4) s += z.eck([p(ri, a - w * 0.55), p(lang, a - w), p(lang, a + w), p(ri, a + w * 0.55)], INK, 0); }
       return s;
     } },
+  daumenblatt: { zweck: "Aktenblatt mit Daumenabdruck unten rechts, oben ein Wort oder eine Jahreszahl; daumen 0 bis 1 drückt ihn auf", gruppe: "papier", b: 130, h: 176, griff: "vorn", text: true, werte: { daumen: 1 },
+    zeichne(z, o) {
+      const u = klemm(o.daumen); let s = z.kiste(-65, -176, 130, 176) + (o.text ? z.text(o.text, 0, -152, 110, 34) : "") + z.zug("M-50,-122H50M-50,-106H50M-50,-90H50M-50,-74H4M-50,-58H-4M-50,-42H-4", z.I);
+      if (u > 0.02) { let d = ""; for (let i = 1; i < 7; i++) { const rx = 3.6 * i * u, ry = 5 * i * u, a = 1.9 + i * 2.3, e = a + 5.6, p = w => `${r2(30 + rx * Math.cos(w))},${r2(-40 + ry * Math.sin(w) * (Math.sin(w) < 0 ? 1.05 : 0.9))}`; d += `M${p(a)}`; for (let k = 1; k <= 14; k++) d += `L${p(a + (e - a) * k / 14)}`; } s += z.zug(d, z.I * 1.2); }
+      return s;
+    } },
   kuerzel: { zweck: "Kürzel als Vogel aus drei Strichen mit der Feder gezeichnet; sitzt 0 bis 1 setzt ihn hin, zettel: true legt ein Blatt darunter", gruppe: "papier", b: 170, h: 120, griff: "vorn", duenn: true, werte: { sitzt: 0 },
     zeichne(z, o) {
       const u = klemm(o.sitzt), y = 14 * u, w = z.nah ? 11 : 7;
