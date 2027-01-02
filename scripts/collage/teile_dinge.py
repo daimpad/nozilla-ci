@@ -1,7 +1,7 @@
 """Schneidet und rastert Dinge und Tiere (COLLAGE.md, Dinge und Tiere). Die Umrisse stehen in umrisse-dinge.json, in Tausendsteln der längsten Seite des Fotos;
    loch: Vielecke, durch die man hindurchsieht. Anders als ein Körperteil steht ein Ding ungefähr so groß im Bild, wie es gerastert ist:
    GROSS nennt je Stufe seine längste Seite, PUNKT den Abstand der Rasterpunkte, RAND den weißen Rand, alles in Bildpunkten.
-   glatt: Vielecke, deren Inhalt aus dem Rand aufgefüllt wird (Schrift, Logos, Preisschilder). Aufruf über schneide.py"""
+   glatt: Vielecke, deren Inhalt aus dem Rand aufgefüllt wird (Schrift, Logos, Preisschilder); dunkel: Vielecke, durch die man ins Dunkle sieht. Aufruf über schneide.py"""
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 import teile_kern as T_
@@ -16,6 +16,13 @@ WIE = {
     "kuchen": dict(glatt=[[(200, 262), (380, 250), (600, 232), (786, 225), (784, 314), (640, 330), (640, 448), (430, 486), (290, 495), (280, 350), (206, 350)]], gamma=.8),
     "ordner": dict(glatt=[K(136, 478, 56, 72)]),
     "tasse": dict(hoch=1.), "telefon": dict(gamma=.7), "telefon-hoerer": dict(gamma=.7), "kaffeekanne": dict(gamma=.7),
+    "kuh-haupt": dict(glatt=[K(60, 146, 46, 34), K(310, 138, 42, 32)], gamma=.7), "kuhliegt-haupt": dict(glatt=[K(56, 152, 44, 42)], gamma=.9), "kuh-koerper": dict(gamma=.7), "kuhliegt-koerper": dict(gamma=.9), "kuhgrast-haupt": dict(gamma=.7), "kuhgrast-koerper": dict(gamma=.7), "schwan-haupt": dict(hoch=1.), "schwan-koerper": dict(hoch=1.),
+    "trommel": dict(gamma=.8), "pauke": dict(glatt=[[(640, 343), (688, 334), (700, 300), (760, 283), (888, 262), (906, 330), (912, 393), (800, 425), (702, 438), (688, 402), (652, 402)], [(628, 110), (704, 116), (726, 152), (662, 162)], K(45, 386, 15, 72)], hoch=1.),
+    "siegertreppchen": dict(glatt=[[(396, 306), (606, 286), (612, 384), (398, 396)]], gamma=.75), "dienstmuetze": dict(glatt=[[(590, 233), (650, 190), (720, 166), (755, 173), (758, 215), (735, 255), (690, 290), (620, 306), (585, 290), (568, 262)]], gamma=.75),
+    "heizkoerper": dict(dunkel=[K(148 + 94.4 * i, 96, 23, 446) for i in range(9)]), "wecker": dict(gamma=.8), "wecker-werk": dict(gamma=.9, hoch=1.5),
+    "jacke-links": dict(gamma=.8), "jacke-rechts": dict(glatt=[[(781, 215), (799, 201), (811, 209), (825, 243), (839, 274), (829, 293), (805, 287), (784, 250)]], gamma=.8),
+    "farbeimer": dict(glatt=[[(215, 378), (400, 374), (655, 342), (641, 480), (622, 700), (607, 800), (500, 828), (300, 818), (190, 775), (186, 640), (200, 480)]], gamma=.55),
+    "broetchentuete": dict(glatt=[K(166, 96, 38, 26), K(358, 88, 40, 26)], gamma=.9),
 }
 
 
@@ -41,6 +48,8 @@ LANG = {n: max(max(p[i] for p in P) - min(p[i] for p in P) for i in (0, 1)) for 
 for n, u in U.items():
     if NUR and not any(n.startswith(x) for x in NUR): continue
     f = max(quelle(u["foto"]).shape) / 1000; w = dict(WIE.get(n, {})); m = lambda L: [[(x * f, y * f) for x, y in l] for l in L]
+    for v in w.pop("dunkel", []):
+        b_ = quelle(u["foto"]); k = np.zeros(b_.shape[:2], np.uint8); cv2.fillPoly(k, [np.round(np.array(v) * f).astype(np.int32)], 1); T_._b[u["foto"]] = (b_ * (1 - .75 * cv2.GaussianBlur(k.astype(np.float32), (0, 0), f * 3))).astype(np.uint8)
     if "glatt" in w: glaette(u["foto"], w.pop("glatt"), f)
     teil(n, u["foto"], m(u["polys"]), q=GROSS / LANG[n.split("-")[0]] / f, rund=False, z=PUNKT / ZF, rand=RAND / RF, weg=m(u.get("loch", [])), **w)
     a = A[n]; a["x"], a["y"], a["q"] = round(a["o"][0] / f, 2), round(a["o"][1] / f, 2), round(a["q"] * f, 5); a["l"] = []

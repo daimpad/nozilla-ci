@@ -173,7 +173,21 @@
   "D-papagei": {"titel": "Red macaw perched on a branch at Zoo Ave in Costa Rica.", "url": "https://wordpress.org/photos/photo/75969e5153/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
   "D-spatz": {"titel": "Passer domesticus", "url": "https://www.inaturalist.org/observations/255108840", "sammlung": "iNaturalist", "abgerufen": "2027-01-02", "lizenz": "CC0"},
   "D-katze": {"titel": "A cream and white cat with green eyes sitting on a grassy la", "url": "https://wordpress.org/photos/photo/2756ae9574/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
-  "D-taube": {"titel": "Columba livia", "url": "https://www.inaturalist.org/observations/176355105", "sammlung": "iNaturalist", "abgerufen": "2027-01-02", "lizenz": "CC0"}
+  "D-taube": {"titel": "Columba livia", "url": "https://www.inaturalist.org/observations/176355105", "sammlung": "iNaturalist", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-kuh": {"titel": "Dairy Cow", "url": "https://www.flickr.com/photos/97116995@N07/15334218062/", "sammlung": "Flickr", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-kuhliegt": {"titel": "A group of black-and-white Holstein cows resting on a green,", "url": "https://wordpress.org/photos/photo/4796b09d5f/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
+  "D-kuhgrast": {"titel": "Livestock26.tif", "url": "https://www.flickr.com/photos/160831427@N06/37987960705/", "sammlung": "Flickr", "abgerufen": "2027-01-02", "lizenz": "Public Domain Mark"},
+  "D-schwan": {"titel": "A mute swan (Cygnus olor). From Split, Croatia.", "url": "https://wordpress.org/photos/photo/50565b3cb4/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
+  "D-trommel": {"titel": "Side Drum", "url": "https://www.metmuseum.org/art/collection/search/501452", "sammlung": "Metropolitan Museum of Art", "abgerufen": "2027-01-02"},
+  "D-pauke": {"titel": "Letter carrier band drum", "url": "https://postalmuseum.si.edu/object/npm_2023.2019.13.1", "sammlung": "Smithsonian National Postal Museum", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-siegertreppchen": {"titel": "U.S National Kubb Championship champions, second, and third place podiums", "url": "https://wordpress.org/photos/photo/95165f252f/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
+  "D-dienstmuetze": {"titel": "Letter carrier uniform cap", "url": "https://postalmuseum.si.edu/object/npm_1992.2002.126.1", "sammlung": "Smithsonian National Postal Museum", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-heizkoerper": {"titel": "Бельцкий Государственный Университет Алеку Руссо / Universitatea de Stat din Balti Alecu Russo", "url": "https://www.flickr.com/photos/137066529@N04/36960128092/", "sammlung": "Flickr", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-wecker": {"titel": "Small Decorative Alarm Clock", "url": "https://www.flickr.com/photos/132795455@N08/20979939428/", "sammlung": "Flickr", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-wecker-werk": {"titel": "Closeup of Seiko 7S26A automatic watch movement", "url": "https://wordpress.org/photos/photo/4936392006/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"},
+  "D-jacke": {"titel": "Letter carrier uniform jacket", "url": "https://postalmuseum.si.edu/object/npm_0.052985.256.1", "sammlung": "Smithsonian National Postal Museum", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-farbeimer": {"titel": "Paint brush on can in front of canvas", "url": "https://www.flickr.com/photos/29507259@N02/3816640745/", "sammlung": "Flickr", "abgerufen": "2027-01-02", "lizenz": "CC0"},
+  "D-broetchentuete": {"titel": "A row of brown paper bags, with handles haphazardly akimbo,", "url": "https://wordpress.org/photos/photo/6677d6653b/", "sammlung": "WordPress Photos", "abgerufen": "2027-01-02"}
  },
  "teile": {
   "a-auge": ["ISO150"],

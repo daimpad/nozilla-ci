@@ -24,7 +24,7 @@ const hoch = await seite.evaluate(async ([mass, nur]) => {
     const R = REQUISIT["collage:" + n], x = i % SP * B, y = Math.floor(i / SP) * H, w = Object.keys(R.werte)[0], h0 = R.hoch ? R.hoch(R.werte) : R.h;
     const male = (k, cx, unten, o) => { const st = COLLAGEDING.stufe(Math.max(R.b, h0) * k * mass); defs.push(["collage:" + n, st]); return `<g transform="translate(${cx} ${unten})">${R.zeichne(requisitStift(k, {}), { ...R.werte, ...o, stufe: st })}</g>`; };
     const k = Math.min((w ? 250 : 400) / R.b, 300 / h0), k2 = Math.min(150 / R.b, 150 / h0);
-    s += male(k, x + (w ? 165 : B / 2), y + 335, {}) + (w ? male(k2, x + 385, y + 335, { [w]: w === "menge" ? 2 : w === "hoerer" || w === "blatt" ? 1 : -1, ...(n === "fax" ? { hoerer: 1 } : {}) }) : "")
+    s += male(k, x + (w ? 165 : B / 2), y + 335, {}) + (w ? male(k2, x + 385, y + 335, { [w]: w === "menge" ? 2 : ["hoerer", "blatt", "offen", "stoecke"].includes(w) || n === "kuhgrast" ? 1 : -1, ...(n === "trommel" ? { schlag: 1 } : {}), ...(n === "fax" ? { hoerer: 1 } : {}) }) : "")
       + `<text x="${x + B / 2}" y="${y + 378}" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="20">collage:${n}</text>`;
   });
   const hoch = Math.ceil(namen.length / SP) * H + 20;

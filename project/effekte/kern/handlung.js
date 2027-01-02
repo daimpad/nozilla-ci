@@ -145,9 +145,10 @@ const HANDLUNG = (() => {
       const M = COLLAGE.masse(q.collage), m = 95 * p.g / 640, g = M.schulter * m / 60, c = COLLAGE.stil(q.collage), bein = M.bein * m / (24.1 * g) * (c.rock || /kaiser|ball/.test(c.rumpf) ? 0.72 : 1);
       return Object.assign(p, { C: { wer: q.collage, m, M, stufe: COLLAGE.stufe(m * (c.gesamt || 1)) }, wer: "", g, hoch: M.hoch * m, dick: Math.max(0, M.bauch * m / g - 13), schritt: 22 * klemm(bein, 0.34, 1.35), takt: Math.max(6, Math.round(11 * Math.sqrt(klemm(bein, 0.3, 1.6)) / 3) * 3) });
     }
-    /* Wo eine Figur auf einem Ding steht: auf einer Stufe der Treppe (ab 1 gezählt), sonst mitten auf der Oberkante */
+    /* Wo eine Figur auf einem Ding steht: auf einer Stufe der Treppe (ab 1 gezählt), auf einem Platz des Siegertreppchens (ab links, ohne Angabe der mittlere), sonst mitten auf der Oberkante */
+    const platz = (D, s) => klemm(s ?? Math.ceil(D.R.stand.length / 2), 1, D.R.stand.length);
     function tritt(d, stufe, f, x) {
-      const [X, Y] = lage(d, f); if (!d.R.stufen) return [x ?? X, Y + obenauf(d, f)];
+      const [X, Y] = lage(d, f); if (d.R.stand) { const s = d.R.stand[platz(d, stufe) - 1]; return [X + s[0] * d.k, Y + s[1] * d.k]; } if (!d.R.stufen) return [x ?? X, Y + obenauf(d, f)];
       const n = d.q.n || (d.q.stufen ? d.q.stufen.length : 5), i = klemm(stufe ?? n, 1, n); return [X + (-d.R.b / 2 + d.R.b / n * (i - 0.5)) * d.k, Y - d.R.h / n * i * d.k];
     }
     const steht = (p, x, blick) => ({ x, y: p.y, g: p.g, blick, beine: MENSCH.stand(x, p.y, blick, p.g), arme: Math.abs(Math.sin(blick * RAD)) > 0.5 ? [{ winkel: [4, 14] }, { winkel: [-3, 12] }] : [{ winkel: [9, 6] }, { winkel: [9, 6] }] });
@@ -329,9 +330,11 @@ const HANDLUNG = (() => {
       /* Stufe um Stufe hinauf oder hinunter: ein Fuß geht vor, der Körper folgt, am Ende stehen beide */
       steigt(p, a, t, w) {
         const d = a.auf !== undefined ? ding(a, a.auf, "steigt") : null, T0 = p.traeger[p.traeger.length - 1], von = T0?.d; if (!d && !von) { melde(`„${p.id}“ steigt: auf fehlt, oder die Figur steht auf nichts und kann nicht hinunter`); return; }
-        const D = d || von, tr = !!D.R.stufen, n = tr ? (D.q.n || D.q.stufen?.length || 5) : 1, jetzt_ = von === D ? (tr ? T0.stufe ?? n : 1) : 0, ziel = d ? (tr ? klemm(a.stufe ?? n, 1, n) : 1) : 0, X0 = lage(D, 1e6)[0], halb = breite(D, 0) / 2;
+        const D = d || von, tr = !!D.R.stufen, n = tr ? (D.q.n || D.q.stufen?.length || 5) : 1, pl = !!D.R.stand, jetzt_ = von === D ? (pl ? platz(D, T0.stufe) : tr ? T0.stufe ?? n : 1) : 0, ziel = d ? (pl ? platz(D, a.stufe) : tr ? klemm(a.stufe ?? n, 1, n) : 1) : 0, X0 = lage(D, 1e6)[0], halb = breite(D, 0) / 2;
         const seite = tr ? -1 : a.nach === "rechts" ? 1 : a.nach === "links" ? -1 : Math.sign(p.x - X0) || -1, punkte = []; if (!jetzt_ && von && !d) return;
-        for (let i = jetzt_; i !== ziel;) { i += Math.sign(ziel - i); punkte.push(i ? tritt(D, i, 1e6, tr ? undefined : a.x) : [X0 + seite * (halb + 11 * p.g), GRUND]); }
+        /* Auf das Siegertreppchen geht es von der Seite, Platz um Platz */
+        if (pl) { const aus = seite < 0 ? 0 : D.R.stand.length + 1, Z = ziel || aus; for (let i = jetzt_ || aus; i !== Z;) { i += Math.sign(Z - i); punkte.push(i === aus ? [X0 + seite * (halb + 11 * p.g), GRUND] : tritt(D, i, 1e6)); } }
+        else for (let i = jetzt_; i !== ziel;) { i += Math.sign(ziel - i); punkte.push(i ? tritt(D, i, 1e6, tr ? undefined : a.x) : [X0 + seite * (halb + 11 * p.g), GRUND]); }
         if (!punkte.length) return [t, t, t]; if (Math.min(...punkte.map(q => q[1])) - p.hoch < 0) melde(`„${p.id}“ stößt auf „${D.id}“ oben an den Bildrand: groesse kleiner wählen oder weniger hoch steigen`); const s = Math.sign(punkte[0][0] - (jetzt_ ? p.x : X0 + seite * (halb + 11 * p.g))) || 1; let ab = jetzt_ ? dreht(p, Math.max(p.frei, w ?? t), s > 0 ? 90 : 270) : hin(p, t, X0 + seite * (halb + 11 * p.g), s > 0 ? 90 : 270, w); ab = imTakt(ab, 12);
         const blick = s > 0 ? 90 : 270, A = steht(p, p.x, blick), orte = [[p.x, p.y], ...punkte], N = 13, fuesse = A.beine.map(b => [b.fuss[0] - p.x, b.fuss[1] - p.y]), m = punkte.length, erst = nahe(s) ? 0 : 1;
         /* Fuß i setzt bei Schritt j um (j = 1 … m); im letzten halben Schritt schließt der andere auf */
