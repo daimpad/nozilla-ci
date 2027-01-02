@@ -161,7 +161,7 @@ const arbeite = async () => {
     for (const s of [...["kern.js", ...BAUSTEINE, "szenen.js"].map(d => path.join(ORT, "kern", d)), path.join(paket, "szenen.js"), path.join(paket, "effekte.js")])
       if (fs.existsSync(s)) await seite.addScriptTag({ path: s });
     // Schnipsel der Collagefiguren einer Handlung (COLLAGE.md); Motive bringen ihre in szenen.js mit
-    if (auftrag.collage || auftrag.rollen || JSON.stringify(auftrag.vorlage || "").includes('"collage":')) {
+    if (auftrag.collage || auftrag.rollen || /"(collage|papierhand)":/.test(JSON.stringify(auftrag.vorlage || ""))) {
       // Eine ganze Stufe wiegt bis 5 MB: Zum Messen genügen die Maße der Teile, für eine Besetzung die Teile ihrer Figuren
       const nur = auftrag.collage && !auftrag.rollen && await seite.evaluate(l => l.flatMap(w => COLLAGE.teile(w)), Object.values(auftrag.collage));
       for (const s of ["gross", "mittel", "klein"]) await seite.evaluate(([stufe, teile]) => COLLAGE.lade(stufe, JSON.parse(teile)), [s, schnipsel(s, nur, auftrag.rollen)]);

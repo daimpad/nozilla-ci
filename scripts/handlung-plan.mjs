@@ -37,7 +37,7 @@ function ladeDinge() {
 }
 c.probe = ({ stueck, zeiten }) => {
   if ((stueck.dinge || []).some(d => String(d.art).startsWith("collage:"))) ladeDinge();
-  if ((stueck.figuren || []).some(f => f.collage)) ladeCollage();
+  if (stueck.papierhand || (stueck.figuren || []).some(f => f.collage)) ladeCollage();
   /* Der Kopf ändert am Plan nichts; ein leerer genügt */
   const wer = [...new Set((stueck.figuren || []).map(f => f.aussehen ? f.aussehen.join("+") : f.wer || "").filter(Boolean))];
   const H = vm.runInContext("HANDLUNG", c).plane(stueck, zeiten || {}), koepfe = vm.runInContext("KOPF", c);
