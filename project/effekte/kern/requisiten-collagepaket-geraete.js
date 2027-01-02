@@ -67,6 +67,18 @@ COLLAGEDING.paket("geraete", ({ ruck }) => {
     werkzeugkiste: { zweck: "Werkzeugkiste aus Holz mit Tragestange", b: 220, kasten: [22, 64, 966, 546], griff: "henkel", an: [500, 120] },
     zahnrad: { zweck: "großes Zahnrad, liegt schräg", b: 210, kasten: [117, 27, 999, 635], griff: "vorn" },
     zange: { zweck: "Schmiedezange, Maul rechts", b: 170, kasten: [135, 154, 884, 542], griff: "stiel", an: [810, 250], links: true },
-    zollstock: { zweck: "Zollstock, aufgeklappt", b: 150, kasten: [146, 135, 860, 623], griff: "vorn" }
+    zollstock: { zweck: "Zollstock, aufgeklappt", b: 150, kasten: [146, 135, 860, 623], griff: "vorn" },
+    aktenvernichter: { zweck: "Aktenvernichter über einem durchsichtigen Sack voller Streifen", b: 150, kasten: [130, 308, 465, 920] },
+    stecker: { zweck: "Netzstecker mit Kabel, zeigt nach rechts", b: 90, kasten: [355, 215, 686, 751], griff: "stiel", an: [450, 400] },
+    locher: { zweck: "alter Locher auf einem Holzbrett", b: 150, kasten: [101, 64, 918, 512], griff: "vorn" },
+    loetkolben: { zweck: "Lötkolben mit Kupferspitze und Holzgriff", b: 170, kasten: [33, 46, 973, 196], griff: "stiel", an: [830, 150] },
+    regenschirm: { zweck: "offener Regenschirm, man sieht hinein", b: 330, kasten: [41, 34, 944, 750], griff: "stiel", an: [330, 710] },
+    filmklappe: { zweck: "Filmklappe, offen; text: was auf der Tafel steht", b: 150, kasten: [74, 69, 836, 931], griff: "vorn", feld: [460, 660, 690, 480], tafel: true },
+    keil: { zweck: "Holzkeil, Spitze links", b: 130, kasten: [41, 323, 944, 608], griff: "vorn" },
+    walzwerk: { zweck: "kleines Walzwerk aus Holz und Eisen", b: 230, kasten: [148, 266, 562, 812] },
+    turmrechner: { zweck: "Turmrechner mit drei leuchtenden Lüftern", b: 170, kasten: [77, 176, 648, 958] },
+    rassel: { zweck: "Ratsche aus Holz", b: 150, kasten: [130, 176, 845, 522], griff: "stiel", an: [770, 440] },
+    stehleiter: { zweck: "Stehleiter aus Holz", b: 250, kasten: [34, 31, 684, 968] },
+    steckdose: { zweck: "Steckdose mit Drehschalter auf einer Platte", b: 80, kasten: [97, 107, 450, 826] }
   };
 });
