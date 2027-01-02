@@ -55,6 +55,20 @@ const COLLAGEDING = (() => {
   /* Trommelstöcke, gezeichnet: sie drehen sich um die Hand, die man nicht sieht */
   const stock = (Z, s, hoch) => Z.z.gruppe(Z.z.zug(`M0,0L${-62 * s},46`, 9) + Z.z.zug(`M0,0L${-62 * s},46`, 3.5, WEISS) + Z.z.ring(-62 * s, 46, 4.5, WEISS, 3), { x: Z.x(410) + 78 * s, y: Z.y(62) - 50, dreh: 34 * s * hoch });
   const broetchen = (o, Z) => { const u = ruck(Math.max(0, Math.min(1, o.broetchen)), 8); return [...(u > 0 ? [[190, 26, -14, 0], [405, 12, 10, 0.02], [300, -12, -3, 0.02]].map(([x, y, dreh, m]) => ({ teil: "brot", um: [490, 672], zu: [x, 250 + y - 105 * u], dreh, mass: 0.34 + m })) : []), { teil: "broetchentuete" }]; };
+  /* Zwei gezeichnete Beine mit drei Zehen: Die Stelzen eines Kiebitzes sind im Foto dünner als ein Rasterpunkt */
+  const beine = (Z, L) => L.map(([x, y, u, v]) => Z.z.zug(`M${Z.x(x)},${Z.y(y)}L${Z.x(u)},${Z.y(v)}M${Z.x(u - 30)},${Z.y(v + 16)}L${Z.x(u)},${Z.y(v)}L${Z.x(u + 62)},${Z.y(v + 12)}M${Z.x(u)},${Z.y(v)}L${Z.x(u + 34)},${Z.y(v + 26)}`, 4)).join("");
+  const kiebitz = (o, Z) => [...(Z ? [beine(Z, [[560, 590, 572, 800], [622, 585, 650, 790]])] : []), ...kopf("kiebitz-koerper", "kiebitz-haupt", [775, 320], 10)(o)];
+  /* Wanduhr: Zeiger gezeichnet, das Zifferblatt ist leicht schräg aufgenommen und deshalb eine Ellipse */
+  const wanduhr = (o, Z) => {
+    const zeiger = (u, l) => { const w = u * 2 * Math.PI - 0.06, e = r => Z.x(512 + r * Math.sin(w)) + "," + Z.y(433 - r * 0.92 * Math.cos(w)); return `M${e(-l * 0.16)}L${e(l)}`; };
+    return [{ teil: "wanduhr" }, ...(Z ? [Z.z.zug(`M${Z.x(237)},${Z.y(326)}L${Z.x(338)},${Z.y(345)}`, 2.4) + Z.z.zug(`M${Z.x(245)},${Z.y(303)}L${Z.x(325)},${Z.y(385)}`, 0.7) + Z.z.zug(zeiger(o.zeit / 12, 175), 7) + Z.z.zug(zeiger(o.zeit, 275), 4.5) + Z.z.ring(Z.x(512), Z.y(433), 5, INK, 1)] : [])];
+  };
+  /* Handglocke: Der Klöppel ist gezeichnet, hängt der Glocke nach und kommt erst beim Schwingen unten heraus; stehend verdeckt ihn die Glocke */
+  const glocke = (o, Z) => { const w = 24 * ruck(o.schlag), a = (w - 9 * ruck(o.schlag)) * Math.PI / 180, vor = 110 * (1 - Math.abs(ruck(o.schlag))), k = l => [Z.x(184 - l * Math.sin(a)), Z.y(150 + l * Math.cos(a))]; return [...(Z ? [Z.z.zug(`M${k(700)}L${k(850 - vor)}`, 5) + Z.z.ring(...k(862 - vor), 52 * Z.e, INK, 1)] : []), { teil: "handglocke", um: [184, 150], dreh: w }]; };
+  /* Zielanzeige des Busses: ein gezeichnetes Feld, damit das Wort lesbar bleibt; ist das Foto gespiegelt, spiegelt sich das Wort zurück */
+  const feld = (Z, text, [x, y, b, h], dreh, um) => `<g transform="translate(${Z.x(x) * Z.z.k} ${Z.y(y) * Z.z.k}) rotate(${dreh})${um ? " scale(-1 1)" : ""}">${Z.z.kiste(-b / 2 * Z.e, -h / 2 * Z.e, b * Z.e, h * Z.e, WEISS, 3)}${Z.z.text(text, 0, 0, b * 0.9 * Z.e, h * 0.8 * Z.e)}</g>`;
+  /* Rechner: Mit Text leuchtet der Bildschirm, dann ist er eine gezeichnete weiße Fläche */
+  const rechner = (o, Z) => [{ teil: "rechner" }, ...(Z && o.text ? [Z.z.form("M" + [[300, 92], [630, 82], [632, 410], [280, 396]].map(p => Z.x(p[0]) + "," + Z.y(p[1])).join("L") + "Z", WEISS, 3) + Z.z.text(o.text, Z.x(460), Z.y(245), 290 * Z.e, 220 * Z.e)] : [])];
   const alle = {
     telefon: { zweck: "Telefon mit Wählscheibe; hoerer 0 bis 1: der Hörer hebt sich", b: 150, weite: 802, mass: 766, fuss: [548, 821], griff: "vorn", an: [548, 110], werte: { hoerer: 0 }, lagen: telefon },
     hoerer: { zweck: "Telefonhörer, Muscheln links", b: 46, weite: 290, mass: 802, fuss: [0, 401], griff: "stiel", an: [40, 0], lagen: () => [{ teil: "telefon-hoerer", um: [548, 248], zu: [0, 0], dreh: 90 }] },
@@ -100,7 +114,28 @@ const COLLAGEDING = (() => {
     jacke: { zweck: "Dienstjacke mit Reißverschluss; zu 0 bis 1: erst offen, dann läuft der Reißverschluss hoch", b: 170, weite: 769, mass: 850, fuss: [505, 905], griff: "stiel", an: [525, 75], werte: { zu: 1 }, lagen: jacke },
     farbeimer: { zweck: "Farbdose mit Pinsel quer darauf", b: 130, weite: 865, mass: 747, fuss: [410, 878], griff: "vorn",
       lagen: (o, Z) => [{ teil: "farbeimer" }, ...(Z ? [Z.z.form("M" + [[286, 372], [284, 520]].map(p => Z.x(p[0]) + "," + Z.y(p[1])).join("L") + `C${Z.x(284)},${Z.y(570)} ${Z.x(338)},${Z.y(570)} ${Z.x(338)},${Z.y(520)}L${Z.x(342)},${Z.y(455)}C${Z.x(344)},${Z.y(430)} ${Z.x(376)},${Z.y(430)} ${Z.x(376)},${Z.y(455)}L${Z.x(376)},${Z.y(660)}C${Z.x(376)},${Z.y(705)} ${Z.x(426)},${Z.y(705)} ${Z.x(426)},${Z.y(660)}L${Z.x(430)},${Z.y(358)}Z`, WEISS, 3)] : [])] },
-    broetchentuete: { zweck: "Papiertüte; broetchen 0 bis 1: drei Brötchen schauen oben heraus", b: 84, weite: 617, mass: 884, fuss: [330, 905], griff: "vorn", werte: { broetchen: 1 }, waechst: o => 884 + 110 * Math.max(0, Math.min(1, o.broetchen)), lagen: broetchen }
+    broetchentuete: { zweck: "Papiertüte; broetchen 0 bis 1: drei Brötchen schauen oben heraus", b: 84, weite: 617, mass: 884, fuss: [330, 905], griff: "vorn", werte: { broetchen: 1 }, waechst: o => 884 + 110 * Math.max(0, Math.min(1, o.broetchen)), lagen: broetchen },
+    kiebitz: { zweck: "Kiebitz, schaut nach rechts; kopf −1 bis 1", b: 120, weite: 928, mass: 710, fuss: [605, 812], werte: { kopf: 0 }, lagen: kiebitz },
+    hahn: { zweck: "Hahn, schaut nach rechts; kopf −1 bis 1", b: 150, weite: 801, mass: 732, fuss: [470, 795], werte: { kopf: 0 }, links: true, lagen: kopf("hahn-koerper", "hahn-haupt", [230, 330], 10) },
+    ente: { zweck: "schwimmende Ente, schaut nach rechts; kopf −1 bis 1", b: 150, weite: 925, mass: 410, fuss: [500, 490], werte: { kopf: 0 }, links: true, lagen: kopf("ente-koerper", "ente-haupt", [300, 310], 8) },
+    esel: { zweck: "stehender Esel, schaut nach rechts; kopf −1 bis 1: er senkt oder hebt ihn", b: 280, weite: 911, mass: 912, fuss: [400, 925], werte: { kopf: 0 }, lagen: kopf("esel-koerper", "esel-haupt", [690, 300], 8) },
+    kaninchen: { zweck: "sitzendes Kaninchen, schaut nach rechts; kopf −1 bis 1", b: 95, weite: 509, mass: 591, fuss: [500, 752], werte: { kopf: 0 }, links: true, lagen: kopf("kaninchen-koerper", "kaninchen-haupt", [430, 400], 7) },
+    schnecke: { zweck: "Weinbergschnecke, kriecht nach rechts", b: 110, weite: 926, mass: 381, fuss: [500, 418], lagen: eins("schnecke") },
+    rechner: { zweck: "alter Rechner mit Bildschirm und Tastatur; text: was auf dem Bildschirm steht", b: 230, weite: 805, mass: 867, fuss: [420, 890], griff: "vorn", schrift: [460, 245, 290, 220], lagen: rechner },
+    tageslichtprojektor: { zweck: "Tageslichtprojektor", b: 150, weite: 500, mass: 923, fuss: [285, 965], griff: "vorn", lagen: eins("tageslichtprojektor") },
+    wanduhr: { zweck: "runde Wanduhr; zeit: Stunden als Zahl (10.5 ist halb elf), die Zeiger laufen mit", b: 150, weite: 912, mass: 834, fuss: [515, 890], griff: "vorn", werte: { zeit: 10.15 }, lagen: wanduhr },
+    karton: { zweck: "offener Karton", b: 170, weite: 983, mass: 804, fuss: [500, 855], griff: "vorn", lagen: eins("karton") },
+    kochtopf: { zweck: "Schnellkochtopf mit Griff", b: 170, weite: 934, mass: 651, fuss: [360, 685], griff: "vorn", lagen: eins("kochtopf") },
+    bus: { zweck: "Linienbus, fährt nach rechts; text: was in der Zielanzeige steht", b: 860, weite: 909, mass: 546, fuss: [470, 620], links: true, lagen: (o, Z) => [{ teil: "bus" }, ...(Z && o.text ? [feld(Z, o.text, [252, 172, 365, 76], -1.5, !o.spiegel)] : [])] },
+    stiefel: { zweck: "alter Schnürstiefel, Spitze nach rechts", b: 120, weite: 908, mass: 623, fuss: [500, 685], griff: "vorn", lagen: eins("stiefel") },
+    mikrofon: { zweck: "Tischmikrofon", b: 52, weite: 368, mass: 909, fuss: [225, 935], griff: "vorn", lagen: eins("mikrofon") },
+    einmachglas: { zweck: "gefülltes Einmachglas", b: 62, weite: 457, mass: 906, fuss: [247, 940], griff: "vorn", lagen: eins("einmachglas") },
+    kissen: { zweck: "dunkles Samtkissen", b: 150, weite: 955, mass: 962, fuss: [500, 985], griff: "vorn", lagen: eins("kissen") },
+    springer: { zweck: "weißer Springer aus dem Schachspiel, schaut nach rechts", b: 62, weite: 438, mass: 856, fuss: [267, 920], griff: "vorn", lagen: eins("springer") },
+    springerschwarz: { zweck: "schwarzer Springer aus dem Schachspiel, schaut nach links", b: 62, weite: 434, mass: 830, fuss: [300, 900], griff: "vorn", lagen: eins("springerschwarz") },
+    handglocke: { zweck: "Handglocke; schlag −1 bis 1: sie schwingt am Griff, der Klöppel schlägt an", b: 56, weite: 346, mass: 951, fuss: [184, 970], griff: "stiel", an: [184, 150], werte: { schlag: 0 }, lagen: glocke },
+    stempel: { zweck: "Stempel mit Holzgriff, schräg von unten, leere Fläche", b: 66, weite: 624, mass: 918, fuss: [340, 940], griff: "stiel", an: [520, 130], lagen: eins("stempel") },
+    kekse: { zweck: "Berg Kekse", b: 170, weite: 975, mass: 600, fuss: [510, 615], griff: "vorn", lagen: eins("kekse") }
   };
   for (const [n, d] of Object.entries(alle)) { const r = REQUISIT["collage:" + n] = ding(d); if (d.waechst) r.hoch = o => d.waechst({ ...d.werte, ...o }) * d.b / d.weite; }
   return { lade, stufe, defs, TEILE: T_, namen: Object.keys(alle) };

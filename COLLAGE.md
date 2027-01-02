@@ -76,6 +76,8 @@ Das Raster richtet sich nach der Größe im Bild: bis 250 Bildpunkte grob, bis 5
 
 Gezeichnet ergänzt sind Trommelstöcke, Reißverschluss der Jacke und Farbspur am Farbeimer. Auf dem Siegertreppchen stehen bis zu drei Figuren: `"steht": "treppchen", "stufe": 1` bis `3`, von links; `steigt` geht von der Seite hinauf. `collage:kuhgrast` frisst vom Boden und trinkt mit `kopf: 1` aus einer Wanne, die `vorn: true` vor ihr steht.
 
+Gezeichnet sind auch die Beine des Kiebitzes, der Klöppel der Handglocke und die Zeiger der Wanduhr: `zeit: 10.5` ist halb elf, `aendert` dreht sie weiter. Bus und Rechner nehmen `text`: Das Wort steht in der Zielanzeige oder auf dem Bildschirm, in einem gezeichneten Feld.
+
 ## Fertiges Motiv
 
 Jedes Motiv aus [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), das dort „Collage“ nennt, gibt es in zwei Fassungen: gezeichnet und mit Collagefiguren (entschieden am 28. 12. 2026).
