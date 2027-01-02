@@ -74,6 +74,8 @@ Sie sind Requisiten mit dem Vorsatz `collage:` und können alles, was ein gezeic
 
 Das Raster richtet sich nach der Größe im Bild: bis 250 Bildpunkte grob, bis 520 mittel, darüber fein. Unter etwa 120 Bildpunkten ist ein Ding nur noch am Umriss zu erkennen, dann hilft `groesse`. Bewegliche Teile (Hörer, Kopf, Schwanzflosse) rücken in kleinen Sprüngen wie im Legetrick. Vom Faxgerät gibt es kein freies Foto: Es ist aus Drucker und Telefonhörer zusammengesetzt.
 
+Gezeichnet ergänzt sind Trommelstöcke, Reißverschluss der Jacke und Farbspur am Farbeimer. Auf dem Siegertreppchen stehen bis zu drei Figuren: `"steht": "treppchen", "stufe": 1` bis `3`, von links; `steigt` geht von der Seite hinauf. `collage:kuhgrast` frisst vom Boden und trinkt mit `kopf: 1` aus einer Wanne, die `vorn: true` vor ihr steht.
+
 ## Fertiges Motiv
 
 Jedes Motiv aus [`KATALOG-EFFEKTE.md`](./KATALOG-EFFEKTE.md), das dort „Collage“ nennt, gibt es in zwei Fassungen: gezeichnet und mit Collagefiguren (entschieden am 28. 12. 2026).
@@ -147,10 +149,10 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 
 ## Ein Ding ergänzen
 
-1. Foto suchen: von vorn, ganz im Bild, lange Seite ab 1000 Bildpunkten. Seite, Sammlung und bei Flickr und iNaturalist die Lizenz in `scripts/collage/quellen.json` eintragen, der Schlüssel beginnt mit `D-`.
+1. Foto suchen: von vorn, ganz im Bild, lange Seite ab 1000 Bildpunkten. Seite, Sammlung und bei Flickr, iNaturalist und dem Smithsonian die Lizenz in `scripts/collage/quellen.json` eintragen, der Schlüssel beginnt mit `D-`.
 2. Den Umriss in `scripts/collage/umrisse-dinge.json` beschreiben, in Tausendsteln der längsten Seite; `loch` sind Stellen, durch die man hindurchsieht. Bewegt sich etwas, ist es ein eigenes Teil und überlappt das andere am Gelenk.
-3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <ding>`. Kontrast und Stellen, die geglättet werden (Schrift, Logos), stehen in `teile_dinge.py`.
-4. In `project/effekte/kern/requisiten-collage.js` mit Zweck, Breite, Fußpunkt und Griff eintragen, dann `python3 scripts/build-collage.py` und `python3 scripts/build-effekte.py`.
+3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <ding>`. Kontrast und Stellen, die geglättet (Schrift, Logos) oder abgedunkelt werden, stehen in `teile_dinge.py`.
+4. In `project/effekte/kern/requisiten-collage.js` mit Zweck, Breite, Fußpunkt und Griff eintragen, mit `stand`, wenn Figuren darauf stehen, dann `python3 scripts/build-collage.py` und `python3 scripts/build-effekte.py`.
 
 ## Ein Teil ergänzen
 

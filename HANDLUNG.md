@@ -64,7 +64,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | giesst | `auf` (mit der Gießkanne in der Hand) |
 | setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel; was in Reichweite liegt, nimmt, drückt oder schreibt sie im Sitzen. Ein `stuhl` mit `spiegel: true` hat die Lehne rechts, wer sich setzt, schaut nach links |
 | senkt_kopf, hebt_kopf | `auf` den Tisch, an dem sie von der Seite sitzt; der Kopf bleibt liegen, bis `hebt_kopf` kommt |
-| steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe); ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
+| steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe; beim Siegertreppchen der Platz von links); ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
 | bueckt, schaut | `tief`; `auf`, `wem` oder `x`, `y` |
 
 ### Große Hand
