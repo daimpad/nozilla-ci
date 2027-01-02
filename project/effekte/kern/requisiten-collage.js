@@ -6,6 +6,8 @@
      fuss     Fußpunkt, weite  Breite, die b entspricht, mass  Höhe
      lagen(o) die Schnipsel von hinten nach vorn: { teil, um: Drehpunkt, zu: wohin er kommt, dreh, mass, rand: Strichstärke } oder fertiges SVG
      kasten   statt weite, mass und fuss: [links, oben, rechts, unten] des Umrisses; er steht dann mittig auf seiner Unterkante
+     sitz     [x, y]: wo das Gesäß aufliegt; vorn: true dreht die Person zur Kamera. liege: { sitz, winkel, fuss }: angelehnt liegen, winkel des Rückens in Grad
+     sprossen [[x, y], …] und oben, in Bildpunkten vom Fußpunkt aus: Leiter zum Hinaufsteigen
      haupt    [x, y, Grad]: Drehpunkt und Ausschlag, wenn das Ding aus <name>-koerper und <name>-haupt besteht; das gibt ihm den Wert kopf
      probe    {werte}: wie der Musterbogen es klein daneben zeigt, sonst der erste Wert an seiner Grenze
      feld     [Mitte x, Mitte y, Breite, Höhe, Grad]: hier steht text, mit tafel: true auf einem weißen Feld mit Rahmen
@@ -31,7 +33,7 @@ const COLLAGEDING = (() => {
   const ding = d => {
     const e = d.b / d.weite, teile = [...new Set(d.lagen(d.werte, null).map(l => l.teil).concat(d.auch || []))];
     return { gruppe: "collage", griff: "fest", werte: {}, spiegelt: true, h: Math.round(d.mass * e), ...d, teile,
-      an: d.an && [(d.an[0] - d.fuss[0]) * e, (d.an[1] - d.fuss[1]) * e], ...(d.sitz ? { sitz: [(d.sitz[0] - d.fuss[0]) * e, (d.sitz[1] - d.fuss[1]) * e] } : {}), ...(d.schrift ? { schrift: [(d.schrift[0] - d.fuss[0]) * e, (d.schrift[1] - d.fuss[1]) * e, d.schrift[2] * e, d.schrift[3] * e] } : {}), ...(d.stand ? { stand: d.stand.map(([x, y]) => [(x - d.fuss[0]) * e, (y - d.fuss[1]) * e]) } : {}),
+      an: d.an && [(d.an[0] - d.fuss[0]) * e, (d.an[1] - d.fuss[1]) * e], ...(d.sitz ? { sitz: [(d.sitz[0] - d.fuss[0]) * e, (d.sitz[1] - d.fuss[1]) * e] } : {}), ...(d.liege ? { liege: { ...d.liege, ...Object.fromEntries(["sitz", "fuss"].map(n => [n, [(d.liege[n][0] - d.fuss[0]) * e, (d.liege[n][1] - d.fuss[1]) * e]])) } } : {}), ...(d.schrift ? { schrift: [(d.schrift[0] - d.fuss[0]) * e, (d.schrift[1] - d.fuss[1]) * e, d.schrift[2] * e, d.schrift[3] * e] } : {}), ...(d.stand ? { stand: d.stand.map(([x, y]) => [(x - d.fuss[0]) * e, (y - d.fuss[1]) * e]) } : {}),
       zeichne(z, o) {
         const st = o.stufe || stufe(Math.max(d.b, d.mass * e) * z.k), [fx, fy] = d.fuss;
         const s = d.lagen(o, { z, e, x: x => (x - fx) * e, y: y => (y - fy) * e }).map(l => {

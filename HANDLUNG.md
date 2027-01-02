@@ -64,8 +64,18 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 | giesst | `auf` (mit der Gießkanne in der Hand) |
 | setzt, steht_auf | `auf` einen Stuhl, Hocker oder Sessel; was in Reichweite liegt, nimmt, drückt oder schreibt sie im Sitzen. Ein `stuhl` mit `spiegel: true` hat die Lehne rechts, wer sich setzt, schaut nach links |
 | senkt_kopf, hebt_kopf | `auf` den Tisch, an dem sie von der Seite sitzt; der Kopf bleibt liegen, bis `hebt_kopf` kommt |
-| steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe; beim Siegertreppchen der Platz von links); ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
+| steigt | `auf` Podest, Trittstein oder Treppe (`stufe`, ab 1 gezählt; auch von Stufe zu Stufe; beim Siegertreppchen der Platz von links) oder auf eine `leiter`, `stehleiter` oder `collage:stehleiter` (Vorgabe: so hoch, wie die Figur ins Bild passt); oben holt `nimmt` alles in Reichweite. Ohne `auf` wieder herunter, `nach`: links, rechts; `blick` |
+| kniet, hockt | `vor` einem Ding (Griffweite) oder `x`; `blick`: links, rechts, vorn; `beide: true` auf beiden Knien, `tief: true` auf allen vieren (beides nur `kniet`). Was in Reichweite liegt, nimmt, öffnet oder drückt sie in der Haltung |
+| hebt | `was`: ein schweres Ding vom Boden, aus den Knien; danach trägt sie es |
+| legt_sich | `auf` Sofa, Bank, Liege oder Liegestuhl, sonst bei `x` auf den Boden; `nach`: links, rechts sagt, wo der Kopf liegt |
+| lehnt_zurueck | nach `setzt`; `weit` in Grad |
+| lehnt_an | `an` Schrank, Tür oder Automat, sonst bei `x` an eine Wand; `nach`, `weit` |
+| stuetzt | `auf` einen Tisch, beide Hände; wer mit `hinter` dahinter steht, von vorn |
+| stolpert | `ueber` ein Ding oder bei `x`; `nach`; `sturz: true` landet auf Händen und Knien |
+| weicht | `vor` wem oder was, `x` oder `weit` in Bildpunkten; `bleibt: true` hält die Abwehr |
 | bueckt, schaut | `tief`; `auf`, `wem` oder `x`, `y` |
+
+`steht_auf` beendet jede Haltung: sitzen, knien, hocken, liegen, lehnen, stützen. Wer danach geht oder etwas anderes im Stehen tut, steht von selbst auf; von der Leiter steigt man mit `steigt` herunter.
 
 ### Große Hand
 
