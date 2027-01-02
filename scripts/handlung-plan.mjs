@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { dingteile, STUFEN } from "./collage/dingteile.mjs";
 
 const KERN = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "project", "effekte", "kern");
 const stamm = {}, doppelt = [];
@@ -33,7 +34,7 @@ let dinge = false;
 function ladeDinge() {
   if (dinge) return; dinge = true;
   const lade = vm.runInContext("COLLAGEDING.lade", c);
-  for (const s of ["gross", "mittel", "klein"]) lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `dinge-${s}.json`), "utf8")));
+  for (const s of STUFEN) lade(s, dingteile(s));
 }
 c.probe = ({ stueck, zeiten }) => {
   if ((stueck.dinge || []).some(d => String(d.art).startsWith("collage:"))) ladeDinge();

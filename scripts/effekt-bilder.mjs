@@ -21,6 +21,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { dingteile } from "./collage/dingteile.mjs";
 
 const CI = path.dirname(path.dirname(fileURLToPath(import.meta.url))), ORT = path.join(CI, "project", "effekte");
 const SCHRIFTEN = [["Space Mono", 700, "SpaceMono-Bold"], ["Zilla Slab", 700, "ZillaSlab-Bold"], ["Inter", 400, "Inter-Regular"], ["Inter", 600, "Inter-SemiBold"]]
@@ -145,8 +146,6 @@ const stufen = {}, einzeln = {}, masse = {}, schnipsel = (s, nur, messen) => {
   const alle = einzeln[s] ??= JSON.parse(stufen[s]);
   return JSON.stringify(Object.fromEntries(nur.filter(n => alle[n]).map(n => [n, alle[n]])));
 };
-/* Dinge und Tiere aus Fotos (collage:telefon): nur die, die im Bild vorkommen */
-const fotodinge = {}, dingteile = (s, nur) => { const alle = fotodinge[s] ??= JSON.parse(fs.readFileSync(path.join(ORT, "collage", `dinge-${s}.json`), "utf8")); return Object.fromEntries(nur.map(n => [n, alle[n]])); };
 const ergebnis = [];
 let schlecht = 0, dran = 0;
 const arbeite = async () => {

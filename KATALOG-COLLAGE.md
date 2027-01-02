@@ -92,35 +92,39 @@ In `{"wie": Name, …}` ersetzt jedes Feld ein Teil. Ärmel und Hose nennen das 
 
 In einer Handlung mit Vorsatz, etwa `"art": "collage:telefon"`. Maß, Griff und Werte stehen in [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md).
 
-![Musterbogen der Dinge und Tiere](./project/assets/collage/dinge.png)
+In Klammern steht, für welche Zeichnung ein Stück einspringen kann: ohne Vorsatz ein Requisit, sonst `ding:`, `tier:` oder `wesen:` aus [`KATALOG.md`](./KATALOG.md).
 
-- `collage:telefon` Telefon mit Wählscheibe; hoerer 0 bis 1: der Hörer hebt sich
-- `collage:hoerer` Telefonhörer, Muscheln links
-- `collage:ordner` Aktenordner, stehend
-- `collage:ordnerstapel` Stapel liegender Aktenordner; menge: wie viele (1 bis 8)
-- `collage:kaffeekanne` Kaffeekanne für den Herd
-- `collage:tasse` volle Kaffeetasse auf der Untertasse, schräg von oben
-- `collage:stuhl` Bauernstuhl aus Holz
-- `collage:sessel` Sessel mit Ohren, von vorn
-- `collage:kuchen` ganze Torte, schräg von oben
+### Schlüsselgegenstände und Tiere
+
+![Musterbogen](./project/assets/collage/dinge.png)
+
+- `collage:telefon` Telefon mit Wählscheibe; hoerer 0 bis 1: der Hörer hebt sich (für `telefon`, `waehltelefon`, `waehlscheibe`, `zettel-am-telefon`, `ding:telefon`)
+- `collage:hoerer` Telefonhörer, Muscheln links (für `hoerer`)
+- `collage:ordner` Aktenordner, stehend (für `ordner`, `ordner-breit`, `ordnerruecken`, `ordnerfirst`, `ding:ordner`)
+- `collage:ordnerstapel` Stapel liegender Aktenordner; menge: wie viele (1 bis 8) (für `ding:akten`)
+- `collage:kaffeekanne` Kaffeekanne für den Herd (für `kaffeekanne`, `riesenkanne`)
+- `collage:tasse` volle Kaffeetasse auf der Untertasse, schräg von oben (für `tasse`, `tasse-oben`, `loeffeltasse`, `ding:tasse`)
+- `collage:stuhl` Bauernstuhl aus Holz (für `stuhl`, `stuhlreihe`, `ding:stuhl`, `ding:stuhl-hinten`)
+- `collage:sessel` Sessel mit Ohren, von vorn (für `sessel`)
+- `collage:kuchen` ganze Torte, schräg von oben (für `kuchen`)
 - `collage:kuchenstueck` ein Stück Torte
-- `collage:schluesselbund` Ring mit vier alten Schlüsseln
-- `collage:drucker` Drucker; blatt 0 bis 1: ein Blatt kommt oben heraus
+- `collage:schluesselbund` Ring mit vier alten Schlüsseln (für `schluesselbund`)
+- `collage:drucker` Drucker; blatt 0 bis 1: ein Blatt kommt oben heraus (für `drucker`, `ding:drucker`)
 - `collage:fax` Faxgerät; blatt 0 bis 1: ein Fax kommt heraus, hoerer 0 bis 1: der Hörer hebt sich
-- `collage:klavier` offenes Klavier mit Tüchern und Hocker, von vorn
-- `collage:kuehlschrank` Kühlschrank mit Gefrierfach
+- `collage:klavier` offenes Klavier mit Tüchern und Hocker, von vorn (für `klavier`)
+- `collage:kuehlschrank` Kühlschrank mit Gefrierfach (für `kuehlschrank`, `ding:kuehlschrank`)
 - `collage:brot` runder Brotlaib
-- `collage:briefkasten` Briefkasten als Säule
-- `collage:hund` sitzender Hund, von vorn; kopf −1 bis 1: er legt den Kopf schief
-- `collage:katze` sitzende Katze, schaut nach rechts; kopf −1 bis 1: neigt ihn
-- `collage:hamster` sitzender Hamster, von vorn; kopf −1 bis 1
-- `collage:igel` Igel, schaut nach rechts
-- `collage:eule` Steinkauz, schaut nach vorn; kopf −1 bis 1: neigt ihn
-- `collage:papagei` Papagei auf einem Aststück, schaut nach rechts; kopf −1 bis 1
-- `collage:spatz` Spatz, schaut nach rechts; kopf −1 bis 1
-- `collage:taube` Taube, schaut nach rechts; kopf −1 bis 1: nickt
-- `collage:goldfisch` Goldfisch, schaut nach rechts; schwanz −1 bis 1
-- `collage:krake` Krake mit eingerollten Armen
+- `collage:briefkasten` Briefkasten als Säule (für `briefkasten`, `rohrkasten`, `ding:postfach`, `ding:briefkasten`, `ding:briefkaesten`)
+- `collage:hund` sitzender Hund, von vorn; kopf −1 bis 1: er legt den Kopf schief (für `hund`, `tier:hund`)
+- `collage:katze` sitzende Katze, schaut nach rechts; kopf −1 bis 1: neigt ihn (für `tier:katze`)
+- `collage:hamster` sitzender Hamster, von vorn; kopf −1 bis 1 (für `hamster`, `wesen:datenhamster`)
+- `collage:igel` Igel, schaut nach rechts (für `tier:igel`)
+- `collage:eule` Steinkauz, schaut nach vorn; kopf −1 bis 1: neigt ihn (für `wesen:eule`, `wesen:archiveule`)
+- `collage:papagei` Papagei auf einem Aststück, schaut nach rechts; kopf −1 bis 1 (für `wesen:papagei`)
+- `collage:spatz` Spatz, schaut nach rechts; kopf −1 bis 1 (für `tier:spatz`)
+- `collage:taube` Taube, schaut nach rechts; kopf −1 bis 1: nickt (für `tier:taube`)
+- `collage:goldfisch` Goldfisch, schaut nach rechts; schwanz −1 bis 1 (für `tier:fisch`, `wesen:goldfisch`)
+- `collage:krake` Krake mit eingerollten Armen (für `krake`, `wesen:krake`)
 - `collage:kuh` stehende Kuh, schaut uns an; kopf −1 bis 1: sie legt ihn schief
 - `collage:kuhliegt` liegende Kuh im Gras; kopf −1 bis 1: sie legt ihn schief
 - `collage:kuhgrast` Kuh, die frisst oder trinkt, schaut nach rechts; kopf 0 bis 1: sie hebt ihn vom Boden bis an den Rand einer Wanne
@@ -132,36 +136,316 @@ In einer Handlung mit Vorsatz, etwa `"art": "collage:telefon"`. Maß, Griff und 
 - `collage:heizkoerper` Heizkörper mit Rippen, gehört an die Wand
 - `collage:wecker` Wecker mit Glocke; offen 0 bis 1: das Zifferblatt liegt daneben, man sieht das Werk
 - `collage:jacke` Dienstjacke mit Reißverschluss; zu 0 bis 1: erst offen, dann läuft der Reißverschluss hoch
-- `collage:farbeimer` Farbdose mit Pinsel quer darauf
+- `collage:farbeimer` Farbdose mit Pinsel quer darauf (für `stempelfarbe`)
 - `collage:broetchentuete` Papiertüte; broetchen 0 bis 1: drei Brötchen schauen oben heraus
-- `collage:kiebitz` Kiebitz, schaut nach rechts; kopf −1 bis 1
+- `collage:kiebitz` Kiebitz, schaut nach rechts; kopf −1 bis 1 (für `tier:kiebitz`)
 - `collage:hahn` Hahn, schaut nach rechts; kopf −1 bis 1
-- `collage:ente` schwimmende Ente, schaut nach rechts; kopf −1 bis 1
+- `collage:ente` schwimmende Ente, schaut nach rechts; kopf −1 bis 1 (für `tier:ente`)
 - `collage:esel` stehender Esel, schaut nach rechts; kopf −1 bis 1: er senkt oder hebt ihn
-- `collage:kaninchen` sitzendes Kaninchen, schaut nach rechts; kopf −1 bis 1
-- `collage:schnecke` Weinbergschnecke, kriecht nach rechts
-- `collage:rechner` alter Rechner mit Bildschirm und Tastatur; text: was auf dem Bildschirm steht
-- `collage:tageslichtprojektor` Tageslichtprojektor
-- `collage:wanduhr` runde Wanduhr; zeit: Stunden als Zahl (10.5 ist halb elf), die Zeiger laufen mit
-- `collage:karton` offener Karton
-- `collage:kochtopf` Schnellkochtopf mit Griff
-- `collage:bus` Linienbus, fährt nach rechts; text: was in der Zielanzeige steht
-- `collage:stiefel` alter Schnürstiefel, Spitze nach rechts
-- `collage:mikrofon` Tischmikrofon
-- `collage:einmachglas` gefülltes Einmachglas
-- `collage:kissen` dunkles Samtkissen
-- `collage:springer` weißer Springer aus dem Schachspiel, schaut nach rechts
-- `collage:springerschwarz` schwarzer Springer aus dem Schachspiel, schaut nach links
-- `collage:handglocke` Handglocke; schlag −1 bis 1: sie schwingt am Griff, der Klöppel schlägt an
-- `collage:stempel` Stempel mit Holzgriff, schräg von unten, leere Fläche
-- `collage:kekse` Berg Kekse
+- `collage:kaninchen` sitzendes Kaninchen, schaut nach rechts; kopf −1 bis 1 (für `wesen:angsthase`)
+- `collage:schnecke` Weinbergschnecke, kriecht nach rechts (für `wesen:schnecke`)
+- `collage:rechner` alter Rechner mit Bildschirm und Tastatur; text: was auf dem Bildschirm steht (für `altrechner`)
+- `collage:tageslichtprojektor` Tageslichtprojektor (für `projektor`, `ding:projektor`)
+- `collage:wanduhr` runde Wanduhr; zeit: Stunden als Zahl (10.5 ist halb elf), die Zeiger laufen mit (für `uhr`, `ding:uhr`, `ding:bahnhofsuhr`)
+- `collage:karton` offener Karton (für `karton`, `bauplankiste`, `kasten-offen`, `sockenkiste`, `faecherkiste`, `schachtel`, `ding:karton`)
+- `collage:kochtopf` Schnellkochtopf mit Griff (für `kochtopf`, `ding:topf`)
+- `collage:bus` Linienbus, fährt nach rechts; text: was in der Zielanzeige steht (für `rufbus`, `busheck`, `ding:bus`)
+- `collage:stiefel` alter Schnürstiefel, Spitze nach rechts (für `stiefel`, `angel`)
+- `collage:mikrofon` Tischmikrofon (für `mikrofon`, `ding:mikrofon`)
+- `collage:einmachglas` gefülltes Einmachglas (für `glas`, `ding:glas`)
+- `collage:kissen` dunkles Samtkissen (für `kissen`)
+- `collage:springer` weißer Springer aus dem Schachspiel, schaut nach rechts (für `schachbrett`, `spielfigur`)
+- `collage:springerschwarz` schwarzer Springer aus dem Schachspiel, schaut nach links (für `schachbrett`, `spielfigur`)
+- `collage:handglocke` Handglocke; schlag −1 bis 1: sie schwingt am Griff, der Klöppel schlägt an (für `glocke`)
+- `collage:stempel` Stempel mit Holzgriff, schräg von unten, leere Fläche (für `stempel`, `wortstempel`, `ding:stempel`)
+- `collage:kekse` Berg Kekse (für `kekse`, `keksdose`, `keksdose-oben`)
+
+### Tiere und Fabelwesen
+
+![Musterbogen](./project/assets/collage/dinge-tiere.png)
+
+- `collage:biene` Biene, fliegt nach rechts; kopf −1 bis 1: der Flügel schlägt (für `tier:biene`)
+- `collage:kiebitzbruetend` Kiebitz auf dem Nest, schaut nach rechts; kopf −1 bis 1 (für `tier:kiebitz-bruetend`)
+- `collage:nest` Nest mit drei Eiern, schräg von oben (für `ding:nest`)
+- `collage:echse` Meerechse, sitzt und schaut nach rechts; kopf −1 bis 1 (für `wesen:echse`)
+- `collage:gorilla` sitzender Gorilla von vorn; kopf −1 bis 1 (für `wesen:gorilla`)
+- `collage:strauss` Strauß, schaut nach rechts; kopf −1 bis 1: der Hals schwingt (für `strauss`, `wesen:strauss`)
+- `collage:faultier` Faultier, hängt an seinem Ast; schwung −1 bis 1: es schaukelt (für `faultier`, `wesen:faultier`)
+- `collage:waran` Waran, läuft nach rechts; kopf −1 bis 1 (für `wesen:schatzdrache`)
+- `collage:schlange` gebänderte Schlange, liegt in Windungen (für `hydra`, `wesen:hydra`)
+- `collage:chamaeleon` Chamäleon, läuft nach rechts (für `wesen:chamaeleon`)
+- `collage:lemming` Wühlmaus, steht aufrecht und schaut nach rechts; unten abgeschnitten, gehört hinter eine Kante (für `wesen:lemminge`)
+- `collage:biber` kauernder Biber, schaut nach rechts (für `wesen:biber`)
+- `collage:pfau` Pfau von vorn, schlägt sein Rad (für `wesen:pfau`)
+- `collage:kugelfisch` Kugelfisch, schwimmt nach rechts; auf 0 bis 1: er bläst sich auf (für `wesen:kugelfisch`)
+- `collage:erdmaennchen` Erdmännchen, steht aufrecht; kopf −1 bis 1 (für `wesen:erdmaennchen`)
+- `collage:ziegenbock` Ziegenbock, schaut nach rechts; kopf −1 bis 1 (für `wesen:suendenbock`)
+- `collage:leuchtkaefer` Leuchtkäfer von oben, Kopf oben (für `wesen:gluehwuermchen`)
+- `collage:kroete` sitzende Kröte, schaut nach rechts (für `wesen:kroete`)
+- `collage:elefant` Elefant, geht nach rechts (für `tuchelefant`)
+- `collage:yeti` Yeti, ein Brustbild von vorn, Arme verschränkt; unten abgeschnitten, gehört hinter eine Kante; kopf −1 bis 1 (für `yeti`, `wesen:yeti`)
+- `collage:vogelscheuche` Vogelscheuche im Overall, die Arme ausgebreitet, ohne Gesicht (für `wesen:strohmann`)
+- `collage:wolke` Haufenwolke (für `regenwolke`)
+- `collage:geistesblitzvogel` Geistesblitz-Vogel: ein Hahn mit einer Glühbirne als Kopf; blitz 0 bis 1: sie leuchtet; kopf −1 bis 1 (für `wesen:ideenvogel`)
+- `collage:sorgentraeger` Bedenkenträger: ein Orang-Utan unter seiner Wolke; schwer 0 bis 1: sie sinkt auf ihn herab (für `bedenkentraeger`, `wesen:bedenkentraeger`)
+
+### Noch ohne Collage
+
+Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die Zeichnung.
+
+- aktenmappe: `mappe`
+- aktenschrank: `schrank`, `schubladenschrank`, `schublade`, `schrank-tueren`, `ding:schrank`
+- aktentasche: `ding:tasche`
+- aktenvernichter: `aktenvernichter`
+- aktenwagen: `aktenwagen`, `ding:aktenwagen`
+- anhaengerwagen: `kistenwagen`
+- anrufbeantworter: `anrufbeantworter`
+- aquarium: `aquarium`, `aquarienbuero`
+- aufsteller: `aufsteller`
+- aushang: `aushang`, `abreissaushang`, `ding:aushang`
+- auto: `pkw`, `fahrdienst`, `motorhaube`, `rueckbank`
+- badewanne: `badewanne`
+- ball: `ball`
+- ballon: `ballon`
+- banane: `banane`
+- bank: `bank`, `liege`, `ding:bank`, `ding:bierbank`
+- baum: `baum`, `jahresbaum`, `ding:baum`, `ding:baum-klein`, `ding:baum-gross`
+- beistelltisch: `beistelltisch`
+- berg: `berge`
+- besen: `besen`
+- bienenstock: `bienenstock`
+- bilderrahmen: `rahmen`, `gemaelde`, `ding:wandbild`
+- bildschirm: `bildschirm`, `grossschirm`, `textband`, `bildsaeule`, `ding:bildschirm`
+- bleistift: `stift`, `riesenstift`, `kabelstift`
+- bonbonschale: `bonbonschale`
+- boot: `boot`, `ding:ruderboot`
+- briefumschlag: `umschlag`, `brief`, `ding:umschlag`
+- briefwaage: `briefwaage`
+- brotdose: `brotdose`
+- buch: `buch`, `handbuch`, `einmerkbuch`, `aufklappbuch`, `schrankenbuch`, `buch-reist`, `ding:buch`
+- buecherregal: `regal`, `regalfach`, `fachregal`, `rollregal`, `fahrregal`, `ding:regal`, `ding:buecherregal`, `ding:buecherwagen`
+- buecherstapel: `buecherstapel`
+- buegeleisen: `buegeleisen`
+- buerostuhl: `buerostuhl`
+- busch: `busch`, `hecke`, `strauch`
+- butterbrot: `brot`
+- damm: `damm`
+- drehkreuz: `drehkreuz`, `ding:absperrung`
+- drehtuer: `drehtuer`
+- eierbecher: `eierbecher`
+- eieruhr: `eieruhr`
+- eisbecher: `eisbecher`
+- eisberg: `eisspitze`
+- eiswagen: `eiswagen`
+- fahne: `fahne`, `ding:fahne`
+- fahrkarte: `fahrkarte`
+- fahrrad: `fahrradstaender`, `ding:fahrrad`
+- faltblatt: `faltblatt`, `klappfeld`
+- fenster: `fenster`, `vorhangfenster`
+- fernglas: `ding:fernglas`
+- fernrohr: `fernrohr`
+- filmklappe: `ding:klappe`
+- filmstreifen: `filmstreifen`
+- foehn: `foehn`
+- foerderband: `foerderband`
+- foto: `foto`, `bildblatt`
+- fotoapparat: `fotoapparat`
+- fussballtor: `fussballtor`, `ding:fussballtor`
+- gartentor: `gartentor`, `ding:gartentor`
+- geige: `geige`, `geigenbogen`
+- geldkassette: `kasse`, `muenzkasten`
+- gewicht: `gewicht`
+- giesskanne: `giesskanne`, `giesswagen`
+- girlande: `girlande`
+- glueckskeks: `glueckskeks`
+- haftnotiz: `zettel`, `aufgabenkarte`, `zahlzettel`, `zettelhaufen`, `ding:haftnotizen`
+- hammer: `hammer`, `nagelbrett`
+- handspiegel: `spiegel`
+- handtasche: `handtasche`
+- handy: `handy`, `handylinie`
+- harke: `harke`
+- haus: `haus`, `stockhaus`, `dachhaus`, `hausbrett`, `zeigehaus`, `ding:haus`, `ding:haus-gross`, `ding:wohnhaus`, `ding:mehrhaus`
+- heft: `heft`, `bericht`, `rundbrief`, `ding:mappe`, `ding:feldbuch`
+- herd: `herd`, `ding:herd`
+- hering: `hering`
+- heugabel: `heugabel`
+- hocker: `hocker`, `ding:hocker`
+- holzkiste: `ding:kiste`
+- huerde: `huerde`, `ding:huerde`
+- hundeleine: `hundeleine`
+- kaffeemaschine: `kaffeemaschine`, `ding:kaffeemaschine`
+- kalender: `kalender`, `wandkalender`, `ding:kalender`, `ding:kalenderblatt`
+- karteikarte: `karteikarte`, `karte`, `bestandskarte`, `kartenreihen`, `ding:kartenstapel`
+- karteikasten: `zettelkasten`, `kartenschachtel`, `schachtelwand`, `ding:karteikasten`
+- kassette: `kassette`
+- keil: `keil`
+- kerze: `kerze`
+- kicker: `ding:kicker`
+- kinderwagen: `kinderwagen`
+- klammern: `klammer`
+- klappenschrank: `klappenschrank`
+- kleiderstaender: `kleiderstaender`, `ding:garderobe`
+- klemmbrett: `klemmbrett`, `ding:klemmbrett`
+- klinke: `klinke`, `klinkenberg`, `klinkentuer`
+- knuelpapier: `sternchenzettel`
+- kochloeffel: `kochloeffel`
+- koffer: `koffer`, `ding:koffer`
+- kompass: `kompass`
+- korb: `korb`, `waeschekorb`
+- kran: `kranhaus`, `ding:kran`, `ding:rohbau`
+- kreide: `kreide`
+- kuchenform: `kuchenform`
+- kuchenteller: `kuchenteller`
+- kuechenschrank: `vorratsschrank`, `ding:haengeschrank`
+- landkarte: `wanderkarte`, `stadtplan`, `talkarte`, `ortskarte`, `ding:wandkarte`, `ding:regionkarte`
+- langstock: `langstock`
+- laptop: `laptop`, `ding:laptop`, `ding:laptop-hinten`
+- lastenrad: `lastenrad`
+- laterne: `ding:laterne`
+- lichterkette: `lichterkette`, `ding:lichterkette`
+- lieferwagen: `auto`, `umzugswagen`
+- liegestuhl: `liegestuhl`, `ding:liegestuhl`
+- locher: `locher`
+- loetkolben: `loetkolben`
+- lupe: `lupe`
+- marktstand: `marktstand`, `ding:marktstand`
+- massband: `massband`
+- messgeraet: `messgeraet`, `fuehler`, `wandkasten`, `ding:messgeraet`
+- milchkarton: `packung`
+- muelltonne: `tonne`, `ding:behaelter`, `ding:container`
+- muenzen: `muenzen`
+- naehmaschine: `naehmaschine`
+- navi: `navi`
+- notenpult: `notenpult`, `ding:pult`
+- notizblock: `notizblock`
+- ofen: `ofen`
+- ortsschild: `schild`, `ding:schild`, `ding:ortsschild`, `ding:haltestellenschild`
+- packpapier: `packpapier`
+- paket: `paket`, `klebepaket`, `schnurpaket`
+- papierblatt: `blatt`, `formular`, `bogen`, `feldformular`, `fragebogen`, `messbogen`, `listenblatt`, `kurvenblatt`, `berichtsseite`, `namensliste`, `liste`, `postenliste`, `ding:blatt`
+- papierflieger: `flieger`
+- papierkorb: `eimer`, `ding:papierkorb`
+- papierrolle: `rolle`, `papierbahn`, `bauplan`
+- papierschiff: `papierschiff`
+- papierstapel: `stapel`, `lochstapel`, `papierberg`
+- papierstreifen: `streifen`, `punktweg`, `teststreifen`
+- pappanhaenger: `anhaenger`, `preisschild`, `etikett`
+- pappbecher: `pappbecher`
+- pegel: `messstab`, `ding:pegel`
+- peitsche: `peitsche`
+- pfahl: `pfahl`
+- pflaster: `pflaster`
+- pfuetze: `pfuetze`
+- pinnwand: `pinnwand`, `ding:pinnwand`, `ding:stellwand`
+- pizza: `pizza`, `pizzastueck`, `arbeitsblatt`, `pizzakarton`
+- podest: `podest`, `ding:sockel`
+- pokal: `pokal`
+- postfaecher: `postfaecher`, `tuerchenwand`
+- puzzleteil: `puzzle`, `puzzleteil`
+- rakete: `raketenstock`
+- rasenmaeher: `rasenmaeher`
+- rassel: `rassel`
+- rathaus: `rathaus`, `ratshaus`, `fassade`, `ding:rathaus`
+- rauchmelder: `rauchmelder`
+- rechenbrett: `rechenbrett`
+- regenschirm: `schirm`, `schirmstaender`
+- regentonne: `regentonne`
+- rettungsring: `rettungsring`
+- roboter: `roboter`
+- rucksack: `rucksack`
+- rutsche: `ding:rutsche`
+- saege: `werkzeug`
+- samentuete: `tuetchen`
+- sanduhr: `sanduhr`
+- schaukasten: `schaukasten`, `anschlagtafel`, `ding:anzeigetafel`
+- schaukel: `ding:schaukel`
+- schere: `schere`
+- schleife: `schleife`
+- schluessel: `schluessel`, `kleinschluessel`, `schluessel-post`
+- schluesselbrett: `schluesselbrett`, `wandhaken`
+- schneiderpuppe: `schneideranzug`
+- schranke: `schranke`
+- schraube: `schraube`
+- schraubendreher: `schraubendreher`
+- schraubenschluessel: `werkzeug`
+- schuessel: `schuessel`
+- seilknoten: `knoten`, `schnur`, `absteckung`
+- serverschrank: `serverschrank`, `schaltschrank`, `ding:server`
+- sieb: `sieb`
+- socke: `socke`
+- sofa: `ding:sofa`
+- sparschwein: `sparschwein`
+- spaten: `spaten`
+- spielbrett: `spielbrett`, `leitbild`, `bauklotz`, `klotz`, `ding:kloetze`
+- spielkarten: `ding:kartenstapel`
+- staffelei: `staffelei`, `ding:leinwand`
+- staffelstab: `staffelstab`
+- steckdose: `steckdose`
+- stecker: `stecker`
+- steckerleiste: `steckerleiste`
+- stecknadel: `stecknadel`
+- stehlampe: `ding:stehlampe`
+- stehleiter: `stehleiter`, `leiter`
+- stein: `stein`, `steinblock`, `trittstein`, `hebelstein`, `ding:felsbrocken`
+- steinstuhl: `steinstuhl`, `stuhlblock`
+- stethoskop: `stethoskop`
+- stoppuhr: `stoppuhr`
+- stuhlstapel: `stuhlstapel`, `ding:stuhlstapel`
+- sturmhaube: `sturmhaube`
+- tafel: `tafel`, `strichtafel`, `ding:tafel`
+- taschenlampe: `taschenlampe`
+- taschenrechner: `taschenrechner`
+- tastatur: `tastatur`, `tastenbrett`, `klappertastatur`
+- teebeutel: `teebeutel`
+- thermometer: `thermometer`, `wandthermometer`, `fieberthermometer`, `fensterblick`
+- thermoskanne: `thermoskanne`
+- tisch: `tisch`, `tischbein`, `ding:tisch`, `ding:couchtisch`, `ding:biertisch`, `ding:werkbank`
+- tischlampe: `lampe`
+- tischtennisplatte: `ding:tischtennisplatte`
+- toaster: `toaster`
+- tonbandgeraet: `aufnahmegeraet`
+- topfdeckel: `deckel`
+- topflappen: `topflappen`
+- topfpflanze: `pflanze`, `ding:pflanze`
+- traktor: `zugmaschine`, `ding:traktor`, `ding:traktor-gross`
+- treppe: `treppe`, `stufe-mulde`, `ding:treppe`, `ding:freitreppe`
+- tresen: `tresen`, `ding:tresen`, `ding:theke`, `ding:empfangstresen`
+- tresor: `tresor`, `ding:tresor`
+- trichter: `trichter`
+- truhe: `truhe`, `ding:truhe`
+- tuer: `tuer`, `tuer-licht`, `zimmertuer`, `tuerchen`, `ding:zimmertuer`, `ding:eingangstuer`
+- tuerschild: `tuerschild`, `schraubenschild`, `ding:tuerschild`, `ding:namensschild`
+- turmrechner: `neurechner`, `datentraeger`
+- turnschuhe: `schuhreihe`
+- urkunde: `urkunde`
+- verbotsschild: `verbotsschild`
+- vitrine: `ding:vitrine`
+- vorhaengeschloss: `schloss`, `sturschloss`, `dreischlosstuer`, `schlosstuer`
+- vorhang: `buehne`, `ding:vorhang`
+- waage: `waage`, `schalenkreuz`, `ding:waage`
+- waescheleine: `leine`, `ding:waescheleine`
+- wahlurne: `urne`
+- walzwerk: `walzwerk`, `trichtermaschine`
+- waschmaschine: `ding:waschmaschine`
+- wasserglas: `wasserglas`, `tropfglas`
+- wasserwaage: `wasserwaage`
+- wegweiser: `wegweiser`, `ding:wegweiser`
+- werkzeugkiste: `ding:werkzeugkiste`, `ding:werkzeugwand`, `ding:werkbank`
+- wetterhahn: `wetterhahn`
+- wetterstation: `ding:wetterstation`
+- zahnrad: `zahnrad`, `zahnreihe`
+- zange: `werkzeug`
+- zaun: `zaun-quer`, `ding:zaun`, `ding:gartenzaun`, `ding:bauzaun`
+- zollstock: `zollstock`, `lineal`
+- zuckerbrot: `zuckerbrot`
+- zug: `ding:zug`
 
 ## Bildquellen
 
-Abgerufen am 28.12.2026, die Dinge und Tiere am 2.1.2027, alle CC0; wo eine Seite einzelne Bilder gemeinfrei nennt (Public Domain Mark), steht es dabei. Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json` und `umrisse-dinge.json`.
+Abgerufen am 28.12.2026, die Dinge und Tiere am 2.1.2027, alle CC0; wo eine Seite einzelne Bilder gemeinfrei nennt (Public Domain Mark), steht es dabei. Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json`, `umrisse-dinge.json` und `pakete/`.
 
 - **Art Institute of Chicago** (1): [1](https://www.artic.edu/artworks/212168)
-- **Flickr** (20): [1](https://www.flickr.com/photos/60267897@N05/55398886695/), [2](https://www.flickr.com/photos/201808337@N04/54731179835/) (Public Domain Mark), [3](https://www.flickr.com/photos/37996646802@N01/41240949125/), [4](https://www.flickr.com/photos/43296902@N00/2513720431/), [5](https://www.flickr.com/photos/43296902@N00/13518405234/), [6](https://www.flickr.com/photos/43296902@N00/3415397703/), [7](https://www.flickr.com/photos/97116995@N07/15334218062/), [8](https://www.flickr.com/photos/160831427@N06/37987960705/) (Public Domain Mark), [9](https://www.flickr.com/photos/137066529@N04/36960128092/), [10](https://www.flickr.com/photos/132795455@N08/20979939428/), [11](https://www.flickr.com/photos/29507259@N02/3816640745/), [12](https://www.flickr.com/photos/52924836@N00/54634980708/), [13](https://www.flickr.com/photos/163032876@N06/28438212617/) (Public Domain Mark), [14](https://www.flickr.com/photos/143304364@N07/28789355883/) (Public Domain Mark), [15](https://www.flickr.com/photos/94006243@N08/14238508285/), [16](https://www.flickr.com/photos/203249688@N02/54846518487/) (Public Domain Mark), [17](https://www.flickr.com/photos/54046845@N07/49726806028/) (Public Domain Mark), [18](https://www.flickr.com/photos/157985726@N08/32923896807/) (Public Domain Mark), [19](https://www.flickr.com/photos/155753322@N06/41903830020/), [20](https://www.flickr.com/photos/155753322@N06/41903830020/)
+- **Flickr** (36): [1](https://www.flickr.com/photos/60267897@N05/55398886695/), [2](https://www.flickr.com/photos/201808337@N04/54731179835/) (Public Domain Mark), [3](https://www.flickr.com/photos/37996646802@N01/41240949125/), [4](https://www.flickr.com/photos/43296902@N00/2513720431/), [5](https://www.flickr.com/photos/43296902@N00/13518405234/), [6](https://www.flickr.com/photos/43296902@N00/3415397703/), [7](https://www.flickr.com/photos/97116995@N07/15334218062/), [8](https://www.flickr.com/photos/160831427@N06/37987960705/) (Public Domain Mark), [9](https://www.flickr.com/photos/137066529@N04/36960128092/), [10](https://www.flickr.com/photos/132795455@N08/20979939428/), [11](https://www.flickr.com/photos/29507259@N02/3816640745/), [12](https://www.flickr.com/photos/52924836@N00/54634980708/), [13](https://www.flickr.com/photos/163032876@N06/28438212617/) (Public Domain Mark), [14](https://www.flickr.com/photos/143304364@N07/28789355883/) (Public Domain Mark), [15](https://www.flickr.com/photos/94006243@N08/14238508285/), [16](https://www.flickr.com/photos/203249688@N02/54846518487/) (Public Domain Mark), [17](https://www.flickr.com/photos/54046845@N07/49726806028/) (Public Domain Mark), [18](https://www.flickr.com/photos/157985726@N08/32923896807/) (Public Domain Mark), [19](https://www.flickr.com/photos/155753322@N06/41903830020/), [20](https://www.flickr.com/photos/155753322@N06/41903830020/), [21](https://www.flickr.com/photos/54563451@N08/15839098322/) (Public Domain Mark), [22](https://www.flickr.com/photos/29507259@N02/11549274826/), [23](https://www.flickr.com/photos/129782627@N08/28026306106/) (Public Domain Mark), [24](https://www.flickr.com/photos/194584910@N04/51738971251/), [25](https://www.flickr.com/photos/91501748@N07/19274962393/), [26](https://www.flickr.com/photos/43322816@N08/4678374341/) (Public Domain Mark), [27](https://www.flickr.com/photos/88123769@N02/13421084473/), [28](https://www.flickr.com/photos/8101022@N05/2834490753/), [29](https://www.flickr.com/photos/49208525@N08/28568517595/) (Public Domain Mark), [30](https://www.flickr.com/photos/126288307@N05/17092860149/) (Public Domain Mark), [31](https://www.flickr.com/photos/126288307@N05/17092860149/) (Public Domain Mark), [32](https://www.flickr.com/photos/91501748@N07/26409923420/), [33](https://www.flickr.com/photos/126288307@N05/25113553193/) (Public Domain Mark), [34](https://www.flickr.com/photos/90949166@N00/9600723074/) (Public Domain Mark), [35](https://www.flickr.com/photos/91501748@N07/19735192648/), [36](https://www.flickr.com/photos/76974854@N04/35212309053/)
 - **ISO Republic** (52): [1](https://isorepublic.com/photo/romantic-couple-street/), [2](https://isorepublic.com/photo/man-on-scooter/), [3](https://isorepublic.com/photo/brown-shoes/), [4](https://isorepublic.com/photo/dating-couple/), [5](https://isorepublic.com/photo/black-shoe/), [6](https://isorepublic.com/photo/sports-shoe/), [7](https://isorepublic.com/photo/man-in-work-boots/), [8](https://isorepublic.com/photo/woman-straw-hat/), [9](https://isorepublic.com/photo/casual-man-on-phone/), [10](https://isorepublic.com/photo/man-in-glasses/), [11](https://isorepublic.com/photo/male-model/), [12](https://isorepublic.com/photo/man-with-book/), [13](https://isorepublic.com/photo/hipster-crowd/), [14](https://isorepublic.com/photo/drinking-red-wine/), [15](https://isorepublic.com/photo/barcelona-biker/), [16](https://isorepublic.com/photo/gay-male/), [17](https://isorepublic.com/photo/wedding-couple/), [18](https://isorepublic.com/photo/couple-kissing/), [19](https://isorepublic.com/photo/happy-couple-dating/), [20](https://isorepublic.com/photo/camping-hiking-group/), [21](https://isorepublic.com/photo/selfie-women-friends/), [22](https://isorepublic.com/photo/woman-holding-yellow-flowers/), [23](https://isorepublic.com/photo/elderly-grandmother/), [24](https://isorepublic.com/photo/grandma/), [25](https://isorepublic.com/photo/grandparents/), [26](https://isorepublic.com/photo/bearded-man-wearing-hat/), [27](https://isorepublic.com/photo/male-hiker/), [28](https://isorepublic.com/photo/hipster-man-bicycle/), [29](https://isorepublic.com/photo/man-drinking-whisky/), [30](https://isorepublic.com/photo/angry-man/), [31](https://isorepublic.com/photo/female-hiking-camping/), [32](https://isorepublic.com/photo/woman-glasses-fashion/), [33](https://isorepublic.com/photo/man-beard-flowers/), [34](https://isorepublic.com/photo/man-working-desk/), [35](https://isorepublic.com/photo/hipster-man-sitting/), [36](https://isorepublic.com/photo/male-professional-portrait/), [37](https://isorepublic.com/photo/smiling-female-portrait/), [38](https://isorepublic.com/photo/young-female-portrait/), [39](https://isorepublic.com/photo/female-profile-portrait/), [40](https://isorepublic.com/photo/female-fashion-portrait/), [41](https://isorepublic.com/photo/man-interior-portrait/), [42](https://isorepublic.com/photo/old-man/), [43](https://isorepublic.com/photo/woman-natural-outdoor/), [44](https://isorepublic.com/photo/people-browsing-phone/), [45](https://isorepublic.com/photo/group-fashion-people/), [46](https://isorepublic.com/photo/woman-singing-performer/), [47](https://isorepublic.com/photo/tattoo-woman-portrait/), [48](https://isorepublic.com/photo/woman-fashion-waist/), [49](https://isorepublic.com/photo/woman-portrait-close-brunette/), [50](https://isorepublic.com/photo/model-woman-fashion/), [51](https://isorepublic.com/photo/woman-business-person/), [52](https://isorepublic.com/photo/woman-fashion-jewelry/)
 - **Metropolitan Museum of Art** (5): [1](https://www.metmuseum.org/art/collection/search/81227), [2](https://www.metmuseum.org/art/collection/search/112654), [3](https://www.metmuseum.org/art/collection/search/199313), [4](https://www.metmuseum.org/art/collection/search/21698), [5](https://www.metmuseum.org/art/collection/search/501452)
 - **Nappy** (16): [1](https://nappy.co/photo/woman-posing-on-street%2BGuKZJUXxTp62NZUEyavEr), [2](https://nappy.co/photo/girl-wearing-sneakers%2BxJf3exPfa0A1kyiMLo1zU), [3](https://nappy.co/photo/black-studio%2BKcO-oOD5YGiDPWINNSUO6), [4](https://nappy.co/photo/man-holding-a-phone%2B3F882CiXHzRk7Pkq940Uh), [5](https://nappy.co/photo/man-in-gym%2B9roQbWXHcF4ZzLuAStVnb), [6](https://nappy.co/photo/portrait%2BHRZSV2mFHrgiFu9t9k0tL), [7](https://nappy.co/photo/woman-posing%2BNXp21eGVuY6aO2aCSsnXY), [8](https://nappy.co/photo/male-portrait%2BHQAHsru2fL0LpqpoO72AH), [9](https://nappy.co/photo/women-with-briefcase%2BBlVLMpuVKnJXr5EKcrHK3), [10](https://nappy.co/photo/woman-with-blazer%2B3OGeJ9_Al1g7ERA2fREdQ), [11](https://nappy.co/photo/man-in-blue-suit%2B4JZ2ni0dAAw361yHicYFE), [12](https://nappy.co/photo/man-in-suit%2B5ChqIJeCtA5-GcyU8IyIz), [13](https://nappy.co/photo/man-in-tuxedo%2Be8MrC8j0ynkYtbapdylZA), [14](https://nappy.co/photo/woman-doing-digital-content-creation%2BvqmGXEQ86XzKJzXlj0kwD), [15](https://nappy.co/photo/female-portrait%2BgGuTz5hN_HMloCLBHwxWv), [16](https://nappy.co/photo/holding-poster%2BwsIvzOjnrL8IoSrQnint7)
@@ -170,5 +454,5 @@ Abgerufen am 28.12.2026, die Dinge und Tiere am 2.1.2027, alle CC0; wo eine Seit
 - **Skitterphoto** (3): [1](https://skitterphoto.com/photos/8763/the-thinker), [2](https://skitterphoto.com/photos/8760/ben), [3](https://skitterphoto.com/photos/7377/rubber-boots)
 - **Smithsonian National Museum of American History** (1): [1](https://n2t.net/ark:/65665/ng49ca746b2-5044-704b-e053-15f76fa0b4fa)
 - **Smithsonian National Postal Museum** (4): [1](https://postalmuseum.si.edu/object/npm_2023.2019.13.1), [2](https://postalmuseum.si.edu/object/npm_1992.2002.126.1), [3](https://postalmuseum.si.edu/object/npm_0.052985.256.1), [4](https://postalmuseum.si.edu/object/npm_1992.2002.874)
-- **WordPress Photos** (41): [1](https://wordpress.org/photos/photo/7206946387/), [2](https://wordpress.org/photos/photo/56165c2534/), [3](https://wordpress.org/photos/photo/6436b255fc/), [4](https://wordpress.org/photos/photo/7506b255f5/), [5](https://wordpress.org/photos/photo/336685c146/), [6](https://wordpress.org/photos/photo/9716857167/), [7](https://wordpress.org/photos/photo/3636409391/), [8](https://wordpress.org/photos/photo/87968da2fd/), [9](https://wordpress.org/photos/photo/60864d3ab4/), [10](https://wordpress.org/photos/photo/58968620c9/), [11](https://wordpress.org/photos/photo/7096a25b51/), [12](https://wordpress.org/photos/photo/68667249ed/), [13](https://wordpress.org/photos/photo/60864d3ab4/), [14](https://wordpress.org/photos/photo/961683438e/), [15](https://wordpress.org/photos/photo/991668a3ad/), [16](https://wordpress.org/photos/photo/2606a19837/), [17](https://wordpress.org/photos/photo/4576a15788/), [18](https://wordpress.org/photos/photo/2926ae75e9/), [19](https://wordpress.org/photos/photo/3416abf622/), [20](https://wordpress.org/photos/photo/5826356f84/), [21](https://wordpress.org/photos/photo/8256ac6087/), [22](https://wordpress.org/photos/photo/5626b28b5a/), [23](https://wordpress.org/photos/photo/72067d80e4/), [24](https://wordpress.org/photos/photo/74669d77e9/), [25](https://wordpress.org/photos/photo/4066ad2049/), [26](https://wordpress.org/photos/photo/87761da3f4/), [27](https://wordpress.org/photos/photo/96468a2130/), [28](https://wordpress.org/photos/photo/74565f5735/), [29](https://wordpress.org/photos/photo/4046a1f0f5/), [30](https://wordpress.org/photos/photo/161c4e0d88/), [31](https://wordpress.org/photos/photo/75969e5153/), [32](https://wordpress.org/photos/photo/2756ae9574/), [33](https://wordpress.org/photos/photo/4796b09d5f/), [34](https://wordpress.org/photos/photo/50565b3cb4/), [35](https://wordpress.org/photos/photo/95165f252f/), [36](https://wordpress.org/photos/photo/4936392006/), [37](https://wordpress.org/photos/photo/6677d6653b/), [38](https://wordpress.org/photos/photo/5476a83db2/), [39](https://wordpress.org/photos/photo/3616b2b6ab/), [40](https://wordpress.org/photos/photo/6996b00310/), [41](https://wordpress.org/photos/photo/4266a1d3ea/)
-- **iNaturalist** (11): [1](https://www.inaturalist.org/observations/246773872), [2](https://www.inaturalist.org/observations/104321562), [3](https://www.inaturalist.org/observations/49453026), [4](https://www.inaturalist.org/observations/255108840), [5](https://www.inaturalist.org/observations/176355105), [6](https://www.inaturalist.org/observations/238574965), [7](https://www.inaturalist.org/observations/249042921), [8](https://www.inaturalist.org/observations/208009061), [9](https://www.inaturalist.org/observations/250753665), [10](https://www.inaturalist.org/observations/147698276), [11](https://www.inaturalist.org/observations/409758570)
+- **WordPress Photos** (44): [1](https://wordpress.org/photos/photo/7206946387/), [2](https://wordpress.org/photos/photo/56165c2534/), [3](https://wordpress.org/photos/photo/6436b255fc/), [4](https://wordpress.org/photos/photo/7506b255f5/), [5](https://wordpress.org/photos/photo/336685c146/), [6](https://wordpress.org/photos/photo/9716857167/), [7](https://wordpress.org/photos/photo/3636409391/), [8](https://wordpress.org/photos/photo/87968da2fd/), [9](https://wordpress.org/photos/photo/60864d3ab4/), [10](https://wordpress.org/photos/photo/58968620c9/), [11](https://wordpress.org/photos/photo/7096a25b51/), [12](https://wordpress.org/photos/photo/68667249ed/), [13](https://wordpress.org/photos/photo/60864d3ab4/), [14](https://wordpress.org/photos/photo/961683438e/), [15](https://wordpress.org/photos/photo/991668a3ad/), [16](https://wordpress.org/photos/photo/2606a19837/), [17](https://wordpress.org/photos/photo/4576a15788/), [18](https://wordpress.org/photos/photo/2926ae75e9/), [19](https://wordpress.org/photos/photo/3416abf622/), [20](https://wordpress.org/photos/photo/5826356f84/), [21](https://wordpress.org/photos/photo/8256ac6087/), [22](https://wordpress.org/photos/photo/5626b28b5a/), [23](https://wordpress.org/photos/photo/72067d80e4/), [24](https://wordpress.org/photos/photo/74669d77e9/), [25](https://wordpress.org/photos/photo/4066ad2049/), [26](https://wordpress.org/photos/photo/87761da3f4/), [27](https://wordpress.org/photos/photo/96468a2130/), [28](https://wordpress.org/photos/photo/74565f5735/), [29](https://wordpress.org/photos/photo/4046a1f0f5/), [30](https://wordpress.org/photos/photo/161c4e0d88/), [31](https://wordpress.org/photos/photo/75969e5153/), [32](https://wordpress.org/photos/photo/2756ae9574/), [33](https://wordpress.org/photos/photo/4796b09d5f/), [34](https://wordpress.org/photos/photo/50565b3cb4/), [35](https://wordpress.org/photos/photo/95165f252f/), [36](https://wordpress.org/photos/photo/4936392006/), [37](https://wordpress.org/photos/photo/6677d6653b/), [38](https://wordpress.org/photos/photo/5476a83db2/), [39](https://wordpress.org/photos/photo/3616b2b6ab/), [40](https://wordpress.org/photos/photo/6996b00310/), [41](https://wordpress.org/photos/photo/4266a1d3ea/), [42](https://wordpress.org/photos/photo/4866b0646c/), [43](https://wordpress.org/photos/photo/54569edaba/), [44](https://wordpress.org/photos/photo/4176adb84b/)
+- **iNaturalist** (16): [1](https://www.inaturalist.org/observations/246773872), [2](https://www.inaturalist.org/observations/104321562), [3](https://www.inaturalist.org/observations/49453026), [4](https://www.inaturalist.org/observations/255108840), [5](https://www.inaturalist.org/observations/176355105), [6](https://www.inaturalist.org/observations/238574965), [7](https://www.inaturalist.org/observations/249042921), [8](https://www.inaturalist.org/observations/208009061), [9](https://www.inaturalist.org/observations/250753665), [10](https://www.inaturalist.org/observations/147698276), [11](https://www.inaturalist.org/observations/409758570), [12](https://www.inaturalist.org/observations/73873038), [13](https://www.inaturalist.org/observations/337090755), [14](https://www.inaturalist.org/observations/110936569), [15](https://www.inaturalist.org/observations/51073868), [16](https://www.inaturalist.org/observations/168626156)

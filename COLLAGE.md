@@ -57,7 +57,7 @@ Zu beachten:
 
 ## Dinge und Tiere
 
-Orte und Szenen bleiben gezeichnet. Ein Schlüsselgegenstand oder ein Tier darf manchmal aus einem Foto sein (Auftraggeber, 2. 1. 2027).
+Orte und Szenen bleiben gezeichnet. Ein Schlüsselgegenstand oder ein Tier darf manchmal aus einem Foto sein. Nach und nach bekommt jedes gezeichnete Ding und jedes Lebewesen ein solches Pendant, die Zeichnung bleibt daneben bestehen (Auftraggeber, 2. 1. 2027). Welches Stück für welche Zeichnung steht und was noch fehlt, nennt [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md); die Zuordnung liegt in `scripts/collage/pendants.json`.
 
 ```json
 "dinge": [{"id": "tel", "art": "collage:telefon", "auf": "tisch"}, {"id": "hund", "art": "collage:hund", "x": 300, "groesse": 1.3}],
@@ -67,7 +67,7 @@ Orte und Szenen bleiben gezeichnet. Ein Schlüsselgegenstand oder ein Tier darf 
 Sie sind Requisiten mit dem Vorsatz `collage:` und können alles, was ein gezeichnetes Requisit kann: Die Hausfigur, eine Collagefigur und die große Hand nehmen, tragen und stellen sie. Namen und Musterbogen stehen in [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md), Maß, Griff und Werte in [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md).
 
 1. **Nur das Ding, um das es geht.** Alles andere im Bild bleibt gezeichnet. Eine Collage, die nur die Ecke füllt, nimmt der Hauptsache die Aufmerksamkeit.
-2. **Gezeichnet bleibt, was man lesen oder durchschreiten soll:** Papier, Formulare, Bildschirme, Schilder, Türen, Orte. Auch das Blatt, das aus Drucker und Faxgerät kommt, ist gezeichnet. Schriftzüge, Logos und Preisschilder im Foto sind ausgeglichen.
+2. **Gezeichnet bleibt, was man lesen soll, und der Ort.** Papier, Bildschirm und Schild können aus einem Foto sein, die Schrift darauf ist immer gezeichnet (`text`). Auch das Blatt, das aus Drucker und Faxgerät kommt, ist gezeichnet. Schriftzüge, Logos und Preisschilder im Foto sind ausgeglichen.
 3. **Ein Tier aus einem Foto ist ein Tier.** Zweck und Höchstzahl wie in [`TIERE.md`](./TIERE.md); es kommt nie von selbst ins Bild. Alle schauen nach rechts oder nach vorn, `spiegel: true` dreht sie um.
 4. **Nie grün.** Die grüne Stelle trägt etwas Gezeichnetes.
 5. **Nicht in isometrischen Orten.** Die Fotos zeigen die Dinge von vorn. Tasse und Torte sind schräg von oben fotografiert und wirken am besten aus der Nähe oder groß.
@@ -77,6 +77,8 @@ Das Raster richtet sich nach der Größe im Bild: bis 250 Bildpunkte grob, bis 5
 Gezeichnet ergänzt sind Trommelstöcke, Reißverschluss der Jacke und Farbspur am Farbeimer. Auf dem Siegertreppchen stehen bis zu drei Figuren: `"steht": "treppchen", "stufe": 1` bis `3`, von links; `steigt` geht von der Seite hinauf. `collage:kuhgrast` frisst vom Boden und trinkt mit `kopf: 1` aus einer Wanne, die `vorn: true` vor ihr steht.
 
 Gezeichnet sind auch die Beine des Kiebitzes, der Klöppel der Handglocke und die Zeiger der Wanduhr: `zeit: 10.5` ist halb elf, `aendert` dreht sie weiter. Bus und Rechner nehmen `text`: Das Wort steht in der Zielanzeige oder auf dem Bildschirm, in einem gezeichneten Feld.
+
+Aus mehreren Fotos zusammengesetzt sind der Geistesblitz-Vogel (Hahn und Glühbirne, `blitz: 1` lässt sie leuchten), der Bedenkenträger (Orang-Utan und Wolke, `schwer` senkt sie) und der brütende Kiebitz. Yeti und Wühlmaus enden unten an der Schnittkante und gehören hinter etwas.
 
 ## Fertiges Motiv
 
@@ -151,10 +153,16 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 
 ## Ein Ding ergänzen
 
-1. Foto suchen: von vorn, ganz im Bild, lange Seite ab 1000 Bildpunkten. Seite, Sammlung und bei Flickr, iNaturalist und dem Smithsonian die Lizenz in `scripts/collage/quellen.json` eintragen, der Schlüssel beginnt mit `D-`.
-2. Den Umriss in `scripts/collage/umrisse-dinge.json` beschreiben, in Tausendsteln der längsten Seite; `loch` sind Stellen, durch die man hindurchsieht. Bewegt sich etwas, ist es ein eigenes Teil und überlappt das andere am Gelenk.
-3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <ding>`. Kontrast und Stellen, die geglättet (Schrift, Logos) oder abgedunkelt werden, stehen in `teile_dinge.py`.
-4. In `project/effekte/kern/requisiten-collage.js` mit Zweck, Breite, Fußpunkt und Griff eintragen, mit `stand`, wenn Figuren darauf stehen, dann `python3 scripts/build-collage.py` und `python3 scripts/build-effekte.py`.
+Neue Dinge entstehen in Paketen. Ein Paket sind zwei Dateien mit demselben Namen, so können mehrere nebeneinander entstehen: `scripts/collage/pakete/<paket>.json` (Fotos, Umrisse, Rasterangaben) und `project/effekte/kern/requisiten-collagepaket-<paket>.js` (Zweck, Maß, Bewegung).
+
+1. Foto suchen: ganz im Bild, lange Seite des Dings ab 700 Bildpunkten, CC0 oder ausdrücklich gemeinfrei. Keine Erinnerungsstücke bekannter Menschen, keine erkennbare Person, keine heutigen Kunstwerke.
+2. Freistellen mit `python3 scripts/collage/umriss.py <modell> <auftrag.json> <ordner>`. Es schreibt Umriss, Seite und Lizenz in das Paket und nennt den `kasten` für Schritt 4. Was das Modell übersieht oder zu viel nimmt, richten `plus`, `minus` und `striche`; `haupt` trennt einen Kopf oder Flügel ab, der sich bewegen soll. Die Vorschau ansehen, bevor es weitergeht.
+3. `python3 scripts/collage/schneide.py <ordner> <ding …>` rastert in allen drei Stufen. `wie` ändert Helligkeit (`gamma` unter 1 hellt dunkle Dinge auf) und glättet Schrift und Logos (`glatt`).
+4. In der Skriptdatei des Pakets mit `zweck`, Breite `b` und `kasten` eintragen. Alles, was nach links schaut, bekommt `links: true`, damit es wie die übrigen nach rechts schaut. Die Felder stehen im Kopf von `requisiten-collage.js`.
+5. In `scripts/collage/pendants.json` nachsehen, ob der Name mit seinen Zeichnungen schon dort steht, sonst ergänzen.
+6. `python3 scripts/build-collage.py` und `python3 scripts/build-effekte.py`, dann den Musterbogen des Pakets in `project/assets/collage/` ansehen.
+
+Ist währenddessen ein anderes Paket dazugekommen, widersprechen sich nur die erzeugten Kataloge: eine Fassung nehmen und Schritt 6 wiederholen.
 
 ## Ein Teil ergänzen
 
@@ -168,8 +176,10 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 | `project/effekte/kern/collage-stile.js` | die 57 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
 | `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
-| `project/effekte/kern/requisiten-collage.js` | Dinge und Tiere aus Fotos als Requisiten |
-| `project/effekte/collage/dinge-*.json` | ihre Schnipsel je Rasterstufe, erzeugt |
+| `project/effekte/kern/requisiten-collage.js` | Dinge und Tiere aus Fotos als Requisiten, `requisiten-collagepaket-*.js` die weiteren Pakete |
+| `project/effekte/collage/dinge-*.json` | ihre Schnipsel je Paket und Rasterstufe, erzeugt |
+| `scripts/collage/pakete/*.json` | Fotos, Umrisse und Rasterangaben je Paket |
+| `scripts/collage/pendants.json` | welche Collage für welche Zeichnung steht |
 | `project/effekte/kern/tausch.js` | setzt Collagefiguren in ein fertiges Motiv |
 | `scripts/build-besetzung.py` | misst, welche Figuren welcher Motive sich ersetzen lassen, schreibt `besetzung.json` |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |

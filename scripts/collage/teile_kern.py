@@ -45,8 +45,8 @@ def rohr(A, B, w0, w1, vor=.5, nach=.5):
     return o
 def quelle(n):
     if n not in _b:
-        k, _, s = n.partition("@"); im = Image.open(f"{Q}/{k.rstrip('f')}.jpg").convert("L")
-        if k.endswith("f"): im = ImageOps.mirror(im)
+        k, _, s = n.partition("@"); dreht = k.endswith("f") and not k.startswith("D-"); im = Image.open(f"{Q}/{k.rstrip('f') if dreht else k}.jpg").convert("L")
+        if dreht: im = ImageOps.mirror(im)
         if s: im = im.resize((round(im.width * float(s)), im.height), Image.LANCZOS)
         _b[n] = np.asarray(im)
     return _b[n]

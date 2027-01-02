@@ -33,6 +33,9 @@ import sys
 import tempfile
 
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(CI, "scripts"))
+import collage as C  # noqa: E402
+
 ORT = os.path.join(CI, "project", "effekte")
 REGISTER = os.path.join(ORT, "register.json")
 KATALOG = os.path.join(CI, "KATALOG-EFFEKTE.md")
@@ -72,10 +75,10 @@ def stand(paket):
         + [p for d in ("bewegung", "dinge", "kamera", "motive", "orte") for p in glob.glob(os.path.join(CI, "project", d, "*.json"))] \
         + glob.glob(os.path.join(ORT, "kern", "*.py")) + glob.glob(os.path.join(ordner(paket), "*.py"))
     # Collagefiguren (COLLAGE.md) zählen nur für Pakete, deren quelle.py sie mitbringt
-    collage = {os.path.join(CI, "scripts", n) for n in ("collage.py", "build-collage.py")} | set(glob.glob(os.path.join(CI, "scripts", "collage", "*")))
+    collage = {os.path.join(CI, "scripts", n) for n in ("collage.py", "build-collage.py")} | set(glob.glob(os.path.join(CI, "scripts", "collage", "**", "*"), recursive=True))
     quellen, q = [p for p in quellen if p not in collage], os.path.join(ordner(paket), "quelle.py")
     if os.path.isfile(q) and "from collage import" in open(q, encoding="utf-8").read():
-        quellen += [os.path.join(CI, "scripts", "collage.py"), os.path.join(ORT, "kern", "collage-stile.js")] + glob.glob(os.path.join(ORT, "collage", "*.json"))
+        quellen += [os.path.join(CI, "scripts", "collage.py"), os.path.join(ORT, "kern", "collage-stile.js")] + glob.glob(os.path.join(ORT, "collage", "teile-*.json"))
     for p in sorted(quellen):
         h.update(os.path.relpath(p, CI).replace(os.sep, "/").encode())
         with open(p, "rb") as fh:
@@ -307,12 +310,14 @@ def requisiten_text():
     if r.returncode:
         sys.exit("✗ Requisiten:\n" + r.stderr.strip()[-2000:])
     gruppen = {"papier": "Papier", "schilder": "Schilder", "behaelter": "Behälter", "geraete": "Geräte und Werkzeug", "schnur": "Schnur",
-               "moebel": "Möbel und Raum", "draussen": "Draußen", "gross": "Über das ganze Bild", "essen": "Essen", "bild": "Bilder und Karten", "collage": "Dinge und Tiere aus Fotos (COLLAGE.md)"}
+               "moebel": "Möbel und Raum", "draussen": "Draußen", "gross": "Über das ganze Bild", "essen": "Essen", "bild": "Bilder und Karten", "collage": "Dinge und Tiere aus Fotos (COLLAGE.md)",
+               **{"collage-" + p: f"Aus Fotos: {x['titel']}" for p, x in C.pakete().items()}}
     griffe = {"vorn": "mit beiden Händen", "henkel": "am Henkel", "stiel": "in einer Hand", "hoch": "am Stiel hoch", "arm": "unter dem Arm", "fest": "steht fest"}
     alle = json.loads(r.stdout)
     fremd = sorted({x["gruppe"] for x in alle.values()} - set(gruppen)) + sorted({x["griff"] for x in alle.values()} - set(griffe))
     if fremd:
         sys.exit(f"✗ Requisiten: unbekannte Gruppe oder unbekannter Griff: {', '.join(fremd)}")
+    pendants = json.load(open(os.path.join(CI, "scripts", "collage", "pendants.json"), encoding="utf-8"))
     zahl = lambda v: json.dumps(v, ensure_ascii=False)
     z = ["# Katalog der Requisiten", "",
          "Erzeugt von `scripts/build-effekte.py`: geändert werden die Dateien `project/effekte/kern/requisiten-*.js`, nicht diese Datei.",
@@ -328,6 +333,7 @@ def requisiten_text():
             teile = [f"{x['b']} × {x['h']}", griffe[x["griff"]]]
             teile += ["`werte`: " + ", ".join(f"`{w}` {zahl(v)}" for w, v in x["werte"].items())] if x["werte"] else []
             teile += [wort for feld, wort in (("text", "Text"), ("rueck", "Rückseite"), ("in", "innen"), ("sitz", "Sitz"), ("gruen", "grün")) if x[feld]]
+            teile += [f"auch als `collage:{n}`" for n, fuer in pendants.items() if k in fuer and "collage:" + n in alle]
             z.append(f"- `{k}` {x['zweck']} ({'; '.join(teile)})")
         z.append("")
     return "\n".join(z)

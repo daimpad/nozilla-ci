@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { dingteile, STUFEN } from "./collage/dingteile.mjs";
 
 const KERN = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "project", "effekte", "kern");
 const c = vm.createContext({ document: {}, Image: function () {}, console });
@@ -114,7 +115,7 @@ const ARTEN = {
       [a, `<defs>${COLLAGE.handDefs(art, a)}</defs>` + COLLAGE.hand({ art, aermel: a, zu: [0, 0], dreh: art === "offen" ? 90 : 25 })]))]));
   },
   requisiten() {
-    for (const s of ["gross", "mittel", "klein"]) aus("COLLAGEDING").lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `dinge-${s}.json`), "utf8")));
+    for (const s of STUFEN) aus("COLLAGEDING").lade(s, dingteile(s));
     /* Zum Messen steht ein Schnipsel als Rechteck da */
     const schnipsel = aus("COLLAGEDING").TEILE.mittel, flach = s => s.replace(/<use href="#cd-m-([^"]+)"[^>]*transform="([^"]*)"\/>/g, (_, n, t) => `<g transform="${t}"><rect width="${schnipsel[n].b / 2}" height="${schnipsel[n].h / 2}"/></g>`);
     const R = aus("REQUISIT"), stift = aus("requisitStift"), weich = k => k * k * (3 - 2 * k), r = {};

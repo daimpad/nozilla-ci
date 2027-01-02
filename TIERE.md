@@ -8,7 +8,7 @@ oder nach seinen Regeln gezeichnet. Die Vorlagen liegen unter
 [`scripts/build-tiere.py`](scripts/build-tiere.py) erzeugt. Wer ein Tier
 ändern oder ergänzen will, ändert das Skript.
 
-Zwanzig Tiere gibt es außerdem aus Fotos geschnitten, etwa `collage:hund`
+Viele Tiere gibt es außerdem aus Fotos geschnitten, etwa `collage:hund`
 ([`COLLAGE.md`](COLLAGE.md), Dinge und Tiere). Zweck und Höchstzahl gelten dort ebenso.
 
 ## Grundsatz: Lebewesen rund, Dinge eckig
