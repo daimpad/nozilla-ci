@@ -23,6 +23,15 @@ WIE = {
     "jacke-links": dict(gamma=.8), "jacke-rechts": dict(glatt=[[(781, 215), (799, 201), (811, 209), (825, 243), (839, 274), (829, 293), (805, 287), (784, 250)]], gamma=.8),
     "farbeimer": dict(glatt=[[(215, 378), (400, 374), (655, 342), (641, 480), (622, 700), (607, 800), (500, 828), (300, 818), (190, 775), (186, 640), (200, 480)]], gamma=.55),
     "broetchentuete": dict(glatt=[K(166, 96, 38, 26), K(358, 88, 40, 26)], gamma=.9),
+    "kiebitz-haupt": dict(gamma=.7), "kiebitz-koerper": dict(gamma=.6), "schnecke": dict(gamma=.9), "esel-haupt": dict(gamma=.65), "esel-koerper": dict(glatt=[[(50, 610), (612, 546), (612, 560), (50, 627)]], gamma=.65),
+    "hahn-haupt": dict(gamma=.85), "hahn-koerper": dict(gamma=.7), "ente-haupt": dict(gamma=.6), "ente-koerper": dict(gamma=.8), "kaninchen-haupt": dict(hoch=1.), "kaninchen-koerper": dict(hoch=1.),
+    "rechner": dict(glatt=[[(322, 112), (604, 104), (600, 375), (328, 370)], [(222, 514), (360, 529), (358, 563), (222, 546)], [(558, 563), (606, 569), (604, 594), (556, 588)]], gamma=.85),
+    "tageslichtprojektor": dict(glatt=[[(192, 915), (356, 892), (356, 926), (194, 946)]], gamma=.8),
+    "wanduhr": dict(glatt=[[(212, 318), (240, 290), (345, 326), (347, 350), (500, 404), (530, 418), (548, 465), (500, 470), (440, 446), (345, 406), (316, 402), (285, 376), (212, 337)], [(490, 418), (532, 342), (532, 308), (580, 243), (600, 243), (601, 262), (594, 300), (592, 328), (568, 358), (545, 430), (548, 462), (500, 462)]], gamma=.75),
+    "karton": dict(gamma=1.1, hoch=.88), "kochtopf": dict(glatt=[K(118, 365, 60, 98), [(505, 412), (572, 400), (568, 470), (510, 485)]], gamma=.9),
+    "bus": dict(dunkel=[[(55, 232), (460, 222), (470, 395), (55, 402)]], glatt=[[(72, 140), (428, 130), (432, 200), (72, 212)], K(150, 454, 200, 50), [(684, 402), (760, 388), (762, 462), (686, 476)], K(193, 548, 108, 30), K(550, 212, 42, 26)], gamma=.75),
+    "stiefel": dict(gamma=.9), "mikrofon": dict(glatt=[K(165, 785, 126, 84)], gamma=.8), "kissen": dict(gamma=.6), "springer": dict(hoch=1.5), "springerschwarz": dict(gamma=.55), "handglocke": dict(gamma=.45),
+    "stempel": dict(glatt=[[(336 + 180 * np.cos(a) - 18 * np.sin(a), 852 + 43 * np.cos(a) + 76 * np.sin(a)) for a in np.arange(0, 6.28, .2)]], gamma=.6), "kekse": dict(gamma=.85),
 }
 
 

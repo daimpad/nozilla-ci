@@ -23,7 +23,7 @@ DINGE, DINGSTAND = (os.path.join(CI, "project", "assets", "collage", n) for n in
 QUELLEN = os.path.join(CI, "scripts", "collage", "quellen.json")
 NAHAUFNAHME = "hand-"                                      # Teile der großen Hand gibt es nur in der Stufe gross
 FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space", "Metropolitan Museum of Art"}     # Sammlungen unter CC0; die beiden Museen nur mit gemeinfreien Werken
-EINZELN = {"Flickr", "iNaturalist", "Smithsonian National Postal Museum"}     # dort hat jedes Bild seine eigene Lizenz: Sie steht beim Foto
+EINZELN = {"Flickr", "iNaturalist", "Smithsonian National Museum of American History", "Smithsonian National Postal Museum"}     # dort hat jedes Bild seine eigene Lizenz: Sie steht beim Foto
 LIZENZEN = {"CC0", "Public Domain Mark"}
 # Vorsatz des Teils → Überschrift; Teile der ersten vier Figuren tragen statt dessen a-, b-, c-, d-
 GRUPPEN = {"kopf": "Kopf", "lippen": "Lippen (für `mund`)", "augen": "Augen", "brille": "Brille", "hut": "Hut", "hals": "Hals", "kragen": "Kragen", "rumpf": "Rumpf",
