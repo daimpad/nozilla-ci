@@ -4,7 +4,7 @@
      node scripts/bibliothek-bilder.mjs collage       Collagefiguren (COLLAGE.md): {name: {nr, text, hoch, bilder: {Lage: svg}}}
      node scripts/bibliothek-bilder.mjs teile         ihre Schnipsel: {name: {kasten, svg}}
      node scripts/bibliothek-bilder.mjs haende        die große Hand aus Papier: {haltung: {aermel: svg}}
-     node scripts/bibliothek-bilder.mjs requisiten    Requisiten (HANDLUNG.md): {defs, alle: {name: {zweck, gruppe, kasten, folgen: {Bezeichnung: [svg, …]}}}}
+     node scripts/bibliothek-bilder.mjs requisiten    Requisiten (HANDLUNG.md): {defs, alle: {name: {zweck, gruppe, defs, kasten, folgen: {Bezeichnung: [svg, …]}}}}
 
    Ergebnis ist JSON auf der Standardausgabe; jedes svg ist der Inhalt eines <svg>, der Fußpunkt liegt bei (0, 0). */
 import fs from "node:fs";
@@ -114,9 +114,12 @@ const ARTEN = {
       [a, `<defs>${COLLAGE.handDefs(art, a)}</defs>` + COLLAGE.hand({ art, aermel: a, zu: [0, 0], dreh: art === "offen" ? 90 : 25 })]))]));
   },
   requisiten() {
+    for (const s of ["gross", "mittel", "klein"]) aus("COLLAGEDING").lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `dinge-${s}.json`), "utf8")));
+    /* Zum Messen steht ein Schnipsel als Rechteck da */
+    const schnipsel = aus("COLLAGEDING").TEILE.mittel, flach = s => s.replace(/<use href="#cd-m-([^"]+)"[^>]*transform="([^"]*)"\/>/g, (_, n, t) => `<g transform="${t}"><rect width="${schnipsel[n].b / 2}" height="${schnipsel[n].h / 2}"/></g>`);
     const R = aus("REQUISIT"), stift = aus("requisitStift"), weich = k => k * k * (3 - 2 * k), r = {};
     for (const [name, q] of Object.entries(R)) {
-      const ein = { ...q.werte, text: "WORT", rueck: "HINTEN", f: 0 };
+      const ein = { ...q.werte, text: "WORT", rueck: "HINTEN", f: 0, ...(q.teile ? { stufe: "mittel" } : {}) };
       const zeichne = o => [].concat(q.zeichne(stift(1.3, { nah: false, gruen: false, name, melde: () => 0 }), { ...ein, ...o })).join("");
       const grund = zeichne({}), folgen = { Grundform: [grund] };
       const rueck = zeichne({ hinten: true });
@@ -127,8 +130,8 @@ const ARTEN = {
         const weg = Array.from({ length: 21 }, (_, i) => zeichne({ [w]: v + (1 - 2 * v) * weich(i / 20) }));
         if (new Set(weg).size > 1) folgen[w] = [...Array(12).fill(weg[0]), ...weg, ...Array(30).fill(weg[20]), ...weg.slice().reverse()];
       }
-      const k = [...new Set(Object.values(folgen).flat())].map(kasten).filter(k => k[0] < Infinity);
-      r[name] = { zweck: q.zweck, gruppe: q.gruppe, folgen, kasten: [0, 1, 2, 3].map(i => Math[i < 2 ? "min" : "max"](...k.map(e => e[i]))) };
+      const k = [...new Set(Object.values(folgen).flat())].map(s => kasten(flach(s))).filter(k => k[0] < Infinity);
+      r[name] = { zweck: q.zweck, gruppe: q.gruppe, ...(q.teile ? { defs: aus("COLLAGEDING").defs([[name, "mittel"]]) } : {}), folgen, kasten: [0, 1, 2, 3].map(i => Math[i < 2 ? "min" : "max"](...k.map(e => e[i]))) };
     }
     return { defs: stift.defs, alle: r };
   }
