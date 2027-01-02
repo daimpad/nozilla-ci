@@ -24,7 +24,7 @@ PENDANTS = os.path.join(CI, "scripts", "collage", "pendants.json")              
 QUELLEN = os.path.join(CI, "scripts", "collage", "quellen.json")
 NAHAUFNAHME = "hand-"                                      # Teile der großen Hand gibt es nur in der Stufe gross
 FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space", "Metropolitan Museum of Art", "Poly Haven"}     # Sammlungen unter CC0; die beiden Museen nur mit gemeinfreien Werken, Poly Haven: Ansichten von 3D-Modellen
-EINZELN = {"Flickr", "iNaturalist", "Europeana", "Cleveland Museum of Art", "Cooper Hewitt, Smithsonian Design Museum", "Smithsonian American Art Museum", "Smithsonian National Air and Space Museum", "Smithsonian National Museum of American History",
+EINZELN = {"Flickr", "iNaturalist", "Europeana", "Pixnio", "Cleveland Museum of Art", "Cooper Hewitt, Smithsonian Design Museum", "Smithsonian American Art Museum", "Smithsonian National Air and Space Museum", "Smithsonian National Museum of American History",
            "Smithsonian National Museum of Natural History", "Smithsonian National Postal Museum"}     # dort hat jedes Bild seine eigene Lizenz: Sie steht beim Foto
 LIZENZEN = {"CC0", "Public Domain Mark"}
 # Vorsatz des Teils → Überschrift; Teile der ersten vier Figuren tragen statt dessen a-, b-, c-, d-
