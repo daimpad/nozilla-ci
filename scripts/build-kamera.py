@@ -6137,6 +6137,10 @@ def selbsttest():
     erwarte("Handlung: Collagefigur fehlt", sammel("bobb"), "„bobb“ gibt es nicht", h1)
     erwarte("Handlung: Teil der Collagefigur fehlt", sammel({"wie": "bob", "hut": "krone"}), "„krone“ gibt es nicht", h1)
     erwarte("Handlung: Collage mit Aussehen", sammel("bob", aussehen=["dutt"]), "schließen sich aus", h1)
+    fotoding = lambda art: (lambda d: d["effekt"]["stueck"]["dinge"][1].update(art=art, text=None))
+    if len(szene(fotoding("collage:telefon"), h1).effekt["_tut"]) != 3:
+        falsch.append("Handlung: Das Ding aus Fotos lässt sich nicht planen")
+    erwarte("Handlung: Ding aus Fotos fehlt", fotoding("collage:toaster"), "„collage:toaster“ gibt es nicht als Requisit", h1)
     erwarte("Handlung: Schrift zu klein", lambda d: d["effekt"]["stueck"]["dinge"][1].update(text="ANTRAG AUF VERLÄNGERUNG"), "statt mindestens 28", h1)
     erwarte("Handlung: zu spät", tu(1, wort=[0, 3]), "nach ihrem Stichwort", h1)
     erwarte("Handlung: Klang im Wort", tu(0, klang=True), "über einem Wort", h1)

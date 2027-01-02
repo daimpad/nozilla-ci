@@ -307,7 +307,7 @@ def requisiten_text():
     if r.returncode:
         sys.exit("✗ Requisiten:\n" + r.stderr.strip()[-2000:])
     gruppen = {"papier": "Papier", "schilder": "Schilder", "behaelter": "Behälter", "geraete": "Geräte und Werkzeug", "schnur": "Schnur",
-               "moebel": "Möbel und Raum", "draussen": "Draußen", "gross": "Über das ganze Bild", "essen": "Essen", "bild": "Bilder und Karten"}
+               "moebel": "Möbel und Raum", "draussen": "Draußen", "gross": "Über das ganze Bild", "essen": "Essen", "bild": "Bilder und Karten", "collage": "Dinge und Tiere aus Fotos (COLLAGE.md)"}
     griffe = {"vorn": "mit beiden Händen", "henkel": "am Henkel", "stiel": "in einer Hand", "hoch": "am Stiel hoch", "arm": "unter dem Arm", "fest": "steht fest"}
     alle = json.loads(r.stdout)
     fremd = sorted({x["gruppe"] for x in alle.values()} - set(gruppen)) + sorted({x["griff"] for x in alle.values()} - set(griffe))

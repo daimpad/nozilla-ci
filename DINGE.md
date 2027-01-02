@@ -5,7 +5,8 @@
 Gegenstände in Szenen: Tische, Bildschirme, Regale, Häuser. Die Vorlagen
 liegen unter [`project/assets/dinge/`](project/assets/dinge/) und werden von
 [`scripts/build-dinge.py`](scripts/build-dinge.py) erzeugt. Isometrie,
-Einheit und Kanten wie die Bühne in [`FIGUR.md`](FIGUR.md).
+Einheit und Kanten wie die Bühne in [`FIGUR.md`](FIGUR.md). Schlüsselgegenstände
+aus Fotos, etwa `collage:telefon`, stehen in [`COLLAGE.md`](COLLAGE.md), Dinge und Tiere.
 
 ## Keine schwarzen Massen
 

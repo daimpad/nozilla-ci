@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collagefiguren (COLLAGE.md): prüft Stile, Schnipsel und Quellen, schreibt KATALOG-COLLAGE.md und den Musterbogen.
+"""Collagefiguren, Dinge und Tiere aus Fotos (COLLAGE.md): prüft Stile, Schnipsel und Quellen, schreibt KATALOG-COLLAGE.md und die Musterbogen.
 
     python3 scripts/build-collage.py            schreiben (Playwright nur, wenn der Musterbogen veraltet ist)
     python3 scripts/build-collage.py --check    prüfen, ob beides aktuell ist
@@ -19,9 +19,12 @@ import collage as C  # noqa: E402
 
 ZIEL = os.path.join(CI, "KATALOG-COLLAGE.md")
 BOGEN, STAND = (os.path.join(CI, "project", "assets", "collage", n) for n in ("musterbogen.png", "musterbogen.stand"))
+DINGE, DINGSTAND = (os.path.join(CI, "project", "assets", "collage", n) for n in ("dinge.png", "dinge.stand"))
 QUELLEN = os.path.join(CI, "scripts", "collage", "quellen.json")
 NAHAUFNAHME = "hand-"                                      # Teile der großen Hand gibt es nur in der Stufe gross
 FREI = {"Art Institute of Chicago", "ISO Republic", "Nappy", "Skitterphoto", "Picography", "WordPress Photos", "Negative Space", "Metropolitan Museum of Art"}     # Sammlungen unter CC0; die beiden Museen nur mit gemeinfreien Werken
+EINZELN = {"Flickr", "iNaturalist"}                        # dort wählt jeder die Lizenz seines Bildes: Sie steht beim Foto
+LIZENZEN = {"CC0", "Public Domain Mark"}
 # Vorsatz des Teils → Überschrift; Teile der ersten vier Figuren tragen statt dessen a-, b-, c-, d-
 GRUPPEN = {"kopf": "Kopf", "lippen": "Lippen (für `mund`)", "augen": "Augen", "brille": "Brille", "hut": "Hut", "hals": "Hals", "kragen": "Kragen", "rumpf": "Rumpf",
            "aermel": "Ärmel", "arm": "Arm (für `aermel`)", "rock": "Rock", "hose": "Hose", "bein": "Bein (für `hose`)", "schuh": "Schuh"}
@@ -45,7 +48,8 @@ def pruefe():
             if f not in fotos:
                 fehler.append(f"{n}: Foto {f} hat keine Seite in quellen.json")
     fehler += [f"quellen.json nennt „{n}“, das Teil gibt es nicht" for n in set(herkunft) - set(gross)]
-    fehler += [f"Foto {k}: „{f['sammlung']}“ gibt nicht alles unter CC0 frei" for k, f in fotos.items() if f["sammlung"] not in FREI]
+    fehler += [f"Foto {k}: „{f['sammlung']}“ gibt nicht alles unter CC0 frei" for k, f in fotos.items() if f["sammlung"] not in FREI and not (f["sammlung"] in EINZELN and f.get("lizenz") in LIZENZEN)]
+    fehler += pruefe_dinge(fotos)
     nummern = [c["nr"] for c in C.stile().values()]
     if nummern != list(range(1, len(nummern) + 1)):
         fehler.append("collage-stile.js: Die Nummern laufen nicht von 1 an durch")
@@ -62,6 +66,38 @@ def pruefe():
         if not k.get("stumm"):
             fehler += [f"{n}: {t} stammt aus demselben Foto wie der Kopf" for t in {c.get("mund"), *(k.get("tausch", {}).get(t, t) for t in C.MIMIK)} if t and foto(t) & kopf]
     return fehler
+
+
+def pruefe_dinge(fotos):
+    """Dinge und Tiere aus Fotos: jede Stufe dieselben Teile, jedes mit Umriss und Foto, jedes in einem Requisit gebraucht."""
+    umrisse = json.load(open(os.path.join(CI, "scripts", "collage", "umrisse-dinge.json"), encoding="utf-8"))
+    fehler = [f"{n}: Foto {u['foto']} hat keine Seite in quellen.json" for n, u in umrisse.items() if u["foto"] not in fotos]
+    for s in C.STUFEN:
+        teile = C.dinge(s)
+        fehler += [f"dinge-{s}.json: „{n}“ gibt es nicht überall" for n in sorted(set(teile) ^ set(umrisse))]
+        fehler += [f"dinge-{s}.json: {n} ist kein PNG" for n, x in teile.items() if base64.b64decode(x["png"])[:8] != b"\x89PNG\r\n\x1a\n"]
+    js = open(os.path.join(C.KERN, "requisiten-collage.js"), encoding="utf-8").read()
+    genannt = set(re.findall(r'"([a-z]+(?:-[a-z]+)?)"', js))
+    fehler += [f"{n}: Kein Ding in requisiten-collage.js benutzt das Teil" for n in umrisse if n not in genannt]
+    benutzt = {u["foto"] for u in umrisse.values()}
+    return fehler + [f"quellen.json nennt das Foto {k}, kein Ding benutzt es" for k in fotos if k.startswith("D-") and k not in benutzt]
+
+
+def stand_dinge():
+    h = hashlib.sha256()
+    for p in (os.path.join(C.KERN, "requisiten-collage.js"), os.path.join(C.KERN, "requisit.js"), os.path.join(CI, "scripts", "collage", "bogen-dinge.mjs"), *(os.path.join(C.SCHNIPSEL, f"dinge-{s}.json") for s in C.STUFEN)):
+        h.update(open(p, "rb").read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def gelesen(pfad):
+    return open(pfad, encoding="utf-8").read().strip() if os.path.isfile(pfad) else None
+
+
+def dinge_text():
+    """Name und Zweck jedes Dings, wie requisiten-collage.js sie nennt."""
+    js = open(os.path.join(C.KERN, "requisiten-collage.js"), encoding="utf-8").read()
+    return re.findall(r'^    (\w+): \{ zweck: "([^"]+)"', js, re.M)
 
 
 def stand():
@@ -96,12 +132,15 @@ def katalog(hoch):
         rest = [t for t in namen if t[:-2] not in paare]
         z += [f"- **{titel}**: " + ", ".join(f"`{t}`" for t in paare + rest)]
     rest = [t for t in teile if t.split("-")[0] not in GRUPPEN]
-    z += ["- **Weitere**: " + ", ".join(f"`{t}`" for t in rest), "", "## Bildquellen", "",
-          f"Abgerufen am {'.'.join(str(int(x)) for x in reversed(quellen['abgerufen'].split('-')))}, alle {quellen['lizenz']}. Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json`.", ""]
-    for s in sorted(FREI):
+    z += ["- **Weitere**: " + ", ".join(f"`{t}`" for t in rest), "", "## Dinge und Tiere", "",
+          "In einer Handlung mit Vorsatz, etwa `\"art\": \"collage:telefon\"`. Maß, Griff und Werte stehen in [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md).", "",
+          "![Musterbogen der Dinge und Tiere](./project/assets/collage/dinge.png)", "", *[f"- `collage:{n}` {t}" for n, t in dinge_text()], "", "## Bildquellen", "",
+          f"Abgerufen am {'.'.join(str(int(x)) for x in reversed(quellen['abgerufen'].split('-')))}, die Dinge und Tiere am 2.1.2027, alle {quellen['lizenz']}; wo eine Seite einzelne Bilder gemeinfrei nennt (Public Domain Mark), steht es dabei. "
+          "Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json` und `umrisse-dinge.json`.", ""]
+    for s in sorted(FREI | EINZELN):
         l = [f for f in quellen["fotos"].values() if f["sammlung"] == s]
         if l:
-            z += [f"- **{s}** ({len(l)}): " + ", ".join(f"[{i + 1}]({f['url']})" for i, f in enumerate(l))]
+            z += [f"- **{s}** ({len(l)}): " + ", ".join(f"[{i + 1}]({f['url']})" + (" (Public Domain Mark)" if f.get("lizenz") == "Public Domain Mark" else "") for i, f in enumerate(l))]
     return "\n".join(z) + "\n"
 
 
@@ -123,7 +162,11 @@ def main():
         sys.exit("✗ Collagefiguren:\n  " + "\n  ".join(fehler))
     jetzt = stand()
     aktuell = os.path.isfile(BOGEN) and os.path.isfile(STAND) and open(STAND, encoding="utf-8").read().strip() == jetzt
+    jetzt_dinge = stand_dinge()
+    dinge_aktuell = os.path.isfile(DINGE) and gelesen(DINGSTAND) == jetzt_dinge
     if check:
+        if not dinge_aktuell:
+            sys.exit("✗ Musterbogen der Dinge und Tiere ist veraltet: python3 scripts/build-collage.py")
         if not aktuell:
             sys.exit("✗ Musterbogen der Collagefiguren ist veraltet: python3 scripts/build-collage.py")
         if not os.path.isfile(ZIEL) or open(ZIEL, encoding="utf-8").read() != katalog(bogen()):
@@ -131,6 +174,14 @@ def main():
     else:
         os.makedirs(os.path.dirname(BOGEN), exist_ok=True)
         text = katalog(bogen(None if aktuell else BOGEN))
+        if not dinge_aktuell:
+            r = subprocess.run(["node", os.path.join(CI, "scripts", "collage", "bogen-dinge.mjs"), DINGE], capture_output=True, text=True, encoding="utf-8")
+            if r.returncode:
+                sys.exit("✗ Dinge und Tiere: Der Musterbogen lässt sich nicht zeichnen\n" + r.stderr.strip()[-1500:])
+            from PIL import Image
+            Image.open(DINGE).convert("RGB").quantize(12, dither=Image.Dither.NONE).save(DINGE, optimize=True)
+            with open(DINGSTAND, "w", encoding="utf-8") as fh:
+                fh.write(jetzt_dinge + "\n")
         if not aktuell:                       # zwölf Töne genügen dem Raster und sparen zwei Drittel der Datei
             from PIL import Image
             Image.open(BOGEN).convert("RGB").quantize(12, dither=Image.Dither.NONE).save(BOGEN, optimize=True)
@@ -138,7 +189,7 @@ def main():
             fh.write(text)
         with open(STAND, "w", encoding="utf-8") as fh:
             fh.write(jetzt + "\n")
-    print(f"✓ {len(C.stile())} Collagefiguren aus {len(C.schnipsel('gross'))} Teilen, in jedem Gesicht Augen und Lippen aus einem anderen Foto als der Kopf")
+    print(f"✓ {len(C.stile())} Collagefiguren aus {len(C.schnipsel('gross'))} Teilen, in jedem Gesicht Augen und Lippen aus einem anderen Foto als der Kopf; dazu {len(dinge_text())} Dinge und Tiere")
 
 
 if __name__ == "__main__":

@@ -44,6 +44,12 @@ def schnipsel(stufe):
     return json.load(open(os.path.join(SCHNIPSEL, f"teile-{stufe}.json"), encoding="utf-8"))
 
 
+@functools.lru_cache(None)
+def dinge(stufe):
+    """Schnipsel der Dinge und Tiere aus Fotos (collage:telefon), Namen und Aufbau in requisiten-collage.js."""
+    return json.load(open(os.path.join(SCHNIPSEL, f"dinge-{stufe}.json"), encoding="utf-8"))
+
+
 def stil(wer):
     """Vollständiger Stil zu einem Namen oder zu {wie: Name, Feld: …}."""
     if isinstance(wer, str):

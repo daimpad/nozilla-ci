@@ -1,7 +1,7 @@
 # Collagefiguren
 
 Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 57 fertige Figuren und ein Baukasten aus fast 400 Teilen.
-Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026).
+Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026). Dazu kommen Schlüsselgegenstände und Tiere aus Fotos (2. 1. 2027): [Dinge und Tiere](#dinge-und-tiere).
 
 - Ansehen: [Bibliothek](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html#collage) mit Rückseite, Haltungen, Mienen und allen Teilen; [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
 - Fertiges Motiv: `klappmensch` (Nr. 1267), ein Klappbuch, in dem sich Kopf, Rumpf und Beine einzeln umblättern. Beispiel einer Handlung: Motiv 677, Fassung „collage“.
@@ -50,6 +50,25 @@ Zu beachten:
 - **Wer ein Ding anfasst, das nicht an ihm hängt** (Tür, Schrank, Griff), bewegt sich fließend statt alle drei Bilder. Sonst löst sich die Hand vom Griff.
 - Im Dunkeln (`wer: "licht"`) behält die Collage ihr Papier und steht hell vor Schwarz.
 - In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch, und dort ist Alltag.
+
+## Dinge und Tiere
+
+Orte und Szenen bleiben gezeichnet. Ein Schlüsselgegenstand oder ein Tier darf manchmal aus einem Foto sein (Auftraggeber, 2. 1. 2027).
+
+```json
+"dinge": [{"id": "tel", "art": "collage:telefon", "auf": "tisch"}, {"id": "hund", "art": "collage:hund", "x": 300, "groesse": 1.3}],
+"tut": [{"wer": "tel", "tut": "klingelt"}, {"wer": "hund", "tut": "aendert", "werte": {"kopf": 1}}]
+```
+
+Sie sind Requisiten mit dem Vorsatz `collage:` und können alles, was ein gezeichnetes Requisit kann: Die Hausfigur, eine Collagefigur und die große Hand nehmen, tragen und stellen sie. Namen und Musterbogen stehen in [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md), Maß, Griff und Werte in [`KATALOG-REQUISITEN.md`](./KATALOG-REQUISITEN.md).
+
+1. **Nur das Ding, um das es geht.** Alles andere im Bild bleibt gezeichnet. Eine Collage, die nur die Ecke füllt, nimmt der Hauptsache die Aufmerksamkeit.
+2. **Gezeichnet bleibt, was man lesen oder durchschreiten soll:** Papier, Formulare, Bildschirme, Schilder, Türen, Orte. Auch das Blatt, das aus Drucker und Faxgerät kommt, ist gezeichnet. Schriftzüge, Logos und Preisschilder im Foto sind ausgeglichen.
+3. **Ein Tier aus einem Foto ist ein Tier.** Zweck und Höchstzahl wie in [`TIERE.md`](./TIERE.md); es kommt nie von selbst ins Bild. Alle schauen nach rechts oder nach vorn, `spiegel: true` dreht sie um.
+4. **Nie grün.** Die grüne Stelle trägt etwas Gezeichnetes.
+5. **Nicht in isometrischen Orten.** Die Fotos zeigen die Dinge von vorn. Tasse und Torte sind schräg von oben fotografiert und wirken am besten aus der Nähe oder groß.
+
+Das Raster richtet sich nach der Größe im Bild: bis 250 Bildpunkte grob, bis 520 mittel, darüber fein. Unter etwa 120 Bildpunkten ist ein Ding nur noch am Umriss zu erkennen, dann hilft `groesse`. Bewegliche Teile (Hörer, Kopf, Schwanzflosse) rücken in kleinen Sprüngen wie im Legetrick. Vom Faxgerät gibt es kein freies Foto: Es ist aus Drucker und Telefonhörer zusammengesetzt.
 
 ## Fertiges Motiv
 
@@ -118,9 +137,16 @@ Was nur einen Kopf betrifft (`lippe`, `auge`, `kinnLage`, `kopfLage`, `ton`, `sp
 3. **Eine offene Hand am gestreckten, erhobenen Arm.** Das liest sich als Hitlergruß. `collage.js` beugt den Ellbogen oder schließt die Hand; die große offene Hand steht aufrecht.
 4. **Eine schwarze Fläche zwischen Nase und Mund.** Das liest sich als Hitlerbart. Der Mund dehnt sich beim Öffnen nach unten, und auch am ernsten Mund bleibt die Unterlippe sichtbar.
 5. **Helle, große Lippen in einem dunklen Gesicht.** Das läse sich als rassistische Karikatur. Lippen gibt es darum in zwei Tönen; `ton` in `collage-stile.js` wählt je Kopf, die dunklen heißen `-d`.
-6. **Fotos aus anderen Lizenzen als CC0** und Fotos ohne Eintrag in `scripts/collage/quellen.json`.
+6. **Fotos aus anderen Lizenzen als CC0** (bei Dingen auch ausdrücklich gemeinfreie, Public Domain Mark) und Fotos ohne Eintrag in `scripts/collage/quellen.json`.
 
 Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, auch wenn die Prüfung schweigt.
+
+## Ein Ding ergänzen
+
+1. Foto suchen: von vorn, ganz im Bild, lange Seite ab 1000 Bildpunkten. Seite, Sammlung und bei Flickr und iNaturalist die Lizenz in `scripts/collage/quellen.json` eintragen, der Schlüssel beginnt mit `D-`.
+2. Den Umriss in `scripts/collage/umrisse-dinge.json` beschreiben, in Tausendsteln der längsten Seite; `loch` sind Stellen, durch die man hindurchsieht. Bewegt sich etwas, ist es ein eigenes Teil und überlappt das andere am Gelenk.
+3. `python3 scripts/collage/schneide.py <ordner mit den Fotos> <ding>`. Kontrast und Stellen, die geglättet werden (Schrift, Logos), stehen in `teile_dinge.py`.
+4. In `project/effekte/kern/requisiten-collage.js` mit Zweck, Breite, Fußpunkt und Griff eintragen, dann `python3 scripts/build-collage.py` und `python3 scripts/build-effekte.py`.
 
 ## Ein Teil ergänzen
 
@@ -134,7 +160,9 @@ Bei jedem neuen Teil und jeder neuen Bewegung wird auf 1, 3, 4 und 5 geachtet, a
 | `project/effekte/kern/collage-stile.js` | die 57 Figuren: Teile und Körperbau; was zu einem Kopf gehört |
 | `project/effekte/kern/collage.js` | Gelenke, Mimik, Rückansicht, große Hand, Rasterstufe, Übertragung der Haltung der Hausfigur |
 | `project/effekte/collage/teile-*.json` | die Schnipsel je Rasterstufe, erzeugt |
+| `project/effekte/kern/requisiten-collage.js` | Dinge und Tiere aus Fotos als Requisiten |
+| `project/effekte/collage/dinge-*.json` | ihre Schnipsel je Rasterstufe, erzeugt |
 | `project/effekte/kern/tausch.js` | setzt Collagefiguren in ein fertiges Motiv |
 | `scripts/build-besetzung.py` | misst, welche Figuren welcher Motive sich ersetzen lassen, schreibt `besetzung.json` |
 | `scripts/collage.py` | prüft die Angabe `collage` einer Szene |
-| `scripts/build-collage.py` | prüft Figuren und Quellen, schreibt Katalog und Musterbogen |
+| `scripts/build-collage.py` | prüft Figuren, Dinge und Quellen, schreibt Katalog und Musterbogen |
