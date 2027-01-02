@@ -24,6 +24,7 @@ Je Zeile: Name für `art`, was es ist. Dahinter Breite × Höhe (Bildpunkte; neb
 - `buch-reist` dickes Buch auf Beinen mit Reisekoffer, geht nach rechts (spiegel: links) (200 × 236; steht fest; Text; grün)
 - `buecherstapel` Stapel dicker Bücher, wächst Buch für Buch; menge: Zahl der Bücher (bis 14) (190 × 480; steht fest; `werte`: `menge` 5)
 - `dateikarte` Datei als Blatt mit Tabelle, darunter ihr Name (text); neu 0 bis 1 klebt einen neuen Namen (neuname) darüber; alt: vergilbt, spinnwebe 0 bis 1 (200 × 230; mit beiden Händen; `werte`: `spinnwebe` 0, `neu` 0; Text; grün)
+- `daumenblatt` Aktenblatt mit Daumenabdruck unten rechts, oben ein Wort oder eine Jahreszahl; daumen 0 bis 1 drückt ihn auf (130 × 176; mit beiden Händen; `werte`: `daumen` 1; Text)
 - `durchsicht` Arbeitsblatt gegen das Licht: Nach und nach werden Hände sichtbar, die daran gearbeitet haben (haende) (170 × 226; mit beiden Händen; `werte`: `haende` 0; Text)
 - `einmerkbuch` dickes Buch voller Einmerker, lässt sich nicht schließen (klafft 0 bis 1); text auf dem obersten Einmerker (300 × 190; mit beiden Händen; `werte`: `klafft` 1; Text; grün)
 - `fahrkarte` Fahrkarte mit Wort, wird gelocht (gelocht 0 bis 1) (230 × 96; mit beiden Händen; `werte`: `gelocht` 0; Text; Rückseite; grün)
