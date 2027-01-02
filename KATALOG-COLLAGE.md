@@ -160,6 +160,47 @@ In Klammern steht, für welche Zeichnung ein Stück einspringen kann: ohne Vorsa
 - `collage:stempel` Stempel mit Holzgriff, schräg von unten, leere Fläche (für `stempel`, `wortstempel`, `ding:stempel`)
 - `collage:kekse` Berg Kekse (für `kekse`, `keksdose`, `keksdose-oben`)
 
+### Möbel
+
+![Musterbogen](./project/assets/collage/dinge-moebel.png)
+
+- `collage:aktenschrank` Aktenschrank aus Holz, der Rollladen ist zu (für `schrank`, `schubladenschrank`, `schublade`, `schrank-tueren`, `ding:schrank`)
+- `collage:kommode` Kommode mit vier großen Schubladen (für `schubladenschrank`, `schublade`)
+- `collage:aktenwagen` Wagen auf Rollen mit drei Böden (für `aktenwagen`, `ding:aktenwagen`)
+- `collage:aquarium` Aquarium mit Fischen und Pflanzen (für `aquarium`, `aquarienbuero`)
+- `collage:badewanne` Badewanne, frei stehend (für `badewanne`)
+- `collage:bank` Bank aus Holz mit schmaler Lehne; Platz zum Sitzen (für `bank`, `liege`, `ding:bank`, `ding:bierbank`)
+- `collage:gartenbank` Bank mit verzierter Lehne (für `bank`, `ding:bank`)
+- `collage:beistelltisch` Kleiner Tisch für neben den Sessel (für `beistelltisch`)
+- `collage:bilderrahmen` Bilderrahmen, geschnitzt und leer; text steht darin (für `rahmen`, `gemaelde`, `ding:wandbild`)
+- `collage:buecherregal` Bücherschrank mit Glastüren, voll (für `regal`, `regalfach`, `fachregal`, `rollregal`, `fahrregal`, `ding:regal`, `ding:buecherregal`, `ding:buecherwagen`)
+- `collage:buerostuhl` Bürostuhl auf Rollen; Platz zum Sitzen (für `buerostuhl`)
+- `collage:fenster` Fenster mit Rahmen und Sprossen (für `fenster`, `vorhangfenster`)
+- `collage:herd` Herd mit Backofen (für `herd`, `ding:herd`)
+- `collage:hocker` Hocker; Platz zum Sitzen (für `hocker`, `ding:hocker`)
+- `collage:kicker` Tischkicker, schräg von oben gesehen; die Beine sind gezeichnet (für `ding:kicker`)
+- `collage:kleiderstaender` Kleiderständer, leer (für `kleiderstaender`, `ding:garderobe`)
+- `collage:kuechenschrank` Küchenschrank, alle Türen zu (für `vorratsschrank`, `ding:haengeschrank`)
+- `collage:liegestuhl` Liege für den Strand, Lehne links; Platz zum Sitzen (für `liegestuhl`, `ding:liegestuhl`)
+- `collage:notenpult` Notenpult aus Holz; text steht auf einem gezeichneten Blatt (für `notenpult`, `ding:pult`)
+- `collage:ofen` Eisenofen, hoch und rund (für `ofen`)
+- `collage:postfaecher` Wand mit Postfächern (für `postfaecher`, `tuerchenwand`)
+- `collage:schluesselbrett` Schlüsselbrett; haengt ist die Zahl der Schlüssel, 0 bis 4 (für `schluesselbrett`, `wandhaken`)
+- `collage:schneiderpuppe` Anzug wie auf einer Schneiderpuppe, ohne Person (für `schneideranzug`)
+- `collage:sofa` Sofa; Platz zum Sitzen (für `ding:sofa`)
+- `collage:spielbrett` Spielbrett mit schwarzen und weißen Feldern, von oben gesehen (für `spielbrett`, `leitbild`, `bauklotz`, `klotz`, `ding:kloetze`)
+- `collage:staffelei` Staffelei; text steht auf einer gezeichneten Leinwand (für `staffelei`, `ding:leinwand`)
+- `collage:stehlampe` Stehlampe mit Schirm (für `ding:stehlampe`)
+- `collage:steinstuhl` Stuhl aus Stein, Lehne links; Platz zum Sitzen (für `steinstuhl`, `stuhlblock`)
+- `collage:stuhlstapel` Gestapelte Stühle; anzahl ist die Zahl der Stühle, 1 bis 6 (für `stuhlstapel`, `ding:stuhlstapel`)
+- `collage:tafel` Schiefertafel mit Holzrahmen; text steht weiß darauf (für `tafel`, `strichtafel`, `ding:tafel`)
+- `collage:tisch` Tisch aus Holz mit einer Schublade (für `tisch`, `tischbein`, `ding:tisch`, `ding:couchtisch`, `ding:biertisch`, `ding:werkbank`)
+- `collage:tresen` Tresen mit heller Front; text steht auf einem Schild (für `tresen`, `ding:tresen`, `ding:theke`, `ding:empfangstresen`)
+- `collage:tuer` Tür aus Holz; offen 0 bis 1; text steht auf einem Schild (für `tuer`, `tuer-licht`, `zimmertuer`, `tuerchen`, `ding:zimmertuer`, `ding:eingangstuer`)
+- `collage:vitrine` Vitrine mit drei Glastüren, leer (für `ding:vitrine`)
+- `collage:vorhang` Vorhang an einer Stange; zu 0 bis 1: er schließt sich (für `buehne`, `ding:vorhang`)
+- `collage:waschmaschine` Waschmaschine, die Tür steht offen (für `ding:waschmaschine`)
+
 ### Tiere und Fabelwesen
 
 ![Musterbogen](./project/assets/collage/dinge-tiere.png)
@@ -194,27 +235,20 @@ In Klammern steht, für welche Zeichnung ein Stück einspringen kann: ohne Vorsa
 Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die Zeichnung.
 
 - aktenmappe: `mappe`
-- aktenschrank: `schrank`, `schubladenschrank`, `schublade`, `schrank-tueren`, `ding:schrank`
 - aktentasche: `ding:tasche`
 - aktenvernichter: `aktenvernichter`
-- aktenwagen: `aktenwagen`, `ding:aktenwagen`
 - anhaengerwagen: `kistenwagen`
 - anrufbeantworter: `anrufbeantworter`
-- aquarium: `aquarium`, `aquarienbuero`
 - aufsteller: `aufsteller`
 - aushang: `aushang`, `abreissaushang`, `ding:aushang`
 - auto: `pkw`, `fahrdienst`, `motorhaube`, `rueckbank`
-- badewanne: `badewanne`
 - ball: `ball`
 - ballon: `ballon`
 - banane: `banane`
-- bank: `bank`, `liege`, `ding:bank`, `ding:bierbank`
 - baum: `baum`, `jahresbaum`, `ding:baum`, `ding:baum-klein`, `ding:baum-gross`
-- beistelltisch: `beistelltisch`
 - berg: `berge`
 - besen: `besen`
 - bienenstock: `bienenstock`
-- bilderrahmen: `rahmen`, `gemaelde`, `ding:wandbild`
 - bildschirm: `bildschirm`, `grossschirm`, `textband`, `bildsaeule`, `ding:bildschirm`
 - bleistift: `stift`, `riesenstift`, `kabelstift`
 - bonbonschale: `bonbonschale`
@@ -223,10 +257,8 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - briefwaage: `briefwaage`
 - brotdose: `brotdose`
 - buch: `buch`, `handbuch`, `einmerkbuch`, `aufklappbuch`, `schrankenbuch`, `buch-reist`, `ding:buch`
-- buecherregal: `regal`, `regalfach`, `fachregal`, `rollregal`, `fahrregal`, `ding:regal`, `ding:buecherregal`, `ding:buecherwagen`
 - buecherstapel: `buecherstapel`
 - buegeleisen: `buegeleisen`
-- buerostuhl: `buerostuhl`
 - busch: `busch`, `hecke`, `strauch`
 - butterbrot: `brot`
 - damm: `damm`
@@ -241,7 +273,6 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - fahrkarte: `fahrkarte`
 - fahrrad: `fahrradstaender`, `ding:fahrrad`
 - faltblatt: `faltblatt`, `klappfeld`
-- fenster: `fenster`, `vorhangfenster`
 - fernglas: `ding:fernglas`
 - fernrohr: `fernrohr`
 - filmklappe: `ding:klappe`
@@ -266,10 +297,8 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - harke: `harke`
 - haus: `haus`, `stockhaus`, `dachhaus`, `hausbrett`, `zeigehaus`, `ding:haus`, `ding:haus-gross`, `ding:wohnhaus`, `ding:mehrhaus`
 - heft: `heft`, `bericht`, `rundbrief`, `ding:mappe`, `ding:feldbuch`
-- herd: `herd`, `ding:herd`
 - hering: `hering`
 - heugabel: `heugabel`
-- hocker: `hocker`, `ding:hocker`
 - holzkiste: `ding:kiste`
 - huerde: `huerde`, `ding:huerde`
 - hundeleine: `hundeleine`
@@ -280,11 +309,9 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - kassette: `kassette`
 - keil: `keil`
 - kerze: `kerze`
-- kicker: `ding:kicker`
 - kinderwagen: `kinderwagen`
 - klammern: `klammer`
 - klappenschrank: `klappenschrank`
-- kleiderstaender: `kleiderstaender`, `ding:garderobe`
 - klemmbrett: `klemmbrett`, `ding:klemmbrett`
 - klinke: `klinke`, `klinkenberg`, `klinkentuer`
 - knuelpapier: `sternchenzettel`
@@ -296,7 +323,6 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - kreide: `kreide`
 - kuchenform: `kuchenform`
 - kuchenteller: `kuchenteller`
-- kuechenschrank: `vorratsschrank`, `ding:haengeschrank`
 - landkarte: `wanderkarte`, `stadtplan`, `talkarte`, `ortskarte`, `ding:wandkarte`, `ding:regionkarte`
 - langstock: `langstock`
 - laptop: `laptop`, `ding:laptop`, `ding:laptop-hinten`
@@ -304,7 +330,6 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - laterne: `ding:laterne`
 - lichterkette: `lichterkette`, `ding:lichterkette`
 - lieferwagen: `auto`, `umzugswagen`
-- liegestuhl: `liegestuhl`, `ding:liegestuhl`
 - locher: `locher`
 - loetkolben: `loetkolben`
 - lupe: `lupe`
@@ -316,9 +341,7 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - muenzen: `muenzen`
 - naehmaschine: `naehmaschine`
 - navi: `navi`
-- notenpult: `notenpult`, `ding:pult`
 - notizblock: `notizblock`
-- ofen: `ofen`
 - ortsschild: `schild`, `ding:schild`, `ding:ortsschild`, `ding:haltestellenschild`
 - packpapier: `packpapier`
 - paket: `paket`, `klebepaket`, `schnurpaket`
@@ -340,7 +363,6 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - pizza: `pizza`, `pizzastueck`, `arbeitsblatt`, `pizzakarton`
 - podest: `podest`, `ding:sockel`
 - pokal: `pokal`
-- postfaecher: `postfaecher`, `tuerchenwand`
 - puzzleteil: `puzzle`, `puzzleteil`
 - rakete: `raketenstock`
 - rasenmaeher: `rasenmaeher`
@@ -362,8 +384,6 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - schere: `schere`
 - schleife: `schleife`
 - schluessel: `schluessel`, `kleinschluessel`, `schluessel-post`
-- schluesselbrett: `schluesselbrett`, `wandhaken`
-- schneiderpuppe: `schneideranzug`
 - schranke: `schranke`
 - schraube: `schraube`
 - schraubendreher: `schraubendreher`
@@ -373,33 +393,25 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - serverschrank: `serverschrank`, `schaltschrank`, `ding:server`
 - sieb: `sieb`
 - socke: `socke`
-- sofa: `ding:sofa`
 - sparschwein: `sparschwein`
 - spaten: `spaten`
-- spielbrett: `spielbrett`, `leitbild`, `bauklotz`, `klotz`, `ding:kloetze`
 - spielkarten: `ding:kartenstapel`
-- staffelei: `staffelei`, `ding:leinwand`
 - staffelstab: `staffelstab`
 - steckdose: `steckdose`
 - stecker: `stecker`
 - steckerleiste: `steckerleiste`
 - stecknadel: `stecknadel`
-- stehlampe: `ding:stehlampe`
 - stehleiter: `stehleiter`, `leiter`
 - stein: `stein`, `steinblock`, `trittstein`, `hebelstein`, `ding:felsbrocken`
-- steinstuhl: `steinstuhl`, `stuhlblock`
 - stethoskop: `stethoskop`
 - stoppuhr: `stoppuhr`
-- stuhlstapel: `stuhlstapel`, `ding:stuhlstapel`
 - sturmhaube: `sturmhaube`
-- tafel: `tafel`, `strichtafel`, `ding:tafel`
 - taschenlampe: `taschenlampe`
 - taschenrechner: `taschenrechner`
 - tastatur: `tastatur`, `tastenbrett`, `klappertastatur`
 - teebeutel: `teebeutel`
 - thermometer: `thermometer`, `wandthermometer`, `fieberthermometer`, `fensterblick`
 - thermoskanne: `thermoskanne`
-- tisch: `tisch`, `tischbein`, `ding:tisch`, `ding:couchtisch`, `ding:biertisch`, `ding:werkbank`
 - tischlampe: `lampe`
 - tischtennisplatte: `ding:tischtennisplatte`
 - toaster: `toaster`
@@ -409,28 +421,23 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 - topfpflanze: `pflanze`, `ding:pflanze`
 - traktor: `zugmaschine`, `ding:traktor`, `ding:traktor-gross`
 - treppe: `treppe`, `stufe-mulde`, `ding:treppe`, `ding:freitreppe`
-- tresen: `tresen`, `ding:tresen`, `ding:theke`, `ding:empfangstresen`
 - tresor: `tresor`, `ding:tresor`
 - trichter: `trichter`
 - truhe: `truhe`, `ding:truhe`
-- tuer: `tuer`, `tuer-licht`, `zimmertuer`, `tuerchen`, `ding:zimmertuer`, `ding:eingangstuer`
 - tuerschild: `tuerschild`, `schraubenschild`, `ding:tuerschild`, `ding:namensschild`
 - turmrechner: `neurechner`, `datentraeger`
 - turnschuhe: `schuhreihe`
 - urkunde: `urkunde`
 - verbotsschild: `verbotsschild`
-- vitrine: `ding:vitrine`
 - vorhaengeschloss: `schloss`, `sturschloss`, `dreischlosstuer`, `schlosstuer`
-- vorhang: `buehne`, `ding:vorhang`
 - waage: `waage`, `schalenkreuz`, `ding:waage`
 - waescheleine: `leine`, `ding:waescheleine`
 - wahlurne: `urne`
 - walzwerk: `walzwerk`, `trichtermaschine`
-- waschmaschine: `ding:waschmaschine`
 - wasserglas: `wasserglas`, `tropfglas`
 - wasserwaage: `wasserwaage`
 - wegweiser: `wegweiser`, `ding:wegweiser`
-- werkzeugkiste: `ding:werkzeugkiste`, `ding:werkzeugwand`, `ding:werkbank`
+- werkzeugkiste: `ding:werkzeugkiste`, `ding:werkzeugwand`
 - wetterhahn: `wetterhahn`
 - wetterstation: `ding:wetterstation`
 - zahnrad: `zahnrad`, `zahnreihe`
@@ -445,14 +452,17 @@ Geplanter Name und die Zeichnungen, für die er stehen soll; bis dahin gilt die 
 Abgerufen am 28.12.2026, die Dinge und Tiere am 2.1.2027, alle CC0; wo eine Seite einzelne Bilder gemeinfrei nennt (Public Domain Mark), steht es dabei. Welches Teil aus welchem Foto stammt, steht in `scripts/collage/quellen.json`, `umrisse-dinge.json` und `pakete/`.
 
 - **Art Institute of Chicago** (1): [1](https://www.artic.edu/artworks/212168)
+- **Cleveland Museum of Art** (1): [1](https://clevelandart.org/art/1916.1361.a)
+- **Cooper Hewitt, Smithsonian Design Museum** (1): [1](http://n2t.net/ark:/65665/kq4fa1159df-c528-4c9b-a267-93717be30e5d)
+- **Europeana** (21): [1](https://www.europeana.eu/item/916118/S_TEK_photo_TEKA0009466) (Public Domain Mark), [2](https://www.europeana.eu/item/1269/mnha30705) (Public Domain Mark), [3](https://www.europeana.eu/item/1045/ka_photo_KLMFAlb_C3_B6ke00028hz) (Public Domain Mark), [4](https://www.europeana.eu/item/916118/S_TEK_photo_TEKA0011382) (Public Domain Mark), [5](https://www.europeana.eu/item/489/https___id_kulturpool_at_0ab757f2_d349_429b_85c7_85f4942b588e_cho), [6](https://www.europeana.eu/item/2021648/resource_document_collectiegelderland_JH25LRCIYGCI34WE743MADM3KZAZNLC4ISIVTOZGQAPRSIHUZ6YA) (Public Domain Mark), [7](https://www.europeana.eu/item/1269/mnha22391) (Public Domain Mark), [8](https://www.europeana.eu/item/489/https___id_kulturpool_at_f5590449_edd0_43b1_b19f_df30db9ba80d_cho), [9](https://www.europeana.eu/item/192/item_KPM47L7ZEHSUJPKDUGKQJ5UZDOPD4R5D), [10](https://www.europeana.eu/item/91619/SMVK_EM_objekt_1238518), [11](https://www.europeana.eu/item/756/_011012860276) (Public Domain Mark), [12](https://www.europeana.eu/item/489/https___id_kulturpool_at_c674923c_62f2_4c53_8576_8e5d6248f0f4_cho), [13](https://www.europeana.eu/item/1045/ka_photo_KLMFtrege00101) (Public Domain Mark), [14](https://www.europeana.eu/item/91608/SMVK_VKM_objekt_86580), [15](https://www.europeana.eu/item/1269/mnha36613) (Public Domain Mark), [16](https://www.europeana.eu/item/192/item_74FWKLZGSBKYPA2MFGKEVPL2HFGDQ7OY), [17](https://www.europeana.eu/item/1269/mnha27820) (Public Domain Mark), [18](https://www.europeana.eu/item/1045/ka_photo_KLMFKWO07758a) (Public Domain Mark), [19](https://www.europeana.eu/item/489/https___id_kulturpool_at_83a4a459_6bcd_4dca_973e_57415ac49644_cho), [20](https://www.europeana.eu/item/489/https___id_kulturpool_at_83a4a459_6bcd_4dca_973e_57415ac49644_cho), [21](https://www.europeana.eu/item/1269/mnha68238) (Public Domain Mark)
 - **Flickr** (36): [1](https://www.flickr.com/photos/60267897@N05/55398886695/), [2](https://www.flickr.com/photos/201808337@N04/54731179835/) (Public Domain Mark), [3](https://www.flickr.com/photos/37996646802@N01/41240949125/), [4](https://www.flickr.com/photos/43296902@N00/2513720431/), [5](https://www.flickr.com/photos/43296902@N00/13518405234/), [6](https://www.flickr.com/photos/43296902@N00/3415397703/), [7](https://www.flickr.com/photos/97116995@N07/15334218062/), [8](https://www.flickr.com/photos/160831427@N06/37987960705/) (Public Domain Mark), [9](https://www.flickr.com/photos/137066529@N04/36960128092/), [10](https://www.flickr.com/photos/132795455@N08/20979939428/), [11](https://www.flickr.com/photos/29507259@N02/3816640745/), [12](https://www.flickr.com/photos/52924836@N00/54634980708/), [13](https://www.flickr.com/photos/163032876@N06/28438212617/) (Public Domain Mark), [14](https://www.flickr.com/photos/143304364@N07/28789355883/) (Public Domain Mark), [15](https://www.flickr.com/photos/94006243@N08/14238508285/), [16](https://www.flickr.com/photos/203249688@N02/54846518487/) (Public Domain Mark), [17](https://www.flickr.com/photos/54046845@N07/49726806028/) (Public Domain Mark), [18](https://www.flickr.com/photos/157985726@N08/32923896807/) (Public Domain Mark), [19](https://www.flickr.com/photos/155753322@N06/41903830020/), [20](https://www.flickr.com/photos/155753322@N06/41903830020/), [21](https://www.flickr.com/photos/54563451@N08/15839098322/) (Public Domain Mark), [22](https://www.flickr.com/photos/29507259@N02/11549274826/), [23](https://www.flickr.com/photos/129782627@N08/28026306106/) (Public Domain Mark), [24](https://www.flickr.com/photos/194584910@N04/51738971251/), [25](https://www.flickr.com/photos/91501748@N07/19274962393/), [26](https://www.flickr.com/photos/43322816@N08/4678374341/) (Public Domain Mark), [27](https://www.flickr.com/photos/88123769@N02/13421084473/), [28](https://www.flickr.com/photos/8101022@N05/2834490753/), [29](https://www.flickr.com/photos/49208525@N08/28568517595/) (Public Domain Mark), [30](https://www.flickr.com/photos/126288307@N05/17092860149/) (Public Domain Mark), [31](https://www.flickr.com/photos/126288307@N05/17092860149/) (Public Domain Mark), [32](https://www.flickr.com/photos/91501748@N07/26409923420/), [33](https://www.flickr.com/photos/126288307@N05/25113553193/) (Public Domain Mark), [34](https://www.flickr.com/photos/90949166@N00/9600723074/) (Public Domain Mark), [35](https://www.flickr.com/photos/91501748@N07/19735192648/), [36](https://www.flickr.com/photos/76974854@N04/35212309053/)
 - **ISO Republic** (52): [1](https://isorepublic.com/photo/romantic-couple-street/), [2](https://isorepublic.com/photo/man-on-scooter/), [3](https://isorepublic.com/photo/brown-shoes/), [4](https://isorepublic.com/photo/dating-couple/), [5](https://isorepublic.com/photo/black-shoe/), [6](https://isorepublic.com/photo/sports-shoe/), [7](https://isorepublic.com/photo/man-in-work-boots/), [8](https://isorepublic.com/photo/woman-straw-hat/), [9](https://isorepublic.com/photo/casual-man-on-phone/), [10](https://isorepublic.com/photo/man-in-glasses/), [11](https://isorepublic.com/photo/male-model/), [12](https://isorepublic.com/photo/man-with-book/), [13](https://isorepublic.com/photo/hipster-crowd/), [14](https://isorepublic.com/photo/drinking-red-wine/), [15](https://isorepublic.com/photo/barcelona-biker/), [16](https://isorepublic.com/photo/gay-male/), [17](https://isorepublic.com/photo/wedding-couple/), [18](https://isorepublic.com/photo/couple-kissing/), [19](https://isorepublic.com/photo/happy-couple-dating/), [20](https://isorepublic.com/photo/camping-hiking-group/), [21](https://isorepublic.com/photo/selfie-women-friends/), [22](https://isorepublic.com/photo/woman-holding-yellow-flowers/), [23](https://isorepublic.com/photo/elderly-grandmother/), [24](https://isorepublic.com/photo/grandma/), [25](https://isorepublic.com/photo/grandparents/), [26](https://isorepublic.com/photo/bearded-man-wearing-hat/), [27](https://isorepublic.com/photo/male-hiker/), [28](https://isorepublic.com/photo/hipster-man-bicycle/), [29](https://isorepublic.com/photo/man-drinking-whisky/), [30](https://isorepublic.com/photo/angry-man/), [31](https://isorepublic.com/photo/female-hiking-camping/), [32](https://isorepublic.com/photo/woman-glasses-fashion/), [33](https://isorepublic.com/photo/man-beard-flowers/), [34](https://isorepublic.com/photo/man-working-desk/), [35](https://isorepublic.com/photo/hipster-man-sitting/), [36](https://isorepublic.com/photo/male-professional-portrait/), [37](https://isorepublic.com/photo/smiling-female-portrait/), [38](https://isorepublic.com/photo/young-female-portrait/), [39](https://isorepublic.com/photo/female-profile-portrait/), [40](https://isorepublic.com/photo/female-fashion-portrait/), [41](https://isorepublic.com/photo/man-interior-portrait/), [42](https://isorepublic.com/photo/old-man/), [43](https://isorepublic.com/photo/woman-natural-outdoor/), [44](https://isorepublic.com/photo/people-browsing-phone/), [45](https://isorepublic.com/photo/group-fashion-people/), [46](https://isorepublic.com/photo/woman-singing-performer/), [47](https://isorepublic.com/photo/tattoo-woman-portrait/), [48](https://isorepublic.com/photo/woman-fashion-waist/), [49](https://isorepublic.com/photo/woman-portrait-close-brunette/), [50](https://isorepublic.com/photo/model-woman-fashion/), [51](https://isorepublic.com/photo/woman-business-person/), [52](https://isorepublic.com/photo/woman-fashion-jewelry/)
-- **Metropolitan Museum of Art** (5): [1](https://www.metmuseum.org/art/collection/search/81227), [2](https://www.metmuseum.org/art/collection/search/112654), [3](https://www.metmuseum.org/art/collection/search/199313), [4](https://www.metmuseum.org/art/collection/search/21698), [5](https://www.metmuseum.org/art/collection/search/501452)
+- **Metropolitan Museum of Art** (11): [1](https://www.metmuseum.org/art/collection/search/81227), [2](https://www.metmuseum.org/art/collection/search/112654), [3](https://www.metmuseum.org/art/collection/search/199313), [4](https://www.metmuseum.org/art/collection/search/21698), [5](https://www.metmuseum.org/art/collection/search/501452), [6](http://www.metmuseum.org/art/collection/search/458), [7](http://www.metmuseum.org/art/collection/search/1175), [8](http://www.metmuseum.org/art/collection/search/130), [9](http://www.metmuseum.org/art/collection/search/186673), [10](http://www.metmuseum.org/art/collection/search/82456), [11](http://www.metmuseum.org/art/collection/search/205504)
 - **Nappy** (16): [1](https://nappy.co/photo/woman-posing-on-street%2BGuKZJUXxTp62NZUEyavEr), [2](https://nappy.co/photo/girl-wearing-sneakers%2BxJf3exPfa0A1kyiMLo1zU), [3](https://nappy.co/photo/black-studio%2BKcO-oOD5YGiDPWINNSUO6), [4](https://nappy.co/photo/man-holding-a-phone%2B3F882CiXHzRk7Pkq940Uh), [5](https://nappy.co/photo/man-in-gym%2B9roQbWXHcF4ZzLuAStVnb), [6](https://nappy.co/photo/portrait%2BHRZSV2mFHrgiFu9t9k0tL), [7](https://nappy.co/photo/woman-posing%2BNXp21eGVuY6aO2aCSsnXY), [8](https://nappy.co/photo/male-portrait%2BHQAHsru2fL0LpqpoO72AH), [9](https://nappy.co/photo/women-with-briefcase%2BBlVLMpuVKnJXr5EKcrHK3), [10](https://nappy.co/photo/woman-with-blazer%2B3OGeJ9_Al1g7ERA2fREdQ), [11](https://nappy.co/photo/man-in-blue-suit%2B4JZ2ni0dAAw361yHicYFE), [12](https://nappy.co/photo/man-in-suit%2B5ChqIJeCtA5-GcyU8IyIz), [13](https://nappy.co/photo/man-in-tuxedo%2Be8MrC8j0ynkYtbapdylZA), [14](https://nappy.co/photo/woman-doing-digital-content-creation%2BvqmGXEQ86XzKJzXlj0kwD), [15](https://nappy.co/photo/female-portrait%2BgGuTz5hN_HMloCLBHwxWv), [16](https://nappy.co/photo/holding-poster%2BwsIvzOjnrL8IoSrQnint7)
 - **Negative Space** (54): [1](https://negativespace.co/man-holding-donut/), [2](https://negativespace.co/woman-cafe-window/), [3](https://negativespace.co/woman-glasses-reading-book/), [4](https://negativespace.co/female-portrait-monochrome-studio/), [5](https://negativespace.co/female-portrait-blonde/), [6](https://negativespace.co/male-model-young-street/), [7](https://negativespace.co/handsome-man-listening-music-headphones/), [8](https://negativespace.co/woman-working-desk-laptop/), [9](https://negativespace.co/woman-working-business/), [10](https://negativespace.co/mother-generation-together/), [11](https://negativespace.co/man-suit-style/), [12](https://negativespace.co/woman-afro-portrait/), [13](https://negativespace.co/female-portrait-monochrome-face/), [14](https://negativespace.co/hand-hair-man/), [15](https://negativespace.co/man-tweed-suit/), [16](https://negativespace.co/man-white-suit/), [17](https://negativespace.co/man-suit-tie/), [18](https://negativespace.co/woman-business-person/), [19](https://negativespace.co/beard-businessman-office-happy/), [20](https://negativespace.co/woman-sunglasses-dress/), [21](https://negativespace.co/suit-coat-close-up/), [22](https://negativespace.co/man-happy-smile-man-worker/), [23](https://negativespace.co/woman-in-sunglasses/), [24](https://negativespace.co/happy-woman-black-dress/), [25](https://negativespace.co/colorful-dress-female/), [26](https://negativespace.co/feet-beach-sand/), [27](https://negativespace.co/black-dress-woman/), [28](https://negativespace.co/confident-businessman/), [29](https://negativespace.co/businessman-casual-clothes-tie/), [30](https://negativespace.co/senior-couple-home/), [31](https://negativespace.co/woman-pose-model-jeans-shirt/), [32](https://negativespace.co/fashion-jeans-feet/), [33](https://negativespace.co/beard-businessman-smile/), [34](https://negativespace.co/woman-sunglasses/), [35](https://negativespace.co/woman-smile-sunglasses/), [36](https://negativespace.co/girl-woman-sunglasses-retro/), [37](https://negativespace.co/man-model-sunglasses/), [38](https://negativespace.co/woman-natural-smiling/), [39](https://negativespace.co/woman-portrait-outdoor-black/), [40](https://negativespace.co/senior-couple-home/), [41](https://negativespace.co/man-hipster-beard/), [42](https://negativespace.co/blonde-man-model-beard/), [43](https://negativespace.co/bear-glasses-model-man/), [44](https://negativespace.co/man-suit-beard-tie/), [45](https://negativespace.co/girl-hat-fashion/), [46](https://negativespace.co/woman-hat-fashion/), [47](https://negativespace.co/man-bear-blue-eyes-hat/), [48](https://negativespace.co/person-smiling-portrait/), [49](https://negativespace.co/woman-mirror-fashion/), [50](https://negativespace.co/woman-urban-portrait/), [51](https://negativespace.co/young-man-portrait/), [52](https://negativespace.co/smiling-male-model/), [53](https://negativespace.co/woman-model-natural/), [54](https://negativespace.co/woman-portrait-model/)
 - **Picography** (1): [1](https://picography.co/man-interior-portrait/)
 - **Skitterphoto** (3): [1](https://skitterphoto.com/photos/8763/the-thinker), [2](https://skitterphoto.com/photos/8760/ben), [3](https://skitterphoto.com/photos/7377/rubber-boots)
-- **Smithsonian National Museum of American History** (1): [1](https://n2t.net/ark:/65665/ng49ca746b2-5044-704b-e053-15f76fa0b4fa)
-- **Smithsonian National Postal Museum** (4): [1](https://postalmuseum.si.edu/object/npm_2023.2019.13.1), [2](https://postalmuseum.si.edu/object/npm_1992.2002.126.1), [3](https://postalmuseum.si.edu/object/npm_0.052985.256.1), [4](https://postalmuseum.si.edu/object/npm_1992.2002.874)
-- **WordPress Photos** (44): [1](https://wordpress.org/photos/photo/7206946387/), [2](https://wordpress.org/photos/photo/56165c2534/), [3](https://wordpress.org/photos/photo/6436b255fc/), [4](https://wordpress.org/photos/photo/7506b255f5/), [5](https://wordpress.org/photos/photo/336685c146/), [6](https://wordpress.org/photos/photo/9716857167/), [7](https://wordpress.org/photos/photo/3636409391/), [8](https://wordpress.org/photos/photo/87968da2fd/), [9](https://wordpress.org/photos/photo/60864d3ab4/), [10](https://wordpress.org/photos/photo/58968620c9/), [11](https://wordpress.org/photos/photo/7096a25b51/), [12](https://wordpress.org/photos/photo/68667249ed/), [13](https://wordpress.org/photos/photo/60864d3ab4/), [14](https://wordpress.org/photos/photo/961683438e/), [15](https://wordpress.org/photos/photo/991668a3ad/), [16](https://wordpress.org/photos/photo/2606a19837/), [17](https://wordpress.org/photos/photo/4576a15788/), [18](https://wordpress.org/photos/photo/2926ae75e9/), [19](https://wordpress.org/photos/photo/3416abf622/), [20](https://wordpress.org/photos/photo/5826356f84/), [21](https://wordpress.org/photos/photo/8256ac6087/), [22](https://wordpress.org/photos/photo/5626b28b5a/), [23](https://wordpress.org/photos/photo/72067d80e4/), [24](https://wordpress.org/photos/photo/74669d77e9/), [25](https://wordpress.org/photos/photo/4066ad2049/), [26](https://wordpress.org/photos/photo/87761da3f4/), [27](https://wordpress.org/photos/photo/96468a2130/), [28](https://wordpress.org/photos/photo/74565f5735/), [29](https://wordpress.org/photos/photo/4046a1f0f5/), [30](https://wordpress.org/photos/photo/161c4e0d88/), [31](https://wordpress.org/photos/photo/75969e5153/), [32](https://wordpress.org/photos/photo/2756ae9574/), [33](https://wordpress.org/photos/photo/4796b09d5f/), [34](https://wordpress.org/photos/photo/50565b3cb4/), [35](https://wordpress.org/photos/photo/95165f252f/), [36](https://wordpress.org/photos/photo/4936392006/), [37](https://wordpress.org/photos/photo/6677d6653b/), [38](https://wordpress.org/photos/photo/5476a83db2/), [39](https://wordpress.org/photos/photo/3616b2b6ab/), [40](https://wordpress.org/photos/photo/6996b00310/), [41](https://wordpress.org/photos/photo/4266a1d3ea/), [42](https://wordpress.org/photos/photo/4866b0646c/), [43](https://wordpress.org/photos/photo/54569edaba/), [44](https://wordpress.org/photos/photo/4176adb84b/)
+- **Smithsonian National Museum of American History** (2): [1](https://n2t.net/ark:/65665/ng49ca746b2-5044-704b-e053-15f76fa0b4fa), [2](https://n2t.net/ark:/65665/ng49ca746a0-f2b4-704b-e053-15f76fa0b4fa)
+- **Smithsonian National Postal Museum** (5): [1](https://postalmuseum.si.edu/object/npm_2023.2019.13.1), [2](https://postalmuseum.si.edu/object/npm_1992.2002.126.1), [3](https://postalmuseum.si.edu/object/npm_0.052985.256.1), [4](https://postalmuseum.si.edu/object/npm_1992.2002.874), [5](http://n2t.net/ark:/65665/hm82323cc54-d49d-42f3-9b6c-2d9b25d43a8c)
+- **WordPress Photos** (51): [1](https://wordpress.org/photos/photo/7206946387/), [2](https://wordpress.org/photos/photo/56165c2534/), [3](https://wordpress.org/photos/photo/6436b255fc/), [4](https://wordpress.org/photos/photo/7506b255f5/), [5](https://wordpress.org/photos/photo/336685c146/), [6](https://wordpress.org/photos/photo/9716857167/), [7](https://wordpress.org/photos/photo/3636409391/), [8](https://wordpress.org/photos/photo/87968da2fd/), [9](https://wordpress.org/photos/photo/60864d3ab4/), [10](https://wordpress.org/photos/photo/58968620c9/), [11](https://wordpress.org/photos/photo/7096a25b51/), [12](https://wordpress.org/photos/photo/68667249ed/), [13](https://wordpress.org/photos/photo/60864d3ab4/), [14](https://wordpress.org/photos/photo/961683438e/), [15](https://wordpress.org/photos/photo/991668a3ad/), [16](https://wordpress.org/photos/photo/2606a19837/), [17](https://wordpress.org/photos/photo/4576a15788/), [18](https://wordpress.org/photos/photo/2926ae75e9/), [19](https://wordpress.org/photos/photo/3416abf622/), [20](https://wordpress.org/photos/photo/5826356f84/), [21](https://wordpress.org/photos/photo/8256ac6087/), [22](https://wordpress.org/photos/photo/5626b28b5a/), [23](https://wordpress.org/photos/photo/72067d80e4/), [24](https://wordpress.org/photos/photo/74669d77e9/), [25](https://wordpress.org/photos/photo/4066ad2049/), [26](https://wordpress.org/photos/photo/87761da3f4/), [27](https://wordpress.org/photos/photo/96468a2130/), [28](https://wordpress.org/photos/photo/74565f5735/), [29](https://wordpress.org/photos/photo/4046a1f0f5/), [30](https://wordpress.org/photos/photo/161c4e0d88/), [31](https://wordpress.org/photos/photo/75969e5153/), [32](https://wordpress.org/photos/photo/2756ae9574/), [33](https://wordpress.org/photos/photo/4796b09d5f/), [34](https://wordpress.org/photos/photo/50565b3cb4/), [35](https://wordpress.org/photos/photo/95165f252f/), [36](https://wordpress.org/photos/photo/4936392006/), [37](https://wordpress.org/photos/photo/6677d6653b/), [38](https://wordpress.org/photos/photo/5476a83db2/), [39](https://wordpress.org/photos/photo/3616b2b6ab/), [40](https://wordpress.org/photos/photo/6996b00310/), [41](https://wordpress.org/photos/photo/4266a1d3ea/), [42](https://wordpress.org/photos/photo/726ac0957a/), [43](https://wordpress.org/photos/photo/90461e1cbd/), [44](https://wordpress.org/photos/photo/11465c999b/), [45](https://wordpress.org/photos/photo/42568b87c5/), [46](https://wordpress.org/photos/photo/441688c872/), [47](https://wordpress.org/photos/photo/765dbab7b3/), [48](https://wordpress.org/photos/photo/2677f83d4a/), [49](https://wordpress.org/photos/photo/4866b0646c/), [50](https://wordpress.org/photos/photo/54569edaba/), [51](https://wordpress.org/photos/photo/4176adb84b/)
 - **iNaturalist** (16): [1](https://www.inaturalist.org/observations/246773872), [2](https://www.inaturalist.org/observations/104321562), [3](https://www.inaturalist.org/observations/49453026), [4](https://www.inaturalist.org/observations/255108840), [5](https://www.inaturalist.org/observations/176355105), [6](https://www.inaturalist.org/observations/238574965), [7](https://www.inaturalist.org/observations/249042921), [8](https://www.inaturalist.org/observations/208009061), [9](https://www.inaturalist.org/observations/250753665), [10](https://www.inaturalist.org/observations/147698276), [11](https://www.inaturalist.org/observations/409758570), [12](https://www.inaturalist.org/observations/73873038), [13](https://www.inaturalist.org/observations/337090755), [14](https://www.inaturalist.org/observations/110936569), [15](https://www.inaturalist.org/observations/51073868), [16](https://www.inaturalist.org/observations/168626156)
