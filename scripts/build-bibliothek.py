@@ -637,7 +637,18 @@ def k_requisit(name):
             v = lauf(pfad, reihe, kasten, text)
             os.remove(os.path.join(ZIEL, "ci", v["b"]))
             fassungen.append({**v, "b": fassungen[0]["b"]})
-    return karte("requisit", name, name, fassungen, e["zweck"])
+    fuer = pendants()
+    if name.startswith("collage:"):
+        zu = ", ".join(x.split(":")[-1] for x in fuer.get(name[8:], []))
+        return karte("requisit", name, name, fassungen, e["zweck"] + (f". Gezeichnet: {zu}" if zu else ""))
+    zu = ", ".join("collage:" + n for n, l in fuer.items() if name in l and "collage:" + n in d["alle"])
+    return karte("requisit", name, name, fassungen, e["zweck"] + (f". Aus Fotos: {zu}" if zu else ""))
+
+
+@functools.lru_cache(None)
+def pendants():
+    """Name der Collage → gezeichnete Dinge und Wesen, für die sie steht (COLLAGE.md)."""
+    return json.load(open(os.path.join(CI, "scripts", "collage", "pendants.json"), encoding="utf-8"))
 
 
 HAND_ANSICHT = {"flaeche": "Handfläche", "ruecken": "Handrücken", "seite": "von der Seite", "oben": "von oben", "vorn": "von vorn"}

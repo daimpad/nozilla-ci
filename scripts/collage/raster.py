@@ -1,6 +1,6 @@
 """Halbton und Stich: Helligkeit -> Tinte als 1-Bit-Bild, dazu der Scherenschnitt als Vieleck."""
 import numpy as np, cv2, io, base64, json
-from PIL import Image, ImageFilter, ImageDraw
+from PIL import Image, ImageFilter, ImageDraw, PngImagePlugin
 def punkte(l,z=8,w=45):
     h,b=l.shape;Y,X=np.mgrid[0:h,0:b].astype(np.float32);a=np.radians(w);u=(X*np.cos(a)+Y*np.sin(a))*2*np.pi/z;v=(-X*np.sin(a)+Y*np.cos(a))*2*np.pi/z
     s=(np.cos(u)+np.cos(v))/4+.5
@@ -19,7 +19,8 @@ def schere(m,rand=13,eck=5.):
     return (cv2.approxPolyDP(max(c,key=cv2.contourArea),eck,True)[:,0]-p).tolist()
 def png(ink):
     im=Image.fromarray(np.where(ink,0,1).astype(np.uint8),'P');im.putpalette([0,0,0,255,255,255])
-    for a in ({'optimize':True},*({'compress_level':k} for k in (9,8,7,6,5,4))):   # die Prüfung sucht „NaN“ im Bild, auch in den gepackten Daten
+    def rueck(n): i=PngImagePlugin.PngInfo();i.add_text('r','x'*n);return i     # verschiebt die Daten um ein bis zwei Byte, in base64 stehen sie dann anders
+    for a in ({'optimize':True},*({'compress_level':k} for k in (9,8,7,6,5,4)),*({'compress_level':k,'pnginfo':rueck(n)} for k in (9,8,7,6) for n in (1,2,3))):   # die Prüfung sucht „NaN“ im Bild, auch in den gepackten Daten
         o=io.BytesIO();im.save(o,'PNG',bits=1,transparency=1,**a);s=base64.b64encode(o.getvalue()).decode()
         if not any(x in s for x in ('NaN','undefined','Infinity')):return s
     raise ValueError('NaN im Bild')

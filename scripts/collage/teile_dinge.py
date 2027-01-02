@@ -1,4 +1,4 @@
-"""Schneidet und rastert Dinge und Tiere (COLLAGE.md, Dinge und Tiere). Die Umrisse stehen in umrisse-dinge.json, in Tausendsteln der längsten Seite des Fotos;
+"""Schneidet und rastert Dinge und Tiere (COLLAGE.md, Dinge und Tiere). Die Umrisse stehen in umrisse-dinge.json und pakete/*.json, in Tausendsteln der längsten Seite des Fotos;
    loch: Vielecke, durch die man hindurchsieht. Anders als ein Körperteil steht ein Ding ungefähr so groß im Bild, wie es gerastert ist:
    GROSS nennt je Stufe seine längste Seite, PUNKT den Abstand der Rasterpunkte, RAND den weißen Rand, alles in Bildpunkten.
    glatt: Vielecke, deren Inhalt aus dem Rand aufgefüllt wird (Schrift, Logos, Preisschilder); dunkel: Vielecke, durch die man ins Dunkle sieht. Aufruf über schneide.py"""
@@ -6,8 +6,11 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 import teile_kern as T_
 from teile_kern import *
+import glob
 GROSS, PUNKT, RAND = dict(gross=(720, 3.8, 5), mittel=(370, 3.4, 4), klein=(180, 2.8, 3.2))[STUFE]
-U = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "umrisse-dinge.json")))
+HIER = os.path.dirname(os.path.abspath(__file__))
+U = json.load(open(os.path.join(HIER, "umrisse-dinge.json")))
+PAKETE = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(HIER, "pakete", "*.json")))]      # weitere Dinge: {"umrisse", "fotos", "wie"}
 K = lambda x, y, b, h: [(x, y), (x + b, y), (x + b, y + h), (x, y + h)]
 WIE = {
     "briefkasten": dict(glatt=[K(168, 408, 166, 162), K(192, 306, 118, 94)], gamma=.8),
@@ -33,6 +36,7 @@ WIE = {
     "stiefel": dict(gamma=.9), "mikrofon": dict(glatt=[K(165, 785, 126, 84)], gamma=.8), "kissen": dict(gamma=.6), "springer": dict(hoch=1.5), "springerschwarz": dict(gamma=.55), "handglocke": dict(gamma=.45),
     "stempel": dict(glatt=[[(336 + 180 * np.cos(a) - 18 * np.sin(a), 852 + 43 * np.cos(a) + 76 * np.sin(a)) for a in np.arange(0, 6.28, .2)]], gamma=.6), "kekse": dict(gamma=.85),
 }
+for p in PAKETE: U.update(p["umrisse"]); WIE.update(p.get("wie", {}))
 
 
 def glaette(foto, vielecke, f):
@@ -55,7 +59,7 @@ for n, u in U.items():
     LANG.setdefault(n.split("-")[0], []).extend(p for l in u["polys"] for p in l)
 LANG = {n: max(max(p[i] for p in P) - min(p[i] for p in P) for i in (0, 1)) for n, P in LANG.items()}
 for n, u in U.items():
-    if NUR and not any(n.startswith(x) for x in NUR): continue
+    if NUR and n not in NUR and n.split("-")[0] not in NUR: continue
     f = max(quelle(u["foto"]).shape) / 1000; w = dict(WIE.get(n, {})); m = lambda L: [[(x * f, y * f) for x, y in l] for l in L]
     for v in w.pop("dunkel", []):
         b_ = quelle(u["foto"]); k = np.zeros(b_.shape[:2], np.uint8); cv2.fillPoly(k, [np.round(np.array(v) * f).astype(np.int32)], 1); T_._b[u["foto"]] = (b_ * (1 - .75 * cv2.GaussianBlur(k.astype(np.float32), (0, 0), f * 3))).astype(np.uint8)

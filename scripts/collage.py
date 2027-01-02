@@ -4,7 +4,7 @@
     collage.pruefe({"wie": "bob", "hut": "hut-helm"})        None oder der Satz, was nicht stimmt
     collage.auswahl(["bob", …], ["mittel"])                  Text für szenen.js: COLLAGE.lade(…) mit nur den genannten Figuren
 """
-import functools, json, os, re
+import functools, glob, json, os, re
 
 CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KERN, SCHNIPSEL = (os.path.join(CI, "project", "effekte", x) for x in ("kern", "collage"))
@@ -45,9 +45,26 @@ def schnipsel(stufe):
 
 
 @functools.lru_cache(None)
+def pakete():
+    """Umrisse, Fotos und Rasterangaben der Pakete aus scripts/collage/pakete/<paket>.json: {paket: {"umrisse", "fotos", "wie"}}."""
+    return {os.path.basename(p)[:-5]: json.load(open(p, encoding="utf-8")) for p in sorted(glob.glob(os.path.join(CI, "scripts", "collage", "pakete", "*.json")))}
+
+
+def dingdateien(stufe):
+    """dinge-<stufe>.json und je Paket dinge-<paket>-<stufe>.json."""
+    return sorted(glob.glob(os.path.join(SCHNIPSEL, f"dinge-{stufe}.json")) + glob.glob(os.path.join(SCHNIPSEL, f"dinge-*-{stufe}.json")))
+
+
+@functools.lru_cache(None)
 def dinge(stufe):
     """Schnipsel der Dinge und Tiere aus Fotos (collage:telefon), Namen und Aufbau in requisiten-collage.js."""
-    return json.load(open(os.path.join(SCHNIPSEL, f"dinge-{stufe}.json"), encoding="utf-8"))
+    alle = {}
+    for p in dingdateien(stufe):
+        neu = json.load(open(p, encoding="utf-8"))
+        if doppelt := sorted(set(alle) & set(neu)):
+            raise ValueError(f"{os.path.basename(p)}: Teile, die es schon gibt: {', '.join(doppelt)}")
+        alle.update(neu)
+    return alle
 
 
 def stil(wer):

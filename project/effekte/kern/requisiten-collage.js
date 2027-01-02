@@ -5,6 +5,12 @@
    Orte stehen in Tausendsteln der längsten Seite des Fotos, wie in umrisse-dinge.json.
      fuss     Fußpunkt, weite  Breite, die b entspricht, mass  Höhe
      lagen(o) die Schnipsel von hinten nach vorn: { teil, um: Drehpunkt, zu: wohin er kommt, dreh, mass, rand: Strichstärke } oder fertiges SVG
+     kasten   statt weite, mass und fuss: [links, oben, rechts, unten] des Umrisses; er steht dann mittig auf seiner Unterkante
+     haupt    [x, y, Grad]: Drehpunkt und Ausschlag, wenn das Ding aus <name>-koerper und <name>-haupt besteht; das gibt ihm den Wert kopf
+     probe    {werte}: wie der Musterbogen es klein daneben zeigt, sonst der erste Wert an seiner Grenze
+     feld     [Mitte x, Mitte y, Breite, Höhe, Grad]: hier steht text, mit tafel: true auf einem weißen Feld mit Rahmen
+   Ohne lagen ist das Ding ein einziger Schnipsel seines Namens. Ein Paket mit weiteren Dingen ist eine Datei requisiten-collagepaket-<paket>.js:
+   COLLAGEDING.paket("tiere", ({ eins, kopf, ruck, feld }) => ({ biene: { zweck: "…", b: 60, kasten: […] }, … }))
    COLLAGEDING.defs([[art, Stufe], …])   die Bilder dazu, einmal je Zeichnung in <defs>;  .stufe(Bildpunkte)  die Stufe zur längsten Seite im Bild
 ============================================================================ */
 "use strict";
@@ -66,7 +72,7 @@ const COLLAGEDING = (() => {
   /* Handglocke: Der Klöppel ist gezeichnet, hängt der Glocke nach und kommt erst beim Schwingen unten heraus; stehend verdeckt ihn die Glocke */
   const glocke = (o, Z) => { const w = 24 * ruck(o.schlag), a = (w - 9 * ruck(o.schlag)) * Math.PI / 180, vor = 110 * (1 - Math.abs(ruck(o.schlag))), k = l => [Z.x(184 - l * Math.sin(a)), Z.y(150 + l * Math.cos(a))]; return [...(Z ? [Z.z.zug(`M${k(700)}L${k(850 - vor)}`, 5) + Z.z.ring(...k(862 - vor), 52 * Z.e, INK, 1)] : []), { teil: "handglocke", um: [184, 150], dreh: w }]; };
   /* Zielanzeige des Busses: ein gezeichnetes Feld, damit das Wort lesbar bleibt; ist das Foto gespiegelt, spiegelt sich das Wort zurück */
-  const feld = (Z, text, [x, y, b, h], dreh, um) => `<g transform="translate(${Z.x(x) * Z.z.k} ${Z.y(y) * Z.z.k}) rotate(${dreh})${um ? " scale(-1 1)" : ""}">${Z.z.kiste(-b / 2 * Z.e, -h / 2 * Z.e, b * Z.e, h * Z.e, WEISS, 3)}${Z.z.text(text, 0, 0, b * 0.9 * Z.e, h * 0.8 * Z.e)}</g>`;
+  const feld = (Z, text, [x, y, b, h], dreh, um, tafel = true) => `<g transform="translate(${Z.x(x) * Z.z.k} ${Z.y(y) * Z.z.k}) rotate(${dreh})${um ? " scale(-1 1)" : ""}">${tafel ? Z.z.kiste(-b / 2 * Z.e, -h / 2 * Z.e, b * Z.e, h * Z.e, WEISS, 3) : ""}${Z.z.text(text, 0, 0, b * 0.9 * Z.e, h * 0.8 * Z.e)}</g>`;
   /* Rechner: Mit Text leuchtet der Bildschirm, dann ist er eine gezeichnete weiße Fläche */
   const rechner = (o, Z) => [{ teil: "rechner" }, ...(Z && o.text ? [Z.z.form("M" + [[300, 92], [630, 82], [632, 410], [280, 396]].map(p => Z.x(p[0]) + "," + Z.y(p[1])).join("L") + "Z", WEISS, 3) + Z.z.text(o.text, Z.x(460), Z.y(245), 290 * Z.e, 220 * Z.e)] : [])];
   const alle = {
@@ -137,6 +143,21 @@ const COLLAGEDING = (() => {
     stempel: { zweck: "Stempel mit Holzgriff, schräg von unten, leere Fläche", b: 66, weite: 624, mass: 918, fuss: [340, 940], griff: "stiel", an: [520, 130], lagen: eins("stempel") },
     kekse: { zweck: "Berg Kekse", b: 170, weite: 975, mass: 600, fuss: [510, 615], griff: "vorn", lagen: eins("kekse") }
   };
-  for (const [n, d] of Object.entries(alle)) { const r = REQUISIT["collage:" + n] = ding(d); if (d.waechst) r.hoch = o => d.waechst({ ...d.werte, ...o }) * d.b / d.weite; }
-  return { lade, stufe, defs, TEILE: T_, namen: Object.keys(alle) };
+  const namen = Object.keys(alle);
+  const trage = (alle, gruppe) => { for (const [n, d] of Object.entries(alle)) { const r = REQUISIT["collage:" + n] = { ...ding(d), ...(gruppe ? { gruppe } : {}) }; if (d.waechst) r.hoch = o => d.waechst({ ...d.werte, ...o }) * d.b / d.weite; } };
+  trage(alle);
+  const paket = (name, baue) => {
+    const neu = baue({ eins, kopf, ruck, feld, blatt });
+    for (const [n, d] of Object.entries(neu)) {
+      if (namen.includes(n)) throw Error(`Collage: Das Ding „${n}“ gibt es schon`);
+      const [x0, y0, x1, y1] = d.kasten || [], h = d.haupt;
+      if (d.kasten) { d.weite ??= x1 - x0; d.mass ??= y1 - y0; d.fuss ??= [(x0 + x1) / 2, y1]; }
+      d.werte ??= h ? { kopf: 0 } : {};
+      const grund = d.lagen || (h ? kopf(n + "-koerper", n + "-haupt", [h[0], h[1]], h[2]) : eins(n)), f = d.feld;
+      d.lagen = f ? (o, Z) => [...grund(o, Z), ...(Z && o.text ? [feld(Z, o.text, f, f[4] || 0, !o.spiegel === !!d.links, d.tafel)] : [])] : grund;
+      if (f) d.schrift ??= f.slice(0, 4);
+    }
+    trage(neu, "collage-" + name); namen.push(...Object.keys(neu));
+  };
+  return { lade, stufe, defs, TEILE: T_, namen, paket };
 })();
