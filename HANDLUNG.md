@@ -29,7 +29,7 @@ Die Szene hat keine `buehne`, keinen `ort` und keine Kamera, wohl aber `stimme` 
 | `buehne` | von der Seite `platte` (Vorgabe, dazu `von`, `bis`), `zimmer`, `draussen`, `frei`; aus der Nähe `frei` (Vorgabe), `tisch` (von oben), `kante` (Tischkante von vorn) |
 | `dinge` | `id`, `art`; `x`, `y` (aus der Nähe die Mitte) oder `auf` / `in` einem anderen Ding; `text`, `rueck` (Rückseite), `groesse`, `dreh`, `hinten: true` (liegt verkehrt herum), `werte`, `da: false` (kommt erst später), `haelt` (anderer Griff), `vorn: true` (vor den Figuren) |
 | `art` mit Vorsatz | `wesen:biber` oder `tier:hund` stellt ein Fabelwesen oder Tier hin (WESEN.md, TIERE.md; Zweck und Höchstzahl gelten), `spiegel: true` schaut nach links. `collage:telefon` ist ein Schlüsselgegenstand oder Tier aus einem Foto ([`COLLAGE.md`](./COLLAGE.md), Dinge und Tiere) und lässt sich tragen wie jedes Requisit |
-| `figuren` | höchstens drei: `id`, `x`, `blick` (`vorn`, `rechts`, `links`, `hinten`), `aussehen` (Namen wie an jeder Figur, höchstens einer) oder `collage` (Mensch aus Fotoschnipseln, nur in der Fantasiewelt, [`COLLAGE.md`](./COLLAGE.md)), `miene`, `haelt` (ein Ding), `hinter` (Tisch oder Tresen), `steht` (auf einem Ding: Podest, Trittstein, Treppe mit `stufe`; hebt es sich, fährt sie mit), `g` (Größe, Vorgabe 6) |
+| `figuren` | höchstens drei: `id`, `x`, `blick` (`vorn`, `rechts`, `links`, `hinten`), `aussehen` (Namen wie an jeder Figur, höchstens einer) oder `collage` (Mensch aus Fotoschnipseln, in neuen Szenen der Normalfall, [`COLLAGE.md`](./COLLAGE.md)), `miene`, `haelt` (ein Ding), `hinter` (Tisch oder Tresen), `steht` (auf einem Ding: Podest, Trittstein, Treppe mit `stufe`; hebt es sich, fährt sie mit), `g` (Größe, Vorgabe 6) |
 | `tut` | die Handlungen der Reihe nach |
 | `gruen` | das Ding, das die eine grüne Stelle trägt; sonst `stift`, `haken` oder `strich`. Ohne Angabe trägt nichts Grün |
 
@@ -69,7 +69,7 @@ Jede Handlung: `wer` (Figur, Ding oder Hand), `tut`, dazu
 
 ### Große Hand
 
-`wer` ist `hand` (von rechts), `hand-links`, `hand-unten` oder `hand-oben`; höchstens zwei zugleich. Es ist die Hand aus [`HAND.md`](./HAND.md); mit `"papierhand": "jeans"` in `stueck` (oder `anzug`, `pulli`) ist sie aus Fotoschnipseln ([`COLLAGE.md`](./COLLAGE.md), „Große Hand“).
+`wer` ist `hand` (von rechts), `hand-links`, `hand-unten` oder `hand-oben`; höchstens zwei zugleich. Es ist die Hand aus [`HAND.md`](./HAND.md); mit `"papierhand": "jeans"` in `stueck` (oder `anzug`, `pulli`) ist sie aus Fotoschnipseln ([`COLLAGE.md`](./COLLAGE.md), „Große Hand“), in neuen Szenen mit Collagefiguren immer. Eine zeigende Hand liegt neben dem Wort, nie darauf.
 
 | tut | Felder |
 |---|---|

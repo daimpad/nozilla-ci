@@ -25,7 +25,7 @@ CI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORT = os.path.join(CI, "project", "effekte")
 BESETZUNG = os.path.join(ORT, "besetzung.json")
 
-HOCH = 150              # Bildpunkte: Kleinere Figuren sind als Fotoschnipsel nicht mehr zu erkennen
+HOCH = 200              # Bildpunkte: Kleinere Figuren sind als Fotoschnipsel auf dem Telefon nicht mehr zu erkennen (bis 2. 1. 2027: 150)
 DANEBEN = 7             # Einheiten, um die eine Hand ihr Ziel weiter verfehlen darf als die gezeichnete; eine Hand ist rund 10 breit
 
 # Wer ohne Angabe einspringt, nach dem Merkmal des Kopfes; der erste passende Ausdruck gilt, bei zwei gleichen Figuren der nächste freie.
@@ -55,11 +55,19 @@ NICHT = {
     "werkzeug-mit-karabiner": "in der Nahaufnahme kreuzen sich die Beine der Schnipsel",
     "papiertueten": "die Tüten sitzen auf dem Kopf der Hausfigur",
     "wasserkopf": "der große Kopf sitzt auf dem der Hausfigur",
-    "wanderkabel-1": "die Figuren stehen in einem isometrischen Raum",
-    "wanderkabel-2": "die Figuren stehen in einem isometrischen Raum",
-    "wanderkabel-3": "die Figuren stehen in einem isometrischen Raum",
-    "leerer-stuhl-4": "die Figuren stehen in einem isometrischen Raum",
 }
+# Schräg von oben gezeichnet (isometrisch): Der flache Schnipsel steht schief im Raum, die Figur bleibt gezeichnet (Auftraggeber, 2. 1. 2027)
+SCHRAEG = (
+    "rueckgaengig", "schalter", "kabelsalat", "formular", "niesen", "drucker", "weite", "falscher-schatten", "waende", "augen", "tuersteher",
+    "fossil", "roboter-beim-amt", "innen", "zeit", "marionetten", "geistertasten", "kipp", "suchfeld", "stille-post", "geraet", "karton", "stift",
+    "streik", "flucht", "server", "update", "motorhaube", "haus-glas", "stuetzen", "schranke", "labor", "turm-auf-kloetzchen", "regaltreppe",
+    "wohnzimmer-entrollt", "uhr", "montag", "orakel", "brunnen", "schatz", "bank", "durchs-raster", "roter-faden", "aktenstapel-1",
+    "toaster-im-wartezimmer", "markt", "tuer", "spiegel-verzoegert", "publikum", "drehbuehne", "vulkan", "start", "tennis", "hochsprung", "schilder",
+    "umriss", "randnotiz", "kohle", "trampelpfad", "paragrafenreiter", "wanderkabel-4", "aktenstapel-2", "aktenstapel-3", "aktenstapel-4", "stempel",
+    "einfrieren", "umweg-aus-gewohnheit", "hoerer-faengt-auf", "alle-pumpen-mit", "tuersteher-spalt", "tuersteher-offen", "bank-leer",
+    "drehbuehne-drei", "mosaik-am-boden", "wanderkabel-1", "wanderkabel-2", "wanderkabel-3", "leerer-stuhl-4",
+)
+NICHT.update({k: "das Bild zeigt den Raum schräg von oben" for k in SCHRAEG})
 # Hier ist zweimal dieselbe Person gemeint (Spiegelbild, Fernglas, dieselbe Figur an einem anderen Ort)
 GLEICH = ("doppel", "spiegel-verzoegert", "spiegel-widerspricht", "kopf-spiegel", "tempo", "tuer", "fernglas", "auge-am-fenster", "karte-wird-fenster",
           "immer-weiter-hinaus", "kulissenwechsel", "handlung", "konfetti-2", "klappmensch", "floss", "alle-pumpen-mit", "start-ohne-besatzung",

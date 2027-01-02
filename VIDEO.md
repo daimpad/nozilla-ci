@@ -500,9 +500,16 @@ Hausregel 30 gilt für Bildschirmoberflächen. Im Film gilt stattdessen:
   * Danach überwiegen Metaphern, Nahaufnahmen, quirlige Landschaften und
     fantastische Gegenstände, sofern sie zur Sache passen. Ein Motiv trägt den
     Satz, sonst bleibt es weg.
-  * In der Fantasie dürfen Collagefiguren auftreten, Menschen aus gerasterten
-    Fotoschnipseln ([`COLLAGE.md`](COLLAGE.md), entschieden am 28. 12. 2026).
-    Im Alltag stehen nur gezeichnete Figuren.
+  * Menschen sind Collagefiguren aus gerasterten Fotoschnipseln, im Alltag wie
+    in der Fantasie ([`COLLAGE.md`](COLLAGE.md), entschieden am 2. 1. 2027 für
+    neue Szenen). Gezeichnet bleiben Figuren unter 200 Bildpunkten und Figuren
+    in Räumen schräg von oben. Orte sind immer gezeichnet.
+  * Strahlen als Höhepunkt (Motiv 653 oder `strahlenkranz`) stehen in höchstens
+    einer Folge je Serie. Sonst entsteht der Höhepunkt aus dem Leitbild der
+    Folge (entschieden am 2. 1. 2027).
+  * Zahl und Schild im Motiv nennen, was der Satz nennt. Lässt sich die
+    Aufschrift nicht ändern und passt sie nicht, trägt ein anderes Motiv oder
+    eine Handlung den Satz (entschieden am 2. 1. 2027).
   * Verhältnis: Höchstens etwa ein Fünftel der Szenen zeigt Alltag, also einen
     Ort ohne Motiv: der Einstieg, ein bis zwei kurze Rückkehren und der
     Schluss. Zurück geht es nur, wenn der Text wieder beim Problem oder bei der

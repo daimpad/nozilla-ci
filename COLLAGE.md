@@ -1,17 +1,21 @@
 # Collagefiguren
 
-Neben der gezeichneten [Hausfigur](./FIGUR.md) gibt es Menschen aus gerasterten Fotoschnipseln: 57 fertige Figuren und ein Baukasten aus fast 400 Teilen.
-Sie sind die **Bewohner der Fantasiewelt** (entschieden am 28. 12. 2026). Dazu kommen Schlüsselgegenstände und Tiere aus Fotos (2. 1. 2027): [Dinge und Tiere](#dinge-und-tiere).
+Menschen in den Filmen sind aus gerasterten Fotoschnipseln: 57 fertige Figuren und ein Baukasten aus fast 400 Teilen. Die gezeichnete [Hausfigur](./FIGUR.md)
+bleibt für kleine Figuren und Räume schräg von oben (Auftraggeber, 2. 1. 2027; vorher standen Collagefiguren nur in der Fantasiewelt). Dazu kommen Schlüsselgegenstände und Tiere aus Fotos (2. 1. 2027): [Dinge und Tiere](#dinge-und-tiere).
 
 - Ansehen: [Bibliothek](https://daimpad.github.io/nozilla-ci/ci/bibliothek.html#collage) mit Rückseite, Haltungen, Mienen und allen Teilen; [`KATALOG-COLLAGE.md`](./KATALOG-COLLAGE.md) mit Musterbogen, Namen, Größen, Teilen und Bildquellen (erzeugt).
 - Fertiges Motiv: `klappmensch` (Nr. 1267), ein Klappbuch, in dem sich Kopf, Rumpf und Beine einzeln umblättern. Beispiel einer Handlung: Motiv 677, Fassung „collage“.
 
 ## Wann
 
-1. **Der Alltag bleibt gezeichnet.** Eine Collagefigur erscheint erst, wenn ein Ding aus dem Alltag gekippt ist ([`VIDEO.md`](./VIDEO.md) §7, Regie). In der Alltagsszene am Anfang und bei der Rückkehr steht keine.
-2. **Sie trifft auf die Hausfigur.** Unsere Person kommt aus dem Alltag und bleibt gezeichnet, ihr Gegenüber ist geklebt: der Pförtner im Paragrafenwald, die Kundin, die es nur im Konzept gibt. Zwei Collagefiguren allein sind möglich, wenn die Szene ihre Welt zeigt.
-3. **Dieselbe Figur bleibt im Film dieselbe Rolle.** Sie darf wiederkehren, ein zweiter Auftritt in einer anderen Rolle verwirrt.
-4. **Der Witz liegt in der Lage, nicht im Körper.** Größe, Breite, Alter und Kleidung sind Zeichnung, nie die Pointe; kein Text spielt darauf an. Wer Hilfe sucht oder benachteiligt ist, wird auch als Collage nicht zur Pointe.
+Gilt für alle Filme, die ab dem 2. 1. 2027 entstehen; fertige Szenen bleiben, bis ihre Folge neu gebaut wird.
+
+1. **Jeder Mensch ist eine Collagefigur**, auch im Alltag und auch die Person, die „ich“ sagt. Orte und Szenen bleiben gezeichnet.
+2. **Gezeichnet bleibt die Hausfigur, wo der Schnipsel nicht trägt:** unter 200 Bildpunkten Höhe, in Räumen schräg von oben (isometrisch) und in den Motiven, die `NICHT` in `scripts/build-besetzung.py` nennt.
+3. **Dieselbe Person bleibt erkennbar.** Sie behält im Film ihren Namen und ihre Rolle. Muss sie in einem Bild gezeichnet sein, trägt sie dort das Merkmal der Collagefigur: Brille, Bart, Locken, Mütze.
+4. **Wer „ich“ sagt, handelt auch in den Motiven.** Die Hauptrolle eines Motivs bekommt mit `"collage": {"<kopf>": "<name>"}` die erzählende Person, nicht die Vorgabe.
+5. **Nah ist stark.** Halbnah, Nahaufnahme und Ansicht von hinten zeigen die Collage am besten. Ein Ding steht nie vor dem Gesicht.
+6. **Der Witz liegt in der Lage, nicht im Körper.** Größe, Breite, Alter und Kleidung sind Zeichnung, nie die Pointe; kein Text spielt darauf an. Wer Hilfe sucht oder benachteiligt ist, wird auch als Collage nicht zur Pointe.
 
 Sonst gilt, was für jede Szene gilt: höchstens drei Figuren, eine grüne Stelle, unteres Fünftel frei. Die Figuren sind schwarz und weiß und tragen nie Grün.
 
@@ -49,7 +53,7 @@ Zu beachten:
 - **Das Papier hat zwei Ansichten**, von schräg vorn und von hinten (`blick: "hinten"`). Beim Umdrehen wird der Schnipsel für drei Lagen schmal.
 - **Wer ein Ding anfasst, das nicht an ihm hängt** (Tür, Schrank, Griff), bewegt sich fließend statt alle drei Bilder. Sonst löst sich die Hand vom Griff.
 - Im Dunkeln (`wer: "licht"`) behält die Collage ihr Papier und steht hell vor Schwarz.
-- In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch, und dort ist Alltag.
+- In einem Ort aus [`ORTE.md`](./ORTE.md) steht keine Collagefigur: Dort ist alles isometrisch. Alltag mit Collagefiguren zeigt eine Handlung mit der Bühne `zimmer`, `platte` oder `draussen`.
 
 ## Dinge und Tiere
 
@@ -88,10 +92,10 @@ Ohne Angabe bleibt es gezeichnet. Die Szene wählt mit `collage`:
 | `{"vollbart": "riese", "dutt": true}` | nur die genannten, die übrigen bleiben gezeichnet; `ohne` heißt die Figur ohne Merkmal |
 | `{"helm": "riese", "helm#2": "bob"}` | derselbe Kopf steht mehrmals im Bild: Der zweite heißt `helm#2`, ohne Angabe bekommt er die Vorgabe |
 
-- Für die Wahl gelten die Regeln unter „Wann“. Am besten trifft eine Collagefigur auf die Hausfigur, darum ist die dritte Form der Normalfall. Eine Figur, die im Film wiederkehrt, bekommt immer denselben Namen.
+- Für die Wahl gelten die Regeln unter „Wann“: In neuen Szenen steht `collage` bei jedem Motiv, das es kennt. Die dritte Form ist der Normalfall, weil die erzählende Person ihren Namen behält. Eine Figur, die im Film wiederkehrt, bekommt immer denselben Namen.
 - Eine Szenendatei wird mit Collagefiguren groß, bei drei Figuren rund 10 MB je Sekunde. Das VideoStudio lädt und rendert sie (geprüft an 11 Sekunden); eine längere Szene besser teilen.
 - Bewegung, Dinge, Takt und Klang bleiben gleich. Die Figur bewegt sich fließend wie das Motiv, nicht im Legetrick, sonst löst sich die Hand vom Ding.
-- Gezeichnet bleiben Figuren unter 150 Bildpunkten Höhe, isometrische Figuren, große Hände und Motive auf der Szene des Films. Den Grund nennt die Meldung.
+- Gezeichnet bleiben Figuren unter 200 Bildpunkten Höhe, Figuren in Räumen schräg von oben (`SCHRAEG` im Skript), große Hände und Motive auf der Szene des Films. Den Grund nennt die Meldung.
 - Neue oder geänderte Motive misst `python3 scripts/build-besetzung.py`. Ihre Collagefassung wird danach angesehen; trägt sie nicht, steht das Motiv mit Grund in `NICHT`.
 
 ## Mimik
