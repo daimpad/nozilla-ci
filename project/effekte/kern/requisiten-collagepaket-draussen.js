@@ -6,6 +6,8 @@ COLLAGEDING.paket("draussen", ({ ruck, feld }) => {
   const null1 = v => Math.max(0, Math.min(1, v || 0)), um = ([x, y], [mx, my], grad) => { const w = grad * Math.PI / 180, a = x - mx, b = y - my; return [mx + a * Math.cos(w) - b * Math.sin(w), my + a * Math.sin(w) + b * Math.cos(w)]; };
   const mit = (teil, davor, danach) => (o, Z) => [...(Z && davor ? [davor(o, Z)] : []), { teil }, ...(Z && danach ? [danach(o, Z)] : [])];
   const speichen = (Z, x, y, rx, ry, n = 16) => Z.z.zug(Array.from({ length: n }, (_, i) => { const w = (i + 0.3) * 2 * Math.PI / n; return `M${Z.x(x)},${Z.y(y)}L${Z.x(x + rx * Math.cos(w))},${Z.y(y + ry * Math.sin(w))}`; }).join(""), 1.3);
+  /* Bogen aus Tinte: deckt die Aufschrift der Bahngesellschaft über den Rädern der Dampflok zu */
+  const bogen = (Z, x, y, rx, ry) => flaeche(Z, Array.from({ length: 13 }, (_, i) => [x - rx * Math.cos(i * Math.PI / 12), y - ry * Math.sin(i * Math.PI / 12)]), INK, 0);
   const strahlen = (Z, x, y, r, l, n, w, von = 0, bis = 360) => Z.z.zug(Array.from({ length: n }, (_, i) => { const a = (von + (bis - von) * i / (n - 1)) * Math.PI / 180; return `M${Z.x(x + r * Math.cos(a))},${Z.y(y + r * Math.sin(a))}L${Z.x(x + (r + l) * Math.cos(a))},${Z.y(y + (r + l) * Math.sin(a))}`; }).join(""), w);
   const wellen = (Z, x0, x1, y, n, w = 4) => { const b = (x1 - x0) / n; return Z.z.zug(`M${Z.x(x0)},${Z.y(y)}` + Array.from({ length: n }, (_, i) => `Q${Z.x(x0 + b * (i + 0.5))},${Z.y(y + (i % 2 ? -1 : 1) * b * 0.28)} ${Z.x(x0 + b * (i + 1))},${Z.y(y)}`).join(""), w); };
   /* Wegweiser: fünf Schilder tragen gezeichnete Flächen, drei davon ein Wort */
@@ -51,13 +53,13 @@ COLLAGEDING.paket("draussen", ({ ruck, feld }) => {
     harke: { zweck: "Holzharke, der Rechen oben", b: 190, kasten: [11, 66, 398, 963], griff: "stiel", an: [172, 620] },
     spaten: { zweck: "Spaten, das Blatt unten", b: 62, kasten: [170, 70, 368, 953], griff: "stiel", an: [240, 380] },
     heugabel: { zweck: "Heugabel, die Zinken oben", b: 130, kasten: [67, 41, 312, 962], griff: "stiel", an: [200, 640] },
-    fahrrad: { zweck: "Fahrrad, fährt nach rechts", b: 300, kasten: [47, 46, 979, 593], lagen: mit("fahrrad", (o, Z) => speichen(Z, 234, 406, 150, 152, 18) + speichen(Z, 801, 419, 150, 152, 18)) },
+    fahrrad: { zweck: "Fahrrad, fährt nach rechts", b: 400, kasten: [47, 46, 979, 593], lagen: mit("fahrrad", (o, Z) => speichen(Z, 234, 406, 150, 152, 18) + speichen(Z, 801, 419, 150, 152, 18)) },
     lastenrad: { zweck: "beladenes Lastenrad, fährt nach rechts; text: auf der Kiste", b: 470, links: true, kasten: [37, 54, 958, 544], feld: [125, 355, 150, 92, 3], tafel: true },
     regentonne: { zweck: "Regentonne aus Holz", b: 180, kasten: [24, 45, 739, 989] },
     auto: { zweck: "Auto aus den Sechzigern, fährt nach rechts", b: 430, kasten: [3, 42, 987, 428], lagen: mit("auto", null, (o, Z) => flaeche(Z, [[874, 326], [941, 317], [941, 350], [874, 360]])) },
     laterne: { zweck: "Straßenlaterne; an 0 bis 1: sie leuchtet, in Strichen", b: 84, weite: 300, mass: 1700, fuss: [315, 1756], werte: { an: 0 }, probe: { an: 1 }, lagen: mit("laterne", (o, Z) => flaeche(Z, [[270, 960], [364, 960], [364, 1700], [270, 1700]], INK) + flaeche(Z, [[225, 1690], [405, 1690], [430, 1756], [200, 1756]], INK), (o, Z) => o.an > 0 ? strahlen(Z, 332, 330, 215, 150 * ruck(null1(o.an), 3), 5, 5, -35, 35) + strahlen(Z, 332, 330, 215, 150 * ruck(null1(o.an), 3), 5, 5, 145, 215) : "") },
     fahne: { zweck: "Wimpel an einem Stock", b: 70, links: true, kasten: [30, 17, 508, 983], griff: "stiel", an: [490, 800] },
-    zug: { zweck: "Dampflok, fährt nach rechts", b: 860, links: true, kasten: [9, 26, 976, 490] },
+    zug: { zweck: "Dampflok, fährt nach rechts", b: 860, links: true, kasten: [9, 26, 976, 490], lagen: mit("zug", null, (o, Z) => bogen(Z, 476, 350, 55, 45) + bogen(Z, 768, 350, 72, 47) + Z.z.oval(Z.x(766), Z.y(270), 22 * Z.e, 14 * Z.e, INK)) },
     wetterstation: { zweck: "Windmesser mit vier Schalen auf einem Mast", b: 200, kasten: [26, 23, 951, 999] },
     gartentor: { zweck: "Gartentor mit zwei Flügeln, geschlossen; text: auf einem Schild", b: 320, kasten: [54, 43, 948, 806], feld: [505, 400, 560, 150, -2], tafel: true },
     marktstand: { zweck: "Marktstand voller Körbe; text: auf einem Schild an der Rückwand", b: 460, kasten: [48, 33, 936, 811], feld: [470, 235, 430, 130], tafel: true },
@@ -84,7 +86,7 @@ COLLAGEDING.paket("draussen", ({ ruck, feld }) => {
     papierschiff: { zweck: "gefaltetes Papierschiff; wiegt −1 bis 1: es schaukelt, text: am Rumpf", b: 250, kasten: [106, 75, 919, 564], griff: "vorn", werte: { wiegt: 0 }, schrift: [520, 395, 470, 150], lagen: papierschiff },
     pfahl: { zweck: "alter Holzpfahl im Wasser", b: 150, kasten: [148, 176, 662, 815], lagen: mit("pfahl", null, (o, Z) => wellen(Z, 20, 790, 800, 7) + wellen(Z, 130, 680, 862, 5, 3)) },
     fussballtor: { zweck: "Fußballtor mit Netz, von vorn", b: 560, kasten: [113, 154, 833, 512], lagen: mit("fussballtor", netz) },
-    drehtuer: { zweck: "Drehtür aus Glas und Metall", b: 330, kasten: [87, 60, 824, 796] },
+    drehtuer: { zweck: "Drehtür aus Glas und Metall", b: 560, kasten: [87, 60, 824, 796] },
     damm: { zweck: "Damm aus Ästen, wie ihn ein Biber baut", b: 460, weite: 1120, mass: 560, fuss: [560, 560], lagen: damm },
     baum: { zweck: "Laubbaum", b: 440, kasten: [0, 90, 560, 795] },
     busch: { zweck: "dichter Buchsbaum", b: 300, kasten: [14, 89, 858, 883] },
@@ -94,7 +96,7 @@ COLLAGEDING.paket("draussen", ({ ruck, feld }) => {
     rakete: { zweck: "abgebrannte Feuerwerksrakete, steckt im Schnee", b: 240, weite: 1380, mass: 1470, fuss: [270, 1560], lagen: rakete },
     huerde: { zweck: "Hürde auf der Laufbahn, von vorn; text: auf einer Tafel", b: 260, kasten: [90, 92, 860, 728], griff: "vorn", feld: [474, 230, 620, 190, -1], tafel: true },
     zaun: { zweck: "Stück Lattenzaun", b: 300, kasten: [0, 27, 858, 968] },
-    drehkreuz: { zweck: "mannshohes Drehkreuz aus Stahlrohr", b: 240, kasten: [77, 29, 637, 936] },
+    drehkreuz: { zweck: "mannshohes Drehkreuz aus Stahlrohr", b: 360, kasten: [77, 29, 637, 936] },
     tischtennisplatte: { zweck: "Tischtennisplatte mit Netz", b: 480, kasten: [100, 185, 891, 612] },
     pfuetze: { zweck: "Pfütze, in der sich eine Laterne spiegelt", b: 560, kasten: [28, 16, 956, 230] },
     aufsteller: { zweck: "Tafel im Holzrahmen als Aufsteller; text: was darauf steht", b: 180, kasten: [30, 92, 707, 917], griff: "vorn", feld: [368, 505, 560, 520], tafel: true, lagen: mit("aufsteller", (o, Z) => flaeche(Z, [[90, 110], [150, 110], [60, 935], [0, 935]]) + flaeche(Z, [[590, 110], [650, 110], [740, 935], [680, 935]])) },
