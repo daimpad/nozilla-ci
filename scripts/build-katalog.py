@@ -172,7 +172,7 @@ def text(k):
           "- Metapher oder Spezialeffekt, so oft im Film, wie es passt: `\"effekt\": {\"art\": …, \"wort\": [satz, wort]}`, Regel in",
           "  `EFFEKTE.md`, Namen mit ihrem Zweck in `KATALOG-EFFEKTE.md`. Zuerst dort suchen, dann einen Ort nehmen.",
           "- Wer etwas nimmt, reicht, beschriftet, stempelt oder aufhängt, steht in einer Handlung: `HANDLUNG.md`, Dinge dafür in `KATALOG-REQUISITEN.md`.",
-          "- In der Fantasiewelt darf eine Figur der Handlung ein Mensch aus Fotoschnipseln sein: `\"collage\": Name`, Regel in `COLLAGE.md`, Namen in `KATALOG-COLLAGE.md`.",
+          "- Menschen in neuen Szenen sind Collagefiguren aus Fotoschnipseln: in der Handlung `\"collage\": Name`, am Motiv das Feld `collage`; gezeichnet bleiben Figuren unter 200 Bildpunkten und in Räumen schräg von oben. Regel in `COLLAGE.md`, Namen in `KATALOG-COLLAGE.md`.",
           "- Ein Schlüsselgegenstand oder Tier einer Handlung darf aus einem Foto sein: `\"art\": \"collage:telefon\"`, Regel in `COLLAGE.md`, Namen in `KATALOG-COLLAGE.md`.",
           "- Leben: `regung: \"hoert\"` oder `\"spricht\"` an der Figur lässt sie nicken; blinzeln tut jede von selbst. `groesse`",
           "  (0,5 bis 1) macht ein Tier neben Menschen kleiner. Länger als 4 s steht kein Bild ohne Änderung.",

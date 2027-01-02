@@ -20,9 +20,9 @@ Weitere Ausdrücke und Gesten, auch Zeigen, Gehen und Sitzen, stehen
 im Baukasten [Ausdruck und Gestik](#ausdruck-und-gestik) (Auftraggeber,
 16. Dezember 2026).
 
-Eine Ausnahme gibt es: In der Fantasiewelt eines Films treten neben ihr
-Menschen aus Fotoschnipseln auf ([`COLLAGE.md`](COLLAGE.md), Auftraggeber,
-28. Dezember 2026). Im Alltag steht nur die Hausfigur.
+In neuen Filmen sind Menschen Collagefiguren aus Fotoschnipseln
+([`COLLAGE.md`](COLLAGE.md), Auftraggeber, 2. Januar 2027). Die Hausfigur
+bleibt für Figuren unter 200 Bildpunkten und für Räume schräg von oben.
 
 ---
 

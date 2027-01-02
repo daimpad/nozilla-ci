@@ -722,7 +722,7 @@ def abschnitte(s):
          + [(k_blase, (a,)) for a in BL.ARTEN]),
         ("aussehen", "Aussehen", "Je Person genau ein Merkmal; Kleidung bleibt eine Entscheidung der Serie.",
          [(k_aussehen, (k,)) for _, teile in s["aussehen"] for k in teile]),
-        ("collage", "Collagefiguren", "Menschen aus gerasterten Fotoschnipseln, Bewohner der Fantasiewelt neben der gezeichneten Hausfigur. "
+        ("collage", "Collagefiguren", "Menschen aus gerasterten Fotoschnipseln, in neuen Filmen der Normalfall; die gezeichnete Hausfigur bleibt für kleine Figuren und Räume schräg von oben. "
          "Alle im selben Maßstab.", [(k_collage, (k,)) for k in aus_js("collage")]),
         ("collageteile", "Teile der Collagefiguren", "Der Baukasten: Jeder Kopf passt auf jeden Rumpf, jeder Mund, jede Brille und jeder Hut auf jeden Kopf.",
          [(k_teil, (k,)) for k in teil_gruppen()]),
