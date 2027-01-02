@@ -17,21 +17,23 @@ STUFE = os.environ.get("STUFE", "gross")
 GK, GL, KK, ZF, WEICH, DICK, RF = dict(gross=(1.75, .08, 1.2, 1, 0, 1, 1), mittel=(1.7, .07, 1.35, 1.25, 1.2, 3, 1.15), klein=(3., .16, 1.8, 1.6, 2.4, 5, 1.4))[STUFE]
 GESICHT = ("kopf", "mund", "kinn", "lippen", "zu-", "kneift", "auge", "streif", "brille", "l-", "arm-nackt")
 # Köpfe von hinten: ab welcher Höhe welche Haare das Gesicht ersetzen
-LANG, GRAU, KURZ = ("WPQ193", (640, 220, 1900, 1080)), ("WPQ134", (2200, 500, 2800, 1120)), ("WPQ138", (2030, 1390, 2560, 2060))
+LANG, KURZ = ("WPQ193", (640, 220, 1900, 1080)), ("WPQ138", (2030, 1390, 2560, 2060))
+GRAU = ("WPQ138", (2070, 1440, 2500, 1900))        # dasselbe kurze Haar, in NACKEN aufgehellt: ein Foto mit lichtem grauem Haar sah im Raster fleckig aus
 HINTEN = {"kopf-bommel": (965, *LANG), "kopf-scheitel": (0, *KURZ), "kopf-bob": (0, *LANG), "kopf-wander": ([(1850, 800), (1920, 700), (2050, 640), (2220, 640), (2340, 700), (2420, 800), (2420, 1300), (1850, 1300)], *KURZ), "kopf-kurz": (0, *KURZ), "kopf-strahl": (0, *LANG),
           "kopf-glatze": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-stoppel": (0, *GRAU), "kopf-lacht": (0, *KURZ), "kopf-schnauz": (0, *GRAU), "kopf-tuch": (0, "ISB54", (2560, 420, 3080, 980)),
           "kopf-bart": (0, *GRAU), "kopf-oma": (0, *GRAU), "kopf-kaiser": (0, *KURZ), "kopf-lang": (0, *KURZ), "kopf-blume": (0, *KURZ), "kopf-strahle": (0, *KURZ), "kopf-locken": (0, "NGS113", (500, 45, 800, 105)),
           "kopf-lachhut": ([(240, 262), (450, 282), (700, 392), (700, 760), (240, 760)], *GRAU), "kopf-glam": (0, *LANG), "kopf-schlapphut": ([(1000, 620), (2650, 620), (3300, 3000), (550, 3000)], *LANG),
-          "kopf-wollmuetze": (0, *GRAU), "kopf-ei": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-vollhelm": (0, "WPH17", (1050, 930, 1700, 1500)), "a-kopf": (0, "ISO150f", (760, 960, 1500, 1500)),
+          "kopf-wollmuetze": (0, "WPQ134", (2200, 500, 2800, 1120)), "kopf-ei": (0, "ISB72", (1560, 120, 2250, 520)), "kopf-vollhelm": (0, "WPH17", (1050, 930, 1700, 1500)), "a-kopf": (0, "ISO150f", (760, 960, 1500, 1500)),
           "kopf-krause": (0, "NEI3", (500, 100, 605, 240)), "kopf-pixie": (0, "ISO51", (1450, 230, 1800, 400)), "kopf-maehne": (0, *LANG), "kopf-blond": (0, *LANG), "kopf-pilot": (0, *KURZ), "kopf-kraus": (0, "NAP70", (1300, 220, 2200, 480)),
-          "kopf-silber": (0, "NEJ4", (1850, 380, 2300, 700)), "kopf-welle": (0, *LANG), "kopf-tolle": (0, *KURZ), "kopf-rotbart": (0, *KURZ), "kopf-fuchs": (0, *LANG), "kopf-grau": (0, "=grau", (1050, 520, 1700, 820)), "kopf-heiter": (0, *KURZ), "kopf-strubbel": (0, *KURZ),
-          "kopf-weiss": (0, *GRAU), "kopf-bubikopf": (0, *KURZ), "kopf-profil": (0, *GRAU), "kopf-kopfhoerer": (0, *KURZ), "kopf-mittelscheitel": (0, *LANG), "kopf-stutz": (0, *KURZ), "kopf-locke": (0, *KURZ), "kopf-hornbrille": (0, *LANG), "kopf-afro": (0, "NEG14", (1050, 0, 1540, 440)), "kopf-kringel": (0, *KURZ), "kopf-stufen": (0, *LANG), "kopf-kurzbart": (0, "NSM78", (1900, 2110, 2010, 2196)), "kopf-glatt": (0, *LANG)}
+          "kopf-silber": (0, "NEJ4", (1850, 380, 2300, 700)), "kopf-welle": (0, *LANG), "kopf-tolle": (0, *KURZ), "kopf-rotbart": (0, *KURZ), "kopf-fuchs": (0, *LANG), "kopf-grau": (0, "=grau", (1050, 520, 1700, 820)), "kopf-heiter": (0, "NSM78", (1900, 2110, 2010, 2196)), "kopf-strubbel": (0, *KURZ),
+          "kopf-weiss": (0, *GRAU), "kopf-bubikopf": (0, *KURZ), "kopf-profil": (0, *GRAU), "kopf-kopfhoerer": (0, *KURZ), "kopf-mittelscheitel": (0, *LANG), "kopf-stutz": (0, "NSM78", (1900, 2110, 2010, 2196)), "kopf-locke": (0, *KURZ), "kopf-hornbrille": (0, *LANG), "kopf-afro": (0, "NEG14", (1050, 0, 1540, 440)), "kopf-kringel": (0, *KURZ), "kopf-stufen": (0, *LANG), "kopf-kurzbart": (0, "NSM78", (1900, 2110, 2010, 2196)), "kopf-glatt": (0, *LANG)}
 # Rücken: welches Stück des Rumpfs (Anteile an Breite und Höhe) den Stoff liefert, ohne Knöpfe, Revers und Hände
-NACKEN = {"kopf-kurzbart": 2.2}                # Tonwert des Hinterkopfs, wo der Nacken zu sehen ist: so dunkel wie das Gesicht
+NACKEN = {"kopf-kurzbart": 2.2, "kopf-stutz": 2.2, "kopf-heiter": 1.8, **{n: .4 for n, h in HINTEN.items() if h[1:] == GRAU}}                # Tonwert des Hinterkopfs, wo der Nacken zu sehen ist: so dunkel wie das Gesicht
+HAUTTON = {"kopf-kurzbart": .7, "kopf-stutz": .7, "kopf-heiter": .8}                # hellster Ton des Hinterkopfs: Der Nacken ist so dunkel wie das Gesicht, nie weiß
 RUECKEN = {"a-rumpf": (.62, .35, .9, .9), "rumpf-anzug": (.08, .35, .34, .95), "rumpf-daune": (.03, .3, .2, .95), "rumpf-parka": (.28, .42, .58, .9), "c-rumpf": (.72, .15, 1, .95), "d-rumpf": (.72, .15, .98, .95), "rumpf-jacke": (.74, .25, .95, .9),
            "rumpf-jeans": (.74, .25, .92, .95), "rumpf-kugel": (.55, .04, .95, .5), "rumpf-kaiser": (0, .3, .3, .95), "rumpf-polo": (.08, .5, .6, .92), "rumpf-schrank": (.6, .15, .88, .95), "rumpf-hemd": (.45, .2, .9, .95),
            "rumpf-krawatte": (.82, .35, .96, .9), "rumpf-weiss": (.62, .42, .92, .66), "rumpf-fliege": (.76, .25, .94, .55), "rumpf-bluse": (.62, .12, .92, .42), "rumpf-traeger": (.5, 0, 1, 1),
-           "rumpf-tweed": (.1, .48, .44, .95), "rumpf-koralle": (.76, .2, .93, .6), "rumpf-sakko": (.55, .2, .82, .6), "rumpf-guertel": (.3, .3, .46, .75), "rumpf-kragen": (.16, .42, .5, .8), "rumpf-haekel": (.6, .15, .95, .6), "rumpf-raglan": (.55, .25, .85, .52), "rumpf-karohemd": (.62, .2, .95, .62),
+           "rumpf-tweed": (.1, .48, .44, .95), "rumpf-koralle": (.76, .2, .93, .6), "rumpf-sakko": (.55, .2, .82, .6), "rumpf-guertel": (.62, .15, .8, .5), "rumpf-kragen": (.16, .42, .5, .8), "rumpf-haekel": (.6, .15, .95, .6), "rumpf-raglan": (.5, .3, .95, .95), "rumpf-karohemd": (.62, .2, .95, .62),
            "rumpf-kette": (.55, .3, .9, .9), "rumpf-jackett": (.08, .5, .19, .9), "rumpf-pullunder": (.6, .5, .95, .95), "rumpf-rollkragen": (.5, .35, .9, .95), "rumpf-stehkragen": (.3, .5, .7, .95), "rumpf-einstecktuch": (.62, .45, .9, .9), "rumpf-blazer": (.08, .5, .26, .9), "rumpf-trench": (.6, .4, .9, .9), "rumpf-ausschnitt": (.18, .3, .34, .62), "rumpf-offenjacke": (.12, .6, .36, .95), "rumpf-henley": (.02, .3, .42, .95), "rumpf-leinen": (.14, .4, .36, .92), "rumpf-stepp": (.04, .3, .2, .78)}
 def kachel(name, src, mitte, b, h, winkel=0):
     """Stoffmuster aus einem kleinen Ausschnitt: gedreht und gespiegelt aneinandergesetzt"""
@@ -110,6 +112,7 @@ def teil(name, src, polys, q=None, gelenk=None, lang=None, rund=True, grab=None,
         r = radius * F / 2; w = nd.gaussian_filter(m.astype(np.float32), r) + 1e-4; mi = nd.gaussian_filter(v * m, r) / w; st = np.sqrt(np.maximum(nd.gaussian_filter((v - mi) ** 2 * m, r) / w, 4e-3)); v = (1 - oertlich) * v + oertlich * np.clip((v - mi) / st * .25 + .52, 0, 1)
     if WEICH: v = nd.gaussian_filter(v, WEICH); v = v + 1.1 * (v - nd.gaussian_filter(v, WEICH * 4))
     v = v + schaerfe * (v - nd.gaussian_filter(v, 2.2)); v = np.clip(v, 0, 1)
+    if name.endswith("-h"): v = v * HAUTTON.get(name[:-2], 1)
     if kern_:
         v = np.clip((v - .5) * GK + .5 + GL, 0, 1); d = cv2.erode(v.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (DICK, DICK))); v = .4 * v + .6 * d
         if (STUFE != 'gross' or name.startswith("l-")) and not re.fullmatch(r"lippen-.*-d", name): tief, hoch = 0., 1.
