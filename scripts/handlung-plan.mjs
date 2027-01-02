@@ -28,7 +28,15 @@ function ladeCollage() {
   const lade = vm.runInContext("COLLAGE.lade", c);
   for (const s of ["gross", "mittel", "klein"]) lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `teile-${s}.json`), "utf8")));
 }
+/* Dinge und Tiere aus Fotos (COLLAGE.md) ebenso */
+let dinge = false;
+function ladeDinge() {
+  if (dinge) return; dinge = true;
+  const lade = vm.runInContext("COLLAGEDING.lade", c);
+  for (const s of ["gross", "mittel", "klein"]) lade(s, JSON.parse(fs.readFileSync(path.join(KERN, "..", "collage", `dinge-${s}.json`), "utf8")));
+}
 c.probe = ({ stueck, zeiten }) => {
+  if ((stueck.dinge || []).some(d => String(d.art).startsWith("collage:"))) ladeDinge();
   if ((stueck.figuren || []).some(f => f.collage)) ladeCollage();
   /* Der Kopf ändert am Plan nichts; ein leerer genügt */
   const wer = [...new Set((stueck.figuren || []).map(f => f.aussehen ? f.aussehen.join("+") : f.wer || "").filter(Boolean))];
@@ -46,6 +54,7 @@ c.probe = ({ stueck, zeiten }) => {
   return { n: H.n, tut: H.tut, fehler, wer };
 };
 if (process.argv[2] === "--requisiten") {
+  ladeDinge();
   const R = vm.runInContext("REQUISIT", c), aus = {};
   const stift = vm.runInContext("requisitStift", c), fehler = [...doppelt];
   /* Jedes Ding zur Probe mit den Grenzen seiner Werte: Was zeigt Text, Rückseite und Grün? */

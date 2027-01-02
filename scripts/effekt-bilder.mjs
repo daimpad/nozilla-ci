@@ -145,6 +145,8 @@ const stufen = {}, einzeln = {}, masse = {}, schnipsel = (s, nur, messen) => {
   const alle = einzeln[s] ??= JSON.parse(stufen[s]);
   return JSON.stringify(Object.fromEntries(nur.filter(n => alle[n]).map(n => [n, alle[n]])));
 };
+/* Dinge und Tiere aus Fotos (collage:telefon): nur die, die im Bild vorkommen */
+const fotodinge = {}, dingteile = (s, nur) => { const alle = fotodinge[s] ??= JSON.parse(fs.readFileSync(path.join(ORT, "collage", `dinge-${s}.json`), "utf8")); return Object.fromEntries(nur.map(n => [n, alle[n]])); };
 const ergebnis = [];
 let schlecht = 0, dran = 0;
 const arbeite = async () => {
@@ -163,6 +165,11 @@ const arbeite = async () => {
       // Eine ganze Stufe wiegt bis 5 MB: Zum Messen genügen die Maße der Teile, für eine Besetzung die Teile ihrer Figuren
       const nur = auftrag.collage && !auftrag.rollen && await seite.evaluate(l => l.flatMap(w => COLLAGE.teile(w)), Object.values(auftrag.collage));
       for (const s of ["gross", "mittel", "klein"]) await seite.evaluate(([stufe, teile]) => COLLAGE.lade(stufe, JSON.parse(teile)), [s, schnipsel(s, nur, auftrag.rollen)]);
+    }
+    const dinge = [...new Set(JSON.stringify(auftrag.vorlage || "").match(/"collage:[a-z]+"/g) || [])].map(s => s.slice(1, -1));
+    if (dinge.length) {
+      const nur = await seite.evaluate(l => l.flatMap(n => REQUISIT[n]?.teile || []), dinge);
+      for (const s of ["gross", "mittel", "klein"]) await seite.evaluate(([stufe, teile]) => COLLAGEDING.lade(stufe, teile), [s, dingteile(s, nur)]);
     }
     try {
       ergebnis[nr] = await seite.evaluate(zeichne, { auftrag, schriften });

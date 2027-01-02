@@ -630,7 +630,7 @@ def k_requisit(name):
     e = d["alle"][name]
     kasten, fassungen = um([e["kasten"]], 12), []
     for n, (text, reihe) in enumerate(e["folgen"].items()):
-        reihe, pfad = [f"<defs>{d['defs']}</defs>{s}" for s in reihe], f"requisiten/{name}-{n}"
+        reihe, pfad = [f"<defs>{d['defs']}{e.get('defs', '')}</defs>{s}" for s in reihe], f"requisiten/{name.replace(':', '-')}-{n}"
         if len(reihe) == 1:
             fassungen.append(bild(pfad, mit_schrift(reihe[0]), kasten, text))
         else:             # Vor dem Abspielen steht das Ding in seiner Grundform da, dafür genügt ein Bild
@@ -697,7 +697,7 @@ def boegen():
 def abschnitte(s):
     """(Kennung, Titel, Einleitung, Aufgaben); eine Aufgabe ist (Funktion, Argumente)."""
     zeichen = lambda ordner, muster: sorted(glob.glob(os.path.join(CI, "project", "assets", ordner, muster)))
-    kurz = lambda p: {"uebersicht": "hand-uebersicht", "musterbogen": "collage-musterbogen"}.get(os.path.basename(p)[:-4], os.path.basename(p)[:-4])
+    kurz = lambda p: {"uebersicht": "hand-uebersicht", "musterbogen": "collage-musterbogen", "dinge": "collage-dinge"}.get(os.path.basename(p)[:-4], os.path.basename(p)[:-4])
     hinweis = {k: f"Sinnbild; neben Personen: {v}" for k, v in s["sinnbilder"].items()}
     hinweis.update({k: "Miniatur, nur in der Übersicht quartier" for k in s["miniaturen"]})
     return [
@@ -713,7 +713,9 @@ def abschnitte(s):
         ("dinge", "Dinge", "Grundform, Zustände, Wechsel, Leben im Hintergrund und die zweite Blickrichtung, im Videomaß.",
          [(k_ding, (k, name, hinweis.get(k, ""))) for k, name, _, _ in s["dinge"]]),
         ("requisiten", "Requisiten", "Dinge, die eine Figur oder die große Hand in einer Handlung nimmt, trägt, öffnet und beschriftet. "
-         "WORT steht, wo eine Szene ihren Text einsetzt.", [(k_requisit, (k,)) for k in sorted(aus_js("requisiten")["alle"])]),
+         "WORT steht, wo eine Szene ihren Text einsetzt.", [(k_requisit, (k,)) for k in sorted(aus_js("requisiten")["alle"]) if not k.startswith("collage:")]),
+        ("collagedinge", "Dinge und Tiere aus Fotos", "Schlüsselgegenstände und Tiere als Collage, in einer Handlung mit Vorsatz: <code>collage:telefon</code>. "
+         "Ort und Szene bleiben gezeichnet.", [(k_requisit, (k,)) for k in aus_js("requisiten")["alle"] if k.startswith("collage:")]),
         ("figur", "Figur", "Richtungen, Mimik, Ausdrücke, Gesten und Blasen der Hausfigur.",
          [(k_richtungen, ())] + [(k_mimik, (n,)) for n in s["mimik"]]
          + [(k_haltung, ("ausdruck", k)) for k in A.AUSDRUECKE] + [(k_haltung, ("geste", k)) for k in A.GESTEN]
